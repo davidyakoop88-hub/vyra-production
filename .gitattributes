@@ -1,3 +1,23 @@
+# RADSLUT: LF i varje arbetskopia, oavsett maskinens inställning.
+#
+# Git för Windows levereras med core.autocrlf=true i sin systemkonfiguration, så varje kloning och
+# arbetskopia på en Windows-maskin skrev ut textfilerna med CRLF trots att repot har LF. Uppmätt
+# 2026-11-28 i G:\vyra-tre-fel: 1 417 filer med CRLF, och sex prov röda lokalt men gröna i CI:
+#   * cjk-typsnitt.sh: "CRLF i ett bash-skript bryter det på löparen" (visuell-dom.test.js)
+#   * spelinnehall.js skrevs inte tillbaka byte för byte (spelinnehall-forslag.test.js)
+#   * fyra backupradsprov hittade inte settings() i studio.js, mönstret väntar sig "}\n"
+# Ett prov som är rött lokalt och grönt i CI lär en att sluta lita på rött (se CLAUDE.md).
+#
+# `text=auto` låter Git avgöra vad som är text; bilder, ljud och video förblir orörda. `eol=lf`
+# vinner över core.autocrlf, så ingen enskild maskins inställning kan skriva CRLF igen.
+# tests/radslut.test.js vaktar regeln och att inget i repot har CRLF.
+* text=auto eol=lf
+
+# cmd.exe läser .cmd-filerna; där är CRLF det säkra (hopp till etiketter kan slå fel med bara LF).
+# I repot ligger de fortfarande med LF — eol styr bara vad som skrivs ut i arbetskopian.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
 # Referensbilderna för den visuella regressionsvakten.
 #
 # `binary` säger två saker på en gång: rör aldrig radsluten (en CRLF-konvertering på en Windows-
