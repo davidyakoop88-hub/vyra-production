@@ -94,7 +94,7 @@ test('i studion: en befintlig portal ritas hel på duken, med förhandsbild i vi
 
 // PR 13: ♥ Testa (15 likes) och ✦ Testa stora hjärtat är borta ur panelen (▶ Testa widget spelar på en klon,
 // testspel-isolering.browser.test.js). Panelens test ska därför INTE ge den riktiga portalen hjärtan; likes gör det.
-test('▶ Testa widget ger inte den riktiga portalen hjärtan, och stora hjärtat poppar på milstolpen', { skip, timeout: 90000 }, async () => {
+test('▶ Testa widget ger inte den riktiga portalen hjärtan, och stora hjärtat är avstängt', { skip, timeout: 90000 }, async () => {
   const { page, fel } = await sida(false);
   try {
     const id = await page.evaluate(() => { const w = VyraWidgets.create('catalog:likefountain:portal'); w.fountainPopEvery = 30; state.widgets.push(w); selected = w.id; view = 'editor'; render(); bind(); return w.id; });
@@ -108,7 +108,7 @@ test('▶ Testa widget ger inte den riktiga portalen hjärtan, och stora hjärta
     await page.click('#pr-testspel');
     for (let i = 0; i < 3; i++) await like(page, { count: 10, username: 'spammare' });
     await page.waitForTimeout(200);
-    assert.equal((await page.evaluate(id => VyraLikePortal.tillstand(id), id)).form, true, 'stora hjärtat startade inte vid 30 likes');
+    assert.equal((await page.evaluate(id => VyraLikePortal.tillstand(id), id)).form, false, 'det stora samlingshjärtat är avstängt i portalen (2026-11-29)');
     assert.deepEqual(fel, []);
   } finally { await page.close(); }
 });

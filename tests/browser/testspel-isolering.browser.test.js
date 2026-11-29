@@ -1485,12 +1485,12 @@ test('fyrverkeri: ett test som får gå klart passerar entré → visning → ut
 //     testet (tre var, genom livevägen), och de ska ligga kvar,
 //   * ingenting lever kvar efter ■ och efter render(): ingen portalklon i klockan och inget tillstånd för klonens id,
 //     ingen runtime-post för klonens burk och burkens bildruta död (inget rAF-varv).
-// Faserna: klassisk fem paket på 4 s plus Flygtid, Portal fem paket på 1,6 s och det stora hjärtat (formMs ur
-// portalens egen konstant), Gift Jar fem gåvor, full burk efter 3 s och finalen 2,2 + 7 s.
+// Faserna: klassisk fem paket på 4 s plus Flygtid, Portal fem paket på 1,6 s och stigningen (stigMs ur
+// portalens egen konstant; det stora hjärtat är avstängt sedan 2026-11-29), Gift Jar fem gåvor, full burk efter 3 s och finalen 2,2 + 7 s.
 const FONTAN_ISOLERING = [
   { namn: 'Like Fountain klassisk', nyckel: 'catalog:likefountain', adapter: 'fontan', faser: () => ({ entre: 500, visning: 8800, utgang: 1000 }) },
   { namn: 'Like Fountain Portal · Aurora', nyckel: 'catalog:likefountain:portal:aurora', adapter: 'portal',
-    faser: formMs => ({ entre: 500, visning: 1600 + 2400 + formMs - 1500, utgang: 1000 }) },
+    faser: stigMs => ({ entre: 500, visning: 1600 + 700 + stigMs - 1500, utgang: 1000 }) },
   { namn: 'Gift Jar · Ember Dragon', nyckel: 'catalog:giftjar:dragon', adapter: 'burk', faser: () => ({ entre: 600, visning: 9600, utgang: 2000 }) },
 ];
 const FONTAN_GAMLA = ['#testFountainPop', '#lfReplay', '#lfPause', '#lfReset', '#lfpTest', '#lfpTestPop', '#jarDropTest', '#jarReset', '#jarDefaults'];
@@ -1539,8 +1539,8 @@ for (const m of FONTAN_ISOLERING) {
       const s1 = await page.evaluate(() => window.VyraTestspel.status());
       assert.equal(s1.aktiv, true, 'testet startade');
       assert.equal(s1.adapter, m.adapter);
-      const formMs = await page.evaluate(() => window.VyraLikePortal ? window.VyraLikePortal.formMs() : 0);
-      assert.deepEqual(s1.faser, m.faser(formMs), 'faserna');
+      const stigMs = await page.evaluate(() => window.VyraLikePortal ? window.VyraLikePortal.stigMs() : 0);
+      assert.deepEqual(s1.faser, m.faser(stigMs), 'faserna');
       await page.waitForTimeout(2800);
       const k = await fontanKlon(page);
       assert.equal(k.id, 'prov-a__prov');
@@ -1628,7 +1628,7 @@ test('portal: ett test som får gå klart passerar entré → visning → utgån
   const page = await oppnaStudio(fel);
   try {
     await layout(page, 'catalog:likefountain:portal:neon');
-    // Stort hjärta av (0): testet slutar när hjärtana stigit klart, utan formationen.
+    // Testet slutar när hjärtana stigit klart (det stora hjärtat är avstängt, även med ett gammalt fountainPopEvery).
     await page.evaluate(() => { const w = liveWidget('prov-a'); w.fountainPopEvery = 0; save(); render(); });
     await page.waitForTimeout(800);
     const fore = await fontanBild(page);

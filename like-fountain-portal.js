@@ -51,6 +51,14 @@
   var PALETTNAMN = { portal: 'Rosa & lila', rainbow: 'Regnbåge', neon: 'Neon', fire: 'Eld', ice: 'Is',
     gold: 'Guld', aurora: 'Norrsken', pastel: 'Pastell', mono: 'Enfärgad', custom: 'Egna färger' };
   var RINGAR = ['#b36bff', '#ffb347', '#ff4fa3', '#4d8dff', '#ff7ae0'];
+  // HJÄRTMODELLERNA (2026-11-29, Davids testade förhandsvisning): fem sätt att rita samma hjärta. Fältet
+  // fountainHeartStyle väljer; ett okänt eller saknat värde (äldre layouter) ger Glansigt glas som förut.
+  var MODELLER = { glass: 'Glansigt glas', neon: 'Neonkontur', comic: 'Seriehjärta', split: 'Tvåtonat hjärta', chrome: 'Kromhjärta' };
+  var modell = function (w) { var m = w && w.fountainHeartStyle; return Object.prototype.hasOwnProperty.call(MODELLER, m) ? m : 'glass'; };
+  // TIO PLATSER (2026-11-29): upp till fem samtidiga tittare får fem breda banor, fler än fem ger tio smalare.
+  // Platsen och färgen hör till tittaren medan den är aktiv och lämnas tillbaka när den varit tyst en stund,
+  // så en lång sändning inte samlar på sig hundratals tittare som delar banor.
+  var TYST_S = 6;
 
   // ---- REN RÄKNING (provas utan DOM, tests/like-fountain-portal.test.js) ----------------------
   function slump(frö) {
@@ -160,12 +168,7 @@
     f.forEach(function (c, i) {
       defs += '<linearGradient id="lfpg' + id + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + blanda(c, '#ffffff', 0.7) + '"/><stop offset=".45" stop-color="' + saker(c) + '"/><stop offset="1" stop-color="' + blanda(c, '#000000', 0.45) + '"/></linearGradient>';
     });
-    defs += '<radialGradient id="lfph' + id + '"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".7"/><stop offset="1" stop-color="#7a1cff" stop-opacity="0"/></radialGradient>'
-      + '<linearGradient id="lfps' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ae0" stop-opacity="0"/><stop offset=".8" stop-color="#ffd6f5" stop-opacity=".8"/><stop offset="1" stop-color="#fff"/></linearGradient>'
-      + '<filter id="lfpf' + id + '" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-    kropp += '<ellipse cx="216" cy="718" rx="95" ry="24" fill="url(#lfph' + id + ')"/>'
-      + '<ellipse cx="216" cy="722" rx="65" ry="11" fill="none" stroke="#ff7ae0" stroke-width="2" filter="url(#lfpf' + id + ')"/>';
-    for (var s = 0; s < 7; s++) { var h = 180 + s * 45; kropp += '<rect x="' + (216 + (s - 3) * 3.2 - 1.2).toFixed(1) + '" y="' + (722 - h) + '" width="2.4" height="' + h + '" rx="1.2" fill="url(#lfps' + id + ')" opacity=".55"/>'; }
+    defs += '<filter id="lfpf' + id + '" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
     PLATS.forEach(function (p) { if (p.r < BILD_R || p.y > 560 || p.y < 120 || Math.round(p.x) % 3) return;
       kropp += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (p.r - 2.5).toFixed(1) + '" fill="#120a1f" stroke="' + saker(RINGAR[Math.round(p.y) % RINGAR.length]) + '" stroke-width="2.5"/>'
         + '<circle cx="' + p.x.toFixed(1) + '" cy="' + (p.y - p.r * 0.22).toFixed(1) + '" r="' + (p.r * 0.24).toFixed(1) + '" fill="#d9c6e8"/><path d="M' + (p.x - p.r * 0.42).toFixed(1) + ' ' + (p.y + p.r * 0.45).toFixed(1) + 'a' + (p.r * 0.42).toFixed(1) + ' ' + (p.r * 0.36).toFixed(1) + ' 0 0 1 ' + (p.r * 0.84).toFixed(1) + ' 0z" fill="#d9c6e8"/>';
@@ -184,7 +187,7 @@
   // skur ska inte börja om för att någon flyttade en annan widget.
   var TILL = {};
   function till(id) {
-    return TILL[id] || (TILL[id] = { hj: [], bubblor: [], glitter: [], ko: 0, koBubblor: [], tempo: 0, sedan: 0,
+    return TILL[id] || (TILL[id] = { hj: [], bubblor: [], glitter: [], ko: [], tittarfarger: new Map(), tio: false, koBubblor: [], tempo: 0, sedan: 0,
       likesSedanPop: 0, form: null, senast: {}, aktiv: false });
   }
   var BILDER = {};
@@ -206,79 +209,182 @@
 
   function tappa(w, antal, e) {
     var t = till(w.id), nu = performance.now() / 1000;
-    t.ko += hjartanFor(antal, w.fountainPerLike);
+    var tittare = e && (e.userId || e.uniqueId || e.username || e.name);
+    var nyckel = tittare == null ? '' : String(tittare).trim().toLowerCase();
+    var namn = e && (e.username || e.uniqueId || e.name), pic = e && sakerSrc(e.profileImage || e.profileUrl || e.avatar);
+    var profil = null;
+    if (nyckel) {
+      profil = t.tittarfarger.get(nyckel);
+      if (!profil) { profil = nyTittare(t, nu); t.tittarfarger.set(nyckel, profil); }
+      profil.sist = nu;
+      if (pic) profil.bild = pic;
+    }
+    var onskade = e && e.__exaktaTesthjartan ? Math.max(0, Math.floor(Number(antal) || 0)) : hjartanFor(antal, w.fountainPerLike);
+    // KÖNS TAK: tolv väntande hjärtan per tittare och 120 totalt (tio banor × tolv). Förut 40 totalt, och då
+    // fick tittare sju till tio i en skur från tio tittare inga hjärtan alls. Taket per tittare gör att en som
+    // spammar inte bygger en kö i sin egen bana som tar en halv minut att tömma.
+    var egna = profil ? t.ko.filter(function (p) { return p === profil; }).length : 0;
+    var hjartan = Math.max(0, Math.min(onskade, 120 - t.ko.length, profil ? 12 - egna : 12));
+    for (var i = 0; i < hjartan; i++) t.ko.push(profil);
     t.tempo = Math.min(1, t.tempo + 0.12 * Math.min(Number(antal) || 1, 5));
     t.sedan = nu; t.aktiv = true;
     t.likesSedanPop += Math.max(1, Number(antal) || 1);
-    var namn = e && (e.username || e.uniqueId || e.name), pic = e && sakerSrc(e.profileImage || e.profileUrl || e.avatar);
     // STJÄRNLÄGET (2026-10-05): ett paket på fountainStarLikes (25) eller fler från en tittare ger
     // tittarens bild på STJÄRNPLATSEN (r ≈ 31, guldring) först i kön, och bilden kommer igen två
     // gånger till som en serie. Serien går förbi taket för profilbilder samtidigt.
     var stjarna = !!pic && !!namn && Number(antal) >= Math.max(5, Number(w.fountainStarLikes) || 25);
     if (w.fountainAvatarHearts !== false && stjarna) {
       t.senast[namn] = nu;
-      t.koBubblor.unshift({ src: pic, stjarna: true });
-      t.koBubblor.splice(1, 0, { src: pic, serie: true }, { src: pic, serie: true });
-    } else if (w.fountainAvatarHearts !== false && pic && namn && !(t.senast[namn] > nu - 2.5)) { t.senast[namn] = nu; t.koBubblor.push({ src: pic }); if (t.koBubblor.length > 6) t.koBubblor.shift(); }
-    var varje = Number(w.fountainPopEvery);
-    if (!Number.isFinite(varje)) varje = 1000;
-    if (varje > 0 && t.likesSedanPop >= varje && !t.form) { t.likesSedanPop = 0; t.form = { start: nu, hj: [] }; }
+      t.koBubblor.unshift({ src: pic, stjarna: true, profil: profil });
+      t.koBubblor.splice(1, 0, { src: pic, serie: true, profil: profil }, { src: pic, serie: true, profil: profil });
+    } else if (w.fountainAvatarHearts !== false && pic && namn && !(t.senast[namn] > nu - 2.5)) { t.senast[namn] = nu; t.koBubblor.push({ src: pic, profil: profil, tidigast: nu + Math.random() * 2.8 }); if (t.koBubblor.length > (t.tio ? 12 : 6)) { var bort = t.koBubblor.findIndex(function (b) { return !b.milstolpe && !b.stjarna && !b.serie; }); if (bort >= 0) t.koBubblor.splice(bort, 1); } }
+    // DET STORA SAMLINGSHJÄRTAT ÄR AVSTÄNGT i den här modellen (2026-11-29): likes bygger aldrig formationen,
+    // oavsett fountainPopEvery i äldre layouter. Banorna och glitterpoppen är finalen nu.
     starta();
+  }
+  // En tittare som varit tyst i TYST_S s (inget i kön, i luften eller väntande) lämnar plats och färg.
+  function aktiva(t, nu) {
+    var lever = new Set();
+    t.ko.forEach(function (p) { if (p) lever.add(p); });
+    t.hj.concat(t.bubblor, t.koBubblor).forEach(function (o) { if (o.profil) lever.add(o.profil); });
+    t.tittarfarger.forEach(function (p, k) { if (!lever.has(p) && !(nu - p.sist < TYST_S)) t.tittarfarger.delete(k); });
+    return Array.from(t.tittarfarger.values());
+  }
+  function nyTittare(t, nu) {
+    var andra = aktiva(t, nu);
+    if (!andra.length) t.tio = false;
+    // Sjätte tittaren: över till tio banor. De fem som redan flyger flyttar till varannan plats, och färgen följer
+    // med dem, så ingen byter färg mitt i skuren.
+    if (!t.tio && andra.length >= 5) { t.tio = true; andra.forEach(function (p) { p.plats = Math.min(9, p.plats * 2); }); }
+    var antal = t.tio ? 10 : 5, tagna = new Set(andra.map(function (p) { return p.plats; })), plats = -1, basta = -1;
+    for (var i = 0; i < antal; i++) {
+      if (tagna.has(i)) continue;
+      var avst = andra.reduce(function (m, p) { return Math.min(m, Math.abs(p.plats - i)); }, 99);
+      if (!t.tio) { plats = i; break; }                  // fem banor: i tur och ordning, som i förhandsvisningen
+      if (avst > basta) { basta = avst; plats = i; }     // tio banor: den lediga platsen längst från de andra
+    }
+    if (plats < 0) plats = andra.length % antal;           // fler än tio samtidigt: delar bana
+    var fargerTagna = new Set(andra.map(function (p) { return p.fnr; })), fnr = 0;
+    while (fargerTagna.has(fnr)) fnr++;
+    return { plats: plats, fnr: fnr, hjartan: 0, bild: '', sist: nu };
+  }
+  // Tittarens färg: paletten i tur och ordning, och när den tar slut samma färger ljusare och sedan mörkare —
+  // tio tittare får tio olika färger även i en palett med fyra.
+  function tittarFarg(f, n) {
+    if (n < f.length) return f[n];
+    var varv = Math.floor(n / f.length);
+    return blanda(f[n % f.length], varv % 2 ? '#ffffff' : '#000000', varv % 2 ? 0.42 : 0.34);
   }
   function nyGlitter(x, y, vx, vy, liv) { return { x: x, y: y, vx: vx, vy: vy, liv: liv, c: ['#ffb3ea', '#ff4fd8', '#c9a0ff', '#ffffff', '#ffb347', '#7fb2ff'][Math.floor(Math.random() * 6)], sz: 0.8 + Math.random() * 1.8 }; }
 
 
   // ---- RITNINGEN (canvas, sprites med inbakad glöd) --------------------------------------------
-  var SPRITES = {};
+  // STIL sätts av rita() för den widget som ritas just nu, så alla sprite()-anrop i en bildruta får dess modell.
+  var SPRITES = {}, STIL = 'glass';
   function sprite(c) {
-    if (SPRITES[c]) return SPRITES[c];
+    var key = STIL + ':' + c;
+    if (SPRITES[key]) return SPRITES[key];
     var s = 96, cv = document.createElement('canvas'); cv.width = cv.height = s; var x = cv.getContext('2d');
     x.translate(s / 2, s / 2); x.scale(2.2, 2.2); x.translate(-12, -11.5);
     var p = new Path2D(HJARTSTIG), g = x.createLinearGradient(0, 1, 0, 21.5);
-    g.addColorStop(0, blanda(c, '#ffffff', 0.7)); g.addColorStop(0.45, c); g.addColorStop(1, blanda(c, '#000000', 0.45));
-    x.shadowColor = c; x.shadowBlur = 9; x.fillStyle = g; x.fill(p); x.shadowBlur = 0;
-    x.lineWidth = 0.45; x.strokeStyle = 'rgba(255,255,255,.55)'; x.stroke(p);
-    x.globalAlpha = 0.75; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(7.5, 6, 2.6, 1.5, -0.5, 0, 6.28); x.fill();
-    return (SPRITES[c] = cv);
+    if (STIL === 'neon') {
+      x.strokeStyle = c; x.lineWidth = 1.65; x.shadowColor = c; x.shadowBlur = 7; x.stroke(p);
+      x.shadowBlur = 0; x.strokeStyle = blanda(c, '#ffffff', 0.66); x.lineWidth = 0.58; x.stroke(p);
+    } else if (STIL === 'comic') {
+      x.lineJoin = 'round';
+      x.strokeStyle = '#221128'; x.lineWidth = 3; x.stroke(p);
+      x.fillStyle = c; x.fill(p);
+      x.strokeStyle = '#fff4ff'; x.lineWidth = 1.6; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(4, 8); x.quadraticCurveTo(4, 4, 8, 4); x.stroke();
+    } else if (STIL === 'split') {
+      x.save(); x.clip(p);
+      x.fillStyle = c; x.fillRect(0, 0, 12, 24);
+      x.fillStyle = blanda(c, '#000000', 0.53); x.fillRect(12, 0, 12, 24);
+      x.fillStyle = blanda(c, '#ffffff', 0.8); x.fillRect(11, 0, 1.6, 24);
+      x.restore(); x.lineWidth = 0.9; x.strokeStyle = '#fff4ff'; x.stroke(p);
+    } else if (STIL === 'chrome') {
+      g.addColorStop(0, blanda(c, '#000000', 0.42)); g.addColorStop(0.38, '#fff4ff');
+      g.addColorStop(0.47, blanda(c, '#ffffff', 0.55)); g.addColorStop(0.49, blanda(c, '#000000', 0.65));
+      g.addColorStop(0.83, c); g.addColorStop(1, blanda(c, '#ffffff', 0.6));
+      x.fillStyle = g; x.fill(p);
+      x.strokeStyle = '#fff4ff'; x.lineWidth = 0.85; x.stroke(p);
+    } else {
+      g.addColorStop(0, blanda(c, '#ffffff', 0.7)); g.addColorStop(0.45, c); g.addColorStop(1, blanda(c, '#000000', 0.45));
+      x.shadowColor = c; x.shadowBlur = 2; x.fillStyle = g; x.fill(p); x.shadowBlur = 0;
+      x.lineWidth = 0.65; x.strokeStyle = 'rgba(255,255,255,.72)'; x.stroke(p);
+      x.globalAlpha = 0.75; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(7.5, 6, 2.6, 1.5, -0.5, 0, 6.28); x.fill();
+    }
+    var nycklar = Object.keys(SPRITES); if (nycklar.length > 400) delete SPRITES[nycklar[0]];
+    return (SPRITES[key] = cv);
   }
   var ease = function (t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3); };
   var io = function (t) { return t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 
   function steg(w, t, nu, dt) {
     var f = farger(w);
-    // KÖN: ett hjärta eller en profilbild var 0,12 s, i tur och ordning. Profilbilder går före när
+    // KÖN: släpp hjärtan och profilbilder med varierat mellanrum. Profilbilder går före när
     // taket tillåter; stjärnans serie väntar en sekund mellan bilderna.
     t.utslapp = (t.utslapp || 0) + dt;
-    var vanliga = t.bubblor.filter(function (b) { return !b.stjarna && !b.serie; }).length, tak = Math.max(1, Number(w.fountainMaxAvatars) || 4);
+    var vanliga = t.bubblor.filter(function (b) { return !b.stjarna && !b.serie; }).length, tak = Math.max(t.tio ? 10 : 1, Number(w.fountainMaxAvatars) || 5);
     // PROFILBILDERNA ÄR DUBBELT SÅ BREDA SOM HJÄRTANA, och alla kvarvarande överlapp låg hos dem
     // (uppmätt: hjärta–hjärta 0). Därför: minst 0,6 s mellan två bilder, en bild tar den bana som
     // ligger längst från bilderna i luften, och hjärtan som släpps strax efter en bild håller sig
     // minst tre banor ifrån den.
     var nara = function (b, grans) { return t.bubblor.some(function (o) { return nu - o.start < grans * o.dur && Math.abs(o.bana - b) < 0.3; }); };
-    while (t.utslapp > 0.12 && !t.form && (t.ko > 0 || t.koBubblor.length)) {
-      var n = t.slot = (t.slot || 0) + 1, nasta = t.koBubblor[0];
-      var bildOk = nasta && nu - (t.bildTid || 0) > 0.6 && (nasta.stjarna || (nasta.serie ? nu - (t.serieTid || 0) > 1.1 : vanliga < tak));
+    var paus = t.utslappsPaus || 0.18;
+    while (t.utslapp > paus && !t.form && (t.ko.length || t.koBubblor.length)) {
+      var n = t.slot = (t.slot || 0) + 1;
+      var bildIndex = t.koBubblor.findIndex(function (bild) {
+        return nu >= (bild.tidigast || 0) && (bild.stjarna || (bild.serie ? nu - (t.serieTid || 0) > 1.1 : vanliga < tak));
+      });
+      var bildOk = bildIndex >= 0 && nu - (t.bildTid || 0) > (t.bildPaus || 0);
       t.utslapp = 0;
+      // Tio banor släpper nästan dubbelt så tätt totalt; varje bana har ändå sitt eget mellanrum (0,38 s +) nedan.
+      t.utslappsPaus = (0.14 + Math.random() * 0.16) * (t.tio ? 0.55 : 1);
       if (bildOk) {
-        var bb = 0, basta = -1;
-        if (!nasta.stjarna) for (var k = 0; k < BANOR; k++) {
+        var nasta = t.koBubblor.splice(bildIndex, 1)[0];
+        if (nasta.milstolpe) { nasta.profil.pausTill = nu + 1.05; t.studsar = (t.studsar || 0) + 1; }
+        var bb = nasta.profil ? tittarBana(t, nasta.profil) : 0, basta = -1;
+        if (!nasta.profil && !nasta.stjarna) for (var k = 0; k < BANOR; k++) {
           var kand = bana(n + k), avst = t.bubblor.reduce(function (m, o) { return nu - o.start < o.dur * 0.9 ? Math.min(m, Math.abs(o.bana - kand)) : m; }, 9);
           if (avst > basta) { basta = avst; bb = kand; }
         }
-        t.koBubblor.shift(); t.bildTid = nu; if (!nasta.stjarna && !nasta.serie) vanliga++; else t.serieTid = nu;
-        t.bubblor.push({ bana: nasta.stjarna ? 0 : bb, start: nu, dur: STIG * (nasta.stjarna ? 1.3 : 1.08), r: nasta.stjarna ? 30 : 21,
-          src: nasta.src, stjarna: !!nasta.stjarna, serie: !!nasta.serie, wob: Math.random() * 6.28,
-          ring: nasta.stjarna ? '#ffd34d' : RINGAR[Math.floor(Math.random() * RINGAR.length)] });
-      } else if (t.ko > 0) {
-        // Ligger banan nära en färsk profilbild väntar hjärtat en takt i stället för att byta bana:
-        // ett bytt bana-nummer bröt fyra-banor-isär-mönstret (uppmätt: hjärta–hjärta 0 -> 93 par).
-        if (nara(bana(n), 0.25)) continue;
-        t.ko--;
-        var hb = bana(n);
-        t.hj.push({ bana: hb, start: nu, dur: STIG * (0.94 + (n % 5) * 0.03), farg: f[n % f.length], wob: Math.random() * 6.28, s: 14 + ((n * 7) % 5) * 3.5 });
+        t.bildTid = nu; t.bildPaus = 0.22 + Math.random() * 0.43;
+        if (!nasta.stjarna && !nasta.serie) vanliga++; else t.serieTid = nu;
+        var tio = !!(nasta.profil && t.tio), radie = nasta.profil ? (tio ? 12 : nasta.stjarna ? 20 : 18) : (nasta.stjarna ? 30 : 21);
+        t.bubblor.push({ bana: bb, fastBana: !!nasta.profil, tio: tio, profil: nasta.profil || null, start: nu, dur: STIG * PROFILERNAS_STIG * (nasta.profil ? 0.94 + Math.random() * 0.12 : nasta.stjarna ? 1.3 : 1.08), stigandel: PROFILERNAS_STIG, r: radie,
+          src: nasta.src, stjarna: !!nasta.stjarna, serie: !!nasta.serie, milstolpe: !!nasta.milstolpe, wob: Math.random() * 6.28,
+          ring: nasta.profil ? tittarFarg(f, nasta.profil.fnr) : nasta.stjarna ? '#ffd34d' : RINGAR[Math.floor(Math.random() * RINGAR.length)] });
+      } else if (t.ko.length) {
+        var reservbana = bana(n);
+        var senaste = new Map();
+        t.hj.forEach(function (h) { senaste.set(h.bana, h); });
+        var seddaBanor = new Set(), hogstaVikt = -Infinity, plats = -1;
+        t.ko.forEach(function (profil, index) {
+          if (profil && nu < profil.pausTill) return;
+          var bana = profil ? tittarBana(t, profil) : reservbana;
+          if (seddaBanor.has(bana)) return;
+          seddaBanor.add(bana);
+          var forra = senaste.get(bana);
+          var vantat = forra ? nu - forra.start : 2;
+          if (vantat < (forra ? 0.38 + forra.wob * 0.065 : 0) || nara(bana, profil ? 0.07 : 0.25)) return;
+          var vikt = Math.random() + Math.min(vantat, 2) * 0.23;
+          if (vikt > hogstaVikt) {
+            hogstaVikt = vikt;
+            plats = index;
+          }
+        });
+        if (plats < 0) continue;
+        var profil = t.ko.splice(plats, 1)[0];
+        var farg = profil ? tittarFarg(f, profil.fnr) : f[n % f.length];
+        var hb = profil ? tittarBana(t, profil) : reservbana;
+        t.hj.push({ bana: hb, fastBana: !!profil, tio: !!(profil && t.tio), profil: profil, start: nu, dur: STIG * HJARTANS_STIG * (0.96 + Math.random() * 0.08), stigandel: HJARTANS_STIG, farg: farg, wob: Math.random() * 6.28, s: 14 + ((n * 7) % 5) * 3.5 });
+        if (profil && ++profil.hjartan % 10 === 0 && profil.bild && w.fountainAvatarHearts !== false) {
+          profil.pausTill = Infinity;
+          t.koBubblor.push({ src: profil.bild, profil: profil, milstolpe: true, tidigast: nu + Math.random() * 0.7 });
+        }
       } else break;
     }
-    if (t.ko > 40) t.ko = 40;
     t.hj = t.hj.filter(function (h) { return nu - h.start < h.dur; });
     t.bubblor = t.bubblor.filter(function (b) { return nu - b.start < b.dur; });
     t.tempo = Math.max(0, t.tempo - dt * 0.3);
@@ -293,7 +399,7 @@
       }
       if (t.form.pop && nu - t.form.pop > 2.2) t.form = null;
     }
-    t.aktiv = !!(t.hj.length || t.bubblor.length || t.glitter.length || t.ko > 0 || t.form || t.tempo > 0.02);
+    t.aktiv = !!(t.hj.length || t.bubblor.length || t.glitter.length || t.ko.length || t.form || t.tempo > 0.02);
   }
 
   // STIGNINGEN (2026-10-05, Davids "rörelse gillar inte jag"). Förut flög ett hjärta till en plats i
@@ -303,28 +409,64 @@
   //   svävning med egen gungning och lutning som växer med höjden, mjuk uttoning de sista 20 %.
   // BANORNA: nio, som breder ut sig i V:ets form. Den n:te som släpps tar bana (4n mod 9), så två
   // som släpps efter varandra hamnar fyra banor isär; samma bana återkommer först nio utsläpp senare.
-  var STIG = 4.4, TOPP_Y = 70, BANOR = 9;
+  var STIG = 14, TOPP_Y = 70, BANOR = 9;
+  // Ge hjärtat och poppgnistorna plats under höjdgränsen.
+  var HJARTANS_STIG = (SPETS - (BAS_H * 0.6 + 36)) / (SPETS - TOPP_Y);
+  var PROFILERNAS_STIG = (SPETS - (BAS_H * 0.6 + 56)) / (SPETS - TOPP_Y);
   function bana(n) { return (((n * 4) % BANOR) - (BANOR - 1) / 2) / ((BANOR - 1) / 2); }
+  // Banans mitt = CX + bana · 122. Fem banor: 61 px isär. Tio banor: 40 px isär.
+  function tittarBana(t, p) { return t.tio ? (p.plats % 10 - 4.5) * (40 / 122) : (p.plats % 5 - 2) / 2; }
   function stigLage(o, nu) {
     var p = (nu - o.start) / o.dur; if (p < 0 || p >= 1) return null;
-    var f = 1 - Math.pow(1 - p, 1.8), y = SPETS - (SPETS - TOPP_Y) * f;
+    var flyt = p + Math.sin(p * Math.PI) * (o.wob / 6.28 - 0.5) * 0.18;
+    var f = flyt * (o.stigandel || 1), y = SPETS - (SPETS - TOPP_Y) * f;
     var hojd = Math.min(1, (SPETS - y) / (SPETS - TOPP)), halv = 8 + 188 * hojd;
-    var fas = nu * (1.1 + (o.wob % 1) * 0.7) + o.wob, x = CX + o.bana * halv * 0.9 + Math.sin(fas) * (1.5 + 4.5 * hojd);
-    var inn = Math.min(1, p / 0.1), ut = p > 0.8 ? (1 - p) / 0.2 : 1;
-    return { x: x, y: y, hojd: hojd, inn: inn, alfa: Math.min(1, inn * 2.5) * ut, vaxt: 0.3 + 0.7 * ease(inn), krymp: 0.7 + 0.3 * ut,
+    var fas = nu * (1.1 + (o.wob % 1) * 0.7) + o.wob;
+    var startbredd = 185 * (1 - hojd);
+    var mitt = CX + o.bana * (o.fastBana ? 122 : halv * 0.9 + startbredd);
+    var inn = Math.min(1, p / 0.1);
+    var pop = Math.max(0, (nu - o.start - o.dur + 0.65) / 0.65);
+    // Vågen varierar lite inom tittarens bana och dämpas när bubblan växer vid poppen.
+    var vag = Math.sin(p * Math.PI * (2.8 + o.wob * 0.33) + o.bana * Math.PI / 2 + o.wob * 0.2) * (o.tio ? 4 : 6 + o.wob / 2) * (1 - ease(pop / 0.27));
+    var x = mitt + (o.fastBana ? vag : Math.sin(fas) * (1.5 + 4.5 * hojd));
+    var ut = 1 - ease(Math.max(0, (pop - 0.27) / 0.38));
+    var popSkala = pop < 0.27 ? 1 + 0.32 * ease(pop / 0.27) : 1.32 * (0.45 + 0.55 * ut);
+    return { x: x, y: y, banmitt: o.fastBana ? mitt : null, hojd: hojd, inn: inn, pop: pop, alfa: Math.min(1, inn * 2.5) * ut, vaxt: 0.3 + 0.7 * ease(inn), krymp: popSkala,
       rot: Math.sin(fas + 0.6) * 0.16 * Math.min(1, hojd * 3), andas: 1 + Math.sin(nu * 2.1 + o.wob * 3) * 0.04 };
   }
   function hjartLage(t, h, nu) {
     var L = stigLage(h, nu); if (!L) return { x: 0, y: 0, sz: 0, r: 0, alfa: 0, u: 1, rot: 0 };
     var sz = h.s * L.vaxt * L.krymp * L.andas, alfa = L.alfa;
     if (t.form) alfa *= Math.max(0, 1 - (nu - t.form.start) / 0.6);
-    return { x: L.x, y: L.y, sz: sz, r: sz * 0.55, alfa: alfa, u: L.inn, rot: L.rot };
+    var svaj = h.fastBana ? 0 : Math.sin(nu * 1.3 + h.wob) * 9 * L.hojd;
+    return { x: L.x + svaj, y: L.y, banmitt: L.banmitt, sz: sz, r: sz * 0.55, alfa: alfa, u: L.inn, rot: L.rot, pop: t.form ? 0 : L.pop };
   }
   function bubblaLage(t, b, nu) {
     var L = stigLage(b, nu); if (!L) return null;
     var alfa = L.alfa;
     if (t.form) alfa *= Math.max(0, 1 - (nu - t.form.start) / 0.6);
-    return { x: L.x, y: L.y, r: b.r * L.vaxt * L.krymp, alfa: alfa, u: L.inn };
+    return { x: L.x, y: L.y, banmitt: L.banmitt, r: b.r * L.vaxt * L.krymp, alfa: alfa, u: L.inn, pop: t.form ? 0 : L.pop };
+  }
+
+  function ritaGnistor(x, lage, farg, fas) {
+    var intro = lage.u < 0.45;
+    var tid = intro ? lage.u / 0.45 : (lage.pop - 0.25) / 0.75;
+    if (!(tid > 0 && tid < 1)) return;
+    var avstand = lage.r + 5 + ease(tid) * (intro ? 12 : 27);
+    x.save();
+    x.globalAlpha = (1 - tid) * (intro ? 0.45 : 0.95);
+    for (var i = 0; i < (intro ? 3 : 6); i++) {
+      var vinkel = fas + i * Math.PI / 3;
+      var gx = lage.x + Math.cos(vinkel) * avstand, gy = lage.y + Math.sin(vinkel) * avstand;
+      var storlek = (i % 2 ? 2.3 : 4) * (1 - tid * 0.55);
+      if (lage.banmitt != null && Math.abs(gx - lage.banmitt) + storlek > 30) continue;
+      x.fillStyle = i % 2 ? farg : '#fff2fa';
+      x.beginPath();
+      x.moveTo(gx, gy - storlek); x.lineTo(gx + storlek * 0.55, gy);
+      x.lineTo(gx, gy + storlek); x.lineTo(gx - storlek * 0.55, gy);
+      x.closePath(); x.fill();
+    }
+    x.restore();
   }
 
   function rita(w, t, cv, nu) {
@@ -333,32 +475,43 @@
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     var x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
     box.classList.toggle('lfp-live', t.aktiv);
+    STIL = modell(w);
     var still = box.querySelector('.lfp-still'); if (still) still.style.opacity = t.aktiv ? '0' : '';
     if (!t.aktiv) return;
     // designens rum -> boxen: bredden styr, nederkanten ligger kvar i botten (portalen)
     var k = W / BAS_B; x.setTransform(k * dpr, 0, 0, k * dpr, 0, (H - BAS_H * k) * dpr);
-    var styrka = Math.max(t.tempo, t.form ? 0.25 : 0);
-    var hal = x.createRadialGradient(216, 718, 0, 216, 718, 90); hal.addColorStop(0, 'rgba(255,79,216,' + (0.25 + styrka * 0.5) + ')'); hal.addColorStop(1, 'rgba(122,28,255,0)');
-    x.fillStyle = hal; x.beginPath(); x.ellipse(216, 718, 95, 24, 0, 0, 6.28); x.fill();
-    x.globalAlpha = 0.5 + styrka * 0.5; x.shadowColor = '#ff4fd8'; x.shadowBlur = 12; x.strokeStyle = '#ff7ae0'; x.lineWidth = 2; x.beginPath(); x.ellipse(216, 722, 65, 11, 0, 0, 6.28); x.stroke(); x.shadowBlur = 0;
-    for (var s = 0; s < 7; s++) {
-      var h = (120 + s * 55) * t.tempo; if (h < 2) continue;
-      var g = x.createLinearGradient(0, 722 - h, 0, 722); g.addColorStop(0, 'rgba(255,122,224,0)'); g.addColorStop(0.8, 'rgba(255,190,240,.75)'); g.addColorStop(1, '#fff');
-      x.globalAlpha = 0.55; x.fillStyle = g; x.fillRect(216 + (s - 3) * 3.2 - 1.2, 722 - h, 2.4, h);
-    }
     t.glitter.forEach(function (g) { x.globalAlpha = Math.max(0, Math.min(1, g.liv)); x.fillStyle = g.c; x.beginPath(); x.arc(g.x, g.y, g.sz, 0, 6.28); x.fill(); });
     // Flygande hjärtan ritas FÖRST, alltså bakom de som landat: ett hjärta på väg ut passerar bakom
     // grannarna i stället för över dem (förut ritades det nyaste överst).
     t.hj.map(function (h) { return { h: h, L: hjartLage(t, h, nu) }; }).sort(function (p, q) { return (p.L.u < 1 ? 0 : 1) - (q.L.u < 1 ? 0 : 1); }).forEach(function (o) {
       var h = o.h, L = o.L;
+      ritaGnistor(x, L, h.farg, h.wob);
       if (L.alfa <= 0.01) return;
       x.globalAlpha = L.alfa; x.save(); x.translate(L.x, L.y); x.rotate(L.rot); x.drawImage(sprite(h.farg), -L.sz, -L.sz, L.sz * 2, L.sz * 2); x.restore();
     });
     t.bubblor.forEach(function (b) {
-      var L = bubblaLage(t, b, nu); if (!L || L.alfa <= 0.01) return;
+      var L = bubblaLage(t, b, nu); if (!L) return;
+      ritaGnistor(x, L, b.ring, b.wob);
+      if (L.alfa <= 0.01) return;
       // r växer från ~3 px: alla radier nedan golvas, för arc() KASTAR på negativ radie och stoppar
       // då hela ritloopen (fontänen frös med kön växande, uppmätt 2026-10-05).
       var px = L.x, py = L.y, r = Math.max(5, L.r), alfa = L.alfa, rr = function (v) { return Math.max(0.5, v); };
+      var alder = nu - b.start;
+      if (b.milstolpe && alder < 1.6) {
+        var studs = Math.sin(Math.PI * Math.min(1, alder / 0.75));
+        py -= 5 * studs;
+        r *= 1 + 0.16 * studs;
+        var mitt = L.banmitt ?? L.x;
+        var sida = b.tio ? 15 : 18 + 5 * ease(alder / 0.75), hh = b.tio ? 8 : 13;
+        var liten = sprite(b.ring);
+        x.save();
+        x.globalAlpha = alfa * Math.min(1, alder / 0.18, (1.6 - alder) / 0.45);
+        for (var riktning = -1; riktning <= 1; riktning += 2) {
+          var hx = mitt + riktning * sida, hy = py + 7 + riktning * Math.sin(alder * 5) * 4;
+          x.drawImage(liten, hx - hh, hy - hh, hh * 2, hh * 2);
+        }
+        x.restore();
+      }
       var ringB = b.stjarna ? 3.5 : 2.5;
       x.globalAlpha = alfa; x.save(); x.shadowColor = b.ring; x.shadowBlur = b.stjarna ? 12 : 5; x.strokeStyle = b.ring; x.lineWidth = ringB; x.beginPath(); x.arc(px, py, rr(r - ringB / 2), 0, 6.28); x.stroke(); x.shadowBlur = 0;
       x.fillStyle = '#120a1f'; x.beginPath(); x.arc(px, py, rr(r - 2.5), 0, 6.28); x.fill();
@@ -462,13 +615,13 @@
     props = function () {
       var w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
       if (!arPortal(w)) return forraProps();
-      var pal = w.fountainPalette || 'portal', per = w.fountainPerLike || 6, varje = Number.isFinite(Number(w.fountainPopEvery)) ? Number(w.fountainPopEvery) : 1000;
+      var pal = w.fountainPalette || 'portal', per = w.fountainPerLike || 6, stil = modell(w);
       var sektion = function (rubrik, html) { return typeof pgSection === 'function' ? pgSection(rubrik, html, true) : '<div class="property-group"><h4>' + rubrik + '</h4>' + html + '</div>'; };
       var innehall = '<label>Färgpalett<select id="lfpPalett">' + Object.keys(PALETTNAMN).map(function (k) { return '<option value="' + k + '"' + (k === pal ? ' selected' : '') + '>' + PALETTNAMN[k] + '</option>'; }).join('') + '</select></label>'
         + '<label class="range-label">Hjärtan per like-paket (max) <b>' + per + '</b><input id="lfpPer" type="range" min="1" max="15" value="' + per + '"></label>'
         + '<label class="switch-row">Tittarens profilbild stiger med<input id="lfpBubblor" type="checkbox"' + (w.fountainAvatarHearts === false ? '' : ' checked') + '><i></i></label>'
-        + '<label>Stort hjärta poppar var … like (0 = av)<input id="lfpPop" type="number" min="0" step="50" value="' + varje + '"></label>'
-        + '<div class="switch-row"><button id="lfpTest" type="button">♥ Testa (15 likes)</button><button id="lfpTestPop" type="button">✦ Testa stora hjärtat</button></div>';
+        + '<label>Hjärtmodell<select id="lfpModell">' + Object.keys(MODELLER).map(function (k) { return '<option value="' + k + '"' + (k === stil ? ' selected' : '') + '>' + MODELLER[k] + '</option>'; }).join('') + '</select></label>'
+        + '<div class="switch-row"><button id="lfpTest" type="button">♥ Testa (15 likes)</button></div>';
       return '<h3>LIKE FOUNTAIN · PORTAL</h3><div class="template-badge">LIVE · STIGER NÄR TITTARNA TAPPAR</div><div hidden><input id="pt" value="' + saker(w.title || '') + '"><input id="pv" value=""></div>'
         + sektion('INNEHÅLL', innehall)
         + '<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="' + (w.x || 0) + '"></label><label>Y<input id="propY" type="number" value="' + (w.y || 0) + '"></label><label>Bredd<input id="propWidth" type="number" value="' + (w.width || 360) + '"></label><label>Lager<input id="propLayer" type="number" value="' + (w.layer || 1) + '"></label></div></div><button class="delete" id="del">Ta bort</button>';
@@ -493,9 +646,8 @@
     // Enheten i <b> står kvar medan reglaget dras ("6 st" i panelramen): bara siffran byts.
     if ((el = q('#lfpPer'))) el.oninput = function (e) { w.fountainPerLike = Number(e.target.value) || 6; var b = e.target.parentElement.querySelector('b'); if (b) b.textContent = w.fountainPerLike + String(b.textContent || '').replace(/^[\d.,-]+/, ''); if (typeof save === 'function') save(); };
     if ((el = q('#lfpBubblor'))) el.onchange = function (e) { w.fountainAvatarHearts = e.target.checked; if (typeof save === 'function') save(); };
-    if ((el = q('#lfpPop'))) el.onchange = function (e) { var v = Math.max(0, Math.round(Number(e.target.value) || 0)); w.fountainPopEvery = v; if (typeof save === 'function') save(); };
-    if ((el = q('#lfpTest'))) el.onclick = function () { tappa(w, 15, { username: 'Testtittare', profileImage: 'assets/images/test-profile.svg' }); };
-    if ((el = q('#lfpTestPop'))) el.onclick = function () { var t = till(w.id); t.likesSedanPop = 0; t.form = { start: performance.now() / 1000, hj: [] }; t.aktiv = true; starta(); };
+    if ((el = q('#lfpModell'))) el.onchange = function (e) { w.fountainHeartStyle = MODELLER[e.target.value] ? e.target.value : 'glass'; spara(); };
+    if ((el = q('#lfpTest'))) el.onclick = function () { tappa(w, 15, { username: 'Testtittare', profileImage: 'assets/images/test-profile.svg', __exaktaTesthjartan: true }); };
   }
   function bindKatalog() {
     if (typeof view === 'undefined' || (view !== 'editor' && view !== 'overlay')) return;
@@ -546,7 +698,8 @@
       return n;
     },
     tappa: function (id, antal, e) { var w = widgetar().filter(function (x) { return x.id === id; })[0]; if (w) tappa(w, antal, e); return !!w; },
-    tillstand: function (id) { var t = TILL[id]; return t ? { hjartan: t.hj.length, bubblor: t.bubblor.length, ko: t.ko, form: !!t.form, aktiv: t.aktiv, banor: t.hj.map(function (h) { return h.bana; }).concat(t.bubblor.map(function (b) { return b.bana; })) } : null; },
+    tillstand: function (id) { var t = TILL[id]; return t ? { hjartan: t.hj.length, bubblor: t.bubblor.length, ko: t.ko.length, form: !!t.form, aktiv: t.aktiv, tio: t.tio, studsar: t.studsar || 0,
+      tittare: Array.from(t.tittarfarger.values()).map(function (p) { return { plats: p.plats, fnr: p.fnr, hjartan: p.hjartan, pausad: performance.now() / 1000 < (p.pausTill || 0) }; }), banor: t.hj.map(function (h) { return h.bana; }).concat(t.bubblor.map(function (b) { return b.bana; })) } : null; },
     platser: function () { return PLATS.map(function (p) { return { x: p.x, y: p.y, r: p.r }; }); },
     // ▶ Testa widget på klonen (vyra-fontan-panel.js). spelaPa ställer klonen i klockans lista, tappaPa och
     // stortHjarta gör det knapparna ♥ Testa och ✦ Testa stora hjärtat gjorde — men på klonens id, och glom tar
@@ -557,16 +710,15 @@
       return true;
     },
     tappaPa: function (k, antal, e) { if (!PROV[k.id]) return false; tappa(PROV[k.id], antal, e); return true; },
-    stortHjarta: function (k) {
-      if (!PROV[k.id]) return false;
-      var t = till(k.id); t.likesSedanPop = 0; t.form = { start: performance.now() / 1000, hj: [] }; t.aktiv = true; starta();
-      return true;
-    },
+    // Samlingshjärtat är avstängt i den här modellen (2026-11-29): finns kvar i API:t för äldre anropare.
+    stortHjarta: function () { return false; },
+    MODELLER: MODELLER, modell: modell,
     glom: function (id) { delete PROV[id]; delete TILL[id]; },
     provade: function () { return Object.keys(PROV); },
     // Det stora hjärtats hela förlopp i ms: hjärtana samlas (70 i sekunden), 1,2 s till poppen, 2,2 s uttoning.
     formMs: function () { return Math.round((FORM.mal.length / 70 + 1.2 + 2.2) * 1000); },
-    stigMs: function () { return Math.round(STIG * 1.06 * 1000); },
+    // Längsta stigningen: hjärtan (1,04) och profilbilder (1,06) under höjdgränsen.
+    stigMs: function () { return Math.round(STIG * Math.max(HJARTANS_STIG * 1.04, PROFILERNAS_STIG * 1.06) * 1000); },
     // Exakt det som ritas just nu (designens rum 432×768): för prov och mätning av överlapp.
     ritat: function (id) { var t = TILL[id], nu = performance.now() / 1000; if (!t) return [];
       return t.hj.map(function (h) { var L = hjartLage(t, h, nu); return { typ: 'hjarta', x: L.x, y: L.y, r: L.r, alfa: L.alfa, flyger: L.u < 1 }; })

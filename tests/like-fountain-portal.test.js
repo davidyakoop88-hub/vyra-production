@@ -97,9 +97,12 @@ test('varje like STIGER hela vägen ur portalen — inget parkerar på en plats'
   assert.match(fil, /function stigLage\(o, nu\)/);
   assert.match(fil, /y = SPETS - \(SPETS - TOPP_Y\) \* f/, 'hjärtat ska stiga från portalen till toppen');
   assert.match(fil, /return \(\(\(n \* 4\) % BANOR\)/, 'efterföljande hjärtan ska hamna fyra banor isär');
-  // Stjärnläget: mittbanan, längre stigning, och serien med en sekunds mellanrum.
-  assert.match(fil, /bana: nasta\.stjarna \? 0 : bb/);
-  assert.match(fil, /if \(nara\(bana\(n\), 0\.25\)\) continue;/, 'hjärtan ska vänta en takt vid en färsk profilbild, inte byta bana');
+  assert.match(fil, /nasta\.profil \? tittarBana\(t, nasta\.profil\)/, 'profilbilden ska använda tittarens bana');
+  assert.match(fil, /profil \? tittarBana\(t, profil\) : reservbana/, 'hjärtat ska använda samma bana som profilbilden');
+  // Hjärtmodellerna och tio banor (2026-11-29).
+  assert.match(fil, /glass: 'Glansigt glas', neon: 'Neonkontur', comic: 'Seriehjärta', split: 'Tvåtonat hjärta', chrome: 'Kromhjärta'/);
+  assert.match(fil, /t\.tio \? \(p\.plats % 10 - 4\.5\) \* \(40 \/ 122\) : \(p\.plats % 5 - 2\) \/ 2/, 'fem breda eller tio smala banor');
+  assert.doesNotMatch(fil, /t\.likesSedanPop >= varje/, 'likes ska aldrig starta det stora samlingshjärtat');
   assert.match(fil, /nu - \(t\.serieTid \|\| 0\) > 1\.1/);
   assert.match(fil, /fountainStarLikes\) \|\| 25/);
 });

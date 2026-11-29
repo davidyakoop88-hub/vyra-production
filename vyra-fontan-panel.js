@@ -93,7 +93,7 @@
       { sektion: 6, typ: 'tal', falt: 'fountainParticleSpeed', etikett: 'Partikelhastighet', enhet: '×', legacyId: '#fountainParticleSpeed' },
       aterstall,
     ],
-    utseendeFalt: ['fountainPalette', 'fountainColor', 'fountainColor2', 'fountainCustomPalette', 'fountainPreset', 'fountainMotion',
+    utseendeFalt: ['fountainHeartStyle', 'fountainPalette', 'fountainColor', 'fountainColor2', 'fountainCustomPalette', 'fountainPreset', 'fountainMotion',
       'fountainSize', 'fountainSpeed', 'fountainHeight', 'fountainDrift', 'fountainPopEntrance', 'fountainPopDuration',
       'fountainParticleCount', 'fountainParticleSize', 'fountainParticleSpeed', ...POP.map(p => p[0]), 'inheritBrandKit'],
   });
@@ -115,9 +115,9 @@
     kontroller: [
       { sektion: 2, typ: 'tal', falt: 'fountainPerLike', etikett: 'Hjärtan per like-paket', enhet: 'st', legacyId: '#lfpPer' },
       { sektion: 2, typ: 'kryss', falt: 'fountainAvatarHearts', etikett: 'Profilbild stiger med', legacyId: '#lfpBubblor' },
-      { sektion: 2, typ: 'tal', falt: 'fountainPopEvery', etikett: 'Stort hjärta var (likes), 0 = av', legacyId: '#lfpPop' },
       live('Hämtas från sändningen: likes, tittarens namn och profilbild. Hjärtan stiger ur portalen när tittarna tappar.'),
       position,
+      { sektion: 5, typ: 'val', falt: 'fountainHeartStyle', etikett: 'Hjärtmodell', legacyId: '#lfpModell' },
       { sektion: 5, typ: 'val', falt: 'fountainPalette', etikett: 'Färgpalett', legacyId: '#lfpPalett' },
       // Färg 1–3 finns bara i Egna färger (förut gav paletten fasta standardfärger som inte gick att ändra).
       { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Färg 1', standard: '#ff3c88', arv: 'highlight', om: egna },
@@ -219,8 +219,8 @@
     stoppa(nod, k) { if (window.VyraLikeFountain) window.VyraLikeFountain.glom(k); },
   });
 
-  // Portal: fem paket på 1,6 s, hjärtana stiger, sedan det stora hjärtat (om Stort hjärta var … inte är 0).
-  const PORTAL_STEG = 400, PORTAL_FORM = 2400;
+  // Portal: fem paket på 1,6 s och hjärtana stiger klart.
+  const PORTAL_STEG = 400;
   if (!(T.harAdapter && T.harAdapter('portal'))) T.registrera('portal', {
     spela(nod, k, ex, ctl) {
       const P = window.VyraLikePortal;
@@ -230,12 +230,8 @@
       const paket = ex.paket || [3, 3, 3, 3, 3];
       paket.forEach((antal, i) => efter(ctl, i * PORTAL_STEG, () => P.tappaPa(k, antal, tittare(ex))));
       const sista = (paket.length - 1) * PORTAL_STEG;
-      const varje = Number.isFinite(Number(k.fountainPopEvery)) ? Number(k.fountainPopEvery) : 1000;
-      let total;
-      if (varje > 0) {
-        ctl.setTimeout(() => P.stortHjarta(k), sista + PORTAL_FORM);
-        total = sista + PORTAL_FORM + P.formMs();
-      } else total = sista + 700 + P.stigMs();
+      // Det stora samlingshjärtat är avstängt i portalen (2026-11-29): testet slutar när hjärtana stigit klart.
+      const total = sista + 700 + P.stigMs();
       return { entre: 500, visning: total - 1500, utgang: 1000 };
     },
     stoppa(nod, k) { if (window.VyraLikePortal && window.VyraLikePortal.glom) window.VyraLikePortal.glom(k.id); },
