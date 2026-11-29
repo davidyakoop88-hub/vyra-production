@@ -176,10 +176,10 @@ function klocka(win) {
   };
   return { fram, vantande: () => [...timers.values()].filter(t => !t.upprepa).length };
 }
-function rigg({ overlay = false } = {}) {
+function rigg({ overlay = false, langd = 8 } = {}) {
   const h = createDom({ url: 'https://vyralive.app/studio.html' + (overlay ? '?overlay=1' : '') });
   const spelade = [];
-  Object.defineProperty(h.window.HTMLMediaElement.prototype, 'duration', { get() { return 8; }, configurable: true });
+  Object.defineProperty(h.window.HTMLMediaElement.prototype, 'duration', { get() { return langd; }, configurable: true });
   h.window.HTMLMediaElement.prototype.load = function () {};
   h.window.HTMLMediaElement.prototype.pause = function () {};
   h.window.HTMLMediaElement.prototype.play = function () { spelade.push(this.dataset.klipp); return Promise.resolve(); };
@@ -306,6 +306,47 @@ test('dans 4: !d4 spelar klippet på avatar 1, gör ingenting på avatar 2, och 
   assert.deepEqual(spelade, [], 'avatar 2 har ingen dans 4');
   skicka(mod('!f')); await mikro();
   assert.deepEqual(spelade, ['fira'], 'kön fastnar inte');
+});
+
+test('dans 4 klipps inte efter 12 s när klippets längd är okänd när det startar', async () => {
+  // Utan langdMs räknade vakten med 8 s + 4 s marginal och avbröt den 17,25 s långa dansen efter 12 s.
+  const { $, skicka, spelade, k } = rigg({ overlay: true, langd: NaN });
+  skicka(mod('!d4')); await mikro();
+  assert.deepEqual(spelade, ['dance4']);
+  const dans = () => $('.ca-klipp[data-klipp="dance4"]');
+  k.fram(12500);
+  assert.ok(dans().classList.contains('ca-pa'), 'dansen spelar fortfarande efter 12,5 s');
+  k.fram(17250 + 4000 - 12500 + 100);
+  assert.equal($('.ca-klipp.ca-pa'), null, 'vakten avslutar till sist ett klipp som aldrig sa ended');
+});
+
+test('varje klipp längre än vaktens reserv har en langdMs som räcker', () => {
+  // Läser Duration ur webm-filens Info-element (TimecodeScale räknas in) och jämför med vaktens
+  // reserv i chattavatar.js: 8 s + VAKT_EXTRA_MS när videons längd inte går att läsa.
+  const webmMs = fil => {
+    const b = fs.readFileSync(fil).subarray(0, 8192); let skala = 1e6, langd = null;
+    for (let i = 0; i < b.length - 12; i++) {
+      if (b[i] === 0x2A && b[i + 1] === 0xD7 && b[i + 2] === 0xB1) { const n = b[i + 3] & 0x0f; let v = 0; for (let j = 0; j < n; j++) v = v * 256 + b[i + 4 + j]; skala = v; }
+      if (b[i] === 0x44 && b[i + 1] === 0x89) { if (b[i + 2] === 0x88) langd = b.readDoubleBE(i + 3); else if (b[i + 2] === 0x84) langd = b.readFloatBE(i + 3); }
+    }
+    return langd == null ? null : langd * skala / 1e6;
+  };
+  const kalla = fs.readFileSync(path.join(ROT, 'chattavatar.js'), 'utf8');
+  const extra = Number(/VAKT_EXTRA_MS = (\d+)/.exec(kalla)[1]);
+  assert.ok(kalla.includes('(k.langdMs || 8000)) + VAKT_EXTRA_MS'), 'vakten läser langdMs');
+  const { CA, h } = rigg();
+  const M = h.window.VyraChattavatarModell;
+  let provade = 0;
+  for (const m of Object.keys(CA.MODELLER)) {
+    for (const [nyckel, fil] of Object.entries(CA.filerFor(m).klipp)) {
+      const ms = webmMs(path.join(ROT, fil));
+      assert.ok(ms > 0, fil + ': ingen längd i filen'); provade++;
+      if (ms <= 8000 + extra) continue;
+      for (const [cmd, kom] of Object.entries(M.KOMMANDON).filter(([, x]) => x.klipp === nyckel))
+        assert.ok(kom.langdMs >= ms, `${cmd} (${fil}, ${ms} ms) behöver langdMs >= ${ms}`);
+    }
+  }
+  assert.ok(provade > 10, 'klippen hittades');
 });
 
 test('varje avatar är en egen widget: egen nyckel, inget avatarval i panelen', () => {

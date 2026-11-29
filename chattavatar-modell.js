@@ -23,7 +23,9 @@
     '!dansa2':   { klipp: 'dance2', etikett: 'Dans 2',          text: null, dans: true },
     '!dansa3':   { klipp: 'dance3', etikett: 'Dans 3',          text: null, dans: true },
     // Dans 4 (2026-11-10): bara avatar 1 har klippet, bara moderatorer, inte i viloläget.
-    '!dansa4':   { klipp: 'dance4', etikett: 'Dans 4',          text: null, dans: true },
+    // langdMs: klippet är 17,25 s (ffprobe 2026-11-28). Är längden okänd när det startar räknar vakten
+    // annars med 8 s + 4 s marginal och klipper dansen efter 12 s.
+    '!dansa4':   { klipp: 'dance4', etikett: 'Dans 4',          text: null, dans: true, langdMs: 17250 },
     // Kickboxningsshowen (2026-11-10): bara avatar 1 har klippet, bara moderatorer, inte i viloläget.
     '!kickbox':  { klipp: 'kick',   etikett: 'Kickboxning',     text: null, dans: true },
     '!tap':      { klipp: null,     etikett: 'Tap tap',         text: 'Tap tap!' },
