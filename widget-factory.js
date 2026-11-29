@@ -75,7 +75,13 @@
   // familjens format, inte en installning per niva.
   const GE_MATT = { 1: [400, 450], 2: [400, 535], 3: [400, 560], 4: [400, 570] };
   // Gift Campaign · Fokus, Classic, Gåvoflöde: prototypernas bredd (gift-campaign-modeller.js DESIGN).
-  const GCM_BREDD = { fokus: { landscape: 270, portrait: 172 }, classic: { landscape: 290, portrait: 172 }, flode: { landscape: 420, portrait: 140 } };
+  const GCM_BREDD = { fokus: { landscape: 270, portrait: 172 }, classic: { landscape: 290, portrait: 172 }, flode: { landscape: 420, portrait: 140 },
+    // Gåvokarusellen (gift-campaign-karusell.js) har ett format: tre kort i rad, samma i båda orienteringarna.
+    karusell: { landscape: 360, portrait: 360 },
+    // Guldraden (gift-campaign-guldrad.js): fem stillastående guldkort, ett format.
+    guldrad: { landscape: 360, portrait: 360 },
+    // Neonraden (gift-campaign-neonrad.js): fem neonkort som stegar åt vänster, ett format.
+    neonrad: { landscape: 420, portrait: 420 } };
   // Fan Level Up:s hjärtmodeller (fan-hjarta.js): förvald visningstid i sekunder, så att hela
   // tidslinjen — hjärtat landar vid nivåsiffran — hinns med innan uttoningen. Samma tal som
   // modellfilernas `visning` (vaktat av tests/fan-hjarta.test.js).
@@ -725,7 +731,7 @@
       width: GCM_BREDD[v.theme][v.orientation], title: 'Gift Campaign',
       templateTitle: 'GIFT CAMPAIGN', campaignSubtitle: '',
       campaignTheme: v.theme, campaignOrientation: v.orientation,
-      giftCount: 6, accent: '#e8c17d'
+      giftCount: v.theme === 'guldrad' || v.theme === 'neonrad' ? 5 : 6, accent: '#e8c17d'
     }) : ({
       // Liggande var 608 (guld, platina, smaragd) och 430 (ovriga) pa x 70 - hogerkant 678 och 500 i en
       // 432-duk (F02). Guldtrion far 432 pa x 0, samma som passaInNya redan gav i editorn; de ovriga

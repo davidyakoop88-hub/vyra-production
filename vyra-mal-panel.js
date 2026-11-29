@@ -157,7 +157,7 @@
   const KAMPANJTEMA = { gold: 'Guldslöja', platinum: 'Platinum Light', emerald: 'Emerald Mist' };
   const KAMPANJ_ALIAS = { glass: 'platinum', minimal: 'platinum', aurora: 'emerald', 'crystal-garden': 'emerald' };
   // Fokus, Classic och Gåvoflöde (gift-campaign-modeller.js, 2026-11-06) har egna poster längre ned.
-  const KAMPANJMODELLER = { fokus: 'Fokus', classic: 'Classic', flode: 'Gåvoflöde' };
+  const KAMPANJMODELLER = { fokus: 'Fokus', classic: 'Classic', flode: 'Gåvoflöde', karusell: 'Gåvokarusell', guldrad: 'Guldrad', neonrad: 'Neonraden' };
   const kampanjTema = w => { const t = w && w.campaignTheme; return KAMPANJTEMA[t] || KAMPANJMODELLER[t] ? t : KAMPANJ_ALIAS[t] || 'gold'; };
   const orientering = w => (w && w.campaignOrientation === 'portrait' ? 'portrait' : 'landscape');
   const kampanjModell = w => kampanjTema(w) + ':' + orientering(w);
@@ -243,7 +243,47 @@
       utseendeFalt: [],
     };
   }
-  for (const m of Object.keys(KAMPANJMODELLER)) for (const o of ['landscape', 'portrait']) R.definiera(kampanjFokus(m, o));
+  for (const m of ['fokus', 'classic', 'flode']) for (const o of ['landscape', 'portrait']) R.definiera(kampanjFokus(m, o));
+
+  // GÅVOKARUSELLEN (gift-campaign-karusell.js, 2026-11-28). Samma kontroller som modellerna, plus två
+  // egna färger: ljusringen (bara reflexen som löper runt korten) och ramen. Reflexen är CSS, så en ny
+  // färg kräver ingen ny bild. Karusellen har ett format; orienteringen ändrar ingenting och visas inte.
+  function kampanjKarusell(orient) {
+    const post = kampanjFokus('karusell', orient);
+    post.marke = () => KAMPANJMODELLER.karusell;
+    post.kontroller = post.kontroller.filter(k => k.falt !== 'campaignOrientation').concat([
+      { sektion: 5, typ: 'farg', falt: 'karusellRing', etikett: 'Ljusringens färg', standard: '#e9d5ff' },
+      { sektion: 5, typ: 'farg', falt: 'karusellRam', etikett: 'Ramens färg', standard: '#b98cff' },
+    ]);
+    post.utseendeFalt = ['karusellRing', 'karusellRam'];
+    return post;
+  }
+  for (const o of ['landscape', 'portrait']) R.definiera(kampanjKarusell(o));
+
+  // GULDRADEN (gift-campaign-guldrad.js, 2026-11-29). Alltid fem kort, så Antal gåvor och orientering
+  // visas inte. Ett gemensamt färgval för kortens bakgrund och en egen text per kort (rullar i kortet;
+  // tomt fält = gåvans namn).
+  function kampanjGuldrad(orient) {
+    const post = kampanjFokus('guldrad', orient);
+    post.marke = () => KAMPANJMODELLER.guldrad;
+    post.kontroller = post.kontroller.filter(k => k.falt !== 'campaignOrientation' && k.falt !== 'giftCount').concat([
+      { sektion: 5, typ: 'farg', falt: 'guldFarg', etikett: 'Kortens bakgrund', standard: '#e0a52c' },
+      ...[0, 1, 2, 3, 4].map(i => ({ sektion: 2, typ: 'text', falt: 'guldText' + i, etikett: 'Text kort ' + (i + 1) })),
+    ]);
+    post.utseendeFalt = ['guldFarg'];
+    return post;
+  }
+  for (const o of ['landscape', 'portrait']) R.definiera(kampanjGuldrad(o));
+
+  // NEONRADEN (gift-campaign-neonrad.js, 2026-11-29). Alltid fem kort; bild, namn och myntvärde kommer
+  // ur gåvokatalogen via flikraden. Inga egna färger: designen är referensens.
+  function kampanjNeonrad(orient) {
+    const post = kampanjFokus('neonrad', orient);
+    post.marke = () => KAMPANJMODELLER.neonrad;
+    post.kontroller = post.kontroller.filter(k => k.falt !== 'campaignOrientation' && k.falt !== 'giftCount');
+    return post;
+  }
+  for (const o of ['landscape', 'portrait']) R.definiera(kampanjNeonrad(o));
 
   // ---- 2. Panelens tillägg -----------------------------------------------------------------------
   //

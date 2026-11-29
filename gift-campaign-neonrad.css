@@ -1,0 +1,68 @@
+/* GIFT CAMPAIGN · NEONRADEN (gift-campaign-neonrad.js). Måtten är referensens (viewBox 554 × 152):
+   varje gåva är en punkt (kortets mitt) som flyttas och skalas; kortet och bilden ligger runt punkten.
+   Lagerordning inom en gåva: kortet (bakgrund, svep, text, fokuskant) under, gåvobilden över. */
+.vyra-nr { background: transparent; overflow: visible; }
+.vyra-nr .nr-yta { position: relative; overflow: visible; }
+
+.vyra-nr .nr-gava {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  transform-origin: 0 0;
+  transition: transform var(--nr-glid, 500ms) ease, opacity 340ms ease;
+}
+.vyra-nr .nr-gava.nr-hopp { transition: none; }
+.vyra-nr .nr-aktiv { z-index: 2; }
+
+/* Kortet: 84 × 102, rundning 12, mörkblå gradient och neonkant (referensens #card och #rim). */
+.vyra-nr .nr-kort {
+  position: absolute; left: -42px; top: -50px; width: 84px; height: 102px; box-sizing: border-box;
+  border-radius: 12px; border: 1.3px solid transparent;
+  background:
+    linear-gradient(180deg, #1e3670 0%, #101a3c 54%, #080e20 100%) padding-box,
+    linear-gradient(135deg, #88bcff 0%, #424d87 55%, #6e7bea 100%) border-box;
+  z-index: 1;
+}
+.vyra-nr .nr-insida { position: absolute; inset: 0; border-radius: 11px; overflow: hidden; pointer-events: none; }
+/* Det diagonala ljussvepet: ett band med samma lutning som referensens väg (58 px över 102 px). */
+.vyra-nr .nr-svep {
+  position: absolute; top: 0; left: -4px; width: 25px; height: 100%;
+  background: linear-gradient(90deg, rgba(225, 250, 255, 0) 0%, rgba(225, 250, 255, .75) 50%, rgba(225, 250, 255, 0) 100%);
+  transform: translateX(-40px) skewX(-29.6deg);
+  opacity: 0;
+}
+.vyra-nr .nr-aktiv .nr-svep { opacity: 1; animation: nr-svep 900ms ease-out both; }
+@keyframes nr-svep {
+  from { transform: translateX(-40px) skewX(-29.6deg); }
+  to { transform: translateX(132px) skewX(-29.6deg); }
+}
+
+.vyra-nr .nr-namn {
+  position: absolute; left: 4px; right: 4px; top: 54px;
+  font: 700 9px/1.1 Arial, 'Segoe UI', sans-serif; color: #eff7ff; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.vyra-nr .nr-namn.nr-lang { font-size: 7.6px; top: 55px; }
+.vyra-nr .nr-mynt {
+  position: absolute; left: 11px; top: 71px; width: 60px; height: 22px; box-sizing: border-box;
+  border-radius: 8px; background: #080e23;
+  display: flex; align-items: center; padding: 0 6px;
+}
+.vyra-nr .nr-mynt i { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: #ffdc67; box-shadow: 0 0 3px rgba(255, 220, 103, .6); }
+.vyra-nr .nr-mynt b { flex: 1; text-align: center; font: 700 11px/1 Arial, 'Segoe UI', sans-serif; color: #fff6dc; font-variant-numeric: tabular-nums; }
+
+/* Den lysande kanten på kortet i mitten. */
+.vyra-nr .nr-fokus {
+  position: absolute; inset: -1.3px; border-radius: 12px; border: 2.5px solid #bdfbff;
+  opacity: 0; pointer-events: none; transition: opacity 300ms ease;
+}
+.vyra-nr .nr-aktiv .nr-fokus { opacity: 1; filter: drop-shadow(0 0 4px #6eecff); }
+
+/* Gåvobilden: framför ramen och svepet, sticker upp 14 px ovanför kortet och klipps aldrig. */
+.vyra-nr .nr-bild {
+  position: absolute; left: -32px; top: -64px; width: 64px; height: 64px; object-fit: contain;
+  z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .45));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vyra-nr .nr-gava { transition: none; }
+  .vyra-nr .nr-aktiv .nr-svep { animation: none; opacity: 0; }
+}
