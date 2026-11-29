@@ -1,0 +1,58 @@
+/* GIFT CAMPAIGN · GÅVOKARUSELL (gift-campaign-karusell.js). Genomskinlig yta utan rubrik: bara korten.
+   --gck-ram är ramens färg, --gck-ring ljusreflexens. Reflexen är ett koniskt ljus maskat till kortets
+   kant, så en ny färg kräver ingen ny bild. */
+@property --gck-vinkel { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+.vyra-gck { background: transparent; overflow: visible; }
+.vyra-gck .gck-yta { position: relative; overflow: visible; }
+
+.vyra-gck .gck-kort {
+  position: absolute; left: 50%; top: 50%;
+  width: 116px; height: 140px; box-sizing: border-box;
+  padding: 12px 11px 10px;
+  border-radius: 16px;
+  border: 1.5px solid var(--gck-ram, #b98cff);
+  background: linear-gradient(165deg, #2a1a44 0%, #1a1030 55%, #120b22 100%);
+  box-shadow: 0 10px 26px rgba(8, 3, 20, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
+  display: flex; flex-direction: column;
+  transition: transform var(--gck-overgang, 800ms) cubic-bezier(.45, .05, .25, 1),
+              opacity var(--gck-overgang, 800ms) ease;
+  will-change: transform, opacity;
+}
+/* Ett kort på väg runt passerar bakom mitten och tonas ned under resan. */
+.vyra-gck .gck-kort.gck-runt { z-index: 0 !important; }
+
+.vyra-gck .gck-mitt { box-shadow: 0 14px 34px rgba(8, 3, 20, .6), 0 0 22px color-mix(in srgb, var(--gck-ram, #b98cff) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .1); }
+
+/* Ljusreflexen: en ljusbåge som löper runt kanten. */
+.vyra-gck .gck-reflex {
+  position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none;
+  padding: 1.5px;
+  background: conic-gradient(from var(--gck-vinkel),
+    transparent 0deg, transparent 250deg,
+    color-mix(in srgb, var(--gck-ring, #e9d5ff) 40%, transparent) 300deg,
+    var(--gck-ring, #e9d5ff) 340deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 3px var(--gck-ring, #e9d5ff));
+  animation: gck-varv 3.2s linear infinite;
+}
+.vyra-gck .gck-kort:nth-child(2n) .gck-reflex { animation-delay: -1.6s; }
+.vyra-gck .gck-kort:nth-child(3n) .gck-reflex { animation-delay: -0.8s; }
+@keyframes gck-varv { to { --gck-vinkel: 360deg; } }
+
+.vyra-gck .gck-art { flex: 1; display: grid; place-items: center; min-height: 0; }
+.vyra-gck .gck-art img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
+.vyra-gck .gck-namn {
+  font: 700 14px/1.15 Inter, 'Segoe UI', system-ui, sans-serif; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 6px 0 7px;
+}
+.vyra-gck .gck-bar { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.vyra-gck .gck-bar i { display: block; height: 100%; border-radius: inherit; background: var(--gck-ram, #b98cff); transition: width .4s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vyra-gck .gck-kort { transition: none; }
+  .vyra-gck .gck-reflex { animation: none; --gck-vinkel: 300deg; }
+}

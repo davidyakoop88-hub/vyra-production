@@ -732,3 +732,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Ordjakten: nya svåra ord i #833/#834 ändrade widgetens text, referensen var från förra ordlistan
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 178 (filter: ordjakten) — catalog:vyrapaket:ordjakten
+
+## 2026-11-29 — 3 referenser skrivna
+
+- **Motiv:** Nya Gift Campaign-modeller: Gåvokarusell, Guldrad och Neonraden
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 3 av 181 (filter: giftcampaign:karusell,giftcampaign:guldrad,giftcampaign:neonrad) — catalog:giftcampaign:guldrad:landscape, catalog:giftcampaign:karusell:landscape, catalog:giftcampaign:neonrad:landscape

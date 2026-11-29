@@ -342,6 +342,56 @@ const GIFT_CAMPAIGN_REGI = {
 };
 for (const m of ['fokus', 'classic', 'flode']) for (const o of ['landscape', 'portrait']) REGI['catalog:giftcampaign:' + m + ':' + o] = GIFT_CAMPAIGN_REGI;
 
+// GÅVOKARUSELLEN (gift-campaign-karusell.js, 2026-11-28). Korten byter plats var 2,6 s i en JS-klocka och
+// ljusreflexen snurrar i en oändlig CSS-animation. VyraKampanjKarusell.vila() stoppar klockan och ritar
+// utgångsläget (första gåvan i mitten); animationerna avslutas som i modellernas regi.
+// GULDRADEN (gift-campaign-guldrad.js, 2026-11-29). Korten står still; bara texten rullar i en oändlig
+// CSS-animation och räknarna läses i en JS-klocka. vila() stoppar klockan, och animationerna avslutas.
+REGI['catalog:giftcampaign:guldrad:landscape'] = {
+  fas: 'utgangslage', ms: 0,
+  varfor: 'texten rullar i en loop och räknarna läses i en JS-klocka; utgångsläget är deterministiskt',
+  regi: () => {
+    const G = window.VyraKampanjGuldrad;
+    if (!G) return { fel: 'gift-campaign-guldrad.js laddades inte' };
+    const nod = document.querySelector('.vyra-gld[data-id]');
+    if (!nod) return { fel: 'ingen .vyra-gld renderades' };
+    G.vila(nod);
+    void nod.offsetWidth;
+    nod.getAnimations({ subtree: true }).forEach(a => { try { a.finish(); } catch (_) { a.cancel(); } });
+    return { modell: nod.dataset.gcm, kort: nod.querySelectorAll('.gld-kort').length, animationer: nod.getAnimations({ subtree: true }).length };
+  },
+};
+// NEONRADEN (gift-campaign-neonrad.js, 2026-11-29). Raden stegar var 2,3 s i en JS-klocka och mittenkortets
+// ljussvep är en CSS-animation. vila() stoppar klockan och ritar utgångsläget (gåva 3 i mitten).
+REGI['catalog:giftcampaign:neonrad:landscape'] = {
+  fas: 'utgangslage', ms: 0,
+  varfor: 'raden stegar i en JS-klocka och svepet är en CSS-animation; utgångsläget är deterministiskt',
+  regi: () => {
+    const N = window.VyraKampanjNeonrad;
+    if (!N) return { fel: 'gift-campaign-neonrad.js laddades inte' };
+    const nod = document.querySelector('.vyra-nr[data-id]');
+    if (!nod) return { fel: 'ingen .vyra-nr renderades' };
+    N.vila(nod);
+    void nod.offsetWidth;
+    nod.getAnimations({ subtree: true }).forEach(a => { try { a.finish(); } catch (_) { a.cancel(); } });
+    return { modell: nod.dataset.gcm, kort: nod.querySelectorAll('.nr-gava').length, animationer: nod.getAnimations({ subtree: true }).length };
+  },
+};
+REGI['catalog:giftcampaign:karusell:landscape'] = {
+  fas: 'utgangslage', ms: 0,
+  varfor: 'karusellen stegar i en JS-klocka och reflexen snurrar i en loop; utgångsläget är deterministiskt',
+  regi: () => {
+    const K = window.VyraKampanjKarusell;
+    if (!K) return { fel: 'gift-campaign-karusell.js laddades inte' };
+    const nod = document.querySelector('.vyra-gck[data-id]');
+    if (!nod) return { fel: 'ingen .vyra-gck renderades' };
+    K.vila(nod);
+    void nod.offsetWidth;
+    nod.getAnimations({ subtree: true }).forEach(a => { try { a.finish(); } catch (_) { a.cancel(); } });
+    return { modell: nod.dataset.gcm, kort: nod.querySelectorAll('.gck-kort').length, animationer: nod.getAnimations({ subtree: true }).length };
+  },
+};
+
 // ETT KORT PER PALETT (2026-10-11): portalens nio palettkort delar portalens regi — samma canvas,
 // samma deterministiska forhandsbild, bara fargerna skiljer. Utan den har raden hade de nio
 // fotograferats levande (slumpat) och vakten fallit pa brus.

@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 258,
+ "antal": 261,
  "senaste": {
-  "motiv": "Ordjakten: nya svåra ord i #833/#834 ändrade widgetens text, referensen var från förra ordlistan",
-  "nycklar": 1,
-  "filter": "ordjakten",
-  "tid": "2026-11-23T18:57:02.806Z"
+  "motiv": "Nya Gift Campaign-modeller: Gåvokarusell, Guldrad och Neonraden",
+  "nycklar": 3,
+  "filter": "giftcampaign:karusell,giftcampaign:guldrad,giftcampaign:neonrad",
+  "tid": "2026-11-29T00:06:53.126Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1044,6 +1044,18 @@
   },
   "catalog:vyrapaket:chattavatar:3": {
    "matt": "72x130",
+   "fyllnad": 100
+  },
+  "catalog:giftcampaign:guldrad:landscape": {
+   "matt": "360x104",
+   "fyllnad": 100
+  },
+  "catalog:giftcampaign:karusell:landscape": {
+   "matt": "360x190",
+   "fyllnad": 100
+  },
+  "catalog:giftcampaign:neonrad:landscape": {
+   "matt": "420x115",
    "fyllnad": 100
   }
  }
