@@ -235,7 +235,7 @@
     v.onerror = () => klippSlut(true);
     // En omritning kan flytta noden och pausa den mitt i klippet: fortsätt i stället för att börja om.
     v.onpause = () => { if (t.serial === s && !klippKlar && !v.ended && v.isConnected) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
-    planera(t, () => klippSlut(false), (Number(v.duration) > 0 ? v.duration * 1000 : 8000) + VAKT_EXTRA_MS);
+    planera(t, () => klippSlut(false), (Number(v.duration) > 0 ? v.duration * 1000 : (k.langdMs || 8000)) + VAKT_EXTRA_MS);
     try { v.currentTime = 0; } catch (_) {}
     if (v.preload !== 'auto') v.preload = 'auto';
     const p = v.play();
