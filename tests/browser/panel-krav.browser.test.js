@@ -236,7 +236,7 @@ const FYR_MODELLER = [
 //
 // TIDSSTYRT är det som bara verkar när likes eller gåvor kommer: klassiska fontänens grindar (Minsta like-värde,
 // Max profilbilder, Stjärnläge) och popen vid varje like-paket (start, längd, partiklarnas antal, storlek och
-// hastighet), Portalens hjärtan per paket, profilbilden och det stora hjärtat, och burkens Full vid, automatiska
+// hastighet), Portalens hjärtan per paket, profilbilden och hjärtmodellen (som bara syns på stigande hjärtan), och burkens Full vid, automatiska
 // tömning och Töm burken (som bekräftas — provet svarar nej). Varje sådan kontroll mäts i
 // fontan-livevag.browser.test.js genom livevägen; här kräver provet att de verkligen inte syns i vila.
 const FONTAN_SPELAR = 'syns bara när likes eller gåvor kommer — mäts i fontan-livevag.browser.test.js';
@@ -246,7 +246,8 @@ const FONTAN_MODELLER = [
       'fountainParticleCount', 'fountainParticleSize', 'fountainParticleSpeed'].map(id => [id, FONTAN_SPELAR])) },
   ...['portal', 'rainbow', 'neon', 'fire', 'ice', 'gold', 'aurora', 'pastel', 'mono'].map(p => ({ namn: 'Like Fountain Portal · ' + p,
     nyckel: 'catalog:likefountain:portal:' + p, effekt: p === 'aurora', minKontroller: 8, aterstall: { utseende: 'fountainPalette', innehall: 'fountainPerLike' },
-    tidsstyrt: Object.fromEntries(['lfpPer', 'lfpBubblor', 'lfpPop'].map(id => [id, FONTAN_SPELAR])) })),
+    tidsstyrt: Object.assign(Object.fromEntries(['lfpPer', 'lfpBubblor'].map(id => [id, FONTAN_SPELAR])),
+      { lfpModell: 'hjärtmodellen syns bara på stigande hjärtan — mäts i like-fountain-modeller.browser.test.js' }) })),
   ...['lion', 'dragon', 'phoenix', 'panther', 'peacock'].map(m => ({ namn: 'Gift Jar · ' + m, nyckel: 'catalog:giftjar:' + m,
     effekt: m === 'dragon', minKontroller: 8, aterstall: { utseende: 'jarModel', innehall: 'jarCapacity' },
     tidsstyrt: Object.fromEntries(['jarCapacity', 'jarAutoReset', 'pr-jarTom'].map(id => [id, FONTAN_SPELAR])) })),

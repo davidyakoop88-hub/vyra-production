@@ -320,6 +320,27 @@
   var ease = function (t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3); };
   var io = function (t) { return t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 
+  // EN TITTARES BANA: hjärtan och profilbild följer varandra i samma bana. Två saker höll dem isär för
+  // dåligt (CI 2026-11-29, "2 hjärtan/profilbilder ligger på varandra"): 0,38 s mellanrum är bara ~17 px
+  // med den lugna stigningen, och varje hjärta fick egen fart och egen gungning, så ett bakre kunde köra
+  // ikapp ett främre. Nu ärver den som följer efter banans senaste sin gungning (wob) och sin fart, och
+  // släpps först när avståndet räcker även där stigningen är som långsammast och den främre poppar.
+  var hjartR = function (s) { return s * 0.55 * 1.04; };   // ritad radie när hjärtat andas ut
+  function bildRadie(t, b) { return b.profil ? (t.tio ? 12 : b.stjarna ? 20 : 18) : (b.stjarna ? 30 : 21); }
+  function sistIBana(t, bb) {
+    var sist = null;
+    t.hj.concat(t.bubblor).forEach(function (o) { if (o.fastBana && Math.abs(o.bana - bb) < 0.05 && (!sist || o.start > sist.start)) sist = o; });
+    return sist;
+  }
+  function banaKlar(t, bb, rNy, nu) {
+    var s = sistIBana(t, bb); if (!s) return true;
+    var rS = s.r ? s.r + 1.25 : hjartR(s.s);
+    // Den som följer efter går exakt samma kurva, förskjuten i tid. Kurvans långsammaste fart är
+    // medelfarten gånger (1 − π·|avvikelsen|), där avvikelsen kommer av gungningen (stigLage, flyt).
+    var medel = (SPETS - TOPP_Y) * s.stigandel / s.dur, avv = Math.abs(s.wob / 6.28 - 0.5) * 0.18;
+    return nu - s.start >= (rS + rNy + 2) / (medel * (1 - Math.PI * avv));
+  }
+
   function steg(w, t, nu, dt) {
     var f = farger(w);
     // KÖN: släpp hjärtan och profilbilder med varierat mellanrum. Profilbilder går före när
@@ -334,8 +355,12 @@
     var paus = t.utslappsPaus || 0.18;
     while (t.utslapp > paus && !t.form && (t.ko.length || t.koBubblor.length)) {
       var n = t.slot = (t.slot || 0) + 1;
+      // En tittares profilbild delar bana med tittarens hjärtan. Släpps bilden direkt efter ett hjärta i
+      // samma bana startar de på samma punkt och ligger på varandra (CI 2026-11-29, "2 hjärtan/profilbilder
+      // ligger på varandra"), så bilden väntar tills banans senaste hjärta har hunnit en bit upp.
       var bildIndex = t.koBubblor.findIndex(function (bild) {
-        return nu >= (bild.tidigast || 0) && (bild.stjarna || (bild.serie ? nu - (t.serieTid || 0) > 1.1 : vanliga < tak));
+        return nu >= (bild.tidigast || 0) && (!bild.profil || banaKlar(t, tittarBana(t, bild.profil), bildRadie(t, bild) + 1.25, nu))
+          && (bild.stjarna || (bild.serie ? nu - (t.serieTid || 0) > 1.1 : vanliga < tak));
       });
       var bildOk = bildIndex >= 0 && nu - (t.bildTid || 0) > (t.bildPaus || 0);
       t.utslapp = 0;
@@ -351,9 +376,11 @@
         }
         t.bildTid = nu; t.bildPaus = 0.22 + Math.random() * 0.43;
         if (!nasta.stjarna && !nasta.serie) vanliga++; else t.serieTid = nu;
-        var tio = !!(nasta.profil && t.tio), radie = nasta.profil ? (tio ? 12 : nasta.stjarna ? 20 : 18) : (nasta.stjarna ? 30 : 21);
-        t.bubblor.push({ bana: bb, fastBana: !!nasta.profil, tio: tio, profil: nasta.profil || null, start: nu, dur: STIG * PROFILERNAS_STIG * (nasta.profil ? 0.94 + Math.random() * 0.12 : nasta.stjarna ? 1.3 : 1.08), stigandel: PROFILERNAS_STIG, r: radie,
-          src: nasta.src, stjarna: !!nasta.stjarna, serie: !!nasta.serie, milstolpe: !!nasta.milstolpe, wob: Math.random() * 6.28,
+        var tio = !!(nasta.profil && t.tio), radie = bildRadie(t, nasta);
+        var foljB = nasta.profil ? sistIBana(t, bb) : null;
+        t.bubblor.push({ bana: bb, fastBana: !!nasta.profil, tio: tio, profil: nasta.profil || null, start: nu,
+          dur: foljB ? foljB.dur * PROFILERNAS_STIG / foljB.stigandel : STIG * PROFILERNAS_STIG * (nasta.profil ? 0.94 + Math.random() * 0.12 : nasta.stjarna ? 1.3 : 1.08), stigandel: PROFILERNAS_STIG, r: radie,
+          src: nasta.src, stjarna: !!nasta.stjarna, serie: !!nasta.serie, milstolpe: !!nasta.milstolpe, wob: foljB ? foljB.wob : Math.random() * 6.28,
           ring: nasta.profil ? tittarFarg(f, nasta.profil.fnr) : nasta.stjarna ? '#ffd34d' : RINGAR[Math.floor(Math.random() * RINGAR.length)] });
       } else if (t.ko.length) {
         var reservbana = bana(n);
@@ -367,7 +394,7 @@
           seddaBanor.add(bana);
           var forra = senaste.get(bana);
           var vantat = forra ? nu - forra.start : 2;
-          if (vantat < (forra ? 0.38 + forra.wob * 0.065 : 0) || nara(bana, profil ? 0.07 : 0.25)) return;
+          if (profil ? !banaKlar(t, bana, hjartR(14 + ((n * 7) % 5) * 3.5), nu) : (vantat < (forra ? 0.38 + forra.wob * 0.065 : 0) || nara(bana, 0.25))) return;
           var vikt = Math.random() + Math.min(vantat, 2) * 0.23;
           if (vikt > hogstaVikt) {
             hogstaVikt = vikt;
@@ -378,7 +405,10 @@
         var profil = t.ko.splice(plats, 1)[0];
         var farg = profil ? tittarFarg(f, profil.fnr) : f[n % f.length];
         var hb = profil ? tittarBana(t, profil) : reservbana;
-        t.hj.push({ bana: hb, fastBana: !!profil, tio: !!(profil && t.tio), profil: profil, start: nu, dur: STIG * HJARTANS_STIG * (0.96 + Math.random() * 0.08), stigandel: HJARTANS_STIG, farg: farg, wob: Math.random() * 6.28, s: 14 + ((n * 7) % 5) * 3.5 });
+        var foljH = profil ? sistIBana(t, hb) : null;
+        t.hj.push({ bana: hb, fastBana: !!profil, tio: !!(profil && t.tio), profil: profil, start: nu, stigandel: HJARTANS_STIG, farg: farg, s: 14 + ((n * 7) % 5) * 3.5,
+          dur: foljH ? foljH.dur * HJARTANS_STIG / foljH.stigandel : STIG * HJARTANS_STIG * (0.96 + Math.random() * 0.08),
+          wob: foljH ? foljH.wob : Math.random() * 6.28 });
         if (profil && ++profil.hjartan % 10 === 0 && profil.bild && w.fountainAvatarHearts !== false) {
           profil.pausTill = Infinity;
           t.koBubblor.push({ src: profil.bild, profil: profil, milstolpe: true, tidigast: nu + Math.random() * 0.7 });
