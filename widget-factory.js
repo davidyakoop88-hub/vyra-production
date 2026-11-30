@@ -141,6 +141,12 @@
       fire: { label: 'Eld' }, ice: { label: 'Is' }, gold: { label: 'Guld' }, aurora: { label: 'Norrsken' },
       pastel: { label: 'Pastell' }, mono: { label: 'Enfärgad' }
     },
+    // HJÄRTMODELLERNA (David 2026-11-30: "den nya modeller ska visas varje modell för sig själv"): ett
+    // katalogkort per modell, catalog:likefountain:portal:modell:<id>. Samma id som MODELLER i like-fountain-portal.js.
+    'likefountain.hjarta': {
+      glass: { label: 'Glansigt glas' }, neon: { label: 'Neonkontur' }, comic: { label: 'Seriehjärta' },
+      split: { label: 'Tvåtonat hjärta' }, chrome: { label: 'Kromhjärta' }
+    },
     'followeralert.theme': {
       gold: { label: 'Gold', color: '#ffd35d' }, ocean: { label: 'Ocean', color: '#4fc3ff' }, blush: { label: 'Blush', color: '#ff6f9c' }
     },
@@ -713,8 +719,9 @@
     // PORTALEN: 360 bred ger 640 hög (designens 9:16), och x/y lägger hela fontänen på duken.
     'likefountain.portal': v => ({
       type: 'templateLikeFountain', fountainDesign: 'portal', x: 36, y: 64, width: 360,
-      title: v.palette ? 'Like Fountain · Portal · ' + v.palette.label : 'Like Fountain · Portal', fountainPalette: v.paletteId || 'portal', fountainPerLike: 6,
-      fountainAvatarHearts: true, fountainPopEvery: 0, fountainHeartStyle: 'glass'
+      title: v.hjarta ? 'Like Fountain · ' + v.hjarta.label : v.palette ? 'Like Fountain · Portal · ' + v.palette.label : 'Like Fountain · Portal',
+      fountainPalette: v.paletteId || 'portal', fountainPerLike: 6,
+      fountainAvatarHearts: true, fountainPopEvery: 0, fountainHeartStyle: v.hjartaId || 'glass'
     }),
     'likefountain': () => ({
       type: 'templateLikeFountain', x: 6, y: 150, width: 420, title: 'Like Fountain',
@@ -912,7 +919,11 @@
     },
     // `catalog:likefountain:portal` är den live-drivna fontänen (like-fountain-portal.js). Utan
     // del är det den klassiska, som förut - sparade layouter och katalogkortet oförändrade.
-    'likefountain': parts => parts[0] === 'portal' ? ['likefountain.portal', parts[1] ? { paletteId: parts[1], palette: pick('likefountain.palette', parts[1], 'palett för Like Fountain · Portal') } : {}] : ['likefountain', {}],
+    // `catalog:likefountain:portal:modell:<id>` är ett kort per hjärtmodell (2026-11-30); `:portal:<palett>` finns kvar
+    // för sparade layouter och kartan från oktober.
+    'likefountain': parts => parts[0] !== 'portal' ? ['likefountain', {}]
+      : parts[1] === 'modell' ? ['likefountain.portal', { hjartaId: parts[2], hjarta: pick('likefountain.hjarta', parts[2], 'hjärtmodell för Like Fountain') }]
+      : ['likefountain.portal', parts[1] ? { paletteId: parts[1], palette: pick('likefountain.palette', parts[1], 'palett för Like Fountain · Portal') } : {}],
     // catalog:latonskningar:youtube och catalog:latonskningar:spotify — källan är nyckelns enda led.
     'latonskningar': parts => {
       if (parts[0] !== 'youtube' && parts[0] !== 'spotify') throw new Error(`Okänd källa för låtönskningar: ${parts[0]}`);

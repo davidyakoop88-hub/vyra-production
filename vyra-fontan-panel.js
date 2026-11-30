@@ -108,7 +108,8 @@
     galler: ['portal'],
     rubrik: () => 'Like Fountain · Portal',
     marke: w => 'Fontän · Portal · ' + (PALETTNAMN[w.fountainPalette] || PALETTNAMN.portal),
-    katalognyckel: w => 'catalog:likefountain:portal' + (PALETTNAMN[w.fountainPalette] && w.fountainPalette !== 'custom' ? ':' + w.fountainPalette : ''),
+    // Katalogen har ett kort per hjärtmodell sedan 2026-11-30, så widgeten pekar på sin modells kort.
+    katalognyckel: w => 'catalog:likefountain:portal:modell:' + (['glass', 'neon', 'comic', 'split', 'chrome'].includes(w.fountainHeartStyle) ? w.fountainHeartStyle : 'glass'),
     test: 'portal',
     ersatter: ['#lfpTest', '#lfpTestPop'],
     utanText: true,

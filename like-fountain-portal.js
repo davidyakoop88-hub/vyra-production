@@ -173,11 +173,32 @@
       kropp += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (p.r - 2.5).toFixed(1) + '" fill="#120a1f" stroke="' + saker(RINGAR[Math.round(p.y) % RINGAR.length]) + '" stroke-width="2.5"/>'
         + '<circle cx="' + p.x.toFixed(1) + '" cy="' + (p.y - p.r * 0.22).toFixed(1) + '" r="' + (p.r * 0.24).toFixed(1) + '" fill="#d9c6e8"/><path d="M' + (p.x - p.r * 0.42).toFixed(1) + ' ' + (p.y + p.r * 0.45).toFixed(1) + 'a' + (p.r * 0.42).toFixed(1) + ' ' + (p.r * 0.36).toFixed(1) + ' 0 0 1 ' + (p.r * 0.84).toFixed(1) + ' 0z" fill="#d9c6e8"/>';
     });
+    // Hjärtmodellen syns redan i förhandsbilden (2026-11-30): katalogen har ett kort per modell, och fem kort
+    // med samma glashjärtan hade inte gått att skilja åt. Samma recept som sprite() på duken, i SVG.
+    var stil = modell(w);
+    if (stil === 'split') defs += '<clipPath id="lfpc' + id + '"><path d="' + HJARTSTIG + '"/></clipPath>';
+    if (stil === 'chrome') f.forEach(function (c, i) {
+      defs += '<linearGradient id="lfpk' + id + i + '" x1="0" y1="1" x2="0" y2="21.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + blanda(c, '#000000', 0.42) + '"/><stop offset=".38" stop-color="#fff4ff"/>'
+        + '<stop offset=".47" stop-color="' + blanda(c, '#ffffff', 0.55) + '"/><stop offset=".49" stop-color="' + blanda(c, '#000000', 0.65) + '"/>'
+        + '<stop offset=".83" stop-color="' + saker(c) + '"/><stop offset="1" stop-color="' + blanda(c, '#ffffff', 0.6) + '"/></linearGradient>';
+    });
+    var hjarta = function (c, n) {
+      var col = saker(c);
+      if (stil === 'neon') return '<path d="' + HJARTSTIG + '" fill="none" stroke="' + col + '" stroke-width="1.65"/>'
+        + '<path d="' + HJARTSTIG + '" fill="none" stroke="' + blanda(c, '#ffffff', 0.66) + '" stroke-width=".58"/>';
+      if (stil === 'comic') return '<path d="' + HJARTSTIG + '" fill="' + col + '" stroke="#221128" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>'
+        + '<path d="M4 8Q4 4 8 4" fill="none" stroke="#fff4ff" stroke-width="1.6" stroke-linecap="round"/>';
+      if (stil === 'split') return '<g clip-path="url(#lfpc' + id + ')"><rect x="0" y="0" width="12" height="24" fill="' + col + '"/>'
+        + '<rect x="12" y="0" width="12" height="24" fill="' + blanda(c, '#000000', 0.53) + '"/><rect x="11" y="0" width="1.6" height="24" fill="' + blanda(c, '#ffffff', 0.8) + '"/></g>'
+        + '<path d="' + HJARTSTIG + '" fill="none" stroke="#fff4ff" stroke-width=".9"/>';
+      if (stil === 'chrome') return '<path d="' + HJARTSTIG + '" fill="url(#lfpk' + id + n + ')" stroke="#fff4ff" stroke-width=".85"/>';
+      return '<path d="' + HJARTSTIG + '" fill="url(#lfpg' + id + n + ')" stroke="rgba(255,255,255,.55)" stroke-width=".5"/>'
+        + '<ellipse cx="7.5" cy="6" rx="2.6" ry="1.5" transform="rotate(-28 7.5 6)" fill="#fff" opacity=".75"/>';
+    };
     PLATS.filter(function (p) { return p.r < BILD_R; }).slice(0, 64).forEach(function (p, i) {
       var k = p.s / 24, c = i % f.length;
       kropp += '<g transform="translate(' + (p.x - p.s / 2).toFixed(1) + ' ' + (p.y - p.s * 0.48).toFixed(1) + ') scale(' + k.toFixed(3) + ')" filter="url(#lfpf' + id + ')">'
-        + '<path d="' + HJARTSTIG + '" fill="url(#lfpg' + id + c + ')" stroke="rgba(255,255,255,.55)" stroke-width=".5"/>'
-        + '<ellipse cx="7.5" cy="6" rx="2.6" ry="1.5" transform="rotate(-28 7.5 6)" fill="#fff" opacity=".75"/></g>';
+        + hjarta(f[c], c) + '</g>';
     });
     return '<svg class="lfp-still" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 ' + BAS_B + ' ' + BAS_H + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>' + defs + '</defs>' + kropp + '</svg>';
   }
@@ -683,17 +704,17 @@
     if (typeof view === 'undefined' || (view !== 'editor' && view !== 'overlay')) return;
     var sektion = document.querySelector('.widget-catalog [data-like-fountain]');
     if (!sektion) return;
-    // ETT KORT PER PALETT (Davids beslut 2026-10-11): de nio paletterna ar portalens modeller, och
-    // varje palett har en egen katalognyckel (widget-factory.js 'likefountain.palette'). 'custom' ar
-    // inget kort — egna farger valjs i panelen pa vilket kort som helst. Basnyckeln
-    // catalog:likefountain:portal finns kvar for sparade layouter men ritas inte som kort.
-    Object.keys(PALETTNAMN).filter(function (k) { return k !== 'custom' }).forEach(function (pal) {
-      var key = 'catalog:likefountain:portal:' + pal;
+    // ETT KORT PER HJÄRTMODELL (David 2026-11-30: "den nya modeller ska visas varje modell för sig själv").
+    // Nyckeln är catalog:likefountain:portal:modell:<id> (widget-factory.js 'likefountain.hjarta'). Paletten väljs
+    // i panelen på vilket kort som helst. Palettkorten från oktober (catalog:likefountain:portal:<palett>) ritas
+    // inte längre; nycklarna finns kvar för sparade layouter.
+    Object.keys(MODELLER).forEach(function (m) {
+      var key = 'catalog:likefountain:portal:modell:' + m;
       if (sektion.querySelector('[data-catalog-key="' + key + '"]')) return;
       var knapp = document.createElement('button');
       knapp.type = 'button'; knapp.dataset.catalogKey = key;
       knapp.innerHTML = '<i>♥</i><span><b></b><small>Stiger när tittarna tappar · live</small></span>';
-      knapp.querySelector('b').textContent = 'Like Fountain · Portal · ' + PALETTNAMN[pal];
+      knapp.querySelector('b').textContent = 'Like Fountain · ' + MODELLER[m];
       knapp.onclick = function () {
         var w = root.VyraWidgets.create(key);
         state.widgets.push(w); selected = w.id; if (typeof save === 'function') save(); if (typeof render === 'function') render();
