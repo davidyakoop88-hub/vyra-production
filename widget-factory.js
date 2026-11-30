@@ -714,7 +714,7 @@
     'likefountain.portal': v => ({
       type: 'templateLikeFountain', fountainDesign: 'portal', x: 36, y: 64, width: 360,
       title: v.palette ? 'Like Fountain · Portal · ' + v.palette.label : 'Like Fountain · Portal', fountainPalette: v.paletteId || 'portal', fountainPerLike: 6,
-      fountainAvatarHearts: true, fountainPopEvery: 1000
+      fountainAvatarHearts: true, fountainPopEvery: 0, fountainHeartStyle: 'glass'
     }),
     'likefountain': () => ({
       type: 'templateLikeFountain', x: 6, y: 150, width: 420, title: 'Like Fountain',

@@ -261,7 +261,7 @@ test('portal: en riktig like fyller båda portalerna, och en like mitt i ett tes
   } finally { await page.close(); }
 });
 
-test('portal: hjärtan per paket, profilbilden och det stora hjärtat verkar på riktiga likes', { skip, timeout: 120000 }, async () => {
+test('portal: hjärtan per paket och profilbilden verkar på riktiga likes, och det stora hjärtat är avstängt', { skip, timeout: 120000 }, async () => {
   const fel = [];
   const page = await oppna(fel);
   try {
@@ -274,21 +274,22 @@ test('portal: hjärtan per paket, profilbilden och det stora hjärtat verkar på
     assert.equal(k.ko, 2, 'Hjärtan per like-paket 2');
     await page.waitForTimeout(900);
     assert.equal((await portal(page, 'b')).bubblor, 0, 'Profilbild stiger med av: ingen profilbild');
-    assert.equal((await portal(page, 'b')).form, false, 'Stort hjärta 0 = av');
+    assert.equal((await portal(page, 'b')).form, false, 'inget stort hjärta');
 
-    // Profilbilden på: tittarens bild stiger. (Likes räknas mot det stora hjärtat också när det är av — 24 nu.)
+    // Profilbilden på: tittarens bild stiger.
     await andra(page, { fountainAvatarHearts: true });
     await page.waitForTimeout(3500);
     await like(page, { count: 12, username: 'Leo', profileImage: 'assets/images/test-profile.svg' });
-    await page.waitForTimeout(700);
-    assert.ok((await portal(page, 'b')).bubblor >= 1, 'Profilbild stiger med: tittarens bild stiger');
-    // Stort hjärta var 30 likes: vid 24 ingen formation, nästa paket (36) startar den.
+    // Profilbilderna kommer oregelbundet (upp till 2,8 s efter liken, 2026-11-29): vänta på bilden, inte en fast tid.
+    let bilder = 0;
+    for (let i = 0; i < 40 && !bilder; i++) { await page.waitForTimeout(100); bilder = (await portal(page, 'b')).bubblor; }
+    assert.ok(bilder >= 1, 'Profilbild stiger med: tittarens bild stiger');
+    // DET STORA SAMLINGSHJÄRTAT ÄR AVSTÄNGT (2026-11-29): en äldre layout med Stort hjärta var 30 startar det aldrig.
     await andra(page, { fountainPopEvery: 30 });
     await page.waitForTimeout(300);
-    assert.equal((await portal(page, 'b')).form, false, 'Stort hjärta var 30: ingen formation vid 24 likes');
     await like(page, { count: 12, username: 'Leo' });
     await page.waitForTimeout(100);
-    assert.equal((await portal(page, 'b')).form, true, 'Stort hjärta var 30: formationen startar vid 36 likes');
+    assert.equal((await portal(page, 'b')).form, false, 'äldre layout med Stort hjärta var 30: ingen formation vid 36 likes');
     assert.deepEqual(fel, [], 'inga sidfel');
   } finally { await page.close(); }
 });
