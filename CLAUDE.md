@@ -124,6 +124,19 @@ stället för 70. `tests/browser-skarvning.test.js` vaktar att delarna täcker k
 fyra ställen i battle-kedjan där koden idag gissar, med exakt vad som ska läsas av i loggen och i
 konsolen. Läs den före sändningen, fyll i den efteråt.
 
+## Se video
+
+En agent läser bilder men spelar inte upp video. Skillen `/video-syn` (`.claude/skills/video-syn/`)
+gör om ett klipp — eller en inspelning av en VYRA-sida — till kontaktark, nyckelrutor och en rapport
+om hack, frysningar och fps:
+
+```bash
+node scripts/video-syn.js klipp.mp4
+node scripts/video-syn.js --spela-in "studio.html?overlay=1" --sekunder 6
+```
+
+Stillbilder visar inte flyt — det står i rapportens siffror (`effektivFps`, `hackAndel`).
+
 ## Läs vidare
 
 - `docs/VYRA_PROJECT_STATE.md` — **börja här.** Senaste checkpointen överst säger var arbetet
