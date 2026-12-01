@@ -169,18 +169,30 @@ jobs:
       # och första försöket åt upp stegets alla 6 minuter innan omförsöket ens började — samma
       # mönster som scripts/cjk-typsnitt.sh beskriver. Varje försök har nu ett eget tak, så en
       # spegel som stannar ger ett nytt försök i stället för ett rött bygge.
+      # CACHAD SEDAN 2026-12-01 — se scripts/ffmpeg-ci.sh. Nyckeln bär löparens avbild, så att cachen
+      # alltid innehåller exakt de paket som saknas på just den avbilden.
+      - name: 'Video · ffmpeg-nyckel'
+        id: ffmpeg-nyckel
+        run: echo "nyckel=ffmpeg-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: 'Video · ffmpeg ur cachen'
+        id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/vyra-ffmpeg
+          key: ${{ steps.ffmpeg-nyckel.outputs.nyckel }}
+
       - name: 'Video · ffmpeg'
         timeout-minutes: 9
-        run: |
-          for i in 1 2 3; do
-            if sudo timeout -k 10 90 apt-get update -qq \
-              && sudo timeout -k 10 120 apt-get install -y -qq --no-install-recommends ffmpeg; then break; fi
-            [ "$i" = 3 ] && { echo "::error::ffmpeg gick inte att installera på tre försök"; exit 1; }
-            echo "::warning::apt stannade eller svarade inte (försök $i av 3) — provar igen"
-            sudo dpkg --configure -a || true
-            sleep $((i * 10))
-          done
-          ffmpeg -version | head -1
+        run: bash scripts/ffmpeg-ci.sh
+
+      - name: 'Video · spara ffmpeg i cachen'
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/vyra-ffmpeg
+          key: ${{ steps.ffmpeg-nyckel.outputs.nyckel }}
 
       # Billigast forst, sa ett brutet kontrakt namnges innan hela sviten hinner koras. Alla tre
       # stegen kor filer ur tests/, sa `npm test` tacker dem redan — de tva forsta finns for att
@@ -290,18 +302,30 @@ jobs:
       # och första försöket åt upp stegets alla 6 minuter innan omförsöket ens började — samma
       # mönster som scripts/cjk-typsnitt.sh beskriver. Varje försök har nu ett eget tak, så en
       # spegel som stannar ger ett nytt försök i stället för ett rött bygge.
+      # CACHAD SEDAN 2026-12-01 — se scripts/ffmpeg-ci.sh. Nyckeln bär löparens avbild, så att cachen
+      # alltid innehåller exakt de paket som saknas på just den avbilden.
+      - name: 'Video · ffmpeg-nyckel'
+        id: ffmpeg-nyckel
+        run: echo "nyckel=ffmpeg-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: 'Video · ffmpeg ur cachen'
+        id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/vyra-ffmpeg
+          key: ${{ steps.ffmpeg-nyckel.outputs.nyckel }}
+
       - name: 'Video · ffmpeg'
         timeout-minutes: 9
-        run: |
-          for i in 1 2 3; do
-            if sudo timeout -k 10 90 apt-get update -qq \
-              && sudo timeout -k 10 120 apt-get install -y -qq --no-install-recommends ffmpeg; then break; fi
-            [ "$i" = 3 ] && { echo "::error::ffmpeg gick inte att installera på tre försök"; exit 1; }
-            echo "::warning::apt stannade eller svarade inte (försök $i av 3) — provar igen"
-            sudo dpkg --configure -a || true
-            sleep $((i * 10))
-          done
-          ffmpeg -version | head -1
+        run: bash scripts/ffmpeg-ci.sh
+
+      - name: 'Video · spara ffmpeg i cachen'
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/vyra-ffmpeg
+          key: ${{ steps.ffmpeg-nyckel.outputs.nyckel }}
 
       - name: 'Lackage · riktig webblasare (del ${{ matrix.del }} av 6)'
         run: npm run test:browser:skarva -- ${{ matrix.del }} 6
