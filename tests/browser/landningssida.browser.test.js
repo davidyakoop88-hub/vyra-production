@@ -234,7 +234,13 @@ test('sidan har tre delar i ratt ordning', { skip, timeout: 60000 }, async () =>
     // 2026-11-22 (startsidan, Webbdesignern): "Prova direkt · utan konto" direkt under heron, så att
     // en besökare kan skicka en gåva och se effekten före allt annat. "VYRA i korthet" och "Vanliga
     // frågor" före den sista knappen. Inloggningen flyttade till ett lager utanför <main>.
-    assert.deepEqual(m.delar, ['hero', 'prova', 'sa-funkar-det', 'fan-level-up', 'gift-campaign', 'widgetar', 'logos', 'premium', 'fakta-rad', 'vanliga-fragor', 'avslut-cta', 'mini-sidfot'],
+    // 2026-12-01 (David valde förslag 7, "jag gillar hur den är nu istället göra flera sidor längt ner"):
+    // en kort sida. Hjälten bär både startbilden och "En kväll med VYRA", där telefonen följer med och
+    // spelar upp kvällen med VYRA:s riktiga widgetar (vaktas av tests/browser/demo-lage.browser.test.js
+    // och kvällsprovet nedan). Arbetsflödet till OBS är kvällens första steg. Pris, provperiodens
+    // villkor och två frågor ligger i avslutningen (#pris). Prova-delen, Fan Level Up, Gift Campaign,
+    // widgetlistan, faktaraden och frågelistan är borta — telefonen visar dem i stället.
+    assert.deepEqual(m.delar, ['hero', 'logos', 'premium', 'pris', 'mini-sidfot'],
       `sidans delar i ordning: ${m.delar.join(', ')}`);
   } finally { await context.close() }
 });
@@ -243,28 +249,25 @@ test('sidan har tre delar i ratt ordning', { skip, timeout: 60000 }, async () =>
 // David 2026-11-09: sidan visade två nyheter av ~170 designer, men han vill inte visa ut designerna
 // "så de inte blir kopierade". Sektionen visar därför FAMILJERNA som text, i sex grupper — ingen
 // bild, ingen video, ingen miniatyr, inget som går att kopiera av. Designerna finns i studion.
-test('bredden: familjerna i sex grupper, som text och utan en enda bild av en design', { skip, timeout: 60000 }, async () => {
+test('kvällen: fyra steg som telefonen spelar upp, och galleriet nås från sidfoten', { skip, timeout: 60000 }, async () => {
+  // Ersätter widgetlistan (2026-11-09): i stället för en lista med namn visar telefonen VYRA:s riktiga
+  // widgetar i en kväll som spelas upp medan man scrollar. Alla designer finns kvar i galleriet.
   const { context, page } = await sidan();
   try {
     const m = await page.evaluate(() => {
-      const s = document.querySelector('#widgetar');
-      if (!s) return null;
-      const r = s.getBoundingClientRect();
+      const steg = [...document.querySelectorAll('#kvallen ~ [data-steg]')];
       return {
-        synlig: r.width > 0 && r.height > 0 && getComputedStyle(s).visibility !== 'hidden',
-        rubrik: (s.querySelector('h2') || {}).textContent || '',
-        grupper: [...s.querySelectorAll('.widgetar-grupp h3')].map(h => h.textContent.trim()),
-        familjer: s.querySelectorAll('.widgetar-grupp li').length,
-        media: s.querySelectorAll('img, video, picture, canvas, svg image, iframe, [style*="url("]').length,
-        knapp: !!s.querySelector('[data-prova-gratis]'),
+        rubrik: (document.querySelector('#kvallen h2') || {}).textContent || '',
+        steg: steg.map(s => [s.getAttribute('data-steg'), (s.querySelector('time') || {}).textContent]),
+        synliga: steg.every(s => s.getBoundingClientRect().height > 0),
+        galleri: !!document.querySelector('[data-mini-sidfot] a[href="galleri.html"]'),
+        telefon: !!document.querySelector('.hero-mobil [data-telefon-ram]')
       };
     });
-    assert.ok(m, 'sektionen #widgetar saknas');
-    assert.ok(m.synlig, 'sektionen syns inte');
-    assert.match(m.rubrik, /Över 150 widgetdesigner/);
-    assert.deepEqual(m.grupper, ['Gåvor', 'Topplistor', 'Mål & mätare', 'Fans & nivåer', 'Battle', 'Chatt & spel']);
-    assert.ok(m.familjer >= 25, `bara ${m.familjer} familjer listade`);
-    assert.equal(m.media, 0, 'sektionen visar en bild eller video — designerna ska inte gå att kopiera härifrån');
-    assert.ok(m.knapp, 'sektionen leder inte till registreringen');
+    assert.match(m.rubrik, /En kväll med VYRA/);
+    assert.deepEqual(m.steg, [['obs', '19:55'], ['lion', '20:14'], ['niva', '20:31'], ['topp', '21:05']]);
+    assert.ok(m.synliga, 'ett steg i kvällen syns inte');
+    assert.ok(m.telefon, 'telefonen med demoläget saknas');
+    assert.ok(m.galleri, 'galleriet går inte att nå från sidfoten');
   } finally { await context.close() }
 });

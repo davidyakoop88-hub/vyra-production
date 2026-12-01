@@ -11,6 +11,40 @@
   if (typeof window === 'undefined') return;
   const text = {
     // ---- index.html: huvud och hjälte -----------------------------------------------------------
+    // Den nya startsidan 2026-12-01: telefonen, kvällen och avslutningen.
+    'När gåvan landar': 'When the gift lands',
+    'ser hela LIVE:n det': 'your whole LIVE sees it',
+    'VYRA lägger gåvoeffekter, topplistor och mål ovanpå din TikTok LIVE. Du väljer design i webbläsaren, lägger en länk i OBS, och sedan händer det av sig självt.':
+      'VYRA puts gift effects, leaderboards and goals on top of your TikTok LIVE. You pick a design in the browser, add one link in OBS, and from then on it runs by itself.',
+    'Se vad som händer under en kväll': 'See what happens during an evening',
+    'En kväll med VYRA': 'An evening with VYRA',
+    'VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
+      'VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
+    'Scrolla, så spelas kvällen upp i telefonen. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
+      'Scroll, and the evening plays out in the phone. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
+    'Innan du går live: en länk i OBS': 'Before you go live: one link in OBS',
+    'Välj widgetar i studion, kopiera overlay-länken och lägg den som Browser Source i OBS eller Streamlabs. Bakgrunden är genomskinlig, så bara effekterna syns.':
+      'Pick widgets in the studio, copy the overlay link and add it as a Browser Source in OBS or Streamlabs. The background is transparent, so only the effects show.',
+    '@sara skickar ett Lejon': '@sara sends a Lion',
+    'Lejonet spelar över hela skärmen. Kampanjen räknar upp, och topplistan får en ny etta.':
+      'The Lion plays across the whole screen. The campaign counts up, and the leaderboard gets a new number one.',
+    '@HeartRiser når nivå 12 i fanklubben': '@HeartRiser reaches level 12 in the fan club',
+    'Fan Level Up visar profilbilden, namnet och den nya nivån för hela LIVE:n.': 'Fan Level Up shows the profile picture, the name and the new level to the whole LIVE.',
+    'Topplistan byter ledare': 'The leaderboard gets a new leader',
+    '@leo skickar 31 Galaxy och tar förstaplatsen. Allt räknas av sig självt.': '@leo sends 31 Galaxy and takes first place. Everything is counted automatically.',
+    'Exempel: en TikTok LIVE med VYRA:s widgetar': 'Example: a TikTok LIVE with VYRA widgets',
+    'VYRA:s widgetar i demoläge': 'VYRA widgets in demo mode',
+    'LIVE nu': 'LIVE now',
+    'Säg något …': 'Say something …',
+    'Prova själv': 'Try it yourself',
+    'Prova själv:': 'Try it yourself:',
+    '15 USD i månaden, efter tre gratis dagar': '15 USD a month, after three free days',
+    'Säg upp innan provperioden slutar, så dras ingenting. Funkar med OBS, Streamlabs och TikTok LIVE Studio.':
+      'Cancel before the trial ends and nothing is charged. Works with OBS, Streamlabs and TikTok LIVE Studio.',
+    'Nej, allt sker i webbläsaren. VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
+      'No, everything happens in the browser. VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
+    'Nej. VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
+      'No. VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
     'VYRA — TikTok LIVE, under kontroll': 'VYRA — TikTok LIVE, under control',
     'BYGGD FÖR TIKTOK LIVE': 'BUILT FOR TIKTOK LIVE',
     'som får din': 'that make your',

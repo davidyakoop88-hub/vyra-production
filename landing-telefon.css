@@ -1,0 +1,132 @@
+/* landing-telefon.css — den nya startsidan (2026-12-01, förslag 7 som David valde).
+   En bakgrund för hela sidan (neonljus som dämpas när man läser), startbilden med telefonen som
+   kör VYRA:s riktiga widgetar, kvällen som spelas upp i telefonen och en avslutning med pris och
+   villkor. Allt ligger under body.ny-startsida så att de äldre reglerna i styles.css och
+   landing-startsida.css (som delas med inloggningslagret) aldrig behöver ändras. */
+
+@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;font-display:swap;
+  src:url(assets/fonts/archivo/archivo-latin-wdth-normal.woff2) format("woff2-variations"),url(assets/fonts/archivo/archivo-latin-ext-wdth-normal.woff2) format("woff2-variations")}
+
+body.ny-startsida{
+  --ns-svart:#070607;--ns-yta:#141116;--ns-text:#f3eff5;--ns-dov:#bdb5c3;--ns-svag:#a39bab;--ns-linje:rgba(255,255,255,.12);
+  --ns-neon:#ff2e63;--ns-kall:#3fb8ff;--ns-smal:"Archivo",var(--font-display),system-ui,sans-serif;
+  background:var(--ns-svart);color:var(--ns-text)}
+html:has(body.ny-startsida){background:#070607}
+
+/* ---- En bakgrund för hela sidan ---- */
+body.ny-startsida .ljus{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+body.ny-startsida .ljus i{position:absolute;width:14px;height:150vh;border-radius:14px;background:#ffd0dc;top:-25vh;
+  box-shadow:0 0 6px 2px #fff,0 0 28px 8px var(--ns-neon),0 0 90px 30px rgba(255,46,99,.55),0 0 220px 80px rgba(255,46,99,.22)}
+body.ny-startsida .ljus i:nth-child(1){left:58%;transform:rotate(24deg);animation:nsFlimmer 7s infinite}
+body.ny-startsida .ljus i:nth-child(2){left:76%;transform:rotate(-24deg);background:#d9f1ff;
+  box-shadow:0 0 6px 2px #fff,0 0 28px 8px var(--ns-kall),0 0 90px 30px rgba(63,184,255,.45),0 0 220px 80px rgba(63,184,255,.18)}
+body.ny-startsida .ljus::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 45%,transparent 0,rgba(7,6,7,.3) 45%,var(--ns-svart) 85%)}
+@keyframes nsFlimmer{0%,100%,8%,10%,60%{opacity:1}9%{opacity:.55}61%{opacity:.8}}
+
+/* ---- Startbilden + kvällen: text till vänster, telefonen följer med till höger ---- */
+body.ny-startsida .hero{display:block;text-align:left;overflow:visible;min-height:0;padding:0;background:none}
+body.ny-startsida .spel{max-width:1240px;margin:0 auto;padding:0 40px 120px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px}
+body.ny-startsida .hero-text{min-height:calc(100svh - 20px);display:flex;flex-direction:column;justify-content:center;padding:64px 0 32px}
+body.ny-startsida .hero-marke{width:auto;height:clamp(20px,3.2vh,34px);align-self:flex-start;margin:0 0 22px}
+body.ny-startsida .hero .eyebrow{justify-content:flex-start;margin:0;color:var(--ns-dov)}
+body.ny-startsida .hero h1{font:800 clamp(44px,min(6.2vw,9.2vh),96px)/.98 var(--ns-smal);font-variation-settings:"wdth" 62;text-transform:uppercase;letter-spacing:-.005em;margin:18px 0 22px;color:#fff;text-wrap:balance;max-width:none}
+body.ny-startsida .hero h1 span{display:block}
+body.ny-startsida .hero .lead{max-width:30em;margin:0;font-size:19px;line-height:1.5;color:#e6e0ea}
+body.ny-startsida .hero-erbjudande{margin:30px 0 0;align-items:flex-start;text-align:left}
+body.ny-startsida .hero .hero-cta{justify-content:flex-start}
+body.ny-startsida .hero .hero-cta .hero-prova{background:var(--ns-neon);box-shadow:0 0 30px rgba(255,46,99,.35)}
+body.ny-startsida .hero-villkor{justify-content:flex-start;text-align:left}
+body.ny-startsida .hero-funkar{margin:18px 0 0;text-align:left;color:var(--ns-svag)}
+body.ny-startsida .vidare{display:inline-flex;gap:10px;align-self:flex-start;margin-top:22px;font-weight:700;font-size:15px;color:#fff;text-decoration:none}
+body.ny-startsida .vidare span{animation:nsNer 1.6s infinite}
+@keyframes nsNer{50%{transform:translateY(5px)}}
+
+body.ny-startsida .steg-rubrik{padding-top:80px}
+body.ny-startsida .steg-rubrik h2{font:800 clamp(44px,5.6vw,84px)/1 var(--ns-smal);font-variation-settings:"wdth" 62;text-transform:uppercase;margin:0;color:#fff}
+body.ny-startsida .steg-rubrik p{color:var(--ns-dov);margin:14px 0 0;max-width:32em}
+body.ny-startsida .steg{min-height:56vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--ns-linje);opacity:.4;transition:opacity .4s}
+body.ny-startsida .steg.aktiv{opacity:1}
+body.ny-startsida .steg time{font:800 72px/1 var(--ns-smal);font-variation-settings:"wdth" 62;font-variant-numeric:tabular-nums;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.6);transition:color .4s,text-shadow .4s}
+body.ny-startsida .steg.aktiv time{color:var(--ns-neon);-webkit-text-stroke:0;text-shadow:0 0 26px rgba(255,46,99,.55)}
+body.ny-startsida .steg h3{font:700 30px/1.15 var(--ns-smal);font-variation-settings:"wdth" 86;margin:14px 0 10px;color:#fff}
+body.ny-startsida .steg p{margin:0;color:var(--ns-dov);max-width:28em;font-size:17px;line-height:1.55}
+body.ny-startsida .steg .steg-not{margin-top:12px;font-size:15px;color:var(--ns-svag)}
+
+/* ---- Telefonen ---- */
+body.ny-startsida .hero-mobil-scen{position:sticky;top:max(24px,calc(50vh - 380px));align-self:start;display:flex;flex-direction:column;align-items:center;gap:16px;margin:40px 0 0;transform:none;perspective:none}
+body.ny-startsida .hero-mobil{position:relative;width:340px;aspect-ratio:9/18.5;border-radius:38px;overflow:hidden;margin:0;animation:none;transform:none;
+  background:#08060a;border:10px solid #18151a;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.7),0 0 120px rgba(255,46,99,.18);font-size:13px;color:#fff}
+body.ny-startsida .telefon-kamera{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a1720 0,#0d0a10 60%);overflow:hidden}
+body.ny-startsida .telefon-person{position:absolute;left:50%;bottom:-2%;width:100%;transform:translateX(-50%);
+  filter:drop-shadow(-6px 0 14px rgba(63,184,255,.55)) drop-shadow(6px 0 14px rgba(255,46,99,.6));animation:nsAndas 5s ease-in-out infinite}
+@keyframes nsAndas{50%{transform:translateX(-50%) translateY(3px) scale(1.006)}}
+body.ny-startsida .telefon-bokeh{position:absolute;border-radius:50%;filter:blur(14px);opacity:.5}
+body.ny-startsida .telefon-bokeh.b1{width:70px;height:70px;left:8%;top:18%;background:#ff2e63}
+body.ny-startsida .telefon-bokeh.b2{width:46px;height:46px;right:10%;top:28%;background:#3fb8ff}
+body.ny-startsida .telefon-bokeh.b3{width:30px;height:30px;left:62%;top:12%;background:#ffb02e}
+body.ny-startsida .telefon-ram{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .6s;pointer-events:none;color-scheme:normal}
+body.ny-startsida .telefon-redo .telefon-ram{opacity:1}
+body.ny-startsida .telefon-gava{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}
+body.ny-startsida .telefon-gava.spelar{opacity:1}
+body.ny-startsida .tt-topp{position:absolute;left:12px;right:12px;top:14px;display:flex;align-items:center;gap:8px}
+body.ny-startsida .tt-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff2e63,#3fb8ff);border:2px solid #fff;flex:none}
+body.ny-startsida .tt-namn{display:flex;flex-direction:column;line-height:1.15;background:rgba(0,0,0,.35);padding:4px 10px 4px 8px;border-radius:16px}
+body.ny-startsida .tt-namn b{font-size:12px}
+body.ny-startsida .tt-namn small{font-size:10px;color:#ddd}
+body.ny-startsida .tt-live{margin-left:auto;background:var(--ns-neon);font:800 11px/1 var(--font-body);padding:5px 7px;border-radius:4px;letter-spacing:.04em}
+body.ny-startsida .tt-tittare{background:rgba(0,0,0,.4);padding:5px 9px;border-radius:12px;font-weight:600;font-variant-numeric:tabular-nums}
+body.ny-startsida .tt-hjartan{position:absolute;right:16px;bottom:80px;width:40px;height:240px;pointer-events:none}
+body.ny-startsida .tt-hjartan i{position:absolute;bottom:0;left:10px;font-style:normal;font-size:18px;animation:nsStig 2.6s ease-out forwards}
+@keyframes nsStig{to{transform:translate(var(--x,0),-230px) scale(1.3);opacity:0}}
+body.ny-startsida .tt-chatt{position:absolute;left:12px;right:70px;bottom:54px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;
+  -webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+body.ny-startsida .tt-chatt li{font-size:12px;line-height:1.3;text-shadow:0 1px 3px #000;animation:nsChatt .35s ease-out}
+body.ny-startsida .tt-chatt li b{color:#c9c2ce;font-weight:600}
+body.ny-startsida .tt-chatt li.system{color:#ffd2dc}
+@keyframes nsChatt{from{transform:translateY(8px);opacity:0}}
+body.ny-startsida .tt-botten{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center}
+body.ny-startsida .tt-botten span{flex:1;background:rgba(255,255,255,.14);border-radius:18px;padding:8px 12px;color:#d8d1dd;font-size:12px}
+body.ny-startsida .tt-botten i{font-style:normal;width:32px;height:32px;display:grid;place-items:center;background:rgba(255,255,255,.14);border-radius:50%}
+body.ny-startsida .telefon-prova{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--ns-dov)}
+body.ny-startsida .telefon-prova button{font:600 14px var(--font-body);color:#fff;background:#1b181d;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+body.ny-startsida .telefon-prova button:hover,body.ny-startsida .telefon-prova button:focus-visible{border-color:var(--ns-neon);box-shadow:0 0 16px rgba(255,46,99,.45)}
+
+/* ---- Avslutningen ---- */
+body.ny-startsida .slut{max-width:1240px;margin:0 auto;padding:110px 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:72px;border-top:1px solid var(--ns-linje);align-items:start}
+body.ny-startsida .slut h2{font:800 clamp(48px,6vw,92px)/1 var(--ns-smal);font-variation-settings:"wdth" 62;text-transform:uppercase;margin:0 0 24px;color:#fff}
+body.ny-startsida .slut-pris p{color:var(--ns-dov);max-width:30em;margin:0 0 28px;font-size:17px}
+body.ny-startsida .slut-pris [data-prova-gratis]{background:var(--ns-neon);box-shadow:0 0 30px rgba(255,46,99,.35)}
+body.ny-startsida .slut-hamta{display:inline-block;margin:18px 0 0 18px;color:#fff;min-height:24px}
+body.ny-startsida .slut .floede-prov{margin:0 0 32px}
+body.ny-startsida .slut .floede-prov h3{font:700 20px/1.25 var(--font-display);color:#fff;margin:0 0 12px}
+body.ny-startsida .slut .floede-prov ul{margin:0;padding-left:18px;color:var(--ns-dov);display:grid;gap:8px;font-size:15px;line-height:1.55}
+body.ny-startsida .slut .floede-prov a,body.ny-startsida .slut-fragor a{color:#fff}
+body.ny-startsida .slut-fragor{margin:0;display:grid;gap:22px}
+body.ny-startsida .slut-fragor dt{font:700 17px/1.3 var(--font-display);color:#fff;margin-bottom:6px}
+body.ny-startsida .slut-fragor dd{margin:0;color:var(--ns-dov);font-size:15px;line-height:1.55}
+
+@media (prefers-reduced-motion:reduce){
+  body.ny-startsida .ljus i,body.ny-startsida .vidare span,body.ny-startsida .telefon-person{animation:none}
+}
+
+/* ---- Telefon: telefonen ligger fast överst medan kvällen rullar under den ---- */
+@media (max-width:900px){
+  body.ny-startsida .spel{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 60px}
+  body.ny-startsida .spalt{display:contents}
+  body.ny-startsida .hero-text{grid-row:1;min-height:0;padding:64px 0 24px}
+  body.ny-startsida .hero h1{font-size:38px}
+  body.ny-startsida .hero .lead{font-size:16px}
+  body.ny-startsida .hero-erbjudande{margin-top:20px}
+  body.ny-startsida .hero-funkar,body.ny-startsida .vidare{display:none}
+  body.ny-startsida .hero-mobil-scen{grid-row:2;position:sticky;top:0;z-index:3;margin:0 -16px;padding:10px 16px 12px;gap:10px;
+    background:rgba(7,6,7,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--ns-linje)}
+  body.ny-startsida .hero-mobil{width:340px;zoom:.62}
+  body.ny-startsida .steg-rubrik,body.ny-startsida .steg{grid-column:1}
+  body.ny-startsida .steg-rubrik{padding-top:48px}
+  body.ny-startsida .steg{min-height:46vh}
+  body.ny-startsida .steg time{font-size:52px}
+  body.ny-startsida .slut{grid-template-columns:minmax(0,1fr);gap:40px;padding:72px 16px}
+  body.ny-startsida .ljus{opacity:.5}
+  body.ny-startsida .ljus i:nth-child(1){left:88%}
+  body.ny-startsida .ljus i:nth-child(2){left:112%}
+}

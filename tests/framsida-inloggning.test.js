@@ -75,58 +75,35 @@ test('toppraden och skyltfönstret är borta — texten äger toppen, kortet st�
     'nedladdningsknappen och startmodalen ska vara HELT borta — nedladdning sker i Studio');
   assert.ok(!index.includes('download-client.js'),
     'download-client.js band redan ingenting på framsidan — utan modalen är den bara vikt');
-  assert.ok(index.indexOf('grad-shimmer') < index.indexOf('data-login'),
+  assert.ok(index.indexOf('<h1') > -1 && index.indexOf('<h1') < index.indexOf('data-login'),
     'texten äger toppen — rubriken ska komma före inloggningskortet i DOM');
 });
 
-test('mobilbilden svävar i mitten — och står stilla för den som bett om det', () => {
-  // Davids beslut 2026-08-20: samma mobilmockup-koncept som konkurrenten (tikcontrol.app,
-  // "Grow on TikTok LIVE") men med VYRA:s EGEN AI-genererade bild (VYRALIVE-neonen i
-  // bakgrunden) och deras uppmätta rörelse: rotate(-3°) i vila, sväv upp-höger till
-  // rotate(-1.2°) translate(8px,-16px) scale(1.018) över 5,5 s, oändligt.
+test('telefonen kör VYRA:s riktiga widgetar — och den AI-genererade bilden är borta', () => {
+  // Davids beslut 2026-12-01 ersätter mobilmockupen från 2026-08-20: telefonen i hjälten är en
+  // TikTok LIVE i miniatyr där VYRA:s RIKTIGA widgetar körs (studio.html?overlay=1&demo=1, se
+  // vyra-demo-lage.js) — inte en bild av dem. Och: "jag vill inte någon ska se att den är skapad av
+  // ai" — den AI-genererade streamerbilden och de svävande gåvorna runt den används inte längre.
   const index = las('index.html');
-  assert.match(index, /class="hero-mobil"/, 'mobilbilden (figure.hero-mobil) saknas');
-  assert.match(index, /assets\/images\/vyralive-live-lejon/, 'bilden pekar inte på repo-asseten');
-  const css = las('styles.css');
-  assert.match(css, /vyraSvavHoger/, 'svävanimationen saknas i styles.css');
-  assert.match(css, /prefers-reduced-motion:\s*reduce\)\{[^@]*\.hero-mobil\{animation:none[;}]/,
-    'reduced-motion-vakten saknas för svävet — samma regel som tubes och hero-3D:n hade');
+  assert.match(index, /class="hero-mobil telefon"/, 'telefonen (figure.hero-mobil) saknas');
+  assert.match(index, /<iframe[^>]+data-telefon-ram[^>]+data-src="studio\.html\?overlay=1&amp;demo=1"/,
+    'telefonen kör inte demoläget — då är widgetarna i den inte VYRA:s riktiga');
+  assert.doesNotMatch(index, /<iframe[^>]+data-telefon-ram[^>]+\ssrc=/,
+    'ramen ska laddas av landing-telefon.js efter sidan, inte direkt — studion är tung');
+  assert.doesNotMatch(index, /vyralive-live-lejon/, 'den AI-genererade bilden står kvar');
+  assert.doesNotMatch(index, /class="hero-gava/, 'gåvoringen runt den gamla bilden står kvar');
+  assert.match(index, /data-telefon-gava-knapp="Lion"/, '"Prova själv" saknar Lion');
+  assert.match(index, /<script src="landing-telefon\.js\?v=\d{8}-\d+" defer><\/script>/);
+  assert.match(index, /<script src="gavovideo\.js\?v=\d{8}-\d+" defer><\/script>/,
+    'gåvans egen animation spelas med gavovideo.js — samma spelare som studion');
 });
 
-test('fyra gåvor svävar i 3D runt mobilen — ur repots egna assets', () => {
-  // Davids skiss 2026-08-20: fyra gåvor i mobilens fyra hörn. Bilderna är REPOTS EGNA
-  // (assets/gifts/events, samma konstverk gåvo-widgetarna renderar) — inget nytt hämtat
-  // material. De bor INUTI .hero-mobil-scen så de ärver muslutningens perspektiv och får
-  // parallax via translateZ; varje gåva har sin EGEN keyframe och fördröjning, annars
-  // marscherar de i takt och rörelsen läses som en enda platta.
-  const index = las('index.html');
-  const css = las('styles.css');
-  for (const gava of ['8377_Zeus', '8373_Gorilla', '8361_Phoenix', '8374_Sam_the_Whale',
-    '8378_Leon_and_Lion', '8282_Lili_and_Sakura', '8049_Pim_Bear', '8211_Desert_Wolf']) {
-    assert.ok(index.includes('assets/gifts/events/' + gava),
-      `gåvan ${gava} saknas — den ligger redan i repot och ska återanvändas`);
-  }
-  assert.match(index, /class="hero-gava/, 'gåvorna saknar .hero-gava-klassen');
-  assert.ok(index.indexOf('hero-gava') > index.indexOf('hero-mobil-scen'),
-    'gåvorna måste ligga INUTI scenen för att ärva perspektivet');
-  // ETT LEVANDE SYSTEM, INTE ÅTTA LÖSA (Davids beslut 2026-08-20, ersätter regeln om en egen
-  // keyframe per gåva): gåvorna delar EN bana runt mobilen — samma rotation, olika FAS via
-  // negativ animation-delay — så de kretsar tillsammans i stället för att darra var för sig.
-  // Individualiteten ligger kvar i andetaget: varje gåva har sin egen bob-tid. Billboarden
-  // motroterar exakt lika mycket som banan, annars vänder gåvorna ryggen mot betraktaren.
-  const antalGavor = (index.match(/class="hero-gava"/g) || []).length;
-  assert.ok(antalGavor >= 8, `bara ${antalGavor} gåvor i banan — åtta är beslutet`);
-  const faser = new Set(index.match(/--i:\s*\d+/g) || []);
-  assert.equal(faser.size, antalGavor,
-    `${antalGavor} gåvor men ${faser.size} unika faser — två gåvor på samma plats i banan`);
-  assert.match(css, /@keyframes vyraRing\b/, 'den gemensamma banan (vyraRing) saknas');
-  assert.match(css, /@keyframes vyraRingMot\b/,
-    'motrotationen saknas — utan den snurrar gåvorna bort från betraktaren');
-  assert.match(css, /\.hero-gavoring\{[^}]*perspective|\.hero-mobil-scen\{[^}]*perspective/,
-    'utan perspective-EGENSKAPEN på föräldern får barnen inget djup att kretsa i');
-  assert.match(css, /translateZ/, 'utan translateZ finns inget djup att luta i');
-  assert.match(css, /prefers-reduced-motion:\s*reduce\)\{[^@]*\.hero-gava img\{animation:none\}/,
-    'reduced-motion-vakten saknas för gåvorna — banan, billboarden OCH andetaget ska stanna');
+test('telefonen och ljuset står stilla för den som bett om det', () => {
+  const css = las('landing-telefon.css'), js = las('landing-telefon.js');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{[^@]*\.ljus i[^@]*\.telefon-person\{animation:none\}/,
+    'reduced-motion-vakten saknas för ljuset och telefonen');
+  assert.match(js, /prefers-reduced-motion: reduce/);
+  assert.match(js, /if \(lugn \|\| !hjartan\) return;/, 'hjärtan stiger trots reducerad rörelse');
 });
 
 test('studio.html rör aldrig framsidans loginmodul', () => {

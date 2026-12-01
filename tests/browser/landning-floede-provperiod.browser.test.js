@@ -35,13 +35,14 @@ async function lasFramsidan(viewport) {
       await page.waitForTimeout(500);
       const m = await page.evaluate(() => {
         const synlig = el => !!el && el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden';
-        const steg = [...document.querySelectorAll('#sa-funkar-det ol li')];
+        // STARTSIDAN 2026-12-01 (förslag 7): arbetsflödet till OBS är kvällens första steg (19:55), och
+        // Desktop-kravet står i samma steg.
+        const steget = document.querySelector('[data-steg="obs"]');
         const prov = document.querySelector('#provperioden');
         return {
-          sektion: synlig(document.querySelector('#sa-funkar-det')),
-          stegRubriker: steg.map(li => (li.querySelector('h3') || {}).innerText || ''),
-          stegSynliga: steg.every(synlig),
-          sektionText: (document.querySelector('#sa-funkar-det') || {}).innerText || '',
+          sektion: synlig(steget),
+          stegRubrik: (steget && steget.querySelector('h3') || {}).innerText || '',
+          sektionText: (steget || {}).innerText || '',
           prov: prov ? prov.innerText : '',
           provVillkorLank: !!(prov && prov.querySelector('a[href="terms.html"]')),
           prisLankar: [...document.querySelectorAll('[data-hero-pris] a, [data-hero-pris] ~ * a, .hero-prisrad a')].filter(synlig).map(a => a.getAttribute('href')),
@@ -60,12 +61,14 @@ async function lasFramsidan(viewport) {
 }
 
 for (const [namn, viewport] of [['dator', { width: 1366, height: 900 }], ['mobil', { width: 390, height: 844 }]]) {
-  test(`F31 framsidan (${namn}): tre steg från widget till OBS och Desktop-kravet`, { skip, timeout: 60000 }, async () => {
+  test(`F31 framsidan (${namn}): vägen från widget till OBS och Desktop-kravet`, { skip, timeout: 60000 }, async () => {
       const m = await lasFramsidan(viewport);
       assert.ok(m.loginKvar, 'inloggningskortet syns inte längre');
       assert.ok(m.sektion, 'ingen synlig sektion som visar arbetsflödet före inloggning');
-      assert.deepEqual(m.stegRubriker, ['Välj widget', 'Anpassa', 'Lägg i OBS']);
-      assert.ok(m.stegSynliga, 'stegen ritas men syns inte');
+      assert.match(m.stegRubrik, /OBS/);
+      assert.match(m.sektionText, /widgetar/i, 'steget säger inte att man väljer widgetar');
+      assert.match(m.sektionText, /overlay-länken/, 'steget säger inte att det är en länk');
+      assert.match(m.sektionText, /Browser Source/, 'steget säger inte hur länken läggs in i OBS');
       assert.match(m.sektionText, /VYRA Desktop/, 'Desktop-kravet beskrivs inte');
       assert.match(m.sektionText, /OBS-scenstyrning/);
   });

@@ -15,10 +15,10 @@
   // Overlayns koordinater är 432 × 768 (9:16, som en TikTok-skärm); i en 540 × 960-ruta ritas allt
   // 1,25 gånger större. Startsidan skalar ner rutan till telefonen. Uppmätt med skärmdumpar.
   var LAYOUT = [
-    ['catalog:socialgoal:diamonds:diamond-rail:landscape', { x: 16, y: 64, width: 400, goalTarget: 150000, goalCurrent: 61200 }],
+    ['catalog:socialgoal:diamonds:diamond-rail:landscape', { x: 16, y: 64, width: 400, goalTarget: 500000, goalCurrent: 61200 }],
     ['catalog:pgpodium:none', { x: 2, y: 168, width: 250 }],
     ['catalog:giftcampaign:fokus:portrait', { x: 266, y: 182, width: 160 }],
-    ['catalog:lastx:card', { x: 16, y: 470, width: 400 }],
+    ['catalog:lastx:card', { x: 16, y: 404, width: 400 }],
     ['catalog:fanlevel:layout:ascend', { x: 66, y: 220 }]
   ];
   var GAVOR = {
@@ -52,7 +52,15 @@
   var HANDELSER = {
     gava: function (d) { gava(d.namn || 'sara', d.gava || 'Lion', d.antal); },
     niva: function (d) {
-      if (typeof root.triggerFanLevelUp === 'function') root.triggerFanLevelUp({ name: d.namn || 'HeartRiser', level: d.niva || 12, fromLevel: (d.niva || 12) - 1, isTeamMember: true });
+      if (typeof root.triggerFanLevelUp !== 'function') return;
+      // Fan Level Up firas över mitten av skärmen. I telefonens lilla yta skulle det ligga ovanpå
+      // Senaste gåvogivare, så den döljs under firandet (samma `hidden` som studion använder) och
+      // kommer tillbaka efteråt.
+      var senaste = state.widgets.filter(function (w) { return w.type === 'templateLastX'; });
+      senaste.forEach(function (w) { w.hidden = true; }); root.render();
+      clearTimeout(HANDELSER.niva.t);
+      HANDELSER.niva.t = root.setTimeout(function () { senaste.forEach(function (w) { w.hidden = false; }); root.render(); }, 7600);
+      root.triggerFanLevelUp({ name: d.namn || 'HeartRiser', level: d.niva || 12, fromLevel: (d.niva || 12) - 1, isTeamMember: true });
     }
   };
 

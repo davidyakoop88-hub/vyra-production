@@ -1,0 +1,144 @@
+// landing-telefon.js — startsidans telefon (2026-12-01, Davids beslut: "lägger vi våra widget i den
+// video ska förklara allt där").
+//
+// Telefonen är en TikTok LIVE i miniatyr. Två lager:
+//   1. VYRA — de RIKTIGA widgetarna, i en inbäddad ram med studio.html?overlay=1&demo=1. Demoläget
+//      (vyra-demo-lage.js) stänger lagring och nätverk där, så besökarens egen layout aldrig rörs.
+//      Den här filen skickar händelser dit med postMessage, bara till samma adress.
+//   2. TikTok — det tittarna ser oavsett VYRA: tittarantal, chatt, hjärtan och gåvans egen
+//      helskärmsanimation (Lejonet spelas från TikToks server med gavovideo.js, samma spelare som
+//      studion använder). Allt här är exempel, och sidan säger det.
+//
+// Tre sätt att få saker att hända: heron spelar av sig själv, kvällens steg spelas när man scrollar
+// förbi dem, och "Prova själv"-knapparna skickar gåvan direkt.
+//
+// Ramen laddas först när sidan är klar (studion är tung), och vid reducerad rörelse spelar heron inte
+// av sig själv och inga hjärtan stiger — knapparna och stegen fungerar som vanligt.
+(function (root) {
+  'use strict';
+  var doc = root.document;
+  var telefon = doc.querySelector('[data-telefon]');
+  if (!telefon) return;
+
+  var LEJON_VIDEO = 'https://sf16-webcast.tiktokcdn.com/obj/maliva/webcast-va/resource/0a7c24a91de2bd8356a6c0f6496feb43.zip';
+  var lugn = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (sel) { return telefon.querySelector(sel); };
+  var ram = $('[data-telefon-ram]'), chatt = $('[data-telefon-chatt]'), hjartan = $('[data-telefon-hjartan]');
+  var tittareEl = $('[data-telefon-tittare]'), gavaDuk = $('[data-telefon-gava]');
+  var redo = false, ko = [];
+
+  // ---- VYRA-lagret ---------------------------------------------------------------------------------
+  function skicka(handelse, data) {
+    var m = Object.assign({ vyraDemo: handelse }, data || {});
+    if (!redo) { ko.push(m); return; }
+    ram.contentWindow.postMessage(m, root.location.origin);
+  }
+  root.addEventListener('message', function (e) {
+    if (e.origin !== root.location.origin || e.source !== (ram && ram.contentWindow) || !e.data || !e.data.vyraDemoRedo) return;
+    redo = true;
+    telefon.classList.add('telefon-redo');
+    while (ko.length) ram.contentWindow.postMessage(ko.shift(), root.location.origin);
+  });
+  function laddaRam() { if (ram && !ram.src) ram.src = ram.getAttribute('data-src'); }
+  if (doc.readyState === 'complete') setTimeout(laddaRam, 300);
+  else root.addEventListener('load', function () { setTimeout(laddaRam, 300); });
+
+  // ---- TikTok-lagret ---------------------------------------------------------------------------------
+  var NAMN = ['sara', 'leo', 'mira', 'alex', 'noah', 'ella', 'kim', 'omar', 'lina', 'theo'];
+  // Chatten skrivs på besökarens språk (vyra-sprak.js översätter bara text som står på sidan från början).
+  var en = function () { return !!(root.VyraLang && root.VyraLang.current && root.VyraLang.current() === 'en'); };
+  var RADER = {
+    sv: ['Vilken grym stream!', 'Nu kör vi', 'hej från Göteborg', 'kör en battle!', 'första gången här', 'den effekten alltså', 'mål ikväll?', 'snyggt!'],
+    en: ['What a stream!', "Let's go", 'hi from London', 'start a battle!', 'first time here', 'that effect though', 'goal tonight?', 'nice!']
+  };
+  var T = {
+    skickade: { sv: 'skickade', en: 'sent' },
+    niva: { sv: 'nådde nivå 12', en: 'reached level 12' },
+    hej: { sv: 'hej hej!', en: 'hey hey!' },
+    kor: { sv: 'Nu kör vi', en: "Let's go" }
+  };
+  var t = function (k) { return T[k][en() ? 'en' : 'sv']; };
+  var slump = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  function chattrad(vem, text, system) {
+    if (!chatt) return;
+    var li = doc.createElement('li'); if (system) li.className = 'system';
+    var b = doc.createElement('b'); b.textContent = vem;
+    li.append(b, doc.createTextNode(' ' + text));
+    chatt.append(li);
+    while (chatt.children.length > 4) chatt.firstChild.remove();
+  }
+  function hjarta() {
+    if (lugn || !hjartan) return;
+    var i = doc.createElement('i'); i.textContent = '♥';
+    i.style.color = slump(['#ff2e63', '#ff7aa0', '#ffb02e', '#3fb8ff']);
+    i.style.setProperty('--x', (Math.random() * 40 - 20) + 'px');
+    hjartan.append(i); setTimeout(function () { i.remove(); }, 2700);
+  }
+  var gavaSpelar = null;
+  function helskarm(url) {
+    if (!gavaDuk || !root.VyraGavovideo || lugn) return;
+    try { if (gavaSpelar) gavaSpelar.stoppa(); } catch (e) {}
+    gavaDuk.classList.add('spelar');
+    root.VyraGavovideo.spela(gavaDuk, url, { loopa: false, klar: function () { gavaDuk.classList.remove('spelar'); } })
+      .then(function (s) { gavaSpelar = s; })
+      .catch(function () { gavaDuk.classList.remove('spelar'); });
+  }
+
+  // ---- Händelserna -----------------------------------------------------------------------------------
+  var GAVOR = {
+    Rose: function (vem) { skicka('gava', { namn: vem, gava: 'Rose', antal: 5 }); chattrad('@' + vem, t('skickade') + ' Rose ×5', true); },
+    Lion: function (vem) { helskarm(LEJON_VIDEO); skicka('gava', { namn: vem, gava: 'Lion' }); chattrad('@' + vem, t('skickade') + ' Lion', true); },
+    Galaxy: function (vem) { skicka('gava', { namn: vem, gava: 'Galaxy' }); chattrad('@' + vem, t('skickade') + ' Galaxy', true); }
+  };
+  var STEG = {
+    obs: function () { chattrad('@mira', t('hej')); },
+    lion: function () { GAVOR.Lion('sara'); },
+    niva: function () { skicka('niva', { namn: 'HeartRiser', niva: 12 }); chattrad('@HeartRiser', t('niva'), true); },
+    topp: function () { skicka('gava', { namn: 'leo', gava: 'Galaxy', antal: 31 }); chattrad('@leo', t('skickade') + ' Galaxy ×31', true); }
+  };
+  telefon.querySelectorAll('[data-telefon-gava-knapp]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var g = GAVOR[b.getAttribute('data-telefon-gava-knapp')]; if (!g) return;
+      g('du'); for (var k = 0; k < 6; k++) setTimeout(hjarta, k * 90);
+    });
+  });
+
+  // Bakgrundsliv i TikTok-lagret.
+  var tittare = 1284;
+  setInterval(function () { tittare = Math.max(900, tittare + Math.round(Math.random() * 14 - 5)); if (tittareEl) tittareEl.textContent = tittare.toLocaleString('sv-SE'); }, 1300);
+  setInterval(function () { chattrad('@' + slump(NAMN), slump(RADER[en() ? 'en' : 'sv'])); }, 1900);
+  setInterval(function () { for (var k = 0; k < 1 + Math.random() * 3; k++) setTimeout(hjarta, k * 140); }, 800);
+  chattrad('@leo', t('kor'));
+
+  // Heron spelar av sig själv tills kvällen börjar.
+  var hero = doc.querySelector('[data-telefon-hero]'), iHero = true;
+  if (hero && root.IntersectionObserver) new root.IntersectionObserver(function (e) { iHero = e[0].isIntersecting; }, { threshold: 0.35 }).observe(hero);
+  function slinga() {
+    if (iHero && !lugn) STEG.lion();
+    setTimeout(function () { if (iHero && !lugn) STEG.niva(); setTimeout(slinga, 4200); }, 9600);
+  }
+  setTimeout(slinga, 2500);
+
+  // Kvällens steg styr telefonen när de passerar mitten av skärmen.
+  // På telefon ligger telefonen fast överst och täcker halva skärmen, så stegen spelas när de
+  // passerar den nedre delen, där de syns.
+  var steg = doc.querySelectorAll('[data-steg]');
+  var smal = root.matchMedia && root.matchMedia('(max-width: 900px)').matches;
+  if (root.IntersectionObserver) {
+    var obs = new root.IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        steg.forEach(function (x) { x.classList.toggle('aktiv', x === e.target); });
+        var f = STEG[e.target.getAttribute('data-steg')]; if (f) f();
+      });
+    }, { rootMargin: smal ? '-66% 0px -14% 0px' : '-45% 0px -45% 0px' });
+    steg.forEach(function (x) { obs.observe(x); });
+  }
+
+  // Bakgrundsljuset: starkt i heron, dämpat där man läser.
+  var ljus = doc.querySelector('.ljus');
+  if (ljus) {
+    var dampa = function () { var t = Math.min(root.scrollY / root.innerHeight, 1); ljus.style.opacity = (1 - t * 0.72).toFixed(3); };
+    root.addEventListener('scroll', dampa, { passive: true }); dampa();
+  }
+})(window);
