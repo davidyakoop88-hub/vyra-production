@@ -165,13 +165,20 @@ jobs:
       # därför tyst över ALLA sina prov här (upptäckt 2026-12-01 av en oberoende granskning) —
       # gröna i CI utan att ha körts. Provet kräver nu ffmpeg när CI är satt, så det här steget
       # är inte valfritt. Tre försök, bara mot spegelns nätfel: ett paket som inte finns ska falla.
+      # TAK PER FÖRSÖK (2026-12-01): steget tar ~20 s, men i körning 46698317785 stannade spegeln
+      # och första försöket åt upp stegets alla 6 minuter innan omförsöket ens började — samma
+      # mönster som scripts/cjk-typsnitt.sh beskriver. Varje försök har nu ett eget tak, så en
+      # spegel som stannar ger ett nytt försök i stället för ett rött bygge.
       - name: 'Video · ffmpeg'
-        timeout-minutes: 6
+        timeout-minutes: 9
         run: |
           for i in 1 2 3; do
-            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && break
-            [ "$i" = 3 ] && exit 1
-            echo "::warning::apt svarade inte (försök $i av 3) — provar igen"; sleep $((i * 15))
+            if sudo timeout -k 10 90 apt-get update -qq \
+              && sudo timeout -k 10 120 apt-get install -y -qq --no-install-recommends ffmpeg; then break; fi
+            [ "$i" = 3 ] && { echo "::error::ffmpeg gick inte att installera på tre försök"; exit 1; }
+            echo "::warning::apt stannade eller svarade inte (försök $i av 3) — provar igen"
+            sudo dpkg --configure -a || true
+            sleep $((i * 10))
           done
           ffmpeg -version | head -1
 
@@ -279,13 +286,20 @@ jobs:
       # därför tyst över ALLA sina prov här (upptäckt 2026-12-01 av en oberoende granskning) —
       # gröna i CI utan att ha körts. Provet kräver nu ffmpeg när CI är satt, så det här steget
       # är inte valfritt. Tre försök, bara mot spegelns nätfel: ett paket som inte finns ska falla.
+      # TAK PER FÖRSÖK (2026-12-01): steget tar ~20 s, men i körning 46698317785 stannade spegeln
+      # och första försöket åt upp stegets alla 6 minuter innan omförsöket ens började — samma
+      # mönster som scripts/cjk-typsnitt.sh beskriver. Varje försök har nu ett eget tak, så en
+      # spegel som stannar ger ett nytt försök i stället för ett rött bygge.
       - name: 'Video · ffmpeg'
-        timeout-minutes: 6
+        timeout-minutes: 9
         run: |
           for i in 1 2 3; do
-            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && break
-            [ "$i" = 3 ] && exit 1
-            echo "::warning::apt svarade inte (försök $i av 3) — provar igen"; sleep $((i * 15))
+            if sudo timeout -k 10 90 apt-get update -qq \
+              && sudo timeout -k 10 120 apt-get install -y -qq --no-install-recommends ffmpeg; then break; fi
+            [ "$i" = 3 ] && { echo "::error::ffmpeg gick inte att installera på tre försök"; exit 1; }
+            echo "::warning::apt stannade eller svarade inte (försök $i av 3) — provar igen"
+            sudo dpkg --configure -a || true
+            sleep $((i * 10))
           done
           ffmpeg -version | head -1
 
