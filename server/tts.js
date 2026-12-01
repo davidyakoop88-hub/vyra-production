@@ -39,11 +39,13 @@ function pitchToSsmlPitch(pitch) {
   return (pct >= 0 ? '+' : '') + pct + '%';
 }
 
-// FLERSPRÅKIGA RÖSTER (2026-10-27, David: "jag vill ha fler röster tjejer och killar olika").
-// Tjänsten har bara två svenska röster, Sofie och Mattias. De flerspråkiga (Ava, Emma, Andrew …)
-// kan läsa andra språk än sitt eget, så de listas efter språkets egna röster. Vid uppläsning
-// lindas texten i <lang xml:lang="…"> — annars gissar rösten språket själv, och en kort svensk
-// chattrad som "anna säger hej" kan läsas som engelska.
+// FLERSPRÅKIGA RÖSTER. 2026-10-27 listades Ava, Emma, Andrew … under alla språk och texten lindades
+// i <lang xml:lang="…">. Men Edge-tjänsten AVVISAR <lang> (prövat 2026-12-01), så varje sådan rad
+// föll till Piper-reserven — Ava läste aldrig svenska. Utan taggen gissar rösten språket själv, och
+// det håller inte för chatt: av åtta rader i formen "gamerboy99 säger hej" lästes fyra som engelska
+// (Whisper-kontroll), även rader på fem ord. Det finns ingen gratis väg att tvinga språket.
+// Därför: en flerspråkig röst listas bara under sitt eget språk, och har någon ändå en sparad för
+// ett annat språk läser språkets egen röst av samma kön (Ava → Sofie, Andrew → Mattias).
 const isMultilingual = name => /Multilingual/i.test(String(name || ''));
 const SPRAKKOD = /^[a-z]{2,3}-[A-Z]{2}$/;
 const VOICE_LOCALE = /^[a-z]{2,3}-[A-Z]{2}/;
@@ -77,16 +79,27 @@ async function allVoices() {
   return voices;
 }
 
-// VYRA:s egna gratisröster (server/piper.js) står efter språkets molnröster och före de
-// flerspråkiga. Svarar inte Microsoft alls är de hela listan — hellre färre röster än ingen.
+// VYRA:s egna gratisröster (server/piper.js) står efter språkets molnröster. Svarar inte
+// Microsoft alls är de hela listan — hellre färre röster än ingen.
 async function listVoices(languageCode = '') {
   const egnaPiper = Piper.listVoices(languageCode);
   let alla;
   try { alla = await allVoices(); }
   catch (error) { if (egnaPiper.length) return egnaPiper; throw error; }
-  const egna = filterByLanguage(alla, languageCode);
-  if (!languageCode) return egna.concat(egnaPiper);
-  return egna.concat(egnaPiper, alla.filter(v => v.multilingual && !egna.includes(v)));
+  return filterByLanguage(alla, languageCode).concat(egnaPiper);
+}
+
+// Röst som faktiskt läser: en flerspråkig röst på ett annat språk än sitt eget byts mot språkets
+// egen röst av samma kön (se FLERSPRÅKIGA RÖSTER ovan). Går röstlistan inte att hämta läses med
+// den valda rösten, utan tagg.
+async function rostForSprak(voice, languageCode) {
+  if (!isMultilingual(voice) || !SPRAKKOD.test(languageCode || '')) return voice;
+  if ((VOICE_LOCALE.exec(voice) || [''])[0] === languageCode) return voice;
+  let alla;
+  try { alla = await allVoices(); } catch { return voice; }
+  const kon = (alla.find(v => v.name === voice) || {}).gender;
+  const egna = filterByLanguage(alla, languageCode).filter(v => !v.multilingual);
+  return (egna.find(v => v.gender === kon) || egna[0] || { name: voice }).name;
 }
 
 async function defaultVoiceFor(languageCode) {
@@ -96,17 +109,15 @@ async function defaultVoiceFor(languageCode) {
   return any[0]?.name || 'en-US-AriaNeural';
 }
 
-async function synthesize({ text, languageCode = 'sv-SE', voiceName, speed = 1, pitch = 1 } = {}) {
+async function synthesize({ text, languageCode, voiceName, speed = 1, pitch = 1 } = {}) {
   const safeText = String(text || '').trim().slice(0, MAX_TEXT_LENGTH);
   if (!safeText) throw Object.assign(new Error('Ingen text att läsa upp'), { status: 400 });
-  const voice = voiceName || await defaultVoiceFor(languageCode);
+  // Bara ett uttryckligen begärt språk byter röst; utan språk läser den valda rösten som den är.
+  const voice = voiceName ? await rostForSprak(voiceName, languageCode) : await defaultVoiceFor(languageCode || 'sv-SE');
   const client = new MsEdgeTTS();
   try {
     await client.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const egetSprak = (VOICE_LOCALE.exec(voice) || [''])[0];
-    const input = isMultilingual(voice) && SPRAKKOD.test(languageCode) && egetSprak !== languageCode
-      ? `<lang xml:lang="${languageCode}">${xmlEscape(safeText)}</lang>` : xmlEscape(safeText);
-    const { audioStream } = client.toStream(input, { rate: speedToSsmlRate(speed), pitch: pitchToSsmlPitch(pitch) });
+    const { audioStream } = client.toStream(xmlEscape(safeText), { rate: speedToSsmlRate(speed), pitch: pitchToSsmlPitch(pitch) });
     const buffer = await streamToBuffer(audioStream);
     if (!buffer.length) throw new Error('Tomt ljudsvar');
     return buffer.toString('base64');
