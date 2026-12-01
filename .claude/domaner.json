@@ -576,7 +576,9 @@
         "overlay-aktivering.js",
         "overlay-testspel.js",
         "gavovideo.js",
-        "gavovideo-prov.html"
+        "gavovideo-prov.html",
+        "vyra-demo-lage.js",
+        "vyra-demo.js"
       ],
       "tester": [
         "tests/overlay-sanitize.test.js",
@@ -595,7 +597,9 @@
         "tests/browser/overlay-aktivering.browser.test.js",
         "tests/browser/katalog-forhandsbild-storlek.browser.test.js",
         "tests/browser/forhandsvisning-behaller-sokning.browser.test.js",
-        "tests/browser/paketpreview-affisch.browser.test.js"
+        "tests/browser/paketpreview-affisch.browser.test.js",
+        "tests/demo-lage.test.js",
+        "tests/browser/demo-lage.browser.test.js"
       ],
       "matning": [
         {
