@@ -1186,7 +1186,8 @@
         "tests/browser-tider.json",
         "scripts/visuell-dom.js",
         "scripts/cjk-typsnitt.sh",
-        "tests/visuell-dom.test.js"
+        "tests/visuell-dom.test.js",
+        "scripts/granska.js"
       ],
       "tester": [
         "tests/skip-dirs.test.js",
@@ -1195,7 +1196,8 @@
         "tests/visuell-rastreringskrock.test.js",
         "tests/browser-rigg.test.js",
         "tests/browser-skarvning.test.js",
-        "tests/visuell-dom.test.js"
+        "tests/visuell-dom.test.js",
+        "tests/granska.test.js"
       ],
       "matning": [],
       "risker": [
