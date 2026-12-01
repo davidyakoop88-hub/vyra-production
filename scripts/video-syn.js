@@ -105,28 +105,57 @@ function lasMetadata(fil) {
 // Varje ruta skalas ner till 64x36 gråskala och jämförs med föregående. Medelavvikelsen per pixel
 // (0–255) är ett grovt men ärligt mått på "hur mycket hände här". Ingen extra modul behövs.
 
-const LITEN_B = 64, LITEN_H = 36;
+const LITEN_B = 160, LITEN_H = 90;
+// En pixel räknas som ändrad när den skiljer mer än så här (0–255). Över kodningsbrus, under
+// en verklig förändring.
+const ANDRAD_NIVA = 12;
 
-function rorelsekurva(fil) {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', fil,
-    '-vf', `scale=${LITEN_B}:${LITEN_H}:flags=area,format=gray`, '-f', 'rawvideo', '-vsync', 'passthrough', '-'],
+// Har videon alfa analyseras den som betraktaren ser den: avkodad med libvpx (annars kastas alfa)
+// och lagd på grått. Utan det blir en vanlig overlay-export — svart RGB under alfa 0 — ett enda
+// långt "svart parti", och en intoning som bara ändrar alfa syns inte som rörelse alls.
+function infil(fil, meta) {
+  return meta && meta.avkodare ? ['-c:v', meta.avkodare, '-i', fil] : ['-i', fil];
+}
+function alfaPaGratt(meta) {
+  return meta && meta.alfa
+    ? 'format=rgba,split[aa][ab];[aa]drawbox=c=0x808080@1:t=fill,format=rgb24[ag];[ag][ab]overlay=format=rgb,'
+    : '';
+}
+// Bygger en filtergraf för ett analyssteg. Med alfa behövs -filter_complex (två grenar).
+function analysFilter(meta, kedja) {
+  const pre = alfaPaGratt(meta);
+  return pre ? ['-filter_complex', `[0:v]${pre}${kedja}`] : ['-vf', kedja];
+}
+
+function rorelsekurva(fil, meta) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...infil(fil, meta),
+    ...analysFilter(meta, `scale=${LITEN_B}:${LITEN_H}:flags=area,format=gray`), '-f', 'rawvideo', '-vsync', 'passthrough', '-'],
   { maxBuffer: 1024 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`ffmpeg föll vid rörelseanalys: ${r.stderr}`);
   const buf = r.stdout, storlek = LITEN_B * LITEN_H, antal = Math.floor(buf.length / storlek);
-  const diff = [0];
+  // Två mått per ruta. Medelavvikelsen säger hur MYCKET som hände; andelen ändrade pixlar säger
+  // ATT något hände. Bara medelvärdet räckte inte: en liten widget som rör sig över en stor
+  // genomskinlig overlay — en vanlig VYRA-alert — gav 0,3 i medel och räknades som stilla.
+  const diff = [0], andel = [0];
   for (let i = 1; i < antal; i++) {
-    let s = 0;
+    let s = 0, n = 0;
     const a = (i - 1) * storlek, b = i * storlek;
-    for (let k = 0; k < storlek; k++) s += Math.abs(buf[b + k] - buf[a + k]);
+    for (let k = 0; k < storlek; k++) {
+      const d = Math.abs(buf[b + k] - buf[a + k]);
+      s += d;
+      if (d > ANDRAD_NIVA) n++;
+    }
     diff.push(s / storlek);
+    andel.push(n / storlek);
   }
+  diff.andel = andel;
   return diff;
 }
 
 // Rutorna läses i ordning; deras tider fås ur pts via showinfo i stället för att antas jämna,
 // eftersom en inspelning med varierande bildfrekvens annars ger fel tidsstämplar.
-function rutTider(fil) {
-  const err = ffmpegStderr(['-i', fil, '-vf', 'showinfo', '-vsync', 'passthrough', '-f', 'null', '-']);
+function rutTider(fil, meta) {
+  const err = ffmpegStderr([...infil(fil, meta), '-vf', 'showinfo', '-vsync', 'passthrough', '-f', 'null', '-']);
   const tider = [];
   for (const m of err.matchAll(/pts_time:\s*([0-9.eE+-]+)/g)) tider.push(Number(m[1]));
   return tider;
@@ -134,9 +163,10 @@ function rutTider(fil) {
 
 // ── 3. detektorer ────────────────────────────────────────────────────────────
 
-function detektorer(fil, harLjud) {
-  const err = ffmpegStderr(['-i', fil,
-    '-vf', 'freezedetect=n=0.003:d=0.5,blackdetect=d=0.3:pix_th=0.10', '-map', '0:v:0', '-f', 'null', '-']);
+function detektorer(fil, harLjud, meta) {
+  const kedja = 'freezedetect=n=0.003:d=0.5,blackdetect=d=0.3:pix_th=0.10';
+  const err = ffmpegStderr([...infil(fil, meta), ...(meta && meta.alfa ? analysFilter(meta, kedja) : ['-vf', kedja, '-map', '0:v:0']),
+    '-f', 'null', '-']);
   const frysningar = [];
   let start = null;
   for (const rad of err.split('\n')) {
@@ -172,7 +202,13 @@ const KLIPP = 25;       // över detta = scenbyte/hårt klipp
 function tolka(meta, diff, tider, det) {
   const n = diff.length;
   const inreDiff = diff.slice(1);
-  const stilla = inreDiff.filter(d => d < STILLA).length;
+  const andel = diff.andel || diff.map(() => 0);
+  // Stilla: nästan ingen medelavvikelse OCH ingen pixel som ändrats på riktigt.
+  const arStilla = i => diff[i] < STILLA && andel[i] === 0;
+  // Rörlig: tydlig medelavvikelse, ELLER minst ~0,05 % av pixlarna ändrade (en liten widget).
+  const arRorlig = i => diff[i] >= 0.5 || andel[i] >= 0.0005;
+  let stilla = 0;
+  for (let i = 1; i < n; i++) if (arStilla(i)) stilla++;
   const klipp = [];
   for (let i = 1; i < n; i++) if (diff[i] >= KLIPP) klipp.push(avrunda(tider[i] ?? i / (meta.fpsSnitt || 30)));
 
@@ -181,10 +217,10 @@ function tolka(meta, diff, tider, det) {
   // inom tre rutor på BÅDA sidor. En animation som ritar i 10 fps i en 30 fps-video ger mönstret
   // rörelse, dubblett, dubblett, rörelse … och fångas här.
   const ROR = 0.5, FONSTER = 3;
-  const ror = i => diff[i] >= ROR;
+  const ror = arRorlig;
   let hackRutor = 0;
   for (let i = 1; i < n; i++) {
-    if (diff[i] >= STILLA) continue;
+    if (!arStilla(i)) continue;
     let fore = false, efter = false;
     for (let k = 1; k <= FONSTER; k++) {
       if (i - k >= 1 && ror(i - k)) fore = true;
@@ -192,7 +228,8 @@ function tolka(meta, diff, tider, det) {
     }
     if (fore && efter) hackRutor++;
   }
-  const rorligaRutor = inreDiff.filter(d => d >= ROR).length;
+  let rorligaRutor = 0;
+  for (let i = 1; i < n; i++) if (arRorlig(i)) rorligaRutor++;
   // Hur många NYA bilder per sekund betraktaren faktiskt ser medan något rör sig.
   const effektivFps = rorligaRutor + hackRutor > 0 && meta.fpsSnitt
     ? avrunda(meta.fpsSnitt * rorligaRutor / (rorligaRutor + hackRutor), 1) : null;
@@ -277,7 +314,9 @@ function sparaRuta(fil, sek, ut, bredd, etikett, alfa, avkodare) {
     ffmpeg(['-ss', String(sek), ...in_, '-frames:v', '1', '-filter_complex',
       `[0:v]${skala},format=rgba,split[v1][v2];` +
       `[v1]format=rgb24,geq=r='${ruta}':g='${ruta}':b='${ruta}'[bg];` +
-      `[bg][v2]overlay=format=auto,format=rgb24${text}`, ut]);
+      // format=rgb, inte auto: med auto på en rgb24-bakgrund blir varje pixel med alfa > 0 helt
+      // täckande (ffmpeg 6.1), så glöd och skuggor ser massiva ut. rgb blandar som en kompositör.
+      `[bg][v2]overlay=format=rgb,format=rgb24${text}`, ut]);
   } else {
     ffmpeg(['-ss', String(sek), ...in_, '-frames:v', '1', '-vf', `${skala}${text}`, ut]);
   }
@@ -306,11 +345,12 @@ function bygg(fil, utKatalog, meta, diff, tider, val) {
 
   // Nyckelrutor: där förändringen är störst, minst 0,4 s isär så att de inte alla hamnar i
   // samma explosion.
-  const ordnade = diff.map((d, i) => ({ d, t: tidFor(i) })).slice(1).sort((a, b) => b.d - a.d);
+  const andel = diff.andel || diff.map(() => 0);
+  const ordnade = diff.map((d, i) => ({ d, a: andel[i], t: tidFor(i) })).slice(1).sort((a, b) => b.d - a.d || b.a - a.a);
   const nyckel = [];
   for (const k of ordnade) {
     if (nyckel.length >= val.nyckel) break;
-    if (k.d < 0.5) break;
+    if (k.d < 0.5 && k.a < 0.0005) break;
     if (nyckel.every(n => Math.abs(n.t - k.t) >= 0.4)) nyckel.push(k);
   }
   nyckel.sort((a, b) => a.t - b.t);
@@ -356,12 +396,23 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.json': 'application/json',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
 
+// Löser en begärd adress till en fil i repot, eller null. `startsWith(ROT)` räckte inte: den
+// släppte igenom syskonkataloger med samma prefix ("…/vyra-production-annat"), och en trasig
+// %-kodning kastade inne i servern.
+function sakerSokvag(url) {
+  let rel;
+  try { rel = decodeURIComponent(String(url).split('?')[0]).replace(/^\/+/, '') } catch (_) { return null }
+  const fil = path.resolve(ROT, rel);
+  const relativ = path.relative(ROT, fil);
+  if (relativ.startsWith('..') || path.isAbsolute(relativ)) return null;
+  return fil;
+}
+
 function serveraRepot() {
   const http = require('http');
   const server = http.createServer((req, res) => {
-    const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '');
-    const fil = path.join(ROT, rel);
-    if (!fil.startsWith(ROT) || !fs.existsSync(fil) || fs.statSync(fil).isDirectory()) {
+    const fil = sakerSokvag(req.url);
+    if (!fil || !fs.existsSync(fil) || fs.statSync(fil).isDirectory()) {
       res.writeHead(404); res.end('saknas'); return;
     }
     res.writeHead(200, { 'content-type': MIME[path.extname(fil)] || 'application/octet-stream' });
@@ -395,7 +446,23 @@ async function spelaIn(mal, { sekunder, bredd, hojd, vantaMs, utKatalog }) {
   sida.on('response', r => { if (r.status() >= 400) konsol.push(`http ${r.status()}: ${r.url().replace(/^https?:\/\/127\.0\.0\.1:\d+/, '')}`) });
   sida.on('requestfailed', r => konsol.push(`nätfel: ${r.url()} (${(r.failure() || {}).errorText || '?'})`));
   const start = Date.now();
+  let rutmonster = false;
   await sida.goto(url, { waitUntil: 'load' }).catch(e => konsol.push(`goto: ${e.message}`));
+  // Inspelningen har ingen alfakanal: en genomskinlig sida (overlayen) blir vit. Är sidan
+  // genomskinlig läggs samma rutmönster som i bilderna längst bak, så att genomskinligt syns som
+  // genomskinligt. Det avgörs EFTER laddning: en sida med egen bakgrund (studion) ska se ut som
+  // vanligt, och overlayen sätter sin genomskinlighet först när skripten har kört.
+  rutmonster = await sida.evaluate(() => {
+    const tom = el => { const c = getComputedStyle(el); return /rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) && c.backgroundImage === 'none' };
+    if (!tom(document.documentElement) || !document.body || !tom(document.body)) return false;
+    const d = document.createElement('div');
+    d.id = '__videosyn_rutor';
+    d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:fixed;inset:0;z-index:-2147483647;pointer-events:none;' +
+      'background:repeating-conic-gradient(#9a9a9a 0 25%,#6a6a6a 0 50%) 0 0/32px 32px';
+    document.documentElement.appendChild(d);
+    return true;
+  }).catch(() => false);
   await sida.waitForTimeout(vantaMs + sekunder * 1000);
   const video = sida.video();
   await kontext.close();
@@ -406,14 +473,18 @@ async function spelaIn(mal, { sekunder, bredd, hojd, vantaMs, utKatalog }) {
   fs.renameSync(radFil, ut);
   fs.rmSync(inspKatalog, { recursive: true, force: true });
   // Playwright börjar spela in innan sidan har laddat. Klipp bort uppstarten så att rapporten
-  // handlar om sidan och inte om en vit laddningsskärm.
-  const klipp = Math.max(0, (Date.now() - start) / 1000 - sekunder);
+  // handlar om sidan och inte om en vit laddningsskärm. Mät från videons EGEN längd: väggklockan
+  // räknade med tiden det tar att stänga webbläsaren, som inte finns i videon, och klippte
+  // därför bort början av mätfönstret (6 begärda sekunder blev 3,6).
+  const tider = rutTider(ut);
+  const langd = tider.length ? tider[tider.length - 1] : (Date.now() - start) / 1000;
+  const klipp = Math.max(0, langd - sekunder);
   const klippt = path.join(utKatalog, 'inspelning-klippt.webm');
   try {
     ffmpeg(['-ss', String(avrunda(klipp, 2)), '-i', ut, '-c:v', 'libvpx', '-b:v', '4M', '-an', klippt]);
     fs.renameSync(klippt, ut);
   } catch (_) { /* klippningen är en bekvämlighet; okippt video är fortfarande analyserbar */ }
-  return { fil: ut, url, konsol };
+  return { fil: ut, url, konsol, rutmonster };
 }
 
 // ── 7. rapport ───────────────────────────────────────────────────────────────
@@ -452,6 +523,7 @@ function markdown(r) {
   ];
   if (r.inspelning) {
     rader.push('', '## Inspelning', `Källa: ${r.inspelning.url}`);
+    if (r.inspelning.rutmonster) rader.push('', 'Sidan är genomskinlig. Rutmönstret i bilderna är genomskinlighet, inte sidans bakgrund.');
     if (r.inspelning.konsol.length) rader.push('', 'Konsolfel och varningar under inspelningen:', ...[...new Set(r.inspelning.konsol)].slice(0, 30).map(k => `- ${k}`));
     else rader.push('', 'Inga konsolfel under inspelningen.');
   }
@@ -461,14 +533,22 @@ function markdown(r) {
 
 async function analysera(fil, val) {
   const meta = lasMetadata(fil);
-  const diff = rorelsekurva(fil);
-  const tider = rutTider(fil);
-  const det = detektorer(fil, !!meta.ljud);
+  const diff = rorelsekurva(fil, meta);
+  const tider = rutTider(fil, meta);
+  const det = detektorer(fil, !!meta.ljud, meta);
   const analys = tolka(meta, diff, tider, det);
   fs.mkdirSync(val.ut, { recursive: true });
   const bilder = bygg(fil, val.ut, meta, diff, tider, val);
   const rapport = { metadata: meta, analys, detektorer: det, bilder, utKatalog: path.resolve(val.ut) };
   return rapport;
+}
+
+function heltal(flagga, varde, min) {
+  const n = Number(varde);
+  if (varde == null || String(varde).trim() === '' || !Number.isInteger(n) || n < min) {
+    throw new Error(`${flagga} kräver ett heltal ≥ ${min}${varde == null ? '' : `, fick "${varde}"`}`);
+  }
+  return n;
 }
 
 function lasFlaggor(argv) {
@@ -477,12 +557,12 @@ function lasFlaggor(argv) {
     const a = argv[i], nasta = () => argv[++i];
     if (a === '--spela-in') val.spelaIn = nasta();
     else if (a === '--ut') val.ut = nasta();
-    else if (a === '--rutor') val.rutor = Number(nasta());
-    else if (a === '--nyckel') val.nyckel = Number(nasta());
-    else if (a === '--sekunder') val.sekunder = Number(nasta());
-    else if (a === '--bredd') val.bredd = Number(nasta());
-    else if (a === '--hojd') val.hojd = Number(nasta());
-    else if (a === '--vanta-ms') val.vantaMs = Number(nasta());
+    else if (a === '--rutor') val.rutor = heltal('--rutor', nasta(), 1);
+    else if (a === '--nyckel') val.nyckel = heltal('--nyckel', nasta(), 0);
+    else if (a === '--sekunder') val.sekunder = heltal('--sekunder', nasta(), 1);
+    else if (a === '--bredd') val.bredd = heltal('--bredd', nasta(), 16);
+    else if (a === '--hojd') val.hojd = heltal('--hojd', nasta(), 16);
+    else if (a === '--vanta-ms') val.vantaMs = heltal('--vanta-ms', nasta(), 0);
     else if (a === '--json') val.json = true;
     else if (a === '-h' || a === '--help') val.hjalp = true;
     else if (!a.startsWith('--')) val.fil = a;
@@ -514,7 +594,7 @@ async function main() {
   if (!fs.existsSync(fil)) { console.error(`Hittar inte ${fil}`); process.exit(2) }
 
   const rapport = await analysera(fil, val);
-  if (inspelning) rapport.inspelning = { url: inspelning.url, konsol: inspelning.konsol, fil: path.relative(val.ut, inspelning.fil) };
+  if (inspelning) rapport.inspelning = { url: inspelning.url, konsol: inspelning.konsol, rutmonster: inspelning.rutmonster, fil: path.relative(val.ut, inspelning.fil) };
   fs.writeFileSync(path.join(val.ut, 'rapport.json'), JSON.stringify(rapport, null, 2));
   const md = markdown(rapport);
   fs.writeFileSync(path.join(val.ut, 'rapport.md'), md);
@@ -522,7 +602,7 @@ async function main() {
   else console.log(md + `\nAllt ligger i ${val.ut}`);
 }
 
-module.exports = { lasMetadata, rorelsekurva, rutTider, detektorer, tolka, analysera, lasFlaggor, harProgram };
+module.exports = { sakerSokvag, lasMetadata, rorelsekurva, rutTider, detektorer, tolka, analysera, lasFlaggor, harProgram };
 
 if (require.main === module) {
   main().catch(e => { console.error(e && e.stack || e); process.exit(1) });

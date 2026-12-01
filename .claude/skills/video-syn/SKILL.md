@@ -48,8 +48,15 @@ Resultatet hamnar i `video-syn-ut/<namn>/` (ignoreras av git) eller i katalogen 
 - **Inspelningens egen bildfrekvens är inte webbläsarens.** Playwrights inspelning tappar
   ibland rutor under last. Ser du `tappadeGlapp` i en inspelning, mät FPS i sidan själv
   (VFX-motorns debug-overlay, `vyra-prestanda`) innan du kallar det ett fel i koden.
-- **Alfa:** genomskinliga partier ritas på ett grått rutmönster, inte svart. En overlay som
-  syns svart i kontaktarket är alltså verkligen svart, inte genomskinlig.
+- **Alfa i en fil:** genomskinliga partier ritas på ett grått rutmönster, och halvgenomskinliga
+  (glöd, skuggor, intoningar) blandas med det. Analysen ser samma sak: rörelse och svarta partier
+  mäts på det betraktaren ser, inte på den svarta RGB:n under alfa 0. En overlay som syns svart i
+  kontaktarket är alltså verkligen svart.
+- **Alfa i en inspelning:** webbläsarens inspelning har ingen alfakanal. Är sidan genomskinlig
+  (overlayen) läggs rutmönstret bakom den, och rapporten säger det. En sida med egen bakgrund
+  (studion) spelas in som den ser ut.
+- **Små widgetar räknas som rörelse.** Rörelse mäts både som medelförändring och som andel
+  ändrade pixlar, så en liten alert som rör sig över en stor overlay räknas inte som stilla.
 - **Konsolfel** under inspelningen listas i rapporten. `http 404: /api/...` är väntat när ingen
   backend kör. Andra fel är det inte.
 

@@ -1197,7 +1197,8 @@
         "tests/browser-rigg.test.js",
         "tests/browser-skarvning.test.js",
         "tests/visuell-dom.test.js",
-        "tests/video-syn.test.js"
+        "tests/video-syn.test.js",
+        "tests/browser/video-syn-inspelning.browser.test.js"
       ],
       "matning": [],
       "risker": [
