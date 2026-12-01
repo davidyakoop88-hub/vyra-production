@@ -54,10 +54,19 @@ test('i OBS: tom när ingen tappar, hjärtan när tittarna tappar, historik ger 
     assert.equal((await page.evaluate(id => VyraLikePortal.tillstand(id), id) || { hjartan: 0 }).hjartan, 0, 'historik sprutade hjärtan');
 
     for (let i = 0; i < 12; i++) { await like(page, { count: 1 + (i % 5) * 3, username: 'tittare' + (i % 5), profileImage: 'assets/images/test-profile.svg' }); await page.waitForTimeout(120); }
-    await page.waitForTimeout(700);
+    // VÄNTA PÅ FONTÄNEN, INTE PÅ KLOCKAN (2026-12-01). Fontänens tid går högst 50 ms per bildruta
+    // (tick: dt = min(0.05, …)), så på en löpare som ritar 5–10 bilder i sekunden släpps kön i
+    // slowmotion. En fast väntan på 700 ms gav då "hjartan 5, ko 47" och "profilbilder stiger inte med"
+    // slumpvis i CI (#861), fast fontänen gjorde rätt. Uppmätt med requestAnimationFrame strypt till
+    // 10 och 5 bilder/s: den fasta väntan föll varje gång, den här går igenom. Kraven är oförändrade.
+    // Två frågor, två väntor: att hjärtana strömmar och att profilbilderna stiger med. Vid mycket låg
+    // bildfrekvens är de inte alltid sanna i samma ögonblick, men var och en ska bli sann.
+    const vantaPa = (villkor) => page.waitForFunction(([id, v]) => { const t = VyraLikePortal.tillstand(id); return !!t && (v === 'hj' ? t.hjartan > 5 : t.bubblor >= 1); },
+      [id, villkor], { timeout: 15000, polling: 50 }).then(() => true, () => false);
+    const hjartanKom = await vantaPa('hj');
     const t = await page.evaluate(id => VyraLikePortal.tillstand(id), id);
-    assert.ok(t && t.hjartan > 5, `för få hjärtan efter 12 like-paket: ${JSON.stringify(t)}`);
-    assert.ok(t.bubblor >= 1, 'tittarnas profilbilder stiger inte med');
+    assert.ok(hjartanKom, `för få hjärtan efter 12 like-paket: ${JSON.stringify(t)}`);
+    assert.ok(await vantaPa('bild'), `tittarnas profilbilder stiger inte med: ${JSON.stringify(await page.evaluate(id => VyraLikePortal.tillstand(id), id))}`);
     // Det som RITAS får inte ligga på varandra (2026-10-05: hjärtan stiger i banor, inga platser).
     const par = await page.evaluate(id => {
       const ting = VyraLikePortal.ritat(id).filter(o => o.alfa > 0.4 && !o.flyger); let n = 0;
