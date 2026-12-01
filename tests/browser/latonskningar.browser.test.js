@@ -209,3 +209,52 @@ test('kön kan döljas i widgeten', { skip, timeout: 90000 }, async () => {
     assert.deepEqual(fel, []);
   } finally { await page.close(); }
 });
+
+// EJ ANSLUTET ÄR INTE ETT FEL (2026-12-01). Utan Spotify-koppling visar widgeten exempelbilden
+// "EXEMPEL · SPOTIFY INTE ANSLUTET". Var tionde sekund frågade den ändå Spotify om kön; frågan
+// kastade (ingen token) och widgeten bytte till "Spotify kunde inte uppdateras" — höjden föll från
+// 304 till 193 px mitt framför streamern. Det fällde också storlek-proportioner.browser.test.js
+// slumpvis, när tickningen hamnade mellan provets två mätningar (Y 0,935 i stället för 1,5).
+// Här används den RIKTIGA Spotify-klienten utan token, precis som hos en streamer som inte anslutit.
+test('Spotify utan koppling: exempelbilden står kvar, inget felmeddelande och ingen höjdändring', { skip, timeout: 90000 }, async () => {
+  const { page, fel } = await sida(false);
+  try {
+    const m = await page.evaluate(async () => {
+      const w = VyraWidgets.create('catalog:latonskningar:spotify'); w.id = 'sp1'; state.widgets.push(w);
+      view = 'editor'; render(); bind();
+      const el = () => document.querySelector('.canvas [data-id="sp1"]');
+      await new Promise(r => setTimeout(r, 300));
+      const fore = { h: Math.round(el().getBoundingClientRect().height), text: el().innerText };
+      // Samma väg som tioSekunderstickningen och en ändrad koppling tar.
+      dispatchEvent(new Event('vyra:spotify-changed'));
+      await new Promise(r => setTimeout(r, 800));
+      return { fore, efter: { h: Math.round(el().getBoundingClientRect().height), text: el().innerText }, ansluten: (await VyraSpotify.status()).connected };
+    });
+    assert.equal(m.ansluten, false, 'provet förutsätter att Spotify inte är anslutet');
+    assert.match(m.fore.text, /INTE ANSLUTET/i);
+    assert.doesNotMatch(m.efter.text, /kunde inte uppdateras/i, 'ett ej anslutet Spotify visas som ett fel');
+    assert.match(m.efter.text, /INTE ANSLUTET/i, 'exempelbilden försvann');
+    assert.equal(m.efter.h, m.fore.h, `höjden ändrades från ${m.fore.h} till ${m.efter.h}`);
+    assert.deepEqual(fel, []);
+  } finally { await page.close(); }
+});
+
+test('Spotify anslutet men Spotify svarar inte: felmeddelandet visas fortfarande', { skip, timeout: 90000 }, async () => {
+  const { page, fel } = await sida(false);
+  try {
+    const text = await page.evaluate(async () => {
+      window.VyraSpotify = Object.assign({}, window.VyraSpotify, {
+        status: () => Promise.resolve({ connected: true, profile: {} }),
+        current: () => Promise.reject(new Error('Spotify svarade 503')),
+        readQueue: () => Promise.reject(new Error('Spotify svarade 503')),
+      });
+      const w = VyraWidgets.create('catalog:latonskningar:spotify'); w.id = 'sp2'; state.widgets.push(w);
+      view = 'editor'; render(); bind();
+      dispatchEvent(new Event('vyra:spotify-changed'));
+      await new Promise(r => setTimeout(r, 800));
+      return document.querySelector('.canvas [data-id="sp2"]').innerText;
+    });
+    assert.match(text, /kunde inte uppdateras/i, 'ett riktigt fel från ett anslutet Spotify ska synas');
+    assert.deepEqual(fel, []);
+  } finally { await page.close(); }
+});

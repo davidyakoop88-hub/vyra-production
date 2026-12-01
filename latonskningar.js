@@ -236,7 +236,18 @@
     spotifyVisningUpptagen = true;
     Promise.all([root.VyraSpotify.current(), root.VyraSpotify.readQueue()])
       .then(function (v) { spotifyVisningPublicera(root.VyraSpotifyRequestView.snapshot(v[0], v[1], KO, Date.now())); })
-      .catch(function () { spotifyVisningPublicera({ at: Date.now(), current: null, queue: [], playing: false, error: 'Spotify kunde inte uppdateras' }); })
+      // EJ ANSLUTET ÄR INTE ETT FEL (2026-12-01). Utan token kastar current()/readQueue(), och förut
+      // blev det "Spotify kunde inte uppdateras" efter högst tio sekunder — över exempelbilden, med
+      // en annan höjd. status() gör inget nätanrop när token saknas. Då behålls exempelbilden och
+      // ingenting skickas till OBS; bara ett anslutet Spotify som inte svarar visar felet.
+      .catch(function () {
+        return Promise.resolve(root.VyraSpotify.status ? root.VyraSpotify.status() : { connected: true })
+          .catch(function () { return { connected: true }; })
+          .then(function (st) {
+            if (st && st.connected === false && !st.fel) { if (spotifyVisning !== null) { spotifyVisning = null; rita(); } return; }
+            spotifyVisningPublicera({ at: Date.now(), current: null, queue: [], playing: false, error: 'Spotify kunde inte uppdateras' });
+          });
+      })
       .then(function () { spotifyVisningUpptagen = false; });
   }
   if (typeof document !== 'undefined' && document.head) {
