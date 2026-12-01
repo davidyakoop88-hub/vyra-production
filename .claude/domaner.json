@@ -953,7 +953,8 @@
         "tests/browser/autospar-indikator.browser.test.js",
         "server/test/media-storage.test.js",
         "server/test/overlay-put-sync.test.js",
-        "server/test/overlay-put-http.test.js"
+        "server/test/overlay-put-http.test.js",
+        "tests/cloud-sync-overlay-lokal.test.js"
       ],
       "matning": [],
       "risker": [
