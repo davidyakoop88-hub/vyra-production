@@ -112,5 +112,5 @@ test('studion är oförändrad: projicerar studio-committed som förut', async (
 });
 
 test('cachebusten höjdes med filen', () => {
-  assert.match(fs.readFileSync(path.join(ROOT, 'studio.html'), 'utf8'), /cloud-sync\.js\?v=20261127-1/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'studio.html'), 'utf8'), /cloud-sync\.js\?v=20261201-1/);
 });

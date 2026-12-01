@@ -92,7 +92,10 @@
         tryck('Levande moln', HM + 'levande.webm', HM + 'levande.webp')] },
       { namn: 'Energimätare', om: 'En mätare som töms hela tiden, så tittarna måste hålla den uppe.', designer: [
         kort('Vital'), kort('Arcade'), kort('Minimal')] },
-      { namn: 'Like Fountain', om: 'Hjärtan stiger ur en portal när tittarna tappar på skärmen.', designer: [kort('Like Fountain')] }
+      { namn: 'Like Fountain', om: 'Hjärtan stiger ur en portal när tittarna tappar på skärmen. Varje tittare får en egen bana och färg.', designer: [
+        bild('Glansigt glas', G + 'likefontan-glass.webp'), bild('Neonkontur', G + 'likefontan-neon.webp'),
+        bild('Seriehjärta', G + 'likefontan-comic.webp'), bild('Tvåtonat hjärta', G + 'likefontan-split.webp'),
+        bild('Kromhjärta', G + 'likefontan-chrome.webp'), kort('Klassisk')] }
     ] },
     { id: 'fans', namn: 'Fans och nivåer', ingress: 'Fira tittarna som går upp i nivå eller följer dig.', familjer: [
       { namn: 'Fan Level Up', om: 'När en tittare går upp i fan club-nivå. Sex designer har guldhjärta.', designer: [
