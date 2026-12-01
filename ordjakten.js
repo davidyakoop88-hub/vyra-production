@@ -54,7 +54,16 @@
   // GRANSKNINGEN (2026-12-01): bara FÖRSTA semikolonet delar (ledtråden får innehålla ";"), samma ord två gånger
   // räknas en gång (första raden och dess ledtråd gäller), och varje rad som hoppas över får ett radnummer och ett
   // kort skäl som panelen visar. Tomma rader hoppas över utan att nämnas.
-  const MAX_LEDTRAD = 60, MAX_TEXT = 8000;
+  const MAX_LEDTRAD = 60, MAX_TEXT = 8000, MIN_ORDLANGD = 2, MAX_ORDLANGD = 20;
+  const EGET_ORD = new RegExp('^[\\p{L}]{' + MIN_ORDLANGD + ',' + MAX_ORDLANGD + '}$', 'u');
+  // KOMMANDONA (David 2026-12-01). tolka() och granskaEgna() läser SAMMA lista, så ett eget ord som är ett kommando
+  // alltid avvisas — annars skulle moderatorns rätta svar byta ord i stället för att räknas, och tittarna aldrig vinna.
+  const KOMMANDON = Object.freeze({ nasta: Object.freeze(['NÄSTA', 'NASTA', 'NEXT']), losning: Object.freeze(['LÖSNING', 'LOSNING', 'SOLUTION']) });
+  const KOMMANDONAMN = { nasta: '!nästa', losning: '!lösning' };
+  const kommando = text => Object.keys(KOMMANDON).find(k => KOMMANDON[k].includes(text)) || null;
+  // Samma regel som de inbyggda orden (giltigtOrd): ledtråden får inte innehålla ordet. Jämförs efter samma
+  // normalisering som ordet (NFC, versaler), så "Banan är gul" avslöjar BANAN.
+  const avslojar = (ord, ledtrad) => !!ledtrad && ledtrad.normalize('NFC').toLocaleUpperCase('sv-SE').includes(ord);
   // Kapa på hela tecken (grafem), aldrig mitt i ett surrogatpar eller en emoji-sekvens.
   const DELARE = (() => { try { return new Intl.Segmenter('sv', { granularity: 'grapheme' }); } catch (_) { return null; } })();
   function kapaTecken(s, max) {
@@ -78,7 +87,7 @@
     if (/\p{N}/u.test(o)) fel.push('siffror');
     if (/[^\p{L}\p{N}\s\-‐-―]/u.test(o)) fel.push('andra tecken än bokstäver');
     if (fel.length) return fel.join(', ');
-    return Array.from(o).length < 2 ? 'för kort' : 'för långt';
+    return Array.from(o).length < MIN_ORDLANGD ? 'för kort' : 'för långt';
   }
   function granskaEgna(text) {
     const ord = [], hoppade = [], forst = new Map();
@@ -86,7 +95,10 @@
       if (!rad.trim()) return;
       const nr = i + 1, del = rad.indexOf(';');
       const o = norm(del < 0 ? rad : rad.slice(0, del)), l = kapaTecken(del < 0 ? '' : rad.slice(del + 1).trim(), MAX_LEDTRAD);
-      if (!/^[\p{L}]{2,20}$/u.test(o)) { hoppade.push({ rad: nr, skal: skal(o) }); return; }
+      if (!EGET_ORD.test(o)) { hoppade.push({ rad: nr, skal: skal(o) }); return; }
+      const k = kommando(o);
+      if (k) { hoppade.push({ rad: nr, skal: 'krockar med kommandot ' + KOMMANDONAMN[k] }); return; }
+      if (avslojar(o, l)) { hoppade.push({ rad: nr, skal: 'ledtråden avslöjar ordet' }); return; }
       if (forst.has(o)) { hoppade.push({ rad: nr, skal: 'dubblett av rad ' + forst.get(o) }); return; }
       if (ord.length >= MAX_ORD) { hoppade.push({ rad: nr, skal: 'fler än ' + MAX_ORD + ' ord' }); return; }
       forst.set(o, nr); ord.push([o, l]);
@@ -138,8 +150,7 @@
     const text = norm(e && (e.comment || e.text || ''));
     if (!text) return null;
     const mod = !!(e.isModerator || e.isHost);
-    if (mod && /^(NÄSTA|NASTA|NEXT)$/.test(text)) return 'nasta';
-    if (mod && /^(LÖSNING|LOSNING|SOLUTION)$/.test(text)) return 'losning';
+    if (mod) { const k = kommando(text); if (k) return k; }
     return text === ord ? 'ratt' : null;
   }
 
@@ -164,7 +175,7 @@
   // gällde JUST NU: lade streamern till ett eget ord mitt i en runda byttes ordet, och en löst runda visade "Ordet var"
   // ett annat, ospelat ord. Nu tas ordet och ledtråden ur listan när rundan startar och ligger kvar rundan ut (även
   // över en omladdning). Panelens ändringar gäller från nästa runda.
-  function giltigRunda(r, nr) { return r && r.nr === nr && typeof r.ord === 'string' && /^[\p{L}]{2,20}$/u.test(r.ord) && typeof r.ledtrad === 'string' ? { nr, ord: r.ord, ledtrad: r.ledtrad.slice(0, 200) } : null; }
+  function giltigRunda(r, nr) { return r && r.nr === nr && typeof r.ord === 'string' && EGET_ORD.test(r.ord) && typeof r.ledtrad === 'string' ? { nr, ord: r.ord, ledtrad: r.ledtrad.slice(0, 200) } : null; }
   function starta(w, s) { const r = runda(w, s.nr); s.runda = { nr: s.nr, ord: r.ord, ledtrad: r.ledtrad }; }
   function aktuellRunda(w) {
     const s = lage(w);
@@ -281,7 +292,7 @@
     const VISA = 5, h = g.hoppade;
     const hoppade = !h.length ? '' : `<small class="oj-hoppade">${h.length === 1 ? '1 rad hoppades' : h.length + ' rader hoppades'} över: `
       + h.slice(0, VISA).map(x => `rad ${x.rad} (${esc(x.skal)})`).join(', ') + (h.length > VISA ? ` och ${h.length - VISA} till` : '')
-      + '. Ett ord är 2–20 bokstäver, utan mellanslag, bindestreck eller siffror.</small>';
+      + `. Se reglerna ovanför rutan.</small>`;
     return `<h3>ORDJAKTEN</h3><div class="template-badge">CHATTEN GISSAR · LIVE</div><div hidden><input id="pt" value="Ordjakten"><input id="pv" value=""></div>`
       // SÅ FUNKAR DET (David 2026-11-12): överst i panelen, så att den som just lagt widgeten i layouten ser hur den används.
       + `<div class="property-group oj-hjalp"><h4>SÅ FUNKAR DET</h4><ol>`
@@ -291,7 +302,11 @@
       + `<li>Du och dina moderatorer skriver !nästa för nytt ord och !lösning för att visa ordet utan poäng.</li>`
       + `<li>Poängen ligger kvar mellan sändningar. Börja om här nedanför nollställer förhandsvisningen i studion – poängen i OBS ligger kvar.</li>`
       + `</ol></div>`
-      + `<div class="property-group"><h4>ORDEN</h4><label>Egna ord (ett per rad: ORD; ledtråd)<textarea id="ojOrd" rows="5" placeholder="BANAN; En frukt">${esc(w.ojOrd || '')}</textarea></label>`
+      // FORMATET (David 2026-12-01): förklaringen står före rutan, och siffrorna kommer ur samma konstanter som granskaEgna.
+      + `<div class="property-group"><h4>ORDEN</h4><div class="oj-format"><p>Ett ord per rad: <b>ORD; ledtråd</b></p>`
+      + `<pre class="oj-exempel">KATT; Ett husdjur som jamar\nREGNBÅGE; Syns när sol och regn möts</pre>`
+      + `<small>Ordet är ${MIN_ORDLANGD}–${MAX_ORDLANGD} bokstäver (åäö går bra), utan mellanslag, siffror eller bindestreck. Ledtråden är frivillig, högst ${MAX_LEDTRAD} tecken (längre kortas) och får inte innehålla ordet. NÄSTA och LÖSNING går inte att använda eftersom de är kommandon. Högst ${MAX_ORD} ord.</small></div>`
+      + `<label>Egna ord<textarea id="ojOrd" rows="5" placeholder="KATT; Ett husdjur som jamar&#10;REGNBÅGE; Syns när sol och regn möts">${esc(w.ojOrd || '')}</textarea></label>`
       + hoppade + `<small>${ordrad}</small>`
       + `<label><input id="ojBaraEgna" type="checkbox"${w.ojBaraEgna ? ' checked' : ''}> Använd bara mina egna ord</label></div>`
       + `<div class="property-group"><h4>REGLER</h4><label>Poäng för rätt svar<input id="ojPoang" type="number" min="1" max="1000" value="${klamp(w.ojPoang, 1, 1000, 100)}"></label>`
@@ -350,6 +365,6 @@
   // Stillbild för pixelvakten: första rundan, olöst, ingen topplista.
   function stilla() { for (const w of widgetar()) { const s = lage(w); clearTimeout(s.timer); s.nr = 0; s.lost = null; s.poang = {}; s.losta = []; starta(w, s); } ritaOm(); return document.querySelectorAll('.vyra-ordjakten').length; }
 
-  window.VyraOrdjakten = Object.freeze({ typ: TYP, ORD, INNEHALLSVERSION, norm, egnaOrd, granskaEgna, kapaText, ordlista, blanda, varvOrdning, runda, aktuellRunda, tolka, hantera, lage, nasta, losning, nollstall, stilla, _lage: LAGE });
+  window.VyraOrdjakten = Object.freeze({ typ: TYP, ORD, INNEHALLSVERSION, norm, egnaOrd, granskaEgna, kapaText, KOMMANDON, GRANSER: Object.freeze({ minOrd: MIN_ORDLANGD, maxOrd: MAX_ORDLANGD, maxLedtrad: MAX_LEDTRAD, maxAntal: MAX_ORD }), ordlista, blanda, varvOrdning, runda, aktuellRunda, tolka, hantera, lage, nasta, losning, nollstall, stilla, _lage: LAGE });
   ritaOm();
 })();

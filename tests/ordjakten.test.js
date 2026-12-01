@@ -357,3 +357,72 @@ test('egna ord: en lång ledtråd kapas aldrig mitt i ett tecken', () => {
     assert.equal(O.egnaOrd('KATT;' + 'x'.repeat(80))[0][1], 'x'.repeat(60));
   } finally { dom.window.close(); }
 });
+
+// ---------- egna ord: Davids beslut 2026-12-01 ----------
+test('egna ord som krockar med kommandona !nästa och !lösning hoppas över', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten;
+  try {
+    const text = ['KATT; ok', 'NÄSTA; a', 'nasta', 'Next; c', 'lösning; d', 'LOSNING', 'Solution; f', '!nästa; g', 'NÄSTA; h', 'HUND; ok'].join('\n');
+    const g = O.granskaEgna(text);
+    assert.equal(JSON.stringify(g.ord), JSON.stringify([['KATT', 'ok'], ['HUND', 'ok']]));
+    const N = 'krockar med kommandot !nästa', L = 'krockar med kommandot !lösning';
+    assert.equal(JSON.stringify(g.hoppade), JSON.stringify([
+      { rad: 2, skal: N }, { rad: 3, skal: N }, { rad: 4, skal: N }, { rad: 5, skal: L }, { rad: 6, skal: L }, { rad: 7, skal: L },
+      { rad: 8, skal: N }, { rad: 9, skal: N }]));
+    const lista = O.ordlista({ ojOrd: text, ojBaraEgna: true }).map(o => o[0]);
+    for (const k of ['NÄSTA', 'NASTA', 'NEXT', 'LÖSNING', 'LOSNING', 'SOLUTION']) assert.ok(!lista.includes(k), k + ' finns i ordlistan');
+    // Listan är DEN som tolka() använder: varje ord i den är ett kommando för en moderator, och avvisas som eget ord.
+    const K = O.KOMMANDON;
+    assert.ok(K && Object.keys(K).length === 2, 'kommandolistan delas ut');
+    for (const [vad, ord] of Object.entries(K)) for (const k of ord) {
+      assert.equal(O.tolka({ comment: '!' + k.toLowerCase(), isModerator: true }, 'KATT'), vad, k + ' är inget kommando i tolka');
+      assert.equal(O.granskaEgna(k + '; x').hoppade[0].skal, 'krockar med kommandot !' + (vad === 'nasta' ? 'nästa' : 'lösning'));
+    }
+  } finally { dom.window.close(); }
+});
+
+test('en ledtråd som avslöjar ordet hoppas över; ett ord utan ledtråd är giltigt', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten;
+  try {
+    const text = ['BANAN; Banan är gul', 'KATT', 'fjäril; En FJÄRIL flyger', 'ÄPPLE; Ett äpple om dagen', 'HUND; Skäller', 'SOL;'].join('\n');
+    const g = O.granskaEgna(text);
+    assert.equal(JSON.stringify(g.ord), JSON.stringify([['KATT', ''], ['HUND', 'Skäller'], ['SOL', '']]));
+    const S = 'ledtråden avslöjar ordet';
+    assert.equal(JSON.stringify(g.hoppade), JSON.stringify([{ rad: 1, skal: S }, { rad: 3, skal: S }, { rad: 4, skal: S }]));
+    assert.ok(!O.ordlista({ ojOrd: text, ojBaraEgna: true }).some(o => o[0] === 'BANAN' && /banan/i.test(o[1])));
+  } finally { dom.window.close(); }
+});
+
+test('panelen förklarar formatet, och reglerna i texten är de som granskningen följer', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
+  try {
+    dom.window.state.widgets.push(w);
+    const p = panelen(dom, w), grupp = [...p.querySelectorAll('.property-group')].find(g => g.querySelector('h4') && g.querySelector('h4').textContent === 'ORDEN');
+    assert.ok(grupp, 'ORDEN finns');
+    const format = grupp.querySelector('.oj-format');
+    assert.ok(format, 'formatinstruktionen finns');
+    assert.ok(format.compareDocumentPosition(grupp.querySelector('#ojOrd')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING, 'instruktionen står före textrutan');
+    const t = format.textContent.replace(/\s+/g, ' ');
+    assert.match(t, /Ett ord per rad: ORD; ledtråd/);
+    const exempel = format.querySelector('.oj-exempel').textContent;
+    assert.equal(exempel, 'KATT; Ett husdjur som jamar\nREGNBÅGE; Syns när sol och regn möts');
+    assert.equal(JSON.stringify(O.granskaEgna(exempel).hoppade), '[]', 'exemplen ska själva vara giltiga');
+    assert.equal(grupp.querySelector('#ojOrd').getAttribute('placeholder').split('\n').length, 2, 'platshållaren visar två rader');
+    // Siffrorna i texten = konstanterna = vad granskningen gör.
+    const G = O.GRANSER;
+    const m = t.match(/(\d+)–(\d+) bokstäver.*[Hh]ögst (\d+) tecken.*[Hh]ögst (\d+) ord/);
+    assert.ok(m, 'reglerna saknas: ' + t);
+    assert.deepEqual(m.slice(1).map(Number), [G.minOrd, G.maxOrd, G.maxLedtrad, G.maxAntal]);
+    assert.deepEqual([G.minOrd, G.maxOrd, G.maxLedtrad, G.maxAntal], [2, 20, 60, 200]);
+    assert.match(t, /åäö/); assert.match(t, /mellanslag, siffror eller bindestreck/); assert.match(t, /frivillig/);
+    assert.match(t, /får inte innehålla ordet/); assert.match(t, /NÄSTA och LÖSNING/);
+    // Beteendet vid gränserna.
+    const B = n => 'B'.repeat(n);
+    assert.equal(O.egnaOrd(B(G.minOrd)).length, 1); assert.equal(O.egnaOrd(B(G.minOrd - 1)).length, 0);
+    assert.equal(O.egnaOrd(B(G.maxOrd)).length, 1); assert.equal(O.egnaOrd(B(G.maxOrd + 1)).length, 0);
+    assert.equal(O.egnaOrd('KATT; ' + 'x'.repeat(G.maxLedtrad + 5))[0][1].length, G.maxLedtrad);
+    const manga = Array.from({ length: G.maxAntal + 3 }, (_, i) => 'ORD' + Array.from(String(i), c => 'ABCDEFGHIJ'[c]).join('')).join('\n');
+    assert.equal(O.egnaOrd(manga).length, G.maxAntal);
+    assert.equal(O.egnaOrd('ÅÄÖ; svensk')[0][0], 'ÅÄÖ');
+  } finally { dom.window.close(); }
+});
