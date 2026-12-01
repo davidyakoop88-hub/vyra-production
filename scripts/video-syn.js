@@ -421,6 +421,44 @@ function serveraRepot() {
   return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
 }
 
+// Fångar sidans bildrutor i `sekunder` ur Chromiums skärmström. Strömmen skickar en ruta när något
+// ändrats, med sidans egen tidsstämpel — en stillastående sida ger få rutor, en animation många.
+async function skarmstrom(kontext, sida, sekunder, bredd, hojd) {
+  const cdp = await kontext.newCDPSession(sida);
+  const bilder = [];
+  cdp.on('Page.screencastFrame', f => {
+    bilder.push({ data: f.data, t: f.metadata && f.metadata.timestamp });
+    cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
+  });
+  const t0 = Date.now() / 1000;
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: bredd, maxHeight: hojd, everyNthFrame: 1 });
+  await sida.waitForTimeout(sekunder * 1000);
+  const t1 = Date.now() / 1000;
+  await cdp.send('Page.stopScreencast').catch(() => {});
+  await cdp.detach().catch(() => {});
+  return { bilder, t0, t1 };
+}
+
+// Sätter ihop rutorna till en video i 25 bilder/s, där varje ruta står kvar tills nästa kom — som en
+// vanlig skärminspelning. Längden blir exakt det begärda fönstret.
+function bygg25({ bilder, t0, t1 }, katalog, ut) {
+  if (!bilder.length) throw new Error('Skärmströmmen gav inga bildrutor — sidan ritades aldrig.');
+  const tid = b => (Number.isFinite(b.t) ? Math.min(Math.max(b.t, t0), t1) : t0);
+  const rader = ['ffconcat version 1.0'];
+  bilder.forEach((b, i) => {
+    const fil = path.join(katalog, `ruta-${String(i).padStart(5, '0')}.jpg`);
+    fs.writeFileSync(fil, Buffer.from(b.data, 'base64'));
+    const fran = i === 0 ? t0 : tid(b), till = i + 1 < bilder.length ? tid(bilder[i + 1]) : t1;
+    rader.push(`file '${fil.replace(/'/g, "'\\''")}'`, `duration ${Math.max(0.001, till - fran).toFixed(4)}`);
+  });
+  // Concat-formatet bortser från sista rutans längd om filen inte upprepas.
+  rader.push(rader[rader.length - 2]);
+  const lista = path.join(katalog, 'rutor.txt');
+  fs.writeFileSync(lista, rader.join('\n') + '\n');
+  ffmpeg(['-f', 'concat', '-safe', '0', '-i', lista, '-vf', 'fps=25,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p',
+    '-t', (t1 - t0).toFixed(3), '-c:v', 'libvpx', '-b:v', '4M', '-an', ut]);
+}
+
 async function spelaIn(mal, { sekunder, bredd, hojd, vantaMs, utKatalog }) {
   const { startaWebblasare } = require(path.join(ROT, 'tests', 'helpers', 'webblasare.js'));
   const browser = await startaWebblasare();
@@ -435,7 +473,12 @@ async function spelaIn(mal, { sekunder, bredd, hojd, vantaMs, utKatalog }) {
   const inspKatalog = path.join(utKatalog, '.inspelning');
   fs.rmSync(inspKatalog, { recursive: true, force: true });
   fs.mkdirSync(inspKatalog, { recursive: true });
-  const kontext = await browser.newContext({ viewport: { width: bredd, height: hojd }, recordVideo: { dir: inspKatalog, size: { width: bredd, height: hojd } } });
+  // INGEN recordVideo. Playwrights inspelning kräver en egen ffmpeg-binär (ms-playwright/ffmpeg-*) som
+  // inte följer med en vanlig Chrome — den saknades i CI och saknas hos den som kör med sin
+  // installerade webbläsare (uppmätt 2026-12-01: "Executable doesn't exist … ffmpeg-1011"). Rutorna
+  // tas i stället direkt ur Chromiums skärmström (CDP Page.startScreencast, samma källa som
+  // Playwright själv använder) och sätts ihop med den ffmpeg som videosynen ändå kräver.
+  const kontext = await browser.newContext({ viewport: { width: bredd, height: hojd } });
   const sida = await kontext.newPage();
   const konsol = [];
   sida.on('console', m => {
@@ -445,7 +488,6 @@ async function spelaIn(mal, { sekunder, bredd, hojd, vantaMs, utKatalog }) {
   sida.on('pageerror', e => konsol.push(`pageerror: ${e.message}`));
   sida.on('response', r => { if (r.status() >= 400) konsol.push(`http ${r.status()}: ${r.url().replace(/^https?:\/\/127\.0\.0\.1:\d+/, '')}`) });
   sida.on('requestfailed', r => konsol.push(`nätfel: ${r.url()} (${(r.failure() || {}).errorText || '?'})`));
-  const start = Date.now();
   let rutmonster = false;
   await sida.goto(url, { waitUntil: 'load' }).catch(e => konsol.push(`goto: ${e.message}`));
   // Inspelningen har ingen alfakanal: en genomskinlig sida (overlayen) blir vit. Är sidan
@@ -463,28 +505,16 @@ async function spelaIn(mal, { sekunder, bredd, hojd, vantaMs, utKatalog }) {
     document.documentElement.appendChild(d);
     return true;
   }).catch(() => false);
-  await sida.waitForTimeout(vantaMs + sekunder * 1000);
-  const video = sida.video();
+  await sida.waitForTimeout(vantaMs);
+  // Inspelningen börjar först nu, när sidan är laddad — ingen uppstart att klippa bort.
+  const rutor = await skarmstrom(kontext, sida, sekunder, bredd, hojd);
   await kontext.close();
   await browser.close();
   if (server) server.close();
-  const radFil = await video.path();
   const ut = path.join(utKatalog, 'inspelning.webm');
-  fs.renameSync(radFil, ut);
+  bygg25(rutor, inspKatalog, ut);
   fs.rmSync(inspKatalog, { recursive: true, force: true });
-  // Playwright börjar spela in innan sidan har laddat. Klipp bort uppstarten så att rapporten
-  // handlar om sidan och inte om en vit laddningsskärm. Mät från videons EGEN längd: väggklockan
-  // räknade med tiden det tar att stänga webbläsaren, som inte finns i videon, och klippte
-  // därför bort början av mätfönstret (6 begärda sekunder blev 3,6).
-  const tider = rutTider(ut);
-  const langd = tider.length ? tider[tider.length - 1] : (Date.now() - start) / 1000;
-  const klipp = Math.max(0, langd - sekunder);
-  const klippt = path.join(utKatalog, 'inspelning-klippt.webm');
-  try {
-    ffmpeg(['-ss', String(avrunda(klipp, 2)), '-i', ut, '-c:v', 'libvpx', '-b:v', '4M', '-an', klippt]);
-    fs.renameSync(klippt, ut);
-  } catch (_) { /* klippningen är en bekvämlighet; okippt video är fortfarande analyserbar */ }
-  return { fil: ut, url, konsol, rutmonster };
+  return { fil: ut, url, konsol, rutmonster, rutorFangade: rutor.bilder.length };
 }
 
 // ── 7. rapport ───────────────────────────────────────────────────────────────

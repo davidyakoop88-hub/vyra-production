@@ -45,8 +45,8 @@ Resultatet hamnar i `video-syn-ut/<namn>/` (ignoreras av git) eller i katalogen 
   bara ritar var tredje ruta.
 - **"Fryser" är inte alltid fel.** En studiovy där inget händer fryser per definition. Det är
   ett fel först när något *skulle* röra sig: en effekt som stannar, en räknare som hänger.
-- **Inspelningens egen bildfrekvens är inte webbläsarens.** Playwrights inspelning tappar
-  ibland rutor under last. Ser du `tappadeGlapp` i en inspelning, mät FPS i sidan själv
+- **Inspelningens egen bildfrekvens är inte webbläsarens.** Inspelningen tar rutor ur Chromiums
+  skärmström och kan tappa rutor under last. Ser du `tappadeGlapp` i en inspelning, mät FPS i sidan själv
   (VFX-motorns debug-overlay, `vyra-prestanda`) innan du kallar det ett fel i koden.
 - **Alfa i en fil:** genomskinliga partier ritas på ett grått rutmönster, och halvgenomskinliga
   (glöd, skuggor, intoningar) blandas med det. Analysen ser samma sak: rörelse och svarta partier
