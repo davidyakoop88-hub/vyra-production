@@ -28,6 +28,10 @@ Tabellen över alla domäner finns i `.claude/agents/README.md`.
 Slash-kommandon: `/fixa <uppgift>`, `/byt <del>`, `/mat <domän>`, `/agare <fil>`,
 `/david` — överlämningen: var arbetet står, vad som är bevisat och vad som står på tur.
 
+`/granska <pr>` — oberoende granskning: en färsk agent som inte sett författarens resonemang läser,
+kör och saboterar koden (mutationstest) och kontrollerar repots regler. Varje fynd kräver bevis.
+Den maskinella halvan körs fristående: `node scripts/granska.js --pr <nr>`.
+
 ## Så arbetar vi
 
 1. **Hitta ägaren först.** Ta reda på vilken domän ändringen tillhör innan du rör en fil, och

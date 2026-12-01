@@ -1845,7 +1845,7 @@ Promise.resolve().then(()=>{
   // Premium-renderarna ersatter de klassiska renderarna. Den har maste bytas nar
   // premium-final.* andras; annars kan en cachead gammal renderer rita grunddesignen
   // samtidigt som panelen redan erbjuder de nya stilnamnen.
-  const version='20261119-1';
+  const version='20261201-1';
   ['premium-final.css','runtime-controls.css','guardian-emblem-models.css','goal-motion.css','topgift-designer.css'].forEach(href=>{
     if(document.querySelector('link[href^="'+href+'"]'))return;
     const css=document.createElement('link');
@@ -1993,8 +1993,8 @@ Promise.resolve().then(()=>{
 });
 // Quiz - chatten svarar A, B eller C, en moderator startar med !quiz (quiz.js).
 Promise.resolve().then(()=>{
-  if(!document.querySelector('link[data-quiz]')){let css=document.createElement('link');css.rel='stylesheet';css.href='quiz.css?v=20261108-3';css.dataset.quiz='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='quiz.js?v=20261109-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda quiz.js');document.body.append(s);
+  if(!document.querySelector('link[data-quiz]')){let css=document.createElement('link');css.rel='stylesheet';css.href='quiz.css?v=20261201-1';css.dataset.quiz='1';document.head.append(css)}
+  const s=document.createElement('script');s.src='quiz.js?v=20261201-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda quiz.js');document.body.append(s);
 });
 
 // Katalogens ordning - utgångna kort bort, sektionerna i grupper med flikar (katalog-ordning.js, David 2026-11-03).

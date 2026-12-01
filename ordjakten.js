@@ -51,14 +51,68 @@
 
   // ---------- ren logik (provas utan DOM i tests/ordjakten.test.js) ----------
   // Streamerns egna ord: en rad per ord, "ORD; ledtråd". Bara bokstäver (även åäö), 2–20 tecken.
-  function egnaOrd(text) {
-    return String(text || '').split(/\r?\n/).map(r => r.split(';')).map(([o, l]) => [norm(o), String(l || '').trim().slice(0, 60)])
-      .filter(([o]) => /^[\p{L}]{2,20}$/u.test(o)).slice(0, MAX_ORD);
+  // GRANSKNINGEN (2026-12-01): bara FÖRSTA semikolonet delar (ledtråden får innehålla ";"), samma ord två gånger
+  // räknas en gång (första raden och dess ledtråd gäller), och varje rad som hoppas över får ett radnummer och ett
+  // kort skäl som panelen visar. Tomma rader hoppas över utan att nämnas.
+  const MAX_LEDTRAD = 60, MAX_TEXT = 8000, MIN_ORDLANGD = 2, MAX_ORDLANGD = 20;
+  const EGET_ORD = new RegExp('^[\\p{L}]{' + MIN_ORDLANGD + ',' + MAX_ORDLANGD + '}$', 'u');
+  // KOMMANDONA (David 2026-12-01). tolka() och granskaEgna() läser SAMMA lista, så ett eget ord som är ett kommando
+  // alltid avvisas — annars skulle moderatorns rätta svar byta ord i stället för att räknas, och tittarna aldrig vinna.
+  const KOMMANDON = Object.freeze({ nasta: Object.freeze(['NÄSTA', 'NASTA', 'NEXT']), losning: Object.freeze(['LÖSNING', 'LOSNING', 'SOLUTION']) });
+  const KOMMANDONAMN = { nasta: '!nästa', losning: '!lösning' };
+  const kommando = text => Object.keys(KOMMANDON).find(k => KOMMANDON[k].includes(text)) || null;
+  // Samma regel som de inbyggda orden (giltigtOrd): ledtråden får inte innehålla ordet. Jämförs efter samma
+  // normalisering som ordet (NFC, versaler), så "Banan är gul" avslöjar BANAN.
+  const avslojar = (ord, ledtrad) => !!ledtrad && ledtrad.normalize('NFC').toLocaleUpperCase('sv-SE').includes(ord);
+  // Kapa på hela tecken (grafem), aldrig mitt i ett surrogatpar eller en emoji-sekvens.
+  const DELARE = (() => { try { return new Intl.Segmenter('sv', { granularity: 'grapheme' }); } catch (_) { return null; } })();
+  function kapaTecken(s, max) {
+    const delar = DELARE ? Array.from(DELARE.segment(s), d => d.segment) : Array.from(s);
+    return delar.length <= max ? s : delar.slice(0, max).join('');
   }
+  // Panelens textruta sparas högst MAX_TEXT tecken. Kapat vid en radgräns, så att en halv rad aldrig blir ett ord.
+  function kapaText(text) {
+    const t = String(text || '');
+    if (t.length <= MAX_TEXT) return t;
+    const radslut = t.lastIndexOf('\n', MAX_TEXT);
+    if (radslut >= 0) return t.slice(0, radslut).replace(/\r$/, '');
+    const k = t.slice(0, MAX_TEXT);
+    return /[\uD800-\uDBFF]$/.test(k) ? k.slice(0, -1) : k;
+  }
+  function skal(o) {
+    if (!o) return 'ord saknas';
+    const fel = [];
+    if (/\s/u.test(o)) fel.push('mellanslag');
+    if (/[-‐-―]/u.test(o)) fel.push('bindestreck');
+    if (/\p{N}/u.test(o)) fel.push('siffror');
+    if (/[^\p{L}\p{N}\s\-‐-―]/u.test(o)) fel.push('andra tecken än bokstäver');
+    if (fel.length) return fel.join(', ');
+    return Array.from(o).length < MIN_ORDLANGD ? 'för kort' : 'för långt';
+  }
+  function granskaEgna(text) {
+    const ord = [], hoppade = [], forst = new Map();
+    String(text || '').split(/\r?\n/).forEach((rad, i) => {
+      if (!rad.trim()) return;
+      const nr = i + 1, del = rad.indexOf(';');
+      const o = norm(del < 0 ? rad : rad.slice(0, del)), l = kapaTecken(del < 0 ? '' : rad.slice(del + 1).trim(), MAX_LEDTRAD);
+      if (!EGET_ORD.test(o)) { hoppade.push({ rad: nr, skal: skal(o) }); return; }
+      const k = kommando(o);
+      if (k) { hoppade.push({ rad: nr, skal: 'krockar med kommandot ' + KOMMANDONAMN[k] }); return; }
+      if (avslojar(o, l)) { hoppade.push({ rad: nr, skal: 'ledtråden avslöjar ordet' }); return; }
+      if (forst.has(o)) { hoppade.push({ rad: nr, skal: 'dubblett av rad ' + forst.get(o) }); return; }
+      if (ord.length >= MAX_ORD) { hoppade.push({ rad: nr, skal: 'fler än ' + MAX_ORD + ' ord' }); return; }
+      forst.set(o, nr); ord.push([o, l]);
+    });
+    return { ord, hoppade };
+  }
+  function egnaOrd(text) { return granskaEgna(text).ord; }
+  // Ett eget ord som också är inbyggt finns en gång: det egna, med streamerns ledtråd.
+  // Reserven: "bara egna" utan ett enda giltigt eget ord använder de inbyggda — en tom lista vore en trasig widget.
   function ordlista(w) {
     const egna = egnaOrd(w && w.ojOrd);
     if (w && w.ojBaraEgna && egna.length) return egna;
-    return egna.concat(ORD);
+    const sett = new Set(egna.map(o => o[0]));
+    return egna.concat(ORD.filter(o => !sett.has(o[0])));
   }
   // Ett frö ur text (FNV-1a) och en liten deterministisk slumpgenerator (mulberry32).
   function fro(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -96,27 +150,39 @@
     const text = norm(e && (e.comment || e.text || ''));
     if (!text) return null;
     const mod = !!(e.isModerator || e.isHost);
-    if (mod && /^(NÄSTA|NASTA|NEXT)$/.test(text)) return 'nasta';
-    if (mod && /^(LÖSNING|LOSNING|SOLUTION)$/.test(text)) return 'losning';
+    if (mod) { const k = kommando(text); if (k) return k; }
     return text === ord ? 'ratt' : null;
   }
 
   // ---------- läget per widget ----------
-  const LAGE = new Map();   // id → { nr, lost: null | {namn, sjalv}, poang: {uid: {namn, p}}, timer }
+  const LAGE = new Map();   // id → { nr, runda: {nr, ord, ledtrad}, lost: null | {namn, sjalv}, poang: {uid: {namn, p}}, timer }
   const widgetar = () => { try { return (typeof state !== 'undefined' && state && Array.isArray(state.widgets)) ? state.widgets.filter(w => w && w.type === TYP) : []; } catch (_) { return []; } };
   const hitta = id => widgetar().find(w => String(w.id) === String(id)) || null;
   function lage(w) {
     const id = String(w.id);
     let s = LAGE.get(id);
     if (!s) {
-      s = { nr: 0, lost: null, poang: {}, losta: [], timer: 0 };
-      try { const sp = JSON.parse(localStorage.getItem(LAGRING + id) || 'null'); if (sp && Number.isInteger(sp.nr)) { s.nr = sp.nr; s.lost = sp.lost || null; s.poang = sp.poang || {}; s.losta = Array.isArray(sp.losta) ? sp.losta.filter(o => typeof o === 'string').slice(0, 2000) : []; } } catch (_) {}
+      s = { nr: 0, runda: null, lost: null, poang: {}, losta: [], timer: 0 };
+      try { const sp = JSON.parse(localStorage.getItem(LAGRING + id) || 'null'); if (sp && Number.isInteger(sp.nr)) { s.nr = sp.nr; s.lost = sp.lost || null; s.poang = sp.poang || {}; s.losta = Array.isArray(sp.losta) ? sp.losta.filter(o => typeof o === 'string').slice(0, 2000) : []; s.runda = giltigRunda(sp.runda, sp.nr); } } catch (_) {}
       LAGE.set(id, s);
+      if (!s.runda) { starta(w, s); spara(w); }
       if (s.lost) planeraNasta(w);
     }
     return s;
   }
-  function spara(w) { const s = LAGE.get(String(w.id)); if (!s) return; try { localStorage.setItem(LAGRING + w.id, JSON.stringify({ nr: s.nr, lost: s.lost, poang: s.poang, losta: s.losta })); } catch (_) {} }
+  function spara(w) { const s = LAGE.get(String(w.id)); if (!s) return; try { localStorage.setItem(LAGRING + w.id, JSON.stringify({ nr: s.nr, runda: s.runda, lost: s.lost, poang: s.poang, losta: s.losta })); } catch (_) {} }
+  // RUNDANS ORD LIGGER I LÄGET (2026-12-01). Förut sparades bara rundans nummer och ordet slogs upp i den lista som
+  // gällde JUST NU: lade streamern till ett eget ord mitt i en runda byttes ordet, och en löst runda visade "Ordet var"
+  // ett annat, ospelat ord. Nu tas ordet och ledtråden ur listan när rundan startar och ligger kvar rundan ut (även
+  // över en omladdning). Panelens ändringar gäller från nästa runda.
+  function giltigRunda(r, nr) { return r && r.nr === nr && typeof r.ord === 'string' && EGET_ORD.test(r.ord) && typeof r.ledtrad === 'string' ? { nr, ord: r.ord, ledtrad: r.ledtrad.slice(0, 200) } : null; }
+  function starta(w, s) { const r = runda(w, s.nr); s.runda = { nr: s.nr, ord: r.ord, ledtrad: r.ledtrad }; }
+  function aktuellRunda(w) {
+    const s = lage(w);
+    if (!s.runda || s.runda.nr !== s.nr) { starta(w, s); spara(w); }
+    const { nr, ord, ledtrad } = s.runda;
+    return { nr, ord, ledtrad, blandat: blanda(ord, nr) };
+  }
   // I OBS RITAS BARA DEN HÄR WIDGETENS EGNA NODER OM — ALDRIG HELA LAYOUTEN (2026-11-09).
   // render() bygger om varje widget i layouten. Under en sändning rev det allt annat som just spelade
   // (uppmätt med Match 1 vs 1, som gjorde samma sak varje sekund: Battle MVP syntes 0,8 s i stället
@@ -155,7 +221,7 @@
     for (let i = 0; i < lista.length * 2 && losta.has(runda(w, nr).ord); i++) nr += 1;
     return nr;
   }
-  function nasta(w) { const s = lage(w); clearTimeout(s.timer); s.nr = nastaOlosta(w, s); s.lost = null; spara(w); ritaLevande(); }
+  function nasta(w) { const s = lage(w); clearTimeout(s.timer); s.nr = nastaOlosta(w, s); s.lost = null; starta(w, s); spara(w); ritaLevande(); }
   function losning(w) { const s = lage(w); if (s.lost) return; s.lost = { namn: '', sjalv: true }; spara(w); ritaLevande(); planeraNasta(w); }
   function vinnare(w, uid, namn) {
     const s = lage(w);
@@ -164,15 +230,15 @@
     const rad = s.poang[uid] || (s.poang[uid] = { namn, p: 0 });
     rad.namn = namn; rad.p += p;
     s.lost = { namn, sjalv: false, p };
-    const ord = runda(w, s.nr).ord;
+    const ord = aktuellRunda(w).ord;
     if (!s.losta.includes(ord)) s.losta.push(ord);
     spara(w); ritaLevande(); planeraNasta(w);
     return true;
   }
-  function nollstall(w) { const s = lage(w); clearTimeout(s.timer); s.nr = 0; s.lost = null; s.poang = {}; s.losta = []; spara(w); ritaOm(); }
+  function nollstall(w) { const s = lage(w); clearTimeout(s.timer); s.nr = 0; s.lost = null; s.poang = {}; s.losta = []; starta(w, s); spara(w); ritaOm(); }
   // En chattrad mot en widget. Returnerar vad som hände (för proven).
   function hantera(w, e) {
-    const s = lage(w), r = runda(w, s.nr), vad = tolka(e, r.ord);
+    const s = lage(w), r = aktuellRunda(w), vad = tolka(e, r.ord);
     if (vad === 'nasta') { nasta(w); return 'nasta'; }
     if (vad === 'losning') { losning(w); return 'losning'; }
     if (vad === 'ratt' && !s.lost) {
@@ -188,7 +254,7 @@
   const oldWh = wh;
   wh = function (w) {
     if (!w || w.type !== TYP) return oldWh(w);
-    const s = lage(w), r = runda(w, s.nr), lista = ordlista(w);
+    const s = lage(w), r = aktuellRunda(w), lista = ordlista(w);
     const valt = !OVERLAY && typeof selected !== 'undefined' && selected === w.id;
     const skala = klamp(w.widgetScale, 0.1, 5, 1) * (klamp(w.width, 160, 900, 300) / 300);
     const bokstaver = Array.from(s.lost ? r.ord : r.blandat).map(c => `<span class="oj-bokstav">${esc(c)}</span>`).join('');
@@ -217,7 +283,16 @@
   props = function () {
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
     if (!w || w.type !== TYP) return oldProps();
-    const egna = egnaOrd(w.ojOrd).length;
+    const g = granskaEgna(w.ojOrd), egna = g.ord.length, baraEgna = !!w.ojBaraEgna;
+    const innehall = INNEHALLSVERSION ? 'Innehåll ' + esc(INNEHALLSVERSION) + '.' : 'Innehållsfilen saknas — bara de första orden finns.';
+    // Vad panelen säger om orden följer vad widgeten faktiskt använder (granskningen 2026-12-01).
+    const ordrad = baraEgna && egna ? `${egna} egna ord. Bara dina egna ord används.`
+      : baraEgna ? `<b class="oj-varning">Inga giltiga egna ord — de inbyggda orden används tills du lägger till egna.</b> ${ORD.length} inbyggda svenska ord. ${innehall}`
+      : `${egna ? egna + ' egna ord.' : 'Inga egna ord ännu.'} ${ORD.length} inbyggda svenska ord finns också. ${innehall}`;
+    const VISA = 5, h = g.hoppade;
+    const hoppade = !h.length ? '' : `<small class="oj-hoppade">${h.length === 1 ? '1 rad hoppades' : h.length + ' rader hoppades'} över: `
+      + h.slice(0, VISA).map(x => `rad ${x.rad} (${esc(x.skal)})`).join(', ') + (h.length > VISA ? ` och ${h.length - VISA} till` : '')
+      + `. Se reglerna ovanför rutan.</small>`;
     return `<h3>ORDJAKTEN</h3><div class="template-badge">CHATTEN GISSAR · LIVE</div><div hidden><input id="pt" value="Ordjakten"><input id="pv" value=""></div>`
       // SÅ FUNKAR DET (David 2026-11-12): överst i panelen, så att den som just lagt widgeten i layouten ser hur den används.
       + `<div class="property-group oj-hjalp"><h4>SÅ FUNKAR DET</h4><ol>`
@@ -227,8 +302,12 @@
       + `<li>Du och dina moderatorer skriver !nästa för nytt ord och !lösning för att visa ordet utan poäng.</li>`
       + `<li>Poängen ligger kvar mellan sändningar. Börja om här nedanför nollställer förhandsvisningen i studion – poängen i OBS ligger kvar.</li>`
       + `</ol></div>`
-      + `<div class="property-group"><h4>ORDEN</h4><label>Egna ord (ett per rad: ORD; ledtråd)<textarea id="ojOrd" rows="5" placeholder="BANAN; En frukt">${esc(w.ojOrd || '')}</textarea></label>`
-      + `<small>${egna ? egna + ' egna ord.' : 'Inga egna ord ännu.'} ${ORD.length} inbyggda svenska ord finns också. ${INNEHALLSVERSION ? 'Innehåll ' + esc(INNEHALLSVERSION) + '.' : 'Innehållsfilen saknas — bara de första orden finns.'}</small>`
+      // FORMATET (David 2026-12-01): förklaringen står före rutan, och siffrorna kommer ur samma konstanter som granskaEgna.
+      + `<div class="property-group"><h4>ORDEN</h4><div class="oj-format"><p>Ett ord per rad: <b>ORD; ledtråd</b></p>`
+      + `<pre class="oj-exempel">KATT; Ett husdjur som jamar\nREGNBÅGE; Syns när sol och regn möts</pre>`
+      + `<small>Ordet är ${MIN_ORDLANGD}–${MAX_ORDLANGD} bokstäver (åäö går bra), utan mellanslag, siffror eller bindestreck. Ledtråden är frivillig, högst ${MAX_LEDTRAD} tecken (längre kortas) och får inte innehålla ordet. NÄSTA och LÖSNING går inte att använda eftersom de är kommandon. Högst ${MAX_ORD} ord.</small></div>`
+      + `<label>Egna ord<textarea id="ojOrd" rows="5" placeholder="KATT; Ett husdjur som jamar&#10;REGNBÅGE; Syns när sol och regn möts">${esc(w.ojOrd || '')}</textarea></label>`
+      + hoppade + `<small>${ordrad}</small>`
       + `<label><input id="ojBaraEgna" type="checkbox"${w.ojBaraEgna ? ' checked' : ''}> Använd bara mina egna ord</label></div>`
       + `<div class="property-group"><h4>REGLER</h4><label>Poäng för rätt svar<input id="ojPoang" type="number" min="1" max="1000" value="${klamp(w.ojPoang, 1, 1000, 100)}"></label>`
       + `<label>Paus före nästa ord (sekunder)<input id="ojPaus" type="number" min="2" max="60" value="${klamp(w.ojPaus, 2, 60, 8)}"></label>`
@@ -271,21 +350,21 @@
     const q = s => document.querySelector(s);
     const satt = (falt, v) => { w[falt] = v; if (typeof save === 'function') save(); ritaOm(); };
     let el;
-    if ((el = q('#ojOrd'))) el.onchange = e => satt('ojOrd', String(e.target.value || '').slice(0, 8000));
+    if ((el = q('#ojOrd'))) el.onchange = e => satt('ojOrd', kapaText(e.target.value));
     if ((el = q('#ojBaraEgna'))) el.onchange = e => satt('ojBaraEgna', e.target.checked);
     if ((el = q('#ojPoang'))) el.onchange = e => satt('ojPoang', klamp(Math.round(+e.target.value), 1, 1000, 100));
     if ((el = q('#ojPaus'))) el.onchange = e => satt('ojPaus', klamp(Math.round(+e.target.value), 2, 60, 8));
     if ((el = q('#ojTopp'))) el.onchange = e => satt('ojTopp', klamp(Math.round(+e.target.value), 0, 5, 3));
     if ((el = q('#ojRubrik'))) el.onchange = e => satt('ojRubrik', String(e.target.value || '').slice(0, 24));
-    if ((el = q('#ojTestaRatt'))) el.onclick = () => { const r = runda(w, lage(w).nr); hantera(w, { type: 'chat', userId: 'test-1', username: 'testtittare', nickname: 'Testtittare', comment: r.ord }); };
+    if ((el = q('#ojTestaRatt'))) el.onclick = () => { const r = aktuellRunda(w); hantera(w, { type: 'chat', userId: 'test-1', username: 'testtittare', nickname: 'Testtittare', comment: r.ord }); };
     if ((el = q('#ojNasta'))) el.onclick = () => nasta(w);
     if ((el = q('#ojLosning'))) el.onclick = () => losning(w);
     if ((el = q('#ojNoll'))) el.onclick = () => nollstall(w);
   };
 
   // Stillbild för pixelvakten: första rundan, olöst, ingen topplista.
-  function stilla() { for (const w of widgetar()) { const s = lage(w); clearTimeout(s.timer); s.nr = 0; s.lost = null; s.poang = {}; s.losta = []; } ritaOm(); return document.querySelectorAll('.vyra-ordjakten').length; }
+  function stilla() { for (const w of widgetar()) { const s = lage(w); clearTimeout(s.timer); s.nr = 0; s.lost = null; s.poang = {}; s.losta = []; starta(w, s); } ritaOm(); return document.querySelectorAll('.vyra-ordjakten').length; }
 
-  window.VyraOrdjakten = Object.freeze({ typ: TYP, ORD, INNEHALLSVERSION, norm, egnaOrd, ordlista, blanda, varvOrdning, runda, tolka, hantera, lage, nasta, losning, nollstall, stilla, _lage: LAGE });
+  window.VyraOrdjakten = Object.freeze({ typ: TYP, ORD, INNEHALLSVERSION, norm, egnaOrd, granskaEgna, kapaText, KOMMANDON, GRANSER: Object.freeze({ minOrd: MIN_ORDLANGD, maxOrd: MAX_ORDLANGD, maxLedtrad: MAX_LEDTRAD, maxAntal: MAX_ORD }), ordlista, blanda, varvOrdning, runda, aktuellRunda, tolka, hantera, lage, nasta, losning, nollstall, stilla, _lage: LAGE });
   ritaOm();
 })();

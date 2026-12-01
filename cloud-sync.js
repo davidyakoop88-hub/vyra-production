@@ -423,7 +423,23 @@
   root.VyraSessionState?.registerTeardown?.('cloud-sync',resetSession);
   addEventListener('vyra-session-ended',resetSession);
   let authHanterad=false;
-  addEventListener('vyra-auth-local',()=>{authHanterad=true;root.VyraSessionState.projectLocalSession()});
+  /* OVERLAYN I LOKALT LÄGE TAR INTE HELLER STUDIONS SPARLÅS (uppmätt 2026-12-01). #851 stängde den
+     inloggade vägen; den lokala — ingen inloggning, lokalt läge, skrivbordsappen — gick kvar genom
+     projectLocalSession(), en SKRIVBAR projektion. En overlay-flik i samma webbläsare tog då markören
+     och skrev om vyra-state, studions nästa sparning kastades av syncFromWinner, och allt därefter
+     sparades bara i minnet: efter en omladdning var varje ändring borta, utan ett ord i UI:t.
+     Overlayn läser nu den lokala layouten läsande (projectReadonlyOverlay: minne, inget lås, ingen
+     markör, ingen skrivning) och följer studions sparningar via storage-händelsen.
+     Se tests/cloud-sync-overlay-lokal.test.js. */
+  let lokalFoljare=false;
+  function visaLokaltIOverlay(){
+    const las=()=>{const s=read('vyra-state'),extras={};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)extras[k]=v});
+      return Promise.resolve(root.VyraSessionState.projectReadonlyOverlay({state:s&&Array.isArray(s.widgets)?s:null,extras})).then(r=>{root.render?.();return r})};
+    if(!lokalFoljare){lokalFoljare=true;addEventListener('storage',e=>{if(e&&(e.key==='vyra-state'||EXTRA.includes(e.key)))las()})}
+    return las();
+  }
+  const lokalSession=()=>arOverlay()?visaLokaltIOverlay():root.VyraSessionState.projectLocalSession();
+  addEventListener('vyra-auth-local',()=>{authHanterad=true;lokalSession()});
   addEventListener('vyra-auth-ready',e=>{authHanterad=true;if(initialized&&workspace){ateruppta(e.detail);return}initialize(e.detail)});
   // NY INLOGGNING MITT I EN SESSION (F03). auth-client.js visar inloggningsrutan ovanpå studion —
   // "Logga in igen" ovan, eller när /api/auth/me nekar — och avfyrar vyra-auth-ready när den är
@@ -441,7 +457,7 @@
   setTimeout(()=>{
     if(authHanterad)return;
     authHanterad=true;
-    if(root.VyraAuth?.isLocalSession?.()){root.VyraSessionState.projectLocalSession();return}
+    if(root.VyraAuth?.isLocalSession?.()){lokalSession();return}
     const d=root.VyraAuth?.lastDetail?.();
     if(d?.workspaces?.length)initialize(d);
   },400);addEventListener('online',()=>{if(workspace&&!arOverlay())schedule()});addEventListener('offline',()=>{serverFel=null;setStatus('offline')});

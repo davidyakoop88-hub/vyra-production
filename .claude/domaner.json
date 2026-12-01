@@ -953,7 +953,8 @@
         "tests/browser/autospar-indikator.browser.test.js",
         "server/test/media-storage.test.js",
         "server/test/overlay-put-sync.test.js",
-        "server/test/overlay-put-http.test.js"
+        "server/test/overlay-put-http.test.js",
+        "tests/cloud-sync-overlay-lokal.test.js"
       ],
       "matning": [],
       "risker": [
@@ -1187,7 +1188,8 @@
         "scripts/visuell-dom.js",
         "scripts/cjk-typsnitt.sh",
         "tests/visuell-dom.test.js",
-        "scripts/video-syn.js"
+        "scripts/video-syn.js",
+        "scripts/granska.js"
       ],
       "tester": [
         "tests/skip-dirs.test.js",
@@ -1198,7 +1200,8 @@
         "tests/browser-skarvning.test.js",
         "tests/visuell-dom.test.js",
         "tests/video-syn.test.js",
-        "tests/browser/video-syn-inspelning.browser.test.js"
+        "tests/browser/video-syn-inspelning.browser.test.js",
+        "tests/granska.test.js"
       ],
       "matning": [],
       "risker": [
