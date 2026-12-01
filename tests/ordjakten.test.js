@@ -205,3 +205,155 @@ test('lösta ord kommer inte igen: nästa ord är alltid olöst, och först när
     try { c.window.state.widgets.push(w); assert.deepEqual([...c.window.VyraOrdjakten.lage(w).losta], [forsta]); } finally { c.window.close(); }
   } finally { a.window.close(); b.window.close(); }
 });
+
+// ---------- egna ord: granskningen 2026-12-01 ----------
+const rutan = (dom, html) => { const box = dom.window.document.createElement('div'); box.innerHTML = html; return box; };
+function panelen(dom, w) {
+  dom.window.eval('var liveWidget=function(id){return state.widgets.find(function(x){return x.id===id})||null};');
+  dom.window.selected = w.id;
+  return rutan(dom, dom.window.props());
+}
+const visat = (dom, w) => { const box = rutan(dom, dom.window.wh(w)); return { bokstaver: [...box.querySelectorAll('.oj-bokstav')].map(b => b.textContent).join(''), tips: box.querySelector('.oj-tips').textContent, titel: box.querySelector('.oj-titel').textContent }; };
+
+test('mitt i rundan: ändrade egna ord byter inte ordet i en löst runda', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
+  try {
+    dom.window.state.widgets.push(w);
+    const fore = O.runda(w, 0);
+    assert.equal(O.hantera(w, chatt(fore.ord)), 'vinst');
+    const lost = visat(dom, w);
+    assert.equal(lost.bokstaver, fore.ord);
+    // Streamern lägger till egna ord och slår på "bara egna" medan lösningen visas.
+    w.ojOrd = 'KATT; Ett husdjur\nHUND; Skäller'; w.ojBaraEgna = true;
+    const efter = visat(dom, w);
+    assert.equal(efter.titel, 'Ordet var');
+    assert.equal(efter.bokstaver, fore.ord, 'en löst runda ska visa ordet som spelades, inte ett ospelat ord');
+    assert.equal(efter.tips, lost.tips, 'ledtråden ska vara rundans egen');
+    assert.deepEqual([...O.lage(w).losta], [fore.ord]);
+    // Nästa runda använder den nya listan.
+    O.nasta(w);
+    assert.ok(['KATT', 'HUND'].includes(O.aktuellRunda(w).ord), 'ändringen gäller från nästa runda');
+  } finally { dom.window.close(); }
+});
+
+test('mitt i rundan: ändrade egna ord i en olöst runda ger samma ord och samma blandning, och det gamla ordet vinner', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
+  try {
+    dom.window.state.widgets.push(w);
+    const fore = visat(dom, w), ord = O.runda(w, 0).ord;
+    w.ojOrd = 'KATT; Ett husdjur\nHUND; Skäller';
+    assert.equal(O.runda(w, 0).ord, 'KATT', 'provets förutsättning: index 0 pekar nu på ett annat ord');
+    assert.deepEqual(visat(dom, w), fore, 'samma bokstäver och ledtråd efter ändringen');
+    // Läget med rundans ord överlever en omladdning, även när listan har ändrats.
+    const c = sida({ ['vyra-ordjakten-' + w.id]: dom.window.localStorage.getItem('vyra-ordjakten-' + w.id) });
+    try { c.window.state.widgets.push(w); assert.deepEqual(visat(c, w), fore, 'samma ord efter omladdning'); } finally { c.window.close(); }
+    assert.equal(O.hantera(w, chatt('KATT', { userId: 'u2' })), null, 'listans nya ord ska inte vinna rundan');
+    assert.equal(O.hantera(w, chatt(ord)), 'vinst', 'rätt gissning på rundans ord ska räknas');
+    assert.deepEqual([...O.lage(w).losta], [ord]);
+  } finally { dom.window.close(); }
+});
+
+test('escaping: ledtråden i widgeten och textrutan i panelen blir aldrig HTML', () => {
+  const dom = sida(), w = ny({ ojOrd: 'KATT; <img src=x onerror=window.__x=1>', ojBaraEgna: true });
+  try {
+    dom.window.state.widgets.push(w);
+    const box = rutan(dom, dom.window.wh(w));
+    assert.equal(box.querySelectorAll('img').length, 0);
+    assert.equal(box.querySelector('[onerror]'), null);
+    assert.match(box.querySelector('.oj-tips').textContent, /<img src=x/);
+    w.ojOrd = 'KATT; x\n</textarea><img src=x onerror=window.__x=1>';
+    const p = panelen(dom, w);
+    assert.equal(p.querySelectorAll('img').length, 0);
+    assert.equal(p.querySelector('[onerror]'), null);
+    assert.equal(p.querySelector('#ojOrd').value, w.ojOrd, 'textrutan ska innehålla exakt texten');
+    assert.equal(dom.window.__x, undefined);
+  } finally { dom.window.close(); }
+});
+
+test('bara egna ord utan giltiga egna ord: de inbyggda används, widgeten ritas och panelen varnar', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = ny({ ojOrd: '   ;\nx;y', ojBaraEgna: true });
+  try {
+    dom.window.state.widgets.push(w);
+    assert.equal(O.ordlista(w).length, O.ORD.length, 'reserven: de inbyggda orden');
+    assert.equal(O.runda(w, 0).ord, 'BANAN');
+    assert.equal(visat(dom, w).bokstaver.length, 5);
+    const text = panelen(dom, w).textContent;
+    assert.match(text, /Inga giltiga egna ord — de inbyggda orden används tills du lägger till egna\./);
+    w.ojOrd = 'KATT; Ett husdjur';
+    const med = panelen(dom, w).textContent;
+    assert.doesNotMatch(med, /Inga giltiga egna ord/);
+    assert.doesNotMatch(med, /inbyggda svenska ord finns också/, 'de inbyggda används inte när bara egna är valt');
+    assert.match(med, /1 egna ord\./);
+    w.ojBaraEgna = false;
+    assert.match(panelen(dom, w).textContent, /inbyggda svenska ord finns också/);
+  } finally { dom.window.close(); }
+});
+
+test('ogiltiga rader: panelen säger vilka rader som hoppades över och varför', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten;
+  const text = ['KATT; ok', 'GLASS BIL; x', 'T-SHIRT; y', '', 'R2D2; z', 'A; kort', 'B'.repeat(21) + '; lång', 'HUND; ok', 'KA#T; a', 'X; b'].join('\n');
+  const w = ny({ ojOrd: text });
+  try {
+    dom.window.state.widgets.push(w);
+    const g = O.granskaEgna(text);
+    assert.equal(JSON.stringify(g.ord), JSON.stringify([['KATT', 'ok'], ['HUND', 'ok']]));
+    assert.equal(JSON.stringify(g.hoppade), JSON.stringify([
+      { rad: 2, skal: 'mellanslag' }, { rad: 3, skal: 'bindestreck' }, { rad: 5, skal: 'siffror' },
+      { rad: 6, skal: 'för kort' }, { rad: 7, skal: 'för långt' }, { rad: 9, skal: 'andra tecken än bokstäver' }, { rad: 10, skal: 'för kort' }]));
+    const t = panelen(dom, w).querySelector('.oj-hoppade').textContent;
+    assert.match(t, /7 rader hoppades över: rad 2 \(mellanslag\), rad 3 \(bindestreck\), rad 5 \(siffror\), rad 6 \(för kort\), rad 7 \(för långt\) och 2 till\./);
+    w.ojOrd = 'KATT; ok';
+    assert.equal(panelen(dom, w).querySelector('.oj-hoppade'), null, 'inga hoppade rader, ingen rad om det');
+  } finally { dom.window.close(); }
+});
+
+test('8000-teckensgränsen kapar vid en radgräns och skapar aldrig ett ord streamern inte skrev', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
+  try {
+    dom.window.state.widgets.push(w);
+    const rad = 'FLODHÄST; Ett stort djur som bor i floder', steg = rad.length + 1;
+    // Första raden fylls ut så att tecken 8000 hamnar fyra bokstäver in i en rad: "FLOD" vore ett nytt ord.
+    const forsta = 'KATT; ' + 'x'.repeat((((7996 - 7) % steg) + steg) % steg);
+    const text = [forsta].concat(Array.from({ length: 300 }, () => rad)).join('\n');
+    assert.equal(text.slice(7996, 8000), 'FLOD', 'provets förutsättning');
+    const p = panelen(dom, w);
+    dom.window.document.body.innerHTML = p.innerHTML;
+    dom.window.bind();
+    const ruta = dom.window.document.querySelector('#ojOrd');
+    ruta.value = text;
+    ruta.dispatchEvent(new dom.window.Event('change'));
+    assert.ok(w.ojOrd.length <= 8000 && w.ojOrd.length > 7900, 'kapat nära gränsen: ' + w.ojOrd.length);
+    const hela = new Set(text.split('\n'));
+    for (const r of w.ojOrd.split('\n')) assert.ok(hela.has(r), 'en halv rad sparades: ' + JSON.stringify(r.slice(0, 20)));
+    assert.ok(!O.egnaOrd(w.ojOrd).some(([o]) => o === 'FLOD'), 'ett ord som streamern aldrig skrev');
+  } finally { dom.window.close(); }
+});
+
+test('egna ord: bara första semikolonet delar, och dubbletter finns en gång', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten;
+  try {
+    assert.equal(JSON.stringify(O.egnaOrd('PRIS; Kostar 5; billigt')), JSON.stringify([['PRIS', 'Kostar 5; billigt']]));
+    assert.equal(JSON.stringify(O.egnaOrd('KATT;a\nkatt;b\nKatt')), JSON.stringify([['KATT', 'a']]), 'första förekomsten och dess ledtråd');
+    assert.equal(JSON.stringify(O.granskaEgna('KATT;a\nkatt;b').hoppade), JSON.stringify([{ rad: 2, skal: 'dubblett av rad 1' }]));
+    const lista = O.ordlista(ny({ ojOrd: 'BANAN; Gul och böjd' }));
+    assert.equal(lista.filter(o => o[0] === 'BANAN').length, 1, 'ett eget ord som också är inbyggt ska finnas en gång');
+    assert.equal(JSON.stringify(lista[0]), JSON.stringify(['BANAN', 'Gul och böjd']), 'det egna ordet och dess ledtråd behålls');
+    assert.equal(lista.length, O.ORD.length);
+    const w = ny({ ojOrd: 'KATT;a\nkatt;b\nHUND;c' });
+    dom.window.state.widgets.push(w);
+    assert.match(panelen(dom, w).textContent, /2 egna ord\./);
+  } finally { dom.window.close(); }
+});
+
+test('egna ord: en lång ledtråd kapas aldrig mitt i ett tecken', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten;
+  const ensam = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+  try {
+    for (const slut of ['😀', '👩‍👩‍👧', '🇸🇪', 'é']) {
+      const l = O.egnaOrd('KATT;' + 'x'.repeat(59) + slut + 'yyy')[0][1];
+      assert.doesNotMatch(l, ensam, 'ensam surrogat efter ' + slut);
+      assert.ok(l === 'x'.repeat(59) + slut, 'tecknet ska vara helt: ' + JSON.stringify(l));
+    }
+    assert.equal(O.egnaOrd('KATT;' + 'x'.repeat(80))[0][1], 'x'.repeat(60));
+  } finally { dom.window.close(); }
+});
