@@ -130,16 +130,20 @@ test('listVoices throws 502 when the underlying voice fetch fails', async () => 
   });
 });
 
-// FLERSPRÅKIGA RÖSTER (2026-10-27): listas efter språkets egna och tvingas läsa det språket.
+// FLERSPRÅKIGA RÖSTER (2026-12-01): Edge avvisar <lang>, och utan taggen gissar rösten fel språk
+// på chattrader. De listas därför bara under sitt eget språk, och en sparad flerspråkig röst på ett
+// annat språk läses av språkets egen röst av samma kön.
 const AVA = { Name: 'Microsoft AvaMultilingual Online (Natural) - English (US)', ShortName: 'en-US-AvaMultilingualNeural', Gender: 'Female', Locale: 'en-US', FriendlyName: 'Microsoft AvaMultilingual Online (Natural) - English (US)' };
+const ANDREW = { Name: 'Microsoft AndrewMultilingual Online (Natural) - English (US)', ShortName: 'en-US-AndrewMultilingualNeural', Gender: 'Male', Locale: 'en-US', FriendlyName: 'Microsoft AndrewMultilingual Online (Natural) - English (US)' };
+const lastRost = fake => fake.instances.find(i => i.setMetadataCalls.length);
 
-test('listVoices tar med de flerspråkiga rösterna efter språkets egna', async () => {
+test('en flerspråkig röst listas bara under sitt eget språk', async () => {
   const fake = makeFakeMsEdgeTts({ getVoicesImpl: () => FAKE_VOICES.concat(AVA) });
   await withFakeMsEdgeTts(fake, async (TTS) => {
-    const sv = await TTS.listVoices('sv-SE');
-    assert.deepEqual(sv.map(v => v.name), ['sv-SE-SofieNeural', 'sv-SE-MattiasNeural', 'en-US-AvaMultilingualNeural']);
-    assert.equal(sv[2].multilingual, true);
-    assert.equal(sv[0].multilingual, false);
+    assert.deepEqual((await TTS.listVoices('sv-SE')).map(v => v.name), ['sv-SE-SofieNeural', 'sv-SE-MattiasNeural']);
+    const en = await TTS.listVoices('en-US');
+    assert.deepEqual(en.map(v => v.name), ['en-US-AriaNeural', 'en-US-AvaMultilingualNeural']);
+    assert.equal(en[1].multilingual, true);
     assert.equal((await TTS.listVoices('')).length, 4, 'utan språk: hela listan, inga dubbletter');
   });
 });
@@ -153,19 +157,46 @@ test('standardrösten är fortfarande språkets egen, inte en flerspråkig', asy
   });
 });
 
-test('en flerspråkig röst får texten inlindad i <lang> för det begärda språket', async () => {
-  const fake = makeFakeMsEdgeTts();
-  await withFakeMsEdgeTts(fake, async (TTS) => {
+test('en flerspråkig röst på ett annat språk läses av språkets egen röst av samma kön, utan <lang>', async () => {
+  const roster = () => [AVA, ANDREW].concat(FAKE_VOICES);
+  const kvinna = makeFakeMsEdgeTts({ getVoicesImpl: roster });
+  await withFakeMsEdgeTts(kvinna, async (TTS) => {
     await TTS.synthesize({ text: 'anna säger hej', languageCode: 'sv-SE', voiceName: 'en-US-AvaMultilingualNeural' });
-    assert.equal(fake.instances[0].toStreamCalls[0].text, '<lang xml:lang="sv-SE">anna säger hej</lang>');
+    assert.equal(lastRost(kvinna).setMetadataCalls[0].voiceName, 'sv-SE-SofieNeural');
+    assert.equal(lastRost(kvinna).toStreamCalls[0].text, 'anna säger hej');
+  });
+  const man = makeFakeMsEdgeTts({ getVoicesImpl: roster });
+  await withFakeMsEdgeTts(man, async (TTS) => {
+    await TTS.synthesize({ text: 'hej', languageCode: 'sv-SE', voiceName: 'en-US-AndrewMultilingualNeural' });
+    assert.equal(lastRost(man).setMetadataCalls[0].voiceName, 'sv-SE-MattiasNeural');
   });
 });
 
-test('en ogiltig språkkod lindas aldrig in, och texten escapas alltid', async () => {
+test('på sitt eget språk, eller utan begärt språk, läser den flerspråkiga rösten själv', async () => {
+  const fake = makeFakeMsEdgeTts({ getVoicesImpl: () => FAKE_VOICES.concat(AVA) });
+  await withFakeMsEdgeTts(fake, async (TTS) => {
+    await TTS.synthesize({ text: 'thanks', languageCode: 'en-US', voiceName: 'en-US-AvaMultilingualNeural' });
+    await TTS.synthesize({ text: 'thanks', voiceName: 'en-US-AvaMultilingualNeural' });
+    const lasta = fake.instances.filter(i => i.setMetadataCalls.length).map(i => i.setMetadataCalls[0].voiceName);
+    assert.deepEqual(lasta, ['en-US-AvaMultilingualNeural', 'en-US-AvaMultilingualNeural']);
+  });
+});
+
+test('går röstlistan inte att hämta läser den valda rösten, utan tagg', async () => {
+  const fake = makeFakeMsEdgeTts({ getVoicesImpl: () => { throw new Error('network down'); } });
+  await withFakeMsEdgeTts(fake, async (TTS) => {
+    await TTS.synthesize({ text: 'hej', languageCode: 'sv-SE', voiceName: 'en-US-AvaMultilingualNeural' });
+    assert.equal(lastRost(fake).setMetadataCalls[0].voiceName, 'en-US-AvaMultilingualNeural');
+    assert.equal(lastRost(fake).toStreamCalls[0].text, 'hej');
+  });
+});
+
+test('en ogiltig språkkod byter aldrig röst, och texten escapas alltid', async () => {
   const fake = makeFakeMsEdgeTts();
   await withFakeMsEdgeTts(fake, async (TTS) => {
     await TTS.synthesize({ text: 'a & b <c>', languageCode: 'sv"><x', voiceName: 'en-US-AvaMultilingualNeural' });
     await TTS.synthesize({ text: 'Tom & Jerry', languageCode: 'sv-SE', voiceName: 'sv-SE-SofieNeural' });
+    assert.equal(fake.instances[0].setMetadataCalls[0].voiceName, 'en-US-AvaMultilingualNeural');
     assert.equal(fake.instances[0].toStreamCalls[0].text, 'a &amp; b &lt;c&gt;');
     assert.equal(fake.instances[1].toStreamCalls[0].text, 'Tom &amp; Jerry');
   });

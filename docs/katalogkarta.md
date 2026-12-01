@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `0d75290a`
+Commit: `de3624ff`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -51,7 +51,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | GUARDIAN EMBLEM | 2 | 2/2 | 2/2 | 2/2 | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
 | GIFT CAMPAIGN · LJUS OCH RÖRELSE | 9 | 9/9 | 9/9 | 9/9 | 2026-11-29 | [#857](https://github.com/davidyakoop88-hub/vyra-production/pull/857) |
 | GIFT CAMPAIGN · EN GÅVA I FOKUS | 9 | 9/9 | 9/9 | 9/9 | 2026-11-29 | [#857](https://github.com/davidyakoop88-hub/vyra-production/pull/857) |
-| LIKE FOUNTAIN | 6 | 6/6 | 6/6 | 6/6 | 2026-11-30 | — |
+| LIKE FOUNTAIN | 6 | 6/6 | 6/6 | 6/6 | 2026-12-01 | [#859](https://github.com/davidyakoop88-hub/vyra-production/pull/859) |
 | BATTLE MVP · 6 DESIGNER | 6 | 6/6 | 6/6 | 6/6 | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | BATTLE MVP · FIRANDE · 9 KOREOGRAFIER | 9 | 9/9 | 9/9 | 9/9 | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Battle-paket · VIDEO FX · 9 paket | 9 | 9/9 | 0/9 ⚠️ | 9/9 | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
@@ -219,12 +219,12 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Like Fountain | `catalog:likefountain` | ✓ | ✓ | 2026-11-30 | — |
-| Like Fountain · Glansigt glas | `catalog:likefountain:portal:modell:glass` | ✓ | ✓ | 2026-11-30 | — |
-| Like Fountain · Neonkontur | `catalog:likefountain:portal:modell:neon` | ✓ | ✓ | 2026-11-30 | — |
-| Like Fountain · Seriehjärta | `catalog:likefountain:portal:modell:comic` | ✓ | ✓ | 2026-11-30 | — |
-| Like Fountain · Tvåtonat hjärta | `catalog:likefountain:portal:modell:split` | ✓ | ✓ | 2026-11-30 | — |
-| Like Fountain · Kromhjärta | `catalog:likefountain:portal:modell:chrome` | ✓ | ✓ | 2026-11-30 | — |
+| Like Fountain | `catalog:likefountain` | ✓ | ✓ | 2026-12-01 | [#859](https://github.com/davidyakoop88-hub/vyra-production/pull/859) |
+| Like Fountain · Glansigt glas | `catalog:likefountain:portal:modell:glass` | ✓ | ✓ | 2026-12-01 | [#859](https://github.com/davidyakoop88-hub/vyra-production/pull/859) |
+| Like Fountain · Neonkontur | `catalog:likefountain:portal:modell:neon` | ✓ | ✓ | 2026-12-01 | [#859](https://github.com/davidyakoop88-hub/vyra-production/pull/859) |
+| Like Fountain · Seriehjärta | `catalog:likefountain:portal:modell:comic` | ✓ | ✓ | 2026-12-01 | [#859](https://github.com/davidyakoop88-hub/vyra-production/pull/859) |
+| Like Fountain · Tvåtonat hjärta | `catalog:likefountain:portal:modell:split` | ✓ | ✓ | 2026-12-01 | [#859](https://github.com/davidyakoop88-hub/vyra-production/pull/859) |
+| Like Fountain · Kromhjärta | `catalog:likefountain:portal:modell:chrome` | ✓ | ✓ | 2026-12-01 | [#859](https://github.com/davidyakoop88-hub/vyra-production/pull/859) |
 
 ### BATTLE MVP · 6 DESIGNER
 
