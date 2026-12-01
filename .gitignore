@@ -95,3 +95,5 @@ assets/videos/battle/*/hd/
 .deploy/
 # Tillfalliga matningar och skarmbilder. Spara det som ska finnas kvar under docs/ eller tests/.
 scratchpad/
+# Utdata fran scripts/video-syn.js — kontaktark, rutor och inspelningar. Tillfalligt per korning.
+video-syn-ut/
