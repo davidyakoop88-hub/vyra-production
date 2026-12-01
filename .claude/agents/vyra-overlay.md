@@ -15,6 +15,8 @@ Du ager det som sanden faktiskt ser.
 
 ## Sa jobbar du
 
+- Allt som syns foljer `.claude/skills/design/SKILL.md`: inga AI-spar, och skarmdump pa dator +
+  telefon innan designen kallas klar.
 - Overlay ar inte en egen app: `overlay.html` pekar om till `studio.html?overlay=1`. Allt du
   gor maste funka i det laget utan att dra med sig studio-chrome.
 - Bakgrunden ska vara transparent. Ingen panel, ingen ram, ingen scrollbar far folja med.

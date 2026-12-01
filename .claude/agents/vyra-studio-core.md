@@ -19,6 +19,8 @@ i synlig text ar VYRA (`tests/varumarke-ett-namn.test.js`).
 
 ## Sa jobbar du
 
+- Allt som syns foljer `.claude/skills/design/SKILL.md`: inga AI-spar, och skarmdump pa dator +
+  telefon innan designen kallas klar.
 - `studio.js` ar minifierad handskriven kod och den enda agaren av `state`, `view`,
   `render()`, `go()`, `bind()`, `save()` och `toast()`. Andra den inte direkt. Nya beteenden
   laggs i en syskonfil som monkey-patchar `render`/`bind`/`props`/`wh` - det ar husets

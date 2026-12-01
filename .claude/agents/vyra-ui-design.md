@@ -15,6 +15,9 @@ Du ager utseendet som ar gemensamt for hela appen.
 
 ## Sa jobbar du
 
+- **Las `.claude/skills/design/SKILL.md` forst.** Ingen sida far se AI-genererad ut: listan
+  over AI-spar dar galler allt du ritar, och en design ar inte klar utan skarmdump (dator +
+  telefon) och en farsk agents blick pa bilderna.
 - Nya farger, radier, skuggor och avstand blir **tokens forst**. Hardkodade varden i
   widgetfiler ar teknisk skuld i samma sekund de skrivs.
 - Varje `.css` ska ha en tydlig agare och en motsvarande fil om paret kraver det -
