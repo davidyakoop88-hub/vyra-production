@@ -1188,6 +1188,7 @@
         "scripts/visuell-dom.js",
         "scripts/cjk-typsnitt.sh",
         "tests/visuell-dom.test.js",
+        "scripts/video-syn.js",
         "scripts/granska.js"
       ],
       "tester": [
@@ -1198,6 +1199,8 @@
         "tests/browser-rigg.test.js",
         "tests/browser-skarvning.test.js",
         "tests/visuell-dom.test.js",
+        "tests/video-syn.test.js",
+        "tests/browser/video-syn-inspelning.browser.test.js",
         "tests/granska.test.js"
       ],
       "matning": [],
