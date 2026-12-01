@@ -13,7 +13,13 @@ const SKRIPT = path.resolve(__dirname, '..', 'scripts', 'video-syn.js');
 const vs = require(SKRIPT);
 
 const harFfmpeg = vs.harProgram('ffmpeg') && vs.harProgram('ffprobe');
-const hoppa = harFfmpeg ? false : 'ffmpeg/ffprobe saknas på PATH (hoppar, faller inte)';
+// Lokalt hoppas proven över med skäl om ffmpeg saknas. I CI är en saknad ffmpeg ett FEL: förr
+// hoppade alla prov tyst över där, och sviten var grön utan att ha kört ett enda videoprov.
+const hoppa = harFfmpeg || process.env.CI ? false : 'ffmpeg/ffprobe saknas på PATH (hoppar, faller inte)';
+
+test('ffmpeg och ffprobe finns där proven ska köras', { skip: hoppa }, () => {
+  assert.ok(harFfmpeg, 'ffmpeg/ffprobe saknas — i CI installeras de i steget "Video · ffmpeg" i ci.yml');
+});
 
 const KATALOG = fs.mkdtempSync(path.join(os.tmpdir(), 'video-syn-'));
 test.after(() => fs.rmSync(KATALOG, { recursive: true, force: true }));

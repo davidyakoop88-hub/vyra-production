@@ -161,6 +161,20 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
 
+      # FFMPEG FÖR VIDEOSYNEN. ubuntu-latest har ingen ffmpeg, och tests/video-syn.test.js hoppade
+      # därför tyst över ALLA sina prov här (upptäckt 2026-12-01 av en oberoende granskning) —
+      # gröna i CI utan att ha körts. Provet kräver nu ffmpeg när CI är satt, så det här steget
+      # är inte valfritt. Tre försök, bara mot spegelns nätfel: ett paket som inte finns ska falla.
+      - name: 'Video · ffmpeg'
+        timeout-minutes: 6
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && break
+            [ "$i" = 3 ] && exit 1
+            echo "::warning::apt svarade inte (försök $i av 3) — provar igen"; sleep $((i * 15))
+          done
+          ffmpeg -version | head -1
+
       # Billigast forst, sa ett brutet kontrakt namnges innan hela sviten hinner koras. Alla tre
       # stegen kor filer ur tests/, sa `npm test` tacker dem redan — de tva forsta finns for att
       # felet ska ha ett NAMN i CI-vyn, inte for att ge extra tackning. Kostar ~1 s.
@@ -259,6 +273,21 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+
+      # FFMPEG FÖR VIDEOSYNEN. ubuntu-latest har ingen ffmpeg, och tests/video-syn.test.js och
+      # tests/browser/video-syn-inspelning.browser.test.js hoppade
+      # därför tyst över ALLA sina prov här (upptäckt 2026-12-01 av en oberoende granskning) —
+      # gröna i CI utan att ha körts. Provet kräver nu ffmpeg när CI är satt, så det här steget
+      # är inte valfritt. Tre försök, bara mot spegelns nätfel: ett paket som inte finns ska falla.
+      - name: 'Video · ffmpeg'
+        timeout-minutes: 6
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && break
+            [ "$i" = 3 ] && exit 1
+            echo "::warning::apt svarade inte (försök $i av 3) — provar igen"; sleep $((i * 15))
+          done
+          ffmpeg -version | head -1
 
       - name: 'Lackage · riktig webblasare (del ${{ matrix.del }} av 6)'
         run: npm run test:browser:skarva -- ${{ matrix.del }} 6
