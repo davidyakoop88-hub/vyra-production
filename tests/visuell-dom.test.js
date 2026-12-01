@@ -125,3 +125,39 @@ test('cjk-typsnitt.sh: taket gäller varje försök, inte hela steget', () => {
   assert.match(sh, /dpkg-deb --info/, 'en avbruten hämtning får inte cachas');
   assert.doesNotMatch(sh, /\r/, 'CRLF i ett bash-skript bryter det på löparen');
 });
+
+// CACHEN ANVÄNDES ALDRIG (uppmätt 2026-12-01). Två körningar (#861, #866) fastnade 15 minuter i
+// "pinnat CJK-typsnitt" fast loggen sa "CJK-typsnittet ur cachen". apt-get install med den lokala
+// .deb-filen valde samma version ur Ubuntus källa i stället: "Need to get 61.2 MB … Get:2 http://…
+// archive.ubuntu.com … fonts-noto-cjk", och där stannade spegeln. Återskapat lokalt med samma kommando.
+// Paketet har inga beroenden, så dpkg -i installerar filen utan nätverk. Provet kör skriptet med
+// låtsas-sudo/apt/dpkg och kräver att en cacheträff aldrig når apt.
+test('cjk-typsnitt.sh: en cacheträff installeras med dpkg -i och rör aldrig apt eller nätet', () => {
+  const os = require('os'), { spawnSync } = require('child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cjk-'));
+  try {
+    const bin = path.join(tmp, 'bin'), kat = path.join(tmp, 'kat'), logg = path.join(tmp, 'logg');
+    fs.mkdirSync(bin); fs.mkdirSync(kat);
+    fs.writeFileSync(path.join(kat, 'fonts-noto-cjk_1%3a20240730+repack1-1build1_all.deb'), 'x');
+    const stub = (namn, kropp) => fs.writeFileSync(path.join(bin, namn), `#!/bin/sh\n${kropp}\n`, { mode: 0o755 });
+    stub('sudo', 'exec "$@"');
+    stub('apt-get', `echo "apt-get $*" >> "${logg}"; exit 0`);
+    stub('dpkg', `echo "dpkg $*" >> "${logg}"; exit 0`);
+    stub('dpkg-deb', 'exit 0');
+    stub('fc-cache', 'exit 0');
+    stub('fc-list', 'echo "Noto Sans CJK"');
+    const r = spawnSync('bash', [path.join(__dirname, '..', 'scripts', 'cjk-typsnitt.sh')], {
+      encoding: 'utf8', env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, VYRA_CJK_KAT: kat, VYRA_APT_CONF: path.join(tmp, 'apt.conf') },
+    });
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    const anrop = fs.existsSync(logg) ? fs.readFileSync(logg, 'utf8') : '';
+    assert.doesNotMatch(anrop, /apt-get/, `en cacheträff gick till apt (och därmed till spegeln):\n${anrop}`);
+    assert.match(anrop, /dpkg -i .*fonts-noto-cjk_/, `den cachade filen installerades inte med dpkg -i:\n${anrop}`);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('cjk-typsnitt.sh: apt bryter en stannad hämtning efter 30 s och försöker igen', () => {
+  const sh = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'cjk-typsnitt.sh'), 'utf8');
+  assert.match(sh, /Acquire::http::Timeout "30"/);
+  assert.match(sh, /Acquire::Retries "3"/);
+});
