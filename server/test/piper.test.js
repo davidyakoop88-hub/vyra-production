@@ -95,10 +95,10 @@ test('tre krascher inom en minut stänger av motorn i stället för att starta o
   await assert.rejects(Piper.synthesize({ text: 'hej', voiceName: 'piper:sv_SE-nst-medium' }), e => e.status === 503);
 });
 
-test('röstlistan: molnrösterna först, sedan VYRA-rösterna, sedan de flerspråkiga', async () => {
+test('röstlistan: molnrösterna först, sedan VYRA-rösterna (flerspråkiga bara under sitt eget språk)', async () => {
   const TTS = ttsMed();
   const namn = (await TTS.listVoices('sv-SE')).map(v => v.name);
-  assert.deepEqual(namn, ['sv-SE-SofieNeural', 'piper:sv_SE-nst-medium', 'piper:sv_SE-alma-medium', 'en-US-AvaMultilingualNeural']);
+  assert.deepEqual(namn, ['sv-SE-SofieNeural', 'piper:sv_SE-nst-medium', 'piper:sv_SE-alma-medium']);
 });
 
 test('svarar inte Microsoft alls är VYRA-rösterna hela listan, i stället för ett fel', async () => {

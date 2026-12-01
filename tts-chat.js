@@ -73,9 +73,9 @@
   // Valet görs EN gång, innan ljudet förhämtas — annars hade förhämtningen och uppspelningen kunnat
   // slumpa fram olika röster. Reservlistan används tills röstlistan hunnit hämtas första gången.
   //
-  // Samma dag: "jag vill ha fler röster tjejer och killar olika". Röstlistan från servern bär nu
-  // även de flerspråkiga rösterna (Ava, Emma, Andrew, Brian …), som servern tvingar att läsa
-  // språket — så slumpen blandar dem också, utan någon ändring här.
+  // Samma dag: "jag vill ha fler röster tjejer och killar olika". De flerspråkiga rösterna (Ava,
+  // Emma, Andrew, Brian …) listas sedan 2026-12-01 bara under sitt eget språk (server/tts.js:
+  // Edge kan inte tvingas läsa ett annat språk med dem). Slumpen tar det listan ger.
   const STANDARD_MOLNROST = { 'sv-SE': 'sv-SE-SofieNeural' };
   const MOLNROSTER_RESERV = { 'sv-SE': ['sv-SE-SofieNeural', 'sv-SE-MattiasNeural'] };
   function molnPool(sprak) {
