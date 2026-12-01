@@ -398,6 +398,10 @@ REGI['catalog:giftcampaign:karusell:landscape'] = {
 for (const pal of ['portal', 'rainbow', 'neon', 'fire', 'ice', 'gold', 'aurora', 'pastel', 'mono']) {
   REGI['catalog:likefountain:portal:' + pal] = REGI['catalog:likefountain:portal'];
 }
+// ETT KORT PER HJÄRTMODELL (2026-11-30): samma regi — förhandsbilden ritar kortets modell.
+for (const m of ['glass', 'neon', 'comic', 'split', 'chrome']) {
+  REGI['catalog:likefountain:portal:modell:' + m] = REGI['catalog:likefountain:portal'];
+}
 
 // FAN LEVEL UP · HJÄRTMODELLERNA (fan-hjarta.js, 2026-11-05). Firandet är en tidslinje på 5–9 s med
 // en partikelduk som ritas i requestAnimationFrame, och Golden Stage/Luminous andas i oändliga

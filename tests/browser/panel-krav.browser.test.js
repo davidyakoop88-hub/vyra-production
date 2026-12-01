@@ -246,8 +246,9 @@ const FONTAN_MODELLER = [
       'fountainParticleCount', 'fountainParticleSize', 'fountainParticleSpeed'].map(id => [id, FONTAN_SPELAR])) },
   ...['portal', 'rainbow', 'neon', 'fire', 'ice', 'gold', 'aurora', 'pastel', 'mono'].map(p => ({ namn: 'Like Fountain Portal · ' + p,
     nyckel: 'catalog:likefountain:portal:' + p, effekt: p === 'aurora', minKontroller: 8, aterstall: { utseende: 'fountainPalette', innehall: 'fountainPerLike' },
-    tidsstyrt: Object.assign(Object.fromEntries(['lfpPer', 'lfpBubblor'].map(id => [id, FONTAN_SPELAR])),
-      { lfpModell: 'hjärtmodellen syns bara på stigande hjärtan — mäts i like-fountain-modeller.browser.test.js' }) })),
+    // lfpModell är inte längre tidsstyrd: sedan katalogkorten fick en bild per hjärtmodell syns
+    // modellen direkt, och provet kräver då att undantaget är borta.
+    tidsstyrt: Object.fromEntries(['lfpPer', 'lfpBubblor'].map(id => [id, FONTAN_SPELAR])) })),
   ...['lion', 'dragon', 'phoenix', 'panther', 'peacock'].map(m => ({ namn: 'Gift Jar · ' + m, nyckel: 'catalog:giftjar:' + m,
     effekt: m === 'dragon', minKontroller: 8, aterstall: { utseende: 'jarModel', innehall: 'jarCapacity' },
     tidsstyrt: Object.fromEntries(['jarCapacity', 'jarAutoReset', 'pr-jarTom'].map(id => [id, FONTAN_SPELAR])) })),

@@ -50,6 +50,7 @@ function everyCatalogKey() {
   v('pgpodium.frame').forEach(f => keys.push('catalog:pgpodium:' + f));
   v('pggoal.design').forEach(d => keys.push('catalog:pggoal:' + d));
   v('likefountain.palette').forEach(p => keys.push('catalog:likefountain:portal:' + p));
+  v('likefountain.hjarta').forEach(m => keys.push('catalog:likefountain:portal:modell:' + m));
   v('battlemvp.style').forEach(t => keys.push('catalog:battlemvp:' + t));
   v('battlemvp.frame').forEach(f => keys.push('catalog:battlemvp:frame:' + f));
   v('ranking.kind').forEach(type => ['gold', 'violet'].forEach(t => keys.push('catalog:ranking:' + type + ':' + t)));

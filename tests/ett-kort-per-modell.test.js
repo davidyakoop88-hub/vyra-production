@@ -69,6 +69,27 @@ test('Like Fountain · Portal: en nyckel per palett, basnyckeln ger portalpalett
   assert.throws(() => W.create('catalog:likefountain:portal:custom'), /Okänd palett/, 'egna farger ar inget kort');
 });
 
+// David 2026-11-30: "den nya modeller ska visas varje modell för sig själv" — ett kort per hjärtmodell.
+test('Like Fountain · Portal: en nyckel per hjärtmodell, med modellens namn och portalpaletten', () => {
+  const W = fabrik();
+  const namn = { glass: 'Glansigt glas', neon: 'Neonkontur', comic: 'Seriehjärta', split: 'Tvåtonat hjärta', chrome: 'Kromhjärta' };
+  for (const [m, n] of Object.entries(namn)) {
+    const w = W.create('catalog:likefountain:portal:modell:' + m);
+    assert.equal(w.fountainDesign, 'portal');
+    assert.equal(w.fountainHeartStyle, m);
+    assert.equal(w.fountainPalette, 'portal');
+    assert.equal(w.title, 'Like Fountain · ' + n);
+  }
+  assert.throws(() => W.create('catalog:likefountain:portal:modell:okand'), /Okänd hjärtmodell/);
+});
+
+test('hjärtmodellerna i fabriken är samma som MODELLER i like-fountain-portal.js', () => {
+  const src = las('like-fountain-portal.js');
+  const m = /var MODELLER = \{([^}]*)\}/.exec(src);
+  assert.ok(m, 'hittar inte MODELLER');
+  assert.deepEqual(tabell('likefountain.hjarta').sort(), [...m[1].matchAll(/(\w+):\s*'/g)].map(x => x[1]).sort());
+});
+
 test('Follower Spotlight: en nyckel per tema med temats farg; basnyckeln bar inget followTheme', () => {
   const W = fabrik();
   const w = W.create('catalog:followeralert:ocean');
@@ -180,7 +201,7 @@ test('playground-katalogen ritar 33 modellkort och inget samlingskort', () => {
   assert.match(reg.map(f => f('catalog:pgpodium:royal-phoenix')).find(Boolean), /royal-phoenix-key\.webp$/);
 });
 
-test('Follower Spotlight och Like Fountain · Portal ritar sina kort i kallan: tre teman, nio paletter', () => {
+test('Follower Spotlight och Like Fountain · Portal ritar sina kort i kallan: tre teman, fem hjärtmodeller', () => {
   const media = las('media.js');
   const sektion = media.slice(media.indexOf('const followerAlertCatalog=bind'), media.indexOf('const followerAlertCatalog=bind') + 1800);
   for (const t of ['gold', 'ocean', 'blush']) assert.ok(sektion.includes(`'${t}'`), 'temat ' + t + ' saknar kort');
@@ -188,6 +209,6 @@ test('Follower Spotlight och Like Fountain · Portal ritar sina kort i kallan: t
   assert.ok(sektion.includes('followerBtn.dataset.catalogKey=catalogKey'), 'nyckeln publiceras inte pa knappen');
   assert.ok(!sektion.includes("const catalogKey='catalog:followeralert'"), 'samlingskortet ritas fortfarande');
   const portal = las('like-fountain-portal.js');
-  assert.ok(portal.includes("'catalog:likefountain:portal:' + pal"), 'portalen ritar inte ett kort per palett');
-  assert.ok(portal.includes("k !== 'custom'"), 'egna farger ska inte vara ett kort');
+  assert.ok(portal.includes("'catalog:likefountain:portal:modell:' + m"), 'portalen ritar inte ett kort per hjärtmodell');
+  assert.ok(portal.includes('Object.keys(MODELLER).forEach'), 'korten ska byggas ur MODELLER');
 });
