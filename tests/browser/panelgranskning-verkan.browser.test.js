@@ -117,3 +117,24 @@ test('Top Like · Neonramar: Ärv färgschema tar namnfärg, antalsfärg och typ
     assert.match(arv.font, /^'Georgia'/, nyckel + ': texten ska ta schemats typsnitt');
   }
 });
+
+// Spara mall kastade och sparade ingenting (150 BUGG-rader i granskningen, en orsak): vyra-panelram.js
+// flyttar Mallnamn-fältet ut ur runtime-controls lådan, och knappen läste fältet via lådan.
+test('Spara mall sparar mallen med namnet i fältet', { skip, timeout: 120000 }, async () => {
+  await sida.evaluate(() => {
+    localStorage.removeItem('vyra-widget-presets-v1');
+    const w = Object.assign(VyraWidgets.create('catalog:topgift:premium:neon'), { id: 'pgv', x: 40, y: 40 });
+    state.widgets.length = 0; state.widgets.push(w); selected = 'pgv'; render();
+  });
+  await sida.waitForSelector('#runtimeSavePreset', { state: 'attached', timeout: 15000 });
+  const fore = sida.__fel.length;
+  const sparat = await sida.evaluate(() => {
+    document.getElementById('runtimePresetName').value = 'Min Top Gift';
+    document.getElementById('runtimeSavePreset').click();
+    const alla = JSON.parse(localStorage.getItem('vyra-widget-presets-v1') || '{}');
+    const p = Object.values(alla)[0];
+    return p ? { namn: p.name, harData: !!p.data } : null;
+  });
+  assert.deepEqual(sparat, { namn: 'Min Top Gift', harData: true });
+  assert.deepEqual(sida.__fel.slice(fore), []);
+});
