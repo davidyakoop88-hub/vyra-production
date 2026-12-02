@@ -417,7 +417,11 @@ html:not(.overlay-output) .natt-flikar { display: none; }
   html:not(.overlay-output) .natt-lage-markor { padding: 5px 9px 5px 8px; letter-spacing: .1em; }
   html:not(.overlay-output) .natt-lage-text, html:not(.overlay-output) .natt-lage-scen { display: none; }
   html:not(.overlay-output) main > header > div:not(.head-actions):not(.natt-lage) { flex: 1 1 0; overflow: hidden; }
-  html:not(.overlay-output) main > header h1#title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  /* Sidans rubrik står stort i vyn; i ett smalt huvud blev den bara en avklippt bokstav. Noden står kvar för skärmläsare. */
+  html:not(.overlay-output) main > header > div:not(.head-actions):not(.natt-lage) { flex: 0 0 0; }
+  html:not(.overlay-output) main > header h1#title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html:not(.overlay-output) .vy-menyknapp { border: 0; border-radius: var(--natt-radie-sm); background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-text); }
+  html:not(.overlay-output) .vy-menyknapp:focus-visible { outline: 2px solid var(--natt-neon-ljus); }
   html:not(.overlay-output) main > header .head-actions { gap: 4px; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; margin-left: auto; }
   html:not(.overlay-output) main > header .head-actions > * { flex: none; }
   html:not(.overlay-output) main > header .head-actions .studio-sprakval { gap: 0; padding: 0; }
