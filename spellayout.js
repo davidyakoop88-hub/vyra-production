@@ -35,7 +35,7 @@
   // inuti även när widgeten görs större eller mindre.
   const TEMAN = Object.freeze({
     fortnite: Object.freeze({
-      label: 'Fortnite', ljus: '#8ff0ff', accent: '#ffd23f', text: '#ffffff',
+      label: 'Battle Royale', ljus: '#8ff0ff', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild: [1080, 616], hal: [2.69, 5.41, 94.62, 89.19] },
       spelram: { bild: [1080, 608], hal: [2.69, 4.11, 94.62, 91.1] },
       bakgrund: { bild: [941, 1672] },
@@ -49,7 +49,7 @@
     // ur respektive WebP på samma sätt som Fortnite; `text` säger om plattan under texten är mörk
     // eller ljus, och därmed om texten ritas ljus eller mörk.
     'call-of-duty': Object.freeze({
-      label: 'Call of Duty', ljus: '#f5d490', accent: '#ffd23f', text: '#ffffff',
+      label: 'Militär', ljus: '#f5d490', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  608],  hal:  [3.0,  5.92,  94.33,  88.17] },
       spelram: { bild:  [1080,  608],  hal:  [2.67,  5.33,  94.33,  88.76] },
       bakgrund: { bild:  [941,  1672] },
@@ -82,7 +82,7 @@
       kampanj6: { bild:  [1100,  195],  hal:  [[2.33,  16.98,  12.67,  73.58],  [18.67,  16.98,  13.0,  73.58],  [35.33,  16.98,  12.67,  73.58],  [52.0,  16.98,  12.67,  73.58],  [68.67,  16.98,  12.67,  73.58],  [85.0,  16.98,  13.0,  73.58]] }
     }),
     'gta-v': Object.freeze({
-      label: 'GTA V', ljus: '#84d6a0', accent: '#ffd23f', text: '#ffffff',
+      label: 'Storstad', ljus: '#84d6a0', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  608],  hal:  [2.33,  4.73,  95.33,  89.35] },
       spelram: { bild:  [1080,  608],  hal:  [2.33,  4.14,  95.33,  91.12] },
       bakgrund: { bild:  [941,  1672] },
@@ -104,7 +104,7 @@
       kampanj6: { bild:  [1100,  190],  hal:  [[2.0,  13.46,  12.67,  71.15],  [18.67,  13.46,  12.67,  71.15],  [35.33,  13.46,  12.67,  71.15],  [52.0,  13.46,  12.67,  71.15],  [68.67,  13.46,  12.67,  71.15],  [85.33,  13.46,  12.67,  71.15]] }
     }),
     'minecraft': Object.freeze({
-      label: 'Minecraft', ljus: '#80efe0', accent: '#ffd23f', text: '#ffffff',
+      label: 'Pixelvärld', ljus: '#80efe0', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  612],  hal:  [7.33,  10.59,  85.33,  78.24] },
       spelram: { bild:  [1080,  608],  hal:  [6.33,  8.88,  87.67,  80.47] },
       bakgrund: { bild:  [941,  1672] },
