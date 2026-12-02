@@ -98,7 +98,7 @@ function fwSchedule(e){
 const fwPresets={classic:{fwSpeed:.6,fwDuration:5,fwExplosion:100,fwDensity:70,fwColor:'#ff4fa3',fwColor2:'#ffd45b'},slowmo:{fwSpeed:1.3,fwDuration:8,fwExplosion:130,fwDensity:55,fwColor:'#7fd8ff',fwColor2:'#ffffff'},chaos:{fwSpeed:.25,fwDuration:4,fwExplosion:150,fwDensity:100,fwColor:'#ff2d2d',fwColor2:'#ffe600'}};
 const oldWh=wh;wh=function(w){if(w.type!=='templateGiftFireworks')return oldWh(w);return `<div class="widget templateGiftFireworks${selected===w.id?' selected':''}" data-id="${w.id}" style="left:${w.x}px;top:${w.y}px;width:${w.width||360}px${fwNovember(w)?';height:'+((w.width||360)*640/360)+'px!important':fwCanvas(w)?';height:'+((w.width||540)*800/960)+'px!important':''}"><div class="gift-fireworks-fx" data-fw-theme="${fwThemeOf(w)}" style="--duration:${fwDurationOf(w)}s;--gift:${w.fwGiftSize||110}px"></div><span class="resize-handle">↘</span></div>`};
 
-const oldProps=props;props=function(){let w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks')return oldProps();let range=(id,label,min,max,val,step=1)=>`<label class="range-label">${label}<b>${val}</b><span class="range-row"><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"><input id="${id}Num" class="range-number" type="number" min="${min}" max="${max}" step="${step}" value="${val}"></span></label>`;return `<h3>GIFT FIREWORKS</h3><div class="template-badge">GÅVOR · TRANSPARENT</div><div hidden><input id="pt" value="Gift Fireworks"><input id="pv" value=""></div><div class="property-group"><h4>TRIGGER</h4><label>Minsta gåvovärde (coins)<input id="fwMin" type="number" min="1" value="${w.fwMin||1}"></label><small>Gåvor under gränsen tänder inget fyrverkeri.</small><label>Stor final från (coins)<input id="fwFinal" type="number" min="1" value="${fwFinalOf(w)}"></label><small>Firandet ligger på en tiondel av detta. Med 1000 blir det firande vid 100 och stor final vid 1000.</small></div><div class="property-group"><h4>ANIMATION</h4><label>Intro<select id="fwIntro"><option value="fade">Tonar in</option><option value="pop">Zoomar in</option><option value="instant">Direkt, ingen intro</option></select></label><label>Outro<select id="fwOutro"><option value="fade">Tonar bort</option><option value="cut">Klipps bort direkt</option></select></label><small>Intron och outron har egna tider och äter inte av visningstiden.</small></div><div class="property-group"><h4>DESIGN · EFFEKT</h4><label>Förinställning<select id="fwPreset"><option value="">Anpassad</option><option value="classic">Klassisk</option><option value="slowmo">Långsam</option><option value="chaos">Intensiv</option></select></label>${range('fwSpeed','Rakettid (s)',.2,1.5,w.fwSpeed||.6,.1)}${range('fwDuration','Grundtid (s)',2,10,w.fwDuration||5)}${range('fwGiftSize','Gåvostorlek (px)',50,320,w.fwGiftSize||110)}${range('fwExplosion','Spridning (%)',40,160,w.fwExplosion||100)}${range('fwDensity','Partikeltäthet (%)',20,100,w.fwDensity||70)}<div class="color-grid"><label>Färg 1<input id="fwColor" type="color" value="${w.fwColor||'#ff4fa3'}" ${w.inheritBrandKit?'disabled':''}></label><label>Färg 2<input id="fwColor2" type="color" value="${w.fwColor2||'#ffd45b'}" ${w.inheritBrandKit?'disabled':''}></label></div>${bkCheckbox(w)}<label><input id="fwSound" type="checkbox" ${w.fwSound===false?'':'checked'}> Aktivera ljud</label>${w.fwSound===false?'':range('fwVolume','Ljudvolym',0,100,w.fwVolume??60)}<label><input id="fwExcludeAnon" type="checkbox" ${w.fwExcludeAnon?'checked':''}> Exkludera anonyma tittare</label></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x||0}"></label><label>Y<input id="propY" type="number" value="${w.y||0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width||360}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`};
+const oldProps=props;props=function(){let w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks')return oldProps();let range=(id,label,min,max,val,step=1)=>`<label class="range-label">${label}<b>${val}</b><span class="range-row"><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"><input id="${id}Num" class="range-number" type="number" min="${min}" max="${max}" step="${step}" value="${val}"></span></label>`;return `<h3>GIFT FIREWORKS</h3><div class="template-badge">GÅVOR · TRANSPARENT</div><div hidden><input id="pt" value="Gift Fireworks"><input id="pv" value=""></div><div class="property-group"><h4>TRIGGER</h4><label>Minsta gåvovärde (coins)<input id="fwMin" type="number" min="1" value="${w.fwMin||1}"></label><small>Gåvor under gränsen tänder inget fyrverkeri.</small><label>Stor final från (coins)<input id="fwFinal" type="number" min="1" value="${fwFinalOf(w)}"></label><small>Firandet ligger på en tiondel av detta. Med 1000 blir det firande vid 100 och stor final vid 1000.</small></div><div class="property-group"><h4>ANIMATION</h4><label>Intro<select id="fwIntro"><option value="fade">Tonar in</option><option value="pop">Zoomar in</option><option value="instant">Direkt, ingen intro</option></select></label><label>Outro<select id="fwOutro"><option value="fade">Tonar bort</option><option value="cut">Klipps bort direkt</option></select></label><small>Intron och outron har egna tider och äter inte av visningstiden.</small></div><div class="property-group"><h4>DESIGN · EFFEKT</h4><label>Förinställning<select id="fwPreset"><option value="">Anpassad</option><option value="classic">Klassisk</option><option value="slowmo">Långsam</option><option value="chaos">Intensiv</option></select></label>${range('fwSpeed','Rakettid (s)',.2,1.5,w.fwSpeed||.6,.1)}${range('fwDuration','Grundtid (s)',2,10,w.fwDuration||5)}${range('fwGiftSize','Gåvostorlek (px)',50,320,w.fwGiftSize||110)}${range('fwExplosion','Spridning (%)',40,160,w.fwExplosion||100)}${range('fwDensity','Partikeltäthet (%)',20,100,w.fwDensity||70)}<div class="color-grid"><label>Färg 1<input id="fwColor" type="color" value="${w.fwColor||'#ff4fa3'}" ${w.inheritBrandKit?'disabled':''}></label><label>Färg 2<input id="fwColor2" type="color" value="${w.fwColor2||'#ffd45b'}" ${w.inheritBrandKit?'disabled':''}></label></div>${bkCheckbox(w)}<label><input id="fwExcludeAnon" type="checkbox" ${w.fwExcludeAnon?'checked':''}> Exkludera anonyma tittare</label></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x||0}"></label><label>Y<input id="propY" type="number" value="${w.y||0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width||360}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`};
 const oldBind=bind;bind=function(){oldBind();if(view!=='editor'&&view!=='overlay')return;/* EN gemensam katalogsektion for Gift Fireworks + Heart Fireworks + Gift Bubbles, markor
    [data-burst]. De tre filerna laddas i godtycklig ordning (tre skilda Promise-block i media.js),
    sa sektionen skapas idempotent: forsta filen som binder bygger sektionen, resten ateranvander
@@ -110,10 +110,10 @@ let cat=document.querySelector('.widget-catalog');if(cat)vyraBurstKatalog(cat,'f
    gava en widget nagonsin ser AR en avslutad streak - kryssrutan lovade en skillnad som inte
    finns nedstroms. Faltet ligger kvar orort pa redan sparade widgetar och skadar inget. */
 [['fwIntro','fwIntro'],['fwOutro','fwOutro']].forEach(([id,key])=>{const e=document.querySelector('#'+id);if(!e)return;e.value=key==='fwIntro'?fwIntroOf(w):fwOutroOf(w);e.onchange=x=>{w[key]=x.target.value;save();render()}});
-set('#fwSound','fwSound',true);set('#fwExcludeAnon','fwExcludeAnon',true);set('#fwTextOn','fwTextOn',true);set('#fwTextSize','fwTextSize');let tc=document.querySelector('#fwTextColor');if(tc)tc.onchange=x=>{w.fwTextColor=x.target.value;save();render()};let tm=document.querySelector('#fwText');if(tm)tm.onchange=x=>{w.fwText=x.target.value;save();render()};/* Reglaget och dess nummerfalt visar samma varde och ska folja varandra. Klampningen sitter
+set('#fwExcludeAnon','fwExcludeAnon',true);set('#fwTextOn','fwTextOn',true);set('#fwTextSize','fwTextSize');let tc=document.querySelector('#fwTextColor');if(tc)tc.onchange=x=>{w.fwTextColor=x.target.value;save();render()};let tm=document.querySelector('#fwText');if(tm)tm.onchange=x=>{w.fwText=x.target.value;save();render()};/* Reglaget och dess nummerfalt visar samma varde och ska folja varandra. Klampningen sitter
    pa BADA: ett nummerfalt slapper igenom vad som helst som skrivs in, till skillnad fran ett
    reglage, och utan klampning hade 9999 hamnat rakt i widgeten. */
-[['fwSpeed',.1],['fwDuration',1],['fwGiftSize',1],['fwExplosion',1],['fwDensity',1],['fwTextSize',1],['fwVolume',1]].forEach(([id,steg])=>{const r=document.querySelector('#'+id),n=document.querySelector('#'+id+'Num');if(!r||!n)return;const klamp=v=>Math.min(+r.max,Math.max(+r.min,Number.isFinite(+v)?+v:+r.min));const skriv=(v,fran)=>{const k=klamp(v);w[id]=k;if(fran!=='r')r.value=k;if(fran!=='n')n.value=k;const b=r.closest('.range-label')?.querySelector('b');if(b)b.textContent=k};r.oninput=x=>skriv(x.target.value,'r');r.onchange=x=>{skriv(x.target.value,'r');save();render()};n.onchange=x=>{skriv(x.target.value,'n');save();render()};});bkBind(w);let preset=document.querySelector('#fwPreset');if(preset){preset.value=Object.keys(fwPresets).find(key=>Object.entries(fwPresets[key]).every(([field,value])=>w[field]===value))||'';preset.onchange=x=>{let p=fwPresets[x.target.value];if(p)Object.assign(w,p);save();render()}};/* Testknappens klick agas av capture-lyssnaren nedan, som gar genom triggern. Har satt forr en
+[['fwSpeed',.1],['fwDuration',1],['fwGiftSize',1],['fwExplosion',1],['fwDensity',1],['fwTextSize',1]].forEach(([id,steg])=>{const r=document.querySelector('#'+id),n=document.querySelector('#'+id+'Num');if(!r||!n)return;const klamp=v=>Math.min(+r.max,Math.max(+r.min,Number.isFinite(+v)?+v:+r.min));const skriv=(v,fran)=>{const k=klamp(v);w[id]=k;if(fran!=='r')r.value=k;if(fran!=='n')n.value=k;const b=r.closest('.range-label')?.querySelector('b');if(b)b.textContent=k};r.oninput=x=>skriv(x.target.value,'r');r.onchange=x=>{skriv(x.target.value,'r');save();render()};n.onchange=x=>{skriv(x.target.value,'n');save();render()};});bkBind(w);let preset=document.querySelector('#fwPreset');if(preset){preset.value=Object.keys(fwPresets).find(key=>Object.entries(fwPresets[key]).every(([field,value])=>w[field]===value))||'';preset.onchange=x=>{let p=fwPresets[x.target.value];if(p)Object.assign(w,p);save();render()}};/* Testknappens klick agas av capture-lyssnaren nedan, som gar genom triggern. Har satt forr en
    ANDRA onclick som tande `.play` rakt av — tva genvagar forbi kon, tva rader isar. */};
 /* Testknappen gar genom den PUBLIKA triggern, aldrig forbi den.
    Forr byggde den har lyssnaren raketerna sjalv och satte `.play` direkt pa noden. Da gick
@@ -250,11 +250,10 @@ window.VyraFireworks={
     const entre=fwCanvas(w)?Math.max(FW_ENTREER[w.fwEnter]?600/fwFart(w):0,1400/(fwFart(w)*fwTempoOf(d))):Math.max(FW_INTRO[fwIntroOf(w)],s.impact*1000);
     const utgang=Math.min(1000,duration/6);
     return{duration,release:s.release*1000,entre,visning:Math.max(0,duration-entre-utgang),utgang,niva:s.level.name}},
-  ljudVolym:w=>w&&w.fwSound!==false?Math.min(1,Math.max(0,(w.fwVolume??60)/100)):0,
-  // Uppskjutning + small for en tandning (se fwSpelaLjud). ▶ Testa widget anvander samma som livet.
-  spelaLjud:(w,d,e)=>fwSpelaLjud(w,d,e),
-  // November-sidans signal per raket ('launch' / 'burst'), vidareskickad av widget.js i ramen.
-  ljudSignal:(ram,typ)=>{try{if(ram&&typeof ram.__fwLjud==='function')ram.__fwLjud(typ)}catch(_){}},
+  // Widgetarna är tysta (2026-12-02). Anropen finns kvar och gör ingenting — se fwSpelaLjud.
+  ljudVolym:()=>0,
+  spelaLjud:()=>fwSpelaLjud(),
+  ljudSignal:()=>{},
   capacityFor:fwCapacity,
   pending:()=>fwPending.length,
   // Renderaren och bada koerna anvander exakt samma langsta synliga speltid.
@@ -370,34 +369,12 @@ function fwSlapperIgenom(w,d){
    har och ingen annanstans.
    Nyckeln ar molnets event-id. Saknas det sparras ingenting: panelens testknapp skickar inget id, och
    ett tryck till maste alltid ge ett nytt fyrverkeri. */
-/* TVA LJUD PER FYRVERKERI (David 2026-11-22: "fyrverkerier ska ge tva ljud, en nar den skjuter upp och
-   en small"). Forr spelades EN fil pa 8,5 s med en hel serie smallar, oberoende av vad som syntes.
-   Nu: ett uppskjutningsvissel nar raketen lyfter och EN small nar den slar ut.
-     - November: sidan i ramen skickar en signal per raket ('firework-sound' launch/burst i app.js);
-       widget.js skickar den vidare hit (VyraFireworks.ljudSignal), sa ljudet foljer varje raket.
-     - Duk och CSS: visslet direkt, smallen nar raketen nar sin forsta small (samma entre som
-       tiderFor och ▶ Testa widget raknar med).
-   SPARR: en kombo pa x100 skjuter 100 raketer. Samma ljud startas hogst en gang per 180 ms (vissel)
-   respektive 120 ms (small), annars blir det ett brus i stallet for fyrverkeri.
-   Duckas medan nagon talar (§14). Ett gavoljud hor ihop med sin effekt i TID och far darfor aldrig
-   koas bakom en uppslasning - det sanker sig i stallet. Fail-open: saknas vyra-tal.js spelar det pa
-   sin basvolym. play() kan nekas (autoplay i editorn utan gest) - det fangas tyst, animationen ar
-   det som syns och far aldrig falla for att ljudet nekades. */
-const FW_LJUD={upp:'assets/sounds/fyrverkeri/uppskjutning.mp3',small:'assets/sounds/fyrverkeri/small.mp3'},FW_LJUD_GLAPP={upp:180,small:120},fwLjudSenast={upp:0,small:0};
-const fwLjudBas=w=>w&&w.fwSound!==false?Math.min(1,Math.max(0,(w.fwVolume??60)/100)):0;
-function fwLjud(typ,w,lista){const bas=fwLjudBas(w);if(!(bas>0)||typeof Audio!=='function')return null;
- const nu=Date.now();if(nu-fwLjudSenast[typ]<FW_LJUD_GLAPP[typ])return null;fwLjudSenast[typ]=nu;
- try{const a=new Audio(FW_LJUD[typ]);if(!window.VyraTal?.duckaLjud?.(a,bas))a.volume=bas;a.currentTime=0;
-  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});if(lista)lista.push(a);return a}catch(_){return null}}
-/* Bada ljuden for EN tandning pa noden e (.gift-fireworks-fx). Returnerar en stoppfunktion
-   (▶ Testa widgets ■ och stadning). */
-function fwSpelaLjud(w,d,e){const lista=[];let timer=0,stoppad=false;
- if(fwNovember(w)){const ram=e&&e.querySelectorAll?[...e.querySelectorAll('iframe')].pop():null;
-  if(ram)ram.__fwLjud=typ=>{if(!stoppad)fwLjud(typ==='launch'?'upp':'small',w,lista)}}
- else{fwLjud('upp',w,lista);
-  let entre=1400;try{entre=window.VyraFireworks.tiderFor(w,d).entre}catch(_){}
-  timer=setTimeout(()=>{if(!stoppad)fwLjud('small',w,lista)},Math.max(0,entre))}
- return()=>{stoppad=true;clearTimeout(timer);lista.forEach(a=>{try{a.pause()}catch(_){}})}}
+/* INGET LJUD (David 2026-12-02: "ingen av widget ska ha ljud, bara boxgame klocka ska läsa sista
+   10 sekunderna"). Fyrverkeriet spelade förut ett uppskjutningsvissel och en smäll per raket
+   (2026-11-22). Nu är det tyst: inget Audio byggs, och sparade fält fwSound/fwVolume i äldre
+   layouter läses inte längre. VyraFireworks.spelaLjud och ljudSignal finns kvar som tysta
+   anrop, så ▶ Testa widget och November-sidans signal fortsätter fungera utan ändring. */
+function fwSpelaLjud(){return()=>{}}
 const fwSedda=new Map(),FW_SPARR_MS=1500;
 function fwRedanTand(d){
   const id=d&&d.id;if(!id)return false;
@@ -427,15 +404,6 @@ let nagotTandes=false;
    fwSchedule med fwTimers och köns dränering — är livets och läggs på här, efter varje nod. */
 traffar.forEach(w=>{const e=document.querySelector(`[data-id="${w.id}"] .gift-fireworks-fx`);if(!e)return;if(!fwSpelaPa(e,w,d))return;fwSchedule(e);nagotTandes=true});
 if(!nagotTandes)return false;
-/* Ljudet spelas HAR, efter att bade filtren och widgetuppslaget passerat - ett ljud utan
-   synligt fyrverkeri ar varre an inget ljud alls. En gang per omgang, inte en gang per widget:
-   tre fyrverkerier ar fortfarande en gava.
-   Samma monster som sound-alerts.js: new Audio(sokvag), currentTime 0, play(). play()
-   returnerar ett lofte som webblasare AVVISAR nar autoplay ar blockerad, till exempel i
-   editorn utan anvandargest. Det fangas tyst: animationen ar det som syns och far aldrig
-   falla for att ljudet nekades. */
-const ljudW=traffar.find(w=>w.fwSound!==false);
-if(ljudW)fwSpelaLjud(ljudW,d,document.querySelector(`[data-id="${ljudW.id}"] .gift-fireworks-fx`));
 return true};
 window.triggerGiftFireworks=fwTrigger;
 document.addEventListener('click',event=>{if(!event.target.closest('[data-burst] [data-fw-theme]'))return;setTimeout(()=>{let w=state.widgets.filter(x=>x.type==='templateGiftFireworks').at(-1);if(!w||fwCanvas(w))return;w.x=120;w.y=380;w.width=360;w.hidden=false;w.fwGiftImage=campaignGiftList()[0]?.file;selected=w.id;save();render()},0)});
@@ -456,21 +424,18 @@ const premiumFwBind=bind;bind=function(){premiumFwBind();document.querySelectorA
    Lagret ligger efter filens äldre fyrverkeripaneler och svarar därför före dem; gift-supernova-panel.js
    släpper igenom allt som inte är ett av de sex dukstemana. */
 const novemberFwProps=props;props=function(){const w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks'||!fwNovember(w))return novemberFwProps();
- const vol=Number(w.fwVolume??60),stil=fwNovStilOf(w);
+ const stil=fwNovStilOf(w);
  return `<h3>GIFT FIREWORKS</h3><div class="template-badge">GÅVOR · TRANSPARENT</div><div hidden><input id="pt" value="${VyraSafe.text(w.title||'Gift Fireworks')}"><input id="pv" value=""></div>
  <div class="property-group"><h4>RÖRELSE</h4><button id="testFw" type="button">▶ Testa fyrverkeriet</button><label>Antal testgåvor<input id="fwCombo" type="number" min="1" max="100" value="${Number(w.fwCombo)||1}"></label><small>En gåva ger ett fyrverkeri. En serie ger en raket per gåva, högst 100.</small></div>
  <div class="property-group"><h4>FYRVERKERI</h4><label>Stil<select id="fwNovStil">${FW_NOV_STILAR.map(([k,l])=>`<option value="${k}" ${stil===k?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>Minsta gåva (coins)<input id="fwMin" type="number" min="1" value="${Number(w.fwMin)||1}"></label>
   <label><input id="fwExcludeAnon" type="checkbox" ${w.fwExcludeAnon?'checked':''}> Exkludera anonyma tittare</label></div>
- <div class="property-group"><h4>LJUD</h4><label><input id="fwSound" type="checkbox" ${w.fwSound===false?'':'checked'}> Aktivera ljud</label><label class="range-label">Ljudvolym <b id="fwVolumeVal">${vol}%</b><input id="fwVolume" type="range" min="0" max="100" value="${vol}"></label></div>
  <div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x)||0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y)||0}"></label><label>Bredd<input id="propWidth" type="number" value="${Number(w.width)||360}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer)||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`};
 const novemberFwBind=bind;bind=function(){novemberFwBind();const w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks'||!fwNovember(w))return;
  const $=id=>document.getElementById(id),klar=()=>{save();render()};
  const stil=$('fwNovStil');if(stil)stil.onchange=e=>{w.fwNovStil=FW_NOV_STILAR.some(([k])=>k===e.target.value)?e.target.value:'classic';klar()};
  const min=$('fwMin');if(min)min.onchange=e=>{w.fwMin=Math.max(1,Math.round(Number(e.target.value)||1));klar()};
  const anon=$('fwExcludeAnon');if(anon)anon.onchange=e=>{w.fwExcludeAnon=e.target.checked;klar()};
- const ljud=$('fwSound');if(ljud)ljud.onchange=e=>{w.fwSound=e.target.checked;klar()};
- const vol=$('fwVolume');if(vol){vol.oninput=e=>{const b=$('fwVolumeVal');if(b)b.textContent=e.target.value+'%'};vol.onchange=e=>{w.fwVolume=Math.min(100,Math.max(0,Number(e.target.value)||0));klar()}}
  const combo=$('fwCombo');if(combo)combo.onchange=e=>{w.fwCombo=Math.min(100,Math.max(1,Number(e.target.value)||1));save()}};
 const followerSpotlightEditBind=bind;bind=function(){followerSpotlightEditBind();let w=liveWidget(selected,'templateFollowerAlert'),panel=document.querySelector('.properties');if(!w||!panel)return;let position=[...panel.querySelectorAll('.property-group')].find(g=>g.querySelector('h4')?.textContent.includes('POSITION'));if(position&&!document.querySelector('#followScale')){let size=document.createElement('div');size.className='property-group follower-size-editor';size.innerHTML=`<h4>SKALA</h4><label class="range-label">Hela widgeten <b>${Math.round((w.widgetScale||1)*100)}%</b><input id="followScale" type="range" min="0.35" max="2.5" step="0.05" value="${w.widgetScale||1}"></label>`;position.before(size);/* Skalan ar likformig och haller MITTEN stilla, samma vag som Storlek-reglaget (VyraTransform):
    zoom multiplicerar left/top, sa en ren box.style.zoom flyttade widgeten (0.36 -> mitten 87 px

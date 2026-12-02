@@ -17,11 +17,12 @@ test('New campaign catalog offers only approved themes in both orientations',()=
  const cards=[...h.document.querySelectorAll('[data-campaign-template] button')];assert.equal(cards.length,6);assert.deepEqual([...new Set(cards.map(c=>c.dataset.campaignTheme))],['gold','platinum','emerald']);
  for(const card of cards){const w=factory.create(card.dataset.catalogKey);assert.equal(w.campaignTheme,card.dataset.campaignTheme);assert.equal(w.campaignSound,false);assert.equal(w.campaignVolume,30)}
 });
-test('Campaign settings expose approved motion and optional sound without ineffective color inheritance',()=>{
+// Inget ljud (David 2026-12-02): ett sparat campaignSound/campaignVolume i en äldre layout ger varken reglage eller klang.
+test('Campaign settings expose approved motion, no sound controls and no ineffective color inheritance',()=>{
  const w=factory.create('catalog:giftcampaign:emerald:portrait');Object.assign(w,{id:'settings-aura',campaignMotion:'wave',campaignDirection:1,campaignSound:true,campaignVolume:42});
  const h=createDom({state:{widgets:[w]}});h.load('overlay-sanitize.js');h.load('gift-campaign-aura.js');
  const script=h.document.createElement('script');script.textContent=`view='editor';selected='settings-aura';document.querySelector('#view').innerHTML='<aside class="properties">'+props()+'</aside>';bind();`;h.document.body.append(script);
  assert.deepEqual([...h.document.querySelectorAll('#campaignTheme option')].map(o=>o.value),['gold','platinum','emerald']);
- assert.equal(h.document.querySelector('#campaignMotion').value,'wave');assert.equal(h.document.querySelector('#campaignDirection').value,'1');assert.equal(h.document.querySelector('#campaignVolume').value,'42');assert.equal(h.document.querySelector('#campaignSound').checked,true);
+ assert.equal(h.document.querySelector('#campaignMotion').value,'wave');assert.equal(h.document.querySelector('#campaignDirection').value,'1');assert.equal(h.document.querySelector('#campaignVolume'),null,'Volym ska inte finnas');assert.equal(h.document.querySelector('#campaignSound'),null,'Ljud vid gåva ska inte finnas');
  assert.equal(h.document.querySelector('#bkInherit'),null);assert.equal(h.document.querySelector('#campaignAccent'),null);
 });

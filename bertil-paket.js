@@ -10,16 +10,19 @@
 // webbläsarens localStorage som i paketets fristående förhandsvisning.
 //
 // KLIPPEN ÄR FÄRDIGA. De 16 MP4-filerna i assets/gift-scene/ är redan kompositerade över samma
-// grundbild och har träffljud och tal inbakat: ingen grönnyckling och inget extra ljud ovanpå. Engelska
-// har tre repliker per kast och alla tre spelas innan samma replik kommer igen; svenska har en.
+// grundbild och har träffljud och tal inbakat: ingen grönnyckling. Engelska har tre repliker per kast och
+// alla tre spelas innan samma replik kommer igen; svenska har en.
+//
+// TYST (David 2026-12-02: "ingen av widget ska ha ljud"). Klippen spelas MUTED — det inbakade ljudet
+// hörs aldrig. Panelens LJUD-sektion (Tal, Volym) är borttagen; ett sparat bpRost väljer fortfarande
+// vilken klippserie som visas, och ett sparat bpVolym läses inte längre.
 // Grundbilden (berra-neutral-v2.png) ligger kvar mellan klippen, så bakgrunden står still.
 //
-// BARA OBS REAGERAR PÅ RIKTIGA GÅVOR. Klippen har ljud: om studion också spelade dem hade streamern
-// hört varje kast två gånger. Studion spelar bara ▶ Testa. Logiken för gåvor, kö och repliker är
+// BARA OBS REAGERAR PÅ RIKTIGA GÅVOR. Studion spelar bara ▶ Testa. Logiken för gåvor, kö och repliker är
 // paketets egen och provad (gift-scene.js, window.VyraGiftSceneModel):
 //   * en gåvocombo blir ett kast per gåva, utan tak, i en kompakt kö
 //   * samma händelse två gånger, eller kvällens uppspelade historik vid omladdning, kastar inget igen
-//   * blockerat ljud eller ett klipp som stannar lägger tillbaka kastet i kön och försöker igen
+//   * ett klipp som inte startar eller stannar lägger tillbaka kastet i kön och försöker igen
 // Kön sparas i sessionStorage per widget, så en omladdad OBS-källa fortsätter där den var.
 (function () {
   'use strict';
@@ -42,7 +45,6 @@
   const klamp = (v, min, max, f) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
   const sakerBild = s => { try { return window.VyraSafe && window.VyraSafe.url ? window.VyraSafe.url(String(s || '')) : (/^(https?:|assets\/|\/api\/)/.test(String(s || '')) ? String(s) : ''); } catch (_) { return ''; } };
   const rost = w => (w && w.bpRost === 'sv' ? 'sv' : 'en');
-  const volym = w => klamp(w && w.bpVolym, 0, 100, 65) / 100;
 
   // ---------- ren logik (provas utan DOM i tests/bertil-paket.test.js) ----------
   // Klippen per kast och språk. Melon och final heter "chaos" i paketet.
@@ -117,7 +119,8 @@
     let v = t.videor.get(src);
     if (!v) {
       v = document.createElement('video');
-      v.className = 'bp-video'; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true;
+      v.className = 'bp-video'; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+      v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true;
       v.preload = OVERLAY ? 'auto' : 'metadata'; v.hidden = true; v.src = src;
       t.videor.set(src, v);
     }
@@ -172,10 +175,9 @@
     t.spelar = { jobb, v, text: jobb.user + ' · ' + info.label };
     t.status = iKo(w) ? iKo(w) + ' kast i kö' : '';
     t.historik[kind] = [...(t.historik[kind] || []), src].slice(-6);
-    const slapp = window.VyraTal && window.VyraTal.duckaLjud ? window.VyraTal.duckaLjud(v, volym(w)) : null;
-    if (!slapp) v.volume = volym(w);
+    v.muted = true;   // tyst, även om något annat skulle ha rört elementet
     let klar = false;
-    const sluta = () => { klar = true; clearTimeout(t.vakt); v.onended = v.onerror = v.onpause = null; try { slapp && slapp(); } catch (_) {} v.pause(); v.hidden = true; t.spelar = null; };
+    const sluta = () => { klar = true; clearTimeout(t.vakt); v.onended = v.onerror = v.onpause = null; v.pause(); v.hidden = true; t.spelar = null; };
     // Ett kast som inte kunde spelas klart läggs tillbaka först i kön — det får aldrig försvinna.
     const tillbaka = (orsak, trasig) => {
       if (klar) return; sluta();
@@ -193,7 +195,7 @@
     v.currentTime = 0; v.hidden = false;
     visaBanderoll(w, t);
     const p = v.play();
-    if (p && p.catch) p.catch(() => tillbaka(OVERLAY ? 'Ljudet blockerades — tillåt ljud i OBS-källan' : 'Klicka på Testa igen för att tillåta ljud', false));
+    if (p && p.catch) p.catch(() => tillbaka(OVERLAY ? 'Klippet kunde inte starta' : 'Klippet kunde inte starta — tryck Testa igen', false));
   }
   const tickare = setInterval(() => {
     try { widgetar().forEach(w => { const t = LIVE.get(w.id); if (t && t.ko.length && !t.spelar) nasta(w); }); } catch (_) { clearInterval(tickare); }
@@ -214,7 +216,7 @@
   window.addEventListener('vyra-live-session', ev => { if (ev && ev.detail && ev.detail.event === 'live:start') nollstall(); });
   window.addEventListener('vyra-session-ended', nollstall);
 
-  // ▶ Testa: spelar i DEN HÄR fliken, aldrig i OBS. Klicket ger webbläsaren lov att spela ljud.
+  // ▶ Testa: spelar i DEN HÄR fliken, aldrig i OBS. Tyst, som i sändningen.
   function testa(w, kind) { if (KAST.includes(kind)) koa(w, kind, 'Test', 1); }
 
   // ---------- render ----------
@@ -271,12 +273,9 @@
   props = function () {
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
     if (!w || w.type !== TYP) return oldProps();
-    return `<h3>BERTIL PAKET</h3><div class="template-badge">GÅVOSCEN · LJUD · LIVE</div><div hidden><input id="pt" value="${NAMN}"><input id="pv" value=""></div>`
+    return `<h3>BERTIL PAKET</h3><div class="template-badge">GÅVOSCEN · LIVE</div><div hidden><input id="pt" value="${NAMN}"><input id="pv" value=""></div>`
       + `<div class="property-group bp-panel"><h4>GÅVOR SOM KASTAR</h4><small>Välj själv vilka gåvor som startar varje kast. Varje skickad gåva ger ett kast, även i en stor combo. Flera gåvor kan dela kast, men en gåva kan bara höra till ett.</small>`
       + KAST.map(k => kastPanel(w, k)).join('') + `</div>`
-      + `<div class="property-group"><h4>LJUD</h4><label>Tal<select id="bpRost"><option value="en"${rost(w) === 'en' ? ' selected' : ''}>English · AI-genererad röst</option><option value="sv"${rost(w) === 'sv' ? ' selected' : ''}>Svenska · klippta originalrepliker</option></select></label>`
-      + `<label>Volym <span class="bp-varde">${Math.round(volym(w) * 100)}%</span><input id="bpVolym" type="range" min="0" max="100" value="${Math.round(volym(w) * 100)}"></label>`
-      + `<small>Ljudet spelas i OBS. Slå på "Styr ljud via OBS" i webbläsarkällan om du vill styra det i mixern.</small></div>`
       + `<div class="property-group"><h4>KÖ</h4><label><input id="bpPausad" type="checkbox"${w.bpPausad ? ' checked' : ''}> Pausa kön</label><small>Pågående klipp spelas klart. Väntande kast sparas och fortsätter när du slår av pausen.</small></div>`
       + `<div class="property-group"><h4>OM KLIPPEN</h4><small>Engelskt tal är AI-genererat från ett godkänt röstprov. Munrörelserna är inte synkade med replikerna. Scenen visar alltid märkningen AI-animerad underhållning.</small></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><button type="button" id="bpHelskarm">Fyll hela skärmen</button><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width || DUK_B}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
@@ -351,13 +350,6 @@
       val[k].splice(+i, 1); satt('bpGavor', val);
     });
     const el = id => document.querySelector(id);
-    if (el('#bpRost')) el('#bpRost').onchange = e => satt('bpRost', e.target.value === 'sv' ? 'sv' : 'en');
-    if (el('#bpVolym')) el('#bpVolym').oninput = e => {
-      const v = klamp(Math.round(+e.target.value), 0, 100, 65);
-      const etikett = document.querySelector('.bp-varde'); if (etikett) etikett.textContent = v + '%';
-      const t = LIVE.get(w.id); if (t && t.spelar) t.spelar.v.volume = v / 100;
-      satt('bpVolym', v, false);
-    };
     if (el('#bpPausad')) el('#bpPausad').onchange = e => { satt('bpPausad', e.target.checked, false); nasta(w); };
     if (el('#bpHelskarm')) el('#bpHelskarm').onclick = () => { Object.assign(w, { x: 0, y: 0, width: DUK_B }); if (typeof save === 'function') save(); if (typeof render === 'function') render(); };
   };

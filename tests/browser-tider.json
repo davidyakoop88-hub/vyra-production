@@ -154,6 +154,7 @@
     "storlek-verifiering.browser.test.js": 150,
     "storlek-matning.browser.test.js": 400,
     "widget-rotation.browser.test.js": 64,
+    "widget-tystnad.browser.test.js": 471,
     "widgetlank-filtrering.browser.test.js": 42,
     "zoom.browser.test.js": 23,
     "fan-hjarta.browser.test.js": 70,

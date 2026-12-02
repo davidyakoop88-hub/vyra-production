@@ -13,8 +13,13 @@
 // LJUDET SPELAS EN GÅNG. Bara overlayn spelar ljud (studion är tyst, utom Provlyssna), och bara den
 // första synliga Boxgame-klockan på sidan. Sifferutropen är ett enda röstklipp (Jack Sterling, ett ord
 // per sekund: TWENTY vid 0 s … ONE vid 19 s, var och ett 0,04 s efter hel sekund) som spelas i
-// skivor; slutklockan är designens tre slag (0, 0,48 och 0,96 s). Båda schemaläggs i AudioContext på
-// exakt den sekund siffran byts, inte när nästa tick råkar komma.
+// skivor, schemalagda i AudioContext på exakt den sekund siffran byts.
+//
+// BARA DE SISTA 10 SEKUNDERNA (David 2026-12-02: "ingen av widget ska ha ljud, bara boxgame klocka
+// ska läsa sista 10 sekunderna"). Klockan är katalogens enda widget med ljud, och den läser bara
+// TEN … ONE. Valet "sista 20 sekunderna" och slutklockan vid noll (tre slag) är borttagna; ett
+// sparat boxRostFran: 20 eller boxKlocka: true i en äldre layout läses inte längre — det blir alltid
+// 10 s utan slutklocka. UPPLASNING_FRAN är den enda gränsen och provas i tests/boxgame-klocka.test.js.
 (function () {
   'use strict';
   if (typeof wh !== 'function' || window.VyraBoxgame) return;
@@ -22,7 +27,7 @@
   const TYP = 'templateBoxgameClock';
   const OVERLAY = new URLSearchParams(location.search).has('overlay');
   const ROST_URL = 'assets/sounds/boxgame/nedrakning-jack.mp3';
-  const KLOCKA_URL = 'assets/sounds/boxgame/slutklocka.mp3';
+  const UPPLASNING_FRAN = 10;          // sista 10 sekunderna, aldrig fler
   const SLUTALERT_MS = 3200;            // TIME'S UP! tonas bort på 3,2 s (designens end-title)
   // DATORNS KLOCKA, INTE SERVERNS. Skattkistan räknar mot VyraLive.serverNu(), men den uppskattningen
   // förfinas i hopp (live-client.js mäter mot Date-headern, 1 s upplösning): uppmätt 2026-10-25 svängde
@@ -149,20 +154,19 @@
       schemalagt.delete(nyckel);
     }
   }
-  // Schemalägger det som ska höras inom kort: sifferutropen när siffran byts och slutklockan vid noll.
+  // Schemalägger det som ska höras inom kort: sifferutropet när siffran byts, 10 … 1. Noll är tyst.
   // Nyckeln bär boxSlut, så en paus eller ny rond (nytt boxSlut) tystar det som redan låg i kö.
   function ljudFor(w, l) {
     const prefix = `${w.id}:${w.boxSlut}:`;
     if (!l.kor && !l.slut) return tystaUtom(() => false);   // pausad eller återställd: tyst direkt
     tystaUtom(k => k.startsWith(prefix));                    // allt från en tidigare rond tystas
-    if (l.slut && l.sedanSlut > 400) return;                 // slutklockan får ringa ut, inget nytt
-    const t = nu(), volym = klamp(w.boxVolym, 0, 100, 70) / 100, fran = w.boxRostFran === 20 ? 20 : 10;
-    if (volym <= 0) return;
-    for (let n = 0; n <= fran; n++) {
+    if (l.slut) return;                                      // vid noll: tyst, ingen slutklocka
+    const t = nu(), volym = klamp(w.boxVolym, 0, 100, 70) / 100;
+    if (volym <= 0 || w.boxRost === false) return;
+    for (let n = 1; n <= UPPLASNING_FRAN; n++) {
       const nar = w.boxSlut - n * 1000, fram = nar - t;
       if (fram > 400 || fram < -120) continue;
-      if (n === 0) { if (w.boxKlocka !== false) spela(KLOCKA_URL, nar, 0, 0, volym, prefix + 'klocka'); }
-      else if (w.boxRost !== false) spela(ROST_URL, nar, 20 - n, 0.98, volym, prefix + n);
+      spela(ROST_URL, nar, 20 - n, 0.98, volym, prefix + n);
     }
   }
 
@@ -196,9 +200,8 @@
       Object.assign(w, { boxKor: false, boxKvarMs: l.kvarMs, boxSlut: 0 });
     } else if (vad === 'nollstall') {
       Object.assign(w, { boxKor: false, boxKvarMs: rondMs(w), boxSlut: 0 });
-    } else if (vad === 'prov10' || vad === 'prov20') {
-      const s = vad === 'prov10' ? 10 : 20;
-      Object.assign(w, { boxKor: true, boxSlut: t + s * 1000 + 300, boxKvarMs: s * 1000 });
+    } else if (vad === 'prov10') {
+      Object.assign(w, { boxKor: true, boxSlut: t + 10 * 1000 + 300, boxKvarMs: 10 * 1000 });
     }
     const sparat = typeof save === 'function' ? save() : null;
     // Ett knapptryck skickas direkt. Annars väntar molnsynken på tickern (≤ 1 s) och debouncen
@@ -223,12 +226,12 @@
     const k = knappText(w);
     if (knapp && knapp.textContent !== k) knapp.textContent = k;
   }
-  // Provlyssna: spelar tre, två, ett och slutklockan HÄR, så att volymen går att prova utan OBS.
+  // Provlyssna: spelar tre, två, ett HÄR, så att volymen går att prova utan OBS. Ingen slutklocka.
   // Det enda ljudet studion någonsin spelar, och bara på knapptryck.
   function provlyssna(w) {
     const t = nu() + 250, volym = klamp(w.boxVolym, 0, 100, 70) / 100, id = 'prov' + t;
-    [3, 2, 1].forEach((n, i) => { if (w.boxRost !== false) spela(ROST_URL, t + i * 1000, 20 - n, 0.98, volym, id + n); });
-    if (w.boxKlocka !== false) spela(KLOCKA_URL, t + 3000, 0, 0, volym, id + 'k');
+    if (w.boxRost === false) return;
+    [3, 2, 1].forEach((n, i) => spela(ROST_URL, t + i * 1000, 20 - n, 0.98, volym, id + n));
   }
 
   const oldProps = props;
@@ -236,7 +239,7 @@
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
     if (!w || w.type !== TYP) return oldProps();
     const l = lage(w), igang = l.kor;
-    return `<h3>BOXGAME-KLOCKA</h3><div class="template-badge">RONDTIMER · ALERT MED LJUD</div><div hidden><input id="pt" value="Boxgame-klocka"><input id="pv" value=""></div>`
+    return `<h3>BOXGAME-KLOCKA</h3><div class="template-badge">RONDTIMER · ALERT · UPPLÄSNING 10→1</div><div hidden><input id="pt" value="Boxgame-klocka"><input id="pv" value=""></div>`
       + `<div class="property-group bgx-panel"><h4>RONDEN</h4><div class="bgx-paneltid" id="bgxPanelTid">${tidText(sekunder(l))}</div>`
       + `<div class="bgx-knappar"><button type="button" id="bgxStart" class="bgx-primar">${knappText(w)}</button><button type="button" id="bgxNollstall">Återställ</button></div>`
       + `<label>Rondlängd (minuter)<input id="bgxMinuter" type="number" min="1" max="120" value="${minuter(w)}"${igang ? ' disabled' : ''}></label>`
@@ -244,11 +247,9 @@
       + `<small>OBS-länken följer ronden. Start, paus och återställ syns där efter några sekunder, och båda visar samma sekund.</small></div>`
       + `<div class="property-group"><h4>LJUD</h4><label>Volym <span class="bgx-varde">${klamp(w.boxVolym, 0, 100, 70)}%</span><input id="bgxVolym" type="range" min="0" max="100" value="${klamp(w.boxVolym, 0, 100, 70)}"></label>`
       + `<label><input id="bgxRost" type="checkbox"${w.boxRost === false ? '' : ' checked'}> Engelska sifferutrop</label>`
-      + `<label>Läs upp<select id="bgxRostFran"><option value="10"${w.boxRostFran === 20 ? '' : ' selected'}>Sista 10 sekunderna</option><option value="20"${w.boxRostFran === 20 ? ' selected' : ''}>Sista 20 sekunderna</option></select></label>`
-      + `<label><input id="bgxKlocka" type="checkbox"${w.boxKlocka === false ? '' : ' checked'}> Slutklocka vid noll (tre slag)</label>`
-      + `<small>Ljudet spelas bara i OBS-länken, inte här i studion — så hörs det en gång.</small>`
+      + `<small>Läser upp de sista 10 sekunderna. Ljudet spelas bara i OBS-länken, inte här i studion — så hörs det en gång.</small>`
       + `<button type="button" id="bgxProvlyssna">▶ Provlyssna här</button></div>`
-      + `<div class="property-group"><h4>TEST</h4><button type="button" id="bgxProv10">▶ Testa sista 10 sekunderna</button><button type="button" id="bgxProv20">▶ Testa sista 20 sekunderna</button>`
+      + `<div class="property-group"><h4>TEST</h4><button type="button" id="bgxProv10">▶ Testa sista 10 sekunderna</button>`
       + `<small>Ersätter den pågående ronden, även i OBS. Tryck Återställ efteråt för din rondlängd.</small></div>`
       + `<div class="property-group"><h4>DESIGN</h4><label><input id="bgxVisaKlocka" type="checkbox"${w.boxVisaKlocka === false ? '' : ' checked'}> Visa klockan (av = bara alerten)</label>`
       + `<label>Alertens storlek (%)<input id="bgxAlertSkala" type="number" min="40" max="300" value="${klamp(w.boxAlertSkala, 40, 300, 100)}"></label></div>`
@@ -263,7 +264,7 @@
     sek.innerHTML = '<h4>BOXGAME</h4>';
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.bgxSkapa = '1'; b.dataset.catalogKey = 'catalog:boxgame';
-    b.innerHTML = `<i class="vyra-pro-icon">◷</i><span><b>Boxgame-klocka</b><small>Rondtimer · 10→1-alert · sifferutrop och slutklocka</small></span>`;
+    b.innerHTML = `<i class="vyra-pro-icon">◷</i><span><b>Boxgame-klocka</b><small>Rondtimer · 10→1-alert · sifferutrop</small></span>`;
     b.onclick = () => {
       if (!window.VyraWidgets || typeof state === 'undefined') return;
       const w = window.VyraWidgets.create('catalog:boxgame');
@@ -286,7 +287,6 @@
     pa('#bgxStart', 'onclick', () => styr(w, lage(w).kor ? 'paus' : 'start'));
     pa('#bgxNollstall', 'onclick', () => styr(w, 'nollstall'));
     pa('#bgxProv10', 'onclick', () => styr(w, 'prov10'));
-    pa('#bgxProv20', 'onclick', () => styr(w, 'prov20'));
     pa('#bgxProvlyssna', 'onclick', () => provlyssna(w));
     pa('#bgxMinuter', 'onchange', e => {
       const m = klamp(Math.round(+e.target.value), 1, 120, 5);
@@ -301,12 +301,10 @@
       satt('boxVolym', v, false);
     });
     pa('#bgxRost', 'onchange', e => satt('boxRost', e.target.checked));
-    pa('#bgxRostFran', 'onchange', e => satt('boxRostFran', +e.target.value === 20 ? 20 : 10));
-    pa('#bgxKlocka', 'onchange', e => satt('boxKlocka', e.target.checked));
     pa('#bgxVisaKlocka', 'onchange', e => satt('boxVisaKlocka', e.target.checked));
     pa('#bgxAlertSkala', 'onchange', e => satt('boxAlertSkala', klamp(Math.round(+e.target.value), 40, 300, 100)));
   };
 
-  window.VyraBoxgame = Object.freeze({ typ: TYP, lage, visa, styr, tidText, ljudagare, SLUTALERT_MS });
+  window.VyraBoxgame = Object.freeze({ typ: TYP, lage, visa, styr, tidText, ljudagare, SLUTALERT_MS, UPPLASNING_FRAN });
   try { if (typeof render === 'function') render(); } catch (_) {}
 })();
