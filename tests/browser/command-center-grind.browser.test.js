@@ -143,13 +143,14 @@ test('6c · efter markören är HELA modulen installerad, inte bara home()', { s
 // SJALVA SKULDEN, mätt. Vi serverar en overview-premium.js dar kopiatexten bytts — precis det som
 // hande i #154 — och kraver att den GAMLA grinden slocknar medan markoren star kvar.
 test('6d · en kopieändring släcker den gamla grinden men inte markören', { skip }, async () => {
+  // 2026-12-02 (Hem i nattpaletten, förslaget "studio-j"): kopieändringen HAR nu skett på riktigt —
+  // ordet står inte längre i Hem. Då är det den riktiga filen som provas: markören ska tändas och den
+  // gamla grinden vara släckt, utan någon utbytt kopia. Står ordet kvar byts det ut som förut.
   const kalla = fs.readFileSync(path.join(ROOT, 'overview-premium.js'), 'utf8');
-  assert.ok(kalla.includes(ORD),
-    'kopian innehåller inte längre ordet — provet nedan hade blivit grönt utan att mäta något');
-  const bytt = kalla.split(ORD).join('STYRHYTTEN');
+  const bytt = kalla.includes(ORD) ? kalla.split(ORD).join('STYRHYTTEN') : null;
 
   const page = await sida();
-  await page.route('**/overview-premium.js*', route =>
+  if (bytt) await page.route('**/overview-premium.js*', route =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: bytt }));
   await page.goto(`${bas}/studio.html`, { waitUntil: 'load' });
 

@@ -1,0 +1,214 @@
+// studio-natt.js — studions skal i nattpaletten (2026-12-02, David godkände mockupen "studio-j").
+//
+// Tre saker, alla utanför #view så att ingen render() river dem:
+//   1. LÄGESRADEN i sidhuvudet: OFFLINE eller LIVE, och hur många scener som är öppna i OBS.
+//      Under en LIVE blir hela sidhuvudet neonrosa (html.natt-live) — det ska inte gå att missa.
+//   2. HEM: knapparna på sidan (overview-premium.js ritar den), telefonens exempel-iframe, och en
+//      omritning när LIVE startar eller slutar. "Just nu" uppdateras på plats, utan render().
+//   3. FLIKRADEN på telefon: Hem · LIVE · Scener · Mer. "Mer" öppnar samma meny som förut
+//      (vyra-mobil.js lådan från vänster). Hamburgaren i
+//      sidhuvudet öppnar samma låda (tests/browser/studio-mobil.browser.test.js vaktar den).
+//
+// Källorna är de som redan finns: VyraLive.tillstand() för LIVE, scenernas hjärtslag i localStorage
+// (samma som action-scenes.js), VyraMeny för Nytt. Inget här räknar eller hittar på en siffra.
+//
+// Overlay-läget (?overlay=1) har ingen ram: filen gör ingenting där, och media.js laddar den inte.
+(function () {
+  'use strict';
+  if (new URLSearchParams(location.search).has('overlay')) return;
+  if (window.VyraNatt) return;
+
+  const rot = document.documentElement;
+  const SMAL = window.matchMedia ? window.matchMedia('(max-width: 767.98px)') : { matches: false, addEventListener() {} };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  function liveNu() {
+    try { const t = window.VyraLive && window.VyraLive.tillstand && window.VyraLive.tillstand(); return !!t && t.live === 'aktiv'; } catch (_) { return false; }
+  }
+
+  // Scenerna som Actions använder, och deras hjärtslag (< 6 s = öppen i OBS), som action-scenes.js.
+  function oppnaScener() {
+    let o = {};
+    try { o = JSON.parse((window.VyraSessionState && window.VyraSessionState.readExtra && window.VyraSessionState.readExtra('vyra-action-event-v2')) || localStorage.getItem('vyra-action-event-v2') || '{}') || {}; } catch (_) {}
+    const actions = Array.isArray(o.actions) ? o.actions : [];
+    const nummer = [...new Set(actions.map(a => Number(a.scene && a.scene.number) || 1))];
+    if (!nummer.length) nummer.push(1);
+    return nummer.filter(n => { try { return Date.now() - Number(localStorage.getItem('vyra-scene-heartbeat-' + n) || 0) < 6000; } catch (_) { return false; } }).sort((a, b) => a - b);
+  }
+
+  /* ---- 1. Lägesraden ------------------------------------------------------------------------- */
+  let senastRad = '';
+  function lagesrad() {
+    const header = document.querySelector('main>header');
+    if (!header) return;
+    let rad = header.querySelector('[data-natt-lage]');
+    if (!rad) {
+      rad = document.createElement('div');
+      rad.className = 'natt-lage';
+      rad.dataset.nattLage = '';
+      rad.setAttribute('role', 'status');
+      header.prepend(rad);
+    }
+    const live = liveNu();
+    const scener = oppnaScener();
+    const scenText = scener.length
+      ? (scener.length === 1 ? `Scen ${scener[0]} öppen i OBS` : `Scen ${scener.slice(0, -1).join(', ')} och ${scener[scener.length - 1]} öppna i OBS`)
+      : '';
+    const html = `<span class="natt-lage-markor"><i></i>${live ? 'LIVE' : 'OFFLINE'}</span>`
+      + `<span class="natt-lage-text">${live ? 'Du sänder nu' : 'Du är inte live just nu'}</span>`
+      + (scenText ? `<span class="natt-lage-scen"><i></i>${esc(scenText)}</span>` : '');
+    if (html !== senastRad) { rad.innerHTML = html; senastRad = html; }
+    rot.classList.toggle('natt-live', live);
+  }
+
+  /* ---- 2. Hem -------------------------------------------------------------------------------- */
+  let senastLive = null;
+  function vyNu() { try { return typeof view !== 'undefined' ? view : ''; } catch (_) { return ''; } }
+
+  function liveAndrat() {
+    const live = liveNu();
+    lagesrad();
+    if (senastLive !== null && live !== senastLive && vyNu() === 'home' && document.querySelector('#view .hem-topp')) bytHemsLage();
+    senastLive = live;
+  }
+
+  // Byter bara de delar av Hem som skiljer LIVE från offline: toppen, Nytt och "Just nu". Historiken
+  // och toppgivarna står kvar orörda — en hel render() hade hämtat dem igen mitt i en gåvoskur
+  // (tests/browser/command-center-toppgivare.browser.test.js räknar hämtningarna).
+  function bytHemsLage() {
+    if (typeof window.VyraPremiumHome !== 'function') return;
+    const t = document.createElement('template');
+    try { t.innerHTML = window.VyraPremiumHome(); } catch (_) { return; }
+    const vy = document.getElementById('view');
+    const gammalTopp = vy.querySelector('.hem-topp'), nyTopp = t.content.querySelector('.hem-topp');
+    if (!gammalTopp || !nyTopp) return;
+    gammalTopp.replaceWith(nyTopp);
+    const gammaltNytt = vy.querySelector('.hem-nytt'), nyttNytt = t.content.querySelector('.hem-nytt');
+    if (gammaltNytt) gammaltNytt.remove();
+    if (nyttNytt) nyTopp.after(nyttNytt);
+    const panel = n => n && n.closest('.hem-panel');
+    const gammalFlode = panel(vy.querySelector('[data-hem-flode]')), nyFlode = panel(t.content.querySelector('[data-hem-flode]'));
+    if (gammalFlode) gammalFlode.remove();
+    const kol = vy.querySelector('.hem-rutnat .hem-kol');
+    if (nyFlode && kol) kol.prepend(nyFlode);
+    telefon();
+  }
+
+  // Telefonen laddas först när den syns, och bara där den får plats (inte på telefon).
+  function telefon() {
+    const ram = document.querySelector('#view [data-hem-ram]');
+    if (!ram || ram.dataset.laddad || SMAL.matches) return;
+    ram.dataset.laddad = '1';
+    const skarm = ram.parentElement;
+    const skala = () => { if (skarm && skarm.clientWidth) ram.style.transform = 'scale(' + (skarm.clientWidth / 540) + ')'; };
+    skala();
+    if (window.ResizeObserver && skarm) new ResizeObserver(skala).observe(skarm);
+    ram.src = ram.dataset.src;
+  }
+  // Demon ritar sina widgetar tomma tills något händer. Tre provgåvor när den är redo, så att
+  // exemplet visar vad widgetarna gör — samma demo och samma händelser som startsidans telefon.
+  // De går bara in i iframens minne (demoläget stänger lagring och nätverk).
+  addEventListener('message', e => {
+    const ram = document.querySelector('#view [data-hem-ram]');
+    if (!ram || e.origin !== location.origin || e.source !== ram.contentWindow || !e.data || !e.data.vyraDemoRedo) return;
+    const skicka = (d, ms) => setTimeout(() => { if (ram.isConnected) ram.contentWindow.postMessage(Object.assign({ vyraDemo: 'gava' }, d), location.origin); }, ms);
+    skicka({ namn: 'sara', gava: 'Rose', antal: 12 }, 300);
+    skicka({ namn: 'leo', gava: 'Galaxy', antal: 3 }, 1400);
+    skicka({ namn: 'mira', gava: 'Galaxy', antal: 1 }, 2600);
+  });
+
+  function flode() {
+    const nod = document.querySelector('#view [data-hem-flode]');
+    if (!nod || typeof window.hemFlodeHtml !== 'function') return;
+    const html = window.hemFlodeHtml();
+    if (nod.innerHTML !== html) nod.innerHTML = html;
+  }
+  let flodeTimer = 0;
+  addEventListener('vyra-live-event', () => {
+    if (flodeTimer) return;
+    flodeTimer = setTimeout(() => { flodeTimer = 0; flode(); }, 400);
+  });
+
+  function ga(mal) {
+    if (mal === 'layout') {
+      const a = document.querySelector('aside a[href="layout.html"]');
+      if (a) a.click(); else location.href = 'layout.html';
+      return;
+    }
+    const [typ, namn] = String(mal).split(':');
+    const knapp = document.querySelector(`aside [data-${typ}="${namn}"]`);
+    if (knapp) knapp.click();
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    const mal = t.closest('[data-hem-ga]');
+    if (mal) { e.preventDefault(); ga(mal.dataset.hemGa); return; }
+    if (t.closest('[data-hem-anslut]')) { e.preventDefault(); const k = document.querySelector('.head-actions .connect'); if (k) k.click(); return; }
+    if (t.closest('[data-hem-nytt]')) { e.preventDefault(); if (window.VyraMeny && window.VyraMeny.oppnaNytt) window.VyraMeny.oppnaNytt(); return; }
+    const flik = t.closest('[data-natt-flik]');
+    if (flik) { e.preventDefault(); flikVal(flik.dataset.nattFlik); }
+  });
+
+  /* ---- 3. Flikraden på telefon ----------------------------------------------------------------- */
+  const FLIKAR = [['hem', 'Hem', 'view:home'], ['live', 'LIVE', 'extra:liveControl'], ['scener', 'Scener', 'view:overlay'], ['mer', 'Mer', '']];
+  function flikrad() {
+    let nav = document.querySelector('[data-natt-flikar]');
+    if (nav) return nav;
+    nav = document.createElement('nav');
+    nav.className = 'natt-flikar';
+    nav.dataset.nattFlikar = '';
+    nav.setAttribute('aria-label', 'Snabbval');
+    nav.innerHTML = FLIKAR.map(([id, namn]) => `<button type="button" data-natt-flik="${id}">${namn}${id === 'live' ? '<i class="natt-flik-prick" aria-hidden="true"></i>' : ''}</button>`).join('');
+    document.body.append(nav);
+    return nav;
+  }
+  function flikVal(id) {
+    const rad = FLIKAR.find(f => f[0] === id);
+    if (!rad) return;
+    if (id === 'mer') {
+      const k = document.getElementById('vyMenyKnapp');
+      if (k) k.click();
+      return;
+    }
+    if (rot.classList.contains('vy-meny-oppen')) { const k = document.getElementById('vyMenyKnapp'); if (k) k.click(); }
+    ga(rad[2]);
+  }
+  function markeraFlik() {
+    const nav = document.querySelector('[data-natt-flikar]');
+    if (!nav) return;
+    const aktiv = document.querySelector('aside nav .active, aside .aside-bottom .active');
+    const vy = aktiv ? (aktiv.dataset.view ? 'view:' + aktiv.dataset.view : aktiv.dataset.extra ? 'extra:' + aktiv.dataset.extra : '') : '';
+    const mer = rot.classList.contains('vy-meny-oppen');
+    nav.querySelectorAll('[data-natt-flik]').forEach(b => {
+      const f = FLIKAR.find(x => x[0] === b.dataset.nattFlik);
+      const pa = mer ? f[0] === 'mer' : (f[2] && f[2] === vy) || (f[0] === 'mer' && !!vy && !FLIKAR.some(x => x[2] === vy));
+      b.classList.toggle('pa', pa);
+      if (pa) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+
+  /* ---- Uppstart ------------------------------------------------------------------------------ */
+  function efterRender() {
+    lagesrad();
+    telefon();
+    if (SMAL.matches) { flikrad(); markeraFlik(); }
+  }
+  function start() {
+    efterRender();
+    senastLive = liveNu();
+    const vy = document.getElementById('view');
+    if (vy && window.MutationObserver) new MutationObserver(() => efterRender()).observe(vy, { childList: true });
+    new MutationObserver(markeraFlik).observe(rot, { attributes: true, attributeFilter: ['class'] });
+    const aside = document.querySelector('body>aside');
+    if (aside) new MutationObserver(markeraFlik).observe(aside, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    if (SMAL.addEventListener) SMAL.addEventListener('change', efterRender);
+    addEventListener('vyra-live-tillstand', liveAndrat);
+    setInterval(() => { if (!document.hidden) liveAndrat(); }, 5000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+
+  window.VyraNatt = { lagesrad, flikVal, oppnaScener };
+})();

@@ -240,7 +240,10 @@ test('sidan har tre delar i ratt ordning', { skip, timeout: 60000 }, async () =>
     // och kvällsprovet nedan). Arbetsflödet till OBS är kvällens första steg. Pris, provperiodens
     // villkor och två frågor ligger i avslutningen (#pris). Prova-delen, Fan Level Up, Gift Campaign,
     // widgetlistan, faktaraden och frågelistan är borta — telefonen visar dem i stället.
-    assert.deepEqual(m.delar, ['hero', 'logos', 'premium', 'pris', 'mini-sidfot'],
+    // 2026-12-02 (David godkände förslaget "start-l"): två avsnitt efter kvällen, med riktigt material.
+    // #gaming visar studions egna temabilder (assets/spellayout/<tema>/forhandsvisning.webp) och
+    // #kedja hur en gåva startar en Action, och Stream Deck-pluginets knappar.
+    assert.deepEqual(m.delar, ['hero', 'gaming', 'kedja', 'logos', 'premium', 'pris', 'mini-sidfot'],
       `sidans delar i ordning: ${m.delar.join(', ')}`);
   } finally { await context.close() }
 });

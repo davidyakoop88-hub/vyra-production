@@ -1,100 +1,232 @@
+// HEM (2026-12-02, David godkände mockupen "studio-j"). Ersätter Översiktens innehåll.
+//
+// EN REGEL BÄR SIDAN: bara riktiga källor. Allt som står här finns redan i studion —
+//   * hälsningen och namnet: samma text som sidhuvudets #title
+//   * LIVE eller inte: VyraLive.tillstand() (samma som LIVE-kontroll och sidomenyns röda prick)
+//   * kopplingarna: state.tiktok, VYRA Desktop (?desktop=1 eller lokala servern), widgetantalet
+//   * scenerna: Actions i Action & Event, och scenens hjärtslag (action-scenes.js, < 6 s = online)
+//   * widgetarna: state.widgets, med samma namn som lagerlistan (liveLayerName)
+//   * Just nu: LIVE-kontrollens egen händelselista (VyraLiveControl.getSnapshot)
+//   * historiken och toppgivarna: /stats, ritat av blocken längre ner i den här filen
+// Saknas en källa står ett ärligt tomläge, aldrig en siffra som ser ut som ett resultat.
+//
+// Telefonen till höger är startsidans demo (studio.html?overlay=1&demo=1): VYRA:s riktiga widgetar
+// med påhittade tittare, därför etiketten EXEMPEL. Demoläget stänger lagring och nätverk, så den
+// kan aldrig se ut som en riktig OBS-källa. Den laddas inte under en LIVE (datorn behöver kraften
+// till sändningen) och inte på telefon.
+//
+// Klasserna .home-welcome, .live-status, [data-toppgivare], [data-alltime*], [data-historikgivare]
+// och .sd-krav bär prov och hämtningslogik nedan — de står kvar med samma innebörd.
+const hemEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const hemTal = n => Number(n || 0).toLocaleString('sv-SE');
+
+function hemLive() {
+  try {
+    const t = window.VyraLive && window.VyraLive.tillstand && window.VyraLive.tillstand();
+    return { live: !!t && t.live === 'aktiv', desktopIgang: !!t && t.connector === 'ansluten' };
+  } catch (_) { return { live: false, desktopIgang: false } }
+}
+const hemDesktop = () => /(?:^|[?&])desktop=1(?:&|$)/.test(location.search);
+
+function hemHalsning() {
+  const titel = (document.getElementById('title')?.textContent || '').trim();
+  const m = titel.match(/^(God (?:morgon|dag|kväll|natt)),\s*(.+)$/);
+  if (m) return { halsning: m[1], namn: m[2] };
+  const h = new Date().getHours();
+  return { halsning: h < 5 ? 'God natt' : h < 10 ? 'God morgon' : h < 18 ? 'God dag' : 'God kväll', namn: '' };
+}
+
+function hemAE() {
+  let o = {};
+  try { o = JSON.parse((window.VyraSessionState?.readExtra?.('vyra-action-event-v2')) ?? localStorage.getItem('vyra-action-event-v2') ?? '{}') || {} } catch (_) {}
+  return { actions: Array.isArray(o.actions) ? o.actions : [], events: Array.isArray(o.events) ? o.events : [] };
+}
+
+function hemScener(ae) {
+  const anvanda = [...new Set(ae.actions.map(a => Number(a.scene && a.scene.number) || 1))].sort((a, b) => a - b);
+  const nummer = anvanda.length ? anvanda : [1];
+  return nummer.map(n => {
+    let senast = 0;
+    try { senast = Number(localStorage.getItem('vyra-scene-heartbeat-' + n) || 0) } catch (_) {}
+    return { n, online: Date.now() - senast < 6000, actions: ae.actions.filter(a => (Number(a.scene && a.scene.number) || 1) === n).length };
+  });
+}
+
+const HEM_TRIGGER = { gift: 'Gåva', giftCombo: 'Gåvokombo', follow: 'Ny följare', member: 'Ny medlem', likes: 'Likes', share: 'Delning', level: 'Level up', battle: 'Battle', chat: 'Chatt', chatCommand: 'Chattkommando', join: 'Går med', superfan: 'Super Fan', firstActivity: 'Första aktiviteten', giftCoins: 'Minsta coin-värde', subscriberEmote: 'Subscriber-emote', fanSticker: 'Fan Club-sticker', knapp: 'Stream Deck-knapp' };
+
+function hemRegler(ae) {
+  const rader = ae.events.slice(0, 4).map(e => {
+    const t = e.advancedTrigger || e.trigger || '';
+    const varde = e.triggerValue ? String(e.triggerValue) : '';
+    const action = ae.actions.find(a => a.id === e.actionId);
+    const namn = (t === 'gift' || t === 'giftCombo') && varde ? varde : (HEM_TRIGGER[t] || t || 'Event');
+    const gor = action ? (action.name || 'Namnlös Action') : 'Ingen Action vald';
+    const scen = action && action.scene && action.scene.number ? ` · Scen ${hemEsc(action.scene.number)}` : '';
+    return `<li class="${e.enabled === false ? 'av' : ''}"><b>${hemEsc(namn)}</b><p>${hemEsc(gor)}${scen}</p><span>${e.enabled === false ? 'Avstängd' : 'På'}</span></li>`;
+  });
+  if (!rader.length) {
+    return `<p class="hem-tom" data-tom="hem-regler">Inga Events ännu. Ett Event bestämmer vad en gåva, en följare eller en knapp ska starta.</p>`;
+  }
+  const fler = ae.events.length - rader.length;
+  return `<ul class="hem-regler">${rader.join('')}</ul>${fler > 0 ? `<p class="hem-not">och ${fler} till</p>` : ''}`;
+}
+
+function hemWidgetar() {
+  const alla = Array.isArray(state.widgets) ? state.widgets : [];
+  if (!alla.length) {
+    return `<p class="hem-tom" data-tom="hem-widgetar">Overlayn är tom. Välj en design i galleriet, så hamnar den här och i OBS-länken.</p>`;
+  }
+  const namn = w => { try { return typeof liveLayerName === 'function' ? liveLayerName(w) : (w.name || w.type) } catch (_) { return w.name || w.type || 'Widget' } };
+  const rader = alla.slice(0, 8).map(w => `<li class="${w.hidden ? 'dold' : ''}"><b>${hemEsc(namn(w))}</b><span>${w.hidden ? 'Dold i sändningen' : 'Syns i sändningen'}</span></li>`);
+  const fler = alla.length - rader.length;
+  return `<ul class="hem-widgetlista">${rader.join('')}</ul>${fler > 0 ? `<p class="hem-not">och ${fler} till i Layout</p>` : ''}`;
+}
+
+const HEM_LIVE_TYP = { gift: 'skickade', follow: 'började följa', like: 'gillade', likes: 'gillade', share: 'delade', member: 'gick med', subscribe: 'prenumererar', chat: 'skrev' };
+function hemFlode() {
+  let ev = [];
+  try { ev = (window.VyraLiveControl?.getSnapshot?.().events || []).slice(0, 6) } catch (_) {}
+  if (!ev.length) return `<p class="hem-tom" data-tom="hem-flode">Inget har kommit in än. Gåvor, följare och delningar dyker upp här i den ordning de händer.</p>`;
+  return `<ul class="hem-flode">${ev.map(e => {
+    const typ = String(e.type || e.event || '').toLowerCase();
+    const vem = e.username || e.name || 'någon';
+    const vad = typ === 'gift' ? `${e.giftName || 'en gåva'}${Number(e.count) > 1 ? ' ×' + hemTal(e.count) : ''}` : '';
+    const tid = e._receivedAt ? new Date(e._receivedAt).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+    return `<li><time>${hemEsc(tid)}</time><span><b>${hemEsc(vem)}</b> ${hemEsc(HEM_LIVE_TYP[typ] || typ)} ${hemEsc(vad)}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+window.hemFlodeHtml = hemFlode;
+
+function hemNytt() {
+  const lista = (window.VyraMeny && Array.isArray(window.VyraMeny.NYTT)) ? window.VyraMeny.NYTT.filter(n => n && n.bild).slice(0, 3) : [];
+  if (!lista.length) return '';
+  const [forsta, ...resten] = lista;
+  const datum = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }).replace('.', '') } catch (_) { return d } };
+  return `<section class="hem-nytt" aria-labelledby="hemNyttRubrik">
+    <div class="hem-nytt-bild"><img src="${hemEsc(forsta.bild)}" alt="${hemEsc(forsta.namn)}" loading="lazy" decoding="async"></div>
+    <div class="hem-nytt-text"><span class="hem-etikett">Nytt · ${hemEsc(datum(forsta.datum))}</span><h3 id="hemNyttRubrik">${hemEsc(forsta.namn)}</h3><p>${hemEsc(forsta.text)}</p>
+      <button type="button" class="hem-knapp" data-hem-nytt>Läs allt nytt</button></div>
+    <ul class="hem-nytt-fler">${resten.map(n => `<li><img src="${hemEsc(n.bild)}" alt="" loading="lazy" decoding="async"><span><b>${hemEsc(n.namn)}</b><small>${hemEsc(datum(n.datum))}</small></span></li>`).join('')}</ul>
+  </section>`;
+}
+
 window.VyraPremiumHome = home = function () {
-  const connected = Boolean(state.tiktok);
-  const connectionText = connected ? `TikTok sparad · ${state.tiktok}` : 'TikTok väntar';
-  // Statusraden pastod "Overlay redo" for varje anvandare, aven en med noll widgets — den var
-  // hardkodad. Nu speglar den state.widgets, som filen redan laser.
+  const { live, desktopIgang } = hemLive();
+  const desk = hemDesktop();
+  const tiktok = state.tiktok ? String(state.tiktok) : '';
   const widgetAntal = Array.isArray(state.widgets) ? state.widgets.length : 0;
-  const overlayText = widgetAntal
-    ? `Overlay · ${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgets'}`
-    : 'Overlay tom';
+  const synliga = Array.isArray(state.widgets) ? state.widgets.filter(w => !w.hidden).length : 0;
+  const { halsning, namn } = hemHalsning();
+  const ae = hemAE();
+  const scener = hemScener(ae);
+  const online = scener.filter(s => s.online).length;
+  const idag = new Date().toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const initial = (namn || 'V').trim().charAt(0).toUpperCase();
 
-  // Skenet ligger FORST och absolut i #view, bakom allt annat. Det ar rent dekorativt och
-  // aria-hidden: en skarmlasare ska inte fa tre tomma element upplasta for sig.
-  return `<div class="oversikt-sken" aria-hidden="true"><i></i><i></i><i></i></div>
-  <section class="home-welcome">
-    <div>
-      <span class="eyebrow">VYRA · KOMMANDOCENTRAL</span>
-      <h2>Din live är redo att <em>glänsa.</em></h2>
-      <p>Bygg din overlay och anslut en riktig TikTok LIVE i VYRA Desktop.</p>
-    </div>
-    <div class="live-status">
-      <span><i class="${connected ? '' : 'offline'}"></i>${connectionText}</span>
-      <span><i class="${widgetAntal ? '' : 'offline'}"></i>${overlayText}</span>
-    </div>
-  </section>
-  <!-- TOPPGIVARNA: de fem som gett mest SEDAN START, ur servern (gifter_totals via /stats).
-       Raden summerade sjalv ur liveflodet 2026-08-20 -> 2026-10-10 och var da i praktiken alltid
-       tom: den levde bara i en oppen, synlig flik medan sandningen pagick och tomdes av varje
-       omladdning. Se live-blocket langre ner. Rubriken sager "sedan start" rakt ut: raden foljer
-       inte periodknapparna i TOTALT-rutan, eftersom gifter_totals saknar summor per dag. -->
-  <div class="toppgivare" data-toppgivare>
-    <small class="toppgivare-rubrik">Dina toppgivare <span>sedan start · uppdateras under LIVE</span></small>
-    <div class="toppgivare-rad toppgivare-skelett" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-    <p class="toppgivare-tom" data-tom="oversikt-toppgivare">Hämtar dina toppgivare…</p>
-  </div>
-  <!-- TOTALT: historiken, inte sessionen.
-       Korten ovanfor visar SESSIONEN och star pa "—" sa fort man inte sander. Den har raden ar
-       summorna som overlever en omladdning. Egna noder, aldrig samma som korten: live-vagen patchar
-       dem under sandning, och skriver de tva over varandra betyder siffran olika saker beroende pa
-       nar man tittar. "NU" och "TOTALT" ar skilda matningar. -->
-  <section class="card alltime" data-alltime>
-    <div class="alltime-head">
-      <div><span class="eyebrow">TOTALT</span><h3>Din historik</h3></div>
-      <div class="alltime-periods">
-        ${[['all', 'All tid'], ['90d', '90 dagar'], ['30d', '30 dagar'], ['7d', '7 dagar']]
-          .map(([v, etikett], i) => `<button data-alltime-period="${v}"${i === 0 ? ' class="vald"' : ''}>${etikett}</button>`).join('')}
+  // Overlay-raden ändras med widgetantalet (tests/browser/forsta-motet.browser.test.js) och påstår
+  // aldrig något om OBS som ingen modul vet.
+  const overlayText = widgetAntal ? `${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgetar'}` : 'tom';
+  const desktopText = desk ? 'den här datorn' : desktopIgang ? 'igång' : '';
+  const chip = (klass, titel, text, knapp) => `<span class="${klass}"><i></i><b>${titel}</b>${text ? `<em>${hemEsc(text)}</em>` : ''}${knapp || ''}</span>`;
+
+  let rubrik, text, cta;
+  if (live) {
+    rubrik = `Du är live${namn ? ',<br>' + hemEsc(namn) : ''}`;
+    text = `${synliga ? `${synliga} ${synliga === 1 ? 'widget syns' : 'widgetar syns'} i sändningen.` : 'Inga widgetar syns i sändningen just nu.'} Provgåvor är avstängda tills du slutar sända.`;
+    cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="extra:liveControl">Öppna LIVE-kontroll</button><p>Där ser du varje händelse och vad den startade.</p>`;
+  } else if (!widgetAntal) {
+    rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
+    text = 'Overlayn är tom. Välj en design i galleriet, lägg overlay-länken i OBS, så syns den i din nästa LIVE.';
+    cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="view:overlay">Öppna galleriet</button><p>Över hundra designer: topplistor, mål, alerts och effekter.</p>`;
+  } else if (!desk && !desktopIgang) {
+    rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
+    text = `Overlayn har ${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgetar'}. VYRA Desktop tar emot gåvorna från din LIVE och skickar dem till OBS.`;
+    cta = `<button type="button" class="hem-knapp rosa stor" data-ladda-desktop>Ladda ner VYRA Desktop</button><p>Windows. Behövs för OBS-styrning, Stream Deck och backup.</p>`;
+  } else {
+    rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
+    text = `Overlayn har ${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgetar'}. Starta LIVE:n i TikTok, så hämtar VYRA gåvorna därifrån.`;
+    cta = tiktok
+      ? `<button type="button" class="hem-knapp rosa stor" data-hem-ga="extra:liveControl">Öppna LIVE-kontroll</button><p>Där ser du att gåvorna kommer fram.</p>`
+      : `<button type="button" class="hem-knapp rosa stor" data-hem-anslut>Anslut TikTok</button><p>Kontot du går live med.</p>`;
+  }
+
+  const telefon = live ? '' : `<div class="hem-telefon" aria-hidden="true"><div class="hem-telefon-skal"><div class="hem-skarm">
+      <iframe data-hem-ram data-src="studio.html?overlay=1&amp;demo=1" title="Exempel på VYRA:s widgetar" tabindex="-1"></iframe>
+      <span class="hem-telefon-etikett">EXEMPEL</span></div></div></div>`;
+
+  return `<section class="home-welcome hem-topp${live ? ' hem-live' : ''}">
+    <div class="hem-halsning">
+      <div class="hem-vem"><span class="hem-bild" aria-hidden="true">${hemEsc(initial)}</span><span>${hemEsc(idag.charAt(0).toUpperCase() + idag.slice(1))}</span>${live ? '<span class="hem-livemarke">LIVE</span>' : ''}</div>
+      <h2>${rubrik}</h2>
+      <p class="hem-ingress">${text}</p>
+      <div class="hem-cta">${cta}</div>
+      <div class="live-status hem-koppl">
+        ${chip(tiktok ? 'pa' : 'av', 'TikTok', tiktok ? '@' + tiktok.replace(/^@/, '') : '', tiktok ? '' : '<button type="button" data-hem-anslut>Koppla</button>')}
+        ${chip(desk || desktopIgang ? 'pa' : 'av', 'VYRA Desktop', desktopText, desk || desktopIgang ? '' : '<button type="button" data-ladda-desktop>Ladda ner</button>')}
+        ${chip(widgetAntal ? 'pa' : 'av', 'Overlay', overlayText, widgetAntal ? '' : '<button type="button" data-hem-ga="view:overlay">Välj</button>')}
+        ${chip(online ? 'pa' : 'av', 'OBS', online ? `${online} ${online === 1 ? 'scen öppen' : 'scener öppna'}` : 'ingen scen öppen')}
       </div>
     </div>
-    <div class="alltime-stats">
-      ${[['◆', 'GÅVOR', 'gifts'], ['💎', 'DIAMANTER', 'diamonds'], ['♥', 'LIKES', 'likes']]
-        .map(item => `<div><small>${item[0]} ${item[1]}</small><strong data-alltime-stat="${item[2]}">—</strong></div>`).join('')}
-    </div>
-    <!-- TOPPGIVARNA SOM STANNAR KVAR.
-         Listan hogst upp pa sidan matas av LIVEFLODET och star tom sa fort man inte sander — den
-         svarar pa "vem ger just nu". Den har svarar pa "vem har gett mig mest", och overlever en
-         omladdning.
-
-         EGEN NOD, ALDRIG SAMMA SOM DEN LEVANDE. Samma regel som korten ovan: skriver de tva over
-         varandra betyder listan olika saker beroende pa nar man tittar.
-
-         ⚠️ DEN FOLJER INTE PERIODKNAPPARNA, och det star utskrivet i rubriken. gifter_totals bar
-         KUMULATIVA summor per givare — first_seen/last_seen finns, men inte summor per dag. Att
-         filtrera pa last_seen och visa livstidssumman hade sett helt ratt ut och varit falskt:
-         nagon som gav 10 000 diamanter i fjol och en ros i forra veckan hade legat overst under
-         "90 dagar". Ska listan kunna filtreras maste stream-stats.js lagra per givare OCH dag. -->
-    <div class="historikgivare" data-historikgivare hidden>
-      <h4>Dina toppgivare <span>sedan start</span></h4>
-      <ol class="historikgivare-lista"></ol>
-    </div>
-    <p data-alltime-note data-tom="oversikt-historik">Hämtar din historik…</p>
+    ${telefon}
   </section>
-  <!-- SYNLIG FRAN OCH MED #428. Guiden var dold sa lange steg 2 beskrev nagot som inte gick
-       att utfora: pluginet foljde inte med appen. Nu gor det det — electron-app/streamdeck-sync.js
-       lagger det pa plats vid varje appstart, och tva prov vaktar att mappen faktiskt packas med.
-       Blir guiden osann igen ar det attributet hidden som ska tillbaka, inte texten som ska
-       skrivas om till nagot vagare. -->
-  <section class="card streamdeck-card">
-    <div class="sd-head">
-      <div><span class="eyebrow">HÅRDVARA</span><h2>Styr din LIVE utan att röra musen</h2></div>
-      <span class="sd-badge">Stream Deck &middot; eller din telefon</span>
+  ${live ? '' : hemNytt()}
+  <div class="hem-rutnat">
+    <div class="hem-kol">
+      ${live ? `<section class="hem-panel"><div class="hem-rubrik"><h3>Just nu</h3><span>Senaste först</span></div><div data-hem-flode>${hemFlode()}</div></section>` : ''}
+      <section class="hem-panel card alltime" data-alltime>
+        <div class="hem-rubrik alltime-head">
+          <h3>Din historik</h3>
+          <div class="alltime-periods" role="group" aria-label="Period">
+            ${[['all', 'All tid'], ['90d', '90 dagar'], ['30d', '30 dagar'], ['7d', '7 dagar']]
+              .map(([v, etikett], i) => `<button type="button" data-alltime-period="${v}"${i === 0 ? ' class="vald"' : ''}>${etikett}</button>`).join('')}
+          </div>
+        </div>
+        <div class="alltime-stats">
+          ${[['Diamanter', 'diamonds'], ['Gåvor', 'gifts'], ['Likes', 'likes']]
+            .map(([etikett, nyckel]) => `<div><strong data-alltime-stat="${nyckel}">—</strong><small>${etikett}</small></div>`).join('')}
+        </div>
+        <div class="historikgivare" data-historikgivare hidden>
+          <h4>Dina toppgivare <span>sedan start</span></h4>
+          <ol class="historikgivare-lista"></ol>
+        </div>
+        <p data-alltime-note data-tom="oversikt-historik">Hämtar din historik…</p>
+      </section>
+      <section class="hem-panel">
+        <div class="hem-rubrik"><h3>Dina trognaste givare</h3><span>sedan start</span></div>
+        <div class="toppgivare" data-toppgivare>
+          <small class="toppgivare-rubrik">Dina toppgivare <span>sedan start · uppdateras under LIVE</span></small>
+          <div class="toppgivare-rad toppgivare-skelett" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="toppgivare-tom" data-tom="oversikt-toppgivare">Hämtar dina toppgivare…</p>
+        </div>
+      </section>
     </div>
-    <div class="sd-topp">
-      <div>
-        <p class="sd-intro">
-          Under en sändning sitter du i bild. Med en fysisk knapp kör du dina Actions utan att växla
-          fönster. Har du ingen Stream Deck fungerar telefonen som en — <b>Stream Deck Mobile</b>.
-        </p>
-        <p class="sd-intro sd-intro-2">
-          Varje knapp får en <b>nyckel</b>. Ett Event i Action &amp; Event lyssnar på samma nyckel
-          och bestämmer vad som spelas — och i vilken scen.
-        </p>
-      </div>
-      <img class="sd-bild" src="assets/images/streamdeck-knappar.svg" width="260" height="176"
-           loading="lazy" decoding="async"
-           alt="En knappenhet med femton knappar. Fyra är VYRA-knappar märkta scen-1, scen-2, fyrverkeri och paus.">
+    <div class="hem-kol">
+      <section class="hem-panel">
+        <div class="hem-rubrik"><h3>Dina widgetar</h3><button type="button" class="hem-knapp liten" data-hem-ga="layout">Öppna Layout</button></div>
+        ${hemWidgetar()}
+      </section>
+      <section class="hem-panel">
+        <div class="hem-rubrik"><h3>Scener</h3><span>Varje scen har en egen länk till OBS</span></div>
+        <ul class="hem-scener">${scener.map(s => `<li class="${s.online ? 'on' : ''}"><b>Scen ${s.n}</b><span>${s.online ? 'Öppen i OBS' : 'Inte öppen'}</span><small>${s.actions} ${s.actions === 1 ? 'Action' : 'Actions'}</small></li>`).join('')}</ul>
+      </section>
+      <section class="hem-panel">
+        <div class="hem-rubrik"><h3>Action &amp; Event</h3><button type="button" class="hem-knapp liten" data-hem-ga="extra:actions">Alla regler</button></div>
+        ${hemRegler(ae)}
+      </section>
+      ${hemStreamDeck()}
     </div>
+  </div>`;
+};
 
-    <div class="sd-steg">
+// Stream Deck-guiden står kvar ord för ord, men hopfälld: den är en guide man läser en gång, inte
+// något man behöver se varje gång man öppnar studion.
+function hemStreamDeck() {
+  return `<section class="hem-panel card streamdeck-card">
+    <div class="hem-rubrik sd-head"><h3>Stream Deck</h3><span class="sd-badge">eller din telefon</span></div>
+    <p class="sd-intro">Med en fysisk knapp kör du dina Actions utan att växla fönster. Har du ingen Stream Deck fungerar telefonen som en — <b>Stream Deck Mobile</b>.</p>
+    <details class="hem-detaljer"><summary>Så kopplar du knapparna</summary>
+<div class="sd-steg">
       <article>
         <b class="sd-nr">1</b>
         <h4>Installera Stream Deck</h4>
@@ -137,12 +269,10 @@ window.VyraPremiumHome = home = function () {
       <p class="sd-not">Knappen visar själv om det gick: <b>✓</b> när VYRA tog emot trycket,
          <b>✗</b> när appen inte svarade.</p>
     </div>
-  </section>
-  <!-- "Din scen" (telefonmocken med antal widgets) och "Snabbstart" (Skapa overlay / Testa widget)
-       stod har 2026-08 -> 2026-10-10 och ar borttagna pa Davids ord ("varfor ar den kvar?" — bada).
-       LIVE-PULS-kortet forsvann samma dag. Framsidan ska visa det som star kvar nar man inte
-       sander: toppgivarna, historiken och Stream Deck-guiden. Vagen till editorn ar sidomenyn. -->`;
-};
+    </details>
+  </section>`;
+}
+
 
 if (typeof view !== 'undefined' && view === 'home') render();
 

@@ -17,6 +17,42 @@
     'VYRA lägger gåvoeffekter, topplistor och mål ovanpå din TikTok LIVE. Du väljer design i webbläsaren, lägger en länk i OBS, och sedan händer det av sig självt.':
       'VYRA puts gift effects, leaderboards and goals on top of your TikTok LIVE. You pick a design in the browser, add one link in OBS, and from then on it runs by itself.',
     'Se vad som händer under en kväll': 'See what happens during an evening',
+    // Startsidan 2026-12-02 (förslaget "start-l"): menyn överst, gaming overlay och Action & Event-kedjan.
+    'Startsidan': 'Home page',
+    'Avsnitt': 'Sections',
+    'Widgetar': 'Widgets',
+    'Pris': 'Pricing',
+    'Gaming overlay,': 'Gaming overlay,',
+    'hela paketet': 'the whole package',
+    'Välj ett tema så får du allt på en gång: kameraram överst, spelet under och dina widgetar i samma stil. Varje del är ändå en egen widget som du kan flytta eller gömma.':
+      'Pick a theme and you get everything at once: a camera frame on top, the game below and your widgets in the same style. Each part is still its own widget that you can move or hide.',
+    'Teman': 'Themes',
+    'Storstad': 'Big City',
+    'Pixelvärld': 'Pixel World',
+    'Militär': 'Military',
+    'Tretton teman finns i studion. Temanas namn är VYRA:s egna; VYRA har ingen koppling till spelen de är inspirerade av.':
+      'The studio has thirteen themes. The theme names are VYRA’s own; VYRA has no connection to the games that inspired them.',
+    'En gåva,': 'One gift,',
+    'fyra saker händer': 'four things happen',
+    'I Action & Event bestämmer du vad en gåva startar. Så här kan en Galaxy vara inställd, i den ordning det sker.':
+      'In Action & Event you decide what a gift starts. This is how a Galaxy could be set up, in the order it happens.',
+    'När någon skickar': 'When someone sends',
+    'Gåvan exploderar över hela bilden': 'The gift bursts across the whole picture',
+    'Uppläsning': 'Read-aloud',
+    'Rösten säger vem som skickade gåvan': 'The voice says who sent the gift',
+    'Ljud': 'Sound',
+    'Ett ljud ur ditt eget bibliotek': 'A sound from your own library',
+    'Byt scen i OBS': 'Switch scene in OBS',
+    'Via VYRA Desktop, till scenen du valt': 'Through VYRA Desktop, to the scene you picked',
+    'Eller tryck på en Stream Deck': 'Or press a Stream Deck key',
+    'VYRA har ett eget Stream Deck-plugin. En knapp kan köra samma Action som en gåva, byta scen i OBS, läsa upp en text eller styra Spotify, utan att du lämnar kameran.':
+      'VYRA has its own Stream Deck plugin. A key can run the same Action as a gift, switch scene in OBS, read a text aloud or control Spotify, without you leaving the camera.',
+    'Kör Action': 'Run Action',
+    'Byt OBS-scen': 'Switch OBS scene',
+    'Läs upp': 'Read aloud',
+    'Spela ljud': 'Play sound',
+    'Visa widget': 'Show widget',
+    'Låtönskning': 'Song request',
     'En kväll med VYRA': 'An evening with VYRA',
     'VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
       'VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
