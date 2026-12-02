@@ -32,6 +32,12 @@ Slash-kommandon: `/fixa <uppgift>`, `/byt <del>`, `/mat <domän>`, `/agare <fil>
 kör och saboterar koden (mutationstest) och kontrollerar repots regler. Varje fynd kräver bevis.
 Den maskinella halvan körs fristående: `node scripts/granska.js --pr <nr>`.
 
+`/design` — läs **innan** du skriver HTML/CSS för en ny sida, sektion, panel eller komponent.
+Kravet: ingen ska kunna märka att en VYRA-sida är AI-genererad. Skillen listar AI-spåren som
+aldrig får finnas (mallordning hero→tre kort→FAQ, lila gradient som tapet, floskler, emojis som
+punkter, påhittade siffror …) och kräver skärmdump på dator + telefon och en färsk agent som bara
+får se bilderna innan något kallas klart.
+
 ## Så arbetar vi
 
 1. **Hitta ägaren först.** Ta reda på vilken domän ändringen tillhör innan du rör en fil, och

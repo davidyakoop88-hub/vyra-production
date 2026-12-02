@@ -16,6 +16,8 @@ sessionsfilerna per familj (`battle-mvp-session.js`, `fan-level-session.js`,
 
 ## Sa jobbar du
 
+- Allt som syns foljer `.claude/skills/design/SKILL.md`: inga AI-spar, och skarmdump pa dator +
+  telefon innan designen kallas klar.
 - Lagg aldrig mer i `media.js` an nodvandigt. Nya renderare hor hemma i egen syskonfil som
   patchar `wh()`/`props()`/`bind()`, och laddas fran skript-svansen.
 - Varje widget maste ha: defaults, katalogkort, thumbnail och overlay-rendering. Saknas nagot
