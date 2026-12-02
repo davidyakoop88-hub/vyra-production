@@ -83,6 +83,21 @@
     const klipp = cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text';
     let c = rgba(cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? cs.webkitTextFillColor : cs.color);
     if (!c) return null;
+    // ÄRVD GRADIENT (2026-12-02). Top Streak Design 2 skriver `×<b>18</b> <small>STREAK</small>` i
+    // ett <em> med background-clip:text. Barnen ärver den genomskinliga fyllningen men inte klippet,
+    // så de såg ut som vanlig text och fick text-shadow — och eftersom fyllningen är genomskinlig var
+    // den mörka skuggan det enda som målades: siffran blev en svart klump i OBS. Gradienten målas av
+    // förfadern, så det är förfadern som ska ha konturen (drop-shadow, som all gradienttext här).
+    let mal = el;
+    if (!klipp && c[3] < 0.05) {
+      mal = null;
+      for (let n = el.parentElement; n && n !== rot.parentElement; n = n.parentElement) {
+        const ncs = getComputedStyle(n);
+        if (ncs.webkitBackgroundClip === 'text' || ncs.backgroundClip === 'text') { mal = n; break }
+      }
+      // Genomskinlig text utan gradient bakom sig syns inte alls — där finns inget att kontura.
+      if (!mal) return null;
+    }
     if (klipp || c[3] < 0.05) {
       // Gradienttext: färgen syns inte i color. Gradienterna i katalogen är ljusa på mörk
       // design, så den behandlas som ljus text.
@@ -94,8 +109,9 @@
     if (harPlatta(el, rot)) return null;
     // Ljus text får mörk kontur, mörk text ljus.
     const ljus = lum(c) > 0.18;
-    return { farg: ljus ? 'rgba(8,8,14,.88)' : 'rgba(255,255,255,.9)', gradient: klipp,
-             px: parseFloat(cs.fontSize) || 16, skugga: cs.textShadow, filter: cs.filter };
+    const mcs = mal === el ? cs : getComputedStyle(mal);
+    return { farg: ljus ? 'rgba(8,8,14,.88)' : 'rgba(255,255,255,.9)', gradient: klipp || mal !== el, mal,
+             px: parseFloat(cs.fontSize) || 16, skugga: cs.textShadow, filter: mcs.filter };
   }
 
   // Konturens tjocklek följer textstorleken: 1 px gjorde 7 px-text i Gift Campaign klumpig.
@@ -114,9 +130,14 @@
     const b = bedom(el, rot);
     if (!b) return false;
     if (b.gradient) {
+      const mal = b.mal || el;
+      // Förfadern konturas en gång, även när flera barn (siffran och ordet) pekar på den.
+      if (mal !== el && mal.dataset.vyraKontur) return false;
       const d = bredd(b.px);
       const ds = `drop-shadow(${d}px 0 0 ${b.farg}) drop-shadow(-${d}px 0 0 ${b.farg}) drop-shadow(0 ${d}px 0 ${b.farg}) drop-shadow(0 -${d}px 0 ${b.farg})`;
-      el.style.filter = b.filter && b.filter !== 'none' ? ds + ' ' + b.filter : ds;
+      mal.style.filter = b.filter && b.filter !== 'none' ? ds + ' ' + b.filter : ds;
+      mal.dataset.vyraKontur = '1';
+      if (mal !== el) return true;
     } else {
       const egen = b.skugga && b.skugga !== 'none';
       el.style.textShadow = egen ? kontur(b) + ', ' + b.skugga : kontur(b);

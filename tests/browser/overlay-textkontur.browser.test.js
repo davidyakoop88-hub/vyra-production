@@ -141,3 +141,46 @@ test('kontrastkvoten räknas som WCAG', { skip }, async () => {
   assert.equal(Math.round(k[0]), 21);
   assert.equal(k[1], 1);
 });
+
+// ÄRVD GRADIENT (2026-12-02). Top Streak Design 2 skriver räknaren som `<em>×<b>18</b>
+// <small>STREAK</small></em>`, där <em> har background-clip:text. Barnen ärver den genomskinliga
+// fyllningen men inte klippet. De fick därför en mörk text-shadow, och eftersom fyllningen är
+// genomskinlig var skuggan det enda som målades: siffran blev en svart klump i OBS.
+// Konturen ska i stället ligga som drop-shadow på <em>, som målar gradienten.
+test('overlay: Top Streak-räknaren i gradient blir ingen svart klump', { skip }, async () => {
+  const sida = await oppna('studio.html?overlay=1');
+  const m = await sida.evaluate(async () => {
+    state.widgets.length = 0;
+    const w = window.VyraWidgets.create('catalog:topstreak:design:2');
+    w.x = 40; w.y = 30; state.widgets.push(w); selected = null; render();
+    await new Promise(r => setTimeout(r, 400));
+    // En riktig gåva (inget __test): den aktiverar widgeten i overlayn och sätter streaken.
+    window.VyraLive.ingest({ type: 'gift', id: 'kontur-streak-1', uniqueId: 'maya', username: 'maya', nickname: 'maya',
+      giftName: 'Rose', giftId: 5655, repeatCount: 18, diamondCount: 1, coins: 18, timestamp: new Date().toISOString() });
+    const t0 = Date.now();
+    let em;
+    while (Date.now() - t0 < 6000) {
+      em = document.querySelector('.vyra-streak.tsd2 .approved-streak-copy em');
+      if (em && /18/.test(em.textContent) && em.dataset.vyraKontur) break;
+      await new Promise(r => setTimeout(r, 100));
+    }
+    em = document.querySelector('.vyra-streak.tsd2 .approved-streak-copy em');
+    if (!em) return { finns: false };
+    const cs = getComputedStyle(em);
+    return {
+      finns: true, txt: em.textContent.replace(/\s+/g, ' ').trim(),
+      klipp: cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text',
+      filter: cs.filter, flagga: em.dataset.vyraKontur || null,
+      barn: [...em.querySelectorAll('*')].map(b => ({ tagg: b.tagName, skugga: getComputedStyle(b).textShadow }))
+    };
+  });
+  await sida.close();
+  assert.ok(m.finns, 'räknaren renderades inte');
+  assert.match(m.txt, /×\s*18/, `fel text i räknaren: ${m.txt}`);
+  assert.ok(m.klipp, 'kontrollmätning: räknaren ska vara gradientklippt — annars mäter provet inget');
+  // Barnen målas av förälderns gradient. En text-shadow på dem är det enda som syns.
+  const skuggade = m.barn.filter(b => b.skugga && b.skugga !== 'none');
+  assert.deepEqual(skuggade, [], `barn i gradienttexten fick text-shadow (svart klump i OBS): ${JSON.stringify(skuggade)}`);
+  assert.equal(m.flagga, '1', 'räknaren fick ingen kontur alls');
+  assert.match(m.filter, /drop-shadow/, `konturen ska ligga som drop-shadow på gradienten: ${m.filter}`);
+});
