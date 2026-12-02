@@ -94,13 +94,13 @@
     // Gifter ~127 px — samma storlek på raderna och fotot i alla teman. Målet blir högst ~44 px och
     // centreras på kamerans nederkant (y 230), oavsett hur hög temats målkonst är.
     'spellayout.tema': {
-      'fortnite': { label: 'Fortnite', lista: 136, gifter: 110, mal: 432 },
-      'call-of-duty': { label: 'Call of Duty', lista: 119, gifter: 96, mal: 432 },
+      'fortnite': { label: 'Battle Royale', lista: 136, gifter: 110, mal: 432 },
+      'call-of-duty': { label: 'Militär', lista: 119, gifter: 96, mal: 432 },
       'cyber-cherry': { label: 'Cyber Cherry', lista: 182, gifter: 122, mal: 432 },
       'emerald-queen': { label: 'Emerald Queen', lista: 187, gifter: 107, mal: 432 },
-      'gta-v': { label: 'GTA V', lista: 145, gifter: 116, mal: 432 },
+      'gta-v': { label: 'Storstad', lista: 145, gifter: 116, mal: 432 },
       'ice-pearl': { label: 'Ice Pearl', lista: 134, gifter: 120, mal: 203 },
-      'minecraft': { label: 'Minecraft', lista: 119, gifter: 99, mal: 203 },
+      'minecraft': { label: 'Pixelvärld', lista: 119, gifter: 99, mal: 203 },
       'moonlight-silver': { label: 'Moonlight Silver', lista: 179, gifter: 117, mal: 301 },
       'peach-bloom': { label: 'Peach Bloom', lista: 137, gifter: 121, mal: 181 },
       'rose-gold': { label: 'Rose Gold', lista: 145, gifter: 123, mal: 211 },

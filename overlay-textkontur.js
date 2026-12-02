@@ -121,12 +121,36 @@
     return `${farg} ${d}px 0 0, ${farg} -${d}px 0 0, ${farg} 0 ${d}px 0, ${farg} 0 -${d}px 0, ${farg} 0 0 ${d + 1}px`;
   }
 
+  // SKYDDSNÄT MOT SVARTA KLUMPAR (2026-12-02). Text med genomskinlig fyllning under en
+  // gradientklippt förfader målas av förfaderns gradient — en text-shadow på den är det ENDA som
+  // syns, och blir en svart klump i OBS. Det gäller oavsett var skuggan kommer ifrån: vår egen
+  // kontur, eller en stilmall som ger barnet en skugga (då ser harKontur() en "kontur" och bedom()
+  // lämnar elementet). Därför släcks skuggan här, före all annan bedömning, och förfadern konturas.
+  function arvdGradient(el, rot) {
+    const cs = getComputedStyle(el);
+    if (cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text') return null;
+    const c = rgba(cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? cs.webkitTextFillColor : cs.color);
+    if (!c || c[3] >= 0.05) return null;
+    for (let n = el.parentElement; n && n !== rot.parentElement; n = n.parentElement) {
+      const ncs = getComputedStyle(n);
+      if (ncs.webkitBackgroundClip === 'text' || ncs.backgroundClip === 'text') return cs;
+    }
+    return null;
+  }
+  function slackKlump(el, rot) {
+    const cs = arvdGradient(el, rot);
+    if (!cs || !cs.textShadow || cs.textShadow === 'none') return;
+    el.style.setProperty('text-shadow', 'none', 'important');
+    el.dataset.vyraKlump = '1';
+  }
+
   const KLAR = new WeakSet();
   function behandla(el, rot) {
     if (KLAR.has(el)) return false;
     // Ett element utan egen text märks inte: renderare fyller ofta namnet EFTER att noden skapats.
     if (!egenText(el)) return false;
     KLAR.add(el);
+    slackKlump(el, rot);
     const b = bedom(el, rot);
     if (!b) return false;
     if (b.gradient) {
@@ -194,7 +218,7 @@
 
   const aktiv = () => document.documentElement.classList.contains('overlay-output');
 
-  window.VyraTextKontur = { kvot, harKontur, bedom, skanna, KRAV };
+  window.VyraTextKontur = { kvot, harKontur, bedom, skanna, arvdGradient, KRAV };
 
   if (!aktiv()) return;
   skanna();

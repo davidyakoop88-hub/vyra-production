@@ -268,3 +268,26 @@ test('Top Gifter: profilbild och gåva vänds i tur och ordning, och rubriken si
     assert.deepEqual(fel, []);
   } finally { await page.close(); }
 });
+
+// GAMLA TEMANAMN (2026-12-02). Fyra teman hette som spelen (andra företags varumärken) och heter nu
+// Battle Royale, Militär, Storstad och Pixelvärld. Titeln sparas på widgeten när den skapas, så en
+// sparad layout bär det gamla namnet. Det ska bytas när layouten ritas — även på en dold del — men
+// en titel streamern skrivit själv ska stå kvar.
+test('sparade delar med gamla temanamn döps om, egna titlar rörs inte', { skip, timeout: 90000 }, async () => {
+  const { page, fel } = await sida(false);
+  const m = await page.evaluate(() => {
+    const ny = (k, t, extra) => Object.assign(VyraWidgets.create(k), { title: t }, extra || {});
+    state.widgets = [
+      ny('catalog:spellayout:fortnite:lista', 'Fortnite · Topplista'),
+      ny('catalog:spellayout:minecraft:gifter', 'Minecraft · Top Gifter', { hidden: true }),
+      ny('catalog:spellayout:gta-v:mal', 'GTA V · Följarmål'),
+      ny('catalog:spellayout:call-of-duty:spelram', 'Min egen spelram'),
+      ny('catalog:spellayout:sakura:lista', 'Sakura · Topplista')
+    ];
+    render();
+    return state.widgets.map(w => w.title);
+  });
+  await page.close();
+  assert.deepEqual(fel, []);
+  assert.deepEqual(m, ['Battle Royale · Topplista', 'Pixelvärld · Top Gifter', 'Storstad · Följarmål', 'Min egen spelram', 'Sakura · Topplista']);
+});
