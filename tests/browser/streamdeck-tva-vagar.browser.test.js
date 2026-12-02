@@ -60,8 +60,13 @@ test('Översikten lovar inte att inget går via internet', { skip, timeout: 1200
   const page = await studio();
   try {
     await page.click('aside [data-view="home"]');
-    await page.waitForSelector('.sd-krav', { timeout: 15000 });
-    const krav = await page.evaluate(() => document.querySelector('.sd-krav').innerText);
+    await page.waitForSelector('.sd-krav', { state: 'attached', timeout: 15000 });
+    // 2026-12-02: Stream Deck-delen ligger hopfälld i Hem (<details>). Fäll ut den som en användare
+    // gör, så att innerText läser det som faktiskt syns.
+    const krav = await page.evaluate(() => {
+      const d = document.querySelector('.sd-krav').closest('details'); if (d) d.open = true;
+      return document.querySelector('.sd-krav').innerText;
+    });
     assert.ok(!/inget går via internet/i.test(krav), `översikten säger fortfarande att inget går via internet: "${krav.slice(0, 200)}"`);
     assert.match(krav, /molnet|parkopplingskod/i, 'översikten nämner inte molnvägen');
   } finally { await page.close(); }

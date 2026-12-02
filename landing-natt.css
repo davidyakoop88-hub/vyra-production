@@ -1,0 +1,131 @@
+/* landing-natt.css — startsidan i nattpaletten (2026-12-02, förslaget "start-l" som David godkände).
+   Laddas efter landing-telefon.css och lägger sig ovanpå den: en meny överst, rubriker i gemener
+   med Archivo i halvsmalt snitt, rosa knappar med djup, och två nya avsnitt (gaming overlay och
+   Action & Event-kedjan med Stream Deck). Färger och mått kommer från --natt-* i design-tokens.css.
+
+   Inloggningslagret (.konto-lager, .login-kort) rörs INTE härifrån — det ser ut och fungerar som
+   förut. Därför sätts typsnittet på header, main och sidfoten, aldrig på body. */
+
+/* ---- Typsnitt och rubriker ---- */
+body.ny-startsida.natt-startsida{background:var(--natt)}
+html:has(body.natt-startsida){background:var(--natt)}
+body.natt-startsida > :is(header, main, footer){font-family:var(--natt-font)}
+body.natt-startsida .hero h1,
+body.natt-startsida .steg-rubrik h2,
+body.natt-startsida .slut h2,
+body.natt-startsida .natt-huvud h2{
+  font-family:var(--natt-font);font-variation-settings:normal;font-stretch:86%;font-weight:640;
+  text-transform:none;letter-spacing:-.026em;word-spacing:.04em;line-height:.98}
+body.natt-startsida .hero h1{font-size:clamp(44px,min(5.6vw,8.6vh),84px)}
+body.natt-startsida .steg-rubrik h2,
+body.natt-startsida .natt-huvud h2{font-size:clamp(40px,5.2vw,76px)}
+body.natt-startsida .slut h2{font-size:clamp(40px,5vw,72px)}
+body.natt-startsida .steg h3{font-stretch:92%;font-variation-settings:normal;font-weight:620;letter-spacing:-.015em}
+body.natt-startsida .steg time{font-variation-settings:normal;font-stretch:72%;font-weight:700}
+
+/* ---- Menyn överst ---- */
+body.natt-startsida .natt-topp{position:absolute;left:0;right:0;top:0;z-index:50;height:68px;
+  max-width:1240px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:12px}
+body.natt-startsida .natt-nav{display:flex;gap:28px;margin:0 auto 0 0;font-size:14.5px}
+body.natt-startsida .natt-nav a{color:var(--natt-dov);text-decoration:none;transition:color .2s}
+body.natt-startsida .natt-nav a:hover{color:var(--natt-text)}
+body.natt-startsida .natt-nav a:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:4px;border-radius:2px}
+body.natt-startsida .natt-topp .sprakval-hornet{position:static;margin-right:4px}
+body.natt-startsida .natt-topp [data-sprakval]{background:transparent;border-color:transparent}
+body.natt-startsida .natt-topp [data-sprakval] button{color:var(--natt-svag)}
+body.natt-startsida .natt-topp [data-sprakval] button[aria-pressed="true"]{background:transparent;color:var(--natt-text);box-shadow:inset 0 -2px 0 var(--natt-neon)}
+body.natt-startsida .natt-topp .topp-logga-in,
+body.natt-startsida .natt-topp-prova{position:static;font:650 14px/1 var(--natt-font);padding:11px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+body.natt-startsida .natt-topp .topp-logga-in{color:var(--natt-text);border:0;background:var(--natt-knapp);box-shadow:var(--natt-knapp-skugga)}
+body.natt-startsida .natt-topp .topp-logga-in:hover{background:var(--natt-knapp);filter:brightness(1.12)}
+body.natt-startsida .natt-topp-prova{color:#fff;border:0;background:var(--natt-knapp-rosa);box-shadow:var(--natt-knapp-rosa-skugga);text-shadow:0 1px 0 rgba(120,0,30,.5)}
+body.natt-startsida .natt-topp-prova:hover{filter:brightness(1.08)}
+body.natt-startsida .natt-topp-prova:focus-visible,
+body.natt-startsida .natt-topp .topp-logga-in:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:3px}
+
+/* ---- Rosa knappar med djup ---- */
+body.natt-startsida .hero .hero-cta .hero-prova,
+body.natt-startsida .slut-pris [data-prova-gratis]{
+  background:var(--natt-knapp-rosa);box-shadow:var(--natt-knapp-rosa-skugga);border:0;border-radius:14px;
+  color:#fff;text-shadow:0 1px 0 rgba(120,0,30,.5);font-family:var(--natt-font);font-weight:650}
+body.natt-startsida .hero .hero-cta .hero-prova:hover,
+body.natt-startsida .slut-pris [data-prova-gratis]:hover{filter:brightness(1.08)}
+
+/* ---- Avsnitten ---- */
+body.natt-startsida .natt-avsnitt{max-width:1240px;margin:0 auto;padding:130px 40px;border-top:1px solid var(--natt-kant)}
+body.natt-startsida .natt-huvud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:60px;align-items:end;margin-bottom:64px}
+body.natt-startsida .natt-huvud h2{margin:0;color:var(--natt-text)}
+body.natt-startsida .natt-huvud p{margin:0;color:var(--natt-dov);font-size:17.5px;line-height:1.55}
+
+/* Gaming overlay: bilden i en telefonram, temaknappar bredvid */
+body.natt-startsida .natt-spel-scen{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:72px;align-items:center}
+body.natt-startsida .natt-spel-bild{position:relative;margin:0;border-radius:34px;overflow:hidden;aspect-ratio:9/16;background:var(--natt-yta-1);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 9px var(--natt-yta-2),0 0 0 10px rgba(255,255,255,.1),-14px 40px 90px -30px rgba(0,0,0,.95)}
+body.natt-startsida .natt-spel-bild img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+body.natt-startsida .natt-spel-bild figcaption{position:absolute;left:14px;top:14px;padding:7px 11px;border-radius:9px;font-size:12.5px;font-weight:650;
+  color:var(--natt-text);background:rgba(10,8,12,.76);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+body.natt-startsida .natt-teman{display:flex;flex-wrap:wrap;gap:10px}
+body.natt-startsida .natt-teman button{font:600 15px/1 var(--natt-font);color:var(--natt-dov);padding:13px 18px;border-radius:12px;border:0;cursor:pointer;
+  background:var(--natt-yta-2);box-shadow:inset 0 0 0 1px var(--natt-kant);transition:color .2s,box-shadow .2s}
+body.natt-startsida .natt-teman button:hover{color:var(--natt-text)}
+body.natt-startsida .natt-teman button[aria-pressed="true"]{color:var(--natt-text);box-shadow:inset 0 0 0 1px var(--natt-neon),0 0 24px -6px rgba(255,46,99,.6)}
+body.natt-startsida .natt-teman button:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:3px}
+body.natt-startsida .natt-spel-not{margin:26px 0 0;max-width:34em;font-size:14px;line-height:1.55;color:var(--natt-svag)}
+
+/* Kedjan: en gåva till vänster, det den startar till höger */
+body.natt-startsida .natt-kedja-panel{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:stretch;
+  max-width:980px;margin:0 auto;padding:30px;border-radius:22px;background:linear-gradient(180deg,var(--natt-yta-2),var(--natt-yta-1));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px var(--natt-kant)}
+body.natt-startsida .natt-nar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 16px;border-radius:16px;
+  background:radial-gradient(70% 60% at 50% 40%,rgba(255,46,99,.16),transparent 70%),var(--natt-yta-1);box-shadow:inset 0 0 0 1px var(--natt-kant)}
+body.natt-startsida .natt-nar small{font-size:13px;color:var(--natt-svag)}
+body.natt-startsida .natt-nar img{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+body.natt-startsida .natt-nar b{font-size:20px;font-weight:650;color:var(--natt-text)}
+body.natt-startsida .natt-gor{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:gor}
+body.natt-startsida .natt-gor li{counter-increment:gor;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;align-items:center;
+  padding:14px 16px;border-radius:13px;background:var(--natt-yta-1);box-shadow:inset 0 0 0 1px var(--natt-kant)}
+body.natt-startsida .natt-gor li::before{content:counter(gor);grid-row:span 2;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  font-size:13px;font-weight:700;color:var(--natt-neon-ljus);background:rgba(255,46,99,.12)}
+body.natt-startsida .natt-gor b{font-size:15.5px;font-weight:650;color:var(--natt-text)}
+body.natt-startsida .natt-gor span{font-size:14px;color:var(--natt-dov)}
+
+/* Stream Deck-raden */
+body.natt-startsida .natt-deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:72px;align-items:center;margin-top:110px}
+body.natt-startsida .natt-deck h3{margin:0 0 16px;font-size:clamp(30px,3.4vw,46px);font-stretch:86%;font-weight:640;letter-spacing:-.022em;line-height:1;color:var(--natt-text)}
+body.natt-startsida .natt-deck p{margin:0;max-width:30em;font-size:17px;line-height:1.55;color:var(--natt-dov)}
+body.natt-startsida .natt-tangenter{list-style:none;margin:0;padding:6%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;border-radius:24px;
+  background:linear-gradient(160deg,#2a272e 0%,#141216 40%,#0b0a0d 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.8),0 40px 70px -30px rgba(0,0,0,.9)}
+body.natt-startsida .natt-tangenter li{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+body.natt-startsida .natt-tangenter img{width:100%;max-width:84px;height:auto;aspect-ratio:1;border-radius:16%;background:#050506;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 4px 0 #070608,0 5px 6px rgba(0,0,0,.7)}
+body.natt-startsida .natt-tangenter span{font-size:12.5px;line-height:1.25;color:var(--natt-dov)}
+
+/* ---- Pris och sidfot ---- */
+body.natt-startsida .slut{border-top-color:var(--natt-kant)}
+body.natt-startsida .mini-sidfot{border-top:1px solid var(--natt-kant)}
+
+/* ---- Telefon ---- */
+@media (max-width:900px){
+  body.natt-startsida .natt-topp{height:60px;padding:0 16px;gap:8px}
+  body.natt-startsida .natt-nav{display:none}
+  body.natt-startsida .natt-topp .sprakval-hornet{margin-right:auto}
+  body.natt-startsida .natt-topp .topp-logga-in,
+  body.natt-startsida .natt-topp-prova{padding:10px 13px;font-size:13.5px}
+  body.natt-startsida .hero h1{font-size:40px}
+  body.natt-startsida .steg-rubrik h2,
+  body.natt-startsida .natt-huvud h2,
+  body.natt-startsida .slut h2{font-size:38px}
+  body.natt-startsida .natt-avsnitt{padding:72px 16px}
+  body.natt-startsida .natt-huvud{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:36px}
+  body.natt-startsida .natt-huvud p{font-size:16px}
+  body.natt-startsida .natt-spel-scen{grid-template-columns:minmax(0,1fr);gap:28px}
+  body.natt-startsida .natt-spel-bild{width:min(300px,78vw);margin:0 auto}
+  body.natt-startsida .natt-kedja-panel{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}
+  body.natt-startsida .natt-nar{flex-direction:row;padding:14px 16px}
+  body.natt-startsida .natt-nar img{width:52px;height:52px}
+  body.natt-startsida .natt-deck{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:64px}
+  body.natt-startsida .natt-tangenter{gap:10px}
+}
+@media (max-width:380px){
+  body.natt-startsida .natt-topp .sprakval-hornet{display:none}
+}

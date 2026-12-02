@@ -1590,6 +1590,73 @@
     [/^(.+) svarade inte — datorns röst läste i stället$/, '$1 did not respond — the computer voice read instead'],
   );
 
+  // ---- Hem och lägesraden (2026-12-02, nattpaletten "studio-j") -----------------------------------
+  // overview-premium.js ritar Hem, studio-natt.js lägesraden och flikraden på telefon.
+  Object.assign(text, {
+    'Du är inte live just nu': 'You are not live right now',
+    'Du sänder nu': 'You are streaming now',
+    'Snabbval': 'Shortcuts',
+    'Hem': 'Home', 'Scener': 'Scenes', 'Mer': 'More',
+    'God natt': 'Good night', 'God natt,': 'Good night,', 'God morgon': 'Good morning', 'God morgon,': 'Good morning,',
+    'God dag': 'Good afternoon', 'God dag,': 'Good afternoon,', 'God kväll': 'Good evening', 'God kväll,': 'Good evening,',
+    'Du är live': 'You are live', 'Du är live,': 'You are live,',
+    'Overlayn är tom. Välj en design i galleriet, lägg overlay-länken i OBS, så syns den i din nästa LIVE.':
+      'The overlay is empty. Pick a design in the gallery, add the overlay link in OBS, and it shows in your next LIVE.',
+    'Öppna galleriet': 'Open the gallery',
+    'Över hundra designer: topplistor, mål, alerts och effekter.': 'Over a hundred designs: leaderboards, goals, alerts and effects.',
+    'Inga widgetar syns i sändningen just nu. Provgåvor är avstängda tills du slutar sända.':
+      'No widgets show in the stream right now. Test gifts are off until you stop streaming.',
+    'Öppna LIVE-kontroll': 'Open LIVE control',
+    'Där ser du varje händelse och vad den startade.': 'There you see every event and what it started.',
+    'Där ser du att gåvorna kommer fram.': 'There you see that the gifts arrive.',
+    'Ladda ner VYRA Desktop': 'Download VYRA Desktop',
+    'Windows. Behövs för OBS-styrning, Stream Deck och backup.': 'Windows. Needed for OBS control, Stream Deck and backup.',
+    'Kontot du går live med.': 'The account you go live with.',
+    'Koppla': 'Connect', 'Ladda ner': 'Download', 'Välj': 'Choose', 'tom': 'empty', 'igång': 'running',
+    'den här datorn': 'this computer', 'ingen scen öppen': 'no scene open',
+    'Exempel på VYRA:s widgetar': 'Example of VYRA widgets', 'EXEMPEL': 'EXAMPLE',
+    'Läs allt nytt': 'Read all news',
+    'Röstlistan visar bara röster för språket du valt.': 'The voice list only shows voices for the language you chose.',
+    'Temana har fått nya namn: Battle Royale, Militär, Storstad och Pixelvärld.': 'The themes have new names: Battle Royale, Military, Big City and Pixel World.',
+    'Fem utseenden, och varje tittare får en egen bana och färg.': 'Five looks, and every viewer gets their own path and colour.',
+    'Nya utseenden: Gåvokarusell, Guldrad och Neonraden.': 'New looks: Gift Carousel, Gold Row and Neon Row.',
+    'Just nu': 'Right now', 'Senaste först': 'Latest first',
+    'Inget har kommit in än. Gåvor, följare och delningar dyker upp här i den ordning de händer.':
+      'Nothing has come in yet. Gifts, followers and shares show up here in the order they happen.',
+    'Dina trognaste givare': 'Your most loyal gifters',
+    'Dina widgetar': 'Your widgets', 'Öppna Layout': 'Open Layout',
+    'Overlayn är tom. Välj en design i galleriet, så hamnar den här och i OBS-länken.':
+      'The overlay is empty. Pick a design in the gallery and it ends up here and in the OBS link.',
+    'Dold i sändningen': 'Hidden in the stream', 'Syns i sändningen': 'Shows in the stream',
+    'Varje scen har en egen länk till OBS': 'Each scene has its own link for OBS',
+    'Öppen i OBS': 'Open in OBS', 'Inte öppen': 'Not open',
+    'Alla regler': 'All rules',
+    'Inga Events ännu. Ett Event bestämmer vad en gåva, en följare eller en knapp ska starta.':
+      'No Events yet. An Event decides what a gift, a follower or a button should start.',
+    'Namnlös Action': 'Unnamed Action', 'Ingen Action vald': 'No Action chosen', 'Avstängd': 'Off', 'På': 'On',
+    'Gåva': 'Gift', 'Gåvokombo': 'Gift combo', 'Ny följare': 'New follower', 'Ny medlem': 'New member', 'Delning': 'Share',
+    'Chatt': 'Chat', 'Chattkommando': 'Chat command', 'Går med': 'Joins', 'Första aktiviteten': 'First activity', 'Minsta coin-värde': 'Minimum coin value',
+    'eller din telefon': 'or your phone',
+    'Med en fysisk knapp kör du dina Actions utan att växla fönster. Har du ingen Stream Deck fungerar telefonen som en —':
+      'With a physical button you run your Actions without switching windows. If you have no Stream Deck, your phone works as one —',
+    'Så kopplar du knapparna': 'How to connect the buttons',
+  });
+  monster.push(
+    [/^(Måndag|Tisdag|Onsdag|Torsdag|Fredag|Lördag|Söndag) (\d+) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)$/, (m, d, n, mn) =>
+      ({ Måndag: 'Monday', Tisdag: 'Tuesday', Onsdag: 'Wednesday', Torsdag: 'Thursday', Fredag: 'Friday', Lördag: 'Saturday', Söndag: 'Sunday' })[d] + ' ' + n + ' '
+      + ({ januari: 'January', februari: 'February', mars: 'March', april: 'April', maj: 'May', juni: 'June', juli: 'July', augusti: 'August', september: 'September', oktober: 'October', november: 'November', december: 'December' })[mn]],
+    [/^Nytt · (.+)$/, 'New · $1'],
+    [/^Scen (\d+) öppen i OBS$/, 'Scene $1 open in OBS'],
+    [/^Scen ([\d, ]+) och (\d+) öppna i OBS$/, 'Scenes $1 and $2 open in OBS'],
+    [/^(\d+) scen öppen$/, '$1 scene open'], [/^(\d+) scener öppna$/, '$1 scenes open'],
+    [/^(\d+) widget$/, '$1 widget'], [/^(\d+) widgetar$/, '$1 widgets'],
+    [/^(\d+) (widget|widgetar) syns i sändningen\. Provgåvor är avstängda tills du slutar sända\.$/, (m, n) => n + (n === '1' ? ' widget shows' : ' widgets show') + ' in the stream. Test gifts are off until you stop streaming.'],
+    [/^Overlayn har (\d+) (?:widget|widgetar)\. VYRA Desktop tar emot gåvorna från din LIVE och skickar dem till OBS\.$/, (m, n) => 'The overlay has ' + n + (n === '1' ? ' widget' : ' widgets') + '. VYRA Desktop receives the gifts from your LIVE and sends them to OBS.'],
+    [/^Overlayn har (\d+) (?:widget|widgetar)\. Starta LIVE:n i TikTok, så hämtar VYRA gåvorna därifrån\.$/, (m, n) => 'The overlay has ' + n + (n === '1' ? ' widget' : ' widgets') + '. Start the LIVE in TikTok and VYRA fetches the gifts from there.'],
+    [/^och (\d+) till i Layout$/, 'and $1 more in Layout'], [/^och (\d+) till$/, 'and $1 more'],
+    [/^· Scen (\d+)$/, '· Scene $1'],
+  );
+
   Object.assign(bas.text, text);
   bas.monster = monster.concat(bas.monster || []);
 })();
