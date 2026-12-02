@@ -311,7 +311,7 @@ test('studio.html laddar registret och ramen före panelordningen, med cachebust
   const ranking = plats('vyra-ranking-panel.js', '20261111-1');
   assert.ok(ranking > reg && ranking > testspel && ranking < ordning, 'rankingens poster laddas efter registret och testmotorn, före panelordningen');
   // Målens poster (vyra-mal-panel.js, PR 9) på samma sätt.
-  const mal = plats('vyra-mal-panel.js', '20261106-1');  // 20261106-1: Fokus, Classic och Gåvoflöde
+  const mal = plats('vyra-mal-panel.js', '20261202-5');  // 20261202-5: Ljud vid gåva och Volym borttagna (tyst). 20261106-1: Fokus, Classic och Gåvoflöde
   const gavoval = plats('vyra-kampanj-gavoval.js', '20261121-1');
   assert.ok(gavoval > mal && gavoval < ordning, 'Gift Campaigns gåvoval laddas efter målens poster, före panelordningen');
   assert.ok(mal > reg && mal > testspel && mal < ordning, 'målens poster laddas efter registret och testmotorn, före panelordningen');
@@ -322,7 +322,7 @@ test('studio.html laddar registret och ramen före panelordningen, med cachebust
   const playground = plats('vyra-playground-panel.js', '20261021-7');
   assert.ok(playground > reg && playground > testspel && playground < ordning, 'playgroundfamiljernas poster laddas efter registret och testmotorn, före panelordningen');
   // Fyrverkeriernas poster (vyra-fyrverkeri-panel.js, PR 12) på samma sätt.
-  const fyrverkeri = plats('vyra-fyrverkeri-panel.js', '20261122-1');
+  const fyrverkeri = plats('vyra-fyrverkeri-panel.js', '20261202-5');  // 20261202-5: Ljud och Volym borttagna (tyst)
   assert.ok(fyrverkeri > reg && fyrverkeri > testspel && fyrverkeri < ordning, 'fyrverkeriernas poster laddas efter registret och testmotorn, före panelordningen');
   // Fontänernas och gåvoburkens poster (vyra-fontan-panel.js, PR 13) på samma sätt.
   const fontan = plats('vyra-fontan-panel.js', '20261020-20');  // 20261020-14: svenska alternativ och hela beskrivningar (B-015, B-016)

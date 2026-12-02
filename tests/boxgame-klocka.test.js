@@ -136,12 +136,62 @@ test('en nyss ritad klocka har sina texter innan tickern hunnit — lådan har s
   assert.equal(rot.innerHTML.replace(/ style="[^"]*"/g, ''), fore.replace(/ style="[^"]*"/g, ''), 'visa() ändrade texterna i en nyss ritad klocka');
 });
 
-test('ljudfilerna finns, är små, och det finns inga knackljud', () => {
-  for (const [f, max] of [['nedrakning-jack.mp3', 220], ['slutklocka.mp3', 60]]) {
+test('ljudfilen finns, är liten, och det finns inga knackljud', () => {
+  for (const [f, max] of [['nedrakning-jack.mp3', 220]]) {
     const kb = fs.statSync('assets/sounds/boxgame/' + f).size / 1024;
     assert.ok(kb < max, `${f} är ${kb.toFixed(0)} kB`);
   }
   const kod = fs.readFileSync('boxgame-klocka.js', 'utf8').replace(/\/\/[^\n]*/g, '');
   assert.doesNotMatch(kod, /createBiquadFilter|createOscillator|Math\.random\(\)\s*\*\s*2\s*-\s*1/, 'knackljudet från playgrounden får inte följa med');
   assert.match(kod, /20 - n, 0\.98/, 'varje sifferutrop är en egen skiva ur röstklippet');
+});
+
+// BARA SISTA 10 SEKUNDERNA (David 2026-12-02: "ingen av widget ska ha ljud, bara boxgame klocka ska
+// läsa sista 10 sekunderna"). Klockan körs i overlayn med en styrd klocka och en AudioContext som
+// noterar varje källa som startas. Widgeten bär det en äldre layout kan ha sparat — boxRostFran: 20
+// och boxKlocka: true — och ska ändå bara läsa TEN … ONE, aldrig 20 … 11, och aldrig slutklockan.
+test('uppläsningen är bara 10 … 1 — aldrig 20 … 11 och ingen slutklocka vid noll', async () => {
+  const obs = rigg(true);
+  const win = obs.window;
+  let klocka = 1_800_000_000_000;
+  win.Date.now = () => klocka;
+  const startade = [], hamtade = [];
+  win.fetch = url => { hamtade.push(String(url)); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) }); };
+  win.AudioContext = class {
+    constructor() { this.state = 'running'; this.currentTime = 0; this.destination = {}; }
+    resume() {}
+    decodeAudioData(b, ok) { ok({ langd: 20 }); }
+    createGain() { return { gain: { value: 1 }, connect() {}, disconnect() {} }; }
+    createBufferSource() {
+      return { connect() {}, disconnect() {}, stop() {}, start: (nar, offset, langd) => startade.push({ siffra: 20 - offset, offset, langd }) };
+    }
+  };
+  const slut = klocka + 25_000;
+  const w = { ...win.VyraWidgets.create('catalog:boxgame'), id: 'bx', boxKor: true, boxSlut: slut, boxRostFran: 20, boxKlocka: true, boxVolym: 80 };
+  sida(obs).state.widgets.push(w);
+  sida(obs).render();
+  assert.equal(B(obs).ljudagare()?.id, 'bx', 'kontrollmätning: klockan äger ljudet i overlayn');
+  assert.equal(B(obs).UPPLASNING_FRAN, 10);
+  const vanta = ms => new Promise(r => setTimeout(r, ms));
+  // 100 ms före varje hel sekund från 22 ner till 0, och en stund efter noll.
+  for (let n = 22; n >= 0; n--) { klocka = slut - n * 1000 - 100; await vanta(90); }
+  for (const efter of [50, 300, 900, 2000]) { klocka = slut + efter; await vanta(90); }
+  const siffror = startade.map(s => s.siffra).sort((a, b) => b - a);
+  assert.deepEqual(siffror, [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], 'fel siffror lästes upp: ' + siffror.join(', '));
+  assert.ok(startade.every(s => s.langd === 0.98), 'varje utrop är en skiva ur röstklippet');
+  assert.ok(hamtade.every(u => /nedrakning-jack\.mp3$/.test(u)), 'något annat än röstklippet hämtades: ' + hamtade.join(', '));
+  assert.ok(!hamtade.some(u => /slutklocka/.test(u)), 'slutklockan hämtades');
+});
+
+test('panelen: bara Volym, sifferutropet och ▶ Testa sista 10 sekunderna — inget 20 s-val, ingen slutklocka', () => {
+  const h = rigg();
+  const w = { ...h.window.VyraWidgets.create('catalog:boxgame'), id: 'bp', boxRostFran: 20, boxKlocka: true };
+  sida(h).state.widgets.push(w);
+  h.window.eval("selected = 'bp'");
+  const panel = h.window.eval('props()');
+  assert.match(panel, /id="bgxVolym"/, 'Volym ska finnas kvar');
+  assert.match(panel, /id="bgxRost"/, 'sifferutropet ska finnas kvar');
+  assert.match(panel, /id="bgxProv10"[^>]*>▶ Testa sista 10 sekunderna</, '▶ Testa sista 10 sekunderna ska finnas kvar');
+  for (const bort of [/id="bgxProv20"/, /id="bgxRostFran"/, /id="bgxKlocka"/, /Sista 20 sekunderna|sista 20 sekunderna/, /Slutklocka/i])
+    assert.doesNotMatch(panel, bort, 'panelen har kvar ' + bort);
 });

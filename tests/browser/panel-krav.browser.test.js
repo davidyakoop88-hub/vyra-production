@@ -168,8 +168,7 @@ const MAL_MODELLER = [
     nyckel: `catalog:giftcampaign:${t}:${o}`, effekt: (t === 'gold' && o === 'landscape') || (t === 'emerald' && o === 'portrait'),
     aterstall: { utseende: 'campaignMotion', innehall: 'templateTitle' },
     tidsstyrt: { campaignDirection: 'entrén syns bara medan den spelar — provas i mal-livevag.browser.test.js',
-      campaignMotion: 'rörelsen är kontinuerlig — provas i mal-livevag.browser.test.js',
-      campaignSound: 'ljudet hörs bara vid en gåva — provas i mal-livevag.browser.test.js' } }))),
+      campaignMotion: 'rörelsen är kontinuerlig — provas i mal-livevag.browser.test.js' } }))),
   // Fokus, Classic och Gåvoflöde (gift-campaign-modeller.js): ingen rubrik, entré, rörelse eller ljud, och
   // inga utseendefält — panelen har därför få kontroller med flit och ingen Återställ utseende.
   ...['fokus', 'classic', 'flode'].flatMap(t => ['landscape', 'portrait'].map(o => ({ namn: `Gift Campaign · ${t} ${o}`,
@@ -220,7 +219,7 @@ const PG_MODELLER = [
 // Det som syns i vila är placeringen, Storlek, Rotation, Tema (data-fw-theme) och Grundstorlek (data-gb-size).
 const FYR_SPELAR = 'syns bara när en gåva spelar — mäts i fyrverkeri-livevag.browser.test.js';
 const FYR_TIDSSTYRT = Object.fromEntries(['fwMin', 'fwFinal', 'fwLanes', 'fwExcludeAnon', 'fwScale', 'fwFont', 'fwTextColor', 'fwNameFx',
-  'fwColor', 'fwColor2', 'fwGlow', 'fwRadius', 'pr-inheritBrandKit', 'fwEnter', 'fwPlaySpeed', 'fwSound', 'fwVolume'].map(id => [id, FYR_SPELAR]));
+  'fwColor', 'fwColor2', 'fwGlow', 'fwRadius', 'pr-inheritBrandKit', 'fwEnter', 'fwPlaySpeed'].map(id => [id, FYR_SPELAR]));
 const FYR_MODELLER = [
   ...['festival', 'royal', 'ice', 'rose', 'comet', 'supernova'].map(t => ({ namn: 'Gift Fireworks · ' + t, nyckel: 'catalog:giftfireworks:' + t,
     effekt: t === 'comet', aterstall: { utseende: 'fwColor', innehall: 'fwMin' }, tidsstyrt: FYR_TIDSSTYRT })),

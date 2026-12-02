@@ -410,7 +410,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261012-1: vakten mot konfig-omhamtningen efter live:start (#271 avsnitt 4).
   // 20261117-1: felrapporten mäter tiden från matchslut till MVP.
   // 20261118-1: MVP överlever en omritning medan den visas.
-  assert.match(media, /battle-mvp-session\.js\?v=20261118-1/,
+  assert.match(media, /battle-mvp-session\.js\?v=20261202-5/,
     'battle-mvp-session.js cachebustades inte for #271');
   // sound-alerts.js LAMNADE listan 2026-09-23: sound alerts-biblioteket andrade filen, och den ar
   // alltsa inte langre "oforandrad sedan duckningen". Bumpen till 20260923-library gjordes ratt i
@@ -496,7 +496,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // katalogsektionen. Bara katalog-injektionen andrades; motorerna nedan ar ororda och
   // behaller darfor natural1 (olika version i samma laddningslista ar ofarligt).
   // 20261019-1: per-nod-funktionen fwSpelaPa for ▶ Testa widget (panelspecifikationen PR 12).
-  assert.match(media, /gift-fireworks\.js\?v=20261122-1/);  // 20261011-1: testknappens profilbild -> test-profile.svg (en testavatar for alla)
+  assert.match(media, /gift-fireworks\.js\?v=20261202-5/);  // 20261202-5: tyst, inga ljud. 20261011-1: testknappens profilbild -> test-profile.svg (en testavatar for alla)
   // 2026-10-18: ett fyrverkeri i taget — motorerna fick toppen(), triggern release/tempo.
   assert.match(media, /gift-natural-engine\.js\?v=20261018-1/);
   assert.match(media, /gift-supernova-engine\.js\?v=20261019-1/);  // 20261019-1: arv av färgschemat, Dölj namnet och glom (PR 12)

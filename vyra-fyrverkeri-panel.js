@@ -89,10 +89,7 @@
       // 6 · Animation
       { sektion: 6, typ: 'val', falt: 'fwEnter', etikett: 'Entré / utgång', legacyId: '#fwEnter' },
       { sektion: 6, typ: 'tal', falt: 'fwPlaySpeed', etikett: 'Rörelsehastighet', enhet: '×', legacyId: '#fwPlaySpeed' },
-      { sektion: 6, typ: 'kryss', falt: 'fwSound', etikett: 'Ljud', legacyId: '#fwSound' },
-      // Volymen bär redan sin enhet i <b> ("60%", gift-supernova-panel.js), som ramen låter stå.
-      { sektion: 6, typ: 'tal', falt: 'fwVolume', etikett: 'Volym', legacyId: '#fwVolume',
-        beror: { falt: 'fwSound', villkor: v => v !== false, text: 'Aktiv när Ljud är på.' } },
+      // Inget Ljud eller Volym: widgetarna är tysta sedan 2026-12-02 (Davids beslut).
       aterstall,
     ],
     utseendeFalt: ['fwColor', 'fwColor2', 'fwTextColor', 'fwFont', 'fwNameFx', 'fwGlow', 'fwRadius', 'fwScale', 'fwPlaySpeed', 'fwEnter', 'inheritBrandKit'],
@@ -119,9 +116,6 @@
       live('Hämtas från sändningen: gåvan, avsändarens profilbild och antalet i serien. Antalet avgör hur många raketer som skjuts, högst 100.'),
       position,
       { sektion: 5, typ: 'val', falt: 'fwNovStil', etikett: 'Stil', legacyId: '#fwNovStil' },
-      { sektion: 6, typ: 'kryss', falt: 'fwSound', etikett: 'Ljud', legacyId: '#fwSound' },
-      { sektion: 6, typ: 'tal', falt: 'fwVolume', etikett: 'Volym', legacyId: '#fwVolume',
-        beror: { falt: 'fwSound', villkor: v => v !== false, text: 'Aktiv när Ljud är på.' } },
       aterstall,
     ],
     utseendeFalt: ['fwNovStil'],
@@ -218,11 +212,7 @@
       const t = F.tiderFor(k, ev);
       if (!F.spelaPa(nod, k, ev)) throw new Error('klonen saknar fyrverkeriets yta');
       vidAvbrott(ctl, () => stadaFyrverkeri(nod, k));
-      // Ljudet spelas lokalt med widgetens volym, som i sändningen: uppskjutning och smäll (gift-fireworks.js
-      // fwSpelaLjud). Stoppfunktionen sparas för ■ och städningen.
-      if (typeof F.spelaLjud === 'function') {
-        try { nod.__fwLjud = F.spelaLjud(k, ev, nod.querySelector('.gift-fireworks-fx') || nod); } catch (_) {}
-      }
+      // Inget ljud: widgetarna är tysta sedan 2026-12-02 (gift-fireworks.js fwSpelaLjud).
       return faser(t);
   }
 

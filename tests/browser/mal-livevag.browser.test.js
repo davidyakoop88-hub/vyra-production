@@ -12,7 +12,7 @@
 //     och i motorn (gift-campaign-aura-engine.js),
 //   * en riktig ram eller gåva MITT I ett test når den riktiga widgeten men inte klonen,
 //   * det som bara syns i tiden (panel-krav undantar det): Heart Me:s firande vid uppnått mål, kampanjens
-//     Entré från, Rörelse och Ljud vid gåva med Volym, och Visa återstående som följer livevärdet.
+//     Entré från och Rörelse (Ljud vid gåva och Volym togs bort 2026-12-02 — tyst), och Visa återstående som följer livevärdet.
 const test = require('node:test'), assert = require('node:assert/strict');
 const path = require('path'), http = require('http'), fs = require('fs');
 
@@ -243,7 +243,7 @@ test('Gift Campaign: en riktig gåva räknar upp alla kampanjer med gåvan, men 
   }
 });
 
-test('Gift Campaign: Entré från, Rörelse och Ljud vid gåva med Volym verkar', { skip, timeout: 120000 }, async () => {
+test('Gift Campaign: Entré från och Rörelse verkar, och en gåva är tyst även med sparat Ljud vid gåva', { skip, timeout: 120000 }, async () => {
   const fel = [];
   const page = await oppna(fel, KAMPANJ, 'lv-d');
   try {
@@ -271,7 +271,8 @@ test('Gift Campaign: Entré från, Rörelse och Ljud vid gåva med Volym verkar'
     assert.equal(await rorelse('lift'), true, 'Mjukt lyft rör gåvorna');
     assert.equal(await rorelse('still'), false, 'Stilla gåvor står still');
 
-    // Ljud vid gåva: tre toner per gåva, med panelens volym (×0,13 i motorn). Av = inget ljud.
+    // Ingen klang vid gåva (David 2026-12-02: "ingen av widget ska ha ljud"). Förr tre toner per gåva;
+    // nu tyst även när en äldre layout sparat campaignSound: true, och panelen har inga ljudreglage.
     await page.evaluate(() => {
       const r = window.__ljud = { skapad: 0, toner: 0, volym: [] };
       window.AudioContext = class {
@@ -282,14 +283,12 @@ test('Gift Campaign: Entré från, Rörelse och Ljud vid gåva med Volym verkar'
       };
     });
     await gava(page, 'Rose', 1);
-    assert.deepEqual(await page.evaluate(() => window.__ljud), { skapad: 0, toner: 0, volym: [] }, 'utan Ljud vid gåva hörs ingenting');
+    assert.deepEqual(await page.evaluate(() => window.__ljud), { skapad: 0, toner: 0, volym: [] }, 'en gåva gav ljud');
     await page.evaluate(() => { const w = liveWidget('lv-d'); w.campaignSound = true; w.campaignVolume = 50; save(); render(); });
     await page.waitForTimeout(800);
-    assert.ok(await page.$('.properties [data-panelram-sektion="6"] #campaignVolume'), 'Volym visas när ljudet är på');
+    assert.equal(await page.$('.properties #campaignVolume, .properties #campaignSound'), null, 'panelen har kvar ett ljudreglage');
     await gava(page, 'Rose', 1);
-    const ljud = await page.evaluate(() => window.__ljud);
-    assert.equal(ljud.toner, 3, 'en gåva ger tre toner');
-    assert.deepEqual([...new Set(ljud.volym)], [0.065], 'volymen 50 % (×0,13)');
+    assert.deepEqual(await page.evaluate(() => window.__ljud), { skapad: 0, toner: 0, volym: [] }, 'ett sparat Ljud vid gåva gav ljud');
     assert.deepEqual(fel, [], 'inga sidfel');
   } finally {
     await page.close();

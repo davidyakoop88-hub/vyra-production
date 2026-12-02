@@ -1586,7 +1586,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='guar
 /* Battle MVP:s trigger. Laddas efter media.js sa routeLiveBattleEvent finns att skriva om, och den
    slar upp triggerBattleMvp vid ANROPET — runtime-controls.js byter ut funktionen mot en koad
    variant en stund efter start, och en tidig referens hade darfor gatt forbi kon. */
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='battle-mvp-session.js?v=20261118-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='battle-mvp-session.js?v=20261202-5';document.body.append(js)});
 /* Fordrojningsmatningen laddas SIST med flit: den som lindar routeLiveBattleEvent sist blir yttersta
    lagret och far eventet forst, vilket ar precis nar natverkstiden ska stampas. Laddades den tidigare
    skulle den mata efter att de fyra sessionsfilerna redan kort. Se latency-probe.js for varfor. */
@@ -1917,7 +1917,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-mvp-celebratio
 
 // Supernova shares the VFX ticker; load its dependencies before the fireworks entry point.
 Promise.resolve().then(()=>{
-  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261122-1','gift-fireworks-session.js?v=20261018-7','gift-supernova-panel.js?v=20261021-7'];
+  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261202-5','gift-fireworks-session.js?v=20261018-7','gift-supernova-panel.js?v=20261202-5'];
   const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};
   next(0);
 });
@@ -1949,7 +1949,7 @@ Promise.resolve().then(()=>{
 // Boxgame-klocka - rondtimer med 10->1-alert, sifferutrop och slutklocka (boxgame-klocka.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-boxgame]')){let css=document.createElement('link');css.rel='stylesheet';css.href='boxgame-klocka.css?v=20261025-1';css.dataset.boxgame='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='boxgame-klocka.js?v=20261025-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda boxgame-klocka.js');document.body.append(s);
+  const s=document.createElement('script');s.src='boxgame-klocka.js?v=20261202-5';s.async=false;s.onerror=()=>console.error('Kunde inte ladda boxgame-klocka.js');document.body.append(s);
 });
 
 // Hjärtan & moln - transparenta hjärt- och molneffekter som spelas vid likes, gåvor eller följare (hjartmoln.js).
@@ -1962,7 +1962,7 @@ Promise.resolve().then(()=>{
 // paketets provade modell för gåvor, kö och repliker och måste laddas först.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-bertil-paket]')){let css=document.createElement('link');css.rel='stylesheet';css.href='bertil-paket.css?v=20261102-1';css.dataset.bertilPaket='1';document.head.append(css)}
-  for(const f of ['gift-scene.js?v=20261102-1','bertil-paket.js?v=20261102-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  for(const f of ['gift-scene.js?v=20261102-1','bertil-paket.js?v=20261202-5']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 
 // Chattavatar - streamerns avatar i OBS, styrd från TikTok-chatten (chattavatar.js). Modellen (vem får styra,
@@ -2027,7 +2027,7 @@ Promise.resolve().then(()=>{
  // Fokus, Classic och Gåvoflöde (2026-11-06) ritas av gift-campaign-modeller.js, som läggs UTANPÅ Aura i
  // wh-kedjan; gift-campaign-video.js spelar varje gåvas egen animation (strikt på giftId).
  if(!document.querySelector('link[data-gcm]')){const m=document.createElement('link');m.rel='stylesheet';m.href='gift-campaign-modeller.css?v=20261122-1';m.dataset.gcm='1';document.head.append(m)}if(!document.querySelector('link[data-gck]')){const m=document.createElement('link');m.rel='stylesheet';m.href='gift-campaign-karusell.css?v=20261128-1';m.dataset.gck='1';document.head.append(m)}if(!document.querySelector('link[data-gld]')){const m=document.createElement('link');m.rel='stylesheet';m.href='gift-campaign-guldrad.css?v=20261129-1';m.dataset.gld='1';document.head.append(m)}if(!document.querySelector('link[data-nr]')){const m=document.createElement('link');m.rel='stylesheet';m.href='gift-campaign-neonrad.css?v=20261129-1';m.dataset.nr='1';document.head.append(m)}
- const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','vfx-performance-monitor.js?v=20260912-1','vfx-quality-manager.js?v=20260912-1','gift-campaign-aura-engine.js?v=20261019-1','gift-campaign-aura.js?v=20261020-15','gift-campaign-aura-session.js?v=20260912-1','gift-campaign-video.js?v=20261106-1','gift-campaign-modeller.js?v=20261106-2','gift-campaign-karusell.js?v=20261128-1','gift-campaign-guldrad.js?v=20261129-1','gift-campaign-neonrad.js?v=20261129-1'];
+ const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','vfx-performance-monitor.js?v=20260912-1','vfx-quality-manager.js?v=20260912-1','gift-campaign-aura-engine.js?v=20261202-5','gift-campaign-aura.js?v=20261202-5','gift-campaign-aura-session.js?v=20260912-1','gift-campaign-video.js?v=20261106-1','gift-campaign-modeller.js?v=20261106-2','gift-campaign-karusell.js?v=20261128-1','gift-campaign-guldrad.js?v=20261129-1','gift-campaign-neonrad.js?v=20261129-1'];
  const next=i=>{if(i>=files.length){if(typeof render==='function')render();return}const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};next(0);
 });
 
