@@ -118,7 +118,7 @@ test('engelska: duken och widgetarna är orörda, verktygsraden är översatt', 
   assert.doesNotMatch(en.verktyg, /Ångra|Gör om|Bakgrund|Testevent/);
   // Lagerlistan (lagerlista.js, 2026-12-02): rubriken sätts efter språket, räknaren och underraden
   // går genom ordlistan.
-  assert.match(sv.lager, /^Lager \d+ widgetar?/);
+  assert.match(sv.lager, /^Lager \d+ widget(ar)?\b/);
   assert.match(en.lager, /^Layers \d+ widgets?/);
   assert.doesNotMatch(en.lager, /widgetar|Dold för publiken|Låst på plats/);
   assert.deepEqual(en.varningar, []);

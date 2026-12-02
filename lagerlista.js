@@ -222,11 +222,19 @@
 
   // "Lager" heter redan "Layer" i ordlistan (egenskapspanelens fält för w.layer). Listans rubrik är
   // plural på engelska, så den sätts här efter språket och ritas om när språket byts.
-  const rubrikOrd = () => (document.documentElement.lang === 'en' ? 'Layers' : 'Lager');
-  addEventListener('vyra-sprak', () => {
+  // Språket läses ur VyraLang (satt när vyra-sprak.js tolkas), inte ur <html lang>: listan kan
+  // monteras innan vyra-sprak hunnit sätta attributet, och vid start skickas inget 'vyra-sprak'.
+  const sprak = () => {
+    try { if (window.VyraLang && typeof VyraLang.current === 'function') return VyraLang.current(); } catch (_) {}
+    return document.documentElement.lang;
+  };
+  const rubrikOrd = () => (sprak() === 'en' ? 'Layers' : 'Lager');
+  const nyRubrik = () => {
     const h = document.querySelector('.lagerlista-huvud h2');
-    if (h) h.textContent = rubrikOrd();
-  });
+    if (h && h.textContent !== rubrikOrd()) h.textContent = rubrikOrd();
+  };
+  addEventListener('vyra-sprak', nyRubrik);
+  try { new MutationObserver(nyRubrik).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (_) {}
 
   function filtrera(panel) {
     const lista = panel.querySelector('.lagerlista-rader');
