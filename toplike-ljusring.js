@@ -72,9 +72,15 @@
     const extra = falt(w, 'tlnTextVaxer') !== false && skala < 1 ? Math.min(1.8, 1 / Math.sqrt(skala)) : 1;
     const f = RAMAR[ram].farg, band = RAMAR[ram].band, hoger = lage === 'hoger' ? -1 : 1;
     const inset = ((1 - Math.min(.95, band[0] + .03)) * 50).toFixed(2) + '%';
+    // ÄRV FÄRGSCHEMA (panelens kryssruta, arv: highlight, text, fontFamily). Renderaren läste aldrig
+    // arvet, så kryssrutan ändrade fältet men inte widgeten (panelgranskningen 2026-12-02). Namnet tar
+    // schemats textfärg, antalet accenten och texten schemats typsnitt; utan arv gäller panelens egna val.
+    const kit = w.inheritBrandKit && typeof state !== 'undefined' && state && state.brandKit ? state.brandKit : null;
+    const kitFarg = k => kit && /^#[0-9a-f]{3,8}$/i.test(String(kit[k] || '')) ? kit[k] : '';
+    const kitFont = kit && kit.fontFamily ? `'${String(kit.fontFamily).replace(/['";{}<>]/g, '')}',${TYPSNITT[typsnitt][1]}` : '';
     const stil = [`--tl-farg:${f}`, `--tl-inset:${inset}`, `--tl-band-i:${band[0]}`, `--tl-band-y:${band[1]}`,
-      `--tl-font:${TYPSNITT[typsnitt][1]}`, `--tl-zoom:${(tal(w, 'tlnTextStorlek', 60, 160) / 100 * extra).toFixed(3)}`,
-      `--tl-namnfarg:${farg(w, 'tlnNamnFarg') || '#fff'}`, `--tl-antalfarg:${farg(w, 'tlnAntalFarg') || f}`,
+      `--tl-font:${kitFont || TYPSNITT[typsnitt][1]}`, `--tl-zoom:${(tal(w, 'tlnTextStorlek', 60, 160) / 100 * extra).toFixed(3)}`,
+      `--tl-namnfarg:${kitFarg('text') || farg(w, 'tlnNamnFarg') || '#fff'}`, `--tl-antalfarg:${kitFarg('highlight') || farg(w, 'tlnAntalFarg') || f}`,
       `--tl-lut:${hoger * tal(w, 'tlnLut', -45, 45)}deg`, `--tl-vrid:${hoger * tal(w, 'tlnVrid', -30, 30)}deg`].join(';');
     const klasser = ['tl', 'lage-' + lage, 'antal-' + (n >= 5 ? 5 : n <= 3 ? 3 : n), 'namnstil-' + val(w, 'tlnNamnstil', NAMNSTILAR), 'glans-' + glans,
       'vrid-ring', 'levande-' + levande, w.showDataName === false ? 'utan-namn' : '', w.showProfile === false ? 'utan-bild' : '',

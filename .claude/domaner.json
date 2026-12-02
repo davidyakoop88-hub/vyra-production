@@ -300,6 +300,7 @@
       ],
       "tester": [
         "tests/widget-factory.test.js",
+        "tests/browser/panelgranskning-verkan.browser.test.js",
         "tests/vyra-cli.test.js",
         "tests/panelregister.test.js",
         "tests/utan-bildvaljare.test.js",

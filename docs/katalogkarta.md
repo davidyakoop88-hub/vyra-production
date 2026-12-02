@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `1a1572d7`
+Commit: `769f03b2`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -40,38 +40,38 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Sektion | Kort | Nyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|---|
-| RANKING · SAMMA DESIGN FÖR TOP LIKE, TOP COINS OCH TOP POINTS | 20 | 20/20 | 20/20 | 20/20 | 2026-11-11 | — |
-| VYRA TOP STREAK | 4 | 4/4 | 0/4 ⚠️ | 4/4 | 2026-10-19 | [#661](https://github.com/davidyakoop88-hub/vyra-production/pull/661) |
+| RANKING · SAMMA DESIGN FÖR TOP LIKE, TOP COINS OCH TOP POINTS | 20 | 20/20 | 20/20 | 20/20 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| VYRA TOP STREAK | 4 | 4/4 | 0/4 ⚠️ | 4/4 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 | FOLLOWER, LIKE & DIAMOND GOALS · 18 RÖRLIGA DESIGNER | 18 | 18/18 | 9/18 ⚠️ | 18/18 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| FAN LEVEL 50 · MILSTOLPE | 1 | 1/1 | 1/1 | 1/1 | 2026-10-20 | [#666](https://github.com/davidyakoop88-hub/vyra-production/pull/666) |
-| FIREWORKS & BUBBLES · 3 DESIGNER | 3 | 3/3 | 3/3 | 3/3 | 2026-11-12 | [#774](https://github.com/davidyakoop88-hub/vyra-production/pull/774) |
-| EGET INNEHÅLL | 3 | 3/3 | 3/3 | 3/3 | 2026-11-07 | [#739](https://github.com/davidyakoop88-hub/vyra-production/pull/739) |
+| FAN LEVEL 50 · MILSTOLPE | 1 | 1/1 | 1/1 | 1/1 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| FIREWORKS & BUBBLES · 3 DESIGNER | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| EGET INNEHÅLL | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 | LAST-X ALERTS · VARJE DESIGN SEPARAT | 11 | 11/11 | 11/11 | 11/11 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| GIFT JAR · VARJE MODELL SEPARAT | 5 | 5/5 | 5/5 | 5/5 | 2026-10-20 | [#664](https://github.com/davidyakoop88-hub/vyra-production/pull/664) |
-| GUARDIAN EMBLEM | 2 | 2/2 | 2/2 | 2/2 | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
+| GIFT JAR · VARJE MODELL SEPARAT | 5 | 5/5 | 5/5 | 5/5 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| GUARDIAN EMBLEM | 2 | 2/2 | 2/2 | 2/2 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 | GIFT CAMPAIGN · LJUS OCH RÖRELSE | 9 | 9/9 | 9/9 | 9/9 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 | GIFT CAMPAIGN · EN GÅVA I FOKUS | 9 | 9/9 | 9/9 | 9/9 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 | LIKE FOUNTAIN | 6 | 6/6 | 6/6 | 6/6 | 2026-12-01 | [#859](https://github.com/davidyakoop88-hub/vyra-production/pull/859) |
-| BATTLE MVP · 6 DESIGNER | 6 | 6/6 | 6/6 | 6/6 | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| BATTLE MVP · FIRANDE · 9 KOREOGRAFIER | 9 | 9/9 | 9/9 | 9/9 | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Battle-paket · VIDEO FX · 9 paket | 9 | 9/9 | 0/9 ⚠️ | 9/9 | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| NEW FOLLOWER ALERT · 3 TEMAN | 3 | 3/3 | 3/3 | 3/3 | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
+| BATTLE MVP · 6 DESIGNER | 6 | 6/6 | 6/6 | 6/6 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| BATTLE MVP · FIRANDE · 9 KOREOGRAFIER | 9 | 9/9 | 9/9 | 9/9 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Battle-paket · VIDEO FX · 9 paket | 9 | 9/9 | 0/9 ⚠️ | 9/9 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| NEW FOLLOWER ALERT · 3 TEMAN | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 | GIFTER LEVEL UP · VARJE MODELL SEPARAT | 9 | 9/9 | 9/9 | 9/9 | 2026-11-26 | [#850](https://github.com/davidyakoop88-hub/vyra-production/pull/850) |
 | FAN LEVEL UP · 14 MODELLER | 14 | 14/14 | 14/14 | 14/14 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| HEART ME GOAL · VARJE TEMA SEPARAT | 12 | 12/12 | 12/12 | 12/12 | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| TOP GIFT · DESIGNVAL | 4 | 4/4 | 1/4 ⚠️ | 4/4 | 2026-10-19 | [#655](https://github.com/davidyakoop88-hub/vyra-production/pull/655) |
+| HEART ME GOAL · VARJE TEMA SEPARAT | 12 | 12/12 | 12/12 | 12/12 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| TOP GIFT · DESIGNVAL | 4 | 4/4 | 1/4 ⚠️ | 4/4 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 | TOP GIFTERS PODIUM · VARJE RAM SEPARAT | 13 | 13/13 | 0/13 ⚠️ | 13/13 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| BOXGAME | 1 | 1/1 | 1/1 | 1/1 | 2026-10-25 | [#706](https://github.com/davidyakoop88-hub/vyra-production/pull/706) |
-| HJÄRTAN & MOLN | 9 | 9/9 | 9/9 | 9/9 | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| BERTIL PAKET | 1 | 1/1 | 1/1 | 1/1 | 2026-11-23 | [#830](https://github.com/davidyakoop88-hub/vyra-production/pull/830) |
-| CHATTAVATAR | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#830](https://github.com/davidyakoop88-hub/vyra-production/pull/830) |
-| VIEWER SHOWCASE | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#742](https://github.com/davidyakoop88-hub/vyra-production/pull/742) |
-| ENERGIMÄTARE | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
-| ORDJAKTEN | 1 | 1/1 | 1/1 | 1/1 | 2026-11-23 | [#830](https://github.com/davidyakoop88-hub/vyra-production/pull/830) |
-| QUIZ | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
-| SOCIAL-ALERT | 2 | 2/2 | 2/2 | 2/2 | 2026-10-25 | [#707](https://github.com/davidyakoop88-hub/vyra-production/pull/707) |
-| SKATTKISTA · LIVE | 2 | 2/2 | 2/2 | 2/2 | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
-| LÅTÖNSKNINGAR · LIVE | 2 | 2/2 | 2/2 | 2/2 | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
+| BOXGAME | 1 | 1/1 | 1/1 | 1/1 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| HJÄRTAN & MOLN | 9 | 9/9 | 9/9 | 9/9 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| BERTIL PAKET | 1 | 1/1 | 1/1 | 1/1 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| CHATTAVATAR | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| VIEWER SHOWCASE | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| ENERGIMÄTARE | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| ORDJAKTEN | 1 | 1/1 | 1/1 | 1/1 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| QUIZ | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| SOCIAL-ALERT | 2 | 2/2 | 2/2 | 2/2 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| SKATTKISTA · LIVE | 2 | 2/2 | 2/2 | 2/2 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| LÅTÖNSKNINGAR · LIVE | 2 | 2/2 | 2/2 | 2/2 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ## Varje kort
 
@@ -79,35 +79,35 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Top Like | `catalog:toplike:voltage` | ✓ | ✓ | 2026-11-11 | — |
-| Top Coins | `catalog:ranking:templateTopCoins:voltage` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Points | `catalog:ranking:templateTopPoints:voltage` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Like | `catalog:toplike:basic-v2` | ✓ | ✓ | 2026-11-11 | — |
-| Top Coins | `catalog:ranking:templateTopCoins:basic-v2` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Points | `catalog:ranking:templateTopPoints:basic-v2` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Like | `catalog:toplike:prism-vertical` | ✓ | ✓ | 2026-11-11 | — |
-| Top Coins | `catalog:ranking:templateTopCoins:prism-vertical` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Points | `catalog:ranking:templateTopPoints:prism-vertical` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Like | `catalog:toplike:prism-horizontal` | ✓ | ✓ | 2026-11-11 | — |
-| Top Coins | `catalog:ranking:templateTopCoins:prism-horizontal` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Points | `catalog:ranking:templateTopPoints:prism-horizontal` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Like | `catalog:toplike:metall` | ✓ | ✓ | 2026-11-11 | — |
-| Top Coins | `catalog:ranking:templateTopCoins:metall` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Points | `catalog:ranking:templateTopPoints:metall` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Top Like | `catalog:toplike:ljusring` | ✓ | ✓ | 2026-11-11 | — |
-| Top Like | `catalog:toplike:ljusring:liggande` | ✓ | ✓ | 2026-11-11 | — |
-| Top Like | `catalog:toplike:ljusring:staende` | ✓ | ✓ | 2026-11-11 | — |
-| Top Like | `catalog:toplike:ljusring:vanster` | ✓ | ✓ | 2026-11-11 | — |
-| Top Like | `catalog:toplike:ljusring:hoger` | ✓ | ✓ | 2026-11-11 | — |
+| Top Like | `catalog:toplike:voltage` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Coins | `catalog:ranking:templateTopCoins:voltage` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Points | `catalog:ranking:templateTopPoints:voltage` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:basic-v2` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Coins | `catalog:ranking:templateTopCoins:basic-v2` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Points | `catalog:ranking:templateTopPoints:basic-v2` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:prism-vertical` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Coins | `catalog:ranking:templateTopCoins:prism-vertical` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Points | `catalog:ranking:templateTopPoints:prism-vertical` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:prism-horizontal` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Coins | `catalog:ranking:templateTopCoins:prism-horizontal` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Points | `catalog:ranking:templateTopPoints:prism-horizontal` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:metall` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Coins | `catalog:ranking:templateTopCoins:metall` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Points | `catalog:ranking:templateTopPoints:metall` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:ljusring` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:ljusring:liggande` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:ljusring:staende` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:ljusring:vanster` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Like | `catalog:toplike:ljusring:hoger` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### VYRA TOP STREAK
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Clean Flip | `catalog:topstreak` | — ⚠️ | ✓ | 2026-10-19 | [#661](https://github.com/davidyakoop88-hub/vyra-production/pull/661) |
-| Top Streak · Design 1 | `catalog:topstreak:design:1` | — ⚠️ | ✓ | 2026-10-19 | [#661](https://github.com/davidyakoop88-hub/vyra-production/pull/661) |
-| Top Streak · Design 2 | `catalog:topstreak:design:2` | — ⚠️ | ✓ | 2026-10-19 | [#661](https://github.com/davidyakoop88-hub/vyra-production/pull/661) |
-| Top Streak · Design 3 | `catalog:topstreak:design:3` | — ⚠️ | ✓ | 2026-10-19 | [#661](https://github.com/davidyakoop88-hub/vyra-production/pull/661) |
+| Clean Flip | `catalog:topstreak` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Streak · Design 1 | `catalog:topstreak:design:1` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Streak · Design 2 | `catalog:topstreak:design:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Streak · Design 3 | `catalog:topstreak:design:3` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### FOLLOWER, LIKE & DIAMOND GOALS · 18 RÖRLIGA DESIGNER
 
@@ -122,37 +122,37 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Diamond Orbit | `catalog:socialgoal:diamonds:diamond-orbit:circle` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 | Diamond Rail | `catalog:socialgoal:diamonds:diamond-rail:landscape` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 | Diamond Tower | `catalog:socialgoal:diamonds:diamond-tower:portrait` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| Goal Pro · Rak bar | `catalog:pggoal:1` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
-| Goal Pro · Pill | `catalog:pggoal:2` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
-| Goal Pro · Ring | `catalog:pggoal:3` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
-| Goal Pro · Mätare | `catalog:pggoal:4` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
-| Goal Pro · Steg | `catalog:pggoal:5` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
-| Goal Pro · Bara siffra | `catalog:pggoal:6` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
-| Goal Pro · Stående | `catalog:pggoal:7` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
-| Goal Pro · Smal med pil | `catalog:pggoal:8` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
-| Goal Pro · Stående pill | `catalog:pggoal:9` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
+| Goal Pro · Rak bar | `catalog:pggoal:1` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Goal Pro · Pill | `catalog:pggoal:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Goal Pro · Ring | `catalog:pggoal:3` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Goal Pro · Mätare | `catalog:pggoal:4` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Goal Pro · Steg | `catalog:pggoal:5` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Goal Pro · Bara siffra | `catalog:pggoal:6` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Goal Pro · Stående | `catalog:pggoal:7` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Goal Pro · Smal med pil | `catalog:pggoal:8` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Goal Pro · Stående pill | `catalog:pggoal:9` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### FAN LEVEL 50 · MILSTOLPE
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Fan Level 50 | `catalog:fanlevel50:royal` | ✓ | ✓ | 2026-10-20 | [#666](https://github.com/davidyakoop88-hub/vyra-production/pull/666) |
+| Fan Level 50 | `catalog:fanlevel50:royal` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### FIREWORKS & BUBBLES · 3 DESIGNER
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Supernova | `catalog:giftfireworks:supernova` | ✓ | ✓ | 2026-11-12 | [#774](https://github.com/davidyakoop88-hub/vyra-production/pull/774) |
-| November | `catalog:giftfireworks:november` | ✓ | ✓ | 2026-11-12 | [#774](https://github.com/davidyakoop88-hub/vyra-production/pull/774) |
-| Gift Bubbles | `catalog:giftbubbles` | ✓ | ✓ | 2026-10-20 | [#663](https://github.com/davidyakoop88-hub/vyra-production/pull/663) |
+| Supernova | `catalog:giftfireworks:supernova` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| November | `catalog:giftfireworks:november` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Gift Bubbles | `catalog:giftbubbles` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### EGET INNEHÅLL
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Text | `catalog:custom:text` | ✓ | ✓ | 2026-11-07 | [#739](https://github.com/davidyakoop88-hub/vyra-production/pull/739) |
-| Bild | `catalog:custom:image` | ✓ | ✓ | 2026-11-07 | [#739](https://github.com/davidyakoop88-hub/vyra-production/pull/739) |
-| Video | `catalog:custom:video` | ✓ | ✓ | 2026-11-07 | [#739](https://github.com/davidyakoop88-hub/vyra-production/pull/739) |
+| Text | `catalog:custom:text` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Bild | `catalog:custom:image` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Video | `catalog:custom:video` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### LAST-X ALERTS · VARJE DESIGN SEPARAT
 
@@ -174,18 +174,18 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Royal Lion | `catalog:giftjar:lion` | ✓ | ✓ | 2026-10-20 | [#664](https://github.com/davidyakoop88-hub/vyra-production/pull/664) |
-| Ember Dragon | `catalog:giftjar:dragon` | ✓ | ✓ | 2026-10-20 | [#664](https://github.com/davidyakoop88-hub/vyra-production/pull/664) |
-| Phoenix Rise | `catalog:giftjar:phoenix` | ✓ | ✓ | 2026-10-20 | [#664](https://github.com/davidyakoop88-hub/vyra-production/pull/664) |
-| Midnight Panther | `catalog:giftjar:panther` | ✓ | ✓ | 2026-10-20 | [#664](https://github.com/davidyakoop88-hub/vyra-production/pull/664) |
-| Sapphire Peacock | `catalog:giftjar:peacock` | ✓ | ✓ | 2026-10-20 | [#664](https://github.com/davidyakoop88-hub/vyra-production/pull/664) |
+| Royal Lion | `catalog:giftjar:lion` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Ember Dragon | `catalog:giftjar:dragon` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Phoenix Rise | `catalog:giftjar:phoenix` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Midnight Panther | `catalog:giftjar:panther` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Sapphire Peacock | `catalog:giftjar:peacock` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### GUARDIAN EMBLEM
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Blå kristall | `catalog:guardianemblem:model:sapphire` | ✓ | ✓ | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
-| Grön aura | `catalog:guardianemblem:model:emerald` | ✓ | ✓ | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
+| Blå kristall | `catalog:guardianemblem:model:sapphire` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Grön aura | `catalog:guardianemblem:model:emerald` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### GIFT CAMPAIGN · LJUS OCH RÖRELSE
 
@@ -230,48 +230,48 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Inferno | `catalog:battlemvp:inferno` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Royal | `catalog:battlemvp:royal` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Cyber | `catalog:battlemvp:cyber` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Storm | `catalog:battlemvp:storm` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Aurora | `catalog:battlemvp:aurora` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Samurai | `catalog:battlemvp:samurai` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
+| Inferno | `catalog:battlemvp:inferno` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Royal | `catalog:battlemvp:royal` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Cyber | `catalog:battlemvp:cyber` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Storm | `catalog:battlemvp:storm` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Aurora | `catalog:battlemvp:aurora` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Samurai | `catalog:battlemvp:samurai` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### BATTLE MVP · FIRANDE · 9 KOREOGRAFIER
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Guldkrona | `catalog:battlemvp:celebration:gold-ribbon` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Lion Clash | `catalog:battlemvp:celebration:lion-clash` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Royal | `catalog:battlemvp:celebration:ram-royal` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Inferno | `catalog:battlemvp:celebration:ram-inferno` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Ice | `catalog:battlemvp:celebration:ram-ice` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Cyber | `catalog:battlemvp:celebration:ram-cyber` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Storm | `catalog:battlemvp:celebration:ram-storm` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Aurora | `catalog:battlemvp:celebration:ram-aurora` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Samurai | `catalog:battlemvp:celebration:ram-samurai` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
+| Guldkrona | `catalog:battlemvp:celebration:gold-ribbon` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Lion Clash | `catalog:battlemvp:celebration:lion-clash` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Royal | `catalog:battlemvp:celebration:ram-royal` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Inferno | `catalog:battlemvp:celebration:ram-inferno` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Ice | `catalog:battlemvp:celebration:ram-ice` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Cyber | `catalog:battlemvp:celebration:ram-cyber` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Storm | `catalog:battlemvp:celebration:ram-storm` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Aurora | `catalog:battlemvp:celebration:ram-aurora` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Samurai | `catalog:battlemvp:celebration:ram-samurai` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### Battle-paket · VIDEO FX · 9 paket
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Pink Princess · hela paketet | `catalog:glovesnipe:pinkPrincess:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| Royal Ruby · hela paketet | `catalog:glovesnipe:royalRuby:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| Cloud Fox · hela paketet | `catalog:glovesnipe:cloudFox:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| Neon Miami · hela paketet | `catalog:glovesnipe:neonMiami:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| Samurai Storm · hela paketet | `catalog:glovesnipe:samuraiStorm:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| Street Art · hela paketet | `catalog:glovesnipe:streetArt:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| Ice Frost · hela paketet | `catalog:glovesnipe:iceFrost:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| Jungle Spirit · hela paketet | `catalog:glovesnipe:jungleSpirit:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
-| Golden Holiday · hela paketet | `catalog:glovesnipe:goldenHoliday:pack:2` | — ⚠️ | ✓ | 2026-11-07 | [#738](https://github.com/davidyakoop88-hub/vyra-production/pull/738) |
+| Pink Princess · hela paketet | `catalog:glovesnipe:pinkPrincess:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Royal Ruby · hela paketet | `catalog:glovesnipe:royalRuby:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Cloud Fox · hela paketet | `catalog:glovesnipe:cloudFox:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Neon Miami · hela paketet | `catalog:glovesnipe:neonMiami:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Samurai Storm · hela paketet | `catalog:glovesnipe:samuraiStorm:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Street Art · hela paketet | `catalog:glovesnipe:streetArt:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Ice Frost · hela paketet | `catalog:glovesnipe:iceFrost:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Jungle Spirit · hela paketet | `catalog:glovesnipe:jungleSpirit:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Golden Holiday · hela paketet | `catalog:glovesnipe:goldenHoliday:pack:2` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### NEW FOLLOWER ALERT · 3 TEMAN
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Follower Spotlight · Gold | `catalog:followeralert:gold` | ✓ | ✓ | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
-| Follower Spotlight · Ocean | `catalog:followeralert:ocean` | ✓ | ✓ | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
-| Follower Spotlight · Blush | `catalog:followeralert:blush` | ✓ | ✓ | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
+| Follower Spotlight · Gold | `catalog:followeralert:gold` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Follower Spotlight · Ocean | `catalog:followeralert:ocean` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Follower Spotlight · Blush | `catalog:followeralert:blush` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### GIFTER LEVEL UP · VARJE MODELL SEPARAT
 
@@ -310,27 +310,27 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Heart Me Goal · Classic | `catalog:heartgoal:classic` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Dark | `catalog:heartgoal:dark` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Emerald | `catalog:heartgoal:emerald` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Galaxy | `catalog:heartgoal:galaxy` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Golden | `catalog:heartgoal:golden` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Ice | `catalog:heartgoal:ice` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Neon | `catalog:heartgoal:neon` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Ocean | `catalog:heartgoal:ocean` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Sakura | `catalog:heartgoal:sakura` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Frost | `catalog:heartgoal:frost` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Midnight | `catalog:heartgoal:midnight` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| Heart Me Goal · Citrus | `catalog:heartgoal:citrus` | ✓ | ✓ | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
+| Heart Me Goal · Classic | `catalog:heartgoal:classic` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Dark | `catalog:heartgoal:dark` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Emerald | `catalog:heartgoal:emerald` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Galaxy | `catalog:heartgoal:galaxy` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Golden | `catalog:heartgoal:golden` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Ice | `catalog:heartgoal:ice` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Neon | `catalog:heartgoal:neon` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Ocean | `catalog:heartgoal:ocean` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Sakura | `catalog:heartgoal:sakura` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Frost | `catalog:heartgoal:frost` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Midnight | `catalog:heartgoal:midnight` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Heart Me Goal · Citrus | `catalog:heartgoal:citrus` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### TOP GIFT · DESIGNVAL
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Top Gift · Design 1 | `catalog:topgift:premium:neon` | — ⚠️ | ✓ | 2026-10-19 | [#655](https://github.com/davidyakoop88-hub/vyra-production/pull/655) |
-| Top Gift · Design 2 | `catalog:topgift:premium:royal` | — ⚠️ | ✓ | 2026-10-19 | [#655](https://github.com/davidyakoop88-hub/vyra-production/pull/655) |
-| Top Gift · Design 3 | `catalog:topgift:premium:fokus` | ✓ | ✓ | 2026-10-19 | [#655](https://github.com/davidyakoop88-hub/vyra-production/pull/655) |
-| Top Gift · Design 4 | `catalog:ranking:templateTopCoins:signal-orbit` | — ⚠️ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
+| Top Gift · Design 1 | `catalog:topgift:premium:neon` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Gift · Design 2 | `catalog:topgift:premium:royal` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Gift · Design 3 | `catalog:topgift:premium:fokus` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Top Gift · Design 4 | `catalog:ranking:templateTopCoins:signal-orbit` | — ⚠️ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### TOP GIFTERS PODIUM · VARJE RAM SEPARAT
 
@@ -354,84 +354,84 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Boxgame-klocka | `catalog:boxgame` | ✓ | ✓ | 2026-10-25 | [#706](https://github.com/davidyakoop88-hub/vyra-production/pull/706) |
+| Boxgame-klocka | `catalog:boxgame` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### HJÄRTAN & MOLN
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Profilhjärtan | `catalog:heartcloud:profilhjartan` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| Fallande hjärtan | `catalog:heartcloud:fallande` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| Hjärtmoln | `catalog:heartcloud:hjartmoln` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| Glödande hjärtmoln | `catalog:heartcloud:glodande` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| Kristallhjärtan | `catalog:heartcloud:kristall` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| Stjärnstoft | `catalog:heartcloud:stjarnstoft` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| Blixtmoln | `catalog:heartcloud:blixt` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| Organiskt moln | `catalog:heartcloud:organiskt` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| Levande moln | `catalog:heartcloud:levande` | ✓ | ✓ | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
+| Profilhjärtan | `catalog:heartcloud:profilhjartan` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Fallande hjärtan | `catalog:heartcloud:fallande` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Hjärtmoln | `catalog:heartcloud:hjartmoln` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Glödande hjärtmoln | `catalog:heartcloud:glodande` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Kristallhjärtan | `catalog:heartcloud:kristall` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Stjärnstoft | `catalog:heartcloud:stjarnstoft` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Blixtmoln | `catalog:heartcloud:blixt` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Organiskt moln | `catalog:heartcloud:organiskt` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Levande moln | `catalog:heartcloud:levande` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### BERTIL PAKET
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Bertil paket | `catalog:vyrapaket:bertil` | ✓ | ✓ | 2026-11-23 | [#830](https://github.com/davidyakoop88-hub/vyra-production/pull/830) |
+| Bertil paket | `catalog:vyrapaket:bertil` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### CHATTAVATAR
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Chattavatar | `catalog:vyrapaket:chattavatar` | ✓ | ✓ | 2026-11-23 | [#830](https://github.com/davidyakoop88-hub/vyra-production/pull/830) |
-| Chattavatar 2 · helkropp | `catalog:vyrapaket:chattavatar:2` | ✓ | ✓ | 2026-11-23 | [#830](https://github.com/davidyakoop88-hub/vyra-production/pull/830) |
-| Chattavatar 3 · flanell | `catalog:vyrapaket:chattavatar:3` | ✓ | ✓ | 2026-11-23 | [#830](https://github.com/davidyakoop88-hub/vyra-production/pull/830) |
+| Chattavatar | `catalog:vyrapaket:chattavatar` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Chattavatar 2 · helkropp | `catalog:vyrapaket:chattavatar:2` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Chattavatar 3 · flanell | `catalog:vyrapaket:chattavatar:3` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### VIEWER SHOWCASE
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Name Takeover | `catalog:vyrapaket:showcase:takeover` | ✓ | ✓ | 2026-11-08 | [#742](https://github.com/davidyakoop88-hub/vyra-production/pull/742) |
-| Halo Reveal | `catalog:vyrapaket:showcase:halo` | ✓ | ✓ | 2026-11-08 | [#742](https://github.com/davidyakoop88-hub/vyra-production/pull/742) |
-| Spotlight Slide | `catalog:vyrapaket:showcase:spotlight` | ✓ | ✓ | 2026-11-08 | [#742](https://github.com/davidyakoop88-hub/vyra-production/pull/742) |
+| Name Takeover | `catalog:vyrapaket:showcase:takeover` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Halo Reveal | `catalog:vyrapaket:showcase:halo` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Spotlight Slide | `catalog:vyrapaket:showcase:spotlight` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### ENERGIMÄTARE
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Vital | `catalog:vyrapaket:energi:vital` | ✓ | ✓ | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
-| Arcade | `catalog:vyrapaket:energi:arcade` | ✓ | ✓ | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
-| Minimal | `catalog:vyrapaket:energi:minimal` | ✓ | ✓ | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
+| Vital | `catalog:vyrapaket:energi:vital` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Arcade | `catalog:vyrapaket:energi:arcade` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Minimal | `catalog:vyrapaket:energi:minimal` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### ORDJAKTEN
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Ordjakten | `catalog:vyrapaket:ordjakten` | ✓ | ✓ | 2026-11-23 | [#830](https://github.com/davidyakoop88-hub/vyra-production/pull/830) |
+| Ordjakten | `catalog:vyrapaket:ordjakten` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### QUIZ
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Quiz · Frågerad | `catalog:vyrapaket:quiz:fragerad` | ✓ | ✓ | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
-| Quiz · Spelkort | `catalog:vyrapaket:quiz:spelkort` | ✓ | ✓ | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
-| Quiz · Quiz Show | `catalog:vyrapaket:quiz:quizshow` | ✓ | ✓ | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
+| Quiz · Frågerad | `catalog:vyrapaket:quiz:fragerad` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Quiz · Spelkort | `catalog:vyrapaket:quiz:spelkort` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Quiz · Quiz Show | `catalog:vyrapaket:quiz:quizshow` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### SOCIAL-ALERT
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Social-alert · 1 · Glanskort | `catalog:socialalert:glans` | ✓ | ✓ | 2026-10-25 | [#707](https://github.com/davidyakoop88-hub/vyra-production/pull/707) |
-| Social-alert · 2 · Ikon som öppnas | `catalog:socialalert:kapsel` | ✓ | ✓ | 2026-10-25 | [#707](https://github.com/davidyakoop88-hub/vyra-production/pull/707) |
+| Social-alert · 1 · Glanskort | `catalog:socialalert:glans` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Social-alert · 2 · Ikon som öppnas | `catalog:socialalert:kapsel` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### SKATTKISTA · LIVE
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Skattkista | `catalog:skattkista:kista` | ✓ | ✓ | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
-| Skattkista · rad | `catalog:skattkista:pill` | ✓ | ✓ | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
+| Skattkista | `catalog:skattkista:kista` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Skattkista · rad | `catalog:skattkista:pill` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
 ### LÅTÖNSKNINGAR · LIVE
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Låtönskningar · YouTube | `catalog:latonskningar:youtube` | ✓ | ✓ | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
-| Låtönskningar · Spotify | `catalog:latonskningar:spotify` | ✓ | ✓ | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
+| Låtönskningar · YouTube | `catalog:latonskningar:youtube` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| Låtönskningar · Spotify | `catalog:latonskningar:spotify` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
