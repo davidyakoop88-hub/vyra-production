@@ -110,7 +110,9 @@ test('▶ Testa widget ger inte den riktiga portalen hjärtan, och stora hjärta
     await page.waitForTimeout(300);
     assert.equal(await page.$('.properties #lfpTest, .properties #lfpTestPop'), null, 'de gamla testknapparna är borta');
     await page.click('#pr-testspel');
-    await page.waitForTimeout(600);
+    // Vänta tills klonen faktiskt fått hjärtan i stället för en fast tid: 600 ms räckte inte på en
+    // långsam CI-löpare (#873, 2026-12-01). Kommer inga hjärtan alls faller asserten nedan som förut.
+    await page.waitForFunction(id => (VyraLikePortal.tillstand(id + '__prov') || {}).hjartan > 0, id, { timeout: 10000, polling: 50 }).catch(() => {});
     const efterTest = await page.evaluate(id => ({ riktig: VyraLikePortal.tillstand(id), klon: VyraLikePortal.tillstand(id + '__prov') }), id);
     assert.ok(efterTest.klon && efterTest.klon.hjartan > 0, '▶ Testa widget gav klonen inga hjärtan');
     assert.ok(!efterTest.riktig || efterTest.riktig.hjartan + efterTest.riktig.ko === 0, 'testet gav den riktiga portalen hjärtan');
