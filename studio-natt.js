@@ -6,8 +6,8 @@
 //   2. HEM: knapparna på sidan (overview-premium.js ritar den), telefonens exempel-iframe, och en
 //      omritning när LIVE startar eller slutar. "Just nu" uppdateras på plats, utan render().
 //   3. FLIKRADEN på telefon: Hem · LIVE · Scener · Mer. "Mer" öppnar samma meny som förut
-//      (vyra-mobil.js lådan), men som ett ark nerifrån — en tumme når den. Hamburgaren i
-//      sidhuvudet öppnar samma ark (tests/browser/studio-mobil.browser.test.js vaktar den).
+//      (vyra-mobil.js lådan från vänster). Hamburgaren i
+//      sidhuvudet öppnar samma låda (tests/browser/studio-mobil.browser.test.js vaktar den).
 //
 // Källorna är de som redan finns: VyraLive.tillstand() för LIVE, scenernas hjärtslag i localStorage
 // (samma som action-scenes.js), VyraMeny för Nytt. Inget här räknar eller hittar på en siffra.

@@ -405,15 +405,9 @@ html:not(.overlay-output) .natt-flikar { display: none; }
   html:not(.overlay-output) body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   html:not(.overlay-output) .vy-till-egenskaper { bottom: calc(72px + env(safe-area-inset-bottom)); background: var(--natt-knapp-rosa); border: 0; border-radius: var(--natt-radie-md); box-shadow: var(--natt-knapp-rosa-skugga); }
 
-  /* Menyn blir ett ark nerifrån, ovanför flikraden. Samma noder, samma klickhanterare. */
-  html:not(.overlay-output).vy-mobil body > aside {
-    top: auto !important; bottom: 0; left: 0; right: 0; width: 100% !important; height: auto !important; max-height: 82vh;
-    padding: 14px 16px calc(78px + env(safe-area-inset-bottom)); overflow: auto;
-    border-radius: 20px 20px 0 0; border-right: 0; box-shadow: 0 -1px 0 rgba(255, 255, 255, .08);
-    background: #0f0c11; transform: translateY(102%);
-  }
-  html:not(.overlay-output).vy-mobil.vy-meny-oppen body > aside { transform: none; }
-  html:not(.overlay-output).vy-mobil body > aside .sidebar-head { display: none; }
+  /* Menyn är vyra-mobil.js låda från vänster, som förut (studio-mobil.browser.test.js vaktar att ett
+     tryck utanför stänger den). Här får den bara nattens färger; Mer i flikraden öppnar samma låda. */
+  html:not(.overlay-output).vy-mobil body > aside { background: #0f0c11; padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   html:not(.overlay-output).vy-mobil body > aside :is(nav button, nav a, .aside-bottom > button) { min-height: 44px; font-size: 15px; }
   html:not(.overlay-output).vy-mobil .vy-meny-skugga { background: rgba(3, 2, 5, .82); }
 
