@@ -211,7 +211,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   assert.match(studio, /gift-event-images\.js\?v=20261121-3/);
   // Arten laddas ur media.js skriptsvans, efter fabriken — samma vag som fan och gifter.
   assert.match(read('media.js'), /streak-fas\.js\?v=20260923-1/);
-  assert.match(studio, /vyra-historik\.js\?v=20260818-scenbakgrund/);
+  assert.match(studio, /vyra-historik\.js\?v=20261202-lagerlista/);
   assert.match(studio, /stage-background\.js\?v=2/);
   // Bumpad 2026-10-18: ingen strackning langre (widgetScaleY migreras), generisk zoom, ny proportionslogik.
   // 20261019-1: Top Coins Halo/Signal Orbit — transformskalan komponeras in i rotationen (cssSkala).

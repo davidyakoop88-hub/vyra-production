@@ -35,6 +35,22 @@ test('LIVE-LAGER-papperskorgen satter avsiktsflaggan', () => {
     'flaggan satts efter save() — forsta sparningen gar utan avsikt');
 });
 
+// LAGERLISTAN (lagerlista.js, 2026-12-02) ersatter papperskorgen: Ta bort i radens ⋯-meny och
+// Delete/Backspace pa den valda widgeten gar bada genom taBort(). Media.js:s papperskorg ovan star
+// kvar som reserv tills lagerlista.js kommit i skript-svansen.
+test('lagerlistans Ta bort satter avsiktsflaggan, och tom-flaggan nar listan blir tom', () => {
+  const h = handtag(las('lagerlista.js'), 'function taBort(id) {', 1200);
+  assert.match(h, /window\.__vyraUserRemovedWidget\s*=\s*true/,
+    'Ta bort i lagerlistan sager inte till synken — serverns krympvakt svarar 409 pa varje sparning');
+  assert.match(h, /if \(!state\.widgets\.length\) window\.__vyraUserEmptiedWidgets\s*=\s*true/);
+  assert.ok(h.indexOf('__vyraUserRemovedWidget') < h.indexOf('save()'),
+    'flaggan satts efter save() — forsta sparningen gar utan avsikt');
+  // Bada vagarna (menyn och tangenten) gar genom samma handtag.
+  const k = las('lagerlista.js');
+  assert.match(k, /if \(m === 'bort'\) \{ taBort\(id\)/, 'menyns Ta bort gar forbi taBort()');
+  assert.match(k, /e\.preventDefault\(\);\s*taBort\(id\);/, 'Delete-tangenten gar forbi taBort()');
+});
+
 test('egenskapspanelens raderingsknapp satter avsiktsflaggan', () => {
   const h = handtag(las('studio.js'), "$('#del')&&($('#del').onclick=");
   assert.match(h, /__vyraUserRemovedWidget\s*=\s*true/);

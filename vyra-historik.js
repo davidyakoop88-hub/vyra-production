@@ -25,6 +25,11 @@
   var angraStack = [];
   var gorOmStack = [];
   var senast = null;
+  // Okar vid varje andring av stackarna (ny post, angra, gor om, tomning). lagerlista.js laser den
+  // for att veta att en borttagning fortfarande ar senaste posten innan dess Angra-knapp anropar
+  // angra() — annars hade knappen angrat nagot annat. Langden duger inte: vid taket ar den 50 fore
+  // och efter en ny post.
+  var andringar = 0;
 
   function proj() {
     try {
@@ -60,12 +65,14 @@
     if (angraStack.length > TAK) angraStack.shift();
     gorOmStack.length = 0;
     senast = nu;
+    andringar++;
     uppdateraKnappar();
   }
 
   async function aterstall(fran, till) {
     if (!fran.length || typeof save !== 'function') return;
     var mal = fran.pop();
+    andringar++;
     var nu = proj();
     if (nu !== null) till.push(nu);
     // senast satts till malet FORE save: notera() diffar mot senast och skapar darfor
@@ -84,6 +91,7 @@
     angraStack.length = 0;
     gorOmStack.length = 0;
     senast = null;
+    andringar++;
     uppdateraKnappar();
   });
 
@@ -127,5 +135,5 @@
   if (vyRot) new MutationObserver(synka).observe(vyRot, { childList: true, subtree: true });
   synka();
 
-  window.VyraHistorik = { length: function () { return angraStack.length; }, angra: angra, gorOm: gorOm, notera: notera };
+  window.VyraHistorik = { length: function () { return angraStack.length; }, version: function () { return andringar; }, angra: angra, gorOm: gorOm, notera: notera };
 })();

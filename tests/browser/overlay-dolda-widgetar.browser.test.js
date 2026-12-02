@@ -285,8 +285,8 @@ test('ogat visar widgeten igen och den syns i layouten', { skip }, async () => {
       w.x = 40; w.y = 30; w.hidden = true; state.widgets.push(w); selected = w.id; render();
       await new Promise(r => setTimeout(r, 300));
       const dold = window.__doldBox(w.id).synliga;
-      const rad = [...document.querySelectorAll('.live-layer-list [data-layer-id]')].find(a => a.dataset.layerId === w.id);
-      rad && rad.querySelector('.layer-eye').click();
+      const rad = [...document.querySelectorAll('.lagerlista-rader [data-layer-id]')].find(a => a.dataset.layerId === w.id);
+      rad && rad.querySelector('.lagerrad-oga').click();
       await new Promise(r => setTimeout(r, 300));
       return { dold, rad: !!rad, hidden: w.hidden, synlig: window.__doldBox(w.id).synliga };
     });

@@ -69,7 +69,7 @@ async function editorn() {
   await page.waitForTimeout(2500);
   await page.evaluate(() => window.VyraSessionState?.projectLocalSession?.());
   await seedaStudioState(page, 'catalog:topgift', { placering: { x: 40, y: 60 } });
-  await page.waitForFunction(() => !!document.querySelector('.live-layer-list .layer-lock'), null,
+  await page.waitForFunction(() => !!document.querySelector('.lagerlista .lagerrad-las'), null,
     { timeout: 15000, polling: 100 });
   return page;
 }
@@ -89,22 +89,23 @@ async function dra(page, id, dx, dy) {
   await page.waitForTimeout(200);
 }
 
-test('lagerraden är namn + tre ikoner (lås, öga, ta bort), och raden blir inte bredare', { skip }, async () => {
+// Lagerraden ritas sedan 2026-12-02 av lagerlista.js: bild + namn, sedan lås, öga och ⋯. ▲▼ och
+// papperskorgen ligger i ⋯-menyn (tests/browser/lagerlista.browser.test.js).
+test('lagerraden är namn + tre ikoner (lås, öga, ⋯), och raden blir inte bredare', { skip }, async () => {
   const page = await editorn();
   try {
     const m = await page.evaluate(() => {
-      const rad = document.querySelector('.live-layer-list article[data-layer-id]');
-      const barn = [...rad.children].map(n => n.className.split(' ')[0]);
+      const rad = document.querySelector('.lagerlista-rader .lagerrad');
+      const barn = [...rad.children].map(n => n.className.split(' ').pop());
       const r = rad.getBoundingClientRect(), lista = rad.parentElement.getBoundingClientRect();
       const rects = [...rad.children].map(n => n.getBoundingClientRect());
       const overlapp = rects.some((a, i) => rects.slice(i + 1).some(b => a.right > b.left + 0.5 && b.right > a.left + 0.5));
       return { barn, ryms: r.right <= lista.right + 0.5, overlapp,
-        titel: rad.querySelector('.layer-lock').title,
-        textIKnappar: [...rad.querySelectorAll('.layer-lock,.layer-eye,.layer-delete')].map(n => n.innerText.trim()).join(''),
-        bredder: [...rad.querySelectorAll('.layer-lock,.layer-eye,.layer-delete')].map(n => Math.round(n.getBoundingClientRect().width)) };
+        titel: rad.querySelector('.lagerrad-las').title,
+        textIKnappar: [...rad.querySelectorAll('.lagerrad-ik')].map(n => n.innerText.trim()).join(''),
+        bredder: [...rad.querySelectorAll('.lagerrad-ik')].map(n => Math.round(n.getBoundingClientRect().width)) };
     });
-    // layer-ordning = ▲▼ från widget-ordning.js (flytta fram/bak), före låset.
-    assert.deepEqual(m.barn, ['layer-select', 'layer-ordning', 'layer-lock', 'layer-eye', 'layer-delete']);
+    assert.deepEqual(m.barn, ['lagerrad-val', 'lagerrad-las', 'lagerrad-oga', 'lagerrad-mer']);
     assert.ok(m.ryms, 'raden ska rymmas i listan');
     assert.equal(m.overlapp, false, 'knapparna får inte överlappa');
     assert.equal(m.titel, 'Lås position och storlek');
@@ -117,19 +118,19 @@ test('ögat är öppet när widgeten syns och stängt när den är dold, och kli
   const page = await editorn();
   try {
     const oga = () => page.evaluate(() => {
-      const b = document.querySelector('.live-layer-list .layer-eye');
+      const b = document.querySelector('.lagerlista .lagerrad-oga');
       return { hidden: !!state.widgets[0].hidden, stangt: !b.querySelector('circle'), titel: b.title };
     });
     const fore = await oga();
     assert.equal(fore.hidden, false);
     assert.equal(fore.stangt, false, 'synlig widget = öppet öga');
     assert.match(fore.titel, /^Synlig/);
-    await page.click('.live-layer-list .layer-eye');
+    await page.click('.lagerlista .lagerrad-oga');
     await page.waitForFunction(() => state.widgets[0].hidden === true, null, { timeout: 5000 });
     const efter = await oga();
     assert.equal(efter.stangt, true, 'dold widget = stängt öga');
     assert.match(efter.titel, /^Dold/);
-    await page.click('.live-layer-list .layer-eye');
+    await page.click('.lagerlista .lagerrad-oga');
     await page.waitForFunction(() => !state.widgets[0].hidden, null, { timeout: 5000 });
     assert.equal((await oga()).stangt, false);
   } finally { await page.close(); }
@@ -139,7 +140,7 @@ test('en låst widget flyttar sig inte och fångar inte klick (går igenom), och
   const page = await editorn();
   try {
     const fore = await lage(page);
-    await page.click('.live-layer-list .layer-lock');
+    await page.click('.lagerlista .lagerrad-las');
     await page.waitForFunction(() => state.widgets[0].locked === true
       && !!document.querySelector('.canvas .widget.widget-last'), null, { timeout: 5000 });
 
@@ -163,7 +164,7 @@ test('en låst widget flyttar sig inte och fångar inte klick (går igenom), och
       .filter(n => getComputedStyle(n).display !== 'none').length, fore.id);
     assert.equal(handtag, 0, 'handtagen ska vara dolda på en låst widget');
 
-    await page.click('.live-layer-list .layer-lock');
+    await page.click('.lagerlista .lagerrad-las');
     await page.waitForFunction(() => !state.widgets[0].locked
       && !document.querySelector('.canvas .widget.widget-last'), null, { timeout: 5000 });
     await dra(page, fore.id, 120, 90);
@@ -183,7 +184,7 @@ test('genomslapp: klick och drag pa en last topp-widget nar widgeten under', { s
     await page.evaluate(() => window.VyraSessionState?.projectLocalSession?.());
     await seedaStudioState(page, ['catalog:topgift', 'catalog:toplike:center']);
     await page.waitForFunction(() => document.querySelectorAll('.canvas .widget[data-id]').length >= 2
-      && !!document.querySelector('.live-layer-list .layer-lock'), null, { timeout: 15000, polling: 100 });
+      && !!document.querySelector('.lagerlista .lagerrad-las'), null, { timeout: 15000, polling: 100 });
     // Lagg dem overlappande och ta reda pa vilken som RENDERAS overst i en gemensam punkt.
     const info = await page.evaluate(() => {
       state.widgets[0].x = 120; state.widgets[0].y = 160;
@@ -201,9 +202,9 @@ test('genomslapp: klick och drag pa en last topp-widget nar widgeten under', { s
       `testet behover tva overlappande widgetar i punkten: ${JSON.stringify(info)}`);
     // Las den OVERSTA via dess lagerrad.
     await page.evaluate(id => {
-      const rad = [...document.querySelectorAll('.live-layer-list article[data-layer-id]')]
+      const rad = [...document.querySelectorAll('.lagerlista-rader .lagerrad')]
         .find(r => r.dataset.layerId === id);
-      rad.querySelector('.layer-lock').click();
+      rad.querySelector('.lagerrad-las').click();
     }, info.topp);
     await page.waitForFunction(id => (state.widgets.find(w => w.id === id) || {}).locked === true,
       info.topp, { timeout: 5000 });
@@ -234,15 +235,15 @@ test('genomslapp haller aven for en widget med pointer-events:auto!important (La
     await page.evaluate(() => window.VyraSessionState?.projectLocalSession?.());
     await seedaStudioState(page, ['catalog:topgift', 'catalog:lastx:card']);
     await page.waitForFunction(() => document.querySelectorAll('.canvas .widget[data-id]').length >= 2
-      && !!document.querySelector('.live-layer-list .layer-lock'), null, { timeout: 15000, polling: 100 });
+      && !!document.querySelector('.lagerlista .lagerrad-las'), null, { timeout: 15000, polling: 100 });
     // Last-X (index 1) overst och overlappande, och MARKERAD sa .last-x-widget.selected{pe:auto!important} galler.
     // Last-X positionerar sig via egen layout (inte w.x/w.y), sa overlapp-geometri ar opalitlig i
     // testet. Genomslappet end-to-end bevisas av topgift+toplike-testet ovan; har verifieras den
     // strukturella forutsattningen for att det ska funka AVEN for last-x: klassen och pe:none.
     const top = await page.evaluate(() => { selected = state.widgets[1].id; render(); return state.widgets[1].id; });
     await page.evaluate(id => {
-      const rad = [...document.querySelectorAll('.live-layer-list article[data-layer-id]')].find(r => r.dataset.layerId === id);
-      rad.querySelector('.layer-lock').click();
+      const rad = [...document.querySelectorAll('.lagerlista-rader .lagerrad')].find(r => r.dataset.layerId === id);
+      rad.querySelector('.lagerrad-las').click();
     }, top);
     await page.waitForFunction(id => (state.widgets.find(w => w.id === id) || {}).locked === true, top, { timeout: 5000 });
     // Bugg #4+#5 (uppmatt 2026-09-27): last-x renderas via egen vag och fick ALDRIG widget-last, sa
@@ -268,7 +269,7 @@ test('overlayn ritar den låsta widgeten som vanligt och ser aldrig låset', { s
     await sida.waitForTimeout(1500);
     const m = await sida.evaluate(() => ({
       last: document.querySelectorAll('.widget-last').length,
-      knappar: document.querySelectorAll('.layer-lock').length,
+      knappar: document.querySelectorAll('.layer-lock, .lagerrad-las').length,
       synlig: getComputedStyle(document.querySelector('[data-id="lw1"]')).display !== 'none'
     }));
     assert.equal(m.synlig, true, 'den låsta widgeten ska synas i sändningen');

@@ -1,9 +1,10 @@
 'use strict';
 // FLYTTA FRAM / BAK (widget-ordning.js). Davids önskan 2026-10-26: Top Like ska kunna läggas över molnet.
 //
-// VAD PROVET MÄTER. Två överlappande widgetar i studion. ▲ på den som ligger under ska lägga den överst
-// i målningsordningen (document.elementsFromPoint mitt i överlappet), ▼ ska lägga tillbaka den, och
-// lagerraden ska rymmas utan att knapparna överlappar.
+// VAD PROVET MÄTER. Två överlappande widgetar i studion. "Flytta upp" i radens ⋯-meny på den som ligger
+// under ska lägga den överst i målningsordningen (document.elementsFromPoint mitt i överlappet), "Flytta
+// ner" ska lägga tillbaka den, och lagerraden ska rymmas utan att knapparna överlappar. ▲/▼ på raden
+// ersattes av menyn 2026-12-02 (lagerlista.js); logiken är fortfarande widget-ordning.js flytta().
 const test = require('node:test'), assert = require('node:assert/strict');
 const path = require('path'), http = require('http'), fs = require('fs');
 
@@ -44,7 +45,7 @@ test.after(async () => {
   if (server) await new Promise(r => server.close(r));
 });
 
-test('▲ lägger den undre widgeten överst, ▼ lägger tillbaka den, och raden rymms', { skip, timeout: 60000 }, async () => {
+test('Flytta upp lägger den undre widgeten överst, Flytta ner lägger tillbaka den, och raden rymms', { skip, timeout: 60000 }, async () => {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   try {
     await page.goto(`${bas}/studio.html?open=layout`, { waitUntil: 'load' });
@@ -53,7 +54,7 @@ test('▲ lägger den undre widgeten överst, ▼ lägger tillbaka den, och rade
     await page.evaluate(() => window.VyraSessionState?.projectLocalSession?.());
     await seedaStudioState(page, ['catalog:topgift', 'catalog:toplike:center']);
     await page.waitForFunction(() => document.querySelectorAll('.canvas .widget[data-id]').length >= 2
-      && !!document.querySelector('.live-layer-list .layer-ordning'), null, { timeout: 15000, polling: 100 });
+      && document.querySelectorAll('.lagerlista-rader .lagerrad').length >= 2, null, { timeout: 15000, polling: 100 });
 
     const toppen = () => page.evaluate(() => {
       const r = document.querySelector(`.canvas .widget[data-id="${state.widgets[1].id}"]`).getBoundingClientRect();
@@ -71,16 +72,22 @@ test('▲ lägger den undre widgeten överst, ▼ lägger tillbaka den, och rade
     assert.ok(ids.includes(fore), `en av widgetarna ska ligga överst: ${fore}`);
     const under = ids.find(id => id !== fore);
 
-    await page.click(`.live-layer-list article[data-layer-id="${under}"] .layer-fram`);
-    await page.waitForFunction(id => state.widgets.find(w => w.id === id).layer === 2, under, { timeout: 5000 });
-    assert.equal(await toppen(), under, '▲ ska lägga den undre överst');
+    // Inga ▲/▼ på raden längre.
+    assert.equal(await page.locator('.lagerlista .layer-fram, .lagerlista .layer-bak, .lagerlista .layer-ordning').count(), 0);
 
-    await page.click(`.live-layer-list article[data-layer-id="${under}"] .layer-bak`);
+    await page.click(`.lagerrad[data-layer-id="${under}"] .lagerrad-mer`);
+    await page.click('.lagerlista-meny [data-m="upp"]');
+    await page.waitForFunction(id => state.widgets.find(w => w.id === id).layer === 2, under, { timeout: 5000 });
+    assert.equal(await toppen(), under, 'Flytta upp ska lägga den undre överst');
+
+    await page.click(`.lagerrad[data-layer-id="${under}"] .lagerrad-mer`);
+    assert.equal(await page.locator('.lagerlista-meny [data-m="upp"]').isDisabled(), true, 'den översta kan inte flyttas upp');
+    await page.click('.lagerlista-meny [data-m="ner"]');
     await page.waitForFunction(id => state.widgets.find(w => w.id === id).layer === 1, under, { timeout: 5000 });
-    assert.equal(await toppen(), fore, '▼ ska lägga tillbaka den');
+    assert.equal(await toppen(), fore, 'Flytta ner ska lägga tillbaka den');
 
     const rad = await page.evaluate(() => {
-      const rad = document.querySelector('.live-layer-list article[data-layer-id]');
+      const rad = document.querySelector('.lagerlista-rader .lagerrad');
       const r = rad.getBoundingClientRect(), lista = rad.parentElement.getBoundingClientRect();
       const rects = [...rad.children].map(n => n.getBoundingClientRect());
       const overlapp = rects.some((a, i) => rects.slice(i + 1).some(b => a.right > b.left + 0.5 && b.right > a.left + 0.5));
@@ -102,7 +109,7 @@ test('listan står i stapelordning och följer drag och Ctrl+↑/↓', { skip, t
     await page.waitForTimeout(2500);
     await page.evaluate(() => window.VyraSessionState?.projectLocalSession?.());
     await seedaStudioState(page, ['catalog:topgift', 'catalog:toplike:center', 'catalog:topgift']);
-    await page.waitForFunction(() => document.querySelectorAll('.live-layer-list article[data-layer-id]').length >= 3,
+    await page.waitForFunction(() => document.querySelectorAll('.lagerlista-rader .lagerrad').length >= 3,
       null, { timeout: 15000, polling: 100 });
 
     const ids = await page.evaluate(() => {
@@ -110,14 +117,14 @@ test('listan står i stapelordning och följer drag och Ctrl+↑/↓', { skip, t
       save(); render();
       return state.widgets.map(w => w.id);
     });
-    const lista = () => page.evaluate(() => [...document.querySelectorAll('.live-layer-list article[data-layer-id]')].map(r => r.dataset.layerId));
+    const lista = () => page.evaluate(() => [...document.querySelectorAll('.lagerlista-rader .lagerrad')].map(r => r.dataset.layerId));
     const stapel = () => page.evaluate(() => state.widgets.slice().sort((a, b) => (a.layer || 1) - (b.layer || 1)).map(w => w.id).reverse());
     const [a, b, c] = ids;
     assert.deepEqual(await lista(), [c, b, a], 'översta lagret först');
 
     // Dra a (längst ner) och släpp den på övre halvan av c (översta raden): a läggs längst fram.
-    await page.dragAndDrop(`.live-layer-list article[data-layer-id="${a}"] .layer-select`,
-      `.live-layer-list article[data-layer-id="${c}"]`, { targetPosition: { x: 20, y: 3 } });
+    await page.dragAndDrop(`.lagerrad[data-layer-id="${a}"] .lagerrad-val`,
+      `.lagerrad[data-layer-id="${c}"]`, { targetPosition: { x: 20, y: 3 } });
     await page.waitForFunction(id => state.widgets.find(w => w.id === id).layer === 3, a, { timeout: 5000 });
     assert.deepEqual(await stapel(), [a, c, b]);
     assert.deepEqual(await lista(), [a, c, b], 'listan följer draget');
