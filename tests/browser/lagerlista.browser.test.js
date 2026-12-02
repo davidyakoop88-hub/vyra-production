@@ -135,7 +135,10 @@ test('Ta bort sätter avsiktsflaggan, och Ångra återställer genom vyra-histor
     assert.ok(efter.v > v0, 'borttagningen ska ha blivit en post i historiken');
 
     await page.click('.lagerlista-angra-knapp');
-    await page.waitForFunction(id => state.widgets.some(w => w.id === id), offer, { timeout: 5000 });
+    // Ångra ritar om listan efter att historiken lagt tillbaka läget; på en tungt lastad maskin
+    // kan raden komma ett par hundra ms efter state, så båda inväntas.
+    await page.waitForFunction(id => state.widgets.some(w => w.id === id) && !!document.querySelector(`.lagerrad[data-layer-id="${id}"]`)
+      && !document.querySelector('.lagerlista-angra-knapp'), offer, { timeout: 15000 });
     const tillbaka = await page.evaluate(id => ({
       v: VyraHistorik.version(), stack: VyraHistorik.length(), antal: state.widgets.length, ordning: state.widgets.map(w => w.id),
       rad: !!document.querySelector(`.lagerrad[data-layer-id="${id}"]`), angra: document.querySelector('.lagerlista-angra').innerText.trim()
