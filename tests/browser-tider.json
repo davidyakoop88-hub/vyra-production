@@ -90,6 +90,7 @@
     "livesession-uppstartslucka.browser.test.js": 18,
     "login-slapp-in.browser.test.js": 13,
     "meny-yta.browser.test.js": 20,
+    "studio-meny.browser.test.js": 25,
     "mock-backend.browser.test.js": 34,
     "nav-state.browser.test.js": 46,
     "navigation-keeps-pages.browser.test.js": 3,

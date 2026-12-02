@@ -667,8 +667,27 @@
     } catch (e) {}
   });
 
+  // ÄR DET HÄR NAMNET EN RIKTIG TITTARE? live-zero-state.js nollar i OBS varje namn som står i dess
+  // lista över exempelnamn (Leo, Emma, Sara, Alex ...) — de som widgetarnas demodata bär. Men det är
+  // också vanliga riktiga namn: en tittare som hette Leo och blev Top Gift fick namnet suddat i
+  // overlayn hela sändningen, eftersom nollningen körs sändningen ut och skrev tomt varje gång den
+  // här filen skrev "leo" (uppmätt 2026-12-02). Svaret kommer härifrån, där de riktiga tittarna finns:
+  // sändningens räknare, Top Gift-rekordet och dagshistoriken bakom periodvalen. Jämförelsen är
+  // skiftlägesokänslig och utan inledande @, samma normalisering som nollningens.
+  const normNamn = t => String(t || '').trim().toLowerCase().replace(/^@/, '');
+  function arRiktigt(text) {
+    const n = normNamn(text);
+    if (!n) return false;
+    const traffar = (username, t) => normNamn(username) === n || normNamn(t && t.name) === n;
+    if (senasteTopGift && normNamn(senasteTopGift.name) === n) return true;
+    if (Object.entries(totals).some(([u, t]) => traffar(u, t))) return true;
+    return Object.values(dailyTotals).some(bucket => bucket && typeof bucket === 'object'
+      && Object.entries(bucket).some(([u, t]) => traffar(u, t)));
+  }
+
   window.VyraLeaderboard = {
     getTop: (metric = 'likes', count = 10) => sortedTop(metric).slice(0, count),
+    arRiktigt,
     remove: username => { if (totals[username]) { totals[username].present = false; rord(true, true); } },
     // Hur mycket TikTok inte skickade: faktorn topplistan skalar likes med, och underlaget för den.
     likeTackning: () => ({ faktor: likeFaktor(), mottaget: rum.mottaget, rummetSteg: rum.start === null ? 0 : rum.senast - rum.start })
