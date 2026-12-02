@@ -19,6 +19,8 @@
         "studio.html",
         "studio.js",
         "studio.css",
+        "studio-meny.js",
+        "studio-meny.css",
         "landing-hamta.js",
         "vyra-matning.js",
         "layout.html",
@@ -73,6 +75,8 @@
       ],
       "tester": [
         "tests/rebind-after-late-scripts.test.js",
+        "tests/studio-meny.test.js",
+        "tests/browser/studio-meny.browser.test.js",
         "tests/widget-las.test.js",
         "tests/browser/widget-las.browser.test.js",
         "tests/widget-ordning.test.js",

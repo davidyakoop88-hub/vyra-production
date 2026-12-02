@@ -135,7 +135,7 @@ test('SV i sidhuvudet återställer svenskan utan omladdning', { skip, timeout: 
       tryckt: document.querySelector('.studio-sprakval button[data-sprak="sv"]').getAttribute('aria-pressed'),
     }));
     assert.deepEqual(await las(), { lang: 'sv', lagrat: 'sv', titel: 'Inställningar', smula: 'VYRA / INSTÄLLNINGAR',
-      nav: 'Översikt', grupp: 'Kärna', tryckt: 'true' });
+      nav: 'Översikt', grupp: 'Sändning', tryckt: 'true' });
     assert.deepEqual(await svenskKvarEngelska(page), []);
   } finally { await context.close() }
 });
