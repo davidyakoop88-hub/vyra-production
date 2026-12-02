@@ -421,9 +421,11 @@
 }
 
 /* ---------- Riktningsväxeln (rankingMirror) — bara riktningen vänds, ingen omdesign ---------- */
-.widget.vyra-toplike.rk6.ranking-mirrored:is(.rk6-voltage,.rk6-basic-v2,.rk6-prism-vertical) .toplike-row{direction:rtl}
-.widget.vyra-toplike.rk6.ranking-mirrored:is(.rk6-voltage,.rk6-basic-v2,.rk6-prism-vertical) .toplike-row>*{direction:ltr}
-.widget.vyra-toplike.rk6.ranking-mirrored:is(.rk6-basic-v2,.rk6-prism-vertical) .rk6-namn{align-items:flex-end;text-align:right}
+/* Guld · Silver · Brons (metall) är också en lista och vänds likadant. Den saknades här, så kryssrutan
+   Spegla riktningen ändrade fältet men inte widgeten (panelgranskningen 2026-12-02). */
+.widget.vyra-toplike.rk6.ranking-mirrored:is(.rk6-voltage,.rk6-basic-v2,.rk6-prism-vertical,.rk6-metall) .toplike-row{direction:rtl}
+.widget.vyra-toplike.rk6.ranking-mirrored:is(.rk6-voltage,.rk6-basic-v2,.rk6-prism-vertical,.rk6-metall) .toplike-row>*{direction:ltr}
+.widget.vyra-toplike.rk6.ranking-mirrored:is(.rk6-basic-v2,.rk6-prism-vertical,.rk6-metall) .rk6-namn{align-items:flex-end;text-align:right}
 .widget.vyra-toplike.rk6.ranking-mirrored.rk6-basic-v2 .toplike-row>em{justify-self:end!important}
 .widget.vyra-toplike.rk6.ranking-mirrored.rk6-basic-v2 .rk6-led{background:linear-gradient(270deg,#ffe9a8,#d4af37,transparent)}
 .widget.vyra-toplike.rk6.ranking-mirrored:is(.rk6-prism-horizontal,.rk6-celestial,.rk6-royal-rose) .rk6-lista{flex-direction:row-reverse}

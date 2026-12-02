@@ -1845,7 +1845,7 @@ Promise.resolve().then(()=>{
   // Premium-renderarna ersatter de klassiska renderarna. Den har maste bytas nar
   // premium-final.* andras; annars kan en cachead gammal renderer rita grunddesignen
   // samtidigt som panelen redan erbjuder de nya stilnamnen.
-  const version='20261201-1';
+  const version='20261202-1';
   ['premium-final.css','runtime-controls.css','guardian-emblem-models.css','goal-motion.css','topgift-designer.css'].forEach(href=>{
     if(document.querySelector('link[href^="'+href+'"]'))return;
     const css=document.createElement('link');
@@ -2085,3 +2085,7 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // och telefonens flikrad. Stilmallen länkas sist i studio.html; saknas länken läggs den till här.
 // Varken skriptet eller stilmallen laddas i overlay-läget.
 Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let lank=()=>{if(!document.querySelector('link[data-studio-natt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-natt.css?v=20261202-1';css.dataset.studioNatt='1';document.head.append(css)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lank,{once:true});else lank();let js=document.createElement('script');js.src='studio-natt.js?v=20261202-1';document.body.append(js)});
+// Markeringen pa duken (2026-12-02): drag inom den valdas ram, Alt-klick till widgeten under,
+// piltangenter, den valda overst i editorn, X/Y i synliga px och rullning till handtagen.
+// Bara editorn: i overlay-laget laddas den inte alls.
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let js=document.createElement('script');js.src='widget-markering.js?v=20261202-1';document.body.append(js)});

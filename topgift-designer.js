@@ -99,7 +99,13 @@
     if (w.theme === 'neon') {
       // Design 1: kronan i en höjdlös behållare före bilden, och klassen som slår på fri gåva och strålar.
       // Kronan står där rubriken stod, så kryssrutan Rubrik slår av och på den.
-      html = html.replace('premium-topgift topgift-neon', 'premium-topgift topgift-neon tgd1');
+      // Kryssrutorna Visa gåva, Visa profilbild och Visa namn samt Textstil ritas inte av
+      // premium-final.js (panelgranskningen 2026-12-02: fältet ändrades, widgeten stod still). Samma
+      // klasser som Design 2 och 3; reglerna för Design 1 står i topgift-designer.css.
+      const utan1 = [['showGift', 'utan-gava'], ['showProfile', 'utan-profil'], ['showDataName', 'utan-namn'], ['showDataValue', 'utan-varde']]
+        .filter(([k]) => w[k] === false).map(([, c]) => ' ' + c).join('');
+      html = html.replace('premium-topgift topgift-neon', 'premium-topgift topgift-neon tgd1' + utan1);
+      html = html.replace('style="', 'style="font-style:' + (w.fontStyle === 'italic' ? 'italic' : 'normal') + ';');
       // Kronan väljs i panelen (tgdKrona, vyra-topgift-panel.js). Bara id:n ur listan blir en sökväg;
       // allt annat — ett gammalt eller manipulerat värde — blir standardkronan.
       const kronor = (window.VyraTopGiftKronor || []).map(k => k[0]);
