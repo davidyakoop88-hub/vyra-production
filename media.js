@@ -2077,3 +2077,7 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // Lägger reglagen i familjernas panelposter och märker widgetens rotnod ytterst i wh-kedjan; en
 // orörd widget får ingen klass och ritas exakt som förut. Laddas även i overlay-laget.
 Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-bildrad.css?v=20261023-1';css.dataset.vyBildrad='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-bildrad.js?v=20261108-1';document.body.append(js)});
+// Markeringen pa duken (2026-12-02): drag inom den valdas ram, Alt-klick till widgeten under,
+// piltangenter, den valda overst i editorn, X/Y i synliga px och rullning till handtagen.
+// Bara editorn: i overlay-laget laddas den inte alls.
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let js=document.createElement('script');js.src='widget-markering.js?v=20261202-1';document.body.append(js)});
