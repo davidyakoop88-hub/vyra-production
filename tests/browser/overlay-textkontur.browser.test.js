@@ -184,3 +184,52 @@ test('overlay: Top Streak-räknaren i gradient blir ingen svart klump', { skip }
   assert.equal(m.flagga, '1', 'räknaren fick ingen kontur alls');
   assert.match(m.filter, /drop-shadow/, `konturen ska ligga som drop-shadow på gradienten: ${m.filter}`);
 });
+
+// SKYDDSNÄTET (2026-12-02). Top Streak-felet ovan kom från vår egen kontur, men samma klump uppstår
+// om en STILMALL ger ett barn i gradienttext en skugga — då ser harKontur() en "kontur" och lämnar
+// elementet. Provet bygger mönstret själv (ingen katalognyckel har det idag) så att nästa widget
+// som skrivs så fångas av overlayn i stället för i en sändning: barnet ska tappa skuggan, även
+// barnbarnet, och gradienten ska få konturen.
+test('overlay: skugga från stilmall på text i ärvd gradient släcks automatiskt', { skip }, async () => {
+  const sida = await oppna('studio.html?overlay=1');
+  const m = await sida.evaluate(async () => {
+    state.widgets.length = 0;
+    const w = window.VyraWidgets.create('catalog:battlemvp:aurora');
+    w.x = 40; w.y = 30; state.widgets.push(w); selected = null; render();
+    await new Promise(r => setTimeout(r, 400));
+    const rot = document.querySelector('[data-id="' + w.id + '"]');
+    const stil = document.createElement('style');
+    stil.textContent = '.klumpprov{background:linear-gradient(#fff,#ff7a9c);-webkit-background-clip:text;background-clip:text;color:transparent;font:800 40px sans-serif}'
+      + '.klumpprov span{color:inherit;-webkit-text-fill-color:inherit}.klumpprov .kb,.klumpprov .ki{text-shadow:0 2px 6px #000}';
+    document.head.append(stil);
+    const g = document.createElement('div');
+    g.className = 'klumpprov';
+    g.innerHTML = '×<span class="kb">42</span> <span><span class="ki">STREAK</span></span>';
+    rot.append(g);
+    await new Promise(r => setTimeout(r, 300));
+    const skugga = s => getComputedStyle(g.querySelector(s)).textShadow;
+    const fyll = s => getComputedStyle(g.querySelector(s)).webkitTextFillColor;
+    return { fyll: [fyll('.kb'), fyll('.ki')], b: skugga('.kb'), i: skugga('.ki'), filter: getComputedStyle(g).filter, flagga: g.dataset.vyraKontur || null };
+  });
+  await sida.close();
+  assert.deepEqual(m.fyll, ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'], 'kontrollmätning: barnen ska ärva den genomskinliga fyllningen');
+  assert.equal(m.b, 'none', `barnet behöll sin skugga — svart klump: ${m.b}`);
+  assert.equal(m.i, 'none', `barnbarnet behöll sin skugga — svart klump: ${m.i}`);
+  assert.equal(m.flagga, '1', 'gradienten fick ingen kontur');
+  assert.match(m.filter, /drop-shadow/, `konturen ska ligga på gradienten: ${m.filter}`);
+});
+
+test('studio: skyddsnätet rör inte studion', { skip }, async () => {
+  const sida = await oppna('studio.html');
+  const n = await sida.evaluate(async () => {
+    const g = document.createElement('div');
+    g.setAttribute('data-id', 'klumpprov-studio');
+    g.innerHTML = '<div style="-webkit-background-clip:text;background-clip:text;color:transparent;background:linear-gradient(#fff,#f0f)"><b style="text-shadow:0 2px 6px #000">7</b></div>';
+    document.body.append(g);
+    await new Promise(r => setTimeout(r, 300));
+    return { skugga: getComputedStyle(g.querySelector('b')).textShadow, klump: document.querySelectorAll('[data-vyra-klump]').length };
+  });
+  await sida.close();
+  assert.equal(n.klump, 0, 'skyddsnätet körde i studion');
+  assert.notEqual(n.skugga, 'none', 'studions skugga släcktes');
+});
