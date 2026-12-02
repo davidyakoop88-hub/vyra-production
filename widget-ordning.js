@@ -21,19 +21,35 @@
 
   const lagerAv = w => Number(w && w.layer) || 1;
 
-  // Ren funktion: returnerar { andrad, plats, antal } och skriver om layer på widgetarna i listan.
+  // Ren funktion: returnerar { andrad, plats, antal, forbi } och skriver om layer på widgetarna i listan.
   // steg: 1 = fram, -1 = bak, 'topp' = längst fram, 'botten' = längst bak.
-  function ordna(widgets, id, steg) {
+  //
+  // ETT TRYCK SKA SYNAS (2026-12-02, David: "man måste trycka flera gånger på samma widget tills man
+  // får den där man vill ha den"). Uppmätt i studion: Top Gift längst bak under Fan Level 50 med tre
+  // widgetar emellan som inte rör dem krävde FYRA tryck på ▲, och de tre första ändrade ingenting på
+  // skärmen - de bytte bara plats med widgetar på andra sidan duken. Med `overlappar(a, b)` hoppar ett
+  // steg förbi allt som inte ligger på widgeten och landar direkt framför (bakom) närmaste widget som
+  // gör det. Rör ingen annan widget den finns inget synligt att vinna: då ett vanligt steg som förut,
+  // så att listans ordning fortfarande går att ändra. Utan `overlappar` är beteendet det gamla.
+  function ordna(widgets, id, steg, overlappar) {
     const stapel = stapelAv(widgets);
     const fran = stapel.findIndex(w => w.id === id);
     if (fran < 0) return { andrad: false, plats: 0, antal: stapel.length };
     const sist = stapel.length - 1;
-    const till = steg === 'topp' ? sist : steg === 'botten' ? 0 : Math.max(0, Math.min(sist, fran + steg));
+    let till = steg === 'topp' ? sist : steg === 'botten' ? 0 : Math.max(0, Math.min(sist, fran + steg));
+    let forbi = null;
+    if ((steg === 1 || steg === -1) && typeof overlappar === 'function') {
+      for (let j = fran + steg; j >= 0 && j <= sist; j += steg) {
+        let ror = false;
+        try { ror = !!overlappar(stapel[fran], stapel[j]) } catch (_) {}
+        if (ror) { till = j; forbi = stapel[j]; break }
+      }
+    }
     const [w] = stapel.splice(fran, 1);
     stapel.splice(till, 0, w);
     let andrad = false;
     stapel.forEach((x, i) => { if (x.layer !== i + 1) { x.layer = i + 1; andrad = true } });
-    return { andrad: andrad || till !== fran, flyttad: till !== fran, plats: till + 1, antal: stapel.length };
+    return { andrad: andrad || till !== fran, flyttad: till !== fran, plats: till + 1, antal: stapel.length, forbi };
   }
 
   // Stapeln nerifrån och upp: lägre lager först, vid lika lager DOM-ordningen.
@@ -82,11 +98,25 @@
   const namnPa = w => typeof liveLayerName === 'function' ? liveLayerName(w) : 'Widgeten';
   const lageText = r => r.plats === r.antal ? 'längst fram' : r.plats === 1 ? 'längst bak' : `lager ${r.plats} av ${r.antal}`;
 
+  // Ligger två widgetar på varandra på duken? Mäts på de ritade lådorna i editorn, så att skala och
+  // rotation räknas med. En widget som inte är ritad räknas som att den inte rör något.
+  function lada(id) {
+    const el = document.querySelector(`.canvas .widget[data-id="${String(id).replace(/["\\]/g, '')}"]`);
+    const r = el && el.getBoundingClientRect();
+    return r && r.width > 0 && r.height > 0 ? r : null;
+  }
+  function overlappar(a, b) {
+    const ra = lada(a && a.id), rb = lada(b && b.id);
+    if (!ra || !rb) return false;
+    return Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left) > 1
+      && Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > 1;
+  }
+
   function flytta(id, steg) {
     const widgetar = allaWidgetar();
     const w = widgetar.find(x => x && x.id === id);
     if (!w) return;
-    const r = ordna(widgetar, id, steg);
+    const r = ordna(widgetar, id, steg, overlappar);
     const namn = namnPa(w);
     if (!r.flyttad) {
       // Omnumreringen kan ändå ha gjort ett lika-lager uttryckligt: spara och rita om då.
@@ -97,7 +127,7 @@
     }
     if (typeof save === 'function') save();
     if (typeof render === 'function') render();
-    if (typeof toast === 'function') toast(`${namn} ligger nu ${lageText(r)}`);
+    if (typeof toast === 'function') toast(r.forbi ? `${namn} ligger nu ${steg === 1 ? 'framför' : 'bakom'} ${namnPa(r.forbi)}` : `${namn} ligger nu ${lageText(r)}`);
   }
 
   function slapp(id, malId, ovanfor) {
