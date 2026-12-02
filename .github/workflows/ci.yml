@@ -161,6 +161,39 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
 
+      # FFMPEG FÖR VIDEOSYNEN. ubuntu-latest har ingen ffmpeg, och tests/video-syn.test.js hoppade
+      # därför tyst över ALLA sina prov här (upptäckt 2026-12-01 av en oberoende granskning) —
+      # gröna i CI utan att ha körts. Provet kräver nu ffmpeg när CI är satt, så det här steget
+      # är inte valfritt. Tre försök, bara mot spegelns nätfel: ett paket som inte finns ska falla.
+      # TAK PER FÖRSÖK (2026-12-01): steget tar ~20 s, men i körning 46698317785 stannade spegeln
+      # och första försöket åt upp stegets alla 6 minuter innan omförsöket ens började — samma
+      # mönster som scripts/cjk-typsnitt.sh beskriver. Varje försök har nu ett eget tak, så en
+      # spegel som stannar ger ett nytt försök i stället för ett rött bygge.
+      # CACHAD SEDAN 2026-12-01 — se scripts/ffmpeg-ci.sh. Nyckeln bär löparens avbild, så att cachen
+      # alltid innehåller exakt de paket som saknas på just den avbilden.
+      - name: 'Video · ffmpeg-nyckel'
+        id: ffmpeg-nyckel
+        run: echo "nyckel=ffmpeg-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: 'Video · ffmpeg ur cachen'
+        id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/vyra-ffmpeg
+          key: ${{ steps.ffmpeg-nyckel.outputs.nyckel }}
+
+      - name: 'Video · ffmpeg'
+        timeout-minutes: 9
+        run: bash scripts/ffmpeg-ci.sh
+
+      - name: 'Video · spara ffmpeg i cachen'
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/vyra-ffmpeg
+          key: ${{ steps.ffmpeg-nyckel.outputs.nyckel }}
+
       # Billigast forst, sa ett brutet kontrakt namnges innan hela sviten hinner koras. Alla tre
       # stegen kor filer ur tests/, sa `npm test` tacker dem redan — de tva forsta finns for att
       # felet ska ha ett NAMN i CI-vyn, inte for att ge extra tackning. Kostar ~1 s.
@@ -259,6 +292,40 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+
+      # FFMPEG FÖR VIDEOSYNEN. ubuntu-latest har ingen ffmpeg, och tests/video-syn.test.js och
+      # tests/browser/video-syn-inspelning.browser.test.js hoppade
+      # därför tyst över ALLA sina prov här (upptäckt 2026-12-01 av en oberoende granskning) —
+      # gröna i CI utan att ha körts. Provet kräver nu ffmpeg när CI är satt, så det här steget
+      # är inte valfritt. Tre försök, bara mot spegelns nätfel: ett paket som inte finns ska falla.
+      # TAK PER FÖRSÖK (2026-12-01): steget tar ~20 s, men i körning 46698317785 stannade spegeln
+      # och första försöket åt upp stegets alla 6 minuter innan omförsöket ens började — samma
+      # mönster som scripts/cjk-typsnitt.sh beskriver. Varje försök har nu ett eget tak, så en
+      # spegel som stannar ger ett nytt försök i stället för ett rött bygge.
+      # CACHAD SEDAN 2026-12-01 — se scripts/ffmpeg-ci.sh. Nyckeln bär löparens avbild, så att cachen
+      # alltid innehåller exakt de paket som saknas på just den avbilden.
+      - name: 'Video · ffmpeg-nyckel'
+        id: ffmpeg-nyckel
+        run: echo "nyckel=ffmpeg-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: 'Video · ffmpeg ur cachen'
+        id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/vyra-ffmpeg
+          key: ${{ steps.ffmpeg-nyckel.outputs.nyckel }}
+
+      - name: 'Video · ffmpeg'
+        timeout-minutes: 9
+        run: bash scripts/ffmpeg-ci.sh
+
+      - name: 'Video · spara ffmpeg i cachen'
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/vyra-ffmpeg
+          key: ${{ steps.ffmpeg-nyckel.outputs.nyckel }}
 
       - name: 'Lackage · riktig webblasare (del ${{ matrix.del }} av 6)'
         run: npm run test:browser:skarva -- ${{ matrix.del }} 6

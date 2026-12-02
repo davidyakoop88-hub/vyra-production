@@ -24,6 +24,11 @@ set -eu
 KAT="${VYRA_CJK_KAT:-$HOME/.cache/vyra-cjk}"
 mkdir -p "$KAT"
 
+# EN STANNAD SPEGEL BRYTS EFTER 30 S (2026-12-01). apt väntade annars tyst tills stegets tak tog slut;
+# nu ger ingen data på 30 s ett fel och apt försöker själv igen. Gäller resten av jobbet (även ffmpeg).
+echo 'Acquire::http::Timeout "30"; Acquire::https::Timeout "30"; Acquire::Retries "3";' \
+  | sudo tee "${VYRA_APT_CONF:-/etc/apt/apt.conf.d/99vyra-natfel}" > /dev/null
+
 giltig() { ls "$KAT"/fonts-noto-cjk_*.deb > /dev/null 2>&1 && dpkg-deb --info "$KAT"/fonts-noto-cjk_*.deb > /dev/null 2>&1; }
 
 if giltig; then
@@ -44,8 +49,11 @@ else
   giltig || { echo 'CJK-typsnittet gick inte att hämta på tre försök.'; exit 1; }
 fi
 
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --allow-downgrades \
-  "$KAT"/fonts-noto-cjk_*.deb
+# DPKG, INTE APT (uppmätt 2026-12-01). apt-get install med den cachade .deb-filen valde samma version
+# ur Ubuntus källa i stället — "Need to get 61.2 MB … Get:2 http://…archive.ubuntu.com…" — så cachen
+# skyddade aldrig mot spegeln, och två körningar fastnade i 15 minuter fast loggen sa "ur cachen".
+# Paketet har inga beroenden (bara Suggests), så dpkg -i installerar filen utan nätverk.
+sudo dpkg -i "$KAT"/fonts-noto-cjk_*.deb
 fc-cache -f > /dev/null
 echo "CJK-typsnitt på plats:"
 fc-list | grep -i "noto sans cjk" | head -3
