@@ -100,6 +100,7 @@
     ogaAv: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
     las: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     olast: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></svg>',
+    grepp: '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg>',
     mer: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>'
   };
 
@@ -118,6 +119,11 @@
     return null;
   }
   const bildFor = w => miniatyr(w && (w.createdFrom || w.catalogKey), katalogBild);
+  // Raden: galleriets designbilder först (de visar exakt designen och fyller en ruta). Annars en
+  // nedskalad stillbild av widgeten själv från duken (fyllTummar). Katalogkorten i overlay-preview.js
+  // är breda kort med mycket luft - i 32 px blev de "en liten ikon på svart" (granskning 2026-12-02),
+  // så de används bara när widgeten inte går att klona.
+  const galleriBild = w => miniatyr(w && (w.createdFrom || w.catalogKey), null);
   // Stapeln översta först: samma sortering som målningen (widget-ordning.js stapelAv).
   function overstForst() {
     const o = ordning();
@@ -133,15 +139,17 @@
 
   // ---- Listan ----------------------------------------------------------------------------------
   function radHtml(w, namn, arVald) {
-    const dold = !!w.hidden, last = w.locked === true, bild = bildFor(w);
+    const dold = !!w.hidden, last = w.locked === true, bild = galleriBild(w);
     const under = (dold ? '<small class="lagerrad-dold">Dold för publiken</small>' : '') +
       (last ? '<small class="lagerrad-last">Låst på plats</small>' : '');
+    const lasText = last ? 'Lås upp' : 'Lås position';
     return `<li class="lagerrad${arVald ? ' vald' : ''}${dold ? ' dold' : ''}${last ? ' last' : ''}" data-layer-id="${esc(w.id)}">` +
+      `<span class="lagerrad-grepp" title="Dra för att ändra ordning">${IK.grepp}</span>` +
       `<button type="button" class="lagerrad-val" aria-current="${arVald ? 'true' : 'false'}">` +
-        `<span class="lagerrad-tumme">${bild ? `<img src="${esc(bild)}" alt="" loading="lazy" decoding="async">` : ''}</span>` +
+        `<span class="lagerrad-tumme" data-sprak-orort>${bild ? `<img src="${esc(bild)}" alt="" loading="lazy" decoding="async">` : ''}</span>` +
         `<span class="lagerrad-namn"><b data-sprak-orort>${esc(namn)}</b>${under}</span>` +
       `</button>` +
-      `<button type="button" class="lagerrad-ik lagerrad-las${last ? ' pa' : ''}" aria-pressed="${last}" title="${last ? 'Lås upp position och storlek' : 'Lås position och storlek'}" aria-label="${last ? 'Lås upp position och storlek' : 'Lås position och storlek'}">${last ? IK.las : IK.olast}</button>` +
+      `<button type="button" class="lagerrad-ik lagerrad-las${last ? ' pa' : ''}" aria-pressed="${last}" title="${lasText}" aria-label="${lasText}">${last ? IK.las : IK.olast}</button>` +
       `<button type="button" class="lagerrad-ik lagerrad-oga${dold ? ' av' : ''}" aria-pressed="${!dold}" title="${dold ? 'Dold för publiken — klicka för att visa' : 'Synlig för publiken — klicka för att dölja'}" aria-label="${dold ? 'Dold för publiken — klicka för att visa' : 'Synlig för publiken — klicka för att dölja'}">${dold ? IK.ogaAv : IK.oga}</button>` +
       `<button type="button" class="lagerrad-ik lagerrad-mer" aria-haspopup="menu" aria-expanded="false" title="Fler val" aria-label="Fler val">${IK.mer}</button>` +
     `</li>`;
@@ -191,6 +199,7 @@
 
     const lista = panel.querySelector('.lagerlista-rader');
     if (lista) {
+      fyllTummar(lista);
       lista.scrollTop = rullat;
       bindRader(lista);
       const o = ordning();
@@ -277,6 +286,8 @@
         if (meny && meny.dataset.for === id) { stangMeny(true); return }
         oppnaMeny(id, mer);
       };
+      const grepp = rad.querySelector('.lagerrad-grepp');
+      if (grepp) pekDrag(lista, rad, grepp);
       rad.addEventListener('mouseenter', () => markera(id));
       rad.addEventListener('mouseleave', () => markera(null));
       rad.addEventListener('focusin', () => markera(id));
@@ -292,6 +303,166 @@
     if (typeof render === 'function') render();
     const namn = radNamn(widgetar(), namnAv).get(String(id)) || namnAv(w);
     if (typeof toast === 'function') toast(w.hidden ? namn + ' är dold för publiken men kvar i lager' : namn + ' är synlig för publiken');
+  }
+
+  // ---- Miniatyr: en stillbild av widgetens nod från duken ---------------------------------------
+  // Klonen görs om bara när widgetens eget state ändrats (nyckeln nedan); annars flyttas samma nod in
+  // i den nya raden. Läge, lager, lås och synlighet ändrar inte utseendet och räknas inte.
+  // Animationerna står stilla (inline !important i byggKlon), och klonen har inga id, inget
+  // data-id och är inert - inget skript som letar efter widgetens nod kan hitta den.
+  const klonar = new Map();                       // id -> { nyckel, nod }
+  const UTAN = new Set(['x', 'y', 'layer', 'locked', 'hidden']);
+  function klonNyckel(w) {
+    try { return JSON.stringify(w, (k, v) => (UTAN.has(k) ? undefined : v)) } catch (_) { return null }
+  }
+  // Mätning och byggande är skilda åt: först läses alla lådor (en layout), sedan klonas och sätts
+  // allt in (bara skrivningar). Varvat hade varje widget tvingat fram en egen layout.
+  function matLador(widgetarAttMata) {
+    const canvas = document.querySelector('.editor-shell .canvas');
+    const ut = new Map();
+    if (!canvas) return ut;
+    for (const w of widgetarAttMata) {
+      const el = lada(w.id);
+      if (!el) continue;
+      const r = w.hidden || el.classList.contains('widget-hidden') ? matDold(el) : el.getBoundingClientRect();
+      if (r && r.width && r.height) ut.set(String(w.id), { el, box: iDuken(canvas, r) });
+    }
+    return ut;
+  }
+  function byggKlon(el, box) {
+    const k = el.cloneNode(true);
+    k.querySelectorAll('script,iframe,audio,[class*="handle"]').forEach(n => n.remove());
+    for (const n of [k, ...k.querySelectorAll('[id],[data-id],[for],[name],[tabindex],video')]) {
+      n.removeAttribute('id');
+      n.removeAttribute('data-id');
+      n.removeAttribute('for');
+      n.removeAttribute('name');
+      n.removeAttribute('tabindex');
+      if (n.tagName === 'VIDEO') { n.removeAttribute('autoplay'); n.preload = 'none' }
+    }
+    // Widgetarnas egna animationer har ofta !important med hög specificitet (uppmätt: Top Likes metall,
+    // ranking-sixpack.css) och går före varje regel i lagerlista.css. Inline !important går före allt.
+    for (const n of [k, ...k.querySelectorAll('*')]) {
+      n.style.setProperty('animation-play-state', 'paused', 'important');
+      n.style.setProperty('animation-delay', '-30s', 'important');
+    }
+    k.classList.remove('selected', 'widget-hidden', 'widget-last');
+    k.setAttribute('inert', '');
+    const s = k.style;
+    s.removeProperty('display');
+    s.removeProperty('visibility');
+    s.setProperty('position', 'absolute');
+    s.setProperty('left', '0');
+    s.setProperty('top', '0');
+    s.setProperty('margin', '0');
+    const ram = document.createElement('span');
+    ram.className = 'lagerrad-klon';
+    ram.setAttribute('aria-hidden', 'true');
+    ram.style.width = box.w + 'px';
+    ram.style.height = box.h + 'px';
+    ram.append(k);
+    skalaKlon(ram, box);
+    return ram;
+  }
+  // Rutans storlek står i lagerlista.css (32 px, 40 px på telefon) och läses inte ur layouten.
+  const TUMME = () => (document.documentElement.classList.contains('vy-mobil') ? 40 : 32);
+  function skalaKlon(ram, box) {
+    // Mellan "får plats" och "fyller": en bred eller hög widget blir inte ett streck i rutan.
+    ram.style.transform = `translate(-50%,-50%) scale(${TUMME() / Math.sqrt(box.w * box.h)})`;
+  }
+  function fyllTummar(lista) {
+    const finns = new Set(), att = [];
+    lista.querySelectorAll(':scope>.lagerrad').forEach(rad => {
+      const id = rad.dataset.layerId;
+      finns.add(id);
+      const plats = rad.querySelector('.lagerrad-tumme');
+      const w = hitta(id);
+      if (!w || !plats || plats.firstChild) return;
+      const nyckel = klonNyckel(w);
+      const post = klonar.get(id);
+      att.push({ id, w, plats, nyckel, post: post && nyckel && post.nyckel === nyckel ? post : null });
+    });
+    for (const id of [...klonar.keys()]) if (!finns.has(id)) klonar.delete(id);
+    const matt = matLador(att.filter(a => !a.post).map(a => a.w));
+    const nya = [];
+    for (const a of att) {
+      if (!a.post) {
+        const m = matt.get(a.id);
+        if (!m) {
+          const reserv = bildFor(a.w);
+          if (reserv) a.plats.innerHTML = `<img src="${esc(reserv)}" alt="" loading="lazy" decoding="async">`;
+          continue;
+        }
+        a.post = { nyckel: a.nyckel, nod: byggKlon(m.el, m.box), box: m.box };
+        klonar.set(a.id, a.post);
+        nya.push(a.id);
+      }
+      a.plats.append(a.post.nod);
+    }
+    if (nya.length) senare(nya);
+  }
+  // Bilder och inträdesanimationer på duken blir klara efter render(): en ny stillbild en gång strax
+  // efteråt, samlat för alla nya, och bara för widgetar som fortfarande ser likadana ut.
+  let senareTimer = null;
+  const senareIds = new Set();
+  function senare(ids) {
+    ids.forEach(id => senareIds.add(id));
+    if (senareTimer) return;
+    senareTimer = setTimeout(() => {
+      senareTimer = null;
+      const lista = [...senareIds].map(id => ({ id, post: klonar.get(id), w: hitta(id) }))
+        .filter(x => x.post && x.w && x.post.nod.isConnected && klonNyckel(x.w) === x.post.nyckel);
+      senareIds.clear();
+      const matt = matLador(lista.map(x => x.w));
+      for (const x of lista) {
+        const m = matt.get(x.id);
+        if (!m) continue;
+        const ny = byggKlon(m.el, m.box);
+        x.post.nod.replaceWith(ny);
+        x.post.nod = ny;
+        x.post.box = m.box;
+      }
+    }, 1500);
+  }
+
+  // ---- Dra i handtaget på pekskärm ------------------------------------------------------------
+  // Musen drar hela raden med HTML5-dra (widget-ordning.js draOchSlapp). Pekskärmar skickar inga
+  // dragstart, så handtaget följer fingret själv och lämnar över till samma slapp().
+  function pekDrag(lista, rad, grepp) {
+    grepp.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') return;
+      const o = ordning();
+      if (!o || !o.slapp) return;
+      e.preventDefault();
+      const id = rad.dataset.layerId;
+      let mal = null, ovan = false;
+      try { grepp.setPointerCapture(e.pointerId) } catch (_) {}
+      rad.classList.add('drar');
+      const rensa = () => lista.querySelectorAll('.drop-ovan,.drop-under').forEach(n => n.classList.remove('drop-ovan', 'drop-under'));
+      const flytt = ev => {
+        const under = document.elementFromPoint(ev.clientX, ev.clientY);
+        const r = under && under.closest && under.closest('.lagerlista-rader>[data-layer-id]');
+        rensa();
+        mal = r && r !== rad && lista.contains(r) ? r : null;
+        if (!mal) return;
+        const b = mal.getBoundingClientRect();
+        ovan = ev.clientY < b.top + b.height / 2;
+        mal.classList.add(ovan ? 'drop-ovan' : 'drop-under');
+      };
+      const slut = ev => {
+        grepp.removeEventListener('pointermove', flytt);
+        grepp.removeEventListener('pointerup', slut);
+        grepp.removeEventListener('pointercancel', slut);
+        rad.classList.remove('drar');
+        rensa();
+        if (ev.type !== 'pointerup' || !mal) return;
+        const a = hitta(id), b = hitta(mal.dataset.layerId);
+        if (a && b) o.slapp(a.id, b.id, ovan);
+      };
+      grepp.addEventListener('pointermove', flytt);
+      grepp.addEventListener('pointerup', slut);
+      grepp.addEventListener('pointercancel', slut);
+    });
   }
 
   // ---- Ta bort + Ångra -------------------------------------------------------------------------
@@ -333,12 +504,20 @@
     if (!ruta) return;
     if (!angra) { ruta.innerHTML = ''; ruta.classList.remove('syns'); return }
     ruta.classList.add('syns');
+    ruta.classList.remove('gar');
+    // Stapeln längst ner krymper under de fem sekunderna (lagerlista.css, klassen "gar").
     ruta.innerHTML = `<span><b data-sprak-orort>${esc(angra.namn)}</b> togs bort</span>` +
-      (angraGiltig() ? '<button type="button" class="lagerlista-angra-knapp">Ångra</button>' : '');
+      (angraGiltig() ? '<button type="button" class="lagerlista-angra-knapp">Ångra</button>' : '') +
+      '<i class="lagerlista-angra-tid" aria-hidden="true"></i>';
     const knapp = ruta.querySelector('button');
     if (knapp) knapp.onclick = angraBort;
+    // En omritning mitt i nedräkningen: stapeln fortsätter där den var, den börjar inte om.
+    if (angra.timer && angra.start) {
+      ruta.querySelector('.lagerlista-angra-tid').style.animationDelay = -(performance.now() - angra.start) + 'ms';
+      ruta.classList.add('gar');
+    }
     // Står pekaren eller fokus på raden går klockan inte; den börjar om när man lämnar den.
-    ruta.onmouseenter = ruta.onfocusin = () => { if (!angra) return; angra.pausad = true; clearTimeout(angra.timer); angra.timer = null };
+    ruta.onmouseenter = ruta.onfocusin = () => { if (!angra) return; angra.pausad = true; clearTimeout(angra.timer); angra.timer = null; ruta.classList.remove('gar') };
     ruta.onmouseleave = ruta.onfocusout = e => {
       if (!angra || (e && e.relatedTarget && ruta.contains(e.relatedTarget))) return;
       angra.pausad = false;
@@ -349,6 +528,15 @@
   function startaAngraKlocka() {
     if (!angra || angra.timer || angra.pausad) return;
     const denna = angra;
+    const ruta = document.querySelector('.lagerlista-angra.syns');
+    angra.start = performance.now();
+    if (ruta) {
+      const tid = ruta.querySelector('.lagerlista-angra-tid');
+      if (tid) tid.style.animationDelay = '0ms';
+      ruta.classList.remove('gar');
+      void ruta.offsetWidth;
+      ruta.classList.add('gar');
+    }
     angra.timer = setTimeout(() => { if (angra === denna) { angra = null; ritaAngra() } }, ANGRA_MS);
   }
 
@@ -396,14 +584,24 @@
       post('botten', 'Lägg underst', '', underst) +
       '<hr>' +
       post('bort', 'Ta bort', 'Delete', false, ' class="bort"');
+    // Telefon: ett ark från skärmens underkant med widgetens namn överst. En meny vid knappen täckte
+    // namnen på raderna ovanför när den fick öppnas uppåt (granskning 2026-12-02).
+    const ark = document.documentElement.classList.contains('vy-mobil');
+    if (ark) {
+      meny.classList.add('ark');
+      const namn = radNamn(widgetar(), namnAv).get(String(id)) || '';
+      meny.insertAdjacentHTML('afterbegin', `<p class="lagerlista-meny-namn" data-sprak-orort>${esc(namn)}</p>`);
+    }
     document.body.append(meny);
-    // Fast position under knappen, inom fönstret.
-    const r = knapp.getBoundingClientRect(), mw = meny.offsetWidth, mh = meny.offsetHeight;
-    let left = Math.min(r.right - mw, innerWidth - mw - 8);
-    let top = r.bottom + 4;
-    if (top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 4);
-    meny.style.left = Math.max(8, left) + 'px';
-    meny.style.top = top + 'px';
+    if (!ark) {
+      // Fast position under knappen, inom fönstret.
+      const r = knapp.getBoundingClientRect(), mw = meny.offsetWidth, mh = meny.offsetHeight;
+      let left = Math.min(r.right - mw, innerWidth - mw - 8);
+      let top = r.bottom + 4;
+      if (top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+      meny.style.left = Math.max(8, left) + 'px';
+      meny.style.top = top + 'px';
+    }
     knapp.setAttribute('aria-expanded', 'true');
     meny._knapp = knapp;
     meny.addEventListener('click', e => {
@@ -418,7 +616,7 @@
     });
     meny.addEventListener('keydown', menyTangent);
     const forsta = meny.querySelector('button:not([disabled])');
-    if (forsta) forsta.focus();
+    if (forsta) forsta.focus({ focusVisible: !ark });
   }
 
   function menyTangent(e) {
@@ -610,6 +808,13 @@
     if (!r || !r.width) return;
     ruta(lager, 'lager-hover', iDuken(canvas, r));
   }
+
+  // Telefon: duken är dold (display:none) medan fliken Lager är vald, och då går inga lådor att mäta.
+  // När fliken Duk väljs (vyra-mobil.js sätter data-vy-yta) ritas spöken och ram om.
+  try {
+    new MutationObserver(() => { if (document.documentElement.dataset.vyYta === 'duk') requestAnimationFrame(duken) })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-vy-yta'] });
+  } catch (_) {}
 
   // ---- Installation ----------------------------------------------------------------------------
   // media.js anropar mountLiveLayers() vid namn i sitt bind-omslag, så en ny tilldelning räcker.

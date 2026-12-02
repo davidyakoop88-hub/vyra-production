@@ -2057,7 +2057,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra
 // LAGERLISTAN I LAYOUT (2026-12-02). lagerlista.js ersatter mountLiveLayers() ovan med listan ur
 // Davids godkanda mockup; funktionen ovan ar reserven tills filen kommit. "Visa alla" ar borta ur
 // bada: den gjorde varje dold widget synlig i sandningen med ett klick. Aldrig i overlay-laget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-2';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261202-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-3';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261202-2';document.body.append(js)});
 // Ett sidbyte i sidomenyn borjar overst pa den nya sidan med fokus pa rubriken (granskning
 // 2026-10-17 F09). Beror inte pa ordningen: vyra-sidbyte.js lyssnar pa klick i dokumentet.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra-sidbyte.js?v=20261020-1';document.body.append(js)});
@@ -2068,7 +2068,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='ae-d
 // layoutlaget (granskning 2026-10-18 F05). Beror inte pa ordningen: vyra-mobil.js tittar pa #view
 // med en MutationObserver och laser VyraZoom forst nar duken ska anpassas. Stilmallen laddas inte
 // alls i overlay-laget, och skriptet ritar ingenting dar.
-Promise.resolve().then(()=>{if(!new URLSearchParams(location.search).has('overlay')&&!document.querySelector('link[data-vy-mobil]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-mobil.css?v=20261202-1';css.dataset.vyMobil='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-mobil.js?v=20261020-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(!new URLSearchParams(location.search).has('overlay')&&!document.querySelector('link[data-vy-mobil]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-mobil.css?v=20261202-2';css.dataset.vyMobil='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-mobil.js?v=20261020-1';document.body.append(js)});
 // Automationer: tomt lage, "Ny automation" oppnar en dialog i stallet for att lagga in en hardkodad
 // rad, och varje rad gar att andra och ta bort (slutgranskning 2026-10-20 C-005). Ersatter vyns
 // renderare och kedjar bind(); laddas inte alls i overlay-laget.

@@ -301,3 +301,174 @@ test('overlay-läget: ingen lagerlista, inga markeringar och den dolda widgeten 
     assert.ok(ut.dold.length > 0 && ut.dold.every(Boolean), 'den dolda widgeten syns i overlayn');
   } finally { await page.close(); }
 });
+
+// ---- Granskningen av bilderna (2026-12-02, andra varvet) ------------------------------------------
+// Svarta miniatyrer, knappen under listan på telefon, Ångra som såg ut som en rad, låset som såg
+// avstängt ut, inget som visade att raderna går att dra, och en vald rad som liknade en fokusring.
+
+test('miniatyren: en stilla klon av widgeten utan id, gjord om bara när widgetens state ändras', { skip, timeout: 90000 }, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    const ids = await oppnaLayout(page);
+    const topLikes = ids[2];
+    const sel = `.lagerrad[data-layer-id="${topLikes}"] .lagerrad-tumme`;
+    await page.waitForSelector(`${sel} .lagerrad-klon`, { timeout: 10000 });
+    const fore = await page.evaluate(([sel, n]) => {
+      const t = document.querySelector(sel), k = t.querySelector('.lagerrad-klon'), r = k.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      return {
+        idIListan: document.querySelectorAll('.lagerlista [id]').length,
+        dataIdIListan: document.querySelectorAll('.lagerlista [data-id]').length,
+        widgetarPaDuken: document.querySelectorAll('.canvas .widget[data-id]').length,
+        inert: k.firstElementChild.hasAttribute('inert'),
+        spelar: [...k.querySelectorAll('*')].map(n => getComputedStyle(n)).filter(cs => cs.animationName !== 'none' && cs.animationPlayState.split(',').some(x => x.trim() === 'running')).length,
+        animerade: [...k.querySelectorAll('*')].filter(n => getComputedStyle(n).animationName !== 'none').length,
+        // Klonen fyller rutan någorlunda - inte en prick mitt i det svarta.
+        tackning: Math.min(r.width, tr.width) * Math.min(r.height, tr.height) / (tr.width * tr.height),
+        n
+      };
+    }, [sel, ids.length]);
+    assert.equal(fore.idIListan, 0, 'klonen får inte ta med id-attribut');
+    assert.equal(fore.dataIdIListan, 0, 'klonen får inte ta med data-id: skript som letar efter widgetens nod hade hittat den');
+    assert.equal(fore.widgetarPaDuken, fore.n);
+    assert.equal(fore.inert, true);
+    assert.equal(fore.spelar, 0, 'inga animationer ska gå i miniatyren');
+    assert.ok(fore.tackning > 0.4, `miniatyren täcker bara ${Math.round(fore.tackning * 100)} % av rutan`);
+
+    // Samma state: samma nod flyttas in i den nya raden.
+    await page.evaluate(s => { window.__klon = document.querySelector(s + ' .lagerrad-klon'); render() }, sel);
+    await page.waitForFunction(s => !!document.querySelector(s + ' .lagerrad-klon'), sel, { timeout: 5000 });
+    assert.equal(await page.evaluate(s => document.querySelector(s + ' .lagerrad-klon') === window.__klon, sel), true,
+      'render() utan ändring ska inte klona widgeten igen');
+    // Flytt på duken ändrar inte utseendet: fortfarande samma nod.
+    await page.evaluate(id => { state.widgets.find(w => w.id === id).x += 30; render() }, topLikes);
+    assert.equal(await page.evaluate(s => document.querySelector(s + ' .lagerrad-klon') === window.__klon, sel), true);
+    // Storleken ändrar utseendet: ny klon.
+    await page.evaluate(id => { const w = state.widgets.find(w => w.id === id); w.widgetScale = (Number(w.widgetScale) || 1) * 0.8; render() }, topLikes);
+    await page.waitForFunction(s => !!document.querySelector(s + ' .lagerrad-klon'), sel, { timeout: 5000 });
+    assert.equal(await page.evaluate(s => document.querySelector(s + ' .lagerrad-klon') === window.__klon, sel), false,
+      'en ändrad widget ska få en ny miniatyr');
+  } finally { await page.close(); }
+});
+
+test('raden: lås med text, draghandtag, vald rad utan lila och Ångra med egen yta och nedräkning', { skip, timeout: 90000 }, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    const ids = await oppnaLayout(page);
+    await page.evaluate(id => { selected = id; render() }, ids[1]);
+    await page.waitForSelector(`.lagerrad.vald[data-layer-id="${ids[1]}"]`, { timeout: 5000 });
+    await page.mouse.move(700, 880);
+    const rad = await page.evaluate(id => {
+      const r = document.querySelector(`.lagerrad[data-layer-id="${id}"]`), l = r.querySelector('.lagerrad-las'), g = r.querySelector('.lagerrad-grepp');
+      const bg = getComputedStyle(r).backgroundColor.match(/[\d.]+/g).map(Number);
+      return { titel: l.title, aria: l.getAttribute('aria-label'), las: Number(getComputedStyle(l).opacity), grepp: g && g.title, bg };
+    }, ids[1]);
+    assert.equal(rad.titel, 'Lås position');
+    assert.equal(rad.aria, 'Lås position');
+    assert.ok(rad.las >= 0.7, `olåst lås har opacitet ${rad.las}: det ser avstängt ut`);
+    assert.equal(rad.grepp, 'Dra för att ändra ordning');
+    const [r, g, b, a = 1] = rad.bg;
+    assert.ok(a > 0.05, 'vald rad ska ha en egen yta');
+    assert.ok(Math.max(r, g, b) - Math.min(r, g, b) < 12, `vald rad ska vara neutral, inte lila: rgb(${r},${g},${b})`);
+
+    await page.click(`.lagerrad[data-layer-id="${ids[1]}"] .lagerrad-las`);
+    await page.waitForFunction(id => document.querySelector(`.lagerrad[data-layer-id="${id}"] .lagerrad-las`)?.title === 'Lås upp', ids[1], { timeout: 5000 });
+
+    await page.mouse.move(700, 880);
+    await page.evaluate(id => VyraLagerlista.taBort(id), ids[2]);
+    await page.waitForFunction(() => document.querySelector('.lagerlista-angra.syns.gar'), null, { timeout: 5000 });
+    const angra = await page.evaluate(() => {
+      const ruta = document.querySelector('.lagerlista-angra'), tid = ruta.querySelector('.lagerlista-angra-tid');
+      const rad = document.querySelector('.lagerlista-rader .lagerrad:not(.vald)');
+      return {
+        anim: getComputedStyle(tid).animationName, langd: getComputedStyle(tid).animationDuration,
+        hojd: tid.getBoundingClientRect().height,
+        rutaBg: getComputedStyle(ruta).backgroundColor, radBg: getComputedStyle(rad).backgroundColor,
+        skugga: getComputedStyle(ruta).boxShadow
+      };
+    });
+    assert.equal(angra.anim, 'lagerlista-angra-tid');
+    assert.equal(angra.langd, '5s');
+    assert.ok(angra.hojd > 0 && angra.hojd <= 4, 'nedräkningen är en tunn stapel');
+    assert.notEqual(angra.rutaBg, angra.radBg, 'Ångra-rutan ska ha en annan yta än raderna');
+    assert.notEqual(angra.skugga, 'none');
+  } finally { await page.close(); }
+});
+
+test('telefon: "+ Lägg till widget" syns och går att trycka på, rubriken står en gång, menyn är ett ark', { skip, timeout: 120000 }, async () => {
+  const { devices } = require('playwright-core');
+  const context = await browser.newContext({ ...devices['iPhone 14'] });
+  const page = await context.newPage();
+  try {
+    const ids = await oppnaLayout(page);
+    await page.locator('.vy-mobilflikar button', { hasText: 'Lager' }).first().click();
+    await page.waitForTimeout(400);
+    const m = await page.evaluate(() => {
+      const k = document.querySelector('#toggleWidgetCatalog'), r = k.getBoundingClientRect();
+      const traff = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const grepp = document.querySelector('.lagerrad-grepp');
+      return {
+        botten: r.bottom, hojd: innerHeight, traffad: !!traff && (traff === k || k.contains(traff)),
+        rubrik: getComputedStyle(document.querySelector('.lagerlista-huvud h2')).display,
+        rullning: document.documentElement.scrollWidth - innerWidth,
+        knappar: [...document.querySelectorAll('.lagerrad:first-child .lagerrad-ik')].map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)),
+        grepp: grepp && Number(getComputedStyle(grepp).opacity), greppBredd: grepp && grepp.getBoundingClientRect().width
+      };
+    });
+    assert.ok(m.botten <= m.hojd, `knappen slutar ${Math.round(m.botten)} px ner, skärmen är ${m.hojd}`);
+    assert.equal(m.traffad, true, 'ett tryck mitt på knappen ska träffa knappen');
+    assert.equal(m.rubrik, 'none', 'fliken heter redan Lager - panelen ska inte säga det igen');
+    assert.equal(m.rullning, 0);
+    assert.ok(m.knappar.every(x => x >= 36), `knapparna ${m.knappar} ska vara minst 36 px`);
+    assert.equal(m.grepp, 1, 'draghandtaget syns alltid på pekskärm');
+    assert.ok(m.greppBredd >= 24);
+
+    await page.locator(`.lagerrad[data-layer-id="${ids[1]}"] .lagerrad-mer`).tap();
+    await page.waitForSelector('.lagerlista-meny.ark', { timeout: 5000 });
+    const ark = await page.evaluate(() => {
+      const r = document.querySelector('.lagerlista-meny').getBoundingClientRect();
+      return { botten: Math.round(r.bottom), hojd: innerHeight, vanster: Math.round(r.left), bredd: Math.round(r.width), vb: innerWidth,
+        namn: document.querySelector('.lagerlista-meny-namn')?.textContent };
+    });
+    assert.equal(ark.botten, ark.hojd, 'arket ligger mot skärmens underkant');
+    assert.equal(ark.vanster, 0);
+    assert.equal(ark.bredd, ark.vb);
+    assert.equal(ark.namn, 'Top Gift');
+    await page.mouse.click(10, 10);
+    await page.waitForFunction(() => !document.querySelector('.lagerlista-meny'), null, { timeout: 5000 });
+
+    await page.locator('.vy-mobilflikar button', { hasText: 'Lager' }).first().click();
+    await page.locator('#toggleWidgetCatalog').tap();
+    await page.waitForFunction(() => typeof view !== 'undefined' && view === 'overlay', null, { timeout: 5000 });
+  } finally { await context.close(); }
+});
+
+test('telefon: draghandtaget flyttar raden med fingret', { skip, timeout: 120000 }, async () => {
+  const { devices } = require('playwright-core');
+  const context = await browser.newContext({ ...devices['iPhone 14'] });
+  const page = await context.newPage();
+  try {
+    const ids = await oppnaLayout(page);
+    await page.locator('.vy-mobilflikar button', { hasText: 'Lager' }).first().click();
+    await page.waitForTimeout(400);
+    // Översta synliga raden efter den dolda är Fan Level 50 (ids[4]); dra den under Gift Campaign (ids[0], underst).
+    const fore = await page.evaluate(() => [...document.querySelectorAll('.lagerlista-rader .lagerrad')].map(r => r.dataset.layerId));
+    const pos = await page.evaluate(([a, b]) => {
+      const g = document.querySelector(`.lagerrad[data-layer-id="${a}"] .lagerrad-grepp`).getBoundingClientRect();
+      const m = document.querySelector(`.lagerrad[data-layer-id="${b}"]`).getBoundingClientRect();
+      return { x: g.left + g.width / 2, y: g.top + g.height / 2, ty: m.bottom - 4 };
+    }, [ids[4], ids[0]]);
+    await page.evaluate(({ x, y, ty, id }) => {
+      const g = document.querySelector(`.lagerrad[data-layer-id="${id}"] .lagerrad-grepp`);
+      const ev = (typ, cy) => g.dispatchEvent(new PointerEvent(typ, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: x, clientY: cy, isPrimary: true }));
+      ev('pointerdown', y);
+      for (let i = 1; i <= 6; i++) ev('pointermove', y + (ty - y) * i / 6);
+      ev('pointerup', ty);
+    }, { ...pos, id: ids[4] });
+    await page.waitForFunction(id => {
+      const r = [...document.querySelectorAll('.lagerlista-rader .lagerrad')].map(r => r.dataset.layerId);
+      return r[r.length - 1] === id;
+    }, ids[4], { timeout: 5000 });
+    const efter = await page.evaluate(() => [...document.querySelectorAll('.lagerlista-rader .lagerrad')].map(r => r.dataset.layerId));
+    assert.deepEqual(efter, fore.filter(x => x !== ids[4]).concat(ids[4]), 'raden ska hamna underst, resten i samma ordning');
+  } finally { await context.close(); }
+});
