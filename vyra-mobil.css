@@ -71,8 +71,6 @@ html.vy-mobil .workarea>.overlay-link-bar button:not([hidden]){display:block}
    widgetdomanens, och deras storlek ar en del av layouten som visas. */
 html.vy-mobil .editor-shell :is(.elements,.properties,.editor-toolbar,.overlay-link-bar) :is(button,select,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color])){min-height:44px!important}
 html.vy-mobil .editor-shell :is(.elements,.editor-toolbar) button{min-width:44px}
-html.vy-mobil .live-layer-panel .live-layer-list article{grid-template-columns:minmax(0,1fr) 58px 44px!important}
-html.vy-mobil .live-layer-panel .live-layer-list article:has(>.layer-lock){grid-template-columns:minmax(0,1fr) repeat(3,44px)!important}
 
 /* Fran duken till egenskaperna for den valda widgeten. */
 .vy-till-egenskaper{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:1500;max-width:calc(100vw - 24px);min-height:44px;padding:0 18px;border:1px solid #db72ff;border-radius:22px;background:linear-gradient(105deg,#8d24ee,#ce3cff);color:#fff;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 24px #05020a99;cursor:pointer}

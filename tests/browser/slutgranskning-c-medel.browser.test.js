@@ -183,18 +183,21 @@ for (const [namn, opts, klick] of [
   });
 }
 
-test('C-017/C-018: lagerlistan — "1 sak sparad" och ingen klippt status', { skip, timeout: 90000 }, async () => {
+// Lagerlistan ritas sedan 2026-12-02 av lagerlista.js: rubriken är "Lager" + "1 widget" (singular), och
+// namnen bryts i stället för att klippas.
+test('C-017/C-018: lagerlistan — "1 widget" och ingen klippt status', { skip, timeout: 90000 }, async () => {
   const { page, stang } = await studion(1024, { vy: 'editor' });
   try {
+    await page.waitForFunction(() => !!document.querySelector('.lagerlista-huvud'), null, { timeout: 30000, polling: 100 });
     const ut = await page.evaluate(() => ({
-      rubrik: document.querySelector('.live-layer-panel header span')?.textContent,
-      klippt: [...document.querySelectorAll('.live-layer-list .layer-select b, .live-layer-list .layer-select small')]
+      rubrik: document.querySelector('.lagerlista-huvud span')?.textContent,
+      klippt: [...document.querySelectorAll('.lagerlista-rader .lagerrad-namn b, .lagerlista-rader .lagerrad-namn small')]
         .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
-      lagerRubrikHojd: document.querySelector('.live-layer-panel header b').getBoundingClientRect().height,
+      lagerRubrikHojd: document.querySelector('.lagerlista-huvud h2').getBoundingClientRect().height,
     }));
-    assert.match(ut.rubrik, /^1 sak sparad i din live$/);
+    assert.match(ut.rubrik, /^1 widget$/);
     assert.deepEqual(ut.klippt, []);
-    assert.ok(ut.lagerRubrikHojd < 24, `"LIVE-LAGER" bryts: ${ut.lagerRubrikHojd} px hög`);
+    assert.ok(ut.lagerRubrikHojd < 24, `"Lager" bryts: ${ut.lagerRubrikHojd} px hög`);
   } finally { await stang() }
 });
 

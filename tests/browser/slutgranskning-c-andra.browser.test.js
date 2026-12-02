@@ -99,11 +99,11 @@ const VERKTYGSRAD = () => {
   const lov = [...tb.querySelectorAll('button,.layout-format-picker>span,[data-zoom-niva]')].filter(e => e.getBoundingClientRect().width > 0);
   const band = [];
   lov.forEach(e => { const t = e.getBoundingClientRect().top; if (!band.some(b => Math.abs(b - t) < 12)) band.push(t) });
-  const rader = [...document.querySelectorAll('.live-layer-list article')];
+  const rader = [...document.querySelectorAll('.lagerlista-rader .lagerrad')];
   return {
     antal: lov.length, rader: band.length,
     lagerHojd: rader.map(r => Math.round(r.getBoundingClientRect().height)),
-    klippta: [...document.querySelectorAll('.live-layer-list article b, .live-layer-list article strong')]
+    klippta: [...document.querySelectorAll('.lagerlista-rader .lagerrad b, .lagerlista-rader .lagerrad strong')]
       .filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim()),
     knappar: [...tb.querySelectorAll('button')].filter(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim()),
   };

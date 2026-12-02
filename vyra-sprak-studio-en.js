@@ -1211,7 +1211,20 @@
 
     // ---- Layout-redigeraren: verktygsrad, LIVE-LAGER, länkrad ------------------------------------
     'LIVE-LAGER': 'LIVE LAYERS',
-    'Visa alla': 'Show all',
+    // Lagerlistan (lagerlista.js, 2026-12-02). "Visa alla" är borta ur listan. Rubriken "Lager" sätts
+    // av lagerlista.js efter språket: nyckeln 'Lager' är redan egenskapspanelens 'Layer'.
+    'Inga widgetar ännu.': 'No widgets yet.',
+    'Sök bland widgetarna': 'Search the widgets',
+    'Ingen widget heter så': 'No widget has that name',
+    'Dold för publiken': 'Hidden from the audience',
+    'Låst på plats': 'Locked in place',
+    'Fler val': 'More options',
+    'Lägg överst': 'Bring to front',
+    'Flytta upp': 'Move up',
+    'Flytta ner': 'Move down',
+    'Lägg underst': 'Send to back',
+    'Ta bort': 'Remove',
+    'togs bort': 'was removed',
     'Inga widgets har lagts till ännu.': 'No widgets have been added yet.',
     'Synlig': 'Visible',
     'Dold': 'Hidden',
@@ -1411,6 +1424,8 @@
     [/^Aktiv · (\d+) gåvor?$/, (m, n) => 'Active · ' + n + (n === '1' ? ' gift' : ' gifts')],
     [/^(\d+) sak sparad i din live$/, '$1 item saved in your live'],
     [/^(\d+) saker sparade i din live$/, '$1 items saved in your live'],
+    [/^(\d+) widgetar? · (\d+) dolda?$/, (m, n, d) => n + (n === '1' ? ' widget' : ' widgets') + ' · ' + d + ' hidden'],
+    [/^(\d+) widget(ar)?$/, (m, n) => n + (n === '1' ? ' widget' : ' widgets')],
     [/^Vad som visas nu · (\d+)$/, 'Showing now · $1'],
     [/^Overlay · (\d+) widget$/, 'Overlay · $1 widget'],
     [/^Overlay · (\d+) widgets$/, 'Overlay · $1 widgets'],

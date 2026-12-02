@@ -1,0 +1,152 @@
+/* LAGERLISTAN I LAYOUT (lagerlista.js, 2026-12-02). Bara studion: filen laddas inte i ?overlay=1 och
+   varje regel kräver dessutom html:not(.overlay-output), så inget här kan nå OBS.
+
+   Färgerna är design-tokens.css. Gult (--status-warning) betyder "avviker": dold för publiken eller låst.
+   Markeringen på duken är vit, inte lila - widgetarna har egna lila ramar, och en lila markering hade
+   försvunnit i dem. */
+
+/* ---- Panelen fyller sidofältet; "+ Lägg till widget" står kvar under den (studio.css) ---- */
+html:not(.overlay-output) body:has(.editor-shell) .elements>.lagerlista{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0 0 10px;
+}
+html:not(.overlay-output) .lagerlista-huvud{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 4px 10px;
+}
+html:not(.overlay-output) .lagerlista-huvud h2{margin:0;font-size:15px;font-weight:650;color:var(--text-primary);letter-spacing:0}
+html:not(.overlay-output) .lagerlista-huvud span{font-size:12px;color:var(--text-secondary);white-space:nowrap}
+
+html:not(.overlay-output) .lagerlista-sok{
+  width:100%;box-sizing:border-box;margin:0 0 8px;padding:7px 10px;font:inherit;font-size:13px;
+  color:var(--text-primary);background:var(--bg-app);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);
+}
+html:not(.overlay-output) .lagerlista-sok:focus{outline:2px solid var(--border-active);outline-offset:0}
+
+html:not(.overlay-output) .lagerlista-rader{
+  list-style:none;margin:0;padding:0;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;
+}
+html:not(.overlay-output) .lagerlista-tom,
+html:not(.overlay-output) .lagerlista-ingen{margin:6px 4px;font-size:13px;color:var(--text-secondary)}
+
+/* ---- En rad: bild | namn | lås öga ⋯ ---- */
+/* Sökningen döljer rader med hidden; display:grid nedan hade annars slagit ut attributet. */
+html:not(.overlay-output) .lagerlista-rader>[hidden]{display:none}
+html:not(.overlay-output) .lagerrad{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:0;
+  min-height:48px;padding:0 1px 0 0;border-radius:var(--radius-sm);
+}
+html:not(.overlay-output) .lagerrad.vald{background:var(--surface-2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+
+html:not(.overlay-output) .lagerlista .lagerrad-val{
+  display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;width:100%;min-width:0;
+  margin:0;padding:6px 2px 6px 4px;background:none;border:0;border-radius:var(--radius-sm);
+  color:inherit;font:inherit;text-align:left;cursor:pointer;
+}
+html:not(.overlay-output) .lagerlista .lagerrad-val:hover{background:none}
+html:not(.overlay-output) .lagerlista .lagerrad-val:focus-visible{outline:2px solid var(--text-primary);outline-offset:-2px}
+
+html:not(.overlay-output) .lagerrad-tumme{
+  width:32px;height:32px;border-radius:6px;overflow:hidden;display:grid;place-items:center;
+  background:var(--bg-app);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+}
+html:not(.overlay-output) .lagerrad-tumme img{width:100%;height:100%;object-fit:contain;display:block}
+html:not(.overlay-output) .lagerrad.dold .lagerrad-tumme img{opacity:.35}
+
+html:not(.overlay-output) .lagerrad-namn{min-width:0;display:block}
+html:not(.overlay-output) .lagerrad-namn b{
+  display:block;font-size:13px;font-weight:600;line-height:1.3;color:var(--text-primary);
+  overflow-wrap:anywhere;white-space:normal;
+}
+html:not(.overlay-output) .lagerrad.dold .lagerrad-namn b{color:var(--text-secondary)}
+html:not(.overlay-output) .editor-shell .elements .lagerrad-namn small{
+  display:block;margin-top:1px;font-size:11.5px;line-height:1.3;color:var(--status-warning);
+}
+
+html:not(.overlay-output) .lagerlista .lagerrad-ik{
+  display:grid;place-items:center;width:24px;height:30px;min-width:0;margin:0;padding:0;
+  background:none;border:0;border-radius:6px;color:var(--text-secondary);cursor:pointer;
+}
+html:not(.overlay-output) .lagerlista .lagerrad-ik:focus-visible{outline:2px solid var(--text-primary);outline-offset:-2px}
+html:not(.overlay-output) .lagerlista .lagerrad-ik svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html:not(.overlay-output) .lagerlista .lagerrad-mer svg{fill:currentColor;stroke:none}
+/* Låset syns alltid, men dovt när widgeten är olåst: det är ett läge, inte en uppmaning. */
+html:not(.overlay-output) .lagerlista .lagerrad-las{opacity:.45}
+html:not(.overlay-output) .lagerlista .lagerrad-las:focus-visible{opacity:1}
+html:not(.overlay-output) .lagerlista .lagerrad-las.pa{opacity:1;color:var(--status-warning)}
+html:not(.overlay-output) .lagerlista .lagerrad-oga.av{color:var(--status-warning)}
+
+/* ---- Borttagen: en rad längst ner i listan i fem sekunder ---- */
+html:not(.overlay-output) .lagerlista-angra{display:none}
+html:not(.overlay-output) .lagerlista-angra.syns{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;
+  padding:6px 6px 6px 12px;border-radius:var(--radius-sm);background:var(--surface-2);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:13px;color:var(--text-secondary);
+}
+html:not(.overlay-output) .lagerlista-angra b{font-weight:600;color:var(--text-primary)}
+html:not(.overlay-output) .lagerlista .lagerlista-angra-knapp{
+  display:inline-block;width:auto;flex:0 0 auto;margin:0;padding:6px 10px;border:0;border-radius:6px;
+  background:none;color:var(--text-primary);font:inherit;font-size:13px;font-weight:650;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+
+/* ---- ⋯-menyn (ligger i body, fast position under knappen) ---- */
+html:not(.overlay-output) .lagerlista-meny{
+  position:fixed;z-index:3000;min-width:200px;padding:5px;border-radius:10px;background:var(--surface-2);
+  box-shadow:0 0 0 1px rgba(255,255,255,.09),0 14px 34px -10px rgba(0,0,0,.85);
+}
+html:not(.overlay-output) .lagerlista-meny button{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin:0;padding:8px 10px;
+  border:0;border-radius:6px;background:none;color:var(--text-primary);font:inherit;font-size:13px;text-align:left;cursor:pointer;
+}
+html:not(.overlay-output) .lagerlista-meny button:focus-visible{background:var(--surface-1);outline:0}
+@media (hover:hover){html:not(.overlay-output) .lagerlista-meny button:hover:not(:disabled){background:var(--surface-1)}}
+html:not(.overlay-output) .lagerlista-meny button:disabled{color:var(--text-muted);cursor:default}
+html:not(.overlay-output) .lagerlista-meny kbd{font:inherit;font-size:11.5px;color:var(--text-muted)}
+html:not(.overlay-output) .lagerlista-meny .bort{color:var(--status-danger)}
+html:not(.overlay-output) .lagerlista-meny hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:4px 2px}
+
+/* ---- Duken: markering, vald ram och dolda widgetar ----
+   Lagret ligger i .canvas och skalas med den. --k = 1 / dukens skala, så att linjer och etiketten
+   har samma storlek på skärmen oavsett zoom. */
+html:not(.overlay-output) .editor-shell .canvas>.lager-markor{position:absolute;inset:0;pointer-events:none;--k:1}
+html:not(.overlay-output) .lager-markor>div{position:absolute;pointer-events:none;box-sizing:border-box}
+html:not(.overlay-output) .lager-markor>.lager-hover{
+  z-index:2147483000;outline:calc(1.5px * var(--k)) dashed rgba(255,255,255,.8);outline-offset:calc(3px * var(--k));
+}
+html:not(.overlay-output) .lager-markor>.lager-vald{
+  z-index:2147483001;outline:calc(2px * var(--k)) solid #fff;outline-offset:calc(3px * var(--k));
+}
+html:not(.overlay-output) .lager-markor>.lager-spoke{
+  outline:calc(1.5px * var(--k)) dashed var(--status-warning);outline-offset:calc(3px * var(--k));
+  background:rgba(227,174,75,.06);
+}
+html:not(.overlay-output) .lager-spoke img{display:block;width:100%;height:100%;object-fit:contain;opacity:.3}
+html:not(.overlay-output) .lager-spoke i{
+  position:absolute;left:calc(6px * var(--k));top:calc(6px * var(--k));padding:calc(3px * var(--k)) calc(7px * var(--k));
+  border-radius:calc(5px * var(--k));background:var(--status-warning);color:#1a1206;
+  font:600 calc(12px * var(--k))/1 Inter,system-ui,sans-serif;font-style:normal;
+}
+/* Etiketten står i CSS: duken är undantagen från ordlistan (data-sprak-utom i studio.html). */
+html:not(.overlay-output) .lager-spoke i::after{content:"Dold"}
+html[lang="en"]:not(.overlay-output) .lager-spoke i::after{content:"Hidden"}
+
+/* ---- Hovring bara där det finns en mus: på pekskärm fastnar :hover på det man senast tryckt på ---- */
+@media (hover:hover){
+  html:not(.overlay-output) .lagerrad:not(.vald):hover{background:var(--surface-1)}
+  html:not(.overlay-output) .lagerlista .lagerrad-ik:hover{background:var(--surface-2);color:var(--text-primary)}
+  html:not(.overlay-output) .lagerlista .lagerrad:hover .lagerrad-las{opacity:1}
+  html:not(.overlay-output) .lagerlista .lagerlista-angra-knapp:hover{background:var(--surface-1)}
+}
+
+/* ---- Telefon: inga hovringsberoenden, tryckytor minst 36 px (vyra-mobil.css ger 44) ---- */
+@media (hover:none){
+  html:not(.overlay-output) .lagerlista .lagerrad-las{opacity:.7}
+  /* Kortkommandon säger ingenting utan tangentbord. */
+  html:not(.overlay-output) .lagerlista-meny kbd{display:none}
+}
+html.vy-mobil:not(.overlay-output) .lagerlista .lagerrad-ik{width:44px;height:44px}
+html.vy-mobil:not(.overlay-output) .lagerlista .lagerrad-val{min-height:52px;grid-template-columns:40px minmax(0,1fr);gap:10px}
+html.vy-mobil:not(.overlay-output) .lagerrad-tumme{width:40px;height:40px}
+html.vy-mobil:not(.overlay-output) .lagerrad-namn b{font-size:14px}
+html.vy-mobil:not(.overlay-output) .lagerlista-meny button{min-height:44px}
+html.vy-mobil:not(.overlay-output) .lagerlista-sok{min-height:44px;font-size:16px}

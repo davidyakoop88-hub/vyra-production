@@ -18,6 +18,9 @@
   // sa ingenting om vad som låg över vad. Nu sorteras raderna som i OBS och Photoshop: översta lagret
   // överst. Raderna går att DRA till en ny plats (placera()), och Ctrl+↑/↓ flyttar den valda widgeten
   // ett steg (Ctrl+Skift+↑/↓ längst fram/bak). Ctrl+] finns inte på ett svenskt tangentbord utan AltGr.
+  //
+  // SEDAN 2026-12-02 ritar lagerlista.js raderna. ▲/▼ på raden ersattes av radens ⋯-meny (Lägg
+  // överst, Flytta upp/ner, Lägg underst); den anropar flytta() här, och dra-och-släpp är draOchSlapp().
 
   const lagerAv = w => Number(w && w.layer) || 1;
 
@@ -74,26 +77,14 @@
   }
 
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  window.VyraWidgetOrdning = Object.freeze({ ordna, placera });
+  // flytta/slapp/draOchSlapp är hoistade funktionsdeklarationer nedan; lagerlista.js anropar dem.
+  window.VyraWidgetOrdning = Object.freeze({ ordna, placera, stapelAv, flytta, slapp, draOchSlapp });
   if (window.__vyraWidgetOrdning) return;
   window.__vyraWidgetOrdning = true;
 
   const iOverlay = () => (typeof VYRA_OVERLAY !== 'undefined' ? !!VYRA_OVERLAY
     : new URLSearchParams(location.search).has('overlay'));
   const allaWidgetar = () => (typeof state !== 'undefined' && state && Array.isArray(state.widgets)) ? state.widgets : [];
-
-  const IKON_FRAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
-  const IKON_BAK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-
-  function knapp(klass, ikon, titel) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = klass;
-    b.innerHTML = ikon;
-    b.title = titel;
-    b.setAttribute('aria-label', titel);
-    return b;
-  }
 
   const namnPa = w => typeof liveLayerName === 'function' ? liveLayerName(w) : 'Widgeten';
   const lageText = r => r.plats === r.antal ? 'längst fram' : r.plats === 1 ? 'längst bak' : `lager ${r.plats} av ${r.antal}`;
@@ -141,26 +132,17 @@
     if (r.flyttad && typeof toast === 'function') toast(`${namnPa(w)} ligger nu ${lageText(r)}`);
   }
 
-  // Raderna i stapelordning, översta lagret först. När listan har rader har den inget annat barn
-  // (tomtexten finns bara utan widgetar), så append() räcker för att lägga dem i ordning.
-  function sorteraLista(lista) {
-    const rader = [...lista.querySelectorAll(':scope>article[data-layer-id]')];
-    if (rader.length < 2) return;
-    const plats = new Map(stapelAv(allaWidgetar()).map((w, i) => [String(w.id), i]));
-    const sorterade = rader.slice().sort((a, b) => (plats.get(b.dataset.layerId) ?? -1) - (plats.get(a.dataset.layerId) ?? -1));
-    if (sorterade.some((r, i) => r !== rader[i])) lista.append(...sorterade);
-  }
-
   function rensaMarkering(lista) {
     lista.querySelectorAll('.drop-ovan,.drop-under,.drar').forEach(r => r.classList.remove('drop-ovan', 'drop-under', 'drar'));
   }
 
   // Dra en rad och släpp den på en annan: ovanför raden = framför den i stapeln, nedanför = bakom.
   // Listan byggs om vid varje render(), så handtagen sätts som egenskaper och aldrig dubbelt.
+  // Raderna ritas av lagerlista.js (2026-12-02), som anropar den här med sin lista.
   function draOchSlapp(lista) {
     let dragen = null;
     const ovanfor = (rad, e) => { const r = rad.getBoundingClientRect(); return e.clientY < r.top + r.height / 2 };
-    lista.querySelectorAll(':scope>article[data-layer-id]').forEach(rad => {
+    lista.querySelectorAll(':scope>[data-layer-id]').forEach(rad => {
       rad.draggable = true;
       rad.ondragstart = e => {
         dragen = rad.dataset.layerId;
@@ -202,36 +184,8 @@
     });
   }
 
-  function ordningsKnappar() {
-    document.querySelectorAll('.live-layer-list article[data-layer-id]').forEach(rad => {
-      let par = rad.querySelector(':scope>.layer-ordning');
-      if (!par) {
-        par = document.createElement('div');
-        par.className = 'layer-ordning';
-        par.append(knapp('layer-fram', IKON_FRAM, 'Flytta fram (Skift: längst fram, Ctrl+↑)'),
-          knapp('layer-bak', IKON_BAK, 'Flytta bak (Skift: längst bak, Ctrl+↓)'));
-        // Före låset, så raden blir namn | ▲▼ | lås | öga | ta bort.
-        rad.insertBefore(par, rad.querySelector(':scope>.layer-lock') || rad.querySelector(':scope>.layer-eye') || null);
-      }
-      const id = rad.dataset.layerId;
-      par.querySelector('.layer-fram').onclick = e => { e.stopPropagation(); flytta(id, e.shiftKey ? 'topp' : 1) };
-      par.querySelector('.layer-bak').onclick = e => { e.stopPropagation(); flytta(id, e.shiftKey ? 'botten' : -1) };
-    });
-    const lista = document.querySelector('.live-layer-list');
-    if (lista) { sorteraLista(lista); draOchSlapp(lista) }
-  }
-
-  function install() {
-    if (typeof bind !== 'function') return false;
-    const tidigareBind = bind;
-    bind = function () {
-      tidigareBind();
-      if (iOverlay() || (typeof view !== 'undefined' && view !== 'editor')) return;
-      ordningsKnappar();
-    };
-    kortkommandon();
-    return true;
-  }
-
-  if (!install()) addEventListener('load', () => { if (install() && typeof render === 'function') render() }, { once: true });
+  // ▲/▼ PÅ RADEN ÄR BORTA (2026-12-02, lagerlistan i lagerlista.js): Lägg överst, Flytta upp/ner och
+  // Lägg underst ligger i radens ⋯-meny och anropar flytta() ovan, och raden dras för att byta plats.
+  // Kortkommandona behöver ingen lista och gäller som förut.
+  if (typeof document.addEventListener === 'function') kortkommandon();
 })();
