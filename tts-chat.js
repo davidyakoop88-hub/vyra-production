@@ -379,7 +379,7 @@
   // Uppspelningen exponerad. action-runtime.js:s tts() anropar den har for att na SAMMA vag som
   // chatten — inklusive molnrosterna, som var oatkomliga for Actions eftersom `cloud:`-prefixet
   // inte sager speechSynthesis nagonting. Serialiseringen skoter VyraTal; det har ar bara talandet.
-  window.VyraTtsChat = { tala: (text, opts) => spelaUpp(text, valjRost(opts || {})), installningar: getSettings };
+  window.VyraTtsChat = { tala: (text, opts) => spelaUpp(text, valjRost(opts || {})), installningar: getSettings, rostAlternativ: (...a) => voiceOptionsHtml(...a) };
 
   addEventListener('vyra-live-event', e => {
     const ev = e.detail || {};
@@ -505,9 +505,31 @@
   });
 
   // --- UI --------------------------------------------------------------------------------------
-  function voiceOptionsHtml(localVoices, cloudVoices, selected) {
+  // BARA SPRÅKETS RÖSTER (David 2026-12-01: "jag vill bara se de varianter, inte tusen som inte
+  // funkar"). Datorns röster listades för ALLA språk — i Edge flera hundra, och de flesta låter fel
+  // på svenska. Nu visas bara röster vars huvudspråk ("sv" i sv-SE) är det valda. Den röst som är
+  // SPARAD visas alltid, även på ett annat språk: annars hade listan visat "Standardröst" och nästa
+  // klick på Spara skrivit över kundens val utan att någon märkt det.
+  const huvudsprak = l => String(l || '').toLowerCase().split(/[-_]/)[0];
+  function rosterForSprak(voices, sprak, sprakAv) {
+    const mal = huvudsprak(sprak);
+    return mal ? voices.filter(v => sprakAv(v).some(l => huvudsprak(l) === mal)) : voices;
+  }
+  function voiceOptionsHtml(localVoices, cloudVoices, selected, sprak) {
+    const allaLokala = localVoices;
+    localVoices = rosterForSprak(localVoices, sprak, v => [v.lang]);
+    cloudVoices = rosterForSprak(cloudVoices, sprak, v => v.languageCodes || []);
+    if (selected && !String(selected).startsWith('cloud:') && !localVoices.some(v => v.name === selected)) {
+      localVoices = localVoices.concat(allaLokala.filter(v => v.name === selected));
+    }
+    let sparadMoln = '';
+    if (String(selected).startsWith('cloud:') && !cloudVoices.some(v => 'cloud:' + v.name === selected)) {
+      const namn = String(selected).slice(6);
+      const kort = (namn.split('-')[2] || '').replace(/(Multilingual)?Neural$/, '') || namn;
+      sparadMoln = `<option value="${selected}" selected>☁ ${kort} · sparad</option>`;
+    }
     const local = localVoices.map(v => `<option value="${v.name}"${v.name === selected ? ' selected' : ''}>${v.name} (${v.lang})</option>`).join('');
-    const cloud = cloudVoices.map(v => {
+    const cloud = sparadMoln + cloudVoices.map(v => {
       const value = 'cloud:' + v.name;
       const genderLabel = v.gender === 'FEMALE' ? 'Kvinna' : v.gender === 'MALE' ? 'Man' : '';
       // "sv-SE-SofieNeural" -> "Sofie", "en-US-AvaMultilingualNeural" -> "Ava". Tjänstens eget
@@ -571,14 +593,16 @@
 
     async function refreshVoiceOptions() {
       const s = getSettings();
+      // Fältet, inte det sparade värdet: listan ska följa med direkt när språket ändras.
+      const sprak = (root.querySelector('#ttsLanguage')?.value || '').trim() || s.language || 'sv-SE';
       const localVoices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-      const cloudVoices = await fetchCloudVoices(s.language || 'sv-SE');
+      const cloudVoices = await fetchCloudVoices(sprak);
       const mainSelect = root.querySelector('#ttsVoice');
-      if (mainSelect) mainSelect.innerHTML = voiceOptionsHtml(localVoices, cloudVoices, s.voice);
+      if (mainSelect) mainSelect.innerHTML = voiceOptionsHtml(localVoices, cloudVoices, mainSelect.value || s.voice, sprak);
       root.querySelectorAll('.tts-special-row').forEach(row => {
         const su = s.specialUsers?.[+row.dataset.i];
         const sel = row.querySelector('.ttsSuVoice');
-        if (sel) sel.innerHTML = voiceOptionsHtml(localVoices, cloudVoices, su?.voice || '');
+        if (sel) sel.innerHTML = voiceOptionsHtml(localVoices, cloudVoices, sel.value || su?.voice || '', sprak);
       });
     }
     refreshVoiceOptions();
