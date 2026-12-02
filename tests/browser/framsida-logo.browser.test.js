@@ -137,22 +137,26 @@ test('märket krymper i ett kort fönster i stället för att äta prisraden',
   } finally { await stor.context.close(); await liten.context.close() }
 });
 
-test('bilden star i mitten och inloggningsrutan ligger overst nar den oppnas', { skip, timeout: 60000 }, async () => {
+test('telefonen star bredvid texten, helt i vyn, och inloggningsrutan ligger overst nar den oppnas', { skip, timeout: 60000 }, async () => {
   // Formen andrades 2026-08-21 (kortet till vanster, bilden i MITTEN) och igen 2026-11-22: kortet
   // flyttade ut ur hjalten till ett lager som Logga in oppnar. Kvar av det gamla kravet: bilden
   // centreras i VYN, och kortet far aldrig hamna under scenen — annars stjal en gava klicket fran
   // faltet. Det mats nu med en traff: mitt i det oppna kortets falt ska klicket landa i faltet.
   const { context, page } = await sidan({ width: 1440, height: 900 });
   try {
+    // STARTSIDAN 2026-12-01 (David valde förslag 7): telefonen står till höger om texten, inte i
+    // mitten. Kvar av kravet: hela telefonen syns i vyn, den börjar till höger om rubriken, och
+    // kortet hamnar aldrig under den.
     const fore = await page.evaluate(`(() => {
-      const scen = document.querySelector('.hero-mobil-scen');
-      if (!scen) return { saknas: true };
-      const s2 = scen.getBoundingClientRect();
-      return { bildMitt: s2.left + s2.width / 2, vyMitt: innerWidth / 2 };
+      const tel = document.querySelector('.hero-mobil');
+      if (!tel) return { saknas: true };
+      const t = tel.getBoundingClientRect(), h = document.querySelector('.hero h1').getBoundingClientRect();
+      return { v: t.left, h: t.right, topp: t.top, botten: t.bottom, rubrikHoger: h.right, vyB: innerWidth, vyH: innerHeight };
     })()`);
-    assert.ok(!fore.saknas, 'scenen saknas');
-    assert.ok(Math.abs(fore.bildMitt - fore.vyMitt) <= 8,
-      `bilden har sin mitt pa ${Math.round(fore.bildMitt)} men vyns mitt ar ${Math.round(fore.vyMitt)}`);
+    assert.ok(!fore.saknas, 'telefonen saknas');
+    assert.ok(fore.v >= 0 && fore.h <= fore.vyB, `telefonen går utanför vyn i sidled (${Math.round(fore.v)}–${Math.round(fore.h)})`);
+    assert.ok(fore.topp >= 0 && fore.botten <= fore.vyH, `telefonen syns inte hel i vyn (y ${Math.round(fore.topp)}–${Math.round(fore.botten)})`);
+    assert.ok(fore.v >= fore.rubrikHoger, `telefonen (x=${Math.round(fore.v)}) ligger över rubriken (slutar x=${Math.round(fore.rubrikHoger)})`);
     await page.evaluate(() => scrollTo(0, 0));
     await page.click('[data-konto-oppna="login"]');
     await page.waitForTimeout(400);

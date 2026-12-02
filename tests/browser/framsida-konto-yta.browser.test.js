@@ -159,9 +159,11 @@ test('F30 · rubriken, underrubriken, erbjudandet och bilden har var sin yta, oc
           if (rader(document.querySelector(sel)).some(r => krock(pris, r))) ut.push(`erbjudandet ligger över ${namn}`);
         }
         if (krock(pris, mobil)) ut.push('erbjudandet ligger över mobilbilden');
-        const lead = rader(document.querySelector('.hero .lead'));
-        const leadBotten = Math.max(...lead.map(r => r.b));
-        if (mobil.t - leadBotten < 16) ut.push(`bilden börjar ${Math.round(mobil.t - leadBotten)} px under underrubriken (krav 16)`);
+        // STARTSIDAN 2026-12-01 (David valde förslag 7): telefonen står BREDVID texten på datorn, inte
+        // under den. Kravet blir att den aldrig ligger över rubriken eller underrubriken.
+        for (const [namn, sel] of [['rubriken', '.hero h1'], ['underrubriken', '.hero .lead']]) {
+          if (rader(document.querySelector(sel)).some(r => krock(mobil, r))) ut.push(`telefonen ligger över ${namn}`);
+        }
         return ut;
       });
       for (const b of hjalte) brott.push(`${vy.width}×${vy.height}: ${b}`);

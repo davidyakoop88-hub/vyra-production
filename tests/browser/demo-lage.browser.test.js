@@ -50,7 +50,6 @@ test('demon kör de riktiga widgetarna och rör varken kundens lagring eller API
   const skicka = (namn, d) => page.evaluate(([namn, d]) => document.getElementById('demo').contentWindow.postMessage(Object.assign({ vyraDemo: namn }, d), location.origin), [namn, d]);
   await skicka('gava', { namn: 'sara', gava: 'Lion' });
   await skicka('gava', { namn: 'kim', gava: 'Rose', antal: 5 });
-  await skicka('niva', { namn: 'HeartRiser', niva: 12 });
 
   const demo = page.frame({ url: /demo=1/ });
   assert.ok(demo, 'hittade inte demoramen');
@@ -63,6 +62,7 @@ test('demon kör de riktiga widgetarna och rör varken kundens lagring eller API
     kampanj: document.querySelector('.vyra-gcm').textContent.replace(/\s+/g, ' '),
     mal: state.widgets.find(w => w.type === 'templateSocialGoal').goalCurrent,
     fan: !!document.querySelector('.fan-level-up'),
+    senasteDold: state.widgets.find(w => w.type === 'templateLastX').hidden === true,
     stoppade: VyraDemoLage.stoppade.length,
     demoLagring: localStorage.getItem('vyra-state')
   }));
@@ -72,6 +72,13 @@ test('demon kör de riktiga widgetarna och rör varken kundens lagring eller API
   assert.match(syns.kampanj, /Lion/);
   assert.equal(syns.mal, 61200 + 29999 + 5, 'diamantmålet räknades inte upp');
   assert.ok(syns.fan, 'Fan Level Up ritades inte');
+  assert.equal(syns.senasteDold, false);
+
+  // Fan Level Up firas över mitten; Senaste gåvogivare döljs under firandet och kommer tillbaka.
+  await skicka('niva', { namn: 'HeartRiser', niva: 12 });
+  await demo.waitForFunction(() => state.widgets.find(w => w.type === 'templateLastX').hidden === true
+    && /HeartRiser/.test(document.querySelector('.fan-level-up')?.textContent || ''), null, { timeout: 10000, polling: 100 });
+  await demo.waitForFunction(() => state.widgets.find(w => w.type === 'templateLastX').hidden === false, null, { timeout: 12000, polling: 200 });
   assert.ok(syns.stoppade > 0, 'demon försökte inte ens nå API:t — då prövas inte skyddet');
   assert.doesNotMatch(String(syns.demoLagring), /kundens-mal/, 'demon såg kundens layout');
 

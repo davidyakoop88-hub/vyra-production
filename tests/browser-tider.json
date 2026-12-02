@@ -2,7 +2,7 @@
   "_kommentar": "Sekunder per provfil, uppmatt for att SKARVNINGEN i scripts/browser-skarva.js ska bli jamn. De tva som snabbades 2026-09-23 (panel-inga-dubbletter 394->46, gifter-level-referens 310->20) bar sina NYA tider. Regenereras med: node scripts/browser-skarva.js --mat",
   "_matt": "2026-09-23",
   "_maskin": "ubuntu, node 22, pinnad Chromium 1194 — RELATIVA vikter ar det som anvands, inte de absoluta talen",
-  "_summa_s": 2872,
+  "_summa_s": 2896,
   "tider": {
     "abonnemang-i-installningar.browser.test.js": 11,
     "alert-egen-placering.browser.test.js": 14,
@@ -18,6 +18,7 @@
     "command-center-alltime.browser.test.js": 17,
     "command-center-grind.browser.test.js": 9,
     "command-center-toppgivare.browser.test.js": 14,
+    "demo-lage.browser.test.js": 11,
     "design-vid-storlek.browser.test.js": 32,
     "desktop-nedladdning.browser.test.js": 86,
     "diamanter-vid-gransen.browser.test.js": 1,
@@ -152,6 +153,7 @@
     "widget-rotation.browser.test.js": 64,
     "widgetlank-filtrering.browser.test.js": 42,
     "zoom.browser.test.js": 23,
-    "fan-hjarta.browser.test.js": 70
+    "fan-hjarta.browser.test.js": 70,
+    "startsida-telefon.browser.test.js": 13
   }
 }
