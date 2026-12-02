@@ -541,6 +541,24 @@
     setTimeout(passaAlla, 0);
   }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
+  // ---- gamla temanamn i sparade layouter ---------------------------------------------------------
+  // 2026-12-02: fyra teman hette som spelen de är inspirerade av (andra företags varumärken) och
+  // heter nu Battle Royale, Militär, Storstad och Pixelvärld. Titeln sparas på widgeten när den
+  // skapas ("Fortnite · Topplista"), så redan lagda delar döps om här när de ritas. Bara prefixet
+  // byts, och bara när det är exakt det gamla namnet — en titel streamern skrivit själv rörs inte.
+  // Ändringen sparas med nästa vanliga save(); vi tvingar ingen sparning eller molnsynk.
+  const GAMLA_NAMN = Object.freeze({ 'fortnite': 'Fortnite', 'call-of-duty': 'Call of Duty', 'gta-v': 'GTA V', 'minecraft': 'Minecraft' });
+  function dopOm(w) {
+    if (!w || !w.spelTema || typeof w.title !== 'string') return;
+    const gammalt = GAMLA_NAMN[w.spelTema], tema = TEMAN[w.spelTema];
+    if (!gammalt || !tema || !w.title.startsWith(gammalt + ' · ')) return;
+    w.title = tema.label + w.title.slice(gammalt.length);
+  }
+
+  function dopOmAlla() {
+    try { if (typeof state !== 'undefined' && state && Array.isArray(state.widgets)) state.widgets.forEach(dopOm); } catch (_) {}
+  }
+
   // ---- installation, ytterst i kedjan --------------------------------------------------------------
   // Samma vakt som ranking-sixpack.js (rang 2): wrappern lägger sig ytterst igen efter varje sent
   // skript, så att Gift Campaign Aura (laddas asynkront ur media.js) inte hamnar utanför skinnet.
@@ -574,10 +592,18 @@
     window.VyraRitaSnart();
   }
   function install(sent) {
+    dopOmAlla();
+    // Lagerlistan och dolda delar ritas utan wh(), så omdöpningen sitter också i render().
+    if (typeof render === 'function' && !render.__vyraDopOm) {
+      const r0 = render;
+      render = function () { dopOmAlla(); return r0.apply(this, arguments); };
+      render.__vyraDopOm = true;
+    }
     let andrat = false;
     if (typeof wh === 'function' && !(wh.__vyraYtter >= RANG)) {
       const tidigare = wh;
       wh = vakt('wh', tidigare, function (w) {
+        dopOm(w);
         const egen = html(w);
         return egen === null ? tidigare(w) : egen;
       });
@@ -598,5 +624,5 @@
   document.addEventListener('load', e => { if (e.target && e.target.tagName === 'SCRIPT') install(true); }, true);
   addEventListener('load', () => install(), { once: true });
 
-  window.VyraSpellayout = Object.freeze({ teman: TEMAN, delar: DELAR, hela: HELA, html, delFor, skapaHela, sida });
+  window.VyraSpellayout = Object.freeze({ teman: TEMAN, delar: DELAR, hela: HELA, html, delFor, skapaHela, sida, dopOm });
 })();
