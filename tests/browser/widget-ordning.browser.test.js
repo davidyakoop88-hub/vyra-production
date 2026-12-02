@@ -65,6 +65,9 @@ test('Flytta upp lägger den undre widgeten överst, Flytta ner lägger tillbaka
     const ids = await page.evaluate(() => {
       state.widgets[0].x = 120; state.widgets[0].y = 160;
       state.widgets[1].x = 150; state.widgets[1].y = 190;
+      // Ingen markering: den valda ritas overst i editorn (widget-markering.js), och provet mater
+      // lagerordningen, inte markeringen.
+      selected = null;
       save(); render();
       return state.widgets.map(w => w.id);
     });

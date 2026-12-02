@@ -189,6 +189,9 @@ test('genomslapp: klick och drag pa en last topp-widget nar widgeten under', { s
     const info = await page.evaluate(() => {
       state.widgets[0].x = 120; state.widgets[0].y = 160;
       state.widgets[1].x = 150; state.widgets[1].y = 190;
+      // Ingen markering när stapeln mäts: den valda ritas överst i editorn (widget-markering.js),
+      // och här ska lagerordningen avgöra vilken som är "överst".
+      selected = null;
       save(); render();
       const r = document.querySelector(`.canvas .widget[data-id="${state.widgets[1].id}"]`).getBoundingClientRect();
       const px = Math.round(r.x + 14), py = Math.round(r.y + 14);

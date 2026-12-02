@@ -2085,3 +2085,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]'))
 // befintliga knappar in i nya grupper och bevakar sena knappar med en MutationObserver, sa ordningen
 // i svansen spelar ingen roll. Varken skriptet eller stilmallen laddas i overlay-laget.
 Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-studio-meny]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-meny.css?v=20261202-1';css.dataset.studioMeny='1';document.head.append(css)}let js=document.createElement('script');js.src='studio-meny.js?v=20261202-1';document.body.append(js)});
+// Markeringen pa duken (2026-12-02): drag inom den valdas ram, Alt-klick till widgeten under,
+// piltangenter, den valda overst i editorn, X/Y i synliga px och rullning till handtagen.
+// Bara editorn: i overlay-laget laddas den inte alls.
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let js=document.createElement('script');js.src='widget-markering.js?v=20261202-1';document.body.append(js)});
