@@ -2057,7 +2057,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra
 // LAGERLISTAN I LAYOUT (2026-12-02). lagerlista.js ersatter mountLiveLayers() ovan med listan ur
 // Davids godkanda mockup; funktionen ovan ar reserven tills filen kommit. "Visa alla" ar borta ur
 // bada: den gjorde varje dold widget synlig i sandningen med ett klick. Aldrig i overlay-laget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-1';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261202-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-2';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261202-1';document.body.append(js)});
 // Ett sidbyte i sidomenyn borjar overst pa den nya sidan med fokus pa rubriken (granskning
 // 2026-10-17 F09). Beror inte pa ordningen: vyra-sidbyte.js lyssnar pa klick i dokumentet.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra-sidbyte.js?v=20261020-1';document.body.append(js)});
