@@ -68,11 +68,30 @@
   function liveAndrat() {
     const live = liveNu();
     lagesrad();
-    if (senastLive !== null && live !== senastLive && vyNu() === 'home' && document.querySelector('#view .hem-topp') && typeof render === 'function') {
-      render();
-      if (typeof bind === 'function') bind();
-    }
+    if (senastLive !== null && live !== senastLive && vyNu() === 'home' && document.querySelector('#view .hem-topp')) bytHemsLage();
     senastLive = live;
+  }
+
+  // Byter bara de delar av Hem som skiljer LIVE från offline: toppen, Nytt och "Just nu". Historiken
+  // och toppgivarna står kvar orörda — en hel render() hade hämtat dem igen mitt i en gåvoskur
+  // (tests/browser/command-center-toppgivare.browser.test.js räknar hämtningarna).
+  function bytHemsLage() {
+    if (typeof window.VyraPremiumHome !== 'function') return;
+    const t = document.createElement('template');
+    try { t.innerHTML = window.VyraPremiumHome(); } catch (_) { return; }
+    const vy = document.getElementById('view');
+    const gammalTopp = vy.querySelector('.hem-topp'), nyTopp = t.content.querySelector('.hem-topp');
+    if (!gammalTopp || !nyTopp) return;
+    gammalTopp.replaceWith(nyTopp);
+    const gammaltNytt = vy.querySelector('.hem-nytt'), nyttNytt = t.content.querySelector('.hem-nytt');
+    if (gammaltNytt) gammaltNytt.remove();
+    if (nyttNytt) nyTopp.after(nyttNytt);
+    const panel = n => n && n.closest('.hem-panel');
+    const gammalFlode = panel(vy.querySelector('[data-hem-flode]')), nyFlode = panel(t.content.querySelector('[data-hem-flode]'));
+    if (gammalFlode) gammalFlode.remove();
+    const kol = vy.querySelector('.hem-rutnat .hem-kol');
+    if (nyFlode && kol) kol.prepend(nyFlode);
+    telefon();
   }
 
   // Telefonen laddas först när den syns, och bara där den får plats (inte på telefon).
