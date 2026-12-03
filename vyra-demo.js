@@ -44,7 +44,7 @@
   // till vänster och Guardian i mitten. Battle-paketet är ett band i layoutens bredd, och firandena
   // (MVP, level up) står mitt i bild.
   var LAYOUT = [
-    ['toplike', 'catalog:toplike:ljusring:vanster', { x: 14, y: 78, width: 210, widgetScale: 0.64, tlnRam: 'lila', tlnLevande: 'snurra', tlnTextStorlek: 100 }],
+    ['toplike', 'catalog:toplike:ljusring:vanster', { x: 64, y: 78, width: 210, widgetScale: 0.64, tlnRam: 'lila', tlnLevande: 'snurra', tlnTextStorlek: 100 }],
     ['topgift', 'catalog:topgift:premium:neon', { x: 262, y: 64, widgetScale: 0.56 }],
     ['streak', 'catalog:topstreak:design:2', { x: 296, y: 262, width: 116 }],
     ['paket', 'catalog:glovesnipe:pinkPrincess:pack:2', { x: 0, y: 300, width: 432 }],
@@ -59,8 +59,9 @@
   var NYA = { paket: 1, mvp: 1, gifter: 1, fan: 1, guardian: 1 };
   // Top Like: ramarna som visas som alternativ, en i taget (alla 21 finns i studion).
   var RAMAR = ['lila', 'regnbage', 'guld', 'virvel', 'turkos'];
-  // Battle-paketen som visas, ett per gång steget spelas. Namnen är paketens egna i katalogen.
-  var PAKET = ['pinkPrincess', 'royalRuby', 'cloudFox'];
+  // Battle-paketet som spelas: Pink Princess. Startsidan skriver paketets namn i telefonen
+  // (granskningen 2026-12-03, tionde varvet: ett paket som byttes mellan varven gick inte att namnge).
+  var PAKET = 'pinkPrincess';
   var GAVOR = {
     Rose: { giftId: 5655, diamondCount: 1 },
     Lion: { giftId: 6369, diamondCount: 29999 },
@@ -69,7 +70,7 @@
   // Lion-gåvans egen animation från TikToks server, samma länk som bryggan skickar med gåvan. Top Gift
   // spelar den på kortets gåvosida (topgift-video.js).
   var LEJON_VIDEO = 'https://sf16-webcast.tiktokcdn.com/obj/maliva/webcast-va/resource/0a7c24a91de2bd8356a6c0f6496feb43.zip';
-  var lopnr = 0, paketNr = 0, ramTimer = null;
+  var lopnr = 0, ramTimer = null;
 
   // Guardian-emblemet skriver sin banderoll och undertext på svenska eller engelska. I telefonen
   // följer det startsidans språk, inte webbläsarens.
@@ -80,7 +81,7 @@
     var w = Object.assign(root.VyraWidgets.create(rad[1]), rad[2]);
     w.vyraDemo = rad[0];
     if (w.type === 'templateGuardianEmblem') w.guardianLang = sprak();
-    if (rad[0] === 'paket') w.boostPack = PAKET[paketNr % PAKET.length];
+    if (rad[0] === 'paket') w.boostPack = PAKET;
     return w;
   }
   function widget(nyckel) { return state.widgets.filter(function (w) { return w.vyraDemo === nyckel; })[0]; }
@@ -110,9 +111,13 @@
   }
 
   // ---- fokus och inzoomning ------------------------------------------------------------------------
-  // Ytan i telefonen där en widget får stå: under TikToks översta rad och ovanför chatten, i overlayns
-  // koordinater (432 × 768). Uppmätt mot startsidans telefon.
-  var YTA = { x: 14, y: 70, w: 404, h: 560 };
+  // Ytan i telefonen där en widget får stå: under EXEMPEL-etiketten och ovanför chatten, i overlayns
+  // koordinater (bredden 432). Uppmätt mot startsidans telefon på dator och iPhone 14: EXEMPEL slutar
+  // vid ~115, matchstapeln vid ~214 och chatten börjar vid ~732 (granskningen 2026-12-03, tionde
+  // varvet: Gifter Level Ups ring gick in i EXEMPEL). Under en match står stapeln överst, så ytan
+  // börjar under den.
+  var YTA = { x: 14, y: 122, w: 404, h: 600 };
+  var YTA_MATCH = { x: 14, y: 222, w: 404, h: 500 };
   var MAX_ZOOM = 2.1;
   // Guardian-emblemets banderoll och namn är bredare än widgetens ruta; med full zoom klipptes
   // "BESKYDDARE" vid telefonens kanter. Battle-paketets band ska stå i hela bredden.
@@ -146,8 +151,9 @@
     });
     b.width = b.right - b.left; b.height = b.bottom - b.top;
     var r = { x: (b.left - x0) / s0 / k, y: (b.top - y0) / s0 / k, w: b.width / s0 / k, h: b.height / s0 / k };
-    var s = Math.max(1, Math.min(MAX_ZOOM_FOR[fokusNyckel] || MAX_ZOOM, YTA.w / r.w, YTA.h / r.h));
-    var cx = YTA.x + YTA.w / 2, cy = YTA.y + YTA.h / 2;
+    var Y = fokusNyckel === 'paket' || fokusNyckel === 'mvp' ? YTA_MATCH : YTA;
+    var s = Math.max(1, Math.min(MAX_ZOOM_FOR[fokusNyckel] || MAX_ZOOM, Y.w / r.w, Y.h / r.h));
+    var cx = Y.x + Y.w / 2, cy = Y.y + Y.h / 2;
     sattZoom(+s.toFixed(3), Math.round((cx - (r.x + r.w / 2) * s) * k), Math.round((cy - (r.y + r.h / 2) * s) * k));
   }
   function fokus(nyckel) {
@@ -209,6 +215,8 @@
     battle: function (d) {
       var e = { type: 'battle', battleStatus: d.status || 'start', battleId: d.id || 'demo-match' };
       if (d.kvar) e.remainingSec = d.kvar;
+      // Slutresultatet, med bryggans fältnamn (normalizer.js battleFields).
+      if (d.oss != null) { e.scoreUs = d.oss; e.scoreThem = d.dem || 0; }
       ingest(e);
     },
     // Fan Level 50: TikTok skickar fanklubbsnivån på tittarens händelser. Nivå 50 lägger tittaren på
@@ -245,7 +253,6 @@
     // i fokus syns. Startsidan byter till "LIVE nu" på det svaret, aldrig före. `gavor` är den äldre
     // formen (bara gåvor) och fungerar som förut.
     live: function (d) {
-      if (d.widget === 'paket') paketNr++;
       var vila = nollstall();
       if (d.widget) fokus(d.widget);
       if (d.widget === 'toplike') ramar(true);

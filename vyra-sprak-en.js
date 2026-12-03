@@ -70,22 +70,23 @@
     'Top Streak visar den som skickar flest gåvor i rad, med gåvan bredvid. Siffran räknar upp så länge streaken håller.':
       'Top Streak shows who sends the most gifts in a row, with the gift next to them. The number counts up as long as the streak lasts.',
     'Matchen börjar med battle-paketet': 'The battle starts with the battle pack',
-    'Paketet spelar Tap Tap när matchen börjar, X2 eller X3 vid en boost och Snipe när 30 sekunder återstår. Här spelas Pink Princess, Royal Ruby eller Cloud Fox.':
-      'The pack plays Tap Tap when the battle starts, X2 or X3 on a boost and Snipe when 30 seconds remain. Here Pink Princess, Royal Ruby or Cloud Fox plays.',
+    'Ett battle-paket är en uppsättning effekter som spelas av sig själva under matchen: Tap Tap när den börjar, X2 eller X3 vid en boost och Snipe när 30 sekunder återstår. Här spelar Pink Princess sitt Tap Tap.':
+      'A battle pack is a set of effects that play by themselves during the battle: Tap Tap when it starts, X2 or X3 on a boost and Snipe when 30 seconds remain. Here Pink Princess plays its Tap Tap.',
     'Matchen tar slut och @leo blir MVP': 'The battle ends and @leo becomes MVP',
     'VYRA räknar gåvorna under matchen. När den är slut tänds Battle MVP för den som gav mest.':
       'VYRA counts the gifts during the battle. When it ends, Battle MVP lights up for whoever gave the most.',
     '@noah når nivå 50 i fanklubben': '@noah reaches level 50 in the fan club',
-    'Fan Level 50 ger den som nått nivå 50 ett eget kort med profilbilden. Kortet står kvar resten av sändningen.':
-      'Fan Level 50 gives whoever reaches level 50 a card of their own with their profile picture. The card stays for the rest of the stream.',
+    'Fan Level 50 ger den som nått nivå 50 ett eget kort med profilbilden och namnet. Har fler nått dit visas korten ett i taget.':
+      'Fan Level 50 gives whoever reaches level 50 a card of their own with their profile picture and name. If more have reached it, the cards are shown one at a time.',
     '@leo går upp en gåvonivå': '@leo goes up a gifter level',
     'Gifter Level Up visar namnet och den nya nivån när en gåva lyfter någon till nästa nivå. Nivån kommer från TikTok.':
       'Gifter Level Up shows the name and the new level when a gift lifts someone to the next level. The level comes from TikTok.',
     '@mira går upp en nivå i fanklubben': '@mira goes up a level in the fan club',
     'Fan Level Up firar nivån i fanklubben med profilbilden, namnet och den nya nivån.': 'Fan Level Up celebrates the fan club level with the profile picture, the name and the new level.',
-    'Din Guardian @elin kommer in': 'Your Guardian @elin joins',
-    'Emblemet öppnar sig mitt i bild med namnet på den som skyddar dig. Det spelar en gång och försvinner sedan.':
-      'The emblem opens in the middle of the screen with the name of the person protecting you. It plays once and then disappears.',
+    '@elin kommer in som din Beskyddare (Guardian)':
+      '@elin joins as your Guardian',
+    'Emblemet öppnar sig mitt i bild med namnet på din Beskyddare. Det spelar en gång och försvinner sedan.':
+      'The emblem opens in the middle of the screen with the name of your Guardian. It plays once and then disappears.',
     'Kvällen spelas upp i telefonen, en widget i taget. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
       'The evening plays out in the phone, one widget at a time. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
     'Se widgetarna i arbete': 'See the widgets at work',
