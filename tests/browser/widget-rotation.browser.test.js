@@ -200,7 +200,11 @@ async function editorMedVald(widgetProps, skala = 1) {
   await page.evaluate(wid => { selected = wid; render(); }, id);
   await page.waitForTimeout(700);
   if (skala !== 1) {
-    await page.evaluate(s => { document.querySelector('.canvas').style.transform = `scale(${s})`; }, skala);
+    // Genom zoommodulen: vyra-zoom.js skriver tillbaka sin egen niva vid varje DOM-andring i #view.
+    await page.evaluate(s => {
+      if (window.VyraZoom && typeof window.VyraZoom.satt === 'function') window.VyraZoom.satt(s);
+      else document.querySelector('.canvas').style.transform = `scale(${s})`;
+    }, skala);
     await page.waitForTimeout(300);
   }
   return { page, id };
