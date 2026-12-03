@@ -32,7 +32,10 @@ const STREAK = { liquid: '#d9a441', momentum: '#d8dee9', tier: '#c68cff', thread
 // Exakt vad knapparna i premium-final.js byggde innan den har andringen.
 const gammalTopGift = theme => ({ type: 'templateTopGift', theme, x: 70, y: 140, width: 340,
   title: 'Top Gifter', templateTitle: 'TOP GIFTER', dataName: '@StreamQueen', dataValue: '44 999',
-  accent: '#d9a441', giftSize: 110, dataSize: 20, topGiftFlipSpeed: 1, topGiftGlow: 55 });
+  accent: '#d9a441', giftSize: 110, dataSize: 20, topGiftFlipSpeed: 1, topGiftGlow: 55,
+  // 2026-12-02 (rutan passar profilsidan): ny Top Gift får tgdLada, x/y är då rutan runt innehållet.
+  // Utseendet är detsamma; en sparad widget utan flaggan flyttas en gång när den ritas.
+  tgdLada: 1 });
 const gammalStreak = (streakTheme, accent) => ({ type: 'templateTopStreak', streakTheme, x: 65,
   y: 170, width: 520, title: 'Top Streak', templateTitle: 'TOP STREAK', dataName: '@StreamQueen',
   dataValue: 18, accent, giftSize: 64, streakSpeed: 1, streakGlow: 50 });
