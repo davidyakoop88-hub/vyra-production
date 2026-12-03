@@ -718,3 +718,30 @@ html:not(.overlay-output) .hem-telefon-botten span { display: block; padding: 7p
 @media (max-width: 767.98px) {
   html:not(.overlay-output) #view .ae-empty-state > :is(.ae-empty-exempel, [data-tom]) { text-wrap: pretty; max-width: none; }
 }
+
+/* ---- Granskningen 2026-12-03, sjunde varvet (bara skärmdumpar) ------------------------------- */
+/* Hem: panelerna i de två spalterna hade olika höjd, så underkanterna möttes aldrig (Din historik
+   slutade vid 517 och Dina widgetar vid 533, och så vidare nedåt). Spalterna löses upp i ett
+   rutnät med tre gemensamma rader: varje rad är lika hög i båda spalterna och panelerna sträcks
+   till den. Vänster spalts paneler står kvar till vänster och höger spalts till höger, i samma
+   ordning som förut. */
+@media (min-width: 961px) {
+  html:not(.overlay-output) .hem-rutnat { grid-auto-flow: row dense; align-items: stretch; }
+  html:not(.overlay-output) .hem-rutnat > .hem-kol { display: contents; }
+  html:not(.overlay-output) .hem-rutnat > .hem-kol:first-child > * { grid-column: 1; }
+  html:not(.overlay-output) .hem-rutnat > .hem-kol:last-child > * { grid-column: 2; }
+  html:not(.overlay-output) .hem-rutnat > .hem-kol > * { min-width: 0; }
+}
+/* Hem under LIVE: kopplingarna (TikTok, VYRA Desktop, Overlay, OBS) bröts ojämnt 2 + 1 + 1 i den
+   smala högerspalten. Nu ett rutnät två och två med lika breda rutor: namnet överst, läget under, och
+   knappen (Välj, Koppla) till höger i rutan. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .hem-topp.hem-live > .hem-halsning > .hem-koppl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span {
+    display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px;
+    align-items: center; align-content: center; min-width: 0; min-height: 58px; padding: 10px 12px; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > i { grid-column: 1; grid-row: 1; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > b { grid-column: 2; grid-row: 1; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > em { grid-column: 2; grid-row: 2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > button { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+}

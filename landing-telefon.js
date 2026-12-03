@@ -63,19 +63,20 @@
   // CHATTEN (granskningen 2026-12-03, femte varvet). Åtta repliker roterade, så "första gången här"
   // kom från två personer efter varandra och "hej från Göteborg" syntes om och om. Nu ett större
   // set, och väljaren (nastaRad/nastaNamn nedan) tar aldrig en replik som syntes nyss eller samma
-  // person två gånger i rad.
+  // person två gånger i rad. Varje replik ryms på en rad i telefonens chatt (sjunde varvet: en
+  // replik på två rader sköt upp chatten mot Fan Level Up-ytan).
   var RADER = {
     sv: ['Vilken grym stream!', 'hej från Göteborg', 'kör en battle!', 'första gången här', 'den effekten alltså',
-      'mål ikväll?', 'snyggt!', 'god kväll allihop', 'kom precis hem, vad har jag missat?', 'haha', 'hej från Umeå',
+      'mål ikväll?', 'snyggt!', 'god kväll allihop', 'kom precis hem, vad har hänt?', 'haha', 'hej från Umeå',
       'ljudet är perfekt ikväll', 'hur länge kör du ikväll?', 'mysig stämning här', 'följer nu!', 'tog med en kompis hit',
       'när är nästa battle?', 'snygg overlay', 'kollar från bussen', 'hälsningar från Malmö', 'vilken låt är det här?',
       'vi fixar målet', 'skickar en ros snart', 'har saknat dina streams', 'hej från Luleå, minus tolv här', 'okej det där var snyggt',
-      'kan du säga hej till min lillebror?', 'äntligen fredag', 'du låter glad ikväll', 'första gången jag hinner vara med live'],
+      'säg hej till min lillebror!', 'äntligen fredag', 'du låter glad ikväll', 'hann äntligen vara med live'],
     en: ['What a stream!', 'hi from London', 'start a battle!', 'first time here', 'that effect though', 'goal tonight?',
       'nice!', 'evening everyone', 'just got home, what did I miss?', 'haha', 'hi from Dublin', 'the sound is perfect tonight',
       'how long are you live tonight?', 'cosy vibe in here', 'following now!', 'brought a friend along', 'when is the next battle?',
       'nice overlay', 'watching from the bus', 'greetings from Leeds', 'what song is this?', "we'll make the goal",
-      'sending a rose soon', 'missed your streams', 'okay that was smooth', 'can you say hi to my little brother?',
+      'sending a rose soon', 'missed your streams', 'okay that was smooth', 'say hi to my little brother!',
       'finally friday', 'you sound happy tonight', 'first time I made it live']
   };
   var T = {
@@ -125,6 +126,14 @@
     if (lageEl) { lageEl.textContent = t('lage'); lageEl.hidden = pa; }
     if (!pa && chatt) chatt.textContent = '';
     if (!pa && hjartan) hjartan.textContent = '';
+    if (pa) fyllChatt();
+  }
+  // CHATTEN BÖRJAR INTE TOM (granskningen 2026-12-03, sjunde varvet). När telefonen gick live stod
+  // en eller två rader längst ned och ett hål ovanför dem i 20:14. En LIVE som pågått en stund har
+  // redan en chatt: tre vanliga rader (samma väljare, inga upprepningar) står där från början.
+  function fyllChatt() {
+    if (!chatt) return;
+    while (chatt.children.length < 3) chattrad(nastaNamn(), nastaRad());
   }
   function hjarta() {
     if (lugn || !hjartan) return;
@@ -223,7 +232,7 @@
     if (iHero() && !forr) heroBorja();
   }, { threshold: [0, 0.35] }).observe(hero);
   // Tills demon är redo står telefonen i 19:55-läget; slingan startar när den svarat (se ovan).
-  if (!lugn) sattLive(false);
+  if (!lugn) sattLive(false); else fyllChatt();
 
   // Kvällens steg styr telefonen.
   //   Dator: stegen står under varandra och telefonen följer med bredvid. Ett steg spelas när det
@@ -247,10 +256,21 @@
   var rad = doc.querySelector('[data-steg-rad]');
   if (root.IntersectionObserver && smal && rad) {
     var iRad = null;
+    // Stegindikatorn över raden (fyra prickar) visar vilket steg som står i raden, och kortet som
+    // sticker in från kanten visar bara sin tid (klassen i-raden, landing-natt.css) — förut lästes
+    // det som klippt text, "20:" och "Fan L" (granskningen 2026-12-03, sjunde varvet).
+    var prickar = doc.querySelectorAll('[data-steg-prickar] i');
+    var visaPrick = function () {
+      var n = Array.prototype.indexOf.call(steg, iRad || steg[0]);
+      prickar.forEach(function (p, i) { p.classList.toggle('aktiv', i === n); });
+      steg.forEach(function (x, i) { x.classList.toggle('i-raden', i === n); });
+    };
     var iRaden = new root.IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) iRad = e.target; });
+      visaPrick();
       if (kvallMobil) spela(iRad);
     }, { root: rad, threshold: 0.6 });
+    visaPrick();
     steg.forEach(function (x) { iRaden.observe(x); });
     var rubrik = doc.getElementById('kvallen'), skarm = $('.hero-mobil') || telefon, vantar = false;
     var kollaKvall = function () {

@@ -21,7 +21,10 @@
   // kampanjen fick 192 i stället för 160 i bredd, så att dess rader går att läsa i telefonen.
   var LAYOUT = [
     ['catalog:socialgoal:diamonds:diamond-rail:landscape', { x: 16, y: 64, width: 400, goalTarget: 500000, goalCurrent: 0 }],
-    ['catalog:pgpodium:none', { x: 14, y: 168, width: 200 }],
+    // Podiet är lägre än kampanjens tre rader. Det stod överst, och under det stod ett tomt fält
+    // till vänster om Galaxy-raden (granskningen 2026-12-03, sjunde varvet). Nu lite större och
+    // centrerat mot kampanjen, så att luften fördelas jämnt ovanför och under.
+    ['catalog:pgpodium:none', { x: 10, y: 218, width: 218 }],
     // Kampanjen har tre gåvor som står still hela kvällen (granskningen 2026-12-03, fjärde varvet:
     // raderna roterade, så Rose dök upp mellan två steg utan att någon skickat den). Lion står i
     // mitten, Galaxy under och Rose över — samma tre gåvor som "Prova själv" skickar.
@@ -29,7 +32,9 @@
       giftName0: 'Lion', giftImage0: 'assets/gifts/events/8371_Lion.png', giftTarget0: 50, giftCurrent0: 0,
       giftName1: 'Galaxy', giftImage1: 'assets/gifts/events/7973_Galaxy.png', giftTarget1: 100, giftCurrent1: 0,
       giftName2: 'Rose', giftImage2: 'assets/gifts/events/0001_Rose.png', giftTarget2: 250, giftCurrent2: 0 }],
-    ['catalog:lastx:card', { x: 16, y: 404, width: 400 }],
+    // Senaste gåvogivare 16 längre ned (sjunde varvet): luften över och under kortet blir lika, i stället
+    // för ett tomt band mellan kortet och chatten.
+    ['catalog:lastx:card', { x: 16, y: 420, width: 400 }],
     ['catalog:fanlevel:layout:ascend', { x: 66, y: 220 }]
   ];
   var GAVOR = {
@@ -114,10 +119,10 @@
       if (typeof root.triggerFanLevelUp !== 'function') return;
       // Fan Level Up firas över mitten av skärmen, ovanpå topplistan, kampanjen och Senaste
       // gåvogivare. De doldes förut under firandet, och att de försvann såg ut som en krasch
-      // (granskningen 2026-12-03, femte varvet). Nu står de kvar men tonas ned till 30 %
-      // (klassen vyra-demo-niva, demoStil nedan), och firandet har en mörk botten bakom namnet och
-      // nivån, så att ingenting bakom — varken de nedtonade widgetarna eller personen i telefonens
-      // kamera — korsar texten. Målet överst står kvar i full styrka; det ligger ovanför.
+      // (granskningen 2026-12-03, femte varvet). Nu står de kvar, tonas ned till 30 % och täcks
+      // helt av en solid yta mellan målet och chatten (klassen vyra-demo-niva, demoStil nedan) —
+      // inget halvt täckt kort längre (sjunde varvet). Firandet står ensamt på ytan. Målet överst
+      // står kvar i full styrka; det ligger ovanför ytan.
       var html = root.document.documentElement;
       html.classList.add('vyra-demo-niva');
       clearTimeout(HANDELSER.niva.t);
@@ -137,9 +142,16 @@
     s.setAttribute('data-vyra-demo-stil', '');
     s.textContent =
       '.goal-diamond-rail.goal-motion-landscape .goal-motion-art{animation:none!important;filter:none!important}' +
-      '.goal-diamond-rail.goal-motion-landscape .goal-motion-livefill{box-shadow:none;opacity:.9}' +
+      // Granskningen 2026-12-03, sjunde varvet: fyllnaden var ett 4 px tunt vitt streck längst ned i
+      // spåret och syntes knappt vid 6 %, och konstens vågiga mönster inne i spåret såg ut som brus.
+      // Nu täcker en mörk botten HELA spåret (mönstret dämpas även i den fyllda delen), och
+      // fyllnaden är en egen stapel i sajtens rosa ovanpå, med en minsta bredd så att den syns från
+      // första gåvan. Spårets ram och ändarna står kvar.
       '.goal-diamond-rail.goal-motion-landscape .goal-motion-dim{display:block;position:absolute;z-index:2;pointer-events:none;' +
-      'left:calc(7% + var(--goal-fill) * .86);right:6%;top:27%;bottom:27%;border-radius:0 999px 999px 0;background:rgba(10,8,16,.86);transition:left .6s ease}' +
+      'left:7%;right:6%;top:27%;bottom:27%;border-radius:999px;background:rgba(10,8,16,.94)}' +
+      '.goal-diamond-rail.goal-motion-landscape .goal-motion-livefill{z-index:3;left:7.6%;top:33%;bottom:33%;height:auto;' +
+      'width:max(calc(var(--goal-fill) * .854),12px);border-radius:999px;opacity:1;box-shadow:none;' +
+      'background:linear-gradient(90deg,var(--natt-neon-djup,#c40f3d),var(--natt-neon,#ff2e63));transition:width .6s ease}' +
       // Senaste gåvogivare: guldglöden runt kortet, bilden och stjärnan blir en vanlig skugga och en
       // guldkant. I telefonen på startsidan och Hem var det det enda som lyste.
       '.last-x-tilt{box-shadow:0 10px 26px -10px rgba(3,1,4,.7)!important}' +
@@ -156,11 +168,19 @@
       // en mörk botten bakom namn och nivå. Introhjärtat flyger inte över namnet; märket står vid
       // nivåsiffran från början (samma slutbild som widgeten visar vid reducerad rörelse).
       '.vyra-demo-niva .widget:not(.fan-level-up):not(.social-goal){opacity:.3!important;transition:opacity .4s ease!important}' +
-      // Granskningen 2026-12-03, sjätte varvet: bottnen var en toning från 20 % av höjden, så de
-      // nedtonade widgetarna lyste igenom nivåringen (Lion-raden i ringens kant, pallens etta vid
-      // vänsterkanten). Nu ett helt kort med solid botten bakom HELA firandet, ring inräknad.
-      '.fan-level-up.fhm .fhm-scen::before{content:"";position:absolute;left:-14%;right:-14%;top:3%;bottom:-2%;z-index:-1;pointer-events:none;' +
-      'border-radius:34px;background:rgb(8,6,12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.6)}' +
+      // TÄCKNINGEN (granskningen 2026-12-03, sjunde varvet). Kortet bakom firandet var lika stort som
+      // firandet, så topplistans rubrik, kronan och kampanjens Rose-rad stack upp ovanför det och
+      // pallens tvåa syntes vid kanten — halvt täckt. Nu täcker en hel yta ALLT mellan målet och
+      // chatten, kant till kant: duken (overlayns 432 × 768) får en solid botten från 163 (målet
+      // slutar vid 160) till 644 (startsidans chatt börjar vid ~660), och Fan Level Up ligger
+      // ovanpå den. Overlay-utgången döljer annars dukens ::after (studio.css); här, och bara medan
+      // firandet pågår, visas den. tests/browser/demo-lage.browser.test.js kräver att varje widget
+      // utom målet ligger helt inom ytan.
+      'html.overlay-output.vyra-demo-niva .canvas::after{content:"";display:block!important;position:absolute;z-index:2;pointer-events:none;' +
+      'left:4px;right:4px;top:163px;bottom:124px;padding:0;border:0;border-radius:26px;background:rgb(8,6,12);' +
+      'box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);animation:vyraDemoTackning .4s ease both}' +
+      '@keyframes vyraDemoTackning{from{opacity:0}}' +
+      '.vyra-demo-niva .widget.fan-level-up{z-index:3!important}' +
       // Pallen med bara en givare: plats 2 och 3 (tomma, klassen dim) såg ut som platshållare. I
       // demon syns de bara som en svag kontur av pallen, utan bild, namn och siffra.
       '.templatePgPodium .pcol.dim :is(.avw,.nm,.cn,.crown){visibility:hidden!important}' +

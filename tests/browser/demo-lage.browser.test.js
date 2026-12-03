@@ -90,8 +90,34 @@ test('demon kör de riktiga widgetarna och rör varken kundens lagring eller API
   assert.equal(under.dold, false, 'Senaste gåvogivare doldes under Fan Level Up i stället för att tonas ned');
   assert.ok(Math.abs(under.senaste - 0.3) < 0.05, `Senaste gåvogivare har opacitet ${under.senaste} under firandet, inte 0,3`);
   assert.equal(under.mal, 1, 'målet tonades ned under Fan Level Up');
+  // TÄCKNINGEN (granskningen 2026-12-03, sjunde varvet): bakom firandet står en solid yta som täcker
+  // ALLA andra widgetar helt — förut stack topplistans rubrik, kronan och kampanjens Rose-rad upp
+  // ovanför ett kort som bara var lika stort som firandet. Ytan är dukens ::after; den ska vara helt
+  // ogenomskinlig, ligga under Fan Level Up och över de andra, och varje widget utom målet och Fan
+  // Level Up ska ligga helt inom den. Målet ska stå helt ovanför den.
+  const tack = await demo.evaluate(() => {
+    const duk = document.querySelector('.canvas'), r = duk.getBoundingClientRect(), k = r.width / duk.offsetWidth;
+    const cs = getComputedStyle(duk, '::after'), px = v => parseFloat(v) * k;
+    const yta = { l: r.left + px(cs.left), t: r.top + px(cs.top), r: r.right - px(cs.right), b: r.bottom - px(cs.bottom) };
+    const alfa = (cs.backgroundColor.match(/rgba?\(([^)]+)\)/) || [, '0,0,0,0'])[1].split(',').map(Number)[3];
+    const ruta = e => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, namn: e.className.split(' ').slice(0, 2).join('.') }; };
+    const andra = [...document.querySelectorAll('.widget')].filter(w => !w.matches('.social-goal, .fan-level-up')).map(ruta);
+    return { syns: cs.display !== 'none' && cs.content !== 'none', alfa: alfa === undefined ? 1 : alfa, yta, andra, mal: ruta(document.querySelector('.social-goal')),
+      z: { yta: +cs.zIndex, fan: +getComputedStyle(document.querySelector('.fan-level-up')).zIndex, andra: andra.length ? Math.max(...[...document.querySelectorAll('.widget')].filter(w => !w.matches('.social-goal, .fan-level-up')).map(w => +getComputedStyle(w).zIndex || 0)) : 0 } };
+  });
+  assert.ok(tack.syns, 'ingen täckande yta bakom Fan Level Up');
+  assert.equal(tack.alfa, 1, 'ytan bakom Fan Level Up är genomskinlig');
+  assert.ok(tack.z.fan > tack.z.yta && tack.z.yta > tack.z.andra, `fel ordning: Fan Level Up ${tack.z.fan}, ytan ${tack.z.yta}, övriga ${tack.z.andra}`);
+  assert.equal(tack.andra.length, 3, 'topplistan, kampanjen och Senaste gåvogivare ska alla finnas kvar under firandet');
+  for (const w of tack.andra) {
+    assert.ok(w.l >= tack.yta.l - 0.5 && w.r <= tack.yta.r + 0.5 && w.t >= tack.yta.t - 0.5 && w.b <= tack.yta.b + 0.5,
+      `${w.namn} sticker ut ur ytan bakom Fan Level Up: ${JSON.stringify(w)} mot ${JSON.stringify(tack.yta)}`);
+  }
+  assert.ok(tack.mal.b <= tack.yta.t + 0.5, `målet går in under ytan: ${tack.mal.b} > ${tack.yta.t}`);
   await demo.waitForFunction(() => !document.documentElement.classList.contains('vyra-demo-niva')
     && +getComputedStyle(document.querySelector('.last-x-widget')).opacity === 1, null, { timeout: 12000, polling: 200 });
+  assert.equal(await demo.evaluate(() => getComputedStyle(document.querySelector('.canvas'), '::after').display), 'none',
+    'ytan bakom Fan Level Up stod kvar efter firandet');
   assert.ok(syns.stoppade > 0, 'demon försökte inte ens nå API:t — då prövas inte skyddet');
   assert.doesNotMatch(String(syns.demoLagring), /kundens-mal/, 'demon såg kundens layout');
 
