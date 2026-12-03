@@ -3,7 +3,7 @@
 //
 // LAGET FORE, uppmatt:
 //   * "+ Lagg till widget" (#toggleWidgetCatalog) byggs som SISTA barn i .live-layer-panel
-//     (media.js mountLiveLayers) och hamnar darfor hogt upp — y=189 i en sidopanel som ar
+//     (media.js mountLiveLayers; sedan 2026-12-02 lagerlista.js, samma knapp) och hamnar darfor hogt upp — y=189 i en sidopanel som ar
 //     852 px hog. Den ska ligga langst NER i sidopanelen.
 //   * Zoomkontrollerna (.vy-kontroll) monteras i .workarea med position:sticky;bottom:12px
 //     (vyra-zoom.js montera). De ska upp i verktygsraden bredvid formatvaljaren.
@@ -173,10 +173,11 @@ async function medFemWidgets() {
 test('alla widgets i live-lagret syns utan att listan rullar', { skip, timeout: 120000 }, async () => {
   const page = await medFemWidgets();
   const m = await page.evaluate(() => {
-    const lista = document.querySelector('.live-layer-list');
-    const panel = document.querySelector('.live-layer-panel');
-    if (!lista || !panel) return { fel: 'live-lagerlistan eller panelen saknas' };
-    const rader = [...lista.querySelectorAll('article')];
+    // Sedan 2026-12-02 ritar lagerlista.js listan: .lagerlista är panelen, .lagerlista-rader listan.
+    const lista = document.querySelector('.lagerlista-rader');
+    const panel = document.querySelector('.lagerlista');
+    if (!lista || !panel) return { fel: 'lagerlistan eller panelen saknas' };
+    const rader = [...lista.querySelectorAll(':scope>.lagerrad')];
     const l = lista.getBoundingClientRect();
     return {
       antal: rader.length,
@@ -197,7 +198,7 @@ test('alla widgets i live-lagret syns utan att listan rullar', { skip, timeout: 
     + 'det ar listans eget max-height som klammer den.');
   assert.equal(m.utanfor, 0, `${m.utanfor} av ${m.antal} rader ligger utanfor listans synliga yta`);
 
-  // Uppsvallda rader "loser" ocksa rullningen — men ser fel ut. Naturlig radhojd ar ~42 px.
+  // Uppsvallda rader "loser" ocksa rullningen — men ser fel ut. Naturlig radhojd ar ~48 px (bild + namn).
   const svallda = m.radhojder.filter(h => h > 70);
   assert.deepEqual(svallda, [],
     `${svallda.length} rader ar utdragna (${m.radhojder.join(', ')} px). Griden fordelar `

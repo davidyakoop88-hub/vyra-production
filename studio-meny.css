@@ -1,0 +1,209 @@
+/* studio-meny.css — sidomenyns grupper, Hitta och Nytt i VYRA (studio-meny.js, 2026-12-02).
+   Laddas av media.js bara utanför overlay-läget, och varje regel här gäller element som bara
+   studio-meny.js bygger (meny-*) eller menyn i <aside>. Färger, radier och skuggor är tokens ur
+   design-tokens.css; menyknapparnas egen form kommer som förut från sidebar-premium.css. */
+
+/* ---- Grupperna ------------------------------------------------------------------------------ */
+/* Topgruppen saknar rubrik; resten får lite luft ovanför rubriken, så att grupperna läses som grupper
+   och inte som en lång lista. Knapparnas rad är oförändrad (sidebar-premium.css). */
+/* STRAM RAD (mockupen David godkände): hela menyn ska rymmas utan rullning vid 1440x900 och, som
+   förut, vid 1366x768 (meny-yta.browser.test.js). Knappens lodräta padding 6 -> 3 px ger en rad på
+   26 px; under 820 px höjd gäller sidebar-premium.css 2 px som förut. Guide och Inställningar
+   nederst får samma radhöjd som menyn i stället för 40 px. */
+aside nav > .meny-grupp > :is(button, a) { padding-top: 3px; padding-bottom: 3px; }
+aside .aside-bottom > :is(button[data-extra="guide"], button[data-view="settings"]) { padding-top: 6px; padding-bottom: 6px; }
+aside .aside-bottom { gap: 4px; }
+aside nav > .meny-grupp + .meny-grupp > .nav-section-label { padding-top: 4px; }
+/* Under 820 px höjd (1366x768) tar Guide i botten och den femte rubriken de sista pixlarna: raden
+   blir 22 px och rubrikerna förlorar sin extra luft. Uppmätt 2026-12-02: 52 px för hög utan detta. */
+@media (max-height: 820px) {
+  aside nav > .meny-grupp > :is(button, a) { padding-top: 1px; padding-bottom: 1px; }
+  aside nav > .meny-grupp + .meny-grupp > .nav-section-label { padding-top: 0; margin-bottom: 0; }
+  aside nav button.meny-hitta { margin-bottom: 2px; }
+  aside .aside-bottom > :is(button[data-extra="guide"], button[data-view="settings"]) { padding-top: 3px; padding-bottom: 3px; }
+}
+
+aside nav > .meny-grupp[data-meny-grupp="verktyg"] { margin-top: 2px; }
+aside nav > .meny-grupp[data-meny-grupp="verktyg"] > :is(button, a) { color: var(--text-muted); }
+
+/* Hitta ser ut som ett sökfält, inte som ett menyval: det är en ingång till allt annat. */
+aside nav button.meny-hitta {
+  margin-bottom: 4px;
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+aside nav button.meny-hitta:hover { transform: none; color: var(--text-secondary); box-shadow: none; }
+aside nav button.meny-hitta kbd,
+.meny-ruta kbd {
+  flex: 0 0 auto;
+  font: 600 11px/1 Inter, system-ui, sans-serif;
+  color: var(--text-muted);
+  padding: 3px 6px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+}
+
+/* Siffran för osedda nyheter. */
+.meny-nytt .meny-antal {
+  flex: 0 0 auto;
+  min-width: 18px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: var(--accent-pink);
+  color: #fff;
+  font: 700 11px/1.2 Inter, system-ui, sans-serif;
+  text-align: center;
+}
+.meny-nytt .meny-antal[hidden] { display: none; }
+
+/* Statusprickarna: röd under en LIVE, gul när Spotify inte är kopplat. */
+.meny-prick { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.meny-prick-live { background: var(--status-danger); box-shadow: 0 0 0 0 rgba(255, 77, 106, .6); animation: menyPuls 1.6s ease-out infinite; }
+.meny-prick-vant { background: var(--status-warning); }
+@keyframes menyPuls {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 106, .6); }
+  70% { box-shadow: 0 0 0 7px rgba(255, 77, 106, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 106, 0); }
+}
+
+/* Guide flyttas till .aside-bottom och ska se ut som Inställningar bredvid sig. */
+aside .aside-bottom > button[data-extra="guide"] { color: #9992ac; }
+
+/* Under 800 px är menyn en ikonskena (studio.css); där får varken kbd eller siffra plats. Siffran
+   blir en prick i knappens hörn. */
+@media (max-width: 800px) and (min-width: 768px) {
+  aside nav button.meny-hitta kbd { display: none; }
+  .meny-nytt .meny-antal { position: absolute; top: 3px; right: 6px; min-width: 0; width: 8px; height: 8px; padding: 0; font-size: 0; }
+}
+html.vy-mobil aside nav button.meny-hitta kbd { display: none; }
+
+/* ---- Dialogerna ----------------------------------------------------------------------------- */
+.meny-lager {
+  position: fixed; inset: 0; z-index: 4000;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 12vh 16px 16px;
+  background: rgba(5, 2, 10, .66);
+}
+.meny-lager[hidden] { display: none; }
+.meny-ruta {
+  width: min(620px, 100%);
+  max-height: calc(100vh - 12vh - 16px);
+  display: flex; flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  box-shadow: 0 0 0 1px var(--border-subtle), 0 40px 90px -20px #000;
+  color: var(--text-primary);
+  overflow: hidden;
+  font-family: Inter, system-ui, sans-serif;
+}
+.meny-falt { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border-subtle); }
+.meny-falt svg { width: 18px; height: 18px; color: var(--text-muted); flex: 0 0 auto; }
+.meny-falt input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0; padding: 4px 0;
+  color: var(--text-primary); font: 500 17px Inter, system-ui, sans-serif;
+}
+.meny-falt input::placeholder { color: var(--text-muted); }
+/* Fältet är dialogens enda inmatning och har fokus hela tiden; studions fokusring runt det säger
+   ingenting nytt och la sig som en andra ram inne i rutan. */
+.meny-ruta .meny-falt input:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; border: 0 !important; background: none !important; }
+
+.meny-lista {
+  overflow: auto; padding: 8px 8px 22px; max-height: min(460px, 60vh);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+}
+.meny-rub {
+  font: 700 10.5px Manrope, Inter, sans-serif; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--text-muted); padding: 12px 10px 4px;
+}
+.meny-rad {
+  display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center;
+  padding: 8px 10px; border-radius: var(--radius-md); cursor: pointer;
+}
+.meny-rad.utan { grid-template-columns: 1fr auto; }
+.meny-rad.vald { background: rgba(177, 60, 255, .14); box-shadow: inset 0 0 0 1px rgba(200, 120, 255, .28); }
+.meny-rad b { display: block; font-weight: 600; font-size: 14.5px; color: var(--text-primary); }
+.meny-rad small { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 1px; }
+.meny-rad em { font-style: normal; font-size: 12px; color: var(--text-muted); }
+.meny-rad:not(.vald) em { visibility: hidden; }
+.meny-rad mark { background: none; color: var(--accent-pink); font-weight: 700; }
+.meny-ny {
+  font: 700 10px Inter, sans-serif; color: #fff; background: var(--accent-pink);
+  border-radius: 5px; padding: 1px 5px; margin-left: 7px; vertical-align: 2px;
+}
+.meny-tum {
+  width: 38px; height: 38px; border-radius: var(--radius-sm); overflow: hidden;
+  background: #0c0712; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+.meny-tum img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.meny-tum.passa img { object-fit: contain; padding: 2px; }
+.meny-notis {
+  margin: 6px 4px; padding: 10px 12px; border-radius: var(--radius-md);
+  font-size: 13px; color: #f6dca8; background: rgba(227, 174, 75, .1);
+  box-shadow: inset 0 0 0 1px rgba(227, 174, 75, .32);
+}
+.meny-tom { padding: 26px 12px; color: var(--text-secondary); font-size: 14px; text-align: center; }
+.meny-fot {
+  display: flex; gap: 16px; flex-wrap: wrap; padding: 10px 18px;
+  border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted);
+}
+.meny-fot [hidden] { display: none; }
+
+/* Nytt i VYRA: samma ruta, en lista med datum och en knapp per nyhet. */
+.meny-nytt-ruta header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; }
+.meny-nytt-ruta h2 { margin: 0; font: 700 18px Manrope, Inter, sans-serif; letter-spacing: -.01em; }
+.meny-stang {
+  font: 600 11px Inter, sans-serif; color: var(--text-muted); background: none; border: 0; cursor: pointer;
+  padding: 4px 7px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.meny-nytt-ruta ol { list-style: none; margin: 0; padding: 0 10px 12px; overflow: auto; flex: 1 1 auto; min-height: 0; }
+.meny-nytt-ruta li {
+  display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center;
+  padding: 10px 8px; border-top: 1px solid rgba(255, 255, 255, .05);
+}
+.meny-nytt-ruta li:first-child { border-top: 0; }
+.meny-tum.stor { width: 56px; height: 56px; }
+.meny-tum.tom { background: transparent; box-shadow: none; }
+.meny-nytt-ruta li small { font-size: 11.5px; color: var(--text-muted); letter-spacing: .02em; }
+.meny-nytt-ruta li.osedd small::after { content: " · ny"; color: var(--accent-pink); font-weight: 700; }
+.meny-nytt-ruta li b { display: block; font-size: 14.5px; margin-top: 1px; }
+.meny-nytt-ruta li p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+.meny-nytt-ruta li button {
+  font: 600 12.5px Inter, sans-serif; color: var(--text-primary); cursor: pointer;
+  padding: 7px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, .04);
+}
+.meny-nytt-ruta li button:hover { border-color: var(--border-active); }
+.meny-ruta :is(button, input):focus-visible { outline: 2px solid #f08aff; outline-offset: 2px; }
+
+/* Kvittot efter Gör nu. Vänsterkanten sätts av skriptet till arbetsytans mitt. */
+.meny-kvitto {
+  position: fixed; left: 50%; bottom: 28px; z-index: 4100;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  transition: opacity var(--transition-normal), transform var(--transition-normal);
+  max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: var(--radius-md);
+  font: 400 13.5px/1.45 Inter, system-ui, sans-serif; color: var(--text-secondary);
+  background: var(--surface-2); box-shadow: 0 0 0 1px var(--border-subtle), 0 20px 40px -10px #000;
+}
+.meny-kvitto b { color: var(--text-primary); font-weight: 600; }
+.meny-kvitto.syns { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- Smal skärm ----------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .meny-lager { padding: 16px; }
+  .meny-ruta { max-height: calc(100dvh - 32px); }
+  .meny-lista { max-height: none; flex: 1 1 auto; }
+  .meny-fot .meny-tangent { display: none; }
+  .meny-falt kbd { display: none; }
+  .meny-rad { padding: 10px; }
+  .meny-nytt-ruta li { grid-template-columns: 44px 1fr; }
+  .meny-nytt-ruta li .meny-tum.stor { width: 44px; height: 44px; }
+  .meny-nytt-ruta li button { grid-column: 2; justify-self: start; min-height: 44px; }
+  .meny-kvitto { bottom: calc(20px + env(safe-area-inset-bottom)); left: 50% !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meny-prick-live { animation: none; }
+  .meny-kvitto { transition: none; }
+}

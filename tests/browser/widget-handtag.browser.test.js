@@ -75,8 +75,13 @@ async function editorMedWidget(skala = 1) {
   // Kanvasskalan MASTE sattas efter render(): uppmatt 2026-08-13 byter render() ut hela
   // .canvas-elementet, sa en transform satt innan forsvinner med det gamla elementet.
   if (skala !== 1) {
+    // GENOM ZOOMMODULEN, inte en egen transform pa .canvas. vyra-zoom.js ager transformen och
+    // skriver tillbaka sin niva vid varje DOM-andring i #view. Uppmatt 2026-12-03: lagerlistan
+    // ritar en markering i duken nar musen nar widgeten, och en transform satt bakom modulens
+    // rygg var da tillbaka pa scale(1) innan draget borjade — provet matte zoom 1 tva ganger.
     const aktiv = await page.evaluate(s => {
-      document.querySelector('.canvas').style.transform = `scale(${s})`;
+      if (window.VyraZoom && typeof window.VyraZoom.satt === 'function') window.VyraZoom.satt(s);
+      else document.querySelector('.canvas').style.transform = `scale(${s})`;
       return getEditorCanvasScale();
     }, skala);
     assert.equal(aktiv, skala, `kanvasskalan gick inte att satta till ${skala}, fick ${aktiv}`);
@@ -278,6 +283,8 @@ test('samma dragning ger samma skala vid kanvasskala 1 och 0.5', { skip }, async
   for (const skala of [1, 0.5]) {
     const { page, id } = await editorMedWidget(skala);
     const fore = await page.evaluate(i => state.widgets.find(w => w.id === i).widgetScale || 1, id);
+    assert.equal(await page.evaluate(() => getEditorCanvasScale()), skala,
+      `kanvasskalan var inte ${skala} nar draget borjade`);
     await dra(page, 'e', 80 * skala, 0);   // lika lang rorelse i DUKENS koordinater
     const efter = await page.evaluate(i => state.widgets.find(w => w.id === i).widgetScale || 1, id);
     await page.close();

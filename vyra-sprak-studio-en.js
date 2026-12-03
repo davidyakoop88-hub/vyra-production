@@ -50,6 +50,19 @@
     'Kärna': 'Core',
     'Automatik': 'Automation',
     'Insikter': 'Insights',
+    // Sidomenyns grupper och egna knappar (studio-meny.js, 2026-12-02).
+    'Sändning': 'Broadcast',
+    'Ljud och media': 'Sound and media',
+    'Verktyg': 'Tools',
+    'Hitta': 'Find',
+    'Nytt': 'New',
+    'Nytt i VYRA': 'New in VYRA',
+    'Senast öppnade': 'Recently opened',
+    'Snabbval': 'Shortcuts',
+    'Gör nu': 'Do now',
+    'Sidor': 'Pages',
+    'Spotify är inte kopplat': 'Spotify is not connected',
+    'Du sänder': 'You are live',
     'Konto': 'Account',
     'Kontrollerar konto…': 'Checking account…',
     'Premium · provperiod': 'Premium · trial',
@@ -140,6 +153,9 @@
     'Provbild': 'Sample',
     'Provbild: så ser en widget ut med färgschemat': 'Sample: how a widget looks with the color scheme',
     'Lisa skickade en Rose': 'Lisa sent a Rose',
+    // Hem: exemplets chatt i telefonen (studio-natt.js).
+    'skickade Lion': 'sent Lion',
+    'skickade Galaxy ×3': 'sent Galaxy ×3',
     '× 5 · 25 diamanter': '× 5 · 25 diamonds',
     'GÅVA': 'GIFT',
     'Färgschema sparat': 'Color scheme saved',
@@ -156,6 +172,7 @@
     'sedan start · uppdateras under LIVE': 'since the start · updates during LIVE',
     'Ingen TikTok ansluten ännu. Toppgivarna börjar räknas när du sänder första gången.': 'No TikTok connected yet. Top gifters start counting the first time you broadcast.',
     'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.': 'No top gifters to show yet. Log in and the five who gave you the most are fetched.',
+    'Inga toppgivare att visa här ännu. De fem som gett dig mest hämtas tillsammans med din historik.': 'No top gifters to show here yet. The five who gave you the most are fetched together with your history.',
     'TOTALT': 'TOTAL',
     'Din historik': 'Your history',
     'All tid': 'Lifetime',
@@ -166,6 +183,7 @@
     '💎 DIAMANTER': '💎 DIAMONDS',
     'Ingen TikTok ansluten ännu. Historiken börjar när du sänder första gången.': 'No TikTok connected yet. The history starts the first time you broadcast.',
     'Ingen historik att visa ännu. Logga in så hämtas dina gåvor, diamanter och likes.': 'No history to show yet. Log in and your gifts, diamonds and likes are fetched.',
+    'Ingen historik att visa här ännu. Den visas när studion har kontakt med ditt VYRA-konto.': 'No history to show here yet. It appears once the studio can reach your VYRA account.',
     'HÅRDVARA': 'HARDWARE',
     'Styr din LIVE utan att röra musen': 'Run your LIVE without touching the mouse',
     'Stream Deck · eller din telefon': 'Stream Deck · or your phone',
@@ -339,16 +357,21 @@
 
     // ---- Action & Event ---------------------------------------------------------------------------
     'VYRA AUTOMATIK': 'VYRA AUTOMATION',
-    'Gör liven levande': 'Bring your live to life',
-    'utan att hålla i allt själv.': 'without handling everything yourself.',
+    'Bestäm vad som händer': 'Decide what happens',
+    'när någon skickar en gåva.': 'when someone sends a gift.',
+    'när någon skickar en gåva': 'when someone sends a gift',
     'Välj först vad som ska hända. Koppla sedan när det ska hända. VYRA skickar det till rätt overlay-skärm.': 'First choose what should happen. Then link when it should happen. VYRA sends it to the right overlay screen.',
     'Automatik aktiv': 'Automation active',
     'Automatik pausad': 'Automation paused',
+    'Inget kopplat ännu': 'Nothing linked yet',
     '＋ Ny Action': '＋ New Action',
     '＋ Nytt Event': '＋ New Event',
     'Status för automatik': 'Automation status',
-    'Aktiva events': 'Active events',
+    'Aktiva Events': 'Active Events',
     'Välj skärm i din Action': 'Pick a screen in your Action',
+    'Först en Action och vilken OBS-skärm den syns på. Sedan ett Event som startar den.': 'First an Action and the OBS screen it shows on. Then an Event that starts it.',
+    'Ingen skärm ännu.': 'No screen yet.',
+    'Skärmar online visas här när din första Action har fått en skärm.': 'Screens online show here once your first Action has a screen.',
     'Så fungerar det:': 'How it works:',
     'Skapa en Action': 'Create an Action',
     'Vad ska VYRA göra?': 'What should VYRA do?',
@@ -366,7 +389,7 @@
     '＋ Koppla Event': '＋ Link Event',
     'Koppla din första trigger': 'Link your first trigger',
     'Exempel: en gåva, följning, likes eller ett kommando i chatten.': 'Example: a gift, a follow, likes or a command in the chat.',
-    'Inga Events ännu. Koppla ett event till en Action.': 'No Events yet. Link an event to an Action.',
+    'Inga Events ännu. Koppla ett Event till en Action.': 'No Events yet. Link an event to an Action.',
     'Koppla ditt första Event': 'Link your first Event',
     'Avancerat': 'Advanced',
     'OBS-länkar, testläge, timer, poängsystem och backup': 'OBS links, test mode, timer, points system and backup',
@@ -1058,6 +1081,10 @@
     'Aktivera': 'Enable',
     'Aktiverad': 'Enabled',
     'Ladda ner för Windows': 'Download for Windows',
+    // VYRA Desktop när versionsinformationen inte gick att hämta (Davids beslut 2026-12-03: aldrig
+    // "kommer snart" — knappen står kvar och ett misslyckat försök får ett ärligt besked).
+    'Windows 10/11 · behövs för OBS-scenstyrning': 'Windows 10/11 · needed for OBS scene control',
+    'Nedladdningen svarar inte just nu — försök igen om en stund': "The download isn't responding right now — try again in a moment",
     'Aktiva enheter': 'Active devices',
     'Avsluta enheter som du inte känner igen.': "End devices you don't recognize.",
     'Logga ut alla andra': 'Log out all others',
@@ -1203,12 +1230,26 @@
 
     // ---- Layout-redigeraren: verktygsrad, LIVE-LAGER, länkrad ------------------------------------
     'LIVE-LAGER': 'LIVE LAYERS',
-    'Visa alla': 'Show all',
+    // Lagerlistan (lagerlista.js, 2026-12-02). "Visa alla" är borta ur listan. Rubriken "Lager" sätts
+    // av lagerlista.js efter språket: nyckeln 'Lager' är redan egenskapspanelens 'Layer'.
+    'Inga widgetar ännu.': 'No widgets yet.',
+    'Sök bland widgetarna': 'Search the widgets',
+    'Ingen widget heter så': 'No widget has that name',
+    'Dold för publiken': 'Hidden from the audience',
+    'Låst på plats': 'Locked in place',
+    'Fler val': 'More options',
+    'Lägg överst': 'Bring to front',
+    'Flytta upp': 'Move up',
+    'Flytta ner': 'Move down',
+    'Lägg underst': 'Send to back',
+    'Ta bort': 'Remove',
+    'togs bort': 'was removed',
     'Inga widgets har lagts till ännu.': 'No widgets have been added yet.',
     'Synlig': 'Visible',
     'Dold': 'Hidden',
-    'Lås position och storlek': 'Lock position and size',
-    'Lås upp position och storlek': 'Unlock position and size',
+    'Lås position': 'Lock position',
+    'Lås upp': 'Unlock',
+    'Dra för att ändra ordning': 'Drag to reorder',
     'Synlig för publiken — klicka för att dölja': 'Visible to the audience — click to hide',
     'Dold för publiken — klicka för att visa': 'Hidden from the audience — click to show',
     'Ta bort permanent': 'Remove permanently',
@@ -1320,8 +1361,8 @@
     'Spela igen': 'Play again',
     'omspelning': 'replay',
     'Okänd': 'Unknown',
-    'Inget har hänt ännu. Skicka ett test i Event Simulator under Avancerat, eller vänta på första gåvan.':
-      'Nothing has happened yet. Send a test in Event Simulator under Advanced, or wait for the first gift.',
+    'Inget har hänt ännu. Skicka ett testevent under Avancerat, eller vänta på första gåvan.':
+      'Nothing has happened yet. Send a test event under Advanced, or wait for the first gift.',
     'Eventet är avstängt': 'The event is turned off',
     'Automatiken är pausad': 'Automation is paused',
     'Tittaren hade inte behörighet för eventet': "The viewer didn't have permission for the event",
@@ -1394,6 +1435,10 @@
   // Texter med ett värde i (namn, antal, tider). Prövas i ordning efter de exakta träffarna.
   const monster = [
     [/^God kväll, (.+)$/, 'Good evening, $1'],
+    // Hem skriver hälsningen och namnet på en rad sedan 2026-12-03 (förut två textnoder med <br>).
+    [/^God natt, (.+)$/, 'Good night, $1'],
+    [/^God morgon, (.+)$/, 'Good morning, $1'],
+    [/^God dag, (.+)$/, 'Good afternoon, $1'],
     [/^(\d+) valda$/, '$1 selected'],
     [/^Ansluten som (.+)$/, 'Connected as $1'],
     [/^Inte ansluten — (.+)$/, 'Not connected — $1'],
@@ -1403,6 +1448,8 @@
     [/^Aktiv · (\d+) gåvor?$/, (m, n) => 'Active · ' + n + (n === '1' ? ' gift' : ' gifts')],
     [/^(\d+) sak sparad i din live$/, '$1 item saved in your live'],
     [/^(\d+) saker sparade i din live$/, '$1 items saved in your live'],
+    [/^(\d+) widgetar? · (\d+) dolda?$/, (m, n, d) => n + (n === '1' ? ' widget' : ' widgets') + ' · ' + d + ' hidden'],
+    [/^(\d+) widget(ar)?$/, (m, n) => n + (n === '1' ? ' widget' : ' widgets')],
     [/^Vad som visas nu · (\d+)$/, 'Showing now · $1'],
     [/^Overlay · (\d+) widget$/, 'Overlay · $1 widget'],
     [/^Overlay · (\d+) widgets$/, 'Overlay · $1 widgets'],
@@ -1580,6 +1627,78 @@
     [/^Kön för "(.+)" var full — (\d+) ljud spelades inte \(max (\d+) i kö\)$/, 'The queue for "$1" was full — $2 sounds were not played (max $3 queued)'],
     [/^TTS-kön var full \(max (\d+)\) — en kommentar lästes inte upp$/, 'The TTS queue was full (max $1) — a comment was not read aloud'],
     [/^(.+) svarade inte — datorns röst läste i stället$/, '$1 did not respond — the computer voice read instead'],
+  );
+
+  // ---- Hem och lägesraden (2026-12-02, nattpaletten "studio-j") -----------------------------------
+  // overview-premium.js ritar Hem, studio-natt.js lägesraden och flikraden på telefon.
+  Object.assign(text, {
+    'Du är inte live just nu': 'You are not live right now',
+    'Du sänder nu': 'You are streaming now',
+    'sänder': 'streaming',
+    'Snabbval': 'Shortcuts',
+    'Hem': 'Home', 'Scener': 'Scenes', 'Mer': 'More', 'Notiser': 'Alerts',
+    'God natt': 'Good night', 'God natt,': 'Good night,', 'God morgon': 'Good morning', 'God morgon,': 'Good morning,',
+    'God dag': 'Good afternoon', 'God dag,': 'Good afternoon,', 'God kväll': 'Good evening', 'God kväll,': 'Good evening,',
+    'Du är live': 'You are live', 'Du är live,': 'You are live,',
+    'Välj en design i galleriet och lägg overlay-länken i OBS, så syns den i din nästa LIVE.':
+      'Pick a design in the gallery and add the overlay link in OBS, and it shows in your next LIVE.',
+    'Öppna galleriet': 'Open the gallery',
+    'Över hundra designer: topplistor, mål, notiser och effekter.': 'Over a hundred designs: leaderboards, goals, alerts and effects.',
+    'Inga widgetar syns i sändningen just nu. Provgåvor är avstängda tills du slutar sända.':
+      'No widgets show in the stream right now. Test gifts are off until you stop streaming.',
+    'Öppna LIVE-kontroll': 'Open LIVE control',
+    'Där ser du varje händelse och vad den startade.': 'There you see every event and what it started.',
+    'Där ser du att gåvorna kommer fram.': 'There you see that the gifts arrive.',
+    'Ladda ner VYRA Desktop': 'Download VYRA Desktop',
+    'Windows. Behövs för OBS-styrning, Stream Deck och backup.': 'Windows. Needed for OBS control, Stream Deck and backup.',
+    'Kontot du går live med.': 'The account you go live with.',
+    'Koppla': 'Connect', 'Ladda ner': 'Download', 'Välj': 'Choose', 'tom': 'empty', 'igång': 'running',
+    'den här datorn': 'this computer', 'ingen scen öppen': 'no scene open',
+    'Exempel på VYRA:s widgetar': 'Example of VYRA widgets', 'EXEMPEL': 'EXAMPLE',
+    'Läs allt nytt': 'Read all news',
+    'Röstlistan visar bara röster för språket du valt.': 'The voice list only shows voices for the language you chose.',
+    'Ett tema klär hela skärmen: kameraram överst, spelet under och dina widgetar i samma stil.': 'A theme dresses the whole screen: camera frame on top, the game below and your widgets in the same style.',
+    'Fem utseenden, och varje tittare får en egen bana och färg.': 'Five looks, and every viewer gets their own path and colour.',
+    'Nya utseenden: Gåvokarusell, Guldrad och Neonraden.': 'New looks: Gift Carousel, Gold Row and Neon Row.',
+    'Just nu': 'Right now', 'Senaste först': 'Latest first',
+    'Inget har kommit in än. Gåvor, följare och delningar dyker upp här i den ordning de händer.':
+      'Nothing has come in yet. Gifts, followers and shares show up here in the order they happen.',
+    'Dina trognaste givare': 'Your most loyal gifters',
+    'Dina widgetar': 'Your widgets', 'Öppna Layout': 'Open Layout',
+    'Här hamnar designerna du väljer i galleriet. Du ser också om var och en syns i sändningen.':
+      'The designs you pick in the gallery end up here. You also see whether each one shows in the stream.',
+    'Dold i sändningen': 'Hidden in the stream', 'Syns i sändningen': 'Shows in the stream',
+    'Varje scen har en egen länk till OBS': 'Each scene has its own link for OBS',
+    'Öppen i OBS': 'Open in OBS', 'Inte öppen': 'Not open', 'Inte öppnad i OBS ännu': 'Not opened in OBS yet',
+    'Inga Actions kopplade': 'No Actions linked', '1 Action kopplad': '1 Action linked', 'inga widgetar ännu': 'no widgets yet',
+    'Alla regler': 'All rules',
+    'Inga Events ännu. Ett Event bestämmer vad en gåva, en följare eller en knapp ska starta.':
+      'No Events yet. An Event decides what a gift, a follower or a button should start.',
+    'Namnlös Action': 'Unnamed Action', 'Ingen Action vald': 'No Action chosen', 'Avstängd': 'Off', 'På': 'On',
+    'Gåva': 'Gift', 'Gåvokombo': 'Gift combo', 'Ny följare': 'New follower', 'Ny medlem': 'New member', 'Delning': 'Share',
+    'Chatt': 'Chat', 'Chattkommando': 'Chat command', 'Går med': 'Joins', 'Första aktiviteten': 'First activity', 'Minsta coin-värde': 'Minimum coin value',
+    'eller din telefon': 'or your phone',
+    'Med en fysisk knapp kör du dina Actions utan att växla fönster. Har du ingen Stream Deck fungerar telefonen som en —':
+      'With a physical button you run your Actions without switching windows. If you have no Stream Deck, your phone works as one —',
+    'Med en fysisk knapp kör du dina Actions utan att växla fönster. Har du ingen Stream Deck räcker telefonen med appen':
+      'With a physical button you run your Actions without switching windows. If you have no Stream Deck, your phone will do with the app',
+    'Så kopplar du knapparna': 'How to connect the buttons',
+  });
+  monster.push(
+    [/^(\d+) Actions kopplade$/, '$1 Actions linked'],
+    [/^(Måndag|Tisdag|Onsdag|Torsdag|Fredag|Lördag|Söndag) (\d+) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)$/, (m, d, n, mn) =>
+      ({ Måndag: 'Monday', Tisdag: 'Tuesday', Onsdag: 'Wednesday', Torsdag: 'Thursday', Fredag: 'Friday', Lördag: 'Saturday', Söndag: 'Sunday' })[d] + ' ' + n + ' '
+      + ({ januari: 'January', februari: 'February', mars: 'March', april: 'April', maj: 'May', juni: 'June', juli: 'July', augusti: 'August', september: 'September', oktober: 'October', november: 'November', december: 'December' })[mn]],
+    [/^Nytt · (.+)$/, 'New · $1'],
+    [/^Scen (\d+) öppen i OBS$/, 'Scene $1 open in OBS'],
+    [/^Scen ([\d, ]+) och (\d+) öppna i OBS$/, 'Scenes $1 and $2 open in OBS'],
+    [/^(\d+) scen öppen$/, '$1 scene open'], [/^(\d+) scener öppna$/, '$1 scenes open'],
+    [/^(\d+) widget$/, '$1 widget'], [/^(\d+) widgetar$/, '$1 widgets'],
+    [/^(\d+) (widget|widgetar) syns i sändningen\. Provgåvor är avstängda tills du slutar sända\.$/, (m, n) => n + (n === '1' ? ' widget shows' : ' widgets show') + ' in the stream. Test gifts are off until you stop streaming.'],
+    [/^Overlayn har (\d+) (?:widget|widgetar)\. VYRA Desktop tar emot gåvorna från din LIVE och skickar dem till OBS\.$/, (m, n) => 'The overlay has ' + n + (n === '1' ? ' widget' : ' widgets') + '. VYRA Desktop receives the gifts from your LIVE and sends them to OBS.'],
+    [/^Overlayn har (\d+) (?:widget|widgetar)\. Starta LIVE:n i TikTok, så hämtar VYRA gåvorna därifrån\.$/, (m, n) => 'The overlay has ' + n + (n === '1' ? ' widget' : ' widgets') + '. Start the LIVE in TikTok and VYRA fetches the gifts from there.'],
+    [/^och (\d+) till i Layout$/, 'and $1 more in Layout'], [/^och (\d+) till$/, 'and $1 more'],
+    [/^· Scen (\d+)$/, '· Scene $1'],
   );
 
   Object.assign(bas.text, text);

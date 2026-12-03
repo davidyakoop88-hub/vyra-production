@@ -1597,13 +1597,18 @@ body:has(.editor-shell) .canvas{
 body:has(.editor-shell) .editor-toolbar{flex-wrap:wrap;height:auto;min-height:40px;box-sizing:border-box;
   column-gap:10px;row-gap:0;padding-top:5px;padding-bottom:5px;justify-content:flex-start;
   align-items:center;container:vy-verktyg/inline-size}
-body:has(.editor-shell) .editor-toolbar>*{flex:0 0 auto;max-width:100%;margin-top:3px;margin-bottom:3px}
+/* Barnreglerna har ingen :has(). `body:has(.editor-shell) … >*` och `>:not(…)` gjorde att VARJE
+   DOM-ändring i sidan (en gnista, ett räkneverk på duken) räknade om stilen för hela body-trädet:
+   en :has()-ändring på body med ett ospecifikt sista led ogiltigförklarar alla ättlingar. Uppmätt i
+   pg-livevag: 131 sådana omräkningar på 5 s medan ett podium firade. Raden finns bara inne i
+   .editor-shell (layout-safe.js), så `body .editor-shell` väljer samma noder med samma specificitet. */
+body .editor-shell .editor-toolbar>*{flex:0 0 auto;max-width:100%;margin-top:3px;margin-bottom:3px}
 /* EN RADHOJD FOR ALLA GRUPPER (30 px). Grupperna monteras av MutationObservers EFTER att
    layout-safe.js ritat raden med bara Testevent i. Med fast hojd syntes det aldrig; med en
    radbrytande rad hade duken hoppat nedat nar grupperna kom pa plats (uppmatt: widget-las-provet
    klickade 34 px for hogt eftersom det mater direkt efter render()). Med samma hojd pa varje rad
    och en reserverad forsta rad (::before nedan) ar raden lika hog fore och efter monteringen. */
-body:has(.editor-shell) .editor-toolbar>:not(.layout-format-status){min-height:30px;box-sizing:border-box}
+body .editor-shell .editor-toolbar>:not(.layout-format-status){min-height:30px;box-sizing:border-box}
 body:has(.editor-shell) .editor-toolbar>.historik-knappar{align-items:center}
 body:has(.editor-shell) .editor-toolbar button{white-space:nowrap}
 /* Mellanrummet ager raden (gap) — gruppernas egna vanstermarginaler dubblade det. */

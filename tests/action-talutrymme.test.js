@@ -270,6 +270,9 @@ test('8: en action som fortfarande talar hindrar nästa från att bryta in', asy
 //   media.js              NOLL `new Audio`. Varje videoelement är `muted` (rad 11, 65, 546,
 //                         578, 712) — det finns ingenting att ducka. Registret påstod motsatsen.
 //
+// 2026-12-02: gift-fireworks.js och battle-mvp-session.js bygger inget Audio längre — widgetarna är
+// tysta (David: "ingen av widget ska ha ljud"). Vakterna nedan gäller därför de två som är kvar.
+//
 // Och action-runtime.js bar redan sin EGEN duckaMedan. Att lägga en delad hjälpare bredvid den
 // hade gett fem implementationer av samma dans i stället för en ägare — precis det §13 handlade
 // om. Den privata är därför borttagen och alla fyra går genom VyraTal.duckaLjud.
@@ -329,7 +332,7 @@ const kallan = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('12: varje fil som bygger ett Audio duckar det', () => {
   const fel = [];
-  for (const f of ['gift-fireworks.js', 'battle-mvp-session.js', 'sound-alerts.js', 'action-runtime.js']) {
+  for (const f of ['sound-alerts.js', 'action-runtime.js']) {
     const src = kallan(f);
     if (!/new (root\.)?Audio\(/.test(src)) { fel.push(`${f}: bygger inget Audio längre — vakten mäter fel fil`); continue }
     // `?.` mellan namnet och parentesen: varje anropsställe är fail-open (`VyraTal?.duckaLjud?.(…)`),
@@ -346,7 +349,7 @@ test('13: det finns bara EN implementation av duckningsdansen', () => {
   assert.match(agare, /function duckaLjud\(/, 'ägaren har tappat hjälparen');
 
   const fel = [];
-  for (const f of ['gift-fireworks.js', 'battle-mvp-session.js', 'sound-alerts.js', 'action-runtime.js']) {
+  for (const f of ['sound-alerts.js', 'action-runtime.js']) {
     if (/VyraTal\?\.lyssna|VyraTal\.lyssna/.test(kallan(f))) fel.push(`${f}: prenumererar själv i stället för att använda duckaLjud`);
   }
   assert.deepEqual(fel, [], fel.join(' | '));

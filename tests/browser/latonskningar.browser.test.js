@@ -156,7 +156,7 @@ test('namnet i lagerlistan följer källan, men en egen titel rörs inte', { ski
         selected = w.id; view = 'editor'; render(); bind();
         const sel = document.querySelector('#latKalla'); sel.value = kalla; sel.dispatchEvent(new Event('change'));
         await new Promise(r => setTimeout(r, 150));
-        const rad = document.querySelector(`.live-layer-list article[data-layer-id="${w.id}"]`);
+        const rad = document.querySelector(`.lagerlista-rader .lagerrad[data-layer-id="${w.id}"]`);
         // liveWidget, inte w: en sparning byter objektet i state (docs/tech-debt.md #16).
         return { titel: liveWidget(w.id).title, rad: rad ? rad.textContent : '' };
       };

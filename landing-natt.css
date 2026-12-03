@@ -1,0 +1,696 @@
+/* landing-natt.css — startsidan i nattpaletten (2026-12-02, förslaget "start-l" som David godkände).
+   Laddas efter landing-telefon.css och lägger sig ovanpå den: en meny överst, rubriker i gemener
+   med Archivo i halvsmalt snitt, rosa knappar med djup, och två nya avsnitt (gaming overlay och
+   Action & Event-kedjan med Stream Deck). Färger och mått kommer från --natt-* i design-tokens.css.
+
+   Inloggningslagret (.konto-lager, .login-kort) rörs INTE härifrån — det ser ut och fungerar som
+   förut. Därför sätts typsnittet på header, main och sidfoten, aldrig på body. */
+
+/* ---- Typsnitt och rubriker ---- */
+body.ny-startsida.natt-startsida{background:var(--natt)}
+html:has(body.natt-startsida){background:var(--natt)}
+body.natt-startsida > :is(header, main, footer){font-family:var(--natt-font)}
+body.natt-startsida .hero h1,
+body.natt-startsida .steg-rubrik h2,
+body.natt-startsida .slut h2,
+body.natt-startsida .natt-huvud h2{
+  font-family:var(--natt-font);font-variation-settings:normal;font-stretch:86%;font-weight:640;
+  text-transform:none;letter-spacing:-.026em;word-spacing:.04em;line-height:.98}
+body.natt-startsida .hero h1{font-size:clamp(44px,min(5.6vw,8.6vh),84px)}
+body.natt-startsida .steg-rubrik h2,
+body.natt-startsida .natt-huvud h2{font-size:clamp(40px,5.2vw,76px)}
+body.natt-startsida .slut h2{font-size:clamp(40px,5vw,72px)}
+body.natt-startsida .steg h3{font-stretch:92%;font-variation-settings:normal;font-weight:620;letter-spacing:-.015em}
+body.natt-startsida .steg time{font-variation-settings:normal;font-stretch:72%;font-weight:700}
+
+/* ---- Menyn överst ---- */
+body.natt-startsida .natt-topp{position:absolute;left:0;right:0;top:0;z-index:50;height:68px;
+  max-width:1240px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:12px}
+body.natt-startsida .natt-nav{display:flex;gap:28px;margin:0 auto 0 0;font-size:14.5px}
+body.natt-startsida .natt-nav a{color:var(--natt-dov);text-decoration:none;transition:color .2s}
+body.natt-startsida .natt-nav a:hover{color:var(--natt-text)}
+body.natt-startsida .natt-nav a:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:4px;border-radius:2px}
+body.natt-startsida .natt-topp .sprakval-hornet{position:static;margin-right:4px}
+body.natt-startsida .natt-topp [data-sprakval]{background:transparent;border-color:transparent}
+body.natt-startsida .natt-topp [data-sprakval] button{color:var(--natt-svag)}
+body.natt-startsida .natt-topp [data-sprakval] button[aria-pressed="true"]{background:transparent;color:var(--natt-text);box-shadow:inset 0 -2px 0 var(--natt-neon)}
+body.natt-startsida .natt-topp .topp-logga-in,
+body.natt-startsida .natt-topp-prova{position:static;font:650 14px/1 var(--natt-font);padding:11px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+body.natt-startsida .natt-topp .topp-logga-in{color:var(--natt-text);border:0;background:var(--natt-knapp);box-shadow:var(--natt-knapp-skugga)}
+body.natt-startsida .natt-topp .topp-logga-in:hover{background:var(--natt-knapp);filter:brightness(1.12)}
+body.natt-startsida .natt-topp-prova{color:#fff;border:0;background:var(--natt-knapp-rosa);box-shadow:var(--natt-knapp-rosa-skugga);text-shadow:0 1px 0 rgba(120,0,30,.5)}
+body.natt-startsida .natt-topp-prova:hover{filter:brightness(1.08)}
+body.natt-startsida .natt-topp-prova:focus-visible,
+body.natt-startsida .natt-topp .topp-logga-in:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:3px}
+
+/* ---- Rosa knappar med djup ---- */
+body.natt-startsida .hero .hero-cta .hero-prova,
+body.natt-startsida .slut-pris [data-prova-gratis]{
+  background:var(--natt-knapp-rosa);box-shadow:var(--natt-knapp-rosa-skugga);border:0;border-radius:14px;
+  color:#fff;text-shadow:0 1px 0 rgba(120,0,30,.5);font-family:var(--natt-font);font-weight:650}
+body.natt-startsida .hero .hero-cta .hero-prova:hover,
+body.natt-startsida .slut-pris [data-prova-gratis]:hover{filter:brightness(1.08)}
+
+/* ---- Avsnitten ---- */
+body.natt-startsida .natt-avsnitt{max-width:1240px;margin:0 auto;padding:130px 40px;border-top:1px solid var(--natt-kant)}
+body.natt-startsida .natt-huvud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:60px;align-items:end;margin-bottom:64px}
+body.natt-startsida .natt-huvud h2{margin:0;color:var(--natt-text)}
+body.natt-startsida .natt-huvud p{margin:0;color:var(--natt-dov);font-size:17.5px;line-height:1.55}
+
+/* Gaming overlay: telefonen till vänster, och rubrik, ingress och temaknappar i EN spalt bredvid.
+   Avsnittet följer inte de andras mall (rubrik vänster, ingress höger): här är bilden det man ska
+   titta på, och knapparna som byter den står direkt under texten som förklarar dem. Telefonen är
+   så hög att hela avsnittet ryms i en 900 px hög skärm. Temanamnet står under telefonen, inte på
+   bilden, där det täckte topplistans etta. */
+body.natt-startsida .natt-spel{padding-top:96px;padding-bottom:96px}
+body.natt-startsida .natt-spel-scen{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:88px;align-items:start}
+body.natt-startsida .natt-spel-bild{margin:0;display:flex;flex-direction:column;align-items:center;gap:22px}
+body.natt-startsida .natt-spel-skarm{position:relative;width:100%;border-radius:34px;overflow:hidden;aspect-ratio:9/16;background:var(--natt-yta-1);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 9px var(--natt-yta-2),0 0 0 10px rgba(255,255,255,.1),-14px 40px 90px -30px rgba(0,0,0,.95)}
+body.natt-startsida .natt-spel-skarm img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+body.natt-startsida .natt-spel-bild figcaption{font-size:14px;font-weight:600;color:var(--natt-dov)}
+body.natt-startsida .natt-spel-text{padding-top:28px}
+body.natt-startsida .natt-spel-text h2{margin:0;max-width:11em;color:var(--natt-text);font-family:var(--natt-font);font-variation-settings:normal;font-stretch:86%;font-weight:640;
+  letter-spacing:-.026em;word-spacing:.04em;line-height:.98;font-size:clamp(40px,4.6vw,66px)}
+body.natt-startsida .natt-spel-ingress{margin:26px 0 40px;max-width:32em;color:var(--natt-dov);font-size:17.5px;line-height:1.55}
+body.natt-startsida .natt-teman{display:flex;flex-wrap:wrap;gap:10px;max-width:640px}
+body.natt-startsida .natt-teman button{font:600 15px/1 var(--natt-font);color:var(--natt-dov);padding:13px 18px;border-radius:12px;border:0;cursor:pointer;
+  background:var(--natt-yta-2);box-shadow:inset 0 0 0 1px var(--natt-kant);transition:color .2s,box-shadow .2s}
+body.natt-startsida .natt-teman button:hover{color:var(--natt-text)}
+body.natt-startsida .natt-teman button[aria-pressed="true"]{color:var(--natt-text);box-shadow:inset 0 0 0 1px var(--natt-neon),0 0 24px -6px rgba(255,46,99,.6)}
+body.natt-startsida .natt-teman button:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:3px}
+body.natt-startsida .natt-spel-not{margin:26px 0 0;max-width:34em;font-size:14px;line-height:1.55;color:var(--natt-svag)}
+
+/* Kedjan: en gåva till vänster, det den startar till höger */
+body.natt-startsida .natt-kedja-panel{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:stretch;
+  max-width:980px;margin:0 auto;padding:30px;border-radius:22px;background:linear-gradient(180deg,var(--natt-yta-2),var(--natt-yta-1));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px var(--natt-kant)}
+body.natt-startsida .natt-nar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 16px;border-radius:16px;
+  background:radial-gradient(70% 60% at 50% 40%,rgba(255,46,99,.16),transparent 70%),var(--natt-yta-1);box-shadow:inset 0 0 0 1px var(--natt-kant)}
+body.natt-startsida .natt-nar small{font-size:13px;color:var(--natt-svag)}
+body.natt-startsida .natt-nar img{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+body.natt-startsida .natt-nar b{font-size:20px;font-weight:650;color:var(--natt-text)}
+body.natt-startsida .natt-gor{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:gor}
+body.natt-startsida .natt-gor li{counter-increment:gor;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;align-items:center;
+  padding:14px 16px;border-radius:13px;background:var(--natt-yta-1);box-shadow:inset 0 0 0 1px var(--natt-kant)}
+body.natt-startsida .natt-gor li::before{content:counter(gor);grid-row:span 2;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  font-size:13px;font-weight:700;color:var(--natt-neon-ljus);background:rgba(255,46,99,.12)}
+body.natt-startsida .natt-gor b{font-size:15.5px;font-weight:650;color:var(--natt-text)}
+body.natt-startsida .natt-gor span{font-size:14px;color:var(--natt-dov)}
+
+/* Stream Deck-raden */
+body.natt-startsida .natt-deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:72px;align-items:center;margin-top:110px}
+body.natt-startsida .natt-deck h3{margin:0 0 16px;font-size:clamp(30px,3.4vw,46px);font-stretch:86%;font-weight:640;letter-spacing:-.022em;line-height:1;color:var(--natt-text)}
+body.natt-startsida .natt-deck p{margin:0;max-width:30em;font-size:17px;line-height:1.55;color:var(--natt-dov)}
+body.natt-startsida .natt-tangenter{list-style:none;margin:0;padding:6%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;border-radius:24px;
+  background:linear-gradient(160deg,#2a272e 0%,#141216 40%,#0b0a0d 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.8),0 40px 70px -30px rgba(0,0,0,.9)}
+body.natt-startsida .natt-tangenter li{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+body.natt-startsida .natt-tangenter img{width:100%;max-width:84px;height:auto;aspect-ratio:1;border-radius:16%;background:#050506;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 4px 0 #070608,0 5px 6px rgba(0,0,0,.7)}
+body.natt-startsida .natt-tangenter span{font-size:12.5px;line-height:1.25;color:var(--natt-dov)}
+
+/* ---- Pris och sidfot ---- */
+body.natt-startsida .slut{border-top-color:var(--natt-kant)}
+body.natt-startsida .mini-sidfot{border-top:1px solid var(--natt-kant)}
+
+/* ---- Telefon ---- */
+@media (max-width:900px){
+  body.natt-startsida .natt-topp{height:60px;padding:0 16px;gap:8px}
+  body.natt-startsida .natt-nav{display:none}
+  body.natt-startsida .natt-topp .sprakval-hornet{margin-right:auto}
+  body.natt-startsida .natt-topp .topp-logga-in,
+  body.natt-startsida .natt-topp-prova{padding:10px 13px;font-size:13.5px}
+  body.natt-startsida .hero h1{font-size:40px}
+  body.natt-startsida .steg-rubrik h2,
+  body.natt-startsida .natt-huvud h2,
+  body.natt-startsida .slut h2{font-size:38px}
+  body.natt-startsida .natt-avsnitt{padding:72px 16px}
+  body.natt-startsida .natt-huvud{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:36px}
+  body.natt-startsida .natt-huvud p{font-size:16px}
+  /* Telefon: rubrik och ingress först, sedan bilden, sedan knapparna som byter den. */
+  body.natt-startsida .natt-spel{padding-top:72px;padding-bottom:72px}
+  body.natt-startsida .natt-spel-scen{display:flex;flex-direction:column;gap:0}
+  body.natt-startsida .natt-spel-text{display:contents}
+  body.natt-startsida .natt-spel-text h2{order:1;font-size:38px}
+  body.natt-startsida .natt-spel-ingress{order:2;margin:16px 0 32px;font-size:16px}
+  body.natt-startsida .natt-spel-bild{order:3;width:min(300px,78vw);margin:0 auto;gap:14px}
+  body.natt-startsida .natt-teman{order:4;margin-top:28px}
+  body.natt-startsida .natt-spel-not{order:5}
+  body.natt-startsida .natt-kedja-panel{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}
+  body.natt-startsida .natt-nar{flex-direction:row;padding:14px 16px}
+  body.natt-startsida .natt-nar img{width:52px;height:52px}
+  body.natt-startsida .natt-deck{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:64px}
+  body.natt-startsida .natt-tangenter{gap:10px}
+}
+@media (max-width:380px){
+  body.natt-startsida .natt-topp .sprakval-hornet{display:none}
+}
+
+/* ---- Granskningen 2026-12-02 (bara skärmdumpar) ---- */
+/* En kväll med VYRA: stegen var 40 % genomskinliga tills rullningen nådde dem, med kontur-siffror
+   och 56 vh luft. På en hel sida (och utan rörelse) blev det svaga rader i stora tomrum. Nu är
+   texten alltid fullt läsbar; det aktiva steget märks bara på att tiden blir rosa. Luften räcker
+   ändå för att varje steg ska passera skärmens mitt och spela upp sitt i telefonen. */
+body.natt-startsida .steg{opacity:1;min-height:0;padding:56px 0;transition:none}
+body.natt-startsida .steg time{color:var(--natt-svag);-webkit-text-stroke:0;text-shadow:none;transition:color .3s}
+body.natt-startsida .steg.aktiv time{color:var(--natt-neon-ljus);text-shadow:none}
+body.natt-startsida .steg p{color:var(--natt-dov)}
+body.natt-startsida .steg .steg-not{color:var(--natt-svag)}
+@media (min-width:901px){
+  /* Telefonen ligger fast bredvid; stegen får lite mer höjd så att varje händelse hinner synas. */
+  body.natt-startsida .steg{min-height:32vh;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  body.natt-startsida .steg time{transition:none}
+}
+
+/* Etiketten ovanför rubriken: vanlig skrift, inte spärrade versaler. */
+body.natt-startsida .hero .eyebrow{font-size:14px;letter-spacing:0;text-transform:none;font-weight:550;color:var(--natt-dov)}
+
+/* Telefonen: siffrorna (tittare, mål, chatt) är exempel och märks så, som på Hem i studion.
+   Bokehbollarna i kameran bort — de var dekor utan innehåll. */
+body.natt-startsida .telefon-bokeh{display:none}
+body.natt-startsida .telefon-exempel{position:absolute;left:12px;top:64px;z-index:6;pointer-events:none;
+  font:700 11px/1 var(--natt-font);letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+@media (max-width:900px){
+  /* Telefonen är zoomad till 62 % på telefon; etiketten ritas större så att den blir ~11 px. */
+  body.natt-startsida .telefon-exempel{font-size:16px;padding:5px 10px;border-radius:8px;top:60px;left:16px}
+}
+
+/* Valt tema: ring utan glöd. */
+body.natt-startsida .natt-teman button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--natt-neon)}
+
+/* Stream Deck-tangenternas etiketter var för små på telefon. */
+@media (max-width:900px){
+  body.natt-startsida .natt-tangenter{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;padding:18px 14px}
+  body.natt-startsida .natt-tangenter span{font-size:13.5px;line-height:1.25;color:var(--natt-text)}
+}
+
+/* ---- Granskningen 2026-12-03 (bara skärmdumpar) ---- */
+/* Telefon: märket, rubriken, ingressen, knappen, länken och villkoren står på samma vänsterlinje
+   (sidans 16 px). Förut hade ingressen 4 px extra och knappen, länken och villkoren centrerades i en
+   320 px bred spalt (landing-startsida.css), så kanterna hamnade på tre olika ställen. */
+@media (max-width:900px){
+  body.natt-startsida .hero .lead{padding:0}
+  body.natt-startsida .hero .hero-cta{align-items:stretch}
+  body.natt-startsida .hero .hero-cta .hero-prova{width:100%}
+  body.natt-startsida .hero-se{align-self:flex-start}
+  body.natt-startsida .hero-villkor{max-width:none;margin:0}
+}
+/* Rubrikerna bryts jämnt, så att ett ensamt ord ("saker") inte hamnar på en egen rad. */
+body.natt-startsida :is(.natt-huvud h2, .slut h2, .natt-spel-text h2){text-wrap:balance}
+
+/* ---- Granskningen 2026-12-03, andra varvet (bara skärmdumpar) ---- */
+/* Ordbrytning: rubriker bryts jämnt och brödtext utan ensamma ord på sista raden. "i OBS" och
+   "OBS-scen"/"E-posten" hålls ihop i själva texten (hårt mellanslag och hårt bindestreck). */
+body.natt-startsida :is(.steg h3, .natt-deck h3, .slut-fragor dt, .floede-prov h3){text-wrap:balance}
+body.natt-startsida :is(.steg p, .steg-rubrik p, .slut-pris p, .natt-deck p, .floede-prov li, .slut-fragor dd, .natt-huvud p, .natt-spel-ingress){text-wrap:pretty;hyphens:none}
+/* Villkoren under hero-knappen: länken föll ensam ner på en egen rad med en lös mittpunkt sist på
+   raden ovanför. Länken står nu alltid på egen rad, utan punkten före. */
+body.natt-startsida .hero-villkor > i:last-of-type{display:none}
+body.natt-startsida .hero-villkor > a{flex-basis:100%}
+
+/* Radavstånd: ingressen under "En kväll med VYRA" och under priset ärvde 1.15 medan övrig brödtext
+   har 1.55. Linjen över första steget låg tätt under ingressen. */
+body.natt-startsida :is(.steg-rubrik p, .slut-pris p){line-height:1.55}
+body.natt-startsida .steg-rubrik{padding-bottom:40px}
+
+/* Stream Deck: tangenterna ritas med sidans egna knappytor (samma som Logga in) och ikonen i
+   textfärg; Kör Action i sidans rosa. Ingen lila glöd — den fanns ingen annanstans på sidan. */
+body.natt-startsida .natt-tangenter{background:var(--natt-panel);box-shadow:var(--natt-panel-skugga)}
+body.natt-startsida .natt-tangent{display:grid;place-items:center;width:100%;max-width:84px;aspect-ratio:1;border-radius:var(--natt-radie-md);
+  color:var(--natt-text);background:var(--natt-knapp);box-shadow:var(--natt-knapp-skugga)}
+body.natt-startsida .natt-tangent svg{width:46%;height:46%}
+body.natt-startsida .natt-tangenter li:first-child .natt-tangent{color:var(--natt-neon-ljus)}
+
+@media (max-width:900px){
+  /* Kvällen på telefon: telefonen ligger fast överst med en egen linje, och varje steg hade också en
+     linje över sig — två linjer med tomrum emellan när ett steg passerade under. Den fasta telefonens
+     linje står kvar (den skiljer telefonen från texten som rullar under den); stegen skiljs åt av
+     tiden och luften, och är tätare. */
+  body.natt-startsida .steg{padding:32px 0;border-top:0}
+  /* Den fasta telefonen var halvgenomskinlig med oskärpa, så stegets text syntes som en skugga
+     bakom "Prova själv". Nu en hel botten i sidans färg. */
+  body.natt-startsida .hero-mobil-scen{background:var(--natt);-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* Efter Stream Deck-panelen: avsnittets 72 px och prisets 72 px blev ~200 px tomt. */
+  body.natt-startsida #kedja.natt-avsnitt{padding-bottom:48px}
+  body.natt-startsida .slut{padding-top:56px}
+}
+
+/* ---- Granskningen 2026-12-03, tredje varvet (bara skärmdumpar) ---- */
+/* Telefonen är ett föremål på sidan, inte en ljuskälla. Bort: neonstrecken bakom den (.ljus), den
+   rosa halon runt skalet och den rosa/blå konturen med glöd kring personen i kameran. Kvar: en
+   vanlig skugga under, och personen som en mörk siluett. */
+body.natt-startsida .ljus{display:none}
+body.natt-startsida .hero-mobil{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 90px -20px rgba(0,0,0,.8)}
+body.natt-startsida .telefon-person{filter:none}
+body.natt-startsida .telefon-person path:first-of-type{stroke:rgba(255,255,255,.1);stroke-width:2}
+body.natt-startsida .telefon-person rect{stroke:rgba(255,255,255,.1)}
+body.natt-startsida .telefon-kamera{background:radial-gradient(ellipse at 50% 30%,#1c171f 0,#0b090d 62%)}
+
+/* Hjärtana steg 230 px och la sig över kortet "Senaste gåvogivare". Nu stiger de från gilla-knappen
+   längst ner och tonar ut under kortet, som i TikTok, där de bara stiger en bit. */
+body.natt-startsida .tt-hjartan{right:14px;bottom:50px;height:120px}
+body.natt-startsida .tt-hjartan i{animation-name:nsStigKort}
+@keyframes nsStigKort{60%{opacity:.9}to{transform:translate(var(--x,0),-96px) scale(1.15);opacity:0}}
+
+/* Avdelarlinjerna gick från rutans ytterkant (x 100) medan innehållet börjar vid x 140. Linjen ritas
+   nu inom sidmarginalen, på samma vänsterlinje som rubrikerna. */
+body.natt-startsida :is(.natt-avsnitt, .slut){--sidmarg:40px;border-top:0;
+  background:linear-gradient(var(--natt-kant),var(--natt-kant)) var(--sidmarg) 0/calc(100% - 2 * var(--sidmarg)) 1px no-repeat}
+/* Kedjan: panelen stod centrerad (x 230) under en vänsterställd rubrik (x 140). Samma vänsterlinje. */
+body.natt-startsida .natt-kedja-panel{margin:0}
+/* Stegraderna: titel och förklaring låg kant i kant. */
+body.natt-startsida .natt-gor li{row-gap:4px}
+body.natt-startsida .natt-gor b{line-height:1.3}
+body.natt-startsida .natt-gor span{line-height:1.45}
+@media (min-width:901px){
+  /* Stream Deck-raden: avsnittet slutar där tangenterna gör i stället för 130 px senare. */
+  body.natt-startsida #kedja.natt-avsnitt{padding-bottom:72px}
+  body.natt-startsida .natt-deck{margin-top:88px}
+  body.natt-startsida .slut{padding-top:88px}
+  /* Efter 21:05 stod ~300 px tomt före gaming-avsnittet: spelets 120 px botten plus stegets höjd. */
+  body.natt-startsida .spel{padding-bottom:24px}
+  body.natt-startsida .steg:last-child{min-height:0;padding-bottom:72px}
+}
+
+/* ---- Telefon: den fasta telefonen tar mindre av skärmen ---- */
+/* Telefon och knappar tog ~75 % av höjden, och en textrad klipptes mitt itu under panelens kant.
+   Nu: telefonen lite mindre, "Prova själv"-knapparna i en spalt bredvid den i stället för en rad
+   under, och under panelen en toning i sidans färg: text som rullar in under den tonar bort i
+   stället för att kapas av en hård kant. */
+@media (max-width:900px){
+  body.natt-startsida :is(.natt-avsnitt, .slut){--sidmarg:16px}
+  body.natt-startsida .hero-mobil-scen{flex-direction:row;justify-content:center;align-items:center;gap:18px;padding:10px 16px 8px;border-bottom:0}
+  body.natt-startsida .hero-mobil-scen::after{content:"";position:absolute;left:0;right:0;top:100%;height:56px;pointer-events:none;
+    background:linear-gradient(var(--natt) 0,rgba(5,4,7,.85) 35%,rgba(5,4,7,0))}
+  body.natt-startsida .hero-mobil{zoom:.6}
+}
+
+/* ---- Granskningen 2026-12-03, fjärde varvet (bara skärmdumpar) ---- */
+/* Kvällens steg ligger i en egen ruta (.steg-rad). På dator syns den inte: stegen står under
+   varandra som förut. */
+body.natt-startsida .steg-rad{display:contents}
+
+/* 19:55 — innan live. Telefonen visar läget före sändningen: ingen LIVE-bricka, inga tittare, ingen
+   chatt och en tom overlay. En rad i telefonen säger varför den är tom. */
+body.natt-startsida .telefon-fore :is(.tt-live, .tt-tittare){visibility:hidden}
+body.natt-startsida .telefon-fore :is(.tt-chatt, .tt-hjartan){display:none}
+body.natt-startsida .telefon-lage{position:absolute;left:22px;right:22px;top:40%;z-index:5;margin:0;padding:12px 14px;border-radius:var(--natt-radie-md);
+  font:600 14px/1.45 var(--natt-font);color:var(--natt-text);text-align:center;background:rgba(10,8,14,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+body.natt-startsida .telefon-lage[hidden]{display:none}
+
+/* Glöd bort på sidans egna knappar (widgetarna i telefonen rörs inte): de rosa knapparna är jämnt
+   rosa utan glans (--natt-knapp-rosa i design-tokens.css), utan text-skugga, och "Prova själv" får
+   en ram utan rosa sken vid hovring. */
+body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-gratis], .natt-topp-prova){text-shadow:none}
+
+/* Stream Deck-ruta: "Byt OBS‑scen" bröts på två rader i fyra kolumner på telefon. */
+body.natt-startsida .natt-tangenter span{white-space:nowrap}
+
+/* Kedjan: panelen slutade vid x ≈ 1120 medan ingressen ovanför gick till 1300. Samma bredd som
+   rubrikraden. */
+body.natt-startsida .natt-kedja-panel{max-width:none}
+
+/* ---- Telefon: telefonen står still, stegen sveper man mellan under den ---- */
+/* Förut låg telefonen fast överst och tog ~65 % av höjden; rubrikerna 19:55–21:05 rullade in under
+   den och var halvt dolda. Nu: rubriken "En kväll med VYRA", sedan telefonen, och direkt under den
+   kvällens fyra steg i en rad som man sveper mellan. Det steg som står i raden spelas i telefonen.
+   Telefon och steg ryms tillsammans på en skärm, och ingen text ligger någonsin under telefonen.
+   Telefonen är minst 200 px bred och börjar på första skärmen även på 360 × 740
+   (framsida-konto-yta.browser.test.js, F33); därför är rubrikens luft snål. */
+@media (max-width:900px){
+  body.natt-startsida .hero-text{grid-row:1}
+  body.natt-startsida .steg-rubrik{grid-row:2;padding:12px 0 14px}
+  body.natt-startsida .hero-mobil-scen{grid-row:3;position:relative;top:auto;z-index:auto;margin:0;padding:0;background:none;border:0;gap:16px}
+  body.natt-startsida .hero-mobil-scen::after{display:none}
+  body.natt-startsida .hero-mobil{zoom:.59}
+  body.natt-startsida .telefon-lage{font-size:21px;left:26px;right:26px;padding:14px 16px}
+  body.natt-startsida .steg-rad{grid-row:4;display:flex;gap:14px;margin:18px -16px 0;padding:0 calc(14% + 16px) 4px 16px;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+  body.natt-startsida .steg-rad::-webkit-scrollbar{display:none}
+  body.natt-startsida .steg{flex:0 0 86%;min-height:0;justify-content:flex-start;scroll-snap-align:start;padding:12px 0 0;
+    border-top:2px solid var(--natt-kant);cursor:pointer}
+  body.natt-startsida .steg.aktiv{border-top-color:var(--natt-neon)}
+  body.natt-startsida .steg time{font-size:34px}
+  body.natt-startsida .steg h3{font-size:21px;margin:6px 0 6px}
+  body.natt-startsida .steg p{font-size:15px;line-height:1.5}
+  body.natt-startsida .steg .steg-not{font-size:14px;margin-top:8px}
+}
+@media (min-width:901px){
+  /* Gaming: texten och temaknapparna slutade ~200 px före telefonbilden, och under dem stod ett
+     tomt fält. Texten står nu mitt för bilden. */
+  body.natt-startsida .natt-spel-scen{align-items:center}
+  body.natt-startsida .natt-spel-text{padding-top:0}
+}
+@media (min-width:901px){
+  /* 21:05: när steget stod mitt på skärmen hade den fasta telefonen redan nått avsnittets slut och
+     rullat upp, så målet överst kapades. Det sista steget får så mycket luft under sig att telefonen
+     står hel bredvid det; luften ligger bredvid telefonen, inte som ett tomt band. */
+  body.natt-startsida .spalt{padding-bottom:240px}
+}
+
+/* ---- Granskningen 2026-12-03, femte varvet (bara skärmdumpar) ---- */
+/* "När någon skickar Galaxy": svag röd glöd bakom gåvan. Rutan är nu jämn som resten av panelen. */
+body.natt-startsida .natt-nar{background:var(--natt-yta-1)}
+
+/* Telefon: en layout byggd för telefon. Förut stod telefonen liten till vänster med tre stora
+   Prova-knappar i en egen spalt till höger och tomt under, telefonens överkant (målet) försvann
+   ovanför bilden när stegraden syntes, och karusellen snäppte ojämnt (21:05 började 43 px in, med
+   rester av förra kortet vid kanten). Nu: telefonen centrerad, knapparna i en kompakt rad direkt
+   under, och stegen under dem. Telefon, knappar och stegrad ryms tillsammans på en 390 × 664-skärm
+   så att målet överst syns medan man sveper. Varje kort är exakt radens bredd minus kanten som visar
+   nästa kort, och snäpper på sidans vänsterlinje (16 px) — även det sista. */
+@media (max-width:900px){
+  body.natt-startsida .hero-mobil-scen{flex-direction:column;align-items:center;gap:10px}
+  body.natt-startsida .steg-rad{margin-top:14px;padding:0 48px 0 16px;scroll-padding-inline:16px 48px}
+  body.natt-startsida .steg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;
+    display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:start}
+  body.natt-startsida .steg > :not(time, h3){grid-column:1 / -1}
+  body.natt-startsida .steg time{font-size:28px;line-height:1.1}
+  body.natt-startsida .steg h3{font-size:18px;line-height:1.2;margin:2px 0 8px;align-self:center}
+  body.natt-startsida .steg p{font-size:14.5px;line-height:1.45}
+  body.natt-startsida .steg .steg-not{font-size:13.5px;line-height:1.4;margin-top:6px}
+  body.natt-startsida .spel{padding-bottom:28px}
+}
+@media (min-width:901px){
+  /* 21:05 på dator: ~340 px tomt under texten (granskningen 2026-12-03, femte varvet). Luften behövs
+     för att telefonen ska stå hel bredvid steget när det står mitt på skärmen, men den kan bli
+     mindre: telefonen ligger 30 px högre (överst 24 px på låga skärmar), sista steget har 24 px under
+     texten i stället för 72, och resten räknas ut från skärmens höjd — telefonens 759 px (skal +
+     Prova själv) minus det som står ovanför den. På 900 px hög skärm ~260 px i stället för 336. */
+  body.natt-startsida .hero-mobil-scen{top:max(24px,calc(50vh - 420px))}
+  body.natt-startsida .steg:last-child{padding-bottom:24px}
+  body.natt-startsida .spalt{padding-bottom:max(213px,calc(657px - 50vh))}
+}
+
+/* ---- Granskningen 2026-12-03, sjätte varvet (bara skärmdumpar) ---- */
+/* Dator: telefonen började 40 px ned, alltså inne i sidhuvudet (68 px högt), och SV/EN, Logga in och
+   Testa 3 dagar gratis låg ovanpå dess kant. Nu börjar den 24 px under sidhuvudet, och den skalas
+   efter skärmens höjd så att telefonen OCH Prova själv står hela på första skärmen: sidhuvudet 68 +
+   luft 24 + telefonen 699 × skala + 16 + knapparna 44 + 24 nederst. Upp till 960 px höjd är telefonen 90 %, så att
+   luften under 21:05 blir ~140 px i stället för ~210. Skalan står i --tz på .spel, så att
+   luften under 21:05 (på .spalt) räknas med samma telefon. Uppmätt på 1440 × 900, 1280 × 720, 1366 × 768, 1920 × 1080
+   och 1024 × 768. */
+@media (min-width:901px){
+  body.natt-startsida .spel{--tz:1}
+  body.natt-startsida .hero-mobil-scen{margin-top:92px;top:max(24px,calc(50vh - 420px))}
+  body.natt-startsida .hero-mobil{zoom:var(--tz)}
+  /* Luften under sista steget: telefonens nederkant (överst + skal + knappar) minus stegets mitt. */
+  body.natt-startsida .spalt{padding-bottom:max(24px,calc(max(24px,50vh - 420px) + 699px * var(--tz) + 60px - 50vh - 132px))}
+}
+@media (min-width:901px) and (max-height:960px){ body.natt-startsida .spel{--tz:.9} }
+@media (min-width:901px) and (max-height:804px){ body.natt-startsida .spel{--tz:.8} }
+@media (min-width:901px) and (max-height:734px){ body.natt-startsida .spel{--tz:.75} }
+@media (min-width:901px) and (max-height:699px){ body.natt-startsida .spel{--tz:.7} }
+
+/* SV/EN: det valda språket hade en rosa böjd linje (en skugga i en rund knapp). Nu en rak
+   understrykning under bokstäverna. */
+body.natt-startsida .natt-topp [data-sprakval] button{border-radius:0}
+body.natt-startsida .natt-topp [data-sprakval] button[aria-pressed="true"]{box-shadow:none;
+  background:linear-gradient(var(--natt-neon),var(--natt-neon)) 50% calc(100% - 1px)/calc(100% - 20px) 2px no-repeat}
+
+/* Personen i kameran: hörlurarnas båge syntes som ett streck mellan pallen och Galaxy-raden. Bågen
+   och kåporna bort, kroppen en svag skugga utan kontur. */
+body.natt-startsida .telefon-person :is(path:nth-of-type(2), rect){display:none}
+body.natt-startsida .telefon-person{opacity:.3}
+body.natt-startsida .telefon-person path:first-of-type{stroke:none}
+
+/* Chatten: raderna tonade in under 350 ms och den översta raden var alltid halvt bortmaskad, så en
+   bild visade gärna två halvsynliga rader. Nu tonar en ny rad in på 180 ms och inget maskas bort. */
+body.natt-startsida .tt-chatt{-webkit-mask-image:none;mask-image:none}
+body.natt-startsida .tt-chatt li{animation-duration:.18s}
+
+/* Stream Deck på telefon: "Byt OBS-scen" och "Låtönskning" gick kant i kant. Mindre etikett och
+   mindre inre kant ger luft mellan dem. */
+@media (max-width:900px){
+  body.natt-startsida .natt-tangenter{padding:16px 10px;gap:14px 8px}
+  body.natt-startsida .natt-tangenter span{font-size:12px}
+}
+
+/* ---- Granskningen 2026-12-03, sjunde varvet (bara skärmdumpar) ---- */
+/* Rubriken bröts i tre rader på 1920 × 1080 ("När gåvan landar / ser hela / LIVE:n det"): spalten är
+   högst 607 px och "ser hela LIVE:n det" är ~7,3 gånger teckenstorleken, så 84 px gick inte. Taket
+   är nu 80 px, och på dator står varje halva på en egen rad som aldrig bryts — två rader i alla
+   upplösningar från 901 px. Uppmätt 1024 × 768 till 1920 × 1080. */
+@media (min-width:901px){
+  body.natt-startsida .hero h1{font-size:clamp(44px,min(5.6vw,8.6vh),80px)}
+  body.natt-startsida .hero h1 span{display:block;white-space:nowrap}
+}
+
+/* Telefonen hade en skugga på 90 px under sig. Mot sidans nästan svarta botten syntes den bara som
+   en svagt avvikande rektangel bakom telefonen. Kvar: skalets tunna kant. */
+body.natt-startsida .hero-mobil{box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+
+/* Två olika köpknappar: heron hade en större knapp där pilen stod som en egen ikon (inline-flex med
+   10 px mellanrum), priset en mindre där pilen satt i texten. Nu samma knapp på båda ställena:
+   samma storlek, samma pil och samma rörelse vid hovring. */
+body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-gratis]){
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:15px 28px;min-height:52px;
+  font-size:15.5px;line-height:1.2}
+body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-gratis]) span{transition:transform .2s ease}
+body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-gratis]):hover span{transform:translateX(3px)}
+
+/* Telefon: stegkortet som sticker in från kanten lästes som klippt text ("20:", "Fan L"). Nu visar
+   det bara sin tid, som tonar ut mot kanten; rubrik och text tonar in när kortet står i raden. Fyra
+   prickar mellan Prova själv och raden visar vilket steg som står där (landing-telefon.js) — under
+   raden hamnade de nedanför skärmen. I DOM:en står prickarna efter raden (rubriken + raden hör
+   ihop); ordningen på skärmen sätts med grid-row. På dator står stegen under varandra och
+   prickarna behövs inte. */
+body.natt-startsida .steg-prickar{display:none}
+@media (max-width:900px){
+  body.natt-startsida .steg-rad{grid-row:5;margin-top:10px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 50px),transparent calc(100% - 4px));
+    mask-image:linear-gradient(90deg,#000 calc(100% - 50px),transparent calc(100% - 4px))}
+  body.natt-startsida .steg > :not(time){transition:opacity .25s ease}
+  body.natt-startsida .steg:not(.i-raden) > :not(time){opacity:0}
+  body.natt-startsida .steg-prickar{grid-row:4;display:flex;justify-content:center;gap:6px;margin:14px 0 0}
+  body.natt-startsida .steg-prickar i{width:6px;height:6px;border-radius:3px;background:var(--natt-kant-stark);transition:width .25s ease,background-color .25s ease}
+  body.natt-startsida .steg-prickar i.aktiv{width:18px;background:var(--natt-neon)}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  body.natt-startsida :is(.steg-prickar i, .steg > :not(time)){transition:none}
+}
+
+/* Telefonen stod 24 px under sidhuvudet upp till 1024 px skärmhöjd, men på 1920 × 1080 52 px: den
+   fasta positionen (mitt på skärmen, 50vh − 420 px) var större än startplatsen 92 px och sköt ned
+   telefonen redan i första bilden. Den fasta positionen är nu högst 92 px, så att telefonen står
+   24 px under sidhuvudet i alla upplösningar; luften under 21:05 räknas med samma värde. */
+@media (min-width:901px){
+  body.natt-startsida .hero-mobil-scen{top:min(92px,max(24px,calc(50vh - 420px)))}
+  body.natt-startsida .spalt{padding-bottom:max(24px,calc(min(92px,max(24px,50vh - 420px)) + 699px * var(--tz) + 60px - 50vh - 132px))}
+}
+
+/* Hjärtana steg 96 px och la sig över hörnet på Senaste gåvogivare och Fan Level Up-ytan. Nu
+   stiger de 64 px och tonar ut i chattens höjd. */
+body.natt-startsida .tt-hjartan{height:96px}
+body.natt-startsida .tt-hjartan i{animation-name:nsStigChatt}
+@keyframes nsStigChatt{55%{opacity:.9}to{transform:translate(var(--x,0),-64px) scale(1.1);opacity:0}}
+
+/* ---- Granskningen 2026-12-03, åttonde varvet (bara skärmdumpar) ---- */
+/* Telefon: telefon, Prova själv, prickarna och stegraden tog 669 px, så på en 390 × 664-skärm låg
+   telefonens överkant (@dinkanal, LIVE) mot skärmkanten när raden stod i nederkant. Raden är lika
+   hög som det högsta kortet (19:55, med raden om VYRA Desktop). Tätare mellanrum och radavstånd ger
+   plats för samma luft ovanför telefonen som på dator; telefonen är lika stor som förut (201 px). */
+@media (max-width:900px){
+  body.natt-startsida .hero-mobil-scen{gap:6px}
+  body.natt-startsida .steg-prickar{margin-top:6px}
+  body.natt-startsida .steg-rad{margin-top:6px}
+  body.natt-startsida .steg{padding-top:8px}
+  body.natt-startsida .steg time{line-height:1}
+  body.natt-startsida .steg h3{margin:2px 0 4px}
+  body.natt-startsida .steg p{line-height:1.4}
+  body.natt-startsida .steg .steg-not{font-size:13px;line-height:1.35;margin-top:4px}
+}
+
+/* "Se vad som händer under en kväll ↓": pilen hängde under textens baslinje (tecknet går ned under
+   raden). Den står nu i höjd med versalerna och gungar 3 px nedåt i stället för 5. */
+body.natt-startsida .vidare{align-items:baseline}
+body.natt-startsida .vidare span{transform:translateY(-3px);animation-name:nsNerLinje}
+@keyframes nsNerLinje{0%,100%{transform:translateY(-3px)}50%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){ body.natt-startsida .vidare span{animation:none} }
+
+/* Ingressen under "En kväll med VYRA" var 14 px medan stegens brödtext är 17 px (14,5 på telefon).
+   Ingressen är minst lika stor som texten den inleder. */
+body.natt-startsida .steg-rubrik p{font-size:17px}
+@media (max-width:900px){ body.natt-startsida .steg-rubrik p{font-size:15px} }
+
+/* 1920 × 1080: heron var en hel skärm hög och texten centrerad i den, så texten började ~160 px under
+   telefonens överkant och ~200 px stod tomt under den. På höga skärmar (telefonen i full storlek)
+   är heron lika hög som telefonen med Prova själv, och texten står mitt för telefonen. Telefonens
+   läge (24 px under sidhuvudet) ändras inte. Lägre skärmar som förut. */
+@media (min-width:901px) and (min-height:961px){
+  body.natt-startsida .hero-text{min-height:calc(699px * var(--tz) + 60px);margin-top:92px;padding:0}
+}
+
+/* ---- Granskningen 2026-12-03, nionde varvet (bara skärmdumpar) ---- */
+/* Telefon: kortet som sticker in från kanten visade "20:" avklippt. Nu syns inget av nästa kort —
+   varken tid, linje eller text — förrän det står i raden; prickarna visar att det finns fler.
+   "Prova själv" stod 6 px under telefonen; nu 12. För att allt fortfarande ska rymmas på 390 × 664
+   (startsida-telefon-provet) tas 6 px från mellanrummen kring prickarna och kortets överkant. */
+@media (max-width:900px){
+  body.natt-startsida .steg{transition:opacity .25s ease}
+  body.natt-startsida .steg:not(.i-raden){opacity:0}
+  body.natt-startsida .hero-mobil-scen{gap:12px}
+  body.natt-startsida .steg-prickar{margin-top:4px}
+  body.natt-startsida .steg-rad{margin-top:4px}
+  body.natt-startsida .steg{padding-top:6px}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  body.natt-startsida .steg{transition:none}
+}
+
+/* ---- Granskningen 2026-12-03, tionde varvet (bara skärmdumpar) ---- */
+/* Dator: "Prova själv" (16 + 44 px under telefonen) är borttagen, men heron och luften under sista
+   steget räknades fortfarande med den, så det blev ~160 px svart under telefonen i heron och ~140 px
+   under 21:20. Heron är nu lika hög som telefonen (92 px ned + skalet) plus 40 px, med texten mitt
+   för telefonen, och luften under sista steget räknas utan knapparna. */
+@media (min-width:901px){
+  body.natt-startsida .hero-text{min-height:calc(92px + 699px * var(--tz) + 40px);padding-top:0;padding-bottom:0}
+  body.natt-startsida .spalt{padding-bottom:max(24px,calc(min(92px,max(24px,50vh - 420px)) + 699px * var(--tz) - 50vh - 132px))}
+}
+@media (min-width:901px) and (min-height:961px){
+  body.natt-startsida .hero-text{min-height:calc(699px * var(--tz) + 40px)}
+}
+/* Widgetens namn bredvid EXEMPEL (landing-telefon.js visaNamn): man ser vilken widget som tänts,
+   också när designen inte skriver sitt namn (Top Gift har en krona i stället för rubrik). */
+body.natt-startsida .telefon-exempel{white-space:nowrap}
+body.natt-startsida .telefon-widget{font-weight:600;letter-spacing:0;margin-left:7px;padding-left:7px;
+  border-left:1px solid var(--natt-kant-stark)}
+/* Matchen i TikTok-lagret (battle-paketet och Battle MVP): skärmen delad i två sidor och TikToks
+   matchstapel med båda sidornas poäng och tiden. Exempel, som chatten. */
+body.natt-startsida .tt-match{position:absolute;left:12px;right:12px;top:94px;z-index:6;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+body.natt-startsida .tt-match[hidden]{display:none}
+body.natt-startsida .tt-match-tid{font:700 12px/1 var(--natt-font);color:var(--natt-text);background:rgba(0,0,0,.6);
+  padding:4px 9px;border-radius:6px;font-variant-numeric:tabular-nums}
+body.natt-startsida .tt-match-stapel{align-self:stretch;display:flex;justify-content:space-between;height:20px;border-radius:10px;overflow:hidden;
+  background:linear-gradient(90deg,var(--natt-neon) var(--andel,50%),var(--natt-telefon-bla) var(--andel,50%))}
+body.natt-startsida .tt-match-stapel b{font:700 12px/20px var(--natt-font);color:#fff;padding:0 9px;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(0,0,0,.45)}
+body.natt-startsida .telefon-match .telefon-kamera::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(255,46,99,.08) 50%,rgba(63,184,255,.08) 50%)}
+body.natt-startsida .telefon-match .telefon-person{opacity:.12}
+@media (max-width:900px){
+  body.natt-startsida .telefon-widget{font-size:14px;margin-left:6px;padding-left:6px}
+  body.natt-startsida .tt-match{top:98px;left:16px;right:16px;gap:7px}
+  body.natt-startsida .tt-match-tid{font-size:17px;padding:5px 11px;border-radius:8px}
+  body.natt-startsida .tt-match-stapel{height:28px;border-radius:14px}
+  body.natt-startsida .tt-match-stapel b{font-size:17px;line-height:28px;padding:0 12px}
+}
+
+/* ---- Granskningen 2026-12-03, elfte varvet (bara skärmdumpar) ---- */
+/* Telefon: stegets rosa linje gick från 16 px till 48 px före högerkanten — kanten som visade nästa
+   kort, som inte syns sedan nionde varvet. Nu 16 px på båda sidor, mitt under prickarna. Raden är
+   lika hög som steget i den (landing-telefon.js visaPrick), så att inget tomt står under ett kort
+   steg; stegen ligger överst i raden och det som är högre än raden klipps tills det står där. */
+@media (max-width:900px){
+  body.natt-startsida .steg-rad{padding:0 16px;scroll-padding-inline:16px;align-items:flex-start;overflow-y:hidden;-webkit-mask-image:none;mask-image:none;
+    transition:height .25s ease}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  body.natt-startsida .steg-rad{transition:none}
+}
+
+/* ---- Davids beslut 2026-12-03: telefonen på första skärmen och en meny på telefon ---- */
+/* Sidhuvudet på telefon: loggan, Logga in och en menyknapp. Länkarna (Widgetar, Gaming, Action &
+   Event, Pris) är desamma som på dator och fälls ut under sidhuvudet tillsammans med SV | EN
+   (landing-natt.js). Varje rad är en hel tumbredd hög. "Testa 3 dagar gratis" står direkt under
+   rubriken i heron, så den dubbla knappen i sidhuvudet tas bort på telefon. */
+body.natt-startsida :is(.natt-logga, .natt-meny-knapp, .natt-meny-sprak){display:none}
+@media (max-width:900px){
+  body.natt-startsida .natt-topp{padding:0 12px 0 16px}
+  body.natt-startsida .natt-logga{display:flex;align-items:center;min-height:var(--natt-tryckyta);margin-right:auto}
+  body.natt-startsida .natt-logga img{display:block;height:22px;width:auto}
+  body.natt-startsida .natt-logga:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:4px;border-radius:2px}
+  body.natt-startsida .natt-topp > .sprakval-hornet,
+  body.natt-startsida .natt-topp .natt-topp-prova{display:none}
+  body.natt-startsida .natt-meny-knapp{display:grid;place-items:center;flex:0 0 auto;width:var(--natt-tryckyta);height:var(--natt-tryckyta);padding:0;
+    border:0;border-radius:var(--natt-radie-knapp);color:var(--natt-text);background:var(--natt-knapp);box-shadow:var(--natt-knapp-skugga);cursor:pointer}
+  body.natt-startsida .natt-meny-knapp:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:3px}
+  body.natt-startsida .natt-topp.meny-oppen .natt-nav{display:flex;flex-direction:column;gap:2px;position:absolute;top:60px;left:12px;right:12px;margin:0;padding:8px;
+    font-size:var(--natt-text-lg);background:var(--natt-panel);box-shadow:var(--natt-panel-skugga);border-radius:var(--natt-radie-panel)}
+  body.natt-startsida .natt-topp.meny-oppen .natt-nav a{display:flex;align-items:center;min-height:var(--natt-tryckyta);padding:0 14px;
+    border-radius:var(--natt-radie-md);color:var(--natt-text)}
+  body.natt-startsida .natt-topp.meny-oppen .natt-nav a:active{background:var(--natt-vald)}
+  body.natt-startsida .natt-topp.meny-oppen .natt-meny-sprak{display:inline-flex;align-self:flex-start;margin:6px 6px 2px}
+  body.natt-startsida .natt-meny-sprak button{display:inline-flex;align-items:center;min-height:var(--natt-tryckyta);padding:0 16px;box-sizing:border-box}
+}
+
+/* Heron på telefon: rubriken, "Testa 3 dagar gratis" med villkoren och telefonen med widgeten som
+   spelar ryms på första skärmen, också på 390 × 664 (framsida-konto-yta.browser.test.js, F33).
+   Loggan står i sidhuvudet. Rubriken "En kväll med VYRA" och dess ingress läses av skärmläsare och
+   ligger kvar som ankare (#kvallen) precis ovanför telefonen; att widgetarna är riktiga och resten
+   exempel står i telefonen (EXEMPEL och widgetens namn). Ingressen om VYRA kommer efter stegen.
+   Heron byter till kvällens steg när stegraden rullas fram (landing-telefon.js).
+   Ingressen står först i DOM:en men sist på skärmen, så webbläsarens rullningsankare valde den: när
+   stegraden bytte höjd mellan stegen höll webbläsaren ingressen still och telefonen hoppade upp till
+   40 px. Ingressen får därför aldrig vara ankare. */
+@media (max-width:900px){
+  body.natt-startsida .hero-text{display:contents}
+  body.natt-startsida :is(.hero-marke, .hero .eyebrow, .hero-se, .hero-funkar, .vidare){display:none}
+  body.natt-startsida .hero h1{grid-row:1;margin:70px 0 0;font-size:32px}
+  body.natt-startsida .hero h1 span{display:block}
+  body.natt-startsida .hero-erbjudande{grid-row:2;margin:14px 0 0}
+  body.natt-startsida .hero .hero-cta{margin:0 0 8px}
+  body.natt-startsida .hero-villkor{line-height:1.35;row-gap:2px}
+  body.natt-startsida .steg-rubrik{grid-row:3;position:relative;height:0;margin:0;padding:0;scroll-margin-top:-4px}
+  body.natt-startsida .steg-rubrik > *{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body.natt-startsida .hero-mobil-scen{grid-row:4;margin-top:10px}
+  body.natt-startsida .steg-prickar{grid-row:5}
+  body.natt-startsida .steg-rad{grid-row:6}
+  body.natt-startsida .hero .lead{grid-row:7;margin:28px 0 0;overflow-anchor:none}
+}
+
+/* ---- Granskningen 2026-12-03, trettonde varvet (bara skärmdumpar) ---- */
+/* Personen i kameran: kroppens kanter (blått till vänster, rosa till höger) syntes som ett svagt
+   bågformat sken ovanför inmatningsfältet, tydligast vid 19:55 när inget annat står i bild. Den var
+   dekor utan innehåll, som bokehbollarna; kameran är nu bara sin mörka bakgrund. */
+body.natt-startsida .telefon-person{display:none}
+/* Chatten: en ny rad gled in 8 px nedifrån och tonade in. En bild tagen mitt i (och ögat, när två
+   rader kom tätt) såg en grå rad som låg för nära raden under. Raderna står nu direkt på plats. */
+body.natt-startsida .tt-chatt li{animation:none}
+/* Menyn på telefon: knappen visar ett kryss när menyn är öppen, och raderna står tätare (varje rad
+   är fortfarande 48 px hög). */
+body.natt-startsida .natt-meny-knapp .natt-meny-kryss{display:none}
+body.natt-startsida .natt-meny-knapp[aria-expanded="true"] .natt-meny-streck{display:none}
+body.natt-startsida .natt-meny-knapp[aria-expanded="true"] .natt-meny-kryss{display:inline}
+@media (max-width:900px){
+  body.natt-startsida .natt-topp.meny-oppen .natt-nav{gap:0;padding:6px}
+  body.natt-startsida .natt-topp.meny-oppen .natt-meny-sprak{margin:4px 6px 0}
+}
+/* Stegens rubriker på telefon bröts tungt bredvid tiden ("@elin kommer in som din / Beskyddare
+   (Guardian)"). Rubriken är kortare och ett snäpp mindre; Guardian står i texten under. */
+@media (max-width:900px){
+  body.natt-startsida .steg h3{font-size:17px}
+}
+
+/* ---- Granskningen 2026-12-03, fjortonde varvet (bara skärmdumpar) ---- */
+/* Telefon: stegraden och prickarna vilar medan heron spelar (landing-telefon.js .vilar), så att
+   raden aldrig säger 19:55 under en telefon som visar LIVE och Top Like. Platsen står kvar. */
+@media (max-width:900px){
+  body.natt-startsida :is(.steg-rad, .steg-prickar){transition:opacity .3s ease,visibility .3s}
+  body.natt-startsida :is(.steg-rad, .steg-prickar).vilar{opacity:0;visibility:hidden}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  body.natt-startsida :is(.steg-rad, .steg-prickar){transition:none}
+}
+/* Menyn på telefon: en slöja under panelen döljer sidan (telefonens EXEMPEL-etikett klipptes av
+   panelens nederkant), och SV | EN är en rad som de andra: 48 px hög, på länkarnas vänsterlinje. */
+@media (max-width:900px){
+  body.natt-startsida .natt-topp.meny-oppen::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(5,4,7,.86)}
+  body.natt-startsida .natt-topp.meny-oppen .natt-meny-sprak{margin:0;padding:0;gap:0;border:0;background:transparent}
+  body.natt-startsida .natt-meny-sprak button{padding:0 14px}
+}
+/* Chatten på dator: 12 px i telefonen skalades med telefonen (--tz) till ~10 px. Storleken räknas
+   nu så att raderna blir 12 px på skärmen i alla upplösningar, och chatten går 12 px närmare
+   hjärtana så att varje rad fortfarande ryms på en rad. */
+@media (min-width:901px){
+  body.natt-startsida .tt-chatt{right:58px}
+  body.natt-startsida .tt-chatt li{font-size:calc(12px / var(--tz,1))}
+}
+
+/* ---- Granskningen 2026-12-03, femtonde varvet ---- */
+/* Menyns "Widgetar" (#kvallen) landade med telefonen 22 px ner och villkorslänkens nederkant och
+   understrykning kvar överst som en lös grå linje. .steg-rubrik ovan har nu scroll-margin-top -4px:
+   telefonen står 6–8 px under överkanten och länken ligger helt ovanför skärmen. */

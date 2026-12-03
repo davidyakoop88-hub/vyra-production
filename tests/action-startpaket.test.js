@@ -114,10 +114,20 @@ test('6: knapparna ritas, dialogen visar paketen och ett tillagt paket går inte
   d.querySelector('#view').innerHTML = '<section class="ae-actions-card"><div class="ae-actions-toolbar">'
     + '<button id="newAeAction">＋ Skapa Action</button></div><div class="ae-empty-state"></div></section><div id="aeModal"></div>';
   (w.VyraActionsExtras || []).forEach(fn => fn());
-  assert.equal(d.querySelectorAll('[data-oppna-paket]').length, 2, 'en knapp bredvid Skapa Action och en i tomläget');
+  assert.equal(d.querySelectorAll('[data-oppna-paket]').length, 2, 'en knapp bredvid Skapa Action och en länk i tomläget');
   assert.equal(d.querySelector('#newAeAction').nextElementSibling?.dataset.oppnaPaket, '', 'knappen ska stå direkt efter Skapa Action');
+  // Davids beslut 2026-12-03: tomläget har EN Skapa-knapp; startpaketet där är en textlänk.
+  const lank = d.querySelector('.ae-empty-state [data-oppna-paket]');
+  assert.equal(lank?.tagName, 'A', 'startpaketet i tomläget ska vara en länk, inte en knapp');
+  assert.ok(lank.getAttribute('href'), 'länken ska ha href så att den går att nå med tangentbordet');
+  assert.equal(d.querySelectorAll('.ae-empty-state button').length, 0, 'inga knappar i tomläget — Skapa-knappen sitter i verktygsraden');
   (w.VyraActionsExtras || []).forEach(fn => fn());
   assert.equal(d.querySelectorAll('[data-oppna-paket]').length, 2, 'knapparna dubblerades vid omritning');
+  const klick = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+  lank.dispatchEvent(klick);
+  assert.equal(klick.defaultPrevented, true, 'länken får inte navigera');
+  assert.equal(d.querySelectorAll('#aeModal [data-paket]').length, 4, 'länken öppnar paketdialogen');
+  d.querySelector('#aeModal [data-stang-paket]').click();
   d.querySelector('.ae-actions-toolbar [data-oppna-paket]').click();
   const knappar = [...d.querySelectorAll('#aeModal [data-paket]')];
   assert.deepEqual(knappar.map(b => b.dataset.paket), ['gavor', 'valkommen', 'chatt', 'battle']);
