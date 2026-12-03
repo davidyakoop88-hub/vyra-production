@@ -71,6 +71,9 @@
 .ae-empty-state [data-oppna-paket]{margin-top:8px;border-color:#3d2f4c;background:transparent;color:#d9cfdd;font-weight:600}
 .ae-actions-toolbar .ae-paket-knapp{padding:9px 13px;border:1px solid #3d2f4c;border-radius:9px;background:transparent;color:#e9e1ec;font-weight:650;cursor:pointer}
 .ae-actions-toolbar .ae-paket-knapp:hover{border-color:#7a4f88;background:#1d1424}
+/* Tom lista: startpaketet erbjuds en gång, under "Skapa din första Action". Knappen i verktygsraden
+   finns kvar i DOM (tests/action-startpaket.test.js) men döljs tills listan har en Action. */
+.ae-actions-card:has(.ae-empty-state) .ae-actions-toolbar .ae-paket-knapp{display:none}
 @media (max-width:520px){.ae-paket{grid-template-columns:30px minmax(0,1fr)}.ae-paket button{grid-column:2;justify-self:start}}
 
 /* Prioritet: ett lågmält märke bredvid namnet, inte en signalfärg. */

@@ -474,7 +474,9 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261116-3: Events-listan skriver battle-händelsen som en mening ("Battle: Vi vinner").
   // action-event.js och .css gick vidare till 20261202-1 när Automatik-märket slutade säga "aktiv"
   // utan Actions och Events, rubriken blev konkret och statusraden fick tre lika spalter på telefon.
-  assert.match(media, /action-event\.js\?v=20261202-1/, 'action-event.js cachebustades inte');
+  // 20261202-2: "Så fungerar det: Event → Action → Overlay" borttagen ur statusraden — stegraden under
+  // säger samma sak i rätt ordning (Action först, sedan Event).
+  assert.match(media, /action-event\.js\?v=20261202-2/, 'action-event.js cachebustades inte');
   // action-event.css fick NY-etiketten 2026-10-14 och foljer sin fil.
   // ... och 2026-10-18 `.scenplacerad` for alerten (F01).
   // ... och 2026-10-20 fast rubrik/fotrad och fällbara avancerade val i Ny Action (F35).
@@ -484,7 +486,8 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // ... och 2026-11-16 startpaketens dialog `.ae-modal-paket` (action-snabbstart.js).
   // ... och 2026-11-16 backupens panel och dialog `.ae-backup` (action-backup.js).
   // ... och 2026-11-16 prioritetsmärket `.ae-prio` i Actions-listan.
-  assert.match(media, /action-event\.css\?v=20261202-1/, 'action-event.css cachebustades inte');
+  // ... och 2026-12-03 startpaketsknappen i verktygsraden döljs medan listan är tom (en gång, inte två).
+  assert.match(media, /action-event\.css\?v=20261202-2/, 'action-event.css cachebustades inte');
   // goal-client.js fick ett tyst nollställningsläge för actionen "Styr ett mål"; den laddas
   // från studio.html, inte från media.js.
   assert.match(read('studio.html'), /goal-client\.js\?v=20260916-facit/, 'goal-client.js cachebustades inte');

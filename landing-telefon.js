@@ -25,7 +25,7 @@
   var $ = function (sel) { return telefon.querySelector(sel); };
   var ram = $('[data-telefon-ram]'), chatt = $('[data-telefon-chatt]'), hjartan = $('[data-telefon-hjartan]');
   var tittareEl = $('[data-telefon-tittare]'), gavaDuk = $('[data-telefon-gava]');
-  var redo = false, ko = [];
+  var redo = false, ko = [], stillbild = false;
 
   // ---- VYRA-lagret ---------------------------------------------------------------------------------
   function skicka(handelse, data) {
@@ -38,6 +38,14 @@
     redo = true;
     telefon.classList.add('telefon-redo');
     while (ko.length) ram.contentWindow.postMessage(ko.shift(), root.location.origin);
+    // REDUCERAD RÖRELSE. Overlayn visar en widget först när den fått sin första händelse
+    // (overlay-aktivering.js), och utan slingan kommer ingen — telefonen blev en tom silhuett. Tre
+    // gåvor en gång, samma som telefonen på studions Hem, så att widgetarna står där stilla.
+    if (lugn && !stillbild) {
+      stillbild = true;
+      [{ namn: 'sara', gava: 'Rose', antal: 12 }, { namn: 'leo', gava: 'Galaxy', antal: 3 }, { namn: 'mira', gava: 'Galaxy', antal: 1 }]
+        .forEach(function (d) { skicka('gava', d); });
+    }
   });
   function laddaRam() { if (ram && !ram.src) ram.src = ram.getAttribute('data-src'); }
   if (doc.readyState === 'complete') setTimeout(laddaRam, 300);

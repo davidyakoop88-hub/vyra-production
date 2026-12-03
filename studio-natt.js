@@ -208,9 +208,24 @@
     }).catch(() => {});
   }
 
+  // PROFILBOKSTAVEN i sidomenyn stod som "AV" ur studio.html och ändrades aldrig, medan Hem visade
+  // första bokstaven i namnet ("S" för Streamer). Bägge läser nu samma namn: det som står i
+  // #userName (studio.js och account-profile.js skriver det). Inloggningen rörs inte — bokstaven
+  // följer bara texten som redan visas.
+  function profilbokstav() {
+    const namn = document.getElementById('userName');
+    const ruta = document.querySelector('aside .user > i');
+    if (!namn || !ruta) return;
+    const t = (namn.textContent || '').trim();
+    const bokstav = (t && t !== 'Konto' ? t : 'V').charAt(0).toUpperCase();
+    if (ruta.textContent !== bokstav) ruta.textContent = bokstav;
+    if (!ruta.hasAttribute('aria-hidden')) ruta.setAttribute('aria-hidden', 'true');
+  }
+
   /* ---- Uppstart ------------------------------------------------------------------------------ */
   function efterRender() {
     lagesrad();
+    profilbokstav();
     telefon();
     desktopPaHem();
     if (SMAL.matches) { flikrad(); markeraFlik(); }
@@ -223,6 +238,8 @@
     new MutationObserver(markeraFlik).observe(rot, { attributes: true, attributeFilter: ['class'] });
     const aside = document.querySelector('body>aside');
     if (aside) new MutationObserver(markeraFlik).observe(aside, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    const anvandare = document.getElementById('userName');
+    if (anvandare && window.MutationObserver) new MutationObserver(profilbokstav).observe(anvandare, { childList: true, characterData: true, subtree: true });
     if (SMAL.addEventListener) SMAL.addEventListener('change', efterRender);
     addEventListener('vyra-live-tillstand', liveAndrat);
     setInterval(() => { if (!document.hidden) liveAndrat(); }, 5000);
