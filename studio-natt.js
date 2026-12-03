@@ -100,7 +100,17 @@
     if (!ram || ram.dataset.laddad || SMAL.matches) return;
     ram.dataset.laddad = '1';
     const skarm = ram.parentElement;
-    const skala = () => { if (skarm && skarm.clientWidth) ram.style.transform = 'scale(' + (skarm.clientWidth / 540) + ')'; };
+    // Overlayn ritas i samma bredd som startsidans telefon (320 px, skalad upp till skärmen) och
+    // lika hög som skärmen. I 540 px bredd ritades exemplets kort "Senaste gåvogivare" i en annan
+    // proportion, och skärmens kant klippte avataren (granskningen 2026-12-03).
+    const BREDD = 320;
+    const skala = () => {
+      if (!skarm || !skarm.clientWidth) return;
+      const s = skarm.clientWidth / BREDD;
+      ram.style.width = BREDD + 'px';
+      ram.style.height = Math.round(skarm.clientHeight / s) + 'px';
+      ram.style.transform = 'scale(' + s.toFixed(4) + ')';
+    };
     skala();
     if (window.ResizeObserver && skarm) new ResizeObserver(skala).observe(skarm);
     ram.src = ram.dataset.src;
@@ -223,6 +233,20 @@
     if (!ruta.hasAttribute('aria-hidden')) ruta.setAttribute('aria-hidden', 'true');
   }
 
+  /* ---- Kontots rad i sidomenyns fot ---------------------------------------------------------- */
+  // studio.html skriver "Kontrollerar konto…" och account-profile.js byter den när inloggningen är
+  // klar. Kommer inget svar (ingen kontakt med servern, eller en lokal server utan konton) stod
+  // texten kvar för evigt — granskningen 2026-12-03 såg den i varje bild. Bara VISNINGEN ändras
+  // här: efter en stund utan inloggad användare töms raden, i stället för att lova en kontroll
+  // som inte pågår. Svarar servern senare skriver account-profile.js sin rad som vanligt.
+  const KONTROLLERAR = ['Kontrollerar konto…', 'Checking account…'];
+  function kontoRad() {
+    const plan = document.getElementById('accountPlan');
+    if (!plan || !KONTROLLERAR.includes(plan.textContent.trim())) return;
+    try { if (window.VyraAuth && window.VyraAuth.currentUser && window.VyraAuth.currentUser()) return; } catch (_) {}
+    plan.textContent = '';
+  }
+
   /* ---- Uppstart ------------------------------------------------------------------------------ */
   function efterRender() {
     lagesrad();
@@ -243,6 +267,8 @@
     if (anvandare && window.MutationObserver) new MutationObserver(profilbokstav).observe(anvandare, { childList: true, characterData: true, subtree: true });
     if (SMAL.addEventListener) SMAL.addEventListener('change', efterRender);
     addEventListener('vyra-live-tillstand', liveAndrat);
+    addEventListener('vyra-auth-local', kontoRad);
+    setTimeout(kontoRad, 6000);
     setInterval(() => { if (!document.hidden) liveAndrat(); }, 5000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

@@ -47,6 +47,8 @@
       'VYRA has its own Stream Deck plugin. A key can run the same Action as a gift, switch scene in OBS, read a text aloud or control Spotify, without you leaving the camera.',
     'Kör Action': 'Run Action',
     'Byt OBS-scen': 'Switch OBS scene',
+    // Hårt bindestreck (U+2011) på startsidan: etiketten avstavades "OBS- / scen" på telefon.
+    'Byt OBS‑scen': 'Switch OBS scene',
     'Läs upp': 'Read aloud',
     'Spela ljud': 'Play sound',
     'Visa widget': 'Show widget',
@@ -310,6 +312,8 @@
     // ---- provperioden -----------------------------------------------------------------------------
     'Så fungerar provperioden': 'How the trial works',
     'De 3 gratisdagarna börjar när du startar provperioden i appen och godkänner abonnemanget hos PayPal — inte när du skapar kontot. E-posten behöver vara verifierad först.':
+      'The 3 free days start when you start the trial in the app and approve the subscription with PayPal — not when you create the account. Your email needs to be verified first.',
+    'De 3 gratisdagarna börjar när du startar provperioden i appen och godkänner abonnemanget hos PayPal — inte när du skapar kontot. E‑posten behöver vara verifierad först.':
       'The 3 free days start when you start the trial in the app and approve the subscription with PayPal — not when you create the account. Your email needs to be verified first.',
     'Du betalar via PayPal, med PayPal-saldo eller kort.': 'You pay through PayPal, with your PayPal balance or a card.',
     'Säger du upp innan provperioden slutar dras ingenting. Annars förnyas Premium automatiskt för 15 USD per månad. Du kan säga upp när som helst, direkt i VYRA.':

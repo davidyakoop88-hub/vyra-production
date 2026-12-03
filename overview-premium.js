@@ -213,6 +213,7 @@ window.VyraPremiumHome = home = function () {
           <p class="toppgivare-tom" data-tom="oversikt-toppgivare">Hämtar dina toppgivare…</p>
         </div>
       </section>
+      ${hemStreamDeck()}
     </div>
     <div class="hem-kol">
       <section class="hem-panel">
@@ -227,7 +228,6 @@ window.VyraPremiumHome = home = function () {
         <div class="hem-rubrik"><h3>Action &amp; Event</h3><button type="button" class="hem-knapp liten" data-hem-ga="extra:actions">Alla regler</button></div>
         ${hemRegler(ae)}
       </section>
-      ${hemStreamDeck()}
     </div>
   </div>`;
 };
@@ -237,7 +237,7 @@ window.VyraPremiumHome = home = function () {
 function hemStreamDeck() {
   return `<section class="hem-panel card streamdeck-card">
     <div class="hem-rubrik sd-head"><h3>Stream Deck</h3><span class="sd-badge">eller din telefon</span></div>
-    <p class="sd-intro">Med en fysisk knapp kör du dina Actions utan att växla fönster. Har du ingen Stream Deck fungerar telefonen som en — <b>Stream Deck Mobile</b>.</p>
+    <p class="sd-intro">Med en fysisk knapp kör du dina Actions utan att växla fönster. Har du ingen Stream Deck räcker telefonen med appen <b>Stream Deck Mobile</b>.</p>
     <details class="hem-detaljer"><summary>Så kopplar du knapparna</summary>
 <div class="sd-steg">
       <article>
@@ -562,13 +562,28 @@ let uppdateraToppgivareSnart = () => {};
   async function hamta() {
     if (!levande) return;
     const min = ++generation;
-    const workspace = window.VyraCloudSync?.current?.()?.workspace;
-    // Inte inloggad eller ingen arbetsyta än: markupen står kvar med sitt streck. Det är ett normalt
-    // läge i editorn och på en ny installation, inte ett fel att skrika om.
-    if (!workspace?.id || !window.VyraAuth?.api) {
+    const auth = window.VyraAuth;
+    const inloggad = auth?.currentUser?.();
+    // Arbetsytan kommer från cloud-sync, som startar en stund EFTER inloggningen. Under den
+    // stunden har inloggningen redan arbetsytan (samma källa som live-client.js läser), så en
+    // inloggad användare behöver inte vänta på cloud-sync för att få sin historik.
+    const workspace = window.VyraCloudSync?.current?.()?.workspace
+      || (inloggad ? auth?.lastDetail?.()?.workspaces?.[0] : null);
+    // Ingen arbetsyta: markupen står kvar med sitt streck. Det är ett normalt läge i editorn och på
+    // en ny installation, inte ett fel att skrika om.
+    //
+    // "Logga in" sägs BARA när servern bekräftat att inloggning krävs och ingen är inloggad.
+    // Granskningen 2026-12-03: utan kontakt med servern (eller medan kontot fortfarande
+    // kontrolleras) stod uppmaningen att logga in för någon som redan var inloggad.
+    if (!workspace?.id || !auth?.api) {
+      const utloggad = !inloggad && !!auth?.isRequired?.();
       const rad = document.querySelector('[data-toppgivare]');
-      if (rad) toppgivareText(rad, 'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.', { skelettBort: true });
-      return notera('Ingen historik att visa ännu. Logga in så hämtas dina gåvor, diamanter och likes.');
+      if (rad) toppgivareText(rad, utloggad
+        ? 'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.'
+        : 'Inga toppgivare att visa här ännu. De fem som gett dig mest visas när studion har kontakt med ditt konto.', { skelettBort: true });
+      return notera(utloggad
+        ? 'Ingen historik att visa ännu. Logga in så hämtas dina gåvor, diamanter och likes.'
+        : 'Ingen historik att visa här ännu. Den visas när studion har kontakt med ditt VYRA-konto.');
     }
     try {
       const data = await window.VyraAuth.api(

@@ -588,3 +588,46 @@ html[lang="en"]:not(.overlay-output) #view .kat-scen-yta::after { content: "EXAM
 @media (max-width: 767.98px) {
   html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu { margin-top: 22px; }
 }
+
+/* ---- Granskningen 2026-12-03, andra varvet (bara skärmdumpar) --------------------------------- */
+/* Hem: Stream Deck-guiden står i vänster spalt. Med den till höger slutade vänster spalt ~300 px
+   före höger (historik + givare mot fyra paneler). På telefon, där spalterna blir en, står den sist
+   som förut: spalterna löses upp och guiden får ordning efter de andra panelerna. */
+@media (max-width: 960px) {
+  html:not(.overlay-output) .hem-kol { display: contents; }
+  html:not(.overlay-output) #view .hem-rutnat > .hem-kol > .streamdeck-card { order: 1; }
+}
+/* Stream Deck-kortets rubrik stod centrerad i en kolumn på telefon (overview-premium.css vänder
+   .sd-head till kolumn under 720 px, och .hem-rubrik centrerar). Nu som de andra korten. */
+html:not(.overlay-output) #view .hem-panel .sd-head { flex-direction: row; align-items: center; text-align: left; }
+
+/* Just nu under LIVE: den sträcktes till hälsningens höjd (~400 px) även med en enda rad text.
+   Tom tar den bara den plats texten behöver; med händelser växer den upp till taket. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu { align-self: start; }
+}
+
+/* Hem: tomlägenas meningar var 11–13 px i --natt-svag. De är brödtext, inte etiketter. */
+html:not(.overlay-output) #view .hem-panel :is(.hem-tom, [data-alltime-note], .toppgivare-tom) { font-size: var(--natt-text-md); line-height: 1.5; color: var(--natt-dov); }
+html:not(.overlay-output) #view .hem-scener small { font-size: 12.5px; }
+
+/* Action & Event: underrubriker, siffror och tomlägen var 11–11,5 px. */
+html:not(.overlay-output) #view .ae-workspace .card > header p { font-size: var(--natt-text-sm); color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-workspace .ae-health span { font-size: var(--natt-text-sm); color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-workspace .ae-steps span { font-size: var(--natt-text-md); }
+html:not(.overlay-output) #view .ae-workspace .ae-steps small { font-size: var(--natt-text-sm); color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-workspace .ae-live-pill { font-size: var(--natt-text-sm); }
+/* Hjältens knappar är dolda med flit (vyra-hig.css: de står vid listorna de fyller). Den tomma
+   raden stod kvar med 28 px mellanrum, så "Inget kopplat ännu" fick en lucka under sig. */
+html:not(.overlay-output) #view .ae-workspace .ae-hero-actions:not(:has(> :not([data-new-ae-action]):not([data-new-ae-event]))) { display: none; }
+html:not(.overlay-output) #view .ae-workspace details > summary small { font-size: var(--natt-text-sm); }
+/* Tomläget: meningen ur fixturen är rubriken (den stod förut under en egen rubrik som sa samma
+   sak), exemplet under den. Knapparna läggs efter meningen av vyra-tomma-handlingar.js. */
+html:not(.overlay-output) #view .ae-empty-state > [data-tom] { order: -1; max-width: 420px; margin: 0 0 6px; font-size: var(--natt-text-md); font-weight: 620; color: var(--natt-text); }
+html:not(.overlay-output) #view .ae-empty-state > :is(.ae-empty-exempel, [data-tom]) { text-wrap: balance; }
+html:not(.overlay-output) #view .ae-empty-state > .ae-empty-exempel { max-width: 420px; margin: 0 0 16px; font-size: var(--natt-text-sm); color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar small { font-size: var(--natt-text-sm); color: var(--natt-svag); }
+@media (max-width: 767.98px) {
+  /* Körloggens förklaring stod högerställd med indrag under Töm loggen. */
+  html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar small { margin-left: 0; flex-basis: 100%; text-align: left; }
+}

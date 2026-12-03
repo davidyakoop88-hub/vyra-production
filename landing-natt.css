@@ -199,3 +199,40 @@ body.natt-startsida .natt-teman button[aria-pressed="true"]{box-shadow:inset 0 0
 }
 /* Rubrikerna bryts jämnt, så att ett ensamt ord ("saker") inte hamnar på en egen rad. */
 body.natt-startsida :is(.natt-huvud h2, .slut h2, .natt-spel-text h2){text-wrap:balance}
+
+/* ---- Granskningen 2026-12-03, andra varvet (bara skärmdumpar) ---- */
+/* Ordbrytning: rubriker bryts jämnt och brödtext utan ensamma ord på sista raden. "i OBS" och
+   "OBS-scen"/"E-posten" hålls ihop i själva texten (hårt mellanslag och hårt bindestreck). */
+body.natt-startsida :is(.steg h3, .natt-deck h3, .slut-fragor dt, .floede-prov h3){text-wrap:balance}
+body.natt-startsida :is(.steg p, .steg-rubrik p, .slut-pris p, .natt-deck p, .floede-prov li, .slut-fragor dd, .natt-huvud p, .natt-spel-ingress){text-wrap:pretty;hyphens:none}
+/* Villkoren under hero-knappen: länken föll ensam ner på en egen rad med en lös mittpunkt sist på
+   raden ovanför. Länken står nu alltid på egen rad, utan punkten före. */
+body.natt-startsida .hero-villkor > i:last-of-type{display:none}
+body.natt-startsida .hero-villkor > a{flex-basis:100%}
+
+/* Radavstånd: ingressen under "En kväll med VYRA" och under priset ärvde 1.15 medan övrig brödtext
+   har 1.55. Linjen över första steget låg tätt under ingressen. */
+body.natt-startsida :is(.steg-rubrik p, .slut-pris p){line-height:1.55}
+body.natt-startsida .steg-rubrik{padding-bottom:40px}
+
+/* Stream Deck: tangenterna ritas med sidans egna knappytor (samma som Logga in) och ikonen i
+   textfärg; Kör Action i sidans rosa. Ingen lila glöd — den fanns ingen annanstans på sidan. */
+body.natt-startsida .natt-tangenter{background:var(--natt-panel);box-shadow:var(--natt-panel-skugga)}
+body.natt-startsida .natt-tangent{display:grid;place-items:center;width:100%;max-width:84px;aspect-ratio:1;border-radius:var(--natt-radie-md);
+  color:var(--natt-text);background:var(--natt-knapp);box-shadow:var(--natt-knapp-skugga)}
+body.natt-startsida .natt-tangent svg{width:46%;height:46%}
+body.natt-startsida .natt-tangenter li:first-child .natt-tangent{color:var(--natt-neon-ljus)}
+
+@media (max-width:900px){
+  /* Kvällen på telefon: telefonen ligger fast överst med en egen linje, och varje steg hade också en
+     linje över sig — två linjer med tomrum emellan när ett steg passerade under. Den fasta telefonens
+     linje står kvar (den skiljer telefonen från texten som rullar under den); stegen skiljs åt av
+     tiden och luften, och är tätare. */
+  body.natt-startsida .steg{padding:32px 0;border-top:0}
+  /* Den fasta telefonen var halvgenomskinlig med oskärpa, så stegets text syntes som en skugga
+     bakom "Prova själv". Nu en hel botten i sidans färg. */
+  body.natt-startsida .hero-mobil-scen{background:var(--natt);-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* Efter Stream Deck-panelen: avsnittets 72 px och prisets 72 px blev ~200 px tomt. */
+  body.natt-startsida #kedja.natt-avsnitt{padding-bottom:48px}
+  body.natt-startsida .slut{padding-top:56px}
+}

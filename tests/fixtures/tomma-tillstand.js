@@ -29,8 +29,13 @@ const TOMMA = {
   // kraver. 'laddar' ar undantaget: "Hamtar din historik…" ar ett OVERGANGSLAGE, inte ett tomt
   // tillstand, och har darfor varken tva delar eller en handling.
   'oversikt-historik': {
-    text: 'Ingen historik att visa ännu. Logga in så hämtas dina gåvor, diamanter och likes.',
+    // Testmiljon har ingen kontakt med servern (alla /api/ svarar 404), sa DOM-provet moter det
+    // neutrala laget. "Logga in" ar sedan granskningen 2026-12-03 en variant: den sags bara nar
+    // servern bekraftat att inloggning kravs och ingen ar inloggad — inte till en inloggad
+    // anvandare vars konto annu inte hunnit kontrolleras.
+    text: 'Ingen historik att visa här ännu. Den visas när studion har kontakt med ditt VYRA-konto.',
     varianter: [
+      'Ingen historik att visa ännu. Logga in så hämtas dina gåvor, diamanter och likes.',
       'Ingen historik ännu — den börjar byggas vid din nästa sändning.',
       'Ingen TikTok ansluten ännu. Historiken börjar när du sänder första gången.',
       'Kunde inte hämta historiken just nu. Siffrorna ovan är inte hela sanningen.',
@@ -39,11 +44,13 @@ const TOMMA = {
     kalla: 'overview-premium.js',
   },
   // TOPPGIVARRADEN ritas ur servern sedan 2026-10-10 (samma /stats-svar som historiken) och har
-  // darfor samma fyra lagen: utloggad (den DOM-provet moter), inget konto, inga gavor, fel —
+  // darfor samma lagen: ingen kontakt med kontot (den DOM-provet moter), utloggad, inget konto,
+  // inga gavor, fel —
   // plus laddtexten, som ar ett overgangslage och star i markupen tills forsta svaret.
   'oversikt-toppgivare': {
-    text: 'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.',
+    text: 'Inga toppgivare att visa här ännu. De fem som gett dig mest visas när studion har kontakt med ditt konto.',
     varianter: [
+      'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.',
       'Inga gåvor registrerade ännu — dina toppgivare visas här efter din första sändning.',
       'Ingen TikTok ansluten ännu. Toppgivarna börjar räknas när du sänder första gången.',
       'Kunde inte hämta toppgivarna just nu. Raden hämtas om vid nästa försök.',

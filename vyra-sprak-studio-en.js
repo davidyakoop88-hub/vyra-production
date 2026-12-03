@@ -169,6 +169,7 @@
     'sedan start · uppdateras under LIVE': 'since the start · updates during LIVE',
     'Ingen TikTok ansluten ännu. Toppgivarna börjar räknas när du sänder första gången.': 'No TikTok connected yet. Top gifters start counting the first time you broadcast.',
     'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.': 'No top gifters to show yet. Log in and the five who gave you the most are fetched.',
+    'Inga toppgivare att visa här ännu. De fem som gett dig mest visas när studion har kontakt med ditt konto.': 'No top gifters to show here yet. The five who gave you the most appear once the studio can reach your account.',
     'TOTALT': 'TOTAL',
     'Din historik': 'Your history',
     'All tid': 'Lifetime',
@@ -179,6 +180,7 @@
     '💎 DIAMANTER': '💎 DIAMONDS',
     'Ingen TikTok ansluten ännu. Historiken börjar när du sänder första gången.': 'No TikTok connected yet. The history starts the first time you broadcast.',
     'Ingen historik att visa ännu. Logga in så hämtas dina gåvor, diamanter och likes.': 'No history to show yet. Log in and your gifts, diamonds and likes are fetched.',
+    'Ingen historik att visa här ännu. Den visas när studion har kontakt med ditt VYRA-konto.': 'No history to show here yet. It appears once the studio can reach your VYRA account.',
     'HÅRDVARA': 'HARDWARE',
     'Styr din LIVE utan att röra musen': 'Run your LIVE without touching the mouse',
     'Stream Deck · eller din telefon': 'Stream Deck · or your phone',
@@ -1660,6 +1662,8 @@
     'eller din telefon': 'or your phone',
     'Med en fysisk knapp kör du dina Actions utan att växla fönster. Har du ingen Stream Deck fungerar telefonen som en —':
       'With a physical button you run your Actions without switching windows. If you have no Stream Deck, your phone works as one —',
+    'Med en fysisk knapp kör du dina Actions utan att växla fönster. Har du ingen Stream Deck räcker telefonen med appen':
+      'With a physical button you run your Actions without switching windows. If you have no Stream Deck, your phone will do with the app',
     'Så kopplar du knapparna': 'How to connect the buttons',
   });
   monster.push(

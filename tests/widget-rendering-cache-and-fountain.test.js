@@ -477,7 +477,9 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261202-2: "Så fungerar det: Event → Action → Overlay" borttagen ur statusraden — stegraden under
   // säger samma sak i rätt ordning (Action först, sedan Event).
   // 20261203-2: kortens sektionsnummer 01/02 borttagna — stegraden 1-2-3 numrerar redan (en numrering, inte två).
-  assert.match(media, /action-event\.js\?v=20261203-2/, 'action-event.js cachebustades inte');
+  // 20261203-3: tomlägena i Actions och Events tappade sin egen rubrik ("Din första Action börjar här",
+  // "Koppla din första trigger") och ✦-ikonen — meningen ur fixturen sa samma sak.
+  assert.match(media, /action-event\.js\?v=20261203-3/, 'action-event.js cachebustades inte');
   // action-event.css fick NY-etiketten 2026-10-14 och foljer sin fil.
   // ... och 2026-10-18 `.scenplacerad` for alerten (F01).
   // ... och 2026-10-20 fast rubrik/fotrad och fällbara avancerade val i Ny Action (F35).
