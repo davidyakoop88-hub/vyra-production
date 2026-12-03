@@ -266,7 +266,7 @@ test('studion: en layout med 80 widgetar ritar alla 80 på duken och i lagerlist
       const sista = state.widgets[79];
       return { ritade: state.widgets.filter(w => pa.has(String(w.id))).length, sistaSyns: pa.has(String(sista.id)),
         sistaVald: !!document.querySelector(`#view .widget.selected[data-id="${sista.id}"]`),
-        lager: document.querySelectorAll('[data-safe-layer]').length, rubrik: (document.querySelector('.live-layer-panel header span') || {}).textContent || '', ms: Math.round(ms) };
+        lager: document.querySelectorAll('[data-safe-layer], .lagerlista-rader .lagerrad').length, rubrik: (document.querySelector('.lagerlista-huvud span, .live-layer-panel header span') || {}).textContent || '', ms: Math.round(ms) };
     });
     console.log(`[80 widgetar i studion] ${r.ritade} ritade, lagerlistan ${r.lager} rader ("${r.rubrik}"), render() ${r.ms} ms; sidfel: ${sidfel.slice(0, 2).join(' | ') || 'inga'}`);
     assert.equal(r.ritade, 80, `bara ${r.ritade} av 80 widgetar ritades i studion`);

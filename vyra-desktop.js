@@ -22,10 +22,20 @@
 // pa Microsofts produktsida i stallet for pa 302-rutten. Butikssidan ar publik, sa de tre
 // grindarna (401/402/403) galler inte den — de galler .exe-rutten, som star kvar orord bredvid.
 // Utan storeUrl ar allt exakt som forut.
+//
+// DESKTOP FINNS (Davids beslut 2026-12-03): VYRA Desktop beskrivs aldrig som "kommer snart".
+// Tidigare sa Installningar "Windows-installationen publiceras snart" och Hem bytte ut knappen mot
+// "publiceras snart" sa fort metadatan inte gick att hamta — utan natverk, i provriggen — medan
+// sidhuvudets knapp och startsidan sa att appen gick att ladda ner. Nu erbjuds "Ladda ner" anda.
+// Handlingen bar da data-desktop-forsok: ett klick hamtar metadatan pa nytt, och forst om den
+// fortfarande inte svarar far anvandaren ett arligt besked (FEL_SVARAR) i stallet for en dod knapp.
 (function () {
   'use strict';
   const root = window;
   const RUTT = '/api/downloads/windows';
+  const FEL_SVARAR = 'Nedladdningen svarar inte just nu — försök igen om en stund';
+  // Raden i Installningar nar versionen inte gick att lasa: samma fakta som annars, utan version.
+  const INFO_UTAN_VERSION = 'Windows 10/11 · behövs för OBS-scenstyrning';
 
   let metadata = null;      // { version, sizeBytes, ... } eller { fel: '...' }
   let hamtning = null;      // pagaende lofte, sa tre vybyten inte ger tre anrop
@@ -70,10 +80,12 @@
     hamtning = fetch(RUTT + '?meta=1', { headers: { accept: 'application/json' } })
       .then(async svar => {
         const data = await svar.json().catch(() => ({}));
-        if (!svar.ok || !data.ok) throw Error(data.error || 'Windows-installationen publiceras snart');
+        if (!svar.ok || !data.ok) throw Error(data.error || FEL_SVARAR);
         return data;
       })
-      .catch(err => ({ fel: err.message || 'Windows-installationen publiceras snart' }))
+      // 'fel' ar till for felsokning. Det som visas for anvandaren ar FEL_SVARAR — serverns
+      // formulering ("inte publicerad") motsager att appen finns.
+      .catch(err => ({ fel: (err && err.message) || FEL_SVARAR }))
       .then(data => { metadata = data; hamtning = null; return data });
     return hamtning;
   }
@@ -88,19 +100,48 @@
     root._vyraToastTimer = setTimeout(() => t.classList.remove('show'), 5000);
   }
 
+  // Dit en handling utan egen href (Hem-radens <button>) ska. En <a> navigerar sjalv.
+  function ga(el) {
+    const mal = butiken(metadata) || (el && el.getAttribute('href')) || RUTT;
+    root.location.assign(mal);
+  }
+
+  // Metadatan saknas eller ar inte framme an: forsok igen nu, nar anvandaren faktiskt vill ha
+  // filen. Svarar den — ga dit (via grindarna for .exe-rutten). Svarar den inte — sag det.
+  let forsoker = false;
+  function forsokIgen(el) {
+    if (forsoker) return;
+    forsoker = true;
+    if (metadata && metadata.fel) metadata = null;
+    hamtaMetadata().then(data => {
+      forsoker = false;
+      // Svarar inte servern ar DET hindret — att logga in eller verifiera hjalper inte da.
+      if (data.fel) { besked(FEL_SVARAR); return }
+      uppdateraHandlingar();
+      pekaOm();
+      if (!butiken(data)) {
+        const svar = kanLaddaNer();
+        if (!svar.ok) { besked(svar.skal); return }
+      }
+      ga(el);
+    });
+  }
+
   // Delegerad, i bubbelfas: en lyssnare i capture-fas hade kort fore sidans egna hanterare och
   // gjort ordningen svar att resonera om. Bubbelfasen racker — inget stoppar klicket pa vagen.
   document.addEventListener('click', e => {
     const el = e.target && e.target.closest && e.target.closest('[data-ladda-desktop]');
     if (!el) return;
-    if (el.getAttribute('aria-disabled') === 'true') {
+    if (el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('data-desktop-forsok') ||
+        !metadata || metadata.fel) {
       e.preventDefault();
-      besked((metadata && metadata.fel) || 'Windows-installationen publiceras snart');
+      forsokIgen(el);
       return;
     }
-    if (el.hasAttribute('data-butik')) return;   // publik butikssida — ingen grind
+    const lank = el.tagName === 'A' && el.hasAttribute('href');
+    if (el.hasAttribute('data-butik')) { if (!lank) ga(el); return }   // publik butikssida — ingen grind
     const svar = kanLaddaNer();
-    if (svar.ok) return;             // lat lanken gora sitt jobb
+    if (svar.ok) { if (!lank) ga(el); return }   // lat lanken gora sitt jobb
     e.preventDefault();
     besked(svar.skal);
   });
@@ -119,6 +160,19 @@
     document.querySelectorAll('[data-ladda-desktop]:not([data-butik])').forEach(el => {
       el.setAttribute('href', mal);
       el.setAttribute('data-butik', '');
+      el.removeAttribute('aria-disabled');
+    });
+  }
+
+  // ---- alla handlingar efter metadatan -------------------------------------------------------
+  // Svar: handlingen blir aktiv. Inget svar: handlingen blir OCKSA aktiv men bar
+  // data-desktop-forsok, sa att klicket provar igen och sager FEL_SVARAR om det fortfarande inte
+  // gar (se klicklyssnaren). aria-disabled finns bara medan forsta svaret vantas.
+  function uppdateraHandlingar() {
+    if (!metadata) return;
+    document.querySelectorAll('[data-ladda-desktop]').forEach(el => {
+      if (metadata.fel) el.setAttribute('data-desktop-forsok', '');
+      else el.removeAttribute('data-desktop-forsok');
       el.removeAttribute('aria-disabled');
     });
   }
@@ -148,11 +202,10 @@
       const knapp = document.querySelector('[data-desktop-nedladdning] [data-ladda-desktop]');
       if (!info || !knapp) return;
       if (data.fel) {
-        // Bara texten. Knappen FODS inaktiv i markupen ovan och blir aktiv forst nar metadata
-        // kommit fram, sa ett setAttribute har hade satt ett attribut som redan ar satt. Det
-        // stod har tills ett mutationsprov overlevde: att ta bort raden andrade ingenting i
-        // nagot nabart lage, vilket ar definitionen av dod kod.
-        info.textContent = data.fel;
+        // Ingen version att visa — men appen finns, sa raden sager vad den ar och knappen star
+        // kvar som "Ladda ner för Windows". Ett klick provar igen (uppdateraHandlingar).
+        info.textContent = INFO_UTAN_VERSION;
+        uppdateraHandlingar();
         return;
       }
       const storlek = megabyte(data.sizeBytes);
@@ -201,7 +254,7 @@
     hamtaMetadata().then(data => {
       const knapp = document.querySelector('header .head-actions [data-ladda-desktop]');
       if (!knapp) return;
-      if (data.fel) { knapp.title = data.fel; return }
+      if (data.fel) { knapp.title = 'VYRA Desktop · Windows 10/11'; uppdateraHandlingar(); return }
       const storlek = megabyte(data.sizeBytes);
       // Versionen far inte plats i sidhuvudet men ska ga att se — den bor i verktygstipset.
       if (butiken(data)) {
@@ -215,7 +268,13 @@
     });
   }
 
-  function rita() { ritaInstallningsrad(); ritaSidhuvud(); pekaOm() }
+  // Bara noder som annu inte fatt sitt lage — sa observern inte skriver attribut i en evig loop.
+  function rita() {
+    ritaInstallningsrad(); ritaSidhuvud(); pekaOm();
+    if (metadata && document.querySelector(metadata.fel
+      ? '[data-ladda-desktop]:not([data-desktop-forsok])'
+      : '[data-ladda-desktop][data-desktop-forsok], [data-ladda-desktop][aria-disabled="true"]')) uppdateraHandlingar();
+  }
 
   new MutationObserver(rita).observe(document.documentElement,
     { childList: true, subtree: true });

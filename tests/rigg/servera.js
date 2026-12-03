@@ -15,6 +15,11 @@
 // filer, och flera av dem lyssnar pa handelser som en tidigare fil kan hinna avfyra. Sadana fel
 // syns bara nar laddningen ar langsam — de var osynliga lokalt och slog till slumpvis i CI.
 
+// RANGE som i produktionen (2026-12-03). Utan 206 holl Chrome varje videohamtning oppen, och Hem-vyns
+// demotelefon (fem x2.webm) plus en SSE-strom fyllde de sex HTTP/1.1-anslutningarna per vard: PUT
+// /overlays och POST /api/auth/logout koades i webblasaren och nadde aldrig riggen. Se
+// tests/rigg-intervall.test.js.
+
 const http = require('http'), fs = require('fs'), path = require('path');
 const { skapaMock } = require('./mock-backend.js');
 
@@ -44,7 +49,20 @@ function servera(opts = {}) {
     }
     const broms = brommade[path.basename(sokvag)];
     if (broms > 0) await new Promise(r => setTimeout(r, broms));
-    res.writeHead(200, { 'content-type': MIME[path.extname(fil)] || 'application/octet-stream' });
+    const typ = MIME[path.extname(fil)] || 'application/octet-stream', storlek = fs.statSync(fil).size;
+    const intervall = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (intervall && (intervall[1] || intervall[2])) {
+      let start = intervall[1] ? Number(intervall[1]) : Math.max(0, storlek - Number(intervall[2]));
+      let slut = intervall[1] && intervall[2] ? Math.min(Number(intervall[2]), storlek - 1) : storlek - 1;
+      if (start >= storlek || start > slut) {
+        res.writeHead(416, { 'content-range': `bytes */${storlek}` }); res.end(); return;
+      }
+      res.writeHead(206, { 'content-type': typ, 'accept-ranges': 'bytes',
+        'content-range': `bytes ${start}-${slut}/${storlek}`, 'content-length': slut - start + 1 });
+      fs.createReadStream(fil, { start, end: slut }).pipe(res);
+      return;
+    }
+    res.writeHead(200, { 'content-type': typ, 'accept-ranges': 'bytes', 'content-length': storlek });
     fs.createReadStream(fil).pipe(res);
   });
 

@@ -230,3 +230,186 @@ test('ingen handling finns utan att vara deklarerad i fixturen', { skip, timeout
       'handlingar utan post i fixturen: ' + odeklarerade.join(', '));
   } finally { await s.stang() }
 });
+
+// ---- Prov 6 - en knapp per tomlage (Davids beslut 2026-12-03) ----------------------------------
+// Actions-tomlaget bar tre knappar for samma sak ("+ Skapa Action", "Skapa din forsta Action",
+// "Borja med ett startpaket") och Events tva. Beslutet: EN tydlig Skapa-knapp. Provet ersatter
+// Prov 1-3 for de har tva nycklarna och ar lika strangt: knappen maste finnas, ga att na, bara
+// fixturens etikett och vara den ENDA synliga knappen i kortet — och ingen [data-tom-handling]
+// far ritas bredvid. Att en dubblett smyger tillbaka ar precis det provet ska fanga.
+const MED_EN_KNAPP = Object.entries(TOMMA).filter(([, d]) => d.enKnapp);
+
+test('tomlagen med en egen Skapa-knapp har exakt en knapp, och den gar att na', { skip, timeout: 300000 }, async () => {
+  assert.ok(MED_EN_KNAPP.length >= 2, 'kontrollmatning: fixturen ska deklarera Actions och Events med enKnapp');
+  const s = await oppnaStudio();
+  try {
+    const fel = [];
+    for (const [nyckel, def] of MED_EN_KNAPP) {
+      assert.ok(!def.handling, `${nyckel}: 'handling' och 'enKnapp' utesluter varandra`);
+      await tillVy(s.page, VY_FOR[nyckel]);
+      const m = await s.page.evaluate(`(() => {
+        const tom = document.querySelector('[data-tom="${nyckel}"]');
+        if (!tom) return { tomtSaknas: true };
+        const kort = tom.closest('${def.enKnapp.kort}');
+        if (!kort) return { kortSaknas: true };
+        const mal = kort.querySelector('${def.enKnapp.mal}');
+        const syns = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' };
+        const knappar = [...kort.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"]')]
+          .filter(syns).map(el => el.textContent.replace(/\\s+/g, ' ').trim() || el.value || el.id);
+        return { malSaknas: !mal, etikett: mal ? mal.textContent.replace(/\\s+/g, ' ').trim() : '',
+          synlig: mal ? (${NABAR})(mal) : null, knappar,
+          tomHandling: kort.querySelectorAll('[data-tom-handling]').length };
+      })()`);
+      if (m.tomtSaknas) { fel.push(`${nyckel}: det tomma tillstandet visas inte`); continue }
+      if (m.kortSaknas) { fel.push(`${nyckel}: ligger inte i ${def.enKnapp.kort}`); continue }
+      if (m.malSaknas) { fel.push(`${nyckel}: ${def.enKnapp.mal} finns inte i kortet`); continue }
+      if (m.etikett !== def.enKnapp.etikett) fel.push(`${nyckel}: knappen sager "${m.etikett}", fixturen "${def.enKnapp.etikett}"`);
+      if (!m.synlig.ok) fel.push(`${nyckel}: knappen gar inte att na (${m.synlig.skal})`);
+      if (m.tomHandling) fel.push(`${nyckel}: ${m.tomHandling} [data-tom-handling] ritad bredvid - en andra knapp for samma sak`);
+      if (m.knappar.length !== 1) fel.push(`${nyckel}: ${m.knappar.length} synliga knappar i kortet, beslutet ar en: ${JSON.stringify(m.knappar)}`);
+    }
+    assert.deepEqual(fel, [], 'tomlagen bryter mot en-knapp-beslutet:\n  ' + fel.join('\n  '));
+  } finally { await s.stang() }
+});
+
+// ---- Prov 7 - startpaketet nas via en textlank i tomlaget ---------------------------------------
+// Startpaketet forsvann inte — det blev en lank. Provet kraver att den ar en <a> (inte en
+// knapp), gar att na, bar fixturens etikett och att ett klick oppnar paketdialogen utan att
+// navigera bort fran sidan.
+const MED_LANK = Object.entries(TOMMA).filter(([, d]) => d.lank);
+
+test('startpaketet nas via en textlank som oppnar dialogen', { skip, timeout: 300000 }, async () => {
+  assert.ok(MED_LANK.length >= 1, 'kontrollmatning: fixturen ska deklarera startpaketets lank');
+  const s = await oppnaStudio();
+  try {
+    const fel = [];
+    for (const [nyckel, def] of MED_LANK) {
+      await tillVy(s.page, VY_FOR[nyckel]);
+      const fore = await s.page.evaluate(() => location.href);
+      const m = await s.page.evaluate(`(async () => {
+        const tom = document.querySelector('[data-tom="${nyckel}"]');
+        const lankar = tom ? [...tom.parentElement.querySelectorAll('${def.lank.valjare}')] : [];
+        if (lankar.length !== 1) return { antal: lankar.length };
+        const a = lankar[0];
+        const r = { antal: 1, tagg: a.tagName, href: a.getAttribute('href'),
+          etikett: a.textContent.replace(/\\s+/g, ' ').trim(), synlig: (${NABAR})(a) };
+        const h = new MouseEvent('click', { bubbles: true, cancelable: true });
+        a.dispatchEvent(h);
+        await new Promise(res => setTimeout(res, 350));
+        r.stoppad = h.defaultPrevented;
+        r.dialog = document.querySelectorAll('${def.lank.oppnar}').length;
+        return r;
+      })()`);
+      const efter = await s.page.evaluate(() => location.href);
+      if (m.antal !== 1) { fel.push(`${nyckel}: ${m.antal} startpaketlankar i tomlaget, forvantat 1`); continue }
+      if (m.tagg !== 'A' || !m.href) fel.push(`${nyckel}: startpaketet ar <${m.tagg}> href=${m.href} - beslutet ar en textlank`);
+      if (m.etikett !== def.lank.etikett) fel.push(`${nyckel}: lanken sager "${m.etikett}", fixturen "${def.lank.etikett}"`);
+      if (!m.synlig.ok) fel.push(`${nyckel}: lanken gar inte att na (${m.synlig.skal})`);
+      if (!m.stoppad) fel.push(`${nyckel}: klicket stoppades inte - lanken hade navigerat`);
+      if (efter !== fore) fel.push(`${nyckel}: sidan bytte adress (${fore} -> ${efter})`);
+      if (m.dialog < 1) fel.push(`${nyckel}: klicket oppnade ingen paketdialog (${def.lank.oppnar})`);
+      await s.page.keyboard.press('Escape').catch(() => {});
+    }
+    assert.deepEqual(fel, [], 'startpaketets lank:\n  ' + fel.join('\n  '));
+  } finally { await s.stang() }
+});
+
+// ---- Prov 8 - Action forst, och knappen star ihop med texten ------------------------------------
+// Granskningen 2026-12-03 (beslut 2, bara skarmdumpar). (a) Med 0 Actions var "＋ Koppla Event" lika
+// rosa som "＋ Skapa Action" — tva primarknappar, och den ena gick inte att anvanda an. Den ar nu
+// sekundar men klickbar, och klicket svarar "Skapa en Action först" (action-event.js eventModal).
+// (b) Knappen satt overst till vanster och texten centrerad 100–150 px under, i kort med ~300 px
+// tom yta. Nu: meningen, exemplet, knappen — i den ordningen, och kortet ar inte hogre an sa.
+test('Action & Event utan Actions: en primarknapp, och texten star fore knappen', { skip, timeout: 300000 }, async () => {
+  const s = await oppnaStudio();
+  try {
+    await tillVy(s.page, 'actions');
+    const m = await s.page.evaluate(() => {
+      const ut = {};
+      for (const [namn, kortSel, knappSel] of [['actions', '.ae-actions-card', '#newAeAction'], ['events', '.ae-events-card', '#newAeEventCard']]) {
+        const kort = document.querySelector('#view ' + kortSel);
+        const tom = kort && kort.querySelector('[data-tom]');
+        const knapp = kort && kort.querySelector(knappSel);
+        if (!tom || !knapp) { ut[namn] = { saknas: true }; continue }
+        const k = kort.getBoundingClientRect(), t = tom.getBoundingClientRect(), b = knapp.getBoundingClientRect();
+        const h = kort.querySelector(':scope > header').getBoundingClientRect();
+        // Sista synliga innehallet i kortet (knappen eller startpaketets lank).
+        const botten = Math.max(...[...kort.querySelectorAll('[data-tom], .ae-empty-exempel, button, a')]
+          .filter(el => el.getBoundingClientRect().height).map(el => el.getBoundingClientRect().bottom));
+        ut[namn] = { bakgrund: getComputedStyle(knapp).backgroundImage, tomBotten: t.bottom, knappTopp: b.top,
+          tomVanster: t.left, knappVanster: b.left, luftUnder: k.bottom - botten, luftOver: t.top - h.bottom };
+      }
+      return ut;
+    });
+    assert.ok(!m.actions.saknas && !m.events.saknas, 'kontrollmatning: bada korten ska visa sitt tomlage: ' + JSON.stringify(m));
+    assert.match(m.actions.bakgrund, /255, 46, 99/, '"＋ Skapa Action" ar sidans primarknapp (neonrosa)');
+    assert.doesNotMatch(m.events.bakgrund, /255, 46, 99/,
+      '"＋ Koppla Event" ar rosa fast det inte finns nagon Action — en primarknapp per sida');
+    for (const namn of ['actions', 'events']) {
+      const x = m[namn];
+      assert.ok(x.knappTopp >= x.tomBotten, `${namn}: knappen (${x.knappTopp}) ska sta under texten (${x.tomBotten})`);
+      assert.ok(x.knappTopp - x.tomBotten < 80, `${namn}: ${Math.round(x.knappTopp - x.tomBotten)} px mellan texten och knappen — de ska vara en grupp`);
+      assert.ok(Math.abs(x.knappVanster - x.tomVanster) <= 2, `${namn}: texten och knappen ska dela vansterlinje (${x.tomVanster} / ${x.knappVanster})`);
+      assert.ok(x.luftUnder <= 40 && x.luftOver <= 40, `${namn}: kortet har tom yta (${Math.round(x.luftOver)} px over, ${Math.round(x.luftUnder)} px under)`);
+    }
+    // Beslut 3: Korloggens tomtext star pa samma vansterlinje och i samma storlek som de andra.
+    const logg = await s.page.evaluate(() => {
+      const l = document.querySelector('#view .ae-logg-tom'), t = document.querySelector('#view [data-tom="automatik-actions"]');
+      if (!l || !t) return { saknas: true };
+      return { lv: l.getBoundingClientRect().left, tv: t.getBoundingClientRect().left,
+        ls: getComputedStyle(l).fontSize, ts: getComputedStyle(t).fontSize };
+    });
+    assert.ok(!logg.saknas, 'kontrollmatning: Korloggens tomtext ska finnas');
+    assert.ok(Math.abs(logg.lv - logg.tv) <= 1, `Korloggens tomtext star pa ${logg.lv}, de andra pa ${logg.tv}`);
+    assert.equal(logg.ls, logg.ts, 'Korloggens tomtext ska ha samma storlek som de andra tomtexterna');
+    // Riktigt musklick: musen star kvar over Events-kortet efterat, precis som for en anvandare.
+    await s.page.click('#view #newAeEventCard');
+    await s.page.waitForTimeout(300);
+    const svar = await s.page.evaluate(() => ({ toast: (document.querySelector('.toast.show') || {}).textContent || '',
+      modal: !!document.querySelector('#aeModal .ae-modal'),
+      eventsKant: getComputedStyle(document.querySelector('#view .ae-events-card')).borderTopColor,
+      pekar: document.querySelector('#view #newAeAction').hasAttribute('data-natt-pekar') }));
+    assert.equal(svar.toast, 'Skapa en Action först', 'klicket ska svara tydligt');
+    assert.equal(svar.modal, false, 'ingen Event-dialog utan Action att koppla');
+    // Beslut 3: Events-kortet fick en rod ram (design-system.css .card:hover) fast svaret gallde Actions.
+    assert.doesNotMatch(svar.eventsKant, /255, 46, 99/, `Events-kortet far en rod ram efter klicket: ${svar.eventsKant}`);
+    assert.equal(svar.pekar, true, '"＋ Skapa Action" ska pekas ut — det ar dar svaret leder');
+  } finally { await s.stang() }
+});
+
+// ---- Prov 9 - telefon: tomtexterna fyller raden och star pa korthuvudets linje -------------------
+// Beslut 4. Pa iPhone 14 brot "Inga Events ännu. Koppla ett Event till en Action." en rad for tidigt
+// (text-wrap: pretty), och tomtexterna stod 3 px innanfor "Actions"/"Events" (18 mot huvudets 15 px).
+// Provet jamfor radantalet med vanlig radbrytning i stallet for att gissa ett antal rader: typsnittet
+// ritar olika pa olika maskiner, men "inte fler rader an vanlig brytning" galler overallt.
+// iPhone 14 utskriven: tests/browser-rigg.test.js forbjuder playwright-core direkt.
+const IPHONE_14 = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1',
+  viewport: { width: 390, height: 664 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
+test('telefon: Action & Events tomtexter bryts inte i fortid och star pa korthuvudets vansterlinje', { skip, timeout: 300000 }, async () => {
+  const rigg = await servera();
+  const context = await browser.newContext(IPHONE_14);
+  const page = await context.newPage();
+  try {
+    await page.goto(`${rigg.bas}/studio.html`, { waitUntil: 'load', timeout: 90000 });
+    await page.evaluate(() => new Promise(r => setTimeout(r, 3200)));
+    await tillVy(page, 'actions');
+    const m = await page.evaluate(() => ['.ae-actions-card', '.ae-events-card', '.ae-logg'].map(sel => {
+      const kort = document.querySelector('#view ' + sel);
+      const h3 = kort && kort.querySelector(':scope > header h3');
+      const t = kort && kort.querySelector('[data-tom], .ae-logg-tom');
+      if (!h3 || !t) return { sel, saknas: true };
+      const hojd = t.getBoundingClientRect().height;
+      const fore = t.style.textWrap; t.style.textWrap = 'wrap';
+      const vanlig = t.getBoundingClientRect().height; t.style.textWrap = fore;
+      return { sel, h3: h3.getBoundingClientRect().left, tom: t.getBoundingClientRect().left, hojd, vanlig };
+    }));
+    const fel = [];
+    for (const x of m) {
+      if (x.saknas) { fel.push(`${x.sel}: tomlaget visas inte`); continue }
+      if (Math.abs(x.h3 - x.tom) > 1) fel.push(`${x.sel}: tomtexten star pa ${x.tom}, korthuvudet pa ${x.h3}`);
+      if (x.hojd > x.vanlig + 1) fel.push(`${x.sel}: tomtexten ar ${x.hojd} px hog, med vanlig radbrytning ${x.vanlig} — den bryts i fortid`);
+    }
+    assert.deepEqual(fel, [], 'tomtexterna pa telefon:\n  ' + fel.join('\n  '));
+  } finally { await context.close(); await rigg.stang() }
+});

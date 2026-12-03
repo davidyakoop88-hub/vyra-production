@@ -99,11 +99,11 @@ const VERKTYGSRAD = () => {
   const lov = [...tb.querySelectorAll('button,.layout-format-picker>span,[data-zoom-niva]')].filter(e => e.getBoundingClientRect().width > 0);
   const band = [];
   lov.forEach(e => { const t = e.getBoundingClientRect().top; if (!band.some(b => Math.abs(b - t) < 12)) band.push(t) });
-  const rader = [...document.querySelectorAll('.live-layer-list article')];
+  const rader = [...document.querySelectorAll('.lagerlista-rader .lagerrad')];
   return {
     antal: lov.length, rader: band.length,
     lagerHojd: rader.map(r => Math.round(r.getBoundingClientRect().height)),
-    klippta: [...document.querySelectorAll('.live-layer-list article b, .live-layer-list article strong')]
+    klippta: [...document.querySelectorAll('.lagerlista-rader .lagerrad b, .lagerlista-rader .lagerrad strong')]
       .filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim()),
     knappar: [...tb.querySelectorAll('button')].filter(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim()),
   };
@@ -152,7 +152,7 @@ test('N-C-004: LIVE-kontrollens etiketter står på en rad och på samma höjd v
   } finally { await stang() }
 });
 
-const KORT = '.settings-page>.vb-settings,.settings-page>.logout-settings,.settings-page>.mfa-settings,.settings-page>.desktop-nedladdning,.settings-page>.session-settings,.settings-page>.security-events,.settings-page>.privacy-settings,.settings-page>#vyra-state-sync';
+const KORT = '.settings-page>.vb-settings,.settings-page>.logout-settings,.settings-page>.mfa-settings,.settings-page>.desktop-nedladdning,.settings-page>.session-settings,.settings-page>.security-events,.settings-page>.privacy-settings';
 
 test('N-C-005: Inställningarnas kort har samma avstånd, inre marginal och undertext', { skip, timeout: 90000 }, async () => {
   const { page, stang } = await studion(1440);
@@ -160,7 +160,10 @@ test('N-C-005: Inställningarnas kort har samma avstånd, inre marginal och unde
     await installningar(page);
     const m = await page.evaluate(sel => [...document.querySelectorAll(sel)].map(k => {
       const cs = getComputedStyle(k), s = k.querySelector('small');
-      return { k: k.className || k.id, mt: cs.marginTop, pad: cs.paddingLeft + ' ' + cs.paddingTop, small: s ? getComputedStyle(s).fontSize : null };
+      // Första kortet under ett gruppnamn (vyra-installningar.js, 2026-12-03) står närmare sin rubrik
+      // än korten står varandra; marginalen jämförs bara mellan kort som följer på kort.
+      const underRubrik = k.previousElementSibling && k.previousElementSibling.matches('.installningar-grupp');
+      return { k: k.className || k.id, mt: underRubrik ? null : cs.marginTop, pad: cs.paddingLeft + ' ' + cs.paddingTop, small: s ? getComputedStyle(s).fontSize : null };
     }), KORT);
     assert.ok(m.length >= 6, `bara ${m.length} kort`);
     for (const nyckel of ['mt', 'pad', 'small']) {

@@ -94,19 +94,19 @@ test('Top Like: en DESIGN-rubrik utan kontroller tas bort i stället för att st
   assert.match(ar, /tomDesignGrupp|DESIGN-grupp(en)? utan/i, 'borttagningen av den tomma gruppen saknas');
 });
 
-test('volymreglagen visar sitt värde som alla andra reglage', () => {
+test('volymreglagen är borttagna — widgetarna är tysta', () => {
   // Gift Campaign "Volym" och Gift Fireworks "Ljudvolym" var de enda två reglagen av ~140 utan
-  // siffra bredvid etiketten.
-  assert.match(las('gift-campaign-aura.js'), /<label class="range-label">Volym <b[^>]*>\$\{[^}]+\}%<\/b><input id="campaignVolume"/);
-  assert.match(las('gift-supernova-panel.js'), /<label class="range-label">Ljudvolym <b[^>]*>\$\{[^}]+\}%<\/b><input id="fwVolume"/);
+  // siffra bredvid etiketten. 2026-12-02 togs båda bort: ingen widget har ljud (Davids beslut).
+  assert.doesNotMatch(las('gift-campaign-aura.js'), /id="campaignVolume"|id="campaignSound"/);
+  assert.doesNotMatch(las('gift-supernova-panel.js'), /id="fwVolume"|id="fwSound"/);
 });
 
 test('cachebustarna höjdes i samma commit som filerna', () => {
   const media = las('media.js'), html = las('studio.html');
   assert.match(media, /toplike-studio\.css\?v=20261011-1/);
-  assert.match(media, /gift-campaign-aura\.js\?v=20261020-15/);  // 20261019-1: Ärv färgschema (accent och text), PR 9
-  assert.match(media, /gift-supernova-panel\.js\?v=20261021-7/);  // 20261019-1: enheter i <b>, Rundning 0 och färgraden #fwFarger, PR 12
+  assert.match(media, /gift-campaign-aura\.js\?v=20261202-5/);  // 20261202-5: Ljud vid gåva och Volym borttagna (tyst). 20261019-1: Ärv färgschema (accent och text), PR 9
+  assert.match(media, /gift-supernova-panel\.js\?v=20261202-5/);  // 20261202-5: LJUD-sektionen borttagen (tyst). 20261019-1: enheter i <b>, Rundning 0 och färgraden #fwFarger, PR 12
   assert.match(html, /vyra-textgrupp\.js\?v=20261108-71/);
   assert.match(html, /approved-rankings\.js\?v=20261111-3/);  // 20261108-1: en omritning per bildruta vid laddningen
-  assert.match(html, /media\.js\?v=20261122-3/);
+  assert.match(html, /media\.js\?v=20261203-3/);
 });

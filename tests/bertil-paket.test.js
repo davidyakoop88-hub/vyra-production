@@ -106,14 +106,30 @@ test('en combo på 55 ger 55 kast, en upprepning och kvällens historik ger inga
   assert.equal(new Set(plays.slice(0, 3).map(v => v.src)).size, 3, 'samma engelska replik kom två gånger innan alla tre spelats');
 });
 
-test('blockerat ljud lägger tillbaka kastet i kön i stället för att tappa det', async () => {
+test('ett klipp som inte startar lägger tillbaka kastet i kön i stället för att tappa det', async () => {
   const w = { id: 'bp1', type: 'templateBertilPaket', x: 0, y: 0, width: 432, bpGavor: { finale: [{ name: 'Lion', giftId: '6369' }] } };
   const { h, plays, BP } = rigg({ overlay: true, widgets: [w] });
   rita(h); h.blockera = true;
   skicka(h, gava({ giftName: 'Lion', giftId: '6369' })); await tick(); await tick();
   assert.equal(plays.length, 1);
   assert.equal(BP.iKo(w), 1, 'det blockerade kastet försvann ur kön');
-  assert.match(BP._live.get('bp1').status, /blockerades/);
+  assert.match(BP._live.get('bp1').status, /kunde inte starta/);
+});
+
+// TYST (David 2026-12-02: "ingen av widget ska ha ljud"). Klippen har tal och träffljud inbakat —
+// de spelas muted, även med ett sparat bpVolym från en äldre layout, och panelen har ingen LJUD-sektion.
+test('klippen spelas tysta och panelen har inget ljudreglage', async () => {
+  const w = { id: 'bp1', type: 'templateBertilPaket', x: 0, y: 0, width: 432, bpVolym: 100, bpRost: 'sv', bpGavor: { egg: [{ name: 'Rose', giftId: '5655' }] } };
+  const { h, plays } = rigg({ overlay: true, widgets: [w] });
+  rita(h); skicka(h, gava()); await tick(); await tick();
+  assert.equal(plays.length, 1, 'kontrollmätning: kastet spelades');
+  assert.equal(plays[0].muted, true, 'Bertil-klippet spelades med ljud');
+  assert.ok(plays[0].hasAttribute('muted'), 'klippet saknar muted-attributet');
+  assert.match(plays[0].src, /egg-v4\.mp4$/, 'ett sparat bpRost väljer fortfarande klippserien (svenska ägg: egg-v4.mp4)');
+  const studio = rigg({ widgets: [{ ...w }] });
+  studio.h.window.eval("selected = 'bp1'; render()");
+  const panel = studio.h.window.eval('props()');
+  assert.doesNotMatch(panel, /<h4>LJUD<\/h4>|id="bpVolym"|id="bpRost"/, 'panelen har kvar ett ljudreglage');
 });
 
 test('dold widget kastar inget i OBS, och pausad kö väntar', async () => {

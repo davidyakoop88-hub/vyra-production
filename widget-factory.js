@@ -484,7 +484,10 @@
       accent: '#d9a441', giftSize: 110, dataSize: 20, topGiftFlipSpeed: 1, topGiftGlow: 55,
       // Design 3 (fokus) är ljusblått glas. Färg 2 har inget fält här: standardvärdet ligger i
       // topgift-designer.js, så att royal och neon sparas exakt som knappen byggde dem förut.
-      ...(v.theme === 'fokus' ? { accent: '#19d3ff' } : {})
+      ...(v.theme === 'fokus' ? { accent: '#19d3ff' } : {}),
+      // tgdLada: x/y är rutan runt profilsidan (topgift-designer.js, LÅDAN). En sparad widget utan
+      // flaggan flyttas en gång när den ritas, så att innehållet står kvar där det stod.
+      tgdLada: 1
     }),
     'topstreak.premium': v => ({
       type: 'templateTopStreak', streakTheme: v.theme, x: 65, y: 170, width: 520,
@@ -561,6 +564,8 @@
         Object.assign(w, { topCoinsDesign: v.theme, skin: v.theme, likeCount: 1,
           width: meta && meta.width ? meta.width : 230, useLiveData: true, liveMetric: 'coins' });
         if (meta && meta.accent) w.accent = meta.accent;
+        // Top Gift · Design 4: x/y är rutan runt porträttet (topgift-designer.js, LÅDAN).
+        if (v.theme === 'signal-orbit') w.tgdLada = 1;
       }
       if (pensionerad) Object.assign(w, { topPointsDesign: v.theme, skin: v.theme });
       if (RAD_DESIGNER.has(v.theme)) w.x = RAD_X;

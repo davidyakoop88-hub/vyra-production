@@ -101,7 +101,10 @@ test('engelska: duken och widgetarna är orörda, verktygsraden är översatt', 
       return {
         duk: await page.evaluate(() => [...document.querySelectorAll('.canvas .widget')].map(w => w.textContent.replace(/\s+/g, ' ').trim())),
         verktyg: await page.evaluate(() => document.querySelector('.editor-toolbar').innerText.replace(/\s+/g, ' ')),
-        lager: await page.evaluate(() => document.querySelector('.live-layer-panel').innerText.replace(/\s+/g, ' ')),
+        // lagerlista.js laddas i skript-svansen: vänta in den nya listan innan den läses.
+        lager: await page.waitForFunction(() => !!document.querySelector('.lagerlista'), null, { timeout: 20000 })
+          .then(() => page.waitForTimeout(400))
+          .then(() => page.evaluate(() => document.querySelector('.lagerlista').innerText.replace(/\s+/g, ' '))),
         varningar,
       };
     } finally { await context.close() }
@@ -113,7 +116,11 @@ test('engelska: duken och widgetarna är orörda, verktygsraden är översatt', 
   assert.match(sv.verktyg, /Ångra/);
   assert.match(en.verktyg, /Undo/);
   assert.doesNotMatch(en.verktyg, /Ångra|Gör om|Bakgrund|Testevent/);
-  assert.match(en.lager, /LIVE LAYERS/);
+  // Lagerlistan (lagerlista.js, 2026-12-02): rubriken sätts efter språket, räknaren och underraden
+  // går genom ordlistan.
+  assert.match(sv.lager, /^Lager \d+ widget(ar)?\b/);
+  assert.match(en.lager, /^Layers \d+ widgets?/);
+  assert.doesNotMatch(en.lager, /widgetar|Dold för publiken|Låst på plats/);
   assert.deepEqual(en.varningar, []);
 });
 
@@ -135,7 +142,7 @@ test('SV i sidhuvudet återställer svenskan utan omladdning', { skip, timeout: 
       tryckt: document.querySelector('.studio-sprakval button[data-sprak="sv"]').getAttribute('aria-pressed'),
     }));
     assert.deepEqual(await las(), { lang: 'sv', lagrat: 'sv', titel: 'Inställningar', smula: 'VYRA / INSTÄLLNINGAR',
-      nav: 'Översikt', grupp: 'Kärna', tryckt: 'true' });
+      nav: 'Översikt', grupp: 'Sändning', tryckt: 'true' });
     assert.deepEqual(await svenskKvarEngelska(page), []);
   } finally { await context.close() }
 });

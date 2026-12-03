@@ -182,7 +182,10 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261020-2: Spotify-kommandon i kodstil (F24), större katalogbilder (F36) och färgschemats provbild (F37).
   // 20261107-12: Like Fountain i balans — fartfaktorerna borta, Ghost tonar inte ner under 60 %.
   // 20261025-1: overlayn tar bort .editor-shells lila skugga (0 0 35px) — den låg kvar som ett svagt sken i OBS.
-  assert.match(studio, /studio\.css\?v=20261111-1/);
+  // 20261203-1: verktygsradens barnregler utan body:has() — varje DOM-ändring räknade om hela body-trädets stil.
+  // 20261203-2: egenskapspanelens text via --panel-text-* (etiketter 9 -> 13 px) och Inställningarnas
+  // grupper, namnrad och exportknappar. En cachad studio.css hade visat 9 px-etiketterna vidare.
+  assert.match(studio, /studio\.css\?v=20261203-4/);
   // Bumpad igen 2026-09-23: topgift.theme och topgift.extra pensionerades ur varianttabellen.
   // studio.css ar DENNA gang oforandrad — skinnen star kvar och premiumdesignerna anvander dem,
   // sa ingen sparad widget andrar utseende. Strangarna foljer filerna, inte varandra.
@@ -204,14 +207,14 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // Bumpad 2026-10-15: familjen 'spellayout' (spelteman). BARA widget-factory.js andrades av de
   // befintliga filerna; spellayout.js/.css är nya och laddas med egna strängar.
   // Bumpad 2026-11-12: nyckeln catalog:giftfireworks:november (november-fyrverkeriet som egen design).
-  assert.match(studio, /widget-factory\.js\?v=20261115-5/);
+  assert.match(studio, /widget-factory\.js\?v=20261202-1/);
   // 20261012-1: Gift Campaigns rakning nollstalls i Studios minne vid live:start (#271).
   // 20261020-26: kampanjen räknar på gåvan som valts i flikraden (giftMatch), även med ändrat visningsnamn.
   // 20261021-13: en gåva till en annan värd (tillVarden:false) tar inte Top Gift.
   assert.match(studio, /gift-event-images\.js\?v=20261121-3/);
   // Arten laddas ur media.js skriptsvans, efter fabriken — samma vag som fan och gifter.
   assert.match(read('media.js'), /streak-fas\.js\?v=20260923-1/);
-  assert.match(studio, /vyra-historik\.js\?v=20260818-scenbakgrund/);
+  assert.match(studio, /vyra-historik\.js\?v=20261202-lagerlista/);
   assert.match(studio, /stage-background\.js\?v=2/);
   // Bumpad 2026-10-18: ingen strackning langre (widgetScaleY migreras), generisk zoom, ny proportionslogik.
   // 20261019-1: Top Coins Halo/Signal Orbit — transformskalan komponeras in i rotationen (cssSkala).
@@ -391,7 +394,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261018-1: guardian-emblem-models.css doljer inte langre en modell utan fasklocka.
   // 20261019-3: like-fountain-portal.js spelar ▶ Testa widget på en klon och har Färg 1–3 i Egna färger (PR 13).
   // 20261020-6: streamdeck.js beskriver lokal väg och molnväg som två alternativ (granskning F16).
-  assert.match(media, /const version='20261201-1'/);
+  assert.match(media, /const version='20261202-2'/);
   // Bumpad 2026-09-22 for gavororelsen (docs/gavororelsen.md §1 och §7): widget-fas.js fick
   // `spelar(box)` och en uttrycklig vagran att koppla sig nar `triggerNamn` saknas. media.js BAR
   // strangen, sa media.js sjalv maste bumpas — annars pekar en cachad media.js pa den gamla
@@ -410,7 +413,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261012-1: vakten mot konfig-omhamtningen efter live:start (#271 avsnitt 4).
   // 20261117-1: felrapporten mäter tiden från matchslut till MVP.
   // 20261118-1: MVP överlever en omritning medan den visas.
-  assert.match(media, /battle-mvp-session\.js\?v=20261118-1/,
+  assert.match(media, /battle-mvp-session\.js\?v=20261202-5/,
     'battle-mvp-session.js cachebustades inte for #271');
   // sound-alerts.js LAMNADE listan 2026-09-23: sound alerts-biblioteket andrade filen, och den ar
   // alltsa inte langre "oforandrad sedan duckningen". Bumpen till 20260923-library gjordes ratt i
@@ -472,7 +475,27 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261116-1: Avancerat-rubriken nämner backupen (action-backup.js).
   // 20261116-2: rutan "Hög prioritet" i Ny Action och märket i listan.
   // 20261116-3: Events-listan skriver battle-händelsen som en mening ("Battle: Vi vinner").
-  assert.match(media, /action-event\.js\?v=20261116-3/, 'action-event.js cachebustades inte');
+  // action-event.js och .css gick vidare till 20261202-1 när Automatik-märket slutade säga "aktiv"
+  // utan Actions och Events, rubriken blev konkret och statusraden fick tre lika spalter på telefon.
+  // 20261202-2: "Så fungerar det: Event → Action → Overlay" borttagen ur statusraden — stegraden under
+  // säger samma sak i rätt ordning (Action först, sedan Event).
+  // 20261203-2: kortens sektionsnummer 01/02 borttagna — stegraden 1-2-3 numrerar redan (en numrering, inte två).
+  // 20261203-3: tomlägena i Actions och Events tappade sin egen rubrik ("Din första Action börjar här",
+  // "Koppla din första trigger") och ✦-ikonen — meningen ur fixturen sa samma sak.
+  // 20261203-4: statusraden visar "Välj skärm i din Action" som mening i stället för ett "–", och
+  // "Aktiva Events" skrivs som rubriken.
+  // 20261203-5: statusraden utan Actions är en mening med en länk som öppnar Ny Action, inte en
+  // sifferruta utan siffra.
+  // 20261203-6: rubriken "Bestäm vad som händer när någon skickar en gåva" utan punkt.
+  // 20261203-7: tomläget i Events säger "Koppla ett Event" med stort E, som knappen.
+  // 20261203-8: förklaringen "Action först, sedan Event" står en gång, i rubrikens text. Stegraden
+  // 1-2-3, kortens underrubriker och statusradens långa mening sa samma sak igen (bildgranskning).
+  // 20261203-9: en status (meningen i rubriken, räknarremsan borttagen), en Media-kolumn i stället
+  // för fyra tomma kryssrutekolumner, skärmen på en rad, inga emojis i Events, och "Koppla Event"
+  // som primärknapp när det finns Actions men inga Events.
+  assert.match(media, /action-event\.js\?v=20261203-9/, 'action-event.js cachebustades inte');
+  // action-logg.js 20261203-3: tomläget länkar till testläget i stället för att säga "under Avancerat".
+  assert.match(media, /action-logg\.js\?v=20261203-3/, 'action-logg.js cachebustades inte');
   // action-event.css fick NY-etiketten 2026-10-14 och foljer sin fil.
   // ... och 2026-10-18 `.scenplacerad` for alerten (F01).
   // ... och 2026-10-20 fast rubrik/fotrad och fällbara avancerade val i Ny Action (F35).
@@ -482,7 +505,12 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // ... och 2026-11-16 startpaketens dialog `.ae-modal-paket` (action-snabbstart.js).
   // ... och 2026-11-16 backupens panel och dialog `.ae-backup` (action-backup.js).
   // ... och 2026-11-16 prioritetsmärket `.ae-prio` i Actions-listan.
-  assert.match(media, /action-event\.css\?v=20261116-4/, 'action-event.css cachebustades inte');
+  // ... och 2026-12-03 startpaketsknappen i verktygsraden döljs medan listan är tom (en gång, inte två).
+  // ... och 2026-12-03 (20261203-1) Körloggens lista fick samma utfyllnad som verktygsraden.
+  // ... och 2026-12-03 (20261203-2) startpaketet i tomläget är en textlänk `.ae-paket-lank`, inte en knapp.
+  // ... och 2026-12-03 (20261203-3) statusmeningen, "Aktiverad" på en rad, skärmcellen på en rad och
+  // raderna som kort på telefon.
+  assert.match(media, /action-event\.css\?v=20261203-3/, 'action-event.css cachebustades inte');
   // goal-client.js fick ett tyst nollställningsläge för actionen "Styr ett mål"; den laddas
   // från studio.html, inte från media.js.
   assert.match(read('studio.html'), /goal-client\.js\?v=20260916-facit/, 'goal-client.js cachebustades inte');
@@ -496,7 +524,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // katalogsektionen. Bara katalog-injektionen andrades; motorerna nedan ar ororda och
   // behaller darfor natural1 (olika version i samma laddningslista ar ofarligt).
   // 20261019-1: per-nod-funktionen fwSpelaPa for ▶ Testa widget (panelspecifikationen PR 12).
-  assert.match(media, /gift-fireworks\.js\?v=20261122-1/);  // 20261011-1: testknappens profilbild -> test-profile.svg (en testavatar for alla)
+  assert.match(media, /gift-fireworks\.js\?v=20261202-5/);  // 20261202-5: tyst, inga ljud. 20261011-1: testknappens profilbild -> test-profile.svg (en testavatar for alla)
   // 2026-10-18: ett fyrverkeri i taget — motorerna fick toppen(), triggern release/tempo.
   assert.match(media, /gift-natural-engine\.js\?v=20261018-1/);
   assert.match(media, /gift-supernova-engine\.js\?v=20261019-1/);  // 20261019-1: arv av färgschemat, Dölj namnet och glom (PR 12)

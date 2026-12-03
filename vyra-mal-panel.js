@@ -163,7 +163,6 @@
   const kampanjModell = w => kampanjTema(w) + ':' + orientering(w);
   // Samma som media.js campaignGiftCount (1–6, standard 4).
   const antalGavor = w => Math.min(6, Math.max(1, +(w && w.giftCount) || 4));
-  const ljudPa = w => !!(w && w.campaignSound);
 
   // Gåvorna väljs i en flikrad, en flik per gåva (vyra-kampanj-gavoval.js): Gåva (bild, namn och mynt ur
   // Action & Events gåvokatalog), Namn och Mål för den valda fliken. Elementet byggs i en dold grupp av
@@ -206,11 +205,10 @@
         // 6 · Animation
         { sektion: 6, typ: 'val', falt: 'campaignDirection', etikett: 'Entré från', legacyId: '#campaignDirection' },
         { sektion: 6, typ: 'val', falt: 'campaignMotion', etikett: 'Rörelse', legacyId: '#campaignMotion' },
-        { sektion: 6, typ: 'kryss', falt: 'campaignSound', etikett: 'Ljud vid gåva', legacyId: '#campaignSound' },
-        { sektion: 6, typ: 'tal', falt: 'campaignVolume', etikett: 'Volym', enhet: '%', legacyId: '#campaignVolume', om: ljudPa },
+        // Inget Ljud vid gåva eller Volym: widgetarna är tysta sedan 2026-12-02 (Davids beslut).
         aterstall,
       ],
-      utseendeFalt: ['campaignMotion', 'campaignDirection', 'campaignSound', 'campaignVolume', 'inheritBrandKit', ...TEXTFALT],
+      utseendeFalt: ['campaignMotion', 'campaignDirection', 'inheritBrandKit', ...TEXTFALT],
     };
   }
   for (const tema of Object.keys(KAMPANJTEMA)) for (const o of ['landscape', 'portrait']) R.definiera(kampanj(tema, o));
@@ -414,8 +412,8 @@
   T.registrera('heartgoal', malAdapter('heartTarget', (mal, ex) => [Math.max(1, Math.round(mal / 4)), mitten(mal, ex), mal]));
 
   // KAMPANJEN: klonens räknare börjar på noll, och bidragen kommer in en i taget genom motorns
-  // receive() (gift-campaign-aura-engine.js) — ljuset, räknaren som rullar upp och ljudet vid gåva,
-  // med widgetens egna Ljud och Volym. Den sista gåvan i följden når sitt mål ("MÅL KLART" och
+  // receive() (gift-campaign-aura-engine.js) — ljuset och räknaren som rullar upp, utan ljud (tyst
+  // sedan 2026-12-02). Den sista gåvan i följden når sitt mål ("MÅL KLART" och
   // gnistorna). Motorn monteras på klonens nod och ritas av den enda tickern (vfx-ticker.js), precis som
   // en riktig kampanj; den river sig själv när klonen tas bort, och stoppa() river den direkt.
   // Klonens räknare ändras bara på k, som aldrig finns i state.

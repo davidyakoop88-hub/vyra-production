@@ -31,8 +31,14 @@
     'heartriser', 'aurora vale', 'alex', 'mia', 'leo', 'sara', 'zoe', 'emma', 'noah', 'sofia',
     'liam', 'ella']);
 
+  // A name on the list is only demo if no real viewer carries it. 'leo', 'emma' and 'sara' are also
+  // ordinary names: a real viewer called Leo who became Top Gift had the name blanked in OBS for
+  // the whole broadcast, since this observer never stops (measured 2026-12-02). live-leaderboard.js
+  // knows the real viewers (this stream, the Top Gift record and the day history), so it decides.
   function isDemoName(text) {
-    return DEMO_NAMES.has(String(text || '').trim().toLowerCase().replace(/^@/, ''));
+    if (!DEMO_NAMES.has(String(text || '').trim().toLowerCase().replace(/^@/, ''))) return false;
+    try { if (window.VyraLeaderboard?.arRiktigt?.(text)) return false; } catch (e) {}
+    return true;
   }
 
   // Writing the same value back still counts as a DOM mutation, which would wake the observer that

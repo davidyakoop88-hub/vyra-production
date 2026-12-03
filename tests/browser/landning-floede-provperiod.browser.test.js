@@ -33,6 +33,12 @@ async function lasFramsidan(viewport) {
     try {
       await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
       await page.waitForTimeout(500);
+      // På telefon vilar stegraden medan heron spelar (2026-12-03, fjortonde varvet) och kommer fram
+      // när besökaren rullat upp telefonen — det är där en besökare läser 19:55-steget.
+      if (viewport.width <= 900) {
+        await page.evaluate(() => { const r = document.querySelector('.hero-mobil').getBoundingClientRect(); scrollBy({ top: r.top - 12, behavior: 'instant' }); });
+        await page.waitForTimeout(600);
+      }
       const m = await page.evaluate(() => {
         const synlig = el => !!el && el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden';
         // STARTSIDAN 2026-12-01 (förslag 7): arbetsflödet till OBS är kvällens första steg (19:55), och

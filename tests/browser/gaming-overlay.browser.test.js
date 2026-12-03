@@ -216,6 +216,9 @@ test('en vanlig widget efter temat hamnar ovanpå det, går att klicka på och r
         const fore = new Set(state.widgets.map(w => w.id));
         knapp.click();
         const ny = state.widgets.find(w => !fore.has(w.id));
+        // Den valda widgeten ritas överst i editorn (widget-markering.js); provet mäter lagret, så
+        // ingenting får vara valt när z-index läses.
+        selected = null;
         view = 'editor'; render(); await new Promise(r => setTimeout(r, 150));
         const el = document.querySelector(`.editor-shell [data-id="${ny.id}"]`), b = el.getBoundingClientRect();
         const traff = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);

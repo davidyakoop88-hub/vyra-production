@@ -17,32 +17,102 @@
     'VYRA lägger gåvoeffekter, topplistor och mål ovanpå din TikTok LIVE. Du väljer design i webbläsaren, lägger en länk i OBS, och sedan händer det av sig självt.':
       'VYRA puts gift effects, leaderboards and goals on top of your TikTok LIVE. You pick a design in the browser, add one link in OBS, and from then on it runs by itself.',
     'Se vad som händer under en kväll': 'See what happens during an evening',
+    // Startsidan 2026-12-02 (förslaget "start-l"): menyn överst, gaming overlay och Action & Event-kedjan.
+    'Startsidan': 'Home page',
+    'Avsnitt': 'Sections',
+    'Widgetar': 'Widgets',
+    'Pris': 'Pricing',
+    // Menyknappen i sidhuvudet på telefon (2026-12-03).
+    'Meny': 'Menu',
+    'Stäng menyn': 'Close menu',
+    'Ett tema byter stil på hela skärmen': 'One theme restyles the whole screen',
+    'Välj ett tema så får du allt på en gång: kameraram överst, spelet under och dina widgetar i samma stil. Varje del är ändå en egen widget som du kan flytta eller gömma.':
+      'Pick a theme and you get everything at once: a camera frame on top, the game below and your widgets in the same style. Each part is still its own widget that you can move or hide.',
+    'Teman': 'Themes',
+    'Storstad': 'Big City',
+    'Pixelvärld': 'Pixel World',
+    'Militär': 'Military',
+    'Temanas namn är VYRA:s egna; VYRA har ingen koppling till spelen de är inspirerade av.':
+      'The theme names are VYRA’s own; VYRA has no connection to the games that inspired them.',
+    'När någon skickar': 'When someone sends',
+    'Uppläsning': 'Read-aloud',
+    'Ljud': 'Sound',
+    'Byt scen i OBS': 'Switch scene in OBS',
+    'Kör Action': 'Run Action',
+    'Byt OBS-scen': 'Switch OBS scene',
+    // Hårt bindestreck (U+2011) på startsidan: etiketten avstavades "OBS- / scen" på telefon.
+    'Byt OBS‑scen': 'Switch OBS scene',
+    'Läs upp': 'Read aloud',
+    'Spela ljud': 'Play sound',
+    'Visa widget': 'Show widget',
+    'Låtönskning': 'Song request',
+    // Riktiga skärmdumpar ur studion (2026-12-03): gaming-bilden, Action & Event och slutet.
+    'i studion. Kameran och spelet fyller de tomma fälten i OBS.': 'in the studio. Your camera and your game fill the empty fields in OBS.',
+    'Temat Battle Royale i VYRA:s studio': 'The Battle Royale theme in the VYRA studio',
+    'En Galaxy startar tre saker': 'One Galaxy starts three things',
+    'I Action & Event skapar du först en Action, det som ska hända, och kopplar sedan ett Event till den. Här är gåvan Galaxy kopplad till tre saker: Gift Fireworks, en röst som läser upp ett tack och ett ljud ur ditt eget bibliotek.':
+      'In Action & Event you first create an Action, what should happen, and then connect an Event to it. Here the Galaxy gift is connected to three things: Gift Fireworks, a voice that reads out a thank-you and a sound from your own library.',
+    'Action & Event i studion: actionen Galaxy och eventet Gåva: Galaxy som startar den':
+      'Action & Event in the studio: the Galaxy action and the Gift: Galaxy event that starts it',
+    'I studion: det här händer när någon skickar en Galaxy.': 'In the studio: this is what happens when someone sends a Galaxy.',
+    'Det behöver inte vara en gåva': 'It does not have to be a gift',
+    'Ett Event kan också vara en ny följare, likes, ett kommando i chatten eller en tangent på din Stream Deck. Pluginet för Stream Deck följer med VYRA Desktop för Windows.':
+      'An Event can also be a new follower, likes, a command in the chat or a key on your Stream Deck. The Stream Deck plugin comes with VYRA Desktop for Windows.',
+    'Valen för vad som startar ett Event, bland dem en specifik gåva och en manuell knapp på Stream Deck':
+      'The choices for what starts an Event, among them a specific gift and a manual Stream Deck key',
+    'Det här ser du när kontot är skapat': 'This is what you see once the account is created',
+    'Efter registreringen öppnas studion på översikten. Där står det som återstår före din första LIVE: anslut TikTok-kontot, välj widgetar och lägg overlay-länken i OBS. Samtidigt kommer ett mejl med en länk som verifierar din e-post.':
+      'After signing up, the studio opens on the overview. It lists what is left before your first LIVE: connect your TikTok account, pick widgets and add the overlay link in OBS. At the same time you get an email with a link that verifies your email address.',
+    'Studion, overlayn och Action & Event körs i webbläsaren. VYRA Desktop för Windows är ett tillval.':
+      'The studio, the overlay and Action & Event run in the browser. VYRA Desktop for Windows is optional.',
+    'Översikten i VYRA:s studio för ett nytt konto': 'The overview in the VYRA studio for a new account',
+    'VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
+      'VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
     'En kväll med VYRA': 'An evening with VYRA',
     'VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
       'VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
-    'Scrolla, så spelas kvällen upp i telefonen. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
-      'Scroll, and the evening plays out in the phone. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
     'Innan du går live: en länk i OBS': 'Before you go live: one link in OBS',
     'Välj widgetar i studion, kopiera overlay-länken och lägg den som Browser Source i OBS eller Streamlabs. Bakgrunden är genomskinlig, så bara effekterna syns.':
       'Pick widgets in the studio, copy the overlay link and add it as a Browser Source in OBS or Streamlabs. The background is transparent, so only the effects show.',
-    '@sara skickar ett Lejon': '@sara sends a Lion',
-    'Lejonet spelar över hela skärmen. Kampanjen räknar upp, och topplistan får en ny etta.':
-      'The Lion plays across the whole screen. The campaign counts up, and the leaderboard gets a new number one.',
-    '@HeartRiser når nivå 12 i fanklubben': '@HeartRiser reaches level 12 in the fan club',
-    'Fan Level Up visar profilbilden, namnet och den nya nivån för hela LIVE:n.': 'Fan Level Up shows the profile picture, the name and the new level to the whole LIVE.',
-    'Topplistan byter ledare': 'The leaderboard gets a new leader',
-    '@leo skickar 31 Galaxy och tar förstaplatsen. Allt räknas av sig självt.': '@leo sends 31 Galaxy and takes first place. Everything is counted automatically.',
+    // Kvällens steg, en widget i taget (David 2026-12-02 och 2026-12-03).
+    '@mira leder Top Like': '@mira leads Top Like',
+    'Varje like räknas på den som tryckte, och när någon går förbi byter raderna plats. Profilramen snurrar, och i studion väljer du bland 21 ramar.':
+      'Every like counts for the person who tapped, and when someone passes, the rows swap places. The profile frame spins, and in the studio you pick from 21 frames.',
+    '@sara skickar en Lion': '@sara sends a Lion',
+    'Top Gift tänds med Lion-gåvan. Kortet visar gåvan med namnet på den som skickade den, och vänder sedan till hennes profilbild.':
+      'Top Gift lights up with the Lion gift. The card shows the gift with the name of the sender, then turns to her profile picture.',
+    '@leo skickar Rose 18 gånger i rad': '@leo sends Rose 18 times in a row',
+    'Top Streak visar den som skickar flest gåvor i rad, med gåvan bredvid. Siffran räknar upp så länge streaken håller.':
+      'Top Streak shows who sends the most gifts in a row, with the gift next to them. The number counts up as long as the streak lasts.',
+    'Matchen börjar med battle-paketet': 'The battle starts with the battle pack',
+    'Ett battle-paket är en uppsättning effekter som spelas av sig själva under matchen: Tap Tap när den börjar, X2 eller X3 vid en boost och Snipe när 30 sekunder återstår. Här spelar Pink Princess sitt Tap Tap.':
+      'A battle pack is a set of effects that play by themselves during the battle: Tap Tap when it starts, X2 or X3 on a boost and Snipe when 30 seconds remain. Here Pink Princess plays its Tap Tap.',
+    'Matchen tar slut och @leo blir MVP': 'The battle ends and @leo becomes MVP',
+    'VYRA räknar gåvorna under matchen. När den är slut tänds Battle MVP för den som gav mest.':
+      'VYRA counts the gifts during the battle. When it ends, Battle MVP lights up for whoever gave the most.',
+    '@noah når nivå 50 i fanklubben': '@noah reaches level 50 in the fan club',
+    'Fan Level 50 ger den som nått nivå 50 ett eget kort med profilbilden och namnet. Har fler nått dit visas korten ett i taget.':
+      'Fan Level 50 gives whoever reaches level 50 a card of their own with their profile picture and name. If more have reached it, the cards are shown one at a time.',
+    '@leo går upp en gåvonivå': '@leo goes up a gifter level',
+    'Gifter Level Up visar namnet och den nya nivån när en gåva lyfter någon till nästa nivå. Nivån kommer från TikTok.':
+      'Gifter Level Up shows the name and the new level when a gift lifts someone to the next level. The level comes from TikTok.',
+    '@mira går upp en nivå i fanklubben': '@mira goes up a level in the fan club',
+    'Fan Level Up firar nivån i fanklubben med profilbilden, namnet och den nya nivån.': 'Fan Level Up celebrates the fan club level with the profile picture, the name and the new level.',
+    '@elin blir din Beskyddare':
+      '@elin becomes your Guardian',
+    'Guardian-emblemet öppnar sig mitt i bild med namnet på din Beskyddare. Det spelar en gång och försvinner sedan.':
+      'The Guardian emblem opens in the middle of the screen with the name of your Guardian. It plays once and then disappears.',
+    'Kvällen spelas upp i telefonen, en widget i taget. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
+      'The evening plays out in the phone, one widget at a time. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
+    'Se widgetarna i arbete': 'See the widgets at work',
     'Exempel: en TikTok LIVE med VYRA:s widgetar': 'Example: a TikTok LIVE with VYRA widgets',
     'VYRA:s widgetar i demoläge': 'VYRA widgets in demo mode',
     'LIVE nu': 'LIVE now',
     'Säg något …': 'Say something …',
     'Prova själv': 'Try it yourself',
     'Prova själv:': 'Try it yourself:',
-    '15 USD i månaden, efter tre gratis dagar': '15 USD a month, after three free days',
-    'Säg upp innan provperioden slutar, så dras ingenting. Funkar med OBS, Streamlabs och TikTok LIVE Studio.':
-      'Cancel before the trial ends and nothing is charged. Works with OBS, Streamlabs and TikTok LIVE Studio.',
-    'Nej, allt sker i webbläsaren. VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
-      'No, everything happens in the browser. VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
+    'Tre dagar gratis. Sedan 15 USD i månaden.': 'Three days free. Then 15 USD a month.',
+
     'Nej. VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
       'No. VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
     'VYRA — TikTok LIVE, under kontroll': 'VYRA — TikTok LIVE, under control',
@@ -66,6 +136,8 @@
     'Gåvoeffekter, topplistor och mål för din LIVE Streaming — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning.':
       'Gift effects, leaderboards and goals for your LIVE Streaming — right in OBS, Streamlabs and TikTok LIVE Studio. No coding.',
     'OVERLAYS FÖR LIVE STREAMING': 'OVERLAYS FOR LIVE STREAMING',
+    'Overlays för LIVE Streaming': 'Overlays for LIVE Streaming',
+    'EXEMPEL': 'EXAMPLE',
     'Gör din LIVE till en': 'Turn your LIVE into a',
     'Gåvoeffekter, topplistor och mål som syns ovanpå din LIVE när tittarna skickar gåvor. Välj en design, anpassa den och lägg in länken i OBS. Klart på några minuter, ingen kodning.':
       'Gift effects, leaderboards and goals that appear on top of your LIVE when viewers send gifts. Pick a design, customize it and add the link in OBS. Done in minutes, no coding.',
@@ -73,8 +145,9 @@
     'Testa 3 dagar gratis': 'Try 3 days free',
     'Se effekterna': 'See the effects',
     '15 USD/mån efter 3 dagar gratis': '15 USD/month after 3 free days',
-    'automatisk förnyelse, säg upp innan så dras inget': 'renews automatically, cancel before and nothing is charged',
+    'automatisk förnyelse': 'renews automatically',
     'Funkar med OBS, Streamlabs och TikTok LIVE Studio': 'Works with OBS, Streamlabs and TikTok LIVE Studio',
+    'Funkar med OBS, Streamlabs och TikTok LIVE Studio.': 'Works with OBS, Streamlabs and TikTok LIVE Studio.',
     'Varje gåva spelar sin egen video': 'Every gift plays its own video',
     'Tittaren firas med guldhjärta': 'The viewer is celebrated with a golden heart',
     'Gift Campaign: varje gåva spelar sin egen video': 'Gift Campaign: every gift plays its own video',
@@ -274,6 +347,8 @@
     // ---- provperioden -----------------------------------------------------------------------------
     'Så fungerar provperioden': 'How the trial works',
     'De 3 gratisdagarna börjar när du startar provperioden i appen och godkänner abonnemanget hos PayPal — inte när du skapar kontot. E-posten behöver vara verifierad först.':
+      'The 3 free days start when you start the trial in the app and approve the subscription with PayPal — not when you create the account. Your email needs to be verified first.',
+    'De 3 gratisdagarna börjar när du startar provperioden i appen och godkänner abonnemanget hos PayPal — inte när du skapar kontot. E‑posten behöver vara verifierad först.':
       'The 3 free days start when you start the trial in the app and approve the subscription with PayPal — not when you create the account. Your email needs to be verified first.',
     'Du betalar via PayPal, med PayPal-saldo eller kort.': 'You pay through PayPal, with your PayPal balance or a card.',
     'Säger du upp innan provperioden slutar dras ingenting. Annars förnyas Premium automatiskt för 15 USD per månad. Du kan säga upp när som helst, direkt i VYRA.':
@@ -547,6 +622,8 @@
     [/^Senast kontrollerad (.+?) · statusen är inte färsk$/, 'Last checked $1 · the status is not fresh'],
     [/^Senast kontrollerad (.+)$/, 'Last checked $1'],
     [/^Länk till (.+)$/, 'Link to $1'],
+    // Temaknapparna på startsidan byter bildens alt-text (landing-natt.js).
+    [/^Temat (.+) i VYRA:s studio$/, 'The $1 theme in the VYRA studio'],
     [/^Spela ([A-Z].*)$/, 'Play $1'],
     [/^Pausa ([A-Z].*)$/, 'Pause $1'],
     [/^Senaste lyckade kontroll (.+?) · statusen är inte färsk\. Försök igen om en stund\.$/, 'Last successful check $1 · the status is not fresh. Try again in a moment.'],

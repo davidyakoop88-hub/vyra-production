@@ -58,56 +58,9 @@
     return lista[0] || null;
   }
 
-  // ---- fanfar -----------------------------------------------------------------------------------
-  // Samma robusthetskrav som gift-fireworks.js ljud: allt i try/catch, och play() returnerar ett
-  // löfte som webbläsare AVVISAR när autoplay är blockerad (t.ex. i editorn utan användargest). Det
-  // fångas tyst — animationen är det som syns och får aldrig falla för att ljudet nekades.
-  //
-  // Två steg, för att repot ännu inte har någon MVP-mp3 (assets/sounds/freesound/ innehåller bara
-  // gift-fireworks.mp3). Läggs `battle-mvp.mp3` dit senare används den automatiskt; tills dess
-  // syntetiseras en kort fanfar med Web Audio, så inställningen inte blir ännu en död knapp.
-  const FANFAR_FIL = 'assets/sounds/freesound/battle-mvp.mp3';
-
-  function syntetiseraFanfar() {
-    try {
-      const Ctx = root.AudioContext || root.webkitAudioContext;
-      if (!Ctx) return;
-      const ctx = new Ctx();
-      const nu = ctx.currentTime;
-      const niva = root.VyraTal?.volymfaktor?.() ?? 1;
-      // Tre stigande toner och ett avslutande ackord — en durtreklang, C5-E5-G5-C6.
-      const toner = [[523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.36]];
-      for (const [hz, offset] of toner) {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = hz;
-        const start = nu + offset, slut = start + (offset === 0.36 ? 0.7 : 0.22);
-        gain.gain.setValueAtTime(0, start);
-        // Duckningen läses EN gång, vid schemaläggningen (§14). Salvan är ~1,1 s förschemalagda
-        // ramper; att ändra dem mitt i kräver att varje ramp skrivs om, och vinsten är en dryg
-        // sekund av en fallback som bara körs när ljudfilen saknas.
-        gain.gain.linearRampToValueAtTime(0.22 * niva, start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, slut);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(start);
-        osc.stop(slut + 0.02);
-      }
-      setTimeout(() => { try { ctx.close() } catch (_) {} }, 1600);
-    } catch (_) { /* inget ljud är alltid bättre än ett kastat fel */ }
-  }
-
-  function spelaFanfar() {
-    try {
-      if (typeof root.Audio !== 'function') return syntetiseraFanfar();
-      const a = new root.Audio(FANFAR_FIL);
-      // Duckas medan någon talar (§14). Fail-open: saknas vyra-tal.js spelar fanfaren på 0.6.
-      if (!root.VyraTal?.duckaLjud?.(a, 0.6)) a.volume = 0.6;
-      // Saknas filen får error-händelsen ta över — annars vore ljudet tyst utan att någon märkte det.
-      a.addEventListener('error', syntetiseraFanfar, { once: true });
-      const pr = a.play();
-      if (pr && pr.catch) pr.catch(() => {});
-    } catch (_) { syntetiseraFanfar() }
-  }
+  // ---- ingen fanfar ----------------------------------------------------------------------------
+  // Battle MVP spelade förut en fanfar (battle-mvp.mp3, annars en syntetiserad durtreklang) när MVP
+  // tändes. David 2026-12-02: "ingen av widget ska ha ljud" — MVP är tyst och bygger inget ljud alls.
 
   let session = null;                 // {bidrag: Map, oppnadAt} eller null när ingen match pågår
 
@@ -165,7 +118,6 @@
       root.triggerBattleMvp({ name: mvp.namn || mvp.username, score: mvp.coins,
         profileImage: mvp.profileImage || '', battleId: öppen.battleId || '', harledd: true });
     }
-    spelaFanfar();
     return mvp;
   }
 

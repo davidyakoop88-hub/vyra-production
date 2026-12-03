@@ -515,3 +515,37 @@ test('remove() galler nu ALLA tre matten, inte bara likes', () => {
   assert.equal(env.sandbox.window.VyraLeaderboard.getTop('likes', 10).length, 0, 'kvar i likes');
   assert.equal(env.sandbox.window.VyraLeaderboard.getTop('coins', 10).length, 0, 'kvar i coins');
 });
+
+// ---- a real viewer may carry a demo name ------------------------------------------------------
+// DEMO_NAMES holds ordinary first names (Leo, Mia, Alex ...). The zeroing runs the whole broadcast,
+// so a real viewer called Leo who topped the list was blanked in OBS every time live-leaderboard.js
+// painted the name (found 2026-12-02 with a Top Gift from `leo`). A name a real viewer carries in
+// this stream is not demo; the shipped rows around it still are.
+test('a real viewer named like a demo person keeps the name in the overlay', () => {
+  const env = makeSandbox({ search: '?overlay=1', state: { widgets: [{ id: 'w1', type: 'templateTopGift', useLiveData: true, liveMetric: 'coins' }] } });
+  const widget = topLikeWidget(env, 'w1');
+  env.render(widget, DEMO_ROWS);
+  env.run('live-zero-state.js');
+  env.run('live-leaderboard.js');
+
+  env.live({ type: 'gift', username: 'leo', name: 'Leo', coins: 99 });
+  env.tick();
+  assert.equal(rowText(widget)[0].name, 'Leo', 'den riktiga tittaren Leo suddades');
+  assert.equal(rowText(widget)[0].value, '♥ 99');
+
+  // media.js repaint with the real row first and a shipped demo row after it
+  env.render(widget, [{ name: 'Leo', value: '99' }, { name: 'Mia', value: '82.4K' }]);
+  const rows = rowText(widget);
+  assert.equal(rows[0].name, 'Leo', 'en omritning suddade den riktiga tittaren');
+  assert.equal(rows[1].name, '', 'demoraden Mia skulle fortfarande nollas');
+});
+
+test('without a real viewer by that name the demo name is still zeroed', () => {
+  const env = makeSandbox({ search: '?overlay=1', state: { widgets: [{ id: 'w1', type: 'templateTopGift', useLiveData: true, liveMetric: 'coins' }] } });
+  const widget = topLikeWidget(env, 'w1');
+  env.run('live-zero-state.js');
+  env.run('live-leaderboard.js');
+  env.live({ type: 'gift', username: 'jokero', name: 'Jokero', coins: 5 });
+  env.render(widget, [{ name: 'Leo', value: '71.1K' }]);
+  assert.equal(rowText(widget)[0].name, '', 'demonamnet Leo stod kvar fast ingen Leo finns i sändningen');
+});

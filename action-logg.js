@@ -160,8 +160,25 @@
     const sektion=document.querySelector('.ae-logg');
     if(!sektion)return;
     const lista=las(),mal=sektion.querySelector('[data-logg-lista]');
-    sektion.querySelector('[data-logg-antal]').textContent=lista.length?String(lista.length):'';
-    mal.innerHTML=lista.length?lista.map(radHtml).join(''):'<li class="ae-logg-tom">Inget har hänt ännu. Skicka ett test i Event Simulator under Avancerat, eller vänta på första gåvan.</li>';
+    // Räknaren visar 0 när loggen är tom, som Actions- och Events-korten (granskningen 2026-12-03: en tom cirkel).
+    sektion.querySelector('[data-logg-antal]').textContent=String(lista.length);
+    mal.innerHTML=lista.length?lista.map(radHtml).join(''):'<li class="ae-logg-tom">Inget har hänt ännu. <a href="#ae-simulator" data-logg-testa>Skicka ett testevent</a> eller vänta på första gåvan.</li>';
+    // Tom logg: inget att tömma och inget att räkna (granskningen 2026-12-03, fjärde varvet). Knappen
+    // och raden om de senaste händelserna syns först när det finns händelser.
+    const verktyg=sektion.querySelector('.ae-actions-toolbar');
+    if(verktyg)verktyg.hidden=!lista.length;
+    const rensaKnapp=sektion.querySelector('[data-logg-rensa]');
+    if(rensaKnapp)rensaKnapp.disabled=!lista.length;
+    // Testeventet ligger i den hopfällda Avancerat-panelen. Förut sa texten "under Avancerat" och
+    // lät streamern leta; nu öppnar länken panelen och rullar fram testläget (bildgranskningen
+    // 2026-12-03). Testläget skickar bara lokala prov — det går inte ut i en riktig LIVE.
+    mal.querySelectorAll('[data-logg-testa]').forEach(a=>a.onclick=e=>{
+      e.preventDefault();
+      const panel=document.querySelector('#view details.ae-advanced');
+      if(panel)panel.open=true;
+      const mal=document.querySelector('#view .ae-simulator')||panel;
+      mal?.scrollIntoView({block:'start',behavior:'smooth'});
+    });
     mal.querySelectorAll('[data-logg-igen]').forEach(b=>b.onclick=()=>{if(!spelaIgen(b.dataset.loggIgen))window.toast?.('Kunde inte spela upp igen — se den nya raden')});
   }
   function render(){
@@ -170,11 +187,12 @@
     if(!ankare)return;
     const sektion=document.createElement('section');
     sektion.className='card ae-logg';
-    sektion.innerHTML=`<header><div><span class="ae-section-number">03</span><h3>Körlogg</h3><p>Vad som hände, och varför något inte hände.</p></div><span class="ae-count" data-logg-antal></span></header>
+    sektion.innerHTML=`<header><div><h3>Körlogg</h3><p>Vad som hände, och varför något inte hände.</p></div><span class="ae-count" data-logg-antal></span></header>
       <div class="ae-actions-toolbar"><button type="button" data-logg-rensa>Töm loggen</button><small>Visar de senaste ${MAX} händelserna som ett event lyssnar på.</small></div>
       <ol class="ae-logg-lista" data-logg-lista></ol>`;
     // INNE i kolumnytan, som tredje kort: Actions- och Events-kortens stil är skopad under
-    // .ae-work-columns, och loggen ska se ut som en del av samma flöde — 01, 02, 03.
+    // .ae-work-columns, och loggen ska se ut som en del av samma flöde. Korten numreras inte (01, 02,
+    // 03 togs bort 2026-12-03): stegraden ovanför numrerar redan arbetsgången 1-2-3.
     ankare.append(sektion);
     sektion.querySelector('[data-logg-rensa]').onclick=rensa;
     rita();

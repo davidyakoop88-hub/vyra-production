@@ -119,7 +119,6 @@
   // ⌨️ (tangentbord) ritades som TOMMA RUTOR — bada ar sena tillskott som systemets
   // emoji-typsnitt saknar. En ikon som blir en ruta ar samre an ingen ikon alls: den ser ut som
   // trasig data. Valda glyfer ar darfor gamla och brett stodda.
-  const triggerIkon={join:'👋',superfan:'🌟',firstActivity:'✨',share:'🔁',follow:'➕',member:'⭐',likes:'❤️',chat:'💬',chatCommand:'❗',giftCoins:'💰',gift:'🎁',subscriberEmote:'😀',fanSticker:'🏅',shopPurchase:'🛒',knapp:'🔘',giftCombo:'🎁',level:'⬆️',battle:'⚔️'};
   function triggerMening(event){
     const typ=event?.advancedTrigger||event?.trigger||'';
     const v=String(event?.triggerValue||event?.condition||'').trim();
@@ -134,7 +133,9 @@
       typ==='shopPurchase'?(v?`Produkt med "${v}"`:'Valfri produkt'):
       typ==='battle'?`Battle: ${((window.VyraActionBattle?.HANDELSER||[]).find(h=>h[0]===v)||[,v||'valfri händelse'])[1]}`:
       triggerNames[typ]||typ||'Okänd trigger';
-    return `${triggerIkon[typ]||'◇'} ${text}`;
+    // Ingen emoji framför meningen (pengapåse, plus, pilar …, bildgranskningen 2026-12-03): texten
+    // säger redan vad som händer, och emojis som radikoner är ett AI-spår (.claude/skills/design).
+    return text;
   }
   // Facit visar `Any` — inte tom text — när alla får trigga. Skillnaden betyder något: tomt läses
   // som "något saknas", `Alla` som "avsiktligt öppet".
@@ -434,10 +435,15 @@
   const sekRubrik=(nr,text,tagg='h4',id='')=>`<${tagg} class="ae-sek-rubrik"${id?` id="${id}"`:''}><span class="ae-sek-nr" aria-hidden="true">${nr}</span>${text}</${tagg}>`;
   // Modalens stängknapp: samma neutrala kryss i alla A&E-modaler (se action-timers.js).
   const STANG_KNAPP=`<button type="button" class="ae-ik ae-ik--stang" data-close-ae title="Stäng" aria-label="Stäng">${IKON.stang}</button>`;
-  function actionRow(a){
+  // Fyra kryssrutekolumner (Animation, Bild, Ljud, Video) stod tomma i nästan varje konto och
+  // lämnade ett hål mitt i tabellen. Nu EN kolumn, "Media", som bara ritas när någon Action har
+  // media, och som skriver ut vilka sorter (bildgranskningen 2026-12-03).
+  const mediaTyper=state=>listColumnTypes.filter(([type])=>state.actions.some(a=>(a.types||[]).includes(type)));
+  function actionRow(a,visaMedia){
     const n=a.scene?.number||1,on=sceneOnline(n),timing=actionTimingMeta(a);
     const namn=formatActionName(a),beskrivning=describeAction(a);
-    const kryss=listColumnTypes.map(([type])=>`<td class="ae-col-check">${(a.types||[]).includes(type)?'<i class="ae-tick" aria-label="Ja">✔</i>':''}</td>`).join('');
+    const media=listColumnTypes.filter(([type])=>(a.types||[]).includes(type)).map(x=>x[1]).join(', ');
+    const kryss=visaMedia?`<td class="ae-col-media" data-etikett="Media">${media}</td>`:'';
     // Söket matchar mot samma text som står i raden — inte mot interna typnamn, för det är
     // namnet och beskrivningen streamern faktiskt läser.
     const sokText=`${namn} ${beskrivning} Scen ${n}`.toLowerCase().replace(/"/g,'');
@@ -449,9 +455,9 @@
         <button type="button" class="ae-ik ae-ik--radera" data-delete-action="${a.id}" title="Radera" aria-label="Radera">${IKON.radera}</button>
       </td>
       <td class="ae-col-name"><b>${namn}</b>${a.prioritet==='hog'?' <mark class="ae-prio" title="Spelas före vanliga actions i kön">Prioritet</mark>':''}</td>
-      <td class="ae-col-screen"><span>Scen ${n}</span> <mark class="ae-action-scene ${on?'online':'offline'}">${on?'Online':'Offline'}</mark><button type="button" class="ae-scene-link" data-open-action-screen="${n}">OBS-länk</button></td>
-      <td class="ae-col-duration">${timing.className==='persistent'?'Fast':Math.max(1,a.duration||10)}</td>
-      <td class="ae-col-points">${actionPointsLabel(a)}</td>
+      <td class="ae-col-screen"><span class="ae-skarm"><i class="ae-action-scene ${on?'online':'offline'}" role="img" aria-label="${on?'Öppen i OBS':'Inte öppen i OBS'}" title="${on?'Öppen i OBS':'Inte öppen i OBS'}"></i>Scen ${n}</span><button type="button" class="ae-scene-link" data-open-action-screen="${n}">OBS-länk</button></td>
+      <td class="ae-col-duration" data-etikett="Visningstid">${timing.className==='persistent'?'Fast':`${Math.max(1,a.duration||10)} s`}</td>
+      <td class="ae-col-points" data-etikett="Poäng">${actionPointsLabel(a)}</td>
       ${kryss}
       <td class="ae-col-desc" title="${esc(beskrivning)}">${beskrivning}</td>
     </tr>`;
@@ -467,25 +473,43 @@
         <button type="button" class="ae-ik ae-ik--redigera" data-edit-event="${e.id}" title="Redigera" aria-label="Redigera">${IKON.redigera}</button>
         <button type="button" class="ae-ik ae-ik--radera" data-delete-event="${e.id}" title="Radera" aria-label="Radera">${IKON.radera}</button>
       </td>
-      <td class="ae-col-check"><input type="checkbox" data-toggle-event="${e.id}"${e.enabled?' checked':''} aria-label="Aktiv"></td>
-      <td class="ae-col-user">${esc(anvandare)}</td>
+      <td class="ae-col-check"><label class="ae-event-pa"><input type="checkbox" data-toggle-event="${e.id}"${e.enabled?' checked':''} aria-label="Aktiv"><span>Aktiv</span></label></td>
+      <td class="ae-col-user" data-etikett="Vem">${esc(anvandare)}</td>
       <td class="ae-col-trigger">${esc(trigger)}</td>
-      <td class="ae-col-desc" title="${esc(actions)}">${esc(actions)}</td>
+      <td class="ae-col-desc" title="${esc(actions)}"><span class="ae-pil" aria-hidden="true">→ </span>${esc(actions)}</td>
     </tr>`;
   }
+  // EN status och ETT antal (bildgranskningen 2026-12-03). Förut sa vyn samma sak fyra gånger:
+  // OFFLINE i sidhuvudet, ett grönt "Automatik aktiv" bredvid det, en räknarremsa med "0/1 Skärmar
+  // online" och OFFLINE på varje rad, och antalet både i remsan och i kortens bubbla. Remsan är
+  // borttagen; antalet står i kortens bubbla, och statusen är en mening som är ärlig: grön bara när
+  // TikTok LIVE faktiskt är ansluten, annars "Redo" — automatiken triggar inget offline.
+  const arLive=()=>{try{return window.VyraLive?.tillstand?.()?.live==='aktiv'}catch{return false}};
+  function statusLage(state){
+    const n=state.actions.length,pa=state.events.filter(event=>event.enabled).length;
+    if(!n)return{lage:'tom',html:'Inget kopplat ännu'};
+    if(!actionsEnabled(state))return{lage:'pausad',html:'Automatiken är pausad'};
+    if(!state.events.length)return{lage:'vantar',html:`<b>${n}</b> ${n===1?'Action väntar':'Actions väntar'} på ett Event`};
+    if(!pa)return{lage:'vantar',html:'Alla Events är avstängda'};
+    if(!arLive())return{lage:'redo',html:'Redo · startar när du går LIVE'};
+    return{lage:'aktiv',html:'Aktiv i din LIVE'};
+  }
+  const statusHtml=state=>{const s=statusLage(state);return `<p class="ae-live-pill ${s.lage==='aktiv'?'is-on':'is-off'}" data-ae-status="${s.lage}"><i></i><span>${s.html}</span></p>`};
+  function uppdateraStatus(){const el=document.querySelector('#view [data-ae-status]');if(el)el.outerHTML=statusHtml(read())}
+  addEventListener('vyra-live-tillstand',uppdateraStatus);
   function shell(){
-    const state=read(),usedScenes=[...new Set(state.actions.map(a=>Number(a.scene?.number)||1))],onlineScenes=usedScenes.filter(sceneOnline).length;
-    const activeEvents=state.events.filter(event=>event.enabled).length;
+    const state=read(),visaMedia=mediaTyper(state).length>0;
+    // Med Actions men inga Events är "Koppla Event" nästa steg: den blir primärknappen och
+    // "Skapa Action" sekundär. Utan Actions gäller det omvända (studio-natt.css tonar Koppla Event).
+    const vantarPaEvent=state.actions.length>0&&!state.events.length;
     return `<section class="ae-workspace">
       <header class="ae-hero">
-        <div class="ae-hero-copy"><span class="ae-eyebrow">VYRA AUTOMATIK</span><h2>Gör liven levande<br>utan att hålla i allt själv.</h2><p>Välj först vad som ska hända. Koppla sedan när det ska hända. VYRA skickar det till rätt overlay-skärm.</p></div>
-        <div class="ae-hero-side"><span class="ae-live-pill ${actionsEnabled(state)?'is-on':'is-off'}"><i></i>${actionsEnabled(state)?'Automatik aktiv':'Automatik pausad'}</span><div class="ae-hero-actions"><button class="primary" data-new-ae-action>＋ Ny Action</button><button data-new-ae-event>＋ Nytt Event</button></div></div>
+        <div class="ae-hero-copy"><span class="ae-eyebrow">VYRA AUTOMATIK</span><h2>Bestäm vad som händer<br>när någon skickar en gåva</h2><p>Först en Action och vilken OBS-skärm den syns på. Sedan ett Event som startar den.</p></div>
+        <div class="ae-hero-side">${statusHtml(state)}<div class="ae-hero-actions"><button class="primary" data-new-ae-action>＋ Ny Action</button><button data-new-ae-event>＋ Nytt Event</button></div></div>
       </header>
-      <div class="ae-health" aria-label="Status för automatik"><div><b>${state.actions.length}</b><span>Actions</span></div><div><b>${activeEvents}</b><span>Aktiva events</span></div><div><b>${usedScenes.length?`${onlineScenes}/${usedScenes.length}`:'–'}</b><span>${usedScenes.length?'Skärmar online':'Välj skärm i din Action'}</span></div><p><strong>Så fungerar det:</strong> Event → Action → Overlay</p></div>
-      <div class="ae-steps ae-new-steps"><div><b>1</b><span>Skapa en Action</span><small>Vad ska VYRA göra?</small></div><i>→</i><div><b>2</b><span>Koppla ett Event</span><small>När ska det hända?</small></div><i>→</i><div><b>3</b><span>Välj skärm</span><small>Var ska det synas?</small></div></div>
       <div class="ae-columns ae-work-columns ae-simple-flow">
-        <section class="card ae-actions-card"><header><div><span class="ae-section-number">01</span><h3>Actions</h3><p>Det som ska hända i din LIVE.</p></div><span class="ae-count">${state.actions.length}</span></header><div class="ae-actions-toolbar"><button id="newAeAction" class="primary">＋ Skapa Action</button>${state.actions.length?`<label class="ae-check ae-master-toggle"><input id="aeMasterEnabled" type="checkbox"${actionsEnabled(state)?' checked':''}> Aktiverad</label><input id="aeActionSearch" type="search" placeholder="Sök actions…">`:''}</div>${state.actions.length?`<div class="ae-actions-scroll"><table class="ae-actions-table"><thead><tr><th></th><th>Namn</th><th>Skärm</th><th>Visningstid</th><th>Poäng +/−</th>${listColumnTypes.map(x=>`<th class="ae-col-check">${x[1]}</th>`).join('')}<th>Det här händer</th></tr></thead><tbody>${state.actions.map(actionRow).join('')}</tbody></table><p class="ae-sok-tomt" hidden>Ingen action matchar sökningen.</p></div>`:`<div class="ae-empty-state"><span>⚡</span><b>Din första Action börjar här</b><p class="ae-empty-exempel">Exempel: visa en alert, spela ett ljud eller byt OBS-scen.</p><p data-tom="automatik-actions">Inga Actions ännu. Skapa den första.</p></div>`}</section>
-        <section class="card ae-events-card"><header><div><span class="ae-section-number">02</span><h3>Events</h3><p>Händelser som startar dina Actions.</p></div><span class="ae-count">${state.events.length}</span></header><div class="ae-actions-toolbar"><button id="newAeEventCard" class="primary">＋ Koppla Event</button>${state.events.length?`<input id="aeEventSearch" type="search" placeholder="Sök events…">`:''}</div>${state.events.length?`<div class="ae-actions-scroll"><table class="ae-actions-table ae-events-table"><thead><tr><th></th><th class="ae-col-check">Aktiv</th><th>Vem</th><th>När detta händer</th><th>Kör den här Actionen</th></tr></thead><tbody>${state.events.map(e=>eventRow(state,e)).join('')}</tbody></table><p class="ae-sok-tomt" data-tomt="event" hidden>Inget event matchar sökningen.</p></div>`:`<div class="ae-empty-state"><span>✦</span><b>Koppla din första trigger</b><p class="ae-empty-exempel">Exempel: en gåva, följning, likes eller ett kommando i chatten.</p><p data-tom="automatik-events">Inga Events ännu. Koppla ett event till en Action.</p></div>`}</section>
+        <section class="card ae-actions-card"><header><div><h3>Actions</h3></div><span class="ae-count">${state.actions.length}</span></header><div class="ae-actions-toolbar"><button id="newAeAction"${vantarPaEvent?'':' class="primary"'}>＋ Skapa Action</button>${state.actions.length?`<label class="ae-master-toggle"><input id="aeMasterEnabled" type="checkbox"${actionsEnabled(state)?' checked':''}><span>Aktiverad</span></label><input id="aeActionSearch" type="search" placeholder="Sök actions…">`:''}</div>${state.actions.length?`<div class="ae-actions-scroll"><table class="ae-actions-table"><thead><tr><th></th><th>Namn</th><th>Skärm</th><th>Visningstid</th><th>Poäng +/−</th>${visaMedia?'<th>Media</th>':''}<th>Det här händer</th></tr></thead><tbody>${state.actions.map(a=>actionRow(a,visaMedia)).join('')}</tbody></table><p class="ae-sok-tomt" hidden>Ingen action matchar sökningen.</p></div>`:`<div class="ae-empty-state"><p class="ae-empty-exempel">Exempel: visa en alert, spela ett ljud eller byt OBS-scen.</p><p data-tom="automatik-actions">Inga Actions ännu. Skapa den första.</p></div>`}</section>
+        <section class="card ae-events-card"><header><div><h3>Events</h3></div><span class="ae-count">${state.events.length}</span></header><div class="ae-actions-toolbar"><button id="newAeEventCard" class="primary">＋ Koppla Event</button>${state.events.length?`<input id="aeEventSearch" type="search" placeholder="Sök events…">`:''}</div>${state.events.length?`<div class="ae-actions-scroll"><table class="ae-actions-table ae-events-table"><thead><tr><th></th><th class="ae-col-check">Aktiv</th><th>Vem</th><th>När detta händer</th><th>Kör den här Actionen</th></tr></thead><tbody>${state.events.map(e=>eventRow(state,e)).join('')}</tbody></table><p class="ae-sok-tomt" data-tomt="event" hidden>Inget event matchar sökningen.</p></div>`:`<div class="ae-empty-state"><p class="ae-empty-exempel">Exempel: en gåva, följning, likes eller ett kommando i chatten.</p><p data-tom="automatik-events">Inga Events ännu. Koppla ett Event till en Action.</p></div>`}</section>
       </div>
       <details class="ae-advanced"><summary><span>Avancerat</span><small>OBS-länkar, testläge, timer, poängsystem och backup</small></summary><div class="ae-advanced-body" data-ae-advanced-body></div></details>
       <div id="aeModal"></div></section>`
@@ -794,7 +818,7 @@
       persist(aktuell).then(ok=>{if(ok)window.toast?.('Action duplicerad')});
     });
     const master=document.querySelector('#aeMasterEnabled');
-    if(master)master.onchange=async()=>{const aktuell=read(),pa=master.checked;aktuell.actionsEnabled=pa;const out=await write(aktuell);if(!out?.ok){master.checked=!pa;return window.toast?.('Ändringen kunde inte sparas')}window.toast?.(pa?'Automatiken är aktiv':'Automatiken är pausad — Testa-knappen fungerar fortfarande')};
+    if(master)master.onchange=async()=>{const aktuell=read(),pa=master.checked;aktuell.actionsEnabled=pa;const out=await write(aktuell);if(!out?.ok){master.checked=!pa;return window.toast?.('Ändringen kunde inte sparas')}uppdateraStatus();window.toast?.(pa?'Automatiken är aktiv':'Automatiken är pausad — Testa-knappen fungerar fortfarande')};
     document.querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>eventModal(b.dataset.editEvent));
     const eventSok=document.querySelector('#aeEventSearch');
     if(eventSok)eventSok.oninput=()=>{

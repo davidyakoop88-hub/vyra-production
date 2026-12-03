@@ -1,0 +1,937 @@
+/* studio-natt.css — studions ram i nattpaletten (2026-12-02, mockupen "studio-j" som David godkände).
+   ------------------------------------------------------------------------------------------------
+   Laddas SIST i studio.html (efter vyra-hig.css) och vinner därför kaskaden utan !important, och
+   av media.js om länken saknas (studio-natt.js tar med sig sin stilmall, tests/stylesheet-pairs).
+
+   Gäller bara studions RAM: sidomenyn, sidhuvudet, sidorna i #view, Egenskaper-panelens ram och
+   dialogerna. Aldrig:
+     · overlay-utgången — varje regel bär prefixet html:not(.overlay-output)
+     · widgetar på duken och katalogens förhandsvisningar — generella regler bär suffixet
+       :not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *)
+     · inloggningen (.auth-gate) — den ligger utanför <main> och <aside> och träffas inte
+   Färger, radier och skuggor är tokens ur design-tokens.css (--natt-*). */
+
+/* ---- Grunden --------------------------------------------------------------------------------- */
+html:not(.overlay-output) body {
+  --text-muted: var(--natt-svag); --muted: var(--natt-svag);
+  background: var(--natt);
+  color: var(--natt-text);
+  font-family: var(--natt-font);
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--natt-neon);
+}
+/* Inloggningen ska se ut precis som förut: grundens värden före nattpaletten, uppmätta i 617ad8fc. */
+html:not(.overlay-output) body > .auth-gate {
+  --text-muted: #9a90a8; --muted: #9a90a8;
+  color: rgb(245, 246, 248); font-family: Inter, sans-serif; -webkit-font-smoothing: auto; accent-color: rgb(177, 60, 255);
+}
+html:not(.overlay-output) :is(.canvas, .widget, .owg-thumb, .owg-configure-preview) { --text-muted: #746982; --muted: #746982; }
+/* Widgetarna ska ritas som i OBS-länken, där nattens grund inte laddas: samma typsnitt, färg och
+   kantutjämning som före nattpaletten. Annars blev Top Gift Design 1 bredare i studion än i overlayn
+   och rutan runt den passade inte (topgift-lada.browser.test.js). */
+html:not(.overlay-output) :is(.canvas, .owg-thumb, .owg-configure-preview) { color: rgb(245, 246, 248); font-family: Inter, sans-serif; -webkit-font-smoothing: auto; }
+html:not(.overlay-output) :is(aside, main > header, #view, body > dialog, .meny-ruta, .natt-flikar) :is(button, input, select, textarea):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  font-family: var(--natt-font);
+}
+html:not(.overlay-output) #view :is(h1, h2, h3):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  font-family: var(--natt-font); font-stretch: var(--natt-rubrik-bredd); letter-spacing: -.015em;
+}
+/* Skenet bakom den gamla Översikten och studions lila bakgrundsljus: borta. Ljuset bor nu bara
+   bakom Hem-sidans telefon. */
+html:not(.overlay-output) #view > .oversikt-sken { display: none; }
+
+/* ---- Sidomenyn ------------------------------------------------------------------------------- */
+html:not(.overlay-output) body > aside {
+  background: var(--natt);
+  border-right: 1px solid var(--natt-kant);
+  box-shadow: none;
+}
+html:not(.overlay-output) aside .sidebar-head { padding: 4px 6px 20px; }
+html:not(.overlay-output) aside .brand { display: block; width: 118px; height: 19px; background: url("assets/logo/vyra-live-lockup.svg?v=1") left center / contain no-repeat; }
+html:not(.overlay-output) aside .brand > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html:not(.overlay-output) aside .nav-section-label {
+  font: 650 12px var(--natt-font); letter-spacing: .02em; text-transform: none; color: var(--natt-svag); padding: 0 12px;
+}
+html:not(.overlay-output) aside :is(nav button, nav a, .aside-bottom > button, .sidebar-feedback-cta) {
+  border: 0; border-radius: var(--natt-radie-sm); background: transparent; box-shadow: none;
+  color: var(--natt-svag); font: 500 14px/1.3 var(--natt-font); transform: none; gap: 10px;
+}
+html:not(.overlay-output) aside :is(nav button, nav a, .aside-bottom > button):hover {
+  color: var(--natt-dov); background: rgba(255, 255, 255, .025); border: 0; box-shadow: none; transform: none;
+}
+html:not(.overlay-output) aside :is(nav button, nav a, .aside-bottom > button):hover svg { transform: none; filter: none; }
+html:not(.overlay-output) aside :is(nav button.active, nav a.active, .aside-bottom > button.active) {
+  color: var(--natt-text); font-weight: 600; background: var(--natt-vald); box-shadow: var(--natt-vald-skugga); border: 0;
+}
+html:not(.overlay-output) aside :is(nav button, nav a, .aside-bottom > button)::before,
+html:not(.overlay-output) aside :is(nav button, nav a, .aside-bottom > button)::after { display: none; }
+/* Menyn är text, som i mockupen. Ikonerna behövs bara i ikonskenan (768–800 px) och i lådan. */
+@media (min-width: 801px) {
+  html:not(.overlay-output) aside :is(nav button, nav a, .aside-bottom > button) > svg { display: none; }
+}
+html:not(.overlay-output) aside :is(nav button, nav a, .aside-bottom > button) svg { width: 18px; height: 18px; color: var(--natt-svag); }
+html:not(.overlay-output) aside nav small { color: var(--natt-svag); }
+html:not(.overlay-output) aside nav button.meny-hitta {
+  background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px var(--natt-kant); color: var(--natt-svag); font-size: 13.5px;
+}
+html:not(.overlay-output) aside nav button.meny-hitta > svg { display: block; width: 14px; height: 14px; }
+html:not(.overlay-output) aside nav button.meny-hitta:hover { box-shadow: inset 0 0 0 1px var(--natt-kant-stark); }
+html:not(.overlay-output) .meny-nytt .meny-antal { background: var(--natt-neon); border-radius: 6px; }
+html:not(.overlay-output) aside .aside-bottom { border-top: 1px solid var(--natt-kant); padding-top: 10px; }
+html:not(.overlay-output) aside .sidebar-feedback-cta { border: 0; background: transparent; box-shadow: none; }
+html:not(.overlay-output) aside .user { border-top: 1px solid var(--natt-kant); }
+html:not(.overlay-output) aside .user > i {
+  background: radial-gradient(circle at 34% 28%, #ff9ab4 0, var(--natt-neon) 45%, #a50d36 100%);
+  color: #fff; font-style: normal; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35);
+}
+html:not(.overlay-output) aside .user b { color: var(--natt-text); }
+
+/* ---- Sidhuvudet: lägesraden ------------------------------------------------------------------ */
+html:not(.overlay-output) main > header {
+  height: 52px; padding: 0 24px; gap: 18px;
+  background: linear-gradient(180deg, rgba(20, 16, 23, .9), rgba(8, 6, 10, .9));
+  border-bottom: 1px solid var(--natt-kant);
+  justify-content: flex-start;
+}
+html:not(.overlay-output) main > header > div:not(.head-actions):not(.natt-lage) { min-width: 0; }
+html:not(.overlay-output) main > header .head-actions { margin-left: auto; gap: 8px; }
+html:not(.overlay-output) #crumb { display: none; }
+html:not(.overlay-output) main > header h1#title { font: 600 15px var(--natt-font); color: var(--natt-dov); letter-spacing: 0; margin: 0; }
+/* Hem bär hälsningen stort på sidan; i huvudet vore den dubbel. Noden står kvar för skärmläsare. */
+html:not(.overlay-output) body:has(#view .hem-topp) main > header h1#title {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+html:not(.overlay-output) .natt-lage { display: flex; align-items: center; gap: 14px; flex: 0 1 auto; min-width: 0; font-size: 13.5px; color: var(--natt-dov); white-space: nowrap; }
+html:not(.overlay-output) .natt-lage-markor {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 8px;
+  font-weight: 700; font-size: 12.5px; letter-spacing: .06em; color: var(--natt-text);
+  background: #221c27; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+html:not(.overlay-output) .natt-lage-markor i { width: 7px; height: 7px; border-radius: 50%; background: #9a92a1; }
+html:not(.overlay-output) .natt-lage-scen { display: inline-flex; align-items: center; gap: 7px; }
+html:not(.overlay-output) .natt-lage-scen i { width: 7px; height: 7px; border-radius: 50%; background: var(--natt-gron); box-shadow: 0 0 8px rgba(61, 220, 151, .8); }
+html:not(.overlay-output) .natt-lage-text { overflow: hidden; text-overflow: ellipsis; }
+html:not(.overlay-output).natt-live .natt-lage-markor i { background: #fff; animation: nattBlink 1.6s steps(2) infinite; }
+@keyframes nattBlink { 50% { opacity: .3; } }
+
+/* Sidhuvudets knappar: mörka, upphöjda, samma som resten. studio.css sätter lila ram och glöd på
+   VYRA Desktop och Färgschema med !important; samma vikt krävs här för att ta tillbaka dem. */
+html:not(.overlay-output):not(#natt) main > header .head-actions :is(button, a):not(.studio-sprakval *) {
+  border: 0 !important; border-radius: var(--natt-radie-sm); padding: 7px 12px; min-height: 32px;
+  background: #241e2a var(--natt-knapp) !important; /* färgen under: desktop-nedladdning.browser.test.js läser background-color */ box-shadow: var(--natt-knapp-skugga) !important; color: var(--natt-text) !important;
+  font: 600 13px var(--natt-font);
+}
+html:not(.overlay-output):not(#natt) main > header .head-actions :is(button, a):not(.studio-sprakval *):hover { filter: brightness(1.14); }
+html:not(.overlay-output):not(#natt) main > header .head-actions :is(button, a) > svg { color: var(--natt-svag); }
+html:not(.overlay-output):not(#natt) main > header .head-actions .connection.connected i { background: var(--natt-gron) !important; }
+/* Ansluten TikTok syns på den gröna pricken och en grön kant, så att statusen inte drunknar bland
+   knapparna. Ingen grön glöd runt knappen (granskningen 2026-12-03, fjärde varvet). */
+html:not(.overlay-output):not(#natt) main > header .head-actions .connection.connected {
+  box-shadow: var(--natt-knapp-skugga), inset 0 0 0 1px rgba(61, 220, 151, .45) !important;
+  transition: filter .15s ease !important;   /* statusen byts direkt, utan att kanten tonar in */
+}
+html:not(.overlay-output):not(#natt) main > header [data-sprakval] { background: transparent; border: 0; padding: 0; gap: 0; }
+html:not(.overlay-output):not(#natt) main > header [data-sprakval] button { background: transparent !important; color: var(--natt-svag) !important; font: 600 12.5px var(--natt-font); padding: 6px 8px; border-radius: var(--natt-radie-xs); }
+html:not(.overlay-output):not(#natt) main > header [data-sprakval] button[aria-pressed="true"] { background: transparent !important; color: var(--natt-text) !important; box-shadow: inset 0 -2px 0 var(--natt-neon); border-radius: 0; }
+
+/* ---- Sidorna i #view ------------------------------------------------------------------------- */
+html:not(.overlay-output) #view:not(:has(> .editor-shell)) { padding: 28px 40px 72px; max-width: 1320px; }
+html:not(.overlay-output) #view :is(.card, .glass-card):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  background: var(--natt-panel); border: 0; border-radius: var(--natt-radie-panel); box-shadow: var(--natt-panel-skugga);
+  backdrop-filter: none;
+}
+html:not(.overlay-output) #view :is(.card, .glass-card):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *):hover { transform: none; box-shadow: var(--natt-panel-skugga); border: 0; }
+html:not(.overlay-output) #view :is(.card, .glass-card)::before,
+html:not(.overlay-output) #view :is(.card, .glass-card)::after { opacity: 0; }
+html:not(.overlay-output) #view :is(.page-header, .section-head) h1,
+html:not(.overlay-output) #view :is(.page-header, .section-head) h2 { font-size: 30px; font-weight: 640; color: var(--natt-text); }
+html:not(.overlay-output) #view :is(.page-header, .section-head) p { color: var(--natt-dov); }
+html:not(.overlay-output) #view :is(.eyebrow, .ae-eyebrow, .sa-kicker, .tts-kicker, .section-header-eyebrow):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  color: var(--natt-svag); font-family: var(--natt-font); letter-spacing: .04em;
+}
+/* Rubrikytorna med lila sken överst på några sidor blir lugna paneler. */
+html:not(.overlay-output) #view :is(.spel-sida-head, .sd-sida-head, .pw-hero, .ae-hero) { background: var(--natt-panel); box-shadow: var(--natt-panel-skugga); border: 0; }
+html:not(.overlay-output) #view :is(.spel-sida-head, .sd-sida-head, .pw-hero, .ae-hero)::after { display: none; }
+
+/* Knappar. Primär = neonrosa; allt annat = mörk upphöjd knapp. Ingen knapp lyfter vid hovring. */
+html:not(.overlay-output) :is(#view, body > dialog) :is(button.primary, .btn-primary, .primary.big, #testGift, .owg-add):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  border: 0; border-radius: var(--natt-radie-knapp); color: #fff; text-shadow: 0 1px 0 rgba(120, 0, 30, .5);
+  background: var(--natt-knapp-rosa); box-shadow: var(--natt-knapp-rosa-skugga); font-weight: 650; transform: none;
+}
+html:not(.overlay-output) :is(#view, body > dialog) :is(button.primary, .btn-primary, #testGift, .owg-add):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *):hover { filter: brightness(1.1); transform: none; }
+html:not(.overlay-output) #view:not(:has(> .editor-shell)) button:not(.primary):not(.btn-primary):not(#testGift):not(.owg-add):not([role="tab"]):not(.vald):not(.active):not([aria-pressed="true"]):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .hem-panel, .hem-topp, .widget-catalog, .kat-familjer, .owg-gallery-track, .live-layer-panel) *):not(.statistics-bar) {
+  border-color: transparent; background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-text); transform: none;
+}
+html:not(.overlay-output) #view button:not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *):hover { transform: none; }
+/* Val i en rad (perioder, filter, flikar): vald = ljus kant i neon, ovald = platt. */
+html:not(.overlay-output) #view :is(.tabs, .ws-tabs, .statistics-periods, .alltime-periods, .kat-familjer, .sa-tabs, .tts-tabs) button:not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  border: 0; border-radius: 8px; background: #1a151e; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); color: var(--natt-dov);
+}
+html:not(.overlay-output) #view :is(.tabs, .ws-tabs, .statistics-periods, .alltime-periods, .kat-familjer, .sa-tabs, .tts-tabs) button:is(.active, .vald, [aria-pressed="true"], [aria-selected="true"]):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  color: var(--natt-text); background: #221c27; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px rgba(255, 46, 99, .55);
+}
+/* Galleriets familjelista är en kolumn med fast maxhöjd. Utan flex-shrink: 0 trycktes varje rad ner
+   till 28 px, och ett namn på två rader ("Follower, Like & Diamond Goals") rann ut över raden under.
+   Raden får växa till sin text; listan rullar som förut. */
+html:not(.overlay-output) #view .kat-familjer button { flex-shrink: 0; line-height: 1.25; }
+
+/* Fält. */
+html:not(.overlay-output) :is(#view, body > dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  background: var(--natt-falt); border: 1px solid var(--natt-kant); border-radius: var(--natt-radie-sm); color: var(--natt-text);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5);
+}
+html:not(.overlay-output) :is(#view, body > dialog) :is(input, select, textarea):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *):focus {
+  border-color: rgba(255, 46, 99, .6); outline: none; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5), 0 0 0 3px rgba(255, 46, 99, .18);
+}
+html:not(.overlay-output) :is(#view, body > dialog) :is(input, select, textarea)::placeholder { color: #6b6470; }
+html:not(.overlay-output) #view .widget-search,
+html:not(.overlay-output) #view .search-input { background: var(--natt-falt); border: 1px solid var(--natt-kant); border-radius: var(--natt-radie-sm); box-shadow: none; }
+
+/* Brickor och statusprickar. */
+html:not(.overlay-output) #view :is(.badge, .pill, .template-badge):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) { border-radius: 6px; }
+html:not(.overlay-output) .connection i { background: var(--natt-guld); }
+html:not(.overlay-output) .connection.connected i { background: var(--natt-gron); }
+
+/* ---- Editorn: ramen runt duken, lagerlistan och Egenskaper ------------------------------------ */
+html:not(.overlay-output) .editor-shell {
+  --ed-panel: var(--natt-yta-1); --ed-work: #08070a; --ed-row: var(--natt-yta-3);
+  --ed-text: var(--natt-text); --ed-text-2: var(--natt-dov); --ed-muted: var(--natt-svag);
+  border: 0; border-radius: var(--natt-radie-panel); box-shadow: var(--natt-panel-skugga); background: var(--natt-yta-1);
+}
+html:not(.overlay-output) .editor-shell :is(.elements, .properties) { background: var(--natt-panel); border-color: var(--natt-kant); }
+html:not(.overlay-output) .editor-shell .editor-toolbar { background: var(--natt-yta-2); border-bottom: 1px solid var(--natt-kant); }
+html:not(.overlay-output) .editor-shell .properties .panel-title,
+html:not(.overlay-output) .editor-shell .properties > h3,
+html:not(.overlay-output) .editor-shell .widget-catalog h4 { color: var(--natt-svag); font-family: var(--natt-font); letter-spacing: .04em; }
+html:not(.overlay-output) .editor-shell .properties .properties-empty { border-color: var(--natt-kant); border-radius: var(--natt-radie-md); color: var(--natt-dov); }
+html:not(.overlay-output) .editor-shell :is(.editor-toolbar, .editor-format) button:not(:is(.canvas, .widget) *) {
+  background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); border: 0; border-radius: var(--natt-radie-sm); color: var(--natt-text);
+}
+html:not(.overlay-output) .editor-shell :is(.editor-toolbar, .editor-format) button:is(.active, [aria-pressed="true"]):not(:is(.canvas, .widget) *) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px rgba(255, 46, 99, .6);
+}
+html:not(.overlay-output) .editor-shell :is(.properties, .elements) :is(details, fieldset, .panel-group, .vp-grupp) { border-color: var(--natt-kant); }
+
+/* ---- Dialogerna ------------------------------------------------------------------------------ */
+html:not(.overlay-output) body > dialog,
+html:not(.overlay-output) .meny-ruta {
+  background: linear-gradient(180deg, #18141b, #0f0c11); border: 0; border-radius: var(--natt-radie-md);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 40px 90px -20px #000; color: var(--natt-text); font-family: var(--natt-font);
+}
+html:not(.overlay-output) body > dialog::backdrop { background: rgba(3, 2, 5, .7); }
+html:not(.overlay-output) .meny-rad.vald { background: var(--natt-vald); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+html:not(.overlay-output) .meny-rad mark { color: var(--natt-neon-ljus); }
+html:not(.overlay-output) :is(.meny-falt input, .meny-rub, .meny-rad b) { font-family: var(--natt-font); }
+html:not(.overlay-output) .toast { font-family: var(--natt-font); background: #1a161d; border: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 20px 40px -10px #000; color: var(--natt-dov); }
+
+/* ============================================================================================ */
+/* ---- HEM ------------------------------------------------------------------------------------ */
+/* ============================================================================================ */
+html:not(.overlay-output) #view:has(> .hem-topp) { padding: 0 44px 72px; max-width: 1280px; }
+html:not(.overlay-output) .hem-topp {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: center;
+  min-height: 520px; padding: 36px 0 24px; margin: 0;
+}
+/* Ljuset bakom telefonen: ett lila och ett rosa sken, ett golv. Bara här. */
+/* Granskningen 2026-12-02: de suddiga lila/röda fläckarna läste som utfyllnad. Kvar finns bara en
+   svag ton precis bakom telefonen, och ingenting när telefonen inte visas (LIVE, telefonbredd). */
+html:not(.overlay-output) .hem-topp::before {
+  content: ""; position: absolute; inset: 0 -44px 0 auto; width: 380px; z-index: 0; pointer-events: none;
+  background: radial-gradient(46% 40% at 50% 50%, rgba(138, 77, 255, .09), transparent 72%);
+}
+html:not(.overlay-output) .hem-topp > * { position: relative; z-index: 1; }
+html:not(.overlay-output) .hem-vem { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; font-size: 13.5px; color: var(--natt-svag); }
+html:not(.overlay-output) .hem-bild {
+  width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #fff;
+  background: radial-gradient(circle at 34% 28%, #ff9ab4 0, var(--natt-neon) 45%, #a50d36 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 0 0 2px var(--natt), 0 0 0 3px rgba(255, 255, 255, .16);
+}
+html:not(.overlay-output) #view .hem-topp h2 {
+  margin: 0; font-size: var(--natt-rubrik-xl); font-weight: 640; line-height: .95; letter-spacing: -.03em; color: var(--natt-text);
+  background: none; -webkit-text-fill-color: currentColor;
+}
+html:not(.overlay-output) #view .hem-topp p.hem-ingress { font-size: 19px; line-height: 1.5; color: var(--natt-dov); max-width: 540px; margin: 22px 0 0; }
+html:not(.overlay-output) .hem-cta { display: flex; align-items: center; gap: 16px; margin-top: 30px; }
+html:not(.overlay-output) #view .hem-topp .hem-cta p { margin: 0; max-width: 230px; font-size: 13.5px; line-height: 1.4; color: var(--natt-svag); }
+
+/* Knapparna på Hem (samma form som startsidans). */
+html:not(.overlay-output) #view .hem-knapp {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; cursor: pointer;
+  padding: 10px 16px; border: 0; border-radius: var(--natt-radie-knapp); font: 650 14px var(--natt-font); color: var(--natt-text);
+  background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga);
+}
+html:not(.overlay-output) #view .hem-knapp:hover { filter: brightness(1.14); }
+html:not(.overlay-output) #view .hem-knapp:active { transform: translateY(1px); }
+html:not(.overlay-output) #view .hem-knapp.rosa { color: #fff; text-shadow: 0 1px 0 rgba(120, 0, 30, .5); background: var(--natt-knapp-rosa); box-shadow: var(--natt-knapp-rosa-skugga); }
+html:not(.overlay-output) #view .hem-knapp.stor { padding: 15px 24px; font-size: 16px; border-radius: var(--natt-radie-md); }
+html:not(.overlay-output) #view .hem-knapp.liten { padding: 7px 12px; font-size: 13px; border-radius: var(--natt-radie-sm); }
+
+/* Kopplingarna: en rad under hälsningen. */
+html:not(.overlay-output) #view .hem-koppl { display: flex; flex-wrap: wrap; gap: 8px; margin: 34px 0 0; max-width: 680px; }
+html:not(.overlay-output) #view .hem-koppl.live-status > span {
+  display: inline-flex; align-items: center; gap: 9px; padding: 8px 12px 8px 11px; border: 0; border-radius: var(--natt-radie-knapp);
+  font-size: 13.5px; color: var(--natt-text);
+  background: linear-gradient(180deg, rgba(32, 26, 37, .85), rgba(18, 14, 21, .85)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px rgba(0, 0, 0, .6);
+}
+html:not(.overlay-output) #view .hem-koppl i { width: 8px; height: 8px; border-radius: 50%; background: var(--natt-gron); box-shadow: 0 0 0 3px rgba(61, 220, 151, .15); }
+html:not(.overlay-output) #view .hem-koppl .av i { background: var(--natt-guld); box-shadow: 0 0 0 3px rgba(242, 184, 75, .15); }
+html:not(.overlay-output) #view .hem-koppl b { font-weight: 600; }
+html:not(.overlay-output) #view .hem-koppl em { font-style: normal; color: var(--natt-svag); }
+html:not(.overlay-output) #view .hem-koppl button {
+  margin-left: 2px; padding: 3px 9px; border: 0; border-radius: var(--natt-radie-xs); cursor: pointer;
+  font: 600 12.5px var(--natt-font); color: var(--natt-text); background: linear-gradient(180deg, #3a3241, #241e2a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 0 1px rgba(0, 0, 0, .7);
+}
+
+/* Telefonen med exemplet. */
+html:not(.overlay-output) .hem-telefon { display: grid; place-items: center; perspective: 1500px; }
+html:not(.overlay-output) .hem-telefon-skal {
+  width: 256px; height: 520px; padding: 9px; border-radius: 44px; transform: rotateY(-14deg) rotateX(6deg) rotateZ(2deg);
+  background: linear-gradient(140deg, #4a4350 0%, #1d1922 22%, #0e0c11 50%, #2a2530 78%, #56505d 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22), inset 0 2px 1px rgba(255, 255, 255, .3), -5px 5px 0 #16121b, -28px 44px 70px -10px rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .8);
+}
+html:not(.overlay-output) .hem-skarm {
+  position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 36px; isolation: isolate;
+  background: radial-gradient(60% 40% at 50% 34%, rgba(255, 90, 140, .2), transparent 70%), radial-gradient(70% 50% at 30% 80%, rgba(138, 77, 255, .2), transparent 70%), linear-gradient(180deg, #1b1420, #09070b);
+}
+html:not(.overlay-output) .hem-skarm iframe { position: absolute; left: 0; top: 0; width: 540px; height: 960px; border: 0; transform-origin: 0 0; transform: scale(.4407); pointer-events: none; background: transparent; color-scheme: normal; }
+html:not(.overlay-output) .hem-telefon-etikett { position: absolute; left: 12px; bottom: 12px; z-index: 2; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #fff; background: rgba(0, 0, 0, .55); padding: 3px 8px; border-radius: 6px; }
+
+/* Nytt i VYRA: en riktig bild, en rubrik och två till. */
+html:not(.overlay-output) .hem-nytt {
+  display: grid; grid-template-columns: 260px minmax(0, 1fr) minmax(0, 300px); gap: 28px; align-items: center;
+  margin: 8px 0 22px; padding: 22px; border-radius: var(--natt-radie-scen);
+  background: linear-gradient(180deg, #0f0b12, #08060a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 30px 60px -30px #000;
+}
+html:not(.overlay-output) .hem-nytt-bild { border-radius: var(--natt-radie-md); overflow: hidden; aspect-ratio: 4 / 3; background: #120e15; }
+html:not(.overlay-output) .hem-nytt-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html:not(.overlay-output) .hem-etikett { font-size: 13px; font-weight: 650; letter-spacing: 0; color: var(--natt-neon-ljus); }
+html:not(.overlay-output) #view .hem-nytt h3 { margin: 8px 0 8px; font-size: 38px; font-weight: 660; line-height: .98; letter-spacing: -.03em; color: var(--natt-text); }
+html:not(.overlay-output) .hem-nytt p { margin: 0 0 18px; color: var(--natt-dov); font-size: 15px; line-height: 1.5; max-width: 420px; }
+html:not(.overlay-output) .hem-nytt-fler { list-style: none; margin: 0; padding: 0 0 0 24px; border-left: 1px solid var(--natt-kant); display: flex; flex-direction: column; gap: 12px; }
+html:not(.overlay-output) .hem-nytt-fler li { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
+html:not(.overlay-output) .hem-nytt-fler img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: #120e15; }
+html:not(.overlay-output) .hem-nytt-fler b { display: block; font-weight: 620; font-size: 14.5px; }
+html:not(.overlay-output) .hem-nytt-fler small { font-size: 12.5px; color: var(--natt-svag); }
+
+/* Panelerna under: två spalter med olika bredd, tät rytm. */
+html:not(.overlay-output) .hem-rutnat { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 22px; align-items: start; }
+html:not(.overlay-output) .hem-kol { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+html:not(.overlay-output) #view .hem-panel { position: relative; margin: 0; padding: 22px 24px; border: 0; border-radius: var(--natt-radie-panel); background: var(--natt-panel); box-shadow: var(--natt-panel-skugga); }
+html:not(.overlay-output) #view .hem-panel::before, html:not(.overlay-output) #view .hem-panel::after { display: none; }
+html:not(.overlay-output) .hem-rubrik { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 16px; }
+html:not(.overlay-output) #view .hem-rubrik h3 { margin: 0; font-size: 17px; font-weight: 620; letter-spacing: -.01em; font-stretch: 96%; color: var(--natt-text); }
+html:not(.overlay-output) .hem-rubrik > span { font-size: 13px; color: var(--natt-svag); }
+html:not(.overlay-output) .hem-tom { margin: 0; color: var(--natt-svag); font-size: 14px; line-height: 1.5; }
+html:not(.overlay-output) .hem-not { margin: 10px 0 0; font-size: 13px; color: var(--natt-svag); }
+
+/* Historiken: siffrorna stora och smala, etiketten under. */
+html:not(.overlay-output) #view .hem-panel.alltime { padding: 22px 24px; }
+html:not(.overlay-output) #view .alltime-periods { display: flex; gap: 6px; flex-wrap: wrap; }
+html:not(.overlay-output) #view .alltime-periods button { padding: 5px 10px; font: 500 12.5px var(--natt-font); cursor: pointer; }
+html:not(.overlay-output) #view .hem-panel .alltime-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 40px; margin: 4px 0 14px; }
+html:not(.overlay-output) #view .hem-panel .alltime-stats strong { display: block; font-size: 40px; font-weight: 680; font-stretch: 76%; line-height: 1; letter-spacing: -.02em; color: var(--natt-text); font-variant-numeric: tabular-nums; }
+html:not(.overlay-output) #view .hem-panel .alltime-stats div:first-child strong { color: #ff5a84; }
+html:not(.overlay-output) #view .hem-panel .alltime-stats small { display: block; margin-top: 6px; font-size: 13px; color: var(--natt-svag); letter-spacing: 0; text-transform: none; }
+html:not(.overlay-output) #view .hem-panel [data-alltime-note] { margin: 0; padding-top: 12px; border-top: 1px solid var(--natt-kant); font-size: 13px; color: var(--natt-svag); }
+html:not(.overlay-output) #view .hem-panel .historikgivare { margin: 0 0 12px; border: 0; background: none; padding: 0; }
+html:not(.overlay-output) #view .hem-panel .toppgivare { margin: 0; padding: 0; border: 0; background: none; }
+html:not(.overlay-output) #view .hem-panel .toppgivare-rubrik { display: none; }
+html:not(.overlay-output) #view .hem-panel .toppgivare-tom { color: var(--natt-svag); font-size: 14px; margin: 0; }
+html:not(.overlay-output) #view .hem-panel :is(.toppgivare-kort, .historikgivare-lista li) { background: transparent; border-color: var(--natt-kant); box-shadow: none; }
+
+/* Listorna i högra spalten: tunna linjer mellan raderna, inga lådor i lådan. */
+html:not(.overlay-output) :is(.hem-widgetlista, .hem-regler, .hem-scener, .hem-flode) { list-style: none; margin: 0; padding: 0; }
+html:not(.overlay-output) :is(.hem-widgetlista, .hem-regler) li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--natt-kant); }
+html:not(.overlay-output) :is(.hem-widgetlista, .hem-regler) li:last-child { border-bottom: 0; }
+html:not(.overlay-output) :is(.hem-widgetlista, .hem-regler) b { font-weight: 600; font-size: 14px; color: var(--natt-text); }
+html:not(.overlay-output) .hem-widgetlista span { font-size: 12.5px; color: var(--natt-svag); text-align: right; }
+html:not(.overlay-output) .hem-widgetlista li.dold b { color: var(--natt-svag); }
+html:not(.overlay-output) .hem-regler p { grid-column: 1; margin: 0; font-size: 12.5px; color: var(--natt-svag); }
+html:not(.overlay-output) .hem-regler span { grid-column: 2; grid-row: 1 / span 2; font-size: 12px; color: var(--natt-gron-ljus); }
+html:not(.overlay-output) .hem-regler li.av span { color: var(--natt-svag); }
+html:not(.overlay-output) .hem-scener { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+html:not(.overlay-output) .hem-scener li { padding: 10px 11px 9px; border-radius: var(--natt-radie-knapp); background: linear-gradient(180deg, #1c1720, #131016); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 1px rgba(0, 0, 0, .6); }
+html:not(.overlay-output) .hem-scener b { display: block; font-weight: 650; font-size: 13.5px; }
+html:not(.overlay-output) .hem-scener span { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; color: var(--natt-svag); }
+html:not(.overlay-output) .hem-scener span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4a4252; }
+html:not(.overlay-output) .hem-scener li.on span { color: var(--natt-gron-ljus); }
+html:not(.overlay-output) .hem-scener li.on span::before { background: var(--natt-gron); box-shadow: 0 0 6px rgba(61, 220, 151, .8); }
+html:not(.overlay-output) .hem-scener small { display: block; margin-top: 6px; font-size: 11.5px; color: var(--natt-svag); }
+html:not(.overlay-output) .hem-flode li { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--natt-kant); color: var(--natt-dov); }
+html:not(.overlay-output) .hem-flode li:last-child { border-bottom: 0; }
+html:not(.overlay-output) .hem-flode time { font-size: 12.5px; color: var(--natt-svag); font-variant-numeric: tabular-nums; }
+html:not(.overlay-output) .hem-flode b { color: var(--natt-text); font-weight: 600; }
+html:not(.overlay-output) .hem-flode li:first-child span { color: var(--natt-neon-ljus); }
+
+/* Stream Deck-guiden: hopfälld. */
+html:not(.overlay-output) #view .hem-panel.streamdeck-card { overflow: visible; }
+html:not(.overlay-output) #view .hem-panel .sd-badge { font-size: 13px; color: var(--natt-svag); background: none; border: 0; padding: 0; }
+html:not(.overlay-output) #view .hem-panel .sd-intro { margin: 0 0 12px; font-size: 13.5px; color: var(--natt-dov); max-width: none; }
+html:not(.overlay-output) .hem-detaljer summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--natt-text); padding: 4px 0; }
+html:not(.overlay-output) #view .hem-detaljer .sd-steg { grid-template-columns: 1fr; gap: 0; margin-top: 8px; }
+html:not(.overlay-output) #view .hem-detaljer .sd-steg article { background: none; border: 0; border-bottom: 1px solid var(--natt-kant); border-radius: 0; padding: 12px 0 12px 36px; box-shadow: none; transform: none; }
+html:not(.overlay-output) #view .hem-detaljer .sd-nr { left: 0; top: 12px; background: #221c27; color: var(--natt-dov); box-shadow: none; }
+html:not(.overlay-output) #view .hem-detaljer .sd-krav { margin-top: 14px; background: none; border: 0; padding: 0; }
+
+/* Live: telefonen och Nytt viker, talen tar platsen. */
+html:not(.overlay-output) .hem-topp.hem-live { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 28px; }
+html:not(.overlay-output) .hem-topp.hem-live::before { display: none; }
+
+@media (max-width: 1180px) {
+  html:not(.overlay-output) .hem-topp { grid-template-columns: minmax(0, 1fr) 280px; }
+  html:not(.overlay-output) #view .hem-topp h2 { font-size: 60px; }
+  html:not(.overlay-output) .hem-telefon-skal { width: 220px; height: 446px; border-radius: 38px; }
+  html:not(.overlay-output) .hem-skarm { border-radius: 31px; }
+  html:not(.overlay-output) .hem-nytt { grid-template-columns: 200px minmax(0, 1fr); }
+  html:not(.overlay-output) .hem-nytt-fler { display: none; }
+}
+@media (max-width: 960px) {
+  html:not(.overlay-output) .hem-rutnat { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============================================================================================ */
+/* ---- Telefon: flikraden och Mer som ark nerifrån --------------------------------------------- */
+/* ============================================================================================ */
+html:not(.overlay-output) .natt-flikar { display: none; }
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) .natt-flikar {
+    display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 3100; left: 0; right: 0; bottom: 0;
+    padding: 6px 0 calc(8px + env(safe-area-inset-bottom)); background: rgb(5, 4, 7); border-top: 1px solid var(--natt-kant);
+  }
+  html:not(.overlay-output) .natt-flikar button {
+    position: relative; min-height: 44px; border: 0; background: none; color: var(--natt-svag); font: 500 13px var(--natt-font); cursor: pointer;
+  }
+  html:not(.overlay-output) .natt-flikar button.pa { color: #fff; font-weight: 650; }
+  html:not(.overlay-output) .natt-flikar button.pa::after { content: ""; position: absolute; left: 50%; top: 0; width: 22px; height: 2px; margin-left: -11px; border-radius: 2px; background: var(--natt-neon); }
+  html:not(.overlay-output) .natt-flik-prick { display: none; position: absolute; top: 8px; margin-left: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--natt-neon); }
+  html:not(.overlay-output).natt-live .natt-flik-prick { display: inline-block; }
+  html:not(.overlay-output) body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* Redigeraren har fast höjd (studio.css) och flyttas inte av body-utfyllnaden ovan: utan det här hamnade
+     "+ Lägg till widget" i lagerlistan under flikraden och gick inte att trycka på (lagerlista.browser.test.js). */
+  html:not(.overlay-output).vy-mobil body:has(.editor-shell) > main { height: calc(100vh - var(--verifiering-hojd, 0px) - 64px - env(safe-area-inset-bottom)); }
+  html:not(.overlay-output) .vy-till-egenskaper { bottom: calc(72px + env(safe-area-inset-bottom)); background: var(--natt-knapp-rosa); border: 0; border-radius: var(--natt-radie-md); box-shadow: var(--natt-knapp-rosa-skugga); }
+
+  /* Menyn är vyra-mobil.js låda från vänster, som förut (studio-mobil.browser.test.js vaktar att ett
+     tryck utanför stänger den). Här får den bara nattens färger; Mer i flikraden öppnar samma låda. */
+  html:not(.overlay-output).vy-mobil body > aside { background: #0f0c11; padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  html:not(.overlay-output).vy-mobil body > aside :is(nav button, nav a, .aside-bottom > button) { min-height: 44px; font-size: 15px; }
+  html:not(.overlay-output).vy-mobil .vy-meny-skugga { background: rgba(3, 2, 5, .82); }
+
+  /* En rad när det får plats: läget till vänster, språk och Anslut till höger. Rubriken får resten. */
+  html:not(.overlay-output) main > header { height: auto; min-height: 56px; padding: 6px 12px; flex-wrap: wrap; gap: 6px 8px; }
+  html:not(.overlay-output) main > header > .natt-lage.natt-lage { flex: none; min-width: max-content; }
+  html:not(.overlay-output) .natt-lage-markor { padding: 5px 9px 5px 8px; letter-spacing: .1em; }
+  html:not(.overlay-output) .natt-lage-text, html:not(.overlay-output) .natt-lage-scen { display: none; }
+  html:not(.overlay-output) main > header > div:not(.head-actions):not(.natt-lage) { flex: 1 1 0; overflow: hidden; }
+  /* Sidans rubrik står stort i vyn; i ett smalt huvud blev den bara en avklippt bokstav. Noden står kvar för skärmläsare. */
+  html:not(.overlay-output) main > header > div:not(.head-actions):not(.natt-lage) { flex: 0 0 0; }
+  html:not(.overlay-output) main > header h1#title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html:not(.overlay-output) .vy-menyknapp { order: -1; border: 0; border-radius: var(--natt-radie-sm); background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-text); }
+  /* Hamburgaren är 44 px (tryckyta, vyra-mobil.css). Anslut-knappen bredvid var 32 px och stod lägre;
+     nu är båda 44 px och centrerade på samma linje. */
+  html:not(.overlay-output) main > header { align-items: center; }
+  html:not(.overlay-output):not(#natt) main > header .head-actions .connect { min-height: 44px; }
+  html:not(.overlay-output) .vy-menyknapp:focus-visible { outline: 2px solid var(--natt-neon-ljus); }
+  html:not(.overlay-output) main > header .head-actions { gap: 4px; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; margin-left: auto; }
+  html:not(.overlay-output) main > header .head-actions > * { flex: none; }
+  html:not(.overlay-output) main > header .head-actions .studio-sprakval { gap: 0; padding: 0; }
+  html:not(.overlay-output) main > header .head-actions .studio-sprakval button { min-width: 36px; padding: 0 6px !important; }
+  html:not(.overlay-output):not(#natt) main > header .head-actions .connect { padding: 0 12px !important; white-space: nowrap; }
+  html:not(.overlay-output) main > header .head-actions :is(#openBrandKit, .head-desktop) { display: none; }
+  html:not(.overlay-output) #view:not(:has(> .editor-shell)) { padding: 18px 16px 40px; }
+
+  html:not(.overlay-output) #view:has(> .hem-topp) { padding: 0 16px 40px; }
+  html:not(.overlay-output) .hem-topp { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 22px 0 8px; gap: 0; }
+  html:not(.overlay-output) .hem-topp::before { display: none; }
+  html:not(.overlay-output) .hem-telefon { display: none; }
+  html:not(.overlay-output) #view .hem-topp h2 { font-size: 46px; }
+  html:not(.overlay-output) #view .hem-topp p.hem-ingress { font-size: 16.5px; margin-top: 16px; }
+  html:not(.overlay-output) .hem-cta { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 24px; }
+  html:not(.overlay-output) #view .hem-topp .hem-cta p { max-width: none; text-align: center; }
+  /* Kopplingarna radbryts: förut var de en remsa som rullade i sidled och klippte "Ladda ner" vid kanten. */
+  html:not(.overlay-output) #view .hem-koppl { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; overflow: visible; max-width: 100%; }
+  html:not(.overlay-output) #view .hem-koppl.live-status > span { min-width: 0; min-height: 52px; }
+  html:not(.overlay-output) #view .hem-koppl em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  html:not(.overlay-output) #view .hem-koppl button { margin-left: auto; flex: none; }
+  html:not(.overlay-output) .hem-nytt { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; border-radius: 16px; }
+  html:not(.overlay-output) .hem-nytt-bild { aspect-ratio: 16 / 9; }
+  html:not(.overlay-output) #view .hem-nytt h3 { font-size: 32px; }
+  html:not(.overlay-output) .hem-rutnat, html:not(.overlay-output) .hem-kol { gap: 16px; }
+  html:not(.overlay-output) #view .hem-panel { padding: 18px 16px; border-radius: 16px; }
+  html:not(.overlay-output) #view .hem-panel .alltime-stats { gap: 22px; }
+  html:not(.overlay-output) #view .hem-panel .alltime-stats strong { font-size: 32px; }
+  html:not(.overlay-output) .hem-rubrik { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.overlay-output).natt-live .natt-lage-markor i { animation: none; }
+  html:not(.overlay-output) .hem-telefon-skal { transform: none; }
+}
+
+/* ============================================================================================ */
+/* ---- Lila som satt kvar (uppmätt 2026-12-02 med en skanning av varje vy) ---------------------- */
+/* ============================================================================================ */
+/* Primärknapparna bär id:n (#newAeAction, #lcTest, #ss …) och studio.css ger dem lila med högre
+   vikt; :not(#natt) ger regeln samma id-vikt utan att peka ut varje knapp. */
+html:not(.overlay-output):not(#natt) :is(#view, body > dialog) :is(.primary, .btn-primary, #testGift, .owg-add):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  border-color: transparent !important; color: #fff !important; text-shadow: 0 1px 0 rgba(120, 0, 30, .5);
+  background: var(--natt-knapp-rosa) !important; box-shadow: var(--natt-knapp-rosa-skugga) !important;
+}
+html:not(.overlay-output):not(#natt) #view button:is(.active, .kat-scen-aktiv):not(.primary):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
+  background: #221c27 !important; color: var(--natt-text) !important; border-color: transparent !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px rgba(255, 46, 99, .55) !important;
+}
+html:not(.overlay-output):not(#natt) .editor-shell :is(#manageObsLinks, .snapp-vaxel, .editor-toolbar button, .editor-format button):not(.active):not([aria-pressed="true"]):not(:is(.canvas, .widget) *) {
+  background: var(--natt-knapp) !important; border-color: transparent !important; box-shadow: var(--natt-knapp-skugga) !important; color: var(--natt-text) !important;
+}
+/* Påslagna växlar (snapp m.fl.) ska SYNAS vara på, inte bara ha aria-pressed: en rosa ton och ring. */
+html:not(.overlay-output):not(#natt) .editor-shell :is(.snapp-vaxel, .editor-toolbar button, .editor-format button)[aria-pressed="true"]:not(:is(.canvas, .widget) *) {
+  background: rgba(255, 46, 99, .16) !important; border-color: rgba(255, 46, 99, .6) !important; color: var(--natt-neon-ljus) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 46, 99, .6) !important;
+}
+html:not(.overlay-output):not(#natt) #view .statistics-periods button:not(.active):not([aria-pressed="true"]) { border-color: transparent !important; }
+html:not(.overlay-output):not(#natt) #view section.lc-battle { background: var(--natt-panel) !important; border-color: transparent !important; box-shadow: var(--natt-panel-skugga) !important; }
+html:not(.overlay-output) #view .kat-scen-bakgrund { background: radial-gradient(60% 70% at 50% 45%, rgba(138, 77, 255, .14), transparent 70%), #0b090d; }
+html:not(.overlay-output) #view :is(.sd-krav h4, .sd-not b) { color: var(--natt-text); }
+html:not(.overlay-output) #view .lc-battle :is(small, b) { color: var(--natt-dov); border-color: var(--natt-kant); }
+/* Tomlägen med streckad lila ram: lugn, grå. */
+html:not(.overlay-output) #view :is(.empty-state, .properties-empty, .overlay-widget-list .tom, [data-tom]):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) { border-color: var(--natt-kant); }
+/* Ramarna. Studions sidor bär ett trettiotal hårdkodade mörklila ramfärger (#352145, #3a2349 …).
+   Alla ramar i ramen blir samma neutrala linje; markering visas i stället med en neonring
+   (box-shadow), som ovan. Fält med fokus behåller sin ring. Widgetar och förhandsvisningar rörs inte. */
+html:not(.overlay-output):not(#natt) #view :not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .kat-scen, .owg-gallery-stage, .live-layer-panel) *):not(.canvas):not(.widget):not(:focus):not(.lc-status):not([class*="status-badge"]) {
+  border-color: var(--natt-kant);
+}
+html:not(.overlay-output):not(#natt) aside :is(nav button.active, nav a.active, .aside-bottom > button.active) {
+  color: var(--natt-text) !important; background: var(--natt-vald) !important; box-shadow: var(--natt-vald-skugga) !important; border-color: transparent !important;
+}
+html:not(.overlay-output):not(#natt) aside :is(nav button, nav a, .aside-bottom > button, .sidebar-feedback-cta):not(.active) {
+  background: transparent !important; border-color: transparent !important; box-shadow: none !important;
+}
+html:not(.overlay-output):not(#natt) aside nav button.meny-hitta { background: rgba(255, 255, 255, .03) !important; box-shadow: inset 0 0 0 1px var(--natt-kant) !important; }
+html:not(.overlay-output):not(#natt) #view button:disabled:not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *),
+html:not(.overlay-output):not(#natt) #view [aria-disabled="true"]:not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) { background: #17131a !important; color: var(--natt-svag) !important; box-shadow: none !important; }
+
+/* Statistiken: flikarna Översikt/Battles, filterknapparna och rubrikerna hade egna lila nyanser
+   (statistics-live.css, battle-analytics.css). Samma val och samma dova rubriker som resten. */
+html:not(.overlay-output):not(#natt) #view :is(.battle-analytics-tabs, .battle-analytics-filters, .statistics-mini-controls) button[aria-pressed="true"],
+html:not(.overlay-output):not(#natt) #view .statistics-profile button {
+  background: var(--natt-vald) !important; border-color: transparent !important; color: var(--natt-text) !important;
+  box-shadow: var(--natt-vald-skugga), inset 0 0 0 1px var(--natt-kant-stark) !important;
+}
+html:not(.overlay-output) #view :is(.statistics-page, .battle-analytics) :is(small, th, .statistics-profile-brand) { color: var(--natt-svag); }
+html:not(.overlay-output) #view :is(.statistics-head, .battle-analytics-head) em { color: var(--natt-neon-ljus); }
+html:not(.overlay-output) #view .battle-analytics-badge { background: rgba(255, 46, 99, .12); color: var(--natt-neon-ljus); }
+
+/* ---- Granskningen 2026-12-02 (bara skärmdumpar): det som var trasigt eller för litet ---------- */
+/* Overlay: växeln Galleri/Lista låg absolut i hörnet och hamnade ovanpå hjälptexten när kortet
+   blev smalt. Under 900 px står den i flödet, under texten. */
+@media (max-width: 900px) {
+  html:not(.overlay-output) #view .overlay-widget-gallery > .kat-vy { position: static; justify-self: start; margin: 4px 0 12px; }
+}
+html:not(.overlay-output) #view .overlay-widget-gallery > .kat-vy { border: 0; background: var(--natt-falt); box-shadow: inset 0 0 0 1px var(--natt-kant); }
+html:not(.overlay-output) #view .overlay-widget-gallery > .kat-vy button { font-size: 13px; padding: 7px 14px; }
+
+/* LIVE-kontroll, Problem i sändningen: förklaringen och knapparna var 11–12 px. */
+html:not(.overlay-output) #view .lc-problem .lc-panel-head > span { font-size: 13px; color: var(--natt-svag); }
+html:not(.overlay-output) #view .lc-problem .lc-problem-knappar button { font-size: 13px; }
+html:not(.overlay-output) #view .lc-problem .lc-problem-tom { font-size: 14px; line-height: 1.5; color: var(--natt-dov); }
+html:not(.overlay-output) #view .lc-problem .lc-problem-not { display: block; font-size: 12.5px; line-height: 1.5; color: var(--natt-svag); }
+/* LIVE-kontroll på telefon: rubriken och underrubriken låg kant i kant med matchkortet (marginal 0). */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .lc-page > .lc-head { margin-bottom: 22px; }
+}
+/* Inställningar: Exportera/Importera JSON var 11 px och stod staplade, Exportera/Importera studion
+   13 px bredvid varandra. Samma storlek och samma rad för alla fyra; etiketten som öppnar filväljaren
+   ser ut som knapparna. */
+html:not(.overlay-output) #view .settings-page :is(.vb-settings .vb-actions, #vyra-state-sync .vss-row) { flex: none; flex-wrap: nowrap; gap: 8px; }
+html:not(.overlay-output) #view .settings-page :is(.vb-settings .vb-actions :is(button, label), #vyra-state-sync .vss-row button) {
+  display: inline-flex; align-items: center; box-sizing: border-box; min-height: 36px; padding: 0 14px;
+  font: 600 13px var(--natt-font); white-space: nowrap; border-radius: var(--natt-radie-knapp);
+}
+html:not(.overlay-output) #view .settings-page .vb-settings .vb-actions label {
+  border-color: transparent; background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-text);
+}
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .settings-page :is(.vb-settings .vb-actions, #vyra-state-sync .vss-row) { flex-wrap: wrap; }
+}
+/* Galleriets förhandsvisning ritar designen med påhittade namn och tal (Alex 98 700 …). Märkt
+   EXEMPEL som telefonen på Hem och startsidan, så att ingen tar dem för sin egen topplista. */
+html:not(.overlay-output) #view .kat-scen-yta::after {
+  content: "EXEMPEL"; position: absolute; left: 12px; bottom: 12px; z-index: 3; pointer-events: none;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #fff; background: rgba(0, 0, 0, .55); padding: 3px 8px; border-radius: 6px;
+}
+html[lang="en"]:not(.overlay-output) #view .kat-scen-yta::after { content: "EXAMPLE"; }
+/* Hem efter granskningen 2026-12-03 (bara skärmdumpar).
+   Kopplingarna står två och två: med fyra i en flexrad hamnade OBS ensam på en egen rad.
+   Under LIVE står "Just nu" bredvid hälsningen, där telefonen står offline — högerhalvan var tom. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .hem-koppl { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; }
+  html:not(.overlay-output) .hem-topp.hem-live { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: stretch; gap: 40px; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu { display: flex; flex-direction: column; min-height: 0; max-height: 460px; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu [data-hem-flode] { flex: 1; min-height: 0; overflow: auto; }
+}
+@media (min-width: 768px) and (max-width: 1180px) {
+  html:not(.overlay-output) .hem-topp.hem-live { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 28px; }
+}
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu { margin-top: 22px; }
+}
+
+/* ---- Granskningen 2026-12-03, andra varvet (bara skärmdumpar) --------------------------------- */
+/* Hem: Stream Deck-guiden står i vänster spalt. Med den till höger slutade vänster spalt ~300 px
+   före höger (historik + givare mot fyra paneler). På telefon, där spalterna blir en, står den sist
+   som förut: spalterna löses upp och guiden får ordning efter de andra panelerna. */
+@media (max-width: 960px) {
+  html:not(.overlay-output) .hem-kol { display: contents; }
+  html:not(.overlay-output) #view .hem-rutnat > .hem-kol > .streamdeck-card { order: 1; }
+}
+/* Stream Deck-kortets rubrik stod centrerad i en kolumn på telefon (overview-premium.css vänder
+   .sd-head till kolumn under 720 px, och .hem-rubrik centrerar). Nu som de andra korten. */
+html:not(.overlay-output) #view .hem-panel .sd-head { flex-direction: row; align-items: center; text-align: left; }
+
+/* Just nu under LIVE: den sträcktes till hälsningens höjd (~400 px) även med en enda rad text.
+   Tom tar den bara den plats texten behöver; med händelser växer den upp till taket. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu { align-self: start; }
+}
+
+/* Hem: tomlägenas meningar var 11–13 px i --natt-svag. De är brödtext, inte etiketter. */
+html:not(.overlay-output) #view .hem-panel :is(.hem-tom, [data-alltime-note], .toppgivare-tom) { font-size: var(--natt-text-md); line-height: 1.5; color: var(--natt-dov); }
+html:not(.overlay-output) #view .hem-scener small { font-size: 12.5px; }
+
+/* Action & Event: underrubriker, siffror och tomlägen var 11–11,5 px. */
+html:not(.overlay-output) #view .ae-workspace .card > header p { font-size: var(--natt-text-sm); color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-workspace .ae-health span { font-size: var(--natt-text-sm); color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-workspace .ae-steps span { font-size: var(--natt-text-md); }
+html:not(.overlay-output) #view .ae-workspace .ae-steps small { font-size: var(--natt-text-sm); color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-workspace .ae-live-pill { font-size: var(--natt-text-sm); }
+/* Hjältens knappar är dolda med flit (vyra-hig.css: de står vid listorna de fyller). Den tomma
+   raden stod kvar med 28 px mellanrum, så "Inget kopplat ännu" fick en lucka under sig. */
+html:not(.overlay-output) #view .ae-workspace .ae-hero-actions:not(:has(> :not([data-new-ae-action]):not([data-new-ae-event]))) { display: none; }
+html:not(.overlay-output) #view .ae-workspace details > summary small { font-size: var(--natt-text-sm); }
+/* Tomläget: meningen ur fixturen är rubriken (den stod förut under en egen rubrik som sa samma
+   sak), exemplet under den. Knapparna läggs efter meningen av vyra-tomma-handlingar.js. */
+html:not(.overlay-output) #view .ae-empty-state > [data-tom] { order: -1; max-width: 420px; margin: 0 0 6px; font-size: var(--natt-text-md); font-weight: 620; color: var(--natt-text); }
+html:not(.overlay-output) #view .ae-empty-state > :is(.ae-empty-exempel, [data-tom]) { text-wrap: balance; }
+html:not(.overlay-output) #view .ae-empty-state > .ae-empty-exempel { max-width: 420px; margin: 0 0 16px; font-size: var(--natt-text-sm); color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar small { font-size: var(--natt-text-sm); color: var(--natt-svag); }
+@media (max-width: 767.98px) {
+  /* Körloggens förklaring stod högerställd med indrag under Töm loggen. */
+  html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar small { margin-left: 0; flex-basis: 100%; text-align: left; }
+}
+
+/* ---- Granskningen 2026-12-03, tredje varvet (bara skärmdumpar) ------------------------------ */
+/* Hem: telefonen står rakt. Lutningen i 3D var en klyscha, och i lutningen hamnade kortet
+   "Senaste gåvogivare" utanför skärmens vänsterkant. */
+html:not(.overlay-output) .hem-telefon { perspective: none; }
+html:not(.overlay-output) .hem-telefon-skal { transform: none; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16), 0 30px 60px -18px rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .8); }
+
+/* Historiken: siffrorna ritas först när servern svarat. Innan dess, och utan konto, står bara
+   meningen under — inte tre streck som ser ut som något ofärdigt. */
+html:not(.overlay-output) #view .hem-panel :is(.alltime-stats, .alltime-periods)[hidden] { display: none; }
+
+/* LIVE: hela sidhuvudet var knallrosa (reglerna borta ovan). Nu är raden mörk som annars, och
+   bara brickan säger LIVE: röd med en vit, blinkande prick. */
+html:not(.overlay-output).natt-live .natt-lage-markor { color: #fff; background: var(--natt-neon); box-shadow: none; }
+
+/* Action & Event: titel och förklaring i stegraden låg kant i kant. Statusraden utan skärm visar
+   en mening i stället för ett streck. */
+html:not(.overlay-output) #view .ae-workspace .ae-steps > div > :is(span, small) { line-height: 1.35; }
+html:not(.overlay-output) #view .ae-workspace .ae-steps > div > small { margin-top: 2px; }
+html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips span { color: var(--natt-dov); }
+
+/* ---- Granskningen 2026-12-03, fjärde varvet (bara skärmdumpar) ------------------------------- */
+/* Hem under LIVE: "Just nu" stod ensam i högerspalten med ett tomt fält under sig medan vänster
+   spalt fortsatte med knappen och kopplingarna. Kopplingarna står nu under "Just nu", så att båda
+   spalterna slutar ungefär samtidigt. Hälsningens delar blir rutnätets egna rader. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) .hem-topp.hem-live { grid-template-rows: auto auto auto auto; row-gap: 0; align-items: start; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning { display: contents; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > * { grid-column: 1; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > .hem-vem { grid-row: 1; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > h2 { grid-row: 2; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > .hem-ingress { grid-row: 3; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > .hem-cta { grid-row: 4; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-nu { grid-column: 2; grid-row: 1 / span 2; }
+  html:not(.overlay-output) #view .hem-topp.hem-live > .hem-halsning > .hem-koppl { grid-column: 2; grid-row: 3 / span 2; align-self: start;
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+}
+/* Hem på telefon: Din historik hade 24 px indrag (egen regel) medan de andra korten har 16. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .hem-panel.alltime { padding: 18px 16px; }
+}
+/* Action & Event: utan Actions står en mening med en länk i statusraden, inte en sifferruta utan siffra. */
+html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips { flex: 1; width: auto; margin: 0; padding: 14px 0 14px 20px; border-left: 1px solid #302536;
+  font-size: var(--natt-text-sm); line-height: 1.45; color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips a { color: var(--natt-text); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .ae-workspace .ae-health:has(.ae-health-tips) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips { grid-column: 1 / -1; padding: 10px 0 13px; border-left: 0; border-top: 1px solid #302536; }
+}
+/* Körloggen: verktygsraden (Töm loggen + raden om de senaste händelserna) är dold medan loggen är tom. */
+html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar[hidden] { display: none; }
+/* Scenrutorna har meningar i stället för tillståndsord ("Inte öppnad i OBS ännu", "Inga Actions
+   kopplade"); rutan är bred nog för att de står på en rad var. */
+html:not(.overlay-output) .hem-scener { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+
+/* ---- Granskningen 2026-12-03, femte varvet (bara skärmdumpar) ------------------------------- */
+/* Sidhuvudet: "Du är inte live just nu" och sidans namn ("Action & Event") stod direkt efter
+   varandra som en mening. En tunn linje och luft skiljer läget från sidans namn. */
+html:not(.overlay-output) main > header > .natt-lage ~ div:not(.head-actions) h1#title { padding-left: 18px; border-left: 1px solid var(--natt-kant-stark); line-height: 20px; }
+/* Hem: telefonens skärm hade en rosa och en lila ton i bakgrunden. Nu samma mörka kamerabotten som
+   startsidans telefon, och etiketten EXEMPEL på samma ställe som där: uppe till vänster, ovanför
+   målet (9,5 % ned på skärmen, 12 px in). */
+html:not(.overlay-output) .hem-skarm { background: radial-gradient(ellipse at 50% 30%, var(--natt-yta-3) 0, var(--natt-falt) 62%); }
+html:not(.overlay-output) .hem-telefon-etikett { top: 9.5%; bottom: auto; }
+/* Kontots rad: "Kontrollerar konto…" blinkade fram i varje bild fast kontrollen oftast är klar på
+   under en sekund. Raden syns först efter 1,5 s (och töms efter 6 s utan svar, studio-natt.js). */
+html:not(.overlay-output) aside .user #accountPlan { animation: nattKontoVanta 1.5s step-end; }
+@keyframes nattKontoVanta { from, to { visibility: hidden; } }
+
+/* ---- Granskningen 2026-12-03, sjätte varvet (bara skärmdumpar) ------------------------------- */
+/* Hem: spalterna under hälsningen slutade på olika höjd (880 mot 858). Rutnätet sträcker spalterna
+   lika höga, och sista panelen i varje spalt fyller ut till samma nederkant. */
+@media (min-width: 961px) {
+  html:not(.overlay-output) .hem-rutnat { align-items: stretch; }
+  html:not(.overlay-output) .hem-kol > :last-child { flex-grow: 1; }
+}
+/* Hem: telefonens nedre tredjedel var helt svart. Där står nu exemplets chatt — en rad per gåva
+   (studio-natt.js) — och TikToks skrivfält, som i startsidans telefon. */
+html:not(.overlay-output) .hem-telefon-chatt { position: absolute; left: 12px; right: 40px; bottom: 46px; z-index: 1; margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; line-height: 1.3; color: #ffd2dc; text-shadow: 0 1px 3px #000; }
+html:not(.overlay-output) .hem-telefon-chatt li { animation: hemChatt .18s ease-out; }
+html:not(.overlay-output) .hem-telefon-chatt b { color: #c9c2ce; font-weight: 600; }
+@keyframes hemChatt { from { opacity: 0; transform: translateY(6px); } }
+html:not(.overlay-output) .hem-telefon-botten { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; }
+html:not(.overlay-output) .hem-telefon-botten span { display: block; padding: 7px 11px; border-radius: 16px; font-size: 11.5px; color: var(--natt-dov); background: rgba(255, 255, 255, .1); }
+@media (prefers-reduced-motion: reduce) { html:not(.overlay-output) .hem-telefon-chatt li { animation: none; } }
+/* Action & Event: "Inget kopplat ännu" stod ensam längst till höger, nere vid ingressens baslinje.
+   Den står nu på samma vänsterlinje som rubriken och ingressen, direkt under dem. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .ae-workspace .ae-hero { flex-direction: column; align-items: flex-start; gap: 14px; }
+  html:not(.overlay-output) #view .ae-workspace .ae-hero-side { align-items: flex-start; min-width: 0; }
+}
+/* Action & Event på telefon: exemplet under tomlägets mening bröts jämnt i en smal spalt mitt i ett
+   brett kort. Nu fyller raderna kortets bredd. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .ae-empty-state > :is(.ae-empty-exempel, [data-tom]) { text-wrap: pretty; max-width: none; }
+}
+
+/* ---- Granskningen 2026-12-03, sjunde varvet (bara skärmdumpar) ------------------------------- */
+/* Hem: panelerna i de två spalterna hade olika höjd, så underkanterna möttes aldrig (Din historik
+   slutade vid 517 och Dina widgetar vid 533, och så vidare nedåt). Spalterna löses upp i ett
+   rutnät med tre gemensamma rader: varje rad är lika hög i båda spalterna och panelerna sträcks
+   till den. Vänster spalts paneler står kvar till vänster och höger spalts till höger, i samma
+   ordning som förut. */
+@media (min-width: 961px) {
+  html:not(.overlay-output) .hem-rutnat { grid-auto-flow: row dense; align-items: stretch; }
+  html:not(.overlay-output) .hem-rutnat > .hem-kol { display: contents; }
+  html:not(.overlay-output) .hem-rutnat > .hem-kol:first-child > * { grid-column: 1; }
+  html:not(.overlay-output) .hem-rutnat > .hem-kol:last-child > * { grid-column: 2; }
+  html:not(.overlay-output) .hem-rutnat > .hem-kol > * { min-width: 0; }
+}
+/* Hem under LIVE: kopplingarna (TikTok, VYRA Desktop, Overlay, OBS) bröts ojämnt 2 + 1 + 1 i den
+   smala högerspalten. Nu ett rutnät två och två med lika breda rutor: namnet överst, läget under, och
+   knappen (Välj, Koppla) till höger i rutan. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .hem-topp.hem-live > .hem-halsning > .hem-koppl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span {
+    display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px;
+    align-items: center; align-content: center; min-width: 0; min-height: 58px; padding: 10px 12px; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > i { grid-column: 1; grid-row: 1; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > b { grid-column: 2; grid-row: 1; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > em { grid-column: 2; grid-row: 2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > button { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+}
+
+/* ---- Granskningen 2026-12-03, åttonde varvet (bara skärmdumpar) ------------------------------ */
+/* Hem: rubrikerna i högerspalten stod 4 px lägre än i vänster (12 px på telefon), för att knapparna
+   "Öppna Layout" och "Alla regler" är högre än rubriken och sköt upp rubrikradens höjd. Knappen
+   står nu mitt för rubriken med negativ marginal och styr inte radens höjd: rubrikraden är lika hög
+   i alla paneler (rubrikens egen rad), och avståndet till brödtexten är detsamma. På telefon, där
+   knappen är 44 px (vyra-hig.css), är rubrikraden 32 px i alla paneler så att knappen inte når
+   panelens kant. */
+html:not(.overlay-output) #view .hem-rubrik > .hem-knapp { margin-block: -6px; }
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .hem-rubrik { min-height: 32px; }
+  html:not(.overlay-output) #view .hem-rubrik > .hem-knapp { margin-block: -6px; }
+}
+/* Bara Din historik hade en linje under rubriken (linjen skiljer siffrorna från meningen under dem).
+   Utan siffror står meningen direkt under rubriken som i de andra panelerna, utan linje. */
+html:not(.overlay-output) #view .hem-panel.alltime:has(.alltime-stats[hidden]) [data-alltime-note] { padding-top: 0; border-top: 0; }
+/* Meningen i Din historik var dessutom svagare än tomlägena i de andra panelerna (opacity .6 i
+   studio.css ovanpå samma färg). Samma ton som de andra. */
+html:not(.overlay-output) #view .hem-panel [data-alltime-note] { opacity: 1; }
+/* Dina trognaste givare: tomlägets mening hade 18 px egen luft ovanför (overview-premium.css), så
+   avståndet rubrik → brödtext var 34 px mot 16 i de andra panelerna. */
+html:not(.overlay-output) #view .hem-panel .toppgivare-tom { padding: 0; }
+/* Kopplingarna på telefon: raderna med knapp (Välj, Koppla) var 60 px och de utan 52, för att
+   knappen är 44 px hög. Alla rader är nu lika höga. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .hem-koppl.live-status > span { min-height: 60px; }
+}
+/* Rosa knappar: ingen mörkrosa textskugga (skuggan under knappen är borta i --natt-knapp-rosa-skugga). */
+html:not(.overlay-output) :is(#view, body > dialog) :is(button.primary, .btn-primary, .primary.big, #testGift, .owg-add, .hem-knapp.rosa):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) { text-shadow: none !important; }
+
+/* ---- Granskningen 2026-12-03, nionde varvet (bara skärmdumpar) ------------------------------- */
+/* Hem under LIVE: "Just nu" och kopplingarna började 46 px längre in än korten under (976 mot 930).
+   Topprutnätet har nu samma spalter som rutnätet under (7fr 5fr, 22 px mellan), så högerspalten har
+   en vänsterkant hela vägen ned. Under 961 px är rutnätet under en spalt, och då gäller det gamla. */
+@media (min-width: 961px) {
+  html:not(.overlay-output) .hem-topp.hem-live { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 22px; }
+}
+/* Kopplingarna hade två former: offline namn och läge på en rad med knappen inne i raden, under LIVE
+   namnet över läget. Nu samma form i båda: rutor två och två, lika breda, namnet överst, läget under
+   och knappen (Koppla, Välj, Ladda ner) till höger i rutan. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .hem-topp .hem-koppl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html:not(.overlay-output) #view .hem-topp:not(.hem-live) .hem-koppl { max-width: 560px; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span {
+    display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px;
+    align-items: center; align-content: center; min-width: 0; min-height: 58px; padding: 10px 12px; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span > i { grid-column: 1; grid-row: 1; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span > b { grid-column: 2; grid-row: 1; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span > em { grid-column: 2; grid-row: 2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span > button { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+  /* Utan läge (TikTok innan den kopplats) står namnet och pricken mitt i rutan, inte i övre raden. */
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span:not(:has(> em)) > :is(i, b) { grid-row: 1 / span 2; }
+}
+/* Hem-telefonen: samma föremål som startsidans telefon — mörk kant, en vanlig skugga under, ingen
+   ljus ring och inget sken bakom. Högerkanten står i linje med korten under (1352 mot 1395). Överst
+   @dinkanal och LIVE som i startsidans telefon; raden visas först när overlayn ritat sin första gåva
+   (studio-natt.js). */
+html:not(.overlay-output) .hem-topp::before { display: none; }
+html:not(.overlay-output) .hem-telefon { justify-items: end; }
+html:not(.overlay-output) .hem-telefon-skal { background: var(--natt-telefon-kant); box-shadow: var(--natt-telefon-skugga); }
+html:not(.overlay-output) .hem-telefon-topp { position: absolute; left: 10px; right: 10px; top: 12px; z-index: 2; display: flex; align-items: center; gap: 6px; color: #fff; }
+html:not(.overlay-output) .hem-telefon-topp[hidden] { display: none; }
+html:not(.overlay-output) .hem-tt-avatar { flex: none; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--natt-neon), var(--natt-telefon-bla)); border: 2px solid #fff; }
+html:not(.overlay-output) .hem-tt-namn { display: flex; flex-direction: column; line-height: 1.15; padding: 3px 8px 3px 6px; border-radius: 14px; background: rgba(0, 0, 0, .35); }
+html:not(.overlay-output) .hem-tt-namn b { font-size: 10.5px; font-weight: 700; }
+html:not(.overlay-output) .hem-tt-namn small { font-size: 9px; color: #ddd; }
+html:not(.overlay-output) .hem-tt-live { margin-left: auto; padding: 4px 6px; border-radius: 4px; font: 800 9.5px/1 var(--natt-font); letter-spacing: .04em; background: var(--natt-neon); }
+html:not(.overlay-output) .hem-telefon-etikett { top: calc(12px + 30px + 8px); }
+/* Sidomenyn: Support, Guide och Inställningar stod 34 px isär mot 25 px i menyn ovanför. Samma rad
+   och samma mellanrum. Mobilmenyn (vy-mobil, 44 px rader) rörs inte. */
+html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom { gap: 1px; }
+html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom > :is(button, .sidebar-feedback-cta) { padding: 3px 12px; }
+html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom > .user { margin-top: 9px; }
+
+/* ---- Granskningen 2026-12-03, beslut 2 (bara skärmdumpar) ----------------------------------- */
+/* Toasten stod bakom flikraden på telefon (y 594–644 av 664 på iPhone 14; flikraden börjar på 605).
+   Den står nu ovanför flikraden, över hela bredden med sidans marginal, och ovanpå den i z-led om
+   ett ark skulle ligga där. studio.css och styles.css ger den right/bottom 20–22 px. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) .toast {
+    left: 16px; right: 16px; z-index: 3150; pointer-events: none;   /* dold toast (opacity 0) får aldrig ta ett tryck */
+    bottom: calc(var(--natt-flikrad-hojd) + var(--natt-flyt-luft) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Toasten är ett meddelande, inte en del av ett kort (beslut 3): egen ljusare yta, vit text och en
+   ring och skugga från tokens. På datorn står den överst i mitten, strax under sidhuvudet. Nere till
+   höger låg den över kortens räknebrickor (Körloggens "0") och Hems nyhetskort; nedtill i mitten
+   täckte den "Läs allt nytt". Räknebrickorna sitter vid kortens högerkant, så mitten går fri.
+   Telefonens läge ovanför flikraden (ovan) står kvar. */
+html:not(.overlay-output) .toast {
+  padding: 12px 18px; border: 0; border-radius: var(--natt-radie-md); pointer-events: none;
+  background: var(--natt-toast-yta); box-shadow: var(--natt-toast-skugga);
+  color: var(--natt-text); font: 600 var(--natt-text-md)/1.4 var(--natt-font);
+}
+@media (min-width: 768px) {
+  html:not(.overlay-output) .toast {
+    left: 50%; right: auto; bottom: auto; top: calc(var(--verifiering-hojd, 0px) + var(--natt-sidhuvud-hojd) + var(--natt-flyt-luft));
+    z-index: 3150; max-width: min(560px, calc(100vw - 48px)); transform: translateX(-50%);
+  }
+}
+
+/* Inställningar: "Ladda ner för Windows" (auth-client.css: lila-rosa gradient, 34 px hög) är samma
+   sekundära knapp som Hems "Ladda ner" — samma åtgärd ser likadan ut överallt, och sidan har färre
+   rosa knappar. Höjd, luft och radie som "Aktivera" bredvid: 38 px på dator, 44 px på telefon. */
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; box-sizing: border-box;
+  border: 0; border-radius: var(--natt-radie-knapp); font: 600 13px var(--natt-font);
+  background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-text);
+}
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp:hover { filter: brightness(1.14); }
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp[aria-disabled="true"] { color: var(--natt-svag); filter: none; }
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp { min-height: 44px; }
+}
+
+/* Action & Event: "＋ Koppla Event" var lika rosa som "＋ Skapa Action" fast det inte fanns någon
+   Action att koppla. Utan Actions är den en sekundär knapp; ett klick svarar "Skapa en Action först"
+   (action-event.js eventModal). Tomläget i Actions-kortet är det som avgör — :has() på kortlistan,
+   inte på body. */
+html:not(.overlay-output):not(#natt) #view .ae-simple-flow:has(> .ae-actions-card > .ae-empty-state) #newAeEventCard {
+  background: var(--natt-knapp) !important; box-shadow: var(--natt-knapp-skugga) !important;
+  color: var(--natt-text) !important; text-shadow: none;
+}
+
+/* Action & Event på dator och telefon: knappen stod uppe till vänster och den tomma texten centrerad
+   100–150 px längre ned, i ett kort med ~300 px tom yta. Nu en grupp på kortets vänsterlinje:
+   meningen, exemplet, knappen och sist startpaketets textlänk. Tomläget släpper sin egen låda
+   (display: contents) så att verktygsraden kan stå mellan exemplet och länken. */
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae-empty-state) {
+  display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 20px;
+}
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae-empty-state) > header { align-self: stretch; }
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state { display: contents; }
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > [data-tom] {
+  order: 1; margin: 18px var(--ae-tom-indrag) 4px; text-align: left; max-width: 520px;
+}
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > .ae-empty-exempel {
+  order: 2; margin: 0 var(--ae-tom-indrag) 14px; text-align: left; max-width: 520px;
+}
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae-empty-state) > .ae-actions-toolbar {
+  order: 3; margin: 0; padding: 0 var(--ae-tom-indrag);
+}
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > :not([data-tom]):not(.ae-empty-exempel) {
+  order: 4; margin: 12px var(--ae-tom-indrag) 0;
+}
+
+/* ---- Granskningen 2026-12-03, beslut 3 (bara skärmdumpar) ----------------------------------- */
+/* Action & Event: efter "＋ Koppla Event" utan Actions fick Events-kortet en röd ram. Det var
+   design-system.css .card:hover (--border-active, !important) — musen stod kvar över kortet, och
+   ramen lästes som ett fel på Events fast meddelandet gällde Actions. Korten byter inte kant vid
+   hovring. I stället pekar studio-natt.js ut "＋ Skapa Action" med en ring en stund. */
+html:not(.overlay-output) #view .ae-workspace .card:hover { border-color: var(--border-subtle) !important; }
+html:not(.overlay-output):not(#natt) #view .ae-workspace #newAeAction[data-natt-pekar] {
+  box-shadow: 0 0 0 3px var(--natt-yta-1), 0 0 0 5px var(--natt-neon) !important;
+}
+/* Körloggens tomtext: samma storlek, vikt och vänsterlinje (18 px från kortets kant) som tomtexterna
+   i Actions- och Events-korten. action-event.css gav den 12 px och 20 px indrag (12 px på telefon). */
+html:not(.overlay-output) #view .ae-work-columns .ae-logg-lista:has(> .ae-logg-tom:only-child) { padding: 0 var(--ae-tom-indrag) 6px; }
+html:not(.overlay-output) #view .ae-work-columns .ae-logg-tom {
+  padding: 18px 0 14px; font-size: var(--natt-text-md); font-weight: 620; line-height: 1.45; color: var(--natt-text); text-wrap: pretty;
+}
+
+/* ---- Granskningen 2026-12-03, beslut 4 (bara skärmdumpar) ----------------------------------- */
+/* Tomtexterna i Action & Event står på korthuvudets vänsterlinje: 18 px, och 15 px under 520 px där
+   action-event.css ger .ae-work-columns header padding 15px (på iPhone 14 stod texten 3 px innanför
+   "Actions" och "Events"). */
+html:not(.overlay-output) #view .ae-workspace { --ae-tom-indrag: 18px; }
+@media (max-width: 520px) { html:not(.overlay-output) #view .ae-workspace { --ae-tom-indrag: 15px; } }
+/* På telefon bröt text-wrap: pretty "Inga Events ännu. Koppla ett Event till en Action." en rad för
+   tidigt ("till / en Action."). Vanlig radbrytning: raden fylls innan den bryts. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .ae-workspace :is(.ae-empty-state > :is([data-tom], .ae-empty-exempel), .ae-logg-tom) { text-wrap: wrap; }
+}
+
+/* Toasten såg ut som en knapp (samma grå fyllning, radie och skugga). Nu ett meddelande: platt yta,
+   mindre radie, en smal vänsterkant och en liten statusikon. Koden skiljer inte på fel och info —
+   allt går genom samma toast(text) i studio.js — så kanten är neutral. Visningstiden är studio.js
+   1,7 s; tests/browser/desktop-nedladdning.browser.test.js kräver att toasten är borta inom 3 s. */
+html:not(.overlay-output) .toast {
+  display: flex; align-items: center; gap: 10px; padding: 11px 16px 11px 14px; border-radius: var(--natt-radie-sm);
+  background: var(--natt-toast-yta); box-shadow: inset 3px 0 0 var(--natt-toast-kant), var(--natt-toast-skugga);
+}
+html:not(.overlay-output) .toast::before {
+  content: ""; flex: none; width: 16px; height: 16px; background: var(--natt-toast-kant);
+  -webkit-mask: var(--natt-toast-ikon) center / contain no-repeat; mask: var(--natt-toast-ikon) center / contain no-repeat;
+}
+
+/* Inställningar: "Hantera abonnemang" var den enda sekundärknappen i normal vikt. Bara stilen. */
+html:not(.overlay-output) #view .settings-page #hanteraAbonnemang { font-weight: 600; }
