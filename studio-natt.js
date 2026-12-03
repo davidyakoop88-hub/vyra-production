@@ -178,8 +178,25 @@
     if (t.closest('[data-hem-anslut]')) { e.preventDefault(); const k = document.querySelector('.head-actions .connect'); if (k) k.click(); return; }
     if (t.closest('[data-hem-nytt]')) { e.preventDefault(); if (window.VyraMeny && window.VyraMeny.oppnaNytt) window.VyraMeny.oppnaNytt(); return; }
     const flik = t.closest('[data-natt-flik]');
-    if (flik) { e.preventDefault(); flikVal(flik.dataset.nattFlik); }
+    if (flik) { e.preventDefault(); flikVal(flik.dataset.nattFlik); return; }
+    if (t.closest('#newAeEventCard')) pekaPaSkapaAction();
   });
+
+  // Action & Event: "＋ Koppla Event" utan Actions svarar "Skapa en Action först" (action-event.js
+  // eventModal). Svaret gäller Actions-kortet, så det är "＋ Skapa Action" som pekas ut — en ring en
+  // stund, och knappen rullas fram om den ligger utanför fönstret (på telefon står den en skärm upp).
+  // Klicket i sig rörs inte: action-event.js bindning ger toasten som förut.
+  let pekarTimer = 0;
+  function pekaPaSkapaAction() {
+    if (!document.querySelector('#view .ae-actions-card > .ae-empty-state')) return;
+    const k = document.querySelector('#view .ae-actions-card #newAeAction');
+    if (!k) return;
+    k.setAttribute('data-natt-pekar', '');
+    const r = k.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > innerHeight - 80) k.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    clearTimeout(pekarTimer);
+    pekarTimer = setTimeout(() => k.removeAttribute('data-natt-pekar'), 2400);
+  }
 
   /* ---- 3. Flikraden på telefon ----------------------------------------------------------------- */
   const FLIKAR = [['hem', 'Hem', 'view:home'], ['live', 'LIVE', 'extra:liveControl'], ['overlay', 'Overlay', 'view:overlay'], ['mer', 'Mer', '']];

@@ -293,6 +293,97 @@ test('Hem utan natverk erbjuder Ladda ner och sager arligt nar nedladdningen int
   } finally { await context.close(); await rigg.stang() }
 });
 
+// ---- Prov 7d · beskedet syns, och sidan star still -----------------------------------------------
+// Granskningen 2026-12-03 (beslut 2, bara skarmdumpar): pa iPhone 14 lag toasten bakom flikraden
+// (y 594–644 av 664, flikraden fran 605), och pa datorn sag sidan ut att ha rullat 32 px efter
+// klicket. Det andra var granskningsskriptets egen scrollIntoView({ block: 'center' }) — klicket
+// rullar ingenting, och provet haller det sant. Ett riktigt musklick, inte ett syntetiskt event:
+// det ar musklicket som flyttar fokus.
+// iPhone 14 som Playwright beskriver den, utskriven: tests/browser-rigg.test.js kraver att
+// webblasaren bara nas via tests/helpers/webblasare.js (samma som lagerlista.browser.test.js).
+const IPHONE_14 = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1',
+  viewport: { width: 390, height: 664 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
+for (const [enhet, opt] of [
+  ['dator', { viewport: { width: 1440, height: 900 } }],
+  ['iPhone 14', IPHONE_14],
+]) {
+  test(`Hem: beskedet efter Ladda ner syns helt och sidan rullar inte (${enhet})`, { skip, timeout: 120000 }, async () => {
+    const rigg = await servera();
+    const context = await browser.newContext(opt);
+    const page = await context.newPage();
+    try {
+      await page.goto(`${rigg.bas}/studio.html`, { waitUntil: 'load', timeout: 90000 });
+      await page.evaluate(() => new Promise(r => setTimeout(r, 3200)));
+      const rullat = () => page.evaluate(() => [document.scrollingElement, ...document.querySelectorAll('main, #view')]
+        .map(el => el.scrollTop).join(','));
+      const fore = await rullat();
+      await page.click('#view .hem-koppl [data-ladda-desktop]');
+      await page.waitForFunction(() => document.querySelector('.toast.show'), null, { timeout: 10000 });
+      await page.waitForTimeout(400);   // toastens overgang (.25 s) ar klar
+      assert.equal(await rullat(), fore, 'sidan rullade av klicket');
+      const m = await page.evaluate(() => {
+        const t = document.querySelector('.toast').getBoundingClientRect();
+        const f = document.querySelector('.natt-flikar');
+        const fr = f && getComputedStyle(f).display !== 'none' ? f.getBoundingClientRect() : null;
+        const cs = getComputedStyle(document.querySelector('.toast'));
+        const [r, g, b] = cs.color.match(/\d+/g).map(Number);
+        return { text: document.querySelector('.toast').textContent.trim(), topp: t.top, botten: t.bottom,
+          vanster: t.left, hoger: t.right, B: innerWidth, H: innerHeight, flikTopp: fr ? fr.top : null,
+          ljus: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, yta: cs.backgroundImage,
+          sidhuvud: document.querySelector('main > header').getBoundingClientRect().bottom };
+      });
+      assert.equal(m.text, FEL_SVARAR);
+      assert.ok(m.topp >= 0 && m.botten <= m.H && m.vanster >= 0 && m.hoger <= m.B,
+        `toasten star utanfor fonstret: ${JSON.stringify(m)}`);
+      // Beslut 3: ljusgra text pa mork botten lastes som en del av ett kort. Vit text, egen yta.
+      assert.ok(m.ljus > 0.9, `toastens text ar for dov (ljushet ${m.ljus.toFixed(2)})`);
+      assert.notEqual(m.yta, 'none', 'toasten ska ha en egen yta (--natt-toast-yta)');
+      if (enhet === 'dator') {
+        // Nere till hoger lag den over kortens raknebrickor (Korloggens "0"). Nu overst i mitten, under sidhuvudet.
+        assert.ok(Math.abs((m.vanster + m.hoger) / 2 - m.B / 2) <= 2,
+          `toasten ska sta i mitten pa datorn: ${Math.round(m.vanster)}–${Math.round(m.hoger)} av ${m.B}`);
+        assert.ok(m.topp >= m.sidhuvud, `toasten (${m.topp}) ska sta under sidhuvudet (${m.sidhuvud})`);
+      }
+      if (enhet !== 'dator') {
+        assert.notEqual(m.flikTopp, null, 'kontrollmatning: flikraden ska synas pa telefon');
+        assert.ok(m.botten <= m.flikTopp - 8,
+          `toastens nederkant (${m.botten}) ska ligga ovanfor flikradens overkant (${m.flikTopp})`);
+      }
+    } finally { await context.close(); await rigg.stang() }
+  });
+}
+
+// ---- Prov 7e · samma atgard ser likadan ut overallt ---------------------------------------------
+// Beslut 3: "Ladda ner för Windows" i Installningar var forst lila-rosa (auth-client.css), sedan
+// rosa — en tredje rosa knapp pa sidan, 34 px hog mot 38 i "Aktivera". Pa Hem ar samma nedladdning
+// en gra sekundar knapp. Nu: sekundar, och samma hojd och radie som sidans andra knappar.
+for (const [enhet, opt, minHojd] of [['dator', { viewport: { width: 1440, height: 900 } }, 38], ['iPhone 14', IPHONE_14, 44]]) {
+  test(`Installningar: Ladda ner for Windows ar en sekundar knapp i sidans storlek (${enhet})`, { skip, timeout: 120000 }, async () => {
+    const rigg = await servera();
+    const context = await browser.newContext(opt);
+    const page = await context.newPage();
+    try {
+      await page.goto(`${rigg.bas}/studio.html`, { waitUntil: 'load', timeout: 90000 });
+      await page.evaluate(() => new Promise(r => setTimeout(r, 3200)));
+      await tillVy(page, 'settings');
+      await page.waitForTimeout(800);
+      const m = await page.evaluate(() => {
+        const k = document.querySelector('.settings-page .desktop-nedladdning-knapp');
+        const spara = document.querySelector('.settings-page > .primary');
+        if (!k || !spara) return { saknas: true };
+        const a = getComputedStyle(k), s = getComputedStyle(spara);
+        return { yta: a.backgroundImage, hojd: k.getBoundingClientRect().height, radie: a.borderRadius, sparaRadie: s.borderRadius,
+          sparaHojd: spara.getBoundingClientRect().height };
+      });
+      assert.ok(!m.saknas, 'kontrollmatning: raden och Spara ska finnas');
+      assert.doesNotMatch(m.yta, /255, 46, 99|146, 53, 237/, `knappen ar rosa eller lila: ${m.yta}`);
+      assert.match(m.yta, /58, 50, 65/, `knappen ska ha --natt-knapp som Hems Ladda ner: ${m.yta}`);
+      assert.ok(m.hojd >= minHojd && m.hojd >= m.sparaHojd, `knappen ar ${m.hojd} px hog — Spara ar ${m.sparaHojd}, kravet ${minHojd}`);
+      assert.equal(m.radie, m.sparaRadie, 'samma radie som Spara');
+    } finally { await context.close(); await rigg.stang() }
+  });
+}
+
 // ---- Prov 7b · klicket forsoker igen ------------------------------------------------------------
 // En knapp som bara visar ett felbesked vore samma dod knapp i ny dräkt. Kravet: klicket hamtar
 // metadatan pa nytt, och kommer servern tillbaka galler de vanliga grindarna. Overifierad med
