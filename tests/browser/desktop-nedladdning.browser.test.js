@@ -49,15 +49,17 @@ const VERIFIERAD = { status: 200, kropp: { ok: true, csrfToken: 'mock-csrf-token
   workspaces: [{ id: 'ws-mock', name: 'Mock-arbetsyta', slug: 'mock' }] } };
 
 async function studion({ fel = {}, verifierad = true, logg = null } = {}) {
-  const rigg = await servera({ backend: true, logg, fel: Object.assign(
+  // 'svar' lamnas ut sa att ett prov kan byta ett svar mitt i (mocken laser kartan vid varje anrop).
+  const svar = Object.assign(
     { 'GET /api/downloads/windows': META },
     verifierad ? { 'GET /api/auth/me': VERIFIERAD } : {},
-    fel) });
+    fel);
+  const rigg = await servera({ backend: true, logg, fel: svar });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto(`${rigg.bas}/studio.html`, { waitUntil: 'load' });
   await page.evaluate(() => new Promise(r => setTimeout(r, 2600)));
-  return { rigg, context, page, stang: async () => { await context.close(); await rigg.stang() } };
+  return { rigg, svar, context, page, stang: async () => { await context.close(); await rigg.stang() } };
 }
 
 // Sidonavigeringen ar <button data-view> och <button data-extra> — inte lankar. Forsta
@@ -206,10 +208,21 @@ test('utan premium stoppas nedladdningen med skalet', { skip, timeout: 90000 }, 
   } finally { await s.stang() }
 });
 
-// ---- Prov 7 · nar nedladdningen inte ar publicerad ----------------------------------------------
-test('opublicerad nedladdning sags rakt ut och handlingen ar inaktiv', { skip, timeout: 90000 }, async () => {
-  const s = await studion({ fel: { 'GET /api/downloads/windows': { status: 503,
-    kropp: { ok: false, error: 'Desktopversionen är inte publicerad ännu' } } } });
+// ---- Prov 7 · nar metadatan inte gar att hamta -------------------------------------------------
+// FORE 2026-12-03 kravde provet motsatsen: raden skulle saga "publiceras snart" och knappen vara
+// inaktiv. Davids beslut: "VYRA Desktop finns att ladda ner." Utan metadata (inget natverk,
+// provriggen, en server som svarar 503) motsade "publiceras snart" sidhuvudets knapp och
+// startsidan. Det nya kontraktet ar lika strangt men omvant:
+//   * ingenstans i Installningar, Hem eller sidhuvudet beskrivs Desktop som kommande,
+//   * handlingen star kvar som "Ladda ner" och ser inte inaktiv ut,
+//   * ett klick som fortfarande inte nar servern stoppas och far ETT arligt besked, exakt
+//     FEL_SVARAR — inte serverns "inte publicerad", inte tystnad, ingen navigering.
+const FEL_SVARAR = 'Nedladdningen svarar inte just nu — försök igen om en stund';
+const KOMMER_SNART = /snart|kommer|publicera|inte publicerad|ännu inte/i;
+const NERE = { status: 503, kropp: { ok: false, error: 'Desktopversionen är inte publicerad ännu' } };
+
+test('utan metadata erbjuder Installningar och sidhuvudet Ladda ner, och ingenting sager "kommer snart"', { skip, timeout: 120000 }, async () => {
+  const s = await studion({ fel: { 'GET /api/downloads/windows': NERE } });
   try {
     await tillVy(s.page, 'settings');
     const m = await s.page.evaluate(`(() => {
@@ -217,15 +230,93 @@ test('opublicerad nedladdning sags rakt ut och handlingen ar inaktiv', { skip, t
       if (!el) return { saknas: true };
       ${RULLA}
       const k = el.querySelector('[data-ladda-desktop]');
+      const h = document.querySelector('header .head-actions [data-ladda-desktop]');
       return { text: el.textContent.replace(/\\s+/g, ' ').trim(), synlig: (${SYNLIG})(el),
-        inaktiv: k ? k.getAttribute('aria-disabled') === 'true' : null };
+        knapp: k ? k.textContent.trim() : null,
+        inaktiv: k ? k.getAttribute('aria-disabled') === 'true' : null,
+        huvudInaktiv: h ? h.getAttribute('aria-disabled') === 'true' : null,
+        huvudTitel: h ? h.title : null };
     })()`);
     assert.ok(!m.saknas, 'raden ska finnas aven nar metadata inte gar att hamta');
     assert.equal(m.synlig.ok, true, `raden syns inte (${m.synlig.skal})`);
-    assert.equal(m.inaktiv, true,
-      'en handling som inte kan gora nagot ska inte se ut som en som kan');
-    assert.match(m.text, /publiceras|inte publicerad/i,
-      `raden ska saga varfor — "${m.text.slice(0, 140)}"`);
+    assert.equal(m.knapp, 'Ladda ner för Windows');
+    assert.equal(m.inaktiv, false, 'Desktop finns — knappen ska inte se inaktiv ut');
+    assert.equal(m.huvudInaktiv, false, 'sidhuvudets knapp ska inte heller se inaktiv ut');
+    assert.doesNotMatch(m.text, KOMMER_SNART, `raden beskriver Desktop som kommande: "${m.text.slice(0, 140)}"`);
+    assert.doesNotMatch(String(m.huvudTitel), KOMMER_SNART, `verktygstipset: "${m.huvudTitel}"`);
+    assert.match(m.text, /Windows 10\/11/, `raden ska fortfarande saga vad den ar — "${m.text.slice(0, 140)}"`);
+
+    // Klicket: fortfarande nere -> stoppat, ett arligt besked, ingen navigering. Bade raden och
+    // sidhuvudet, eftersom de ar samma vag.
+    for (const valjare of ['[data-desktop-nedladdning] [data-ladda-desktop]', 'header .head-actions [data-ladda-desktop]']) {
+      const fore = await s.page.evaluate(() => location.href);
+      const k = await klickaUtanNavigering(s.page, valjare);
+      assert.ok(!k.saknas, `${valjare} saknas`);
+      assert.equal(k.stoppad, true, `${valjare}: klicket ska stoppas nar servern inte svarar`);
+      assert.equal(k.besked, FEL_SVARAR, `${valjare}: fel besked — fick "${k.besked}"`);
+      assert.equal(await s.page.evaluate(() => location.href), fore, `${valjare}: sidan navigerade`);
+    }
+  } finally { await s.stang() }
+});
+
+// ---- Prov 7c · Hem utan natverk ----------------------------------------------------------------
+// Det var Hem som bytte knappen mot "publiceras snart" (studio-natt.js desktopPaHem). Mocken ovan
+// rapporterar Desktop som igang, sa Hem visar ingen knapp dar — har kors studion utan backend
+// (alla /api/ svarar 404), precis som utan natverk.
+test('Hem utan natverk erbjuder Ladda ner och sager arligt nar nedladdningen inte svarar', { skip, timeout: 120000 }, async () => {
+  const rigg = await servera();
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${rigg.bas}/studio.html`, { waitUntil: 'load', timeout: 90000 });
+    await page.evaluate(() => new Promise(r => setTimeout(r, 3200)));
+    const hem = await page.evaluate(() => {
+      const rad = document.querySelector('#view .hem-koppl');
+      if (!rad) return { saknas: true };
+      const k = rad.querySelector('[data-ladda-desktop]');
+      return { text: rad.textContent.replace(/\s+/g, ' ').trim(), knapp: k ? k.textContent.trim() : null };
+    });
+    assert.ok(!hem.saknas, 'kontrollmatning: Hem ska ha kopplingsraden');
+    assert.equal(hem.knapp, 'Ladda ner', `Hem ska erbjuda "Ladda ner" — raden: "${hem.text.slice(0, 160)}"`);
+    assert.doesNotMatch(hem.text, KOMMER_SNART, `Hem beskriver Desktop som kommande: "${hem.text.slice(0, 160)}"`);
+    const fore = await page.evaluate(() => location.href);
+    const k = await klickaUtanNavigering(page, '#view .hem-koppl [data-ladda-desktop]');
+    assert.equal(k.stoppad, true, 'klicket ska stoppas nar servern inte svarar');
+    assert.equal(k.besked, FEL_SVARAR, `fel besked — fick "${k.besked}"`);
+    assert.equal(await page.evaluate(() => location.href), fore, 'sidan navigerade');
+    // Raden ritas om efter klicket (vybyte) — knappen ska fortfarande sta kvar.
+    const efter = await page.evaluate(() => {
+      const k = document.querySelector('#view .hem-koppl [data-ladda-desktop]');
+      return k ? k.textContent.trim() : null;
+    });
+    assert.equal(efter, 'Ladda ner', 'knappen forsvann efter ett misslyckat forsok');
+  } finally { await context.close(); await rigg.stang() }
+});
+
+// ---- Prov 7b · klicket forsoker igen ------------------------------------------------------------
+// En knapp som bara visar ett felbesked vore samma dod knapp i ny dräkt. Kravet: klicket hamtar
+// metadatan pa nytt, och kommer servern tillbaka galler de vanliga grindarna. Overifierad med
+// flit — da stoppas klicket med verifieringsbeskedet i stallet for att navigera (PROVEN
+// NAVIGERAR ALDRIG), och det beskedet kan bara komma om omforsoket lyckades.
+test('klick nar metadatan saknades hamtar den igen och foljer sedan grindarna', { skip, timeout: 120000 }, async () => {
+  const logg = [];
+  const s = await studion({ verifierad: false, logg, fel: { 'GET /api/downloads/windows': NERE } });
+  try {
+    await tillVy(s.page, 'settings');
+    const meta = () => logg.filter(r => /\/api\/downloads\/windows/.test(r.sokvag || r.url || r.path || '')).length;
+    const fore = meta();
+    assert.ok(fore >= 1, 'kontrollmatning: metadata ska ha hamtats en gang');
+    s.svar['GET /api/downloads/windows'] = META;
+    const k = await klickaUtanNavigering(s.page, '[data-desktop-nedladdning] [data-ladda-desktop]');
+    assert.equal(k.stoppad, true);
+    assert.equal(meta(), fore + 1, 'klicket ska ha hamtat metadatan pa nytt — exakt en gang');
+    assert.match(k.besked, /[Vv]erifiera/, `efter omforsoket galler grindarna — fick "${k.besked}"`);
+    const efter = await s.page.evaluate(() => {
+      const k = document.querySelector('[data-desktop-nedladdning] [data-ladda-desktop]');
+      return { forsok: k.hasAttribute('data-desktop-forsok'), inaktiv: k.getAttribute('aria-disabled') };
+    });
+    assert.equal(efter.forsok, false, 'nar servern svarat ar handlingen en vanlig lank igen');
+    assert.equal(efter.inaktiv, null);
   } finally { await s.stang() }
 });
 

@@ -20,9 +20,13 @@
 
   // Speglas av tests/fixtures/tomma-tillstand.js. Provet jamfor bada haller — sarar de sig
   // faller det, vilket ar meningen: rosten och handlingen ar ett beslut, inte en slump.
+  //
+  // automatik-actions och automatik-events STOD HAR till 2026-12-03 ("Skapa din första Action",
+  // "Koppla ditt första Event"). Davids beslut: ett tomläge har EN Skapa-knapp. Kortens egna
+  // "+ Skapa Action" (#newAeAction) och "+ Koppla Event" (#newAeEventCard) sitter redan i samma
+  // kort, synliga — en andra knapp med samma mål var en dubblett. Startpaketet nås via en textlänk
+  // i tomläget (action-snabbstart.js). Fixturen säger samma sak med 'enKnapp'.
   const HANDLINGAR = {
-    'automatik-actions': { etikett: 'Skapa din första Action', mal: '#newAeAction' },
-    'automatik-events': { etikett: 'Koppla ditt första Event', mal: '#newAeEventCard' },
     'automatik-timers': { etikett: 'Skapa din första timer', mal: '#newAeTimer' },
     'tts-special': { etikett: 'Lägg till användare', mal: '#ttsAddSpecial' },
     'handelser-tom': { etikett: 'Anslut TikTok LIVE', mal: '.connect' },

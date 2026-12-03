@@ -1079,6 +1079,10 @@
     'Aktivera': 'Enable',
     'Aktiverad': 'Enabled',
     'Ladda ner för Windows': 'Download for Windows',
+    // VYRA Desktop när versionsinformationen inte gick att hämta (Davids beslut 2026-12-03: aldrig
+    // "kommer snart" — knappen står kvar och ett misslyckat försök får ett ärligt besked).
+    'Windows 10/11 · behövs för OBS-scenstyrning': 'Windows 10/11 · needed for OBS scene control',
+    'Nedladdningen svarar inte just nu — försök igen om en stund': "The download isn't responding right now — try again in a moment",
     'Aktiva enheter': 'Active devices',
     'Avsluta enheter som du inte känner igen.': "End devices you don't recognize.",
     'Logga ut alla andra': 'Log out all others',
@@ -1625,7 +1629,7 @@
     'Du sänder nu': 'You are streaming now',
     'sänder': 'streaming',
     'Snabbval': 'Shortcuts',
-    'Hem': 'Home', 'Scener': 'Scenes', 'Mer': 'More', 'publiceras snart': 'coming soon', 'Notiser': 'Alerts',
+    'Hem': 'Home', 'Scener': 'Scenes', 'Mer': 'More', 'Notiser': 'Alerts',
     'God natt': 'Good night', 'God natt,': 'Good night,', 'God morgon': 'Good morning', 'God morgon,': 'Good morning,',
     'God dag': 'Good afternoon', 'God dag,': 'Good afternoon,', 'God kväll': 'Good evening', 'God kväll,': 'Good evening,',
     'Du är live': 'You are live', 'Du är live,': 'You are live,',

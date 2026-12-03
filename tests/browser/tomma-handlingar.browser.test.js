@@ -230,3 +230,87 @@ test('ingen handling finns utan att vara deklarerad i fixturen', { skip, timeout
       'handlingar utan post i fixturen: ' + odeklarerade.join(', '));
   } finally { await s.stang() }
 });
+
+// ---- Prov 6 - en knapp per tomlage (Davids beslut 2026-12-03) ----------------------------------
+// Actions-tomlaget bar tre knappar for samma sak ("+ Skapa Action", "Skapa din forsta Action",
+// "Borja med ett startpaket") och Events tva. Beslutet: EN tydlig Skapa-knapp. Provet ersatter
+// Prov 1-3 for de har tva nycklarna och ar lika strangt: knappen maste finnas, ga att na, bara
+// fixturens etikett och vara den ENDA synliga knappen i kortet — och ingen [data-tom-handling]
+// far ritas bredvid. Att en dubblett smyger tillbaka ar precis det provet ska fanga.
+const MED_EN_KNAPP = Object.entries(TOMMA).filter(([, d]) => d.enKnapp);
+
+test('tomlagen med en egen Skapa-knapp har exakt en knapp, och den gar att na', { skip, timeout: 300000 }, async () => {
+  assert.ok(MED_EN_KNAPP.length >= 2, 'kontrollmatning: fixturen ska deklarera Actions och Events med enKnapp');
+  const s = await oppnaStudio();
+  try {
+    const fel = [];
+    for (const [nyckel, def] of MED_EN_KNAPP) {
+      assert.ok(!def.handling, `${nyckel}: 'handling' och 'enKnapp' utesluter varandra`);
+      await tillVy(s.page, VY_FOR[nyckel]);
+      const m = await s.page.evaluate(`(() => {
+        const tom = document.querySelector('[data-tom="${nyckel}"]');
+        if (!tom) return { tomtSaknas: true };
+        const kort = tom.closest('${def.enKnapp.kort}');
+        if (!kort) return { kortSaknas: true };
+        const mal = kort.querySelector('${def.enKnapp.mal}');
+        const syns = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' };
+        const knappar = [...kort.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"]')]
+          .filter(syns).map(el => el.textContent.replace(/\\s+/g, ' ').trim() || el.value || el.id);
+        return { malSaknas: !mal, etikett: mal ? mal.textContent.replace(/\\s+/g, ' ').trim() : '',
+          synlig: mal ? (${NABAR})(mal) : null, knappar,
+          tomHandling: kort.querySelectorAll('[data-tom-handling]').length };
+      })()`);
+      if (m.tomtSaknas) { fel.push(`${nyckel}: det tomma tillstandet visas inte`); continue }
+      if (m.kortSaknas) { fel.push(`${nyckel}: ligger inte i ${def.enKnapp.kort}`); continue }
+      if (m.malSaknas) { fel.push(`${nyckel}: ${def.enKnapp.mal} finns inte i kortet`); continue }
+      if (m.etikett !== def.enKnapp.etikett) fel.push(`${nyckel}: knappen sager "${m.etikett}", fixturen "${def.enKnapp.etikett}"`);
+      if (!m.synlig.ok) fel.push(`${nyckel}: knappen gar inte att na (${m.synlig.skal})`);
+      if (m.tomHandling) fel.push(`${nyckel}: ${m.tomHandling} [data-tom-handling] ritad bredvid - en andra knapp for samma sak`);
+      if (m.knappar.length !== 1) fel.push(`${nyckel}: ${m.knappar.length} synliga knappar i kortet, beslutet ar en: ${JSON.stringify(m.knappar)}`);
+    }
+    assert.deepEqual(fel, [], 'tomlagen bryter mot en-knapp-beslutet:\n  ' + fel.join('\n  '));
+  } finally { await s.stang() }
+});
+
+// ---- Prov 7 - startpaketet nas via en textlank i tomlaget ---------------------------------------
+// Startpaketet forsvann inte — det blev en lank. Provet kraver att den ar en <a> (inte en
+// knapp), gar att na, bar fixturens etikett och att ett klick oppnar paketdialogen utan att
+// navigera bort fran sidan.
+const MED_LANK = Object.entries(TOMMA).filter(([, d]) => d.lank);
+
+test('startpaketet nas via en textlank som oppnar dialogen', { skip, timeout: 300000 }, async () => {
+  assert.ok(MED_LANK.length >= 1, 'kontrollmatning: fixturen ska deklarera startpaketets lank');
+  const s = await oppnaStudio();
+  try {
+    const fel = [];
+    for (const [nyckel, def] of MED_LANK) {
+      await tillVy(s.page, VY_FOR[nyckel]);
+      const fore = await s.page.evaluate(() => location.href);
+      const m = await s.page.evaluate(`(async () => {
+        const tom = document.querySelector('[data-tom="${nyckel}"]');
+        const lankar = tom ? [...tom.parentElement.querySelectorAll('${def.lank.valjare}')] : [];
+        if (lankar.length !== 1) return { antal: lankar.length };
+        const a = lankar[0];
+        const r = { antal: 1, tagg: a.tagName, href: a.getAttribute('href'),
+          etikett: a.textContent.replace(/\\s+/g, ' ').trim(), synlig: (${NABAR})(a) };
+        const h = new MouseEvent('click', { bubbles: true, cancelable: true });
+        a.dispatchEvent(h);
+        await new Promise(res => setTimeout(res, 350));
+        r.stoppad = h.defaultPrevented;
+        r.dialog = document.querySelectorAll('${def.lank.oppnar}').length;
+        return r;
+      })()`);
+      const efter = await s.page.evaluate(() => location.href);
+      if (m.antal !== 1) { fel.push(`${nyckel}: ${m.antal} startpaketlankar i tomlaget, forvantat 1`); continue }
+      if (m.tagg !== 'A' || !m.href) fel.push(`${nyckel}: startpaketet ar <${m.tagg}> href=${m.href} - beslutet ar en textlank`);
+      if (m.etikett !== def.lank.etikett) fel.push(`${nyckel}: lanken sager "${m.etikett}", fixturen "${def.lank.etikett}"`);
+      if (!m.synlig.ok) fel.push(`${nyckel}: lanken gar inte att na (${m.synlig.skal})`);
+      if (!m.stoppad) fel.push(`${nyckel}: klicket stoppades inte - lanken hade navigerat`);
+      if (efter !== fore) fel.push(`${nyckel}: sidan bytte adress (${fore} -> ${efter})`);
+      if (m.dialog < 1) fel.push(`${nyckel}: klicket oppnade ingen paketdialog (${def.lank.oppnar})`);
+      await s.page.keyboard.press('Escape').catch(() => {});
+    }
+    assert.deepEqual(fel, [], 'startpaketets lank:\n  ' + fel.join('\n  '));
+  } finally { await s.stang() }
+});
