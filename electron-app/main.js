@@ -90,6 +90,54 @@ async function createMainWindow() {
   });
   Menu.setApplicationMenu(null);
   const localOrigin=`http://127.0.0.1:${PORT}`;
+  /* startruta-tills-redo */
+  // STARTRUTAN LIGGER KVAR TILLS DEN NYA STUDION AR RITAD (David 2026-12-03: "den gamla designen
+  // kommer upp sen andras till nya", "loggar ut sen ar man inne"). Fonstret visades vid ready-to-show,
+  // ~1 s in, medan sidan fortfarande var molnets inloggningssteg. Darefter syntes: grundvyn ur
+  // studio.js (den gamla "Live-engagemang"-oversikten) i ~0,6 s, bytet till den lokala Studion och
+  // samma gamla vy i ytterligare ~5,5 s — tills studio-natt.js och overview-premium.js laddats via
+  // skript-svansen i media.js. Uppmatt 2026-12-03 i tre korningar mot det riktiga kontot.
+  //
+  // Nu visas fonstret bara nar nagot finns for anvandaren att se: den nya Studion ar ritad, molnet
+  // vill ha en inloggning (stabilt, tva sonder i rad), ett hinder ska forklaras, eller molnet gar
+  // inte att na. Ett nodfall visar fonstret efter 30 s oavsett — hellre en gammal vy an en evig ruta.
+  let fonsterVisat=false, redoTimer=null, inloggningIRad=0, gateSedan=0;
+  const visaFonster=varfor=>{
+    if(fonsterVisat||!main||main.isDestroyed())return;
+    fonsterVisat=true; clearInterval(redoTimer); clearTimeout(nodfallTimer);
+    log('main show:',varfor);
+    main.show();
+    if(splash&&!splash.isDestroyed())splash.destroy();
+  };
+  const nodfallTimer=setTimeout(()=>visaFonster('nodfall efter 30 s'),30000);
+  nodfallTimer.unref?.();
+  // Den nya Studion ar ritad nar nattskalet (studio-natt.js) och hemsidan (overview-premium.js) har
+  // laddats och grundvyns gamla oversikt inte langre star i #view.
+  const NY_STUDIO_RITAD=`(()=>{const v=document.getElementById('view');return document.readyState!=='loading'&&!!window.VyraNatt&&!!window.VyraPremiumHome&&!!v&&!/Live-engagemang/.test(v.innerText||'')})()`;
+  // INLOGGNINGSRUTAN PA DEN LOKALA STUDION KAN ALDRIG FUNGERA: den postar till 127.0.0.1, som svarar
+  // 405 (se desktop-auth.test.js). Inloggningen ar redan provad mot molnet innan sidan oppnas, sa en
+  // ruta har ar ett tillfalligt fel i auth-client:s forsta fraga — inte en utloggning. Den doljs fran
+  // forsta stund (did-navigate, fore sidans skript). Den loggas, sa ett aterkommande fel syns.
+  main.webContents.on('did-navigate',(e,url)=>{
+    if(!String(url||'').startsWith(localOrigin))return;
+    main.webContents.insertCSS('.auth-gate{display:none!important}').catch(()=>{});
+    // Kontrollen startar har och inte i did-finish-load: den lokala sidan nar 'complete' forst langt
+    // efter att Studion ar ritad (uppmatt: inte inom 25 s), sa fonstret visades aldrig fore nodfallet.
+    vantaPaLokalStudio();
+  });
+  const vantaPaLokalStudio=()=>{
+    clearInterval(redoTimer); gateSedan=0;
+    redoTimer=setInterval(async()=>{
+      if(!main||main.isDestroyed()||!main.webContents.getURL().startsWith(localOrigin))return clearInterval(redoTimer);
+      try{
+        // mainFrame, inte webContents: webContents.executeJavaScript koar koden tills sidan laddat klart,
+        // och den lokala sidan blir klar langt efter att Studion ar ritad.
+        const [ritad,gate]=await main.webContents.mainFrame.executeJavaScript(`[${NY_STUDIO_RITAD},!!document.querySelector('.auth-gate')]`);
+        if(gate&&!gateSedan){gateSedan=Date.now();log('lokal studio: auth-client ville visa inloggningsrutan — dold')}
+        if(ritad)visaFonster('ny studio ritad');
+      }catch{/* sidan byts — nasta varv */}
+    },150);
+  };
   const isTrustedAppUrl=url=>{
     try{return [localOrigin,CLOUD_ORIGIN].includes(new URL(url).origin)}catch{return false}
   };
@@ -170,6 +218,7 @@ async function createMainWindow() {
         );
         if(verdict&&verdict.ok){
           clearInterval(desktopAuthTimer);
+          inloggningIRad=0;
           // Brygga sessionen INNAN vi lamnar molnorigin. Efter navigeringen kor Studion pa
           // 127.0.0.1, dar molnets kaka inte finns — utan det har steget svarar molnet 401 pa allt
           // sidan fragar om, och auth-client visar en inloggningsruta som inte kan fungera.
@@ -184,11 +233,17 @@ async function createMainWindow() {
           await main.loadURL(`${localOrigin}/studio.html?desktop=1&profile=${profile}`);
           return;
         }
-        if(!verdict||verdict.wait)return;                 // loser sig av sig sjalv — fortsatt polla
+        if(!verdict||verdict.wait){                       // loser sig av sig sjalv — fortsatt polla,
+          // men nu med fonstret framme: anvandaren maste logga in eller fylla i MFA. Tva sonder i rad,
+          // sa att ett enstaka 401 under uppstarten inte blixtrar fram inloggningsrutan.
+          if(verdict&&++inloggningIRad>=2)visaFonster('molnet vantar: '+verdict.reason);
+          return;
+        }
         clearInterval(desktopAuthTimer);                  // annars: sluta polla och sag varfor,
         if(entryReasonShown)return;                       // en gang, inte en gang i sekunden
         entryReasonShown=true;
         log('desktop entry blocked:',verdict.reason,JSON.stringify(verdict));
+        visaFonster('hinder: '+verdict.reason);
         const TEXT={
           'not-premium':['Kontot saknar aktivt Premium',`VYRA Desktop kräver Premium. Kontots plan är "${verdict.plan}" med status "${verdict.status}".\n\nAktivera Premium på vyralive.app och starta om appen.`],
           'no-workspace':['Kontot har ingen arbetsyta','Logga in på vyralive.app och skapa din första overlay, starta sedan om appen.'],
@@ -217,10 +272,9 @@ async function createMainWindow() {
     log('main did-fail-load', code, desc, url);
     if (!isMainFrame || code === -3) return;
     if (!String(url || '').startsWith(CLOUD_ORIGIN)) return;
-    // Splashen ligger annars kvar ovanpa ett tomt fonster: ready-to-show ar inte garanterad nar
-    // laddningen fallit, och den ar enda stallet som stanger den i det lyckade flodet.
-    if (splash && !splash.isDestroyed()) splash.destroy();
-    if (main && !main.isDestroyed() && !main.isVisible()) main.show();
+    // Splashen ligger annars kvar ovanpa ett dolt fonster: fonstret visas forst nar Studion ar ritad,
+    // och det hander aldrig nar molnet inte svarar.
+    visaFonster('molnet gick inte att na');
     // Ett nedslaget moln kommer tillbaka. Vi forsoker igen med vaxande mellanrum sa att
     // anvandaren slipper starta om appen nar natet ar dar igen — men vi sager till EN gang.
     molnForsok += 1;
@@ -245,9 +299,9 @@ async function createMainWindow() {
   main.webContents.on('did-finish-load', () => { molnFelVisat = false; molnForsok = 0; clearTimeout(molnTimer) });
   main.webContents.on('render-process-gone', (e, details) => log('main render-process-gone', JSON.stringify(details)));
   main.once('ready-to-show', () => {
+    // Visar INTE fonstret langre: det ar molnets inloggningssteg, och efter det kom den gamla vyn.
+    // visaFonster() avgor nar (se startruta-tills-redo ovan).
     log('main ready-to-show');
-    main.show();
-    if (splash && !splash.isDestroyed()) splash.destroy();
   });
   main.on('closed', () => { clearInterval(desktopAuthTimer); log('main closed'); main = null; app.quit(); });
 }
