@@ -40,10 +40,12 @@
     while (ko.length) ram.contentWindow.postMessage(ko.shift(), root.location.origin);
     // REDUCERAD RÖRELSE. Overlayn visar en widget först när den fått sin första händelse
     // (overlay-aktivering.js), och utan slingan kommer ingen — telefonen blev en tom silhuett. Tre
-    // gåvor en gång, samma som telefonen på studions Hem, så att widgetarna står där stilla.
+    // gåvor en gång, så att widgetarna står där stilla. Samma Lejon från @sara som heron annars
+    // spelar: topplistan visar 29 999 + 3 000 + 1 000, och diamantmålet (som börjar på 0 i demon)
+    // visar summan, 33 999.
     if (lugn && !stillbild) {
       stillbild = true;
-      [{ namn: 'sara', gava: 'Rose', antal: 12 }, { namn: 'leo', gava: 'Galaxy', antal: 3 }, { namn: 'mira', gava: 'Galaxy', antal: 1 }]
+      [{ namn: 'sara', gava: 'Lion', antal: 1 }, { namn: 'leo', gava: 'Galaxy', antal: 3 }, { namn: 'mira', gava: 'Galaxy', antal: 1 }]
         .forEach(function (d) { skicka('gava', d); });
     }
   });

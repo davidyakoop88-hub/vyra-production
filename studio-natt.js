@@ -86,11 +86,10 @@
     const gammaltNytt = vy.querySelector('.hem-nytt'), nyttNytt = t.content.querySelector('.hem-nytt');
     if (gammaltNytt) gammaltNytt.remove();
     if (nyttNytt) nyTopp.after(nyttNytt);
-    const panel = n => n && n.closest('.hem-panel');
-    const gammalFlode = panel(vy.querySelector('[data-hem-flode]')), nyFlode = panel(t.content.querySelector('[data-hem-flode]'));
-    if (gammalFlode) gammalFlode.remove();
-    const kol = vy.querySelector('.hem-rutnat .hem-kol');
-    if (nyFlode && kol) kol.prepend(nyFlode);
+    // "Just nu" ligger sedan 2026-12-03 i toppen (bredvid hälsningen under LIVE), så det följer med
+    // toppen ovan. Står det kvar en panel i rutnätet från en äldre ritning tas den bort.
+    const gammalFlode = vy.querySelector('.hem-rutnat [data-hem-flode]');
+    if (gammalFlode && gammalFlode.closest('.hem-panel')) gammalFlode.closest('.hem-panel').remove();
     telefon();
     desktopPaHem();
   }
@@ -113,7 +112,9 @@
     const ram = document.querySelector('#view [data-hem-ram]');
     if (!ram || e.origin !== location.origin || e.source !== ram.contentWindow || !e.data || !e.data.vyraDemoRedo) return;
     const skicka = (d, ms) => setTimeout(() => { if (ram.isConnected) ram.contentWindow.postMessage(Object.assign({ vyraDemo: 'gava' }, d), location.origin); }, ms);
-    skicka({ namn: 'sara', gava: 'Rose', antal: 12 }, 300);
+    // Samma tre gåvor som startsidans stillbild: topplistan 29 999 + 3 000 + 1 000 och diamantmålet
+    // (som börjar på 0 i demon) 33 999 — siffrorna går ihop.
+    skicka({ namn: 'sara', gava: 'Lion', antal: 1 }, 300);
     skicka({ namn: 'leo', gava: 'Galaxy', antal: 3 }, 1400);
     skicka({ namn: 'mira', gava: 'Galaxy', antal: 1 }, 2600);
   });

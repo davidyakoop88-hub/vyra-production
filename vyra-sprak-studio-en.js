@@ -1417,6 +1417,10 @@
   // Texter med ett värde i (namn, antal, tider). Prövas i ordning efter de exakta träffarna.
   const monster = [
     [/^God kväll, (.+)$/, 'Good evening, $1'],
+    // Hem skriver hälsningen och namnet på en rad sedan 2026-12-03 (förut två textnoder med <br>).
+    [/^God natt, (.+)$/, 'Good night, $1'],
+    [/^God morgon, (.+)$/, 'Good morning, $1'],
+    [/^God dag, (.+)$/, 'Good afternoon, $1'],
     [/^(\d+) valda$/, '$1 selected'],
     [/^Ansluten som (.+)$/, 'Connected as $1'],
     [/^Inte ansluten — (.+)$/, 'Not connected — $1'],
