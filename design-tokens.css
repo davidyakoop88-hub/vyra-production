@@ -42,6 +42,17 @@
   --radius-md: 12px;
   --radius-lg: 18px;
 
+  /* Text i studions paneler — egenskapspanelen i Layout och Inställningar (2026-12-03).
+     Panelens etiketter stod på 9 px, gruppnamnen på 8 px och rullistorna på 10 px (uppmätt i
+     Top Coins, Last X och Gåvokampanj vid 1440 × 900): en regel i toplike-studio.css med
+     !important vann över studions läsbara storlekar. Värdena här är de som gäller nu. */
+  --panel-text-etikett: 13px;   /* fältets namn: Rubrik, Antal personer, Visa namn */
+  --panel-text-falt: 14px;      /* text i inmatningsfält och rullistor */
+  --panel-text-hjalp: 12.5px;   /* hjälptext och förklaringar under fälten */
+  --panel-text-grupp: 12px;     /* gruppnamn i versaler: INNEHÅLL, DESIGN, POSITION */
+  --panel-text-markor: 11px;    /* små märken: mallnamnet under rubriken, LIVE */
+  --panel-text-sektion: 11px;   /* gruppnamn i Inställningar, samma form som sidomenyns */
+
   /* Motion */
   --transition-fast: 180ms ease;
   --transition-normal: 240ms ease;
@@ -54,6 +65,11 @@
   --muted: var(--text-muted);
   --purple: var(--accent-purple);
   --green: var(--status-success);
+}
+
+/* På telefon zoomar iOS in sidan när man trycker i ett fält under 16 px. */
+@media (max-width: 767px) {
+  :root { --panel-text-falt: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

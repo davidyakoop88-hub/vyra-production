@@ -253,24 +253,28 @@ test('A9: harlinjen slutar dar formraden slutar', { skip, timeout: 90000 }, asyn
 });
 
 // ---- Prov 5 · A9 Spara-knappen ----------------------------------------------------------------
-test('A9: Spara-knappen har andning fran raden ovan', { skip, timeout: 90000 }, async () => {
+// Fram till 2026-12-03 stod Spara som en ensam rad under TikTok-statusen, och provet matte att den
+// hade luft mot raden ovan. Knappen sparar bara Visningsnamn, sa den star nu I namnraden och heter
+// "Spara namn" (vyra-installningar.js). Provet mater det: samma hojd som faltet, inte klistrad mot det.
+test('A9: Spara namn star i namnraden, med luft mot faltet', { skip, timeout: 90000 }, async () => {
   const page = await oppnaStudio();
   try {
     await tillInstallningar(page);
+    await page.waitForSelector('.settings-page .installningar-namnrad #ss', { timeout: 10000 });
     const m = await page.evaluate(() => {
-      const knapp = document.querySelector('#ss');
-      // Sista FORMRADEN, oavsett sort. En tidigare version matte bara label — nar TikTok-raden
-      // blev en statusdiv raknades hela dess hojd som "luft" och provet gick gront medan Spara
-      // fortfarande satt klistrad mot raden ovanfor.
-      const rader = document.querySelectorAll('.settings-page label, .settings-page .settings-status');
-      if (!knapp || !rader.length) return null;
-      const sista = [...rader].reduce((a, b) =>
-        a.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom ? a : b);
-      return { avstand: Math.round(knapp.getBoundingClientRect().top - sista.getBoundingClientRect().bottom) };
+      const knapp = document.querySelector('#ss'), falt = document.querySelector('#dn');
+      if (!knapp || !falt) return null;
+      const k = knapp.getBoundingClientRect(), f = falt.getBoundingClientRect();
+      return { text: knapp.textContent.trim(),
+        samma: knapp.closest('.installningar-namnrad') === falt.closest('.installningar-namnrad'),
+        mittK: Math.round(k.top + k.height / 2), mittF: Math.round(f.top + f.height / 2),
+        luft: Math.round(k.left - f.right) };
     });
-    assert.ok(m, 'hittar inte Spara-knappen eller formraderna');
-    assert.ok(m.avstand >= 16,
-      `Spara ligger ${m.avstand}px fran raden ovan — float-inneslutningen ater upp andningen (ska vara >= 16px)`);
+    assert.ok(m, 'hittar inte Spara-knappen eller namnfaltet');
+    assert.equal(m.text, 'Spara namn');
+    assert.ok(m.samma, 'Spara star utanfor namnraden');
+    assert.ok(Math.abs(m.mittK - m.mittF) <= 4, `knappen (mitt ${m.mittK}) star inte i hojd med faltet (mitt ${m.mittF})`);
+    assert.ok(m.luft >= 8, `Spara ligger ${m.luft}px fran faltet (ska vara >= 8px)`);
   } finally { await page.close() }
 });
 

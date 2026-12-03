@@ -152,7 +152,7 @@ test('N-C-004: LIVE-kontrollens etiketter står på en rad och på samma höjd v
   } finally { await stang() }
 });
 
-const KORT = '.settings-page>.vb-settings,.settings-page>.logout-settings,.settings-page>.mfa-settings,.settings-page>.desktop-nedladdning,.settings-page>.session-settings,.settings-page>.security-events,.settings-page>.privacy-settings,.settings-page>#vyra-state-sync';
+const KORT = '.settings-page>.vb-settings,.settings-page>.logout-settings,.settings-page>.mfa-settings,.settings-page>.desktop-nedladdning,.settings-page>.session-settings,.settings-page>.security-events,.settings-page>.privacy-settings';
 
 test('N-C-005: Inställningarnas kort har samma avstånd, inre marginal och undertext', { skip, timeout: 90000 }, async () => {
   const { page, stang } = await studion(1440);
@@ -160,7 +160,10 @@ test('N-C-005: Inställningarnas kort har samma avstånd, inre marginal och unde
     await installningar(page);
     const m = await page.evaluate(sel => [...document.querySelectorAll(sel)].map(k => {
       const cs = getComputedStyle(k), s = k.querySelector('small');
-      return { k: k.className || k.id, mt: cs.marginTop, pad: cs.paddingLeft + ' ' + cs.paddingTop, small: s ? getComputedStyle(s).fontSize : null };
+      // Första kortet under ett gruppnamn (vyra-installningar.js, 2026-12-03) står närmare sin rubrik
+      // än korten står varandra; marginalen jämförs bara mellan kort som följer på kort.
+      const underRubrik = k.previousElementSibling && k.previousElementSibling.matches('.installningar-grupp');
+      return { k: k.className || k.id, mt: underRubrik ? null : cs.marginTop, pad: cs.paddingLeft + ' ' + cs.paddingTop, small: s ? getComputedStyle(s).fontSize : null };
     }), KORT);
     assert.ok(m.length >= 6, `bara ${m.length} kort`);
     for (const nyckel of ['mt', 'pad', 'small']) {

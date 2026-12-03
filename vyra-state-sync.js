@@ -1,8 +1,9 @@
 /**
  * VYRA State Sync
  *
- * Exporterar och importerar hela Studio-state (localStorage) som en JSON-fil,
- * så att scener, widgets och Action & Event kan flyttas mellan datorer.
+ * Läser in (och kan skriva) filer i det äldre formatet "vyra-state": hela Studio-state
+ * (localStorage) som en JSON-fil. Ritar ingen egen rad längre — export och import i
+ * Inställningar ägs av state-backup.js, som lämnar över filer i det här formatet hit.
  *
  * Fristående: rör inte studio.js, media.js, extras.js eller monkey-patch-kedjan.
  * Läggs in sist i studio.html:
@@ -25,7 +26,6 @@
 
   var FILE_FORMAT = 'vyra-state';
   var FILE_VERSION = 1;
-  var STATUS_TIMEOUT_MS = 4000;
 
   /**
    * Nycklar som är maskinspecifika och inte ska följa med mellan datorer.
@@ -250,125 +250,28 @@
     reader.readAsText(file);
   }
 
-  /* ---------- UI ---------- */
+  /* ---------- Status och publikt grannssnitt ---------- */
 
-  var statusElement;
-  var statusTimer;
-
+  // INGEN EGEN RAD I INSTALLNINGAR LANGRE (2026-12-03). Raden "Flytta studion mellan datorer" stod
+  // bredvid state-backup.js rad med Exportera/Importera JSON — tva export/import-sektioner i samma
+  // vy, med olika filformat. Bada provades mot riggen: bada klarade en rundresa, men den har vagen
+  // skrev ra localStorage forbi sessionslagret (session-state.js), tog med maskinbundna nycklar som
+  // vyra-session-projection och flikmastarlasen, och krävde omladdning. state-backup.js gar genom
+  // VyraSessionState.projectRestore, delar format med Desktops versionshistorik och vyra-cli, och
+  // ar darfor den som finns kvar i Installningar.
+  //
+  // Importen har ar kvar som grannssnitt: filer i formatet "vyra-state" som redan ligger hos
+  // anvandare ska fortfarande ga att lasa in. state-backup.js lamnar over dem hit.
   function showStatus(message, tone) {
-    if (!statusElement) return;
-    statusElement.textContent = message;
-    statusElement.dataset.tone = tone || 'ok';
-    statusElement.style.display = 'block';
-
-    clearTimeout(statusTimer);
-    statusTimer = setTimeout(function () {
-      statusElement.style.display = 'none';
-    }, STATUS_TIMEOUT_MS);
+    if (typeof window.toast === 'function') window.toast(message);
+    else if (tone === 'error') console.error('VYRA State Sync:', message);
   }
 
-  // Stilarna ligger i skriptet i stallet for en egen .css: filen ska kunna laggas in
-  // och tas bort i ett steg, utan ett stilmallspar att halla ihop.
-  function injectStyles() {
-    if (document.getElementById('vyra-state-sync-styles')) return;
-    var style = document.createElement('style');
-    style.id = 'vyra-state-sync-styles';
-    style.textContent = [
-      '#vyra-state-sync{display:flex;align-items:center;justify-content:space-between;gap:16px;',
-      'margin-top:20px;padding:16px;border:1px solid #452656;border-radius:12px;background:#130a1b}',
-      '#vyra-state-sync>span{display:grid;gap:4px}',
-      '#vyra-state-sync small{color:#8f809a}',
-      '#vyra-state-sync .vss-row{display:flex;gap:8px;flex-wrap:wrap}',
-      '#vyra-state-sync button{cursor:pointer;padding:10px 14px;border-radius:8px;color:#fff;',
-      'background:#24102f;border:1px solid #8e36bd;transition:border-color .15s}',
-      '#vyra-state-sync button:hover{border-color:#e05cff}',
-      '#vyra-state-sync .vss-status{grid-column:1/-1;margin-top:6px;padding:7px 11px;border-radius:8px;',
-      'background:#1a0f24;border:1px solid rgba(178,102,255,.4);color:#f4eaff;display:none}',
-      '#vyra-state-sync .vss-status[data-tone="warn"]{border-color:#ffcc66;color:#ffe0a3}',
-      '#vyra-state-sync .vss-status[data-tone="error"]{border-color:#ff6b8a;color:#ffc2ce}'
-    ].join('');
-    document.head.appendChild(style);
-  }
-
-  /**
-   * Raden bor i Installningar, inte i ett flytande lager over editorn.
-   *
-   * Ett forsta utkast lade panelen `position:fixed` nere till vanster. Sidopanelen ar 186px
-   * bred och gar hela vagen ner, sa panelen la sig 170px in OVANPA menyn — exakt det
-   * tests/browser/meny-yta.browser.test.js finns for att fanga. Nere till hoger gar heller
-   * inte: `.overlay-link-bar` ar fixed och tacker hela bottenremsan (x 186→1366, y 700→768).
-   *
-   * Att i stallet mata in raden i Installningar foljer state-backup.js, som ar samma sorts
-   * funktion (exportera/importera state) och redan har den vagen. I normalt flode kan den
-   * inte lagga sig over nagot alls, och bredden pa menyn behover inte upprepas har.
-   */
-  function injectSettings() {
-    var card = document.querySelector('#view .settings-page');
-    if (!card || card.querySelector('#vyra-state-sync')) return;
-
-    var box = document.createElement('div');
-    box.id = 'vyra-state-sync';
-
-    var label = document.createElement('span');
-    var title = document.createElement('b');
-    title.textContent = 'Flytta studion mellan datorer';
-    var hint = document.createElement('small');
-    hint.textContent = 'Exporterar scener, widgets och Action & Event som en JSON-fil.';
-    label.appendChild(title);
-    label.appendChild(hint);
-
-    statusElement = document.createElement('div');
-    statusElement.className = 'vss-status';
-    label.appendChild(statusElement);
-
-    var exportButton = document.createElement('button');
-    exportButton.type = 'button';
-    exportButton.textContent = '↓ Exportera studion';
-    exportButton.addEventListener('click', downloadSnapshot);
-
-    var importButton = document.createElement('button');
-    importButton.type = 'button';
-    importButton.textContent = '↑ Importera studion';
-
-    var fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.accept = 'application/json,.json';
-    fileInput.style.display = 'none';
-    fileInput.addEventListener('change', function () {
-      if (fileInput.files && fileInput.files[0]) importFromFile(fileInput.files[0]);
-      fileInput.value = '';
-    });
-    importButton.addEventListener('click', function () {
-      fileInput.click();
-    });
-
-    var row = document.createElement('div');
-    row.className = 'vss-row';
-    row.appendChild(exportButton);
-    row.appendChild(importButton);
-
-    box.appendChild(label);
-    box.appendChild(row);
-    box.appendChild(fileInput);
-    card.appendChild(box);
-  }
-
-  function init() {
-    injectStyles();
-    // Installningsvyn ritas om vid varje vybyte, sa raden matas in efter klicket — samma
-    // hake som state-backup.js anvander. Forsta forsoket tacker fallet dar Studion redan
-    // startar i Installningar.
-    injectSettings();
-    document.addEventListener('click', function (event) {
-      if (event.target.closest && event.target.closest('[data-view="settings"]')) {
-        setTimeout(injectSettings, 80);
-      }
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  window.VyraStateSync = {
+    FILE_FORMAT: FILE_FORMAT,
+    isSnapshot: function (data) { return !!(data && data.format === FILE_FORMAT) },
+    importFromFile: importFromFile,
+    buildStateSnapshot: buildStateSnapshot,
+    downloadSnapshot: downloadSnapshot
+  };
 })();
