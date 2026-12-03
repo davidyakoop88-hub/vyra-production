@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 266,
  "senaste": {
-  "motiv": "Top Gift-rutan följer profilsidan: lådan krymper till innehållet (b9ad52ab), Signal Orbit-roten 184 px",
-  "nycklar": 4,
-  "filter": "catalog:topgift:premium:,catalog:ranking:templateTopCoins:signal-orbit",
-  "tid": "2026-12-03T01:01:41.466Z"
+  "motiv": "Gifter Level Ups diamantmärke utan fyrkantig bakgrund (genomskinlig PNG)",
+  "nycklar": 2,
+  "filter": "gifterlevel:number,gifterlevel:profile",
+  "tid": "2026-12-03T10:42:16.191Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {

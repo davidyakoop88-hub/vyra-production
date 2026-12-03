@@ -750,3 +750,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Top Gift-rutan följer profilsidan: lådan krymper till innehållet (b9ad52ab), Signal Orbit-roten 184 px
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 4 av 186 (filter: catalog:topgift:premium:,catalog:ranking:templateTopCoins:signal-orbit) — catalog:ranking:templateTopCoins:signal-orbit, catalog:topgift:premium:fokus, catalog:topgift:premium:neon, catalog:topgift:premium:royal
+
+## 2026-12-03 — 2 referenser skrivna
+
+- **Motiv:** Gifter Level Ups diamantmärke utan fyrkantig bakgrund (genomskinlig PNG)
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 2 av 186 (filter: gifterlevel:number,gifterlevel:profile) — catalog:gifterlevel:number, catalog:gifterlevel:profile
