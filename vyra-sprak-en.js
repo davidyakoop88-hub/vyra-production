@@ -56,18 +56,32 @@
     'En kväll med VYRA': 'An evening with VYRA',
     'VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
       'VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
-    'Kvällen spelas upp i telefonen, steg för steg. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
-      'The evening plays out in the phone, step by step. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
+    'Kvällen spelas upp i telefonen, en widget i taget. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
+      'The evening plays out in the phone, one widget at a time. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
     'Innan du går live: en länk i OBS': 'Before you go live: one link in OBS',
     'Välj widgetar i studion, kopiera overlay-länken och lägg den som Browser Source i OBS eller Streamlabs. Bakgrunden är genomskinlig, så bara effekterna syns.':
       'Pick widgets in the studio, copy the overlay link and add it as a Browser Source in OBS or Streamlabs. The background is transparent, so only the effects show.',
+    // Kvällens sju steg, en widget i taget (David 2026-12-02).
+    '@mira går om på Top Like': '@mira overtakes on Top Like',
+    'Varje like räknas på den som tryckte. När någon går förbi byter raderna plats, och de tre som tryckt mest står kvar hela LIVE:n.':
+      'Every like counts for the person who tapped. When someone passes, the rows swap places, and the top three stay up for the whole LIVE.',
     '@sara skickar en Lion': '@sara sends a Lion',
-    'Lion-gåvans animation spelar över hela skärmen. Kampanjen räknar upp, och topplistan får en ny etta.':
-      'The Lion animation plays across the whole screen. The campaign counts up, and the leaderboard gets a new number one.',
-    '@HeartRiser når nivå 12 i fanklubben': '@HeartRiser reaches level 12 in the fan club',
-    'Fan Level Up visar profilbilden, namnet och den nya nivån för hela LIVE:n.': 'Fan Level Up shows the profile picture, the name and the new level to the whole LIVE.',
-    'Topplistan byter ledare': 'The leaderboard gets a new leader',
-    '@leo skickar 31 Galaxy och tar förstaplatsen. Allt räknas av sig självt.': '@leo sends 31 Galaxy and takes first place. Everything is counted automatically.',
+    'Kvällens största gåva tar platsen i Top Gift. Kortet vänder mellan saras profil och Lion-gåvan, som spelas med TikToks egen animation.':
+      "The biggest gift of the evening takes the spot in Top Gift. The card flips between sara's profile and the Lion gift, played with TikTok's own animation.",
+    '@leo skickar Rose 18 gånger i rad': '@leo sends Rose 18 times in a row',
+    'Top Streak visar den som skickar flest gåvor i rad, med gåvan bredvid. Siffran räknar upp så länge streaken håller.':
+      'Top Streak shows who sends the most gifts in a row, with the gift next to them. The number counts up as long as the streak lasts.',
+    '@noah når nivå 50 i fanklubben': '@noah reaches level 50 in the fan club',
+    'Fan Level 50 ger den som nått nivå 50 ett eget kort med profilbilden. Kortet står kvar resten av sändningen.':
+      'Fan Level 50 gives whoever reaches level 50 a card of their own with their profile picture. The card stays for the rest of the stream.',
+    'Din Guardian @elin kommer in': 'Your Guardian @elin joins',
+    'Emblemet öppnar sig mitt i bild med namnet på den som skyddar dig. Det spelar en gång och försvinner sedan.':
+      'The emblem opens in the middle of the screen with the name of the person protecting you. It plays once and then disappears.',
+    '@leo går upp en gåvonivå': '@leo goes up a gifter level',
+    'Gifter Level Up visar namnet och den nya nivån. Nivån kommer från TikTok.': 'Gifter Level Up shows the name and the new level. The level comes from TikTok.',
+    '@mira går upp en nivå i fanklubben': '@mira goes up a level in the fan club',
+    'Fan Level Up firar nivån i fanklubben med profilbilden, namnet och den nya nivån.': 'Fan Level Up celebrates the fan club level with the profile picture, the name and the new level.',
+    'Se widgetarna i arbete': 'See the widgets at work',
     'Exempel: en TikTok LIVE med VYRA:s widgetar': 'Example: a TikTok LIVE with VYRA widgets',
     'VYRA:s widgetar i demoläge': 'VYRA widgets in demo mode',
     'LIVE nu': 'LIVE now',
