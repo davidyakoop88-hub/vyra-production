@@ -369,6 +369,8 @@
     'Status för automatik': 'Automation status',
     'Aktiva Events': 'Active Events',
     'Välj skärm i din Action': 'Pick a screen in your Action',
+    'Först en Action och vilken OBS-skärm den syns på. Sedan ett Event som startar den.': 'First an Action and the OBS screen it shows on. Then an Event that starts it.',
+    'Ingen skärm ännu.': 'No screen yet.',
     'Skärmar online visas här när din första Action har fått en skärm.': 'Screens online show here once your first Action has a screen.',
     'Så fungerar det:': 'How it works:',
     'Skapa en Action': 'Create an Action',
