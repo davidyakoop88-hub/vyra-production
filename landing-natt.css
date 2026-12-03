@@ -82,32 +82,8 @@ body.natt-startsida .natt-teman button:focus-visible{outline:2px solid var(--nat
 body.natt-startsida .natt-spel-not{margin:26px 0 0;max-width:34em;font-size:14px;line-height:1.55;color:var(--natt-svag)}
 
 /* Kedjan: en gåva till vänster, det den startar till höger */
-body.natt-startsida .natt-kedja-panel{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:stretch;
-  max-width:980px;margin:0 auto;padding:30px;border-radius:22px;background:linear-gradient(180deg,var(--natt-yta-2),var(--natt-yta-1));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px var(--natt-kant)}
-body.natt-startsida .natt-nar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 16px;border-radius:16px;
-  background:radial-gradient(70% 60% at 50% 40%,rgba(255,46,99,.16),transparent 70%),var(--natt-yta-1);box-shadow:inset 0 0 0 1px var(--natt-kant)}
-body.natt-startsida .natt-nar small{font-size:13px;color:var(--natt-svag)}
-body.natt-startsida .natt-nar img{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
-body.natt-startsida .natt-nar b{font-size:20px;font-weight:650;color:var(--natt-text)}
-body.natt-startsida .natt-gor{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:gor}
-body.natt-startsida .natt-gor li{counter-increment:gor;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;align-items:center;
-  padding:14px 16px;border-radius:13px;background:var(--natt-yta-1);box-shadow:inset 0 0 0 1px var(--natt-kant)}
-body.natt-startsida .natt-gor li::before{content:counter(gor);grid-row:span 2;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
-  font-size:13px;font-weight:700;color:var(--natt-neon-ljus);background:rgba(255,46,99,.12)}
-body.natt-startsida .natt-gor b{font-size:15.5px;font-weight:650;color:var(--natt-text)}
-body.natt-startsida .natt-gor span{font-size:14px;color:var(--natt-dov)}
 
 /* Stream Deck-raden */
-body.natt-startsida .natt-deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:72px;align-items:center;margin-top:110px}
-body.natt-startsida .natt-deck h3{margin:0 0 16px;font-size:clamp(30px,3.4vw,46px);font-stretch:86%;font-weight:640;letter-spacing:-.022em;line-height:1;color:var(--natt-text)}
-body.natt-startsida .natt-deck p{margin:0;max-width:30em;font-size:17px;line-height:1.55;color:var(--natt-dov)}
-body.natt-startsida .natt-tangenter{list-style:none;margin:0;padding:6%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;border-radius:24px;
-  background:linear-gradient(160deg,#2a272e 0%,#141216 40%,#0b0a0d 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.8),0 40px 70px -30px rgba(0,0,0,.9)}
-body.natt-startsida .natt-tangenter li{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-body.natt-startsida .natt-tangenter img{width:100%;max-width:84px;height:auto;aspect-ratio:1;border-radius:16%;background:#050506;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 4px 0 #070608,0 5px 6px rgba(0,0,0,.7)}
-body.natt-startsida .natt-tangenter span{font-size:12.5px;line-height:1.25;color:var(--natt-dov)}
 
 /* ---- Pris och sidfot ---- */
 body.natt-startsida .slut{border-top-color:var(--natt-kant)}
@@ -136,11 +112,6 @@ body.natt-startsida .mini-sidfot{border-top:1px solid var(--natt-kant)}
   body.natt-startsida .natt-spel-bild{order:3;width:min(300px,78vw);margin:0 auto;gap:14px}
   body.natt-startsida .natt-teman{order:4;margin-top:28px}
   body.natt-startsida .natt-spel-not{order:5}
-  body.natt-startsida .natt-kedja-panel{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}
-  body.natt-startsida .natt-nar{flex-direction:row;padding:14px 16px}
-  body.natt-startsida .natt-nar img{width:52px;height:52px}
-  body.natt-startsida .natt-deck{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:64px}
-  body.natt-startsida .natt-tangenter{gap:10px}
 }
 @media (max-width:380px){
   body.natt-startsida .natt-topp .sprakval-hornet{display:none}
@@ -181,10 +152,6 @@ body.natt-startsida .telefon-exempel{position:absolute;left:12px;top:64px;z-inde
 body.natt-startsida .natt-teman button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--natt-neon)}
 
 /* Stream Deck-tangenternas etiketter var för små på telefon. */
-@media (max-width:900px){
-  body.natt-startsida .natt-tangenter{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;padding:18px 14px}
-  body.natt-startsida .natt-tangenter span{font-size:13.5px;line-height:1.25;color:var(--natt-text)}
-}
 
 /* ---- Granskningen 2026-12-03 (bara skärmdumpar) ---- */
 /* Telefon: märket, rubriken, ingressen, knappen, länken och villkoren står på samma vänsterlinje
@@ -203,8 +170,8 @@ body.natt-startsida :is(.natt-huvud h2, .slut h2, .natt-spel-text h2){text-wrap:
 /* ---- Granskningen 2026-12-03, andra varvet (bara skärmdumpar) ---- */
 /* Ordbrytning: rubriker bryts jämnt och brödtext utan ensamma ord på sista raden. "i OBS" och
    "OBS-scen"/"E-posten" hålls ihop i själva texten (hårt mellanslag och hårt bindestreck). */
-body.natt-startsida :is(.steg h3, .natt-deck h3, .slut-fragor dt, .floede-prov h3){text-wrap:balance}
-body.natt-startsida :is(.steg p, .steg-rubrik p, .slut-pris p, .natt-deck p, .floede-prov li, .slut-fragor dd, .natt-huvud p, .natt-spel-ingress){text-wrap:pretty;hyphens:none}
+body.natt-startsida :is(.steg h3, .natt-utlosare h3, .floede-prov h3){text-wrap:balance}
+body.natt-startsida :is(.steg p, .steg-rubrik p, .slut-pris p, .natt-utlosare p, .natt-kontot-text p, .floede-prov li, .slut-oberoende, .natt-huvud p, .natt-spel-ingress){text-wrap:pretty;hyphens:none}
 /* Villkoren under hero-knappen: länken föll ensam ner på en egen rad med en lös mittpunkt sist på
    raden ovanför. Länken står nu alltid på egen rad, utan punkten före. */
 body.natt-startsida .hero-villkor > i:last-of-type{display:none}
@@ -217,11 +184,6 @@ body.natt-startsida .steg-rubrik{padding-bottom:40px}
 
 /* Stream Deck: tangenterna ritas med sidans egna knappytor (samma som Logga in) och ikonen i
    textfärg; Kör Action i sidans rosa. Ingen lila glöd — den fanns ingen annanstans på sidan. */
-body.natt-startsida .natt-tangenter{background:var(--natt-panel);box-shadow:var(--natt-panel-skugga)}
-body.natt-startsida .natt-tangent{display:grid;place-items:center;width:100%;max-width:84px;aspect-ratio:1;border-radius:var(--natt-radie-md);
-  color:var(--natt-text);background:var(--natt-knapp);box-shadow:var(--natt-knapp-skugga)}
-body.natt-startsida .natt-tangent svg{width:46%;height:46%}
-body.natt-startsida .natt-tangenter li:first-child .natt-tangent{color:var(--natt-neon-ljus)}
 
 @media (max-width:900px){
   /* Kvällen på telefon: telefonen ligger fast överst med en egen linje, och varje steg hade också en
@@ -259,15 +221,10 @@ body.natt-startsida .tt-hjartan i{animation-name:nsStigKort}
 body.natt-startsida :is(.natt-avsnitt, .slut){--sidmarg:40px;border-top:0;
   background:linear-gradient(var(--natt-kant),var(--natt-kant)) var(--sidmarg) 0/calc(100% - 2 * var(--sidmarg)) 1px no-repeat}
 /* Kedjan: panelen stod centrerad (x 230) under en vänsterställd rubrik (x 140). Samma vänsterlinje. */
-body.natt-startsida .natt-kedja-panel{margin:0}
 /* Stegraderna: titel och förklaring låg kant i kant. */
-body.natt-startsida .natt-gor li{row-gap:4px}
-body.natt-startsida .natt-gor b{line-height:1.3}
-body.natt-startsida .natt-gor span{line-height:1.45}
 @media (min-width:901px){
   /* Stream Deck-raden: avsnittet slutar där tangenterna gör i stället för 130 px senare. */
   body.natt-startsida #kedja.natt-avsnitt{padding-bottom:72px}
-  body.natt-startsida .natt-deck{margin-top:88px}
   body.natt-startsida .slut{padding-top:88px}
   /* Efter 21:05 stod ~300 px tomt före gaming-avsnittet: spelets 120 px botten plus stegets höjd. */
   body.natt-startsida .spel{padding-bottom:24px}
@@ -306,11 +263,9 @@ body.natt-startsida .telefon-lage[hidden]{display:none}
 body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-gratis], .natt-topp-prova){text-shadow:none}
 
 /* Stream Deck-ruta: "Byt OBS‑scen" bröts på två rader i fyra kolumner på telefon. */
-body.natt-startsida .natt-tangenter span{white-space:nowrap}
 
 /* Kedjan: panelen slutade vid x ≈ 1120 medan ingressen ovanför gick till 1300. Samma bredd som
    rubrikraden. */
-body.natt-startsida .natt-kedja-panel{max-width:none}
 
 /* ---- Telefon: telefonen står still, stegen sveper man mellan under den ---- */
 /* Förut låg telefonen fast överst och tog ~65 % av höjden; rubrikerna 19:55–21:05 rullade in under
@@ -352,7 +307,6 @@ body.natt-startsida .natt-kedja-panel{max-width:none}
 
 /* ---- Granskningen 2026-12-03, femte varvet (bara skärmdumpar) ---- */
 /* "När någon skickar Galaxy": svag röd glöd bakom gåvan. Rutan är nu jämn som resten av panelen. */
-body.natt-startsida .natt-nar{background:var(--natt-yta-1)}
 
 /* Telefon: en layout byggd för telefon. Förut stod telefonen liten till vänster med tre stora
    Prova-knappar i en egen spalt till höger och tomt under, telefonens överkant (målet) försvann
@@ -423,10 +377,6 @@ body.natt-startsida .tt-chatt li{animation-duration:.18s}
 
 /* Stream Deck på telefon: "Byt OBS-scen" och "Låtönskning" gick kant i kant. Mindre etikett och
    mindre inre kant ger luft mellan dem. */
-@media (max-width:900px){
-  body.natt-startsida .natt-tangenter{padding:16px 10px;gap:14px 8px}
-  body.natt-startsida .natt-tangenter span{font-size:12px}
-}
 
 /* ---- Granskningen 2026-12-03, sjunde varvet (bara skärmdumpar) ---- */
 /* Rubriken bröts i tre rader på 1920 × 1080 ("När gåvan landar / ser hela / LIVE:n det"): spalten är
@@ -694,3 +644,48 @@ body.natt-startsida .natt-meny-knapp[aria-expanded="true"] .natt-meny-kryss{disp
 /* Menyns "Widgetar" (#kvallen) landade med telefonen 22 px ner och villkorslänkens nederkant och
    understrykning kvar överst som en lös grå linje. .steg-rubrik ovan har nu scroll-margin-top -4px:
    telefonen står 6–8 px under överkanten och länken ligger helt ovanför skärmen. */
+
+/* ---- Riktiga skärmdumpar i stället för målade bilder och ikonrutor (2026-12-03) ---- */
+/* Gaming: bilden är studions layoutvy med temat lagt, inte en telefon. Fälten för kamera och spel
+   är tomma i studion (OBS fyller dem), och bildtexten säger det. Ramen är därför en skärmdumps
+   tunna kant i stället för telefonens tjocka. */
+body.natt-startsida .natt-spel-skarm{aspect-ratio:720/1265;border-radius:var(--natt-radie-scen);
+  box-shadow:0 0 0 1px var(--natt-kant-stark),-14px 40px 90px -30px rgba(0,0,0,.95)}
+body.natt-startsida .natt-spel-bild figcaption{align-self:stretch;font-size:14px;font-weight:400;line-height:1.5;color:var(--natt-dov)}
+body.natt-startsida .natt-spel-bild figcaption b{font-weight:650;color:var(--natt-text)}
+
+/* Skärmdumpar ur studion: en tunn kant och en skugga, ingen glöd. */
+body.natt-startsida .natt-skarmdump{margin:0}
+body.natt-startsida .natt-skarmdump img{display:block;width:100%;height:auto;border-radius:var(--natt-radie-panel);
+  box-shadow:0 0 0 1px var(--natt-kant-stark),0 34px 70px -34px rgba(0,0,0,.95)}
+body.natt-startsida .natt-skarmdump figcaption{margin-top:14px;font-size:14px;line-height:1.5;color:var(--natt-svag)}
+
+/* Action & Event: tabellen i full bredd under rubriken, sedan utlösarna bredvid en kort text. */
+body.natt-startsida .natt-utlosare{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:64px;align-items:center;margin-top:104px}
+body.natt-startsida .natt-utlosare h3{margin:0 0 16px;font-size:clamp(28px,3vw,40px);font-stretch:86%;font-weight:640;letter-spacing:-.022em;line-height:1.02;color:var(--natt-text)}
+body.natt-startsida .natt-utlosare p{margin:0;max-width:28em;font-size:17px;line-height:1.55;color:var(--natt-dov)}
+
+/* Kontot: vad som händer efter "Testa 3 dagar gratis", med studions översikt som bild. */
+body.natt-startsida .natt-kontot{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:72px;align-items:center}
+body.natt-startsida .natt-kontot-text h2{margin:0 0 24px;max-width:10em;color:var(--natt-text);font-family:var(--natt-font);font-variation-settings:normal;
+  font-stretch:86%;font-weight:640;letter-spacing:-.026em;line-height:.98;font-size:clamp(36px,4.2vw,60px);text-wrap:balance}
+body.natt-startsida .natt-kontot-text p{margin:0 0 14px;max-width:30em;font-size:17px;line-height:1.55;color:var(--natt-dov)}
+body.natt-startsida .natt-kontot-text p:last-child{margin-bottom:0;color:var(--natt-svag);font-size:15px}
+
+/* Slutet: priset och knappen, villkoren bredvid, och en rad om att VYRA inte är TikTok. */
+body.natt-startsida .slut-oberoende{margin:28px 0 0;max-width:34em;font-size:14px;line-height:1.55;color:var(--natt-svag)}
+body.natt-startsida .slut-oberoende a{color:var(--natt-text)}
+
+@media (max-width:900px){
+  body.natt-startsida .natt-spel-bild figcaption{text-align:left}
+  body.natt-startsida .natt-utlosare{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:64px}
+  body.natt-startsida .natt-utlosare p{font-size:16px}
+  body.natt-startsida .natt-kontot{grid-template-columns:minmax(0,1fr);gap:32px}
+  body.natt-startsida .natt-kontot-text h2{font-size:36px}
+  body.natt-startsida .natt-kontot-text p{font-size:16px}
+}
+@media (max-width:700px){
+  /* Telefonens bilder är egna utsnitt (<picture>): smala nog att texten i dem går att läsa. */
+  body.natt-startsida .natt-utlosare .natt-skarmdump,
+  body.natt-startsida .natt-kontot-bild{width:min(320px,100%)}
+}

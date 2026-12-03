@@ -34,20 +34,10 @@
     'Militär': 'Military',
     'Temanas namn är VYRA:s egna; VYRA har ingen koppling till spelen de är inspirerade av.':
       'The theme names are VYRA’s own; VYRA has no connection to the games that inspired them.',
-    'En Galaxy startar fyra saker': 'One Galaxy starts four things',
-    'I Action & Event bestämmer du vad en gåva startar. Så här kan en Galaxy vara inställd, i den ordning det sker.':
-      'In Action & Event you decide what a gift starts. This is how a Galaxy could be set up, in the order it happens.',
     'När någon skickar': 'When someone sends',
-    'Gåvan exploderar över hela bilden': 'The gift bursts across the whole picture',
     'Uppläsning': 'Read-aloud',
-    'Rösten säger vem som skickade gåvan': 'The voice says who sent the gift',
     'Ljud': 'Sound',
-    'Ett ljud ur ditt eget bibliotek': 'A sound from your own library',
     'Byt scen i OBS': 'Switch scene in OBS',
-    'Via VYRA Desktop, till scenen du valt': 'Through VYRA Desktop, to the scene you picked',
-    'Eller tryck på en Stream Deck': 'Or press a Stream Deck key',
-    'VYRA har ett eget Stream Deck-plugin. En knapp kan köra samma Action som en gåva, byta scen i OBS, läsa upp en text eller styra Spotify, utan att du lämnar kameran.':
-      'VYRA has its own Stream Deck plugin. A key can run the same Action as a gift, switch scene in OBS, read a text aloud or control Spotify, without you leaving the camera.',
     'Kör Action': 'Run Action',
     'Byt OBS-scen': 'Switch OBS scene',
     // Hårt bindestreck (U+2011) på startsidan: etiketten avstavades "OBS- / scen" på telefon.
@@ -56,6 +46,28 @@
     'Spela ljud': 'Play sound',
     'Visa widget': 'Show widget',
     'Låtönskning': 'Song request',
+    // Riktiga skärmdumpar ur studion (2026-12-03): gaming-bilden, Action & Event och slutet.
+    'i studion. Kameran och spelet fyller de tomma fälten i OBS.': 'in the studio. Your camera and your game fill the empty fields in OBS.',
+    'Temat Battle Royale i VYRA:s studio': 'The Battle Royale theme in the VYRA studio',
+    'En Galaxy startar tre saker': 'One Galaxy starts three things',
+    'I Action & Event skapar du först en Action, det som ska hända, och kopplar sedan ett Event till den. Här är gåvan Galaxy kopplad till tre saker: Gift Fireworks, en röst som läser upp ett tack och ett ljud ur ditt eget bibliotek.':
+      'In Action & Event you first create an Action, what should happen, and then connect an Event to it. Here the Galaxy gift is connected to three things: Gift Fireworks, a voice that reads out a thank-you and a sound from your own library.',
+    'Action & Event i studion: actionen Galaxy och eventet Gåva: Galaxy som startar den':
+      'Action & Event in the studio: the Galaxy action and the Gift: Galaxy event that starts it',
+    'I studion: det här händer när någon skickar en Galaxy.': 'In the studio: this is what happens when someone sends a Galaxy.',
+    'Det behöver inte vara en gåva': 'It does not have to be a gift',
+    'Ett Event kan också vara en ny följare, likes, ett kommando i chatten eller en tangent på din Stream Deck. Pluginet för Stream Deck följer med VYRA Desktop för Windows.':
+      'An Event can also be a new follower, likes, a command in the chat or a key on your Stream Deck. The Stream Deck plugin comes with VYRA Desktop for Windows.',
+    'Valen för vad som startar ett Event, bland dem en specifik gåva och en manuell knapp på Stream Deck':
+      'The choices for what starts an Event, among them a specific gift and a manual Stream Deck key',
+    'Det här ser du när kontot är skapat': 'This is what you see once the account is created',
+    'Efter registreringen öppnas studion på översikten. Där står det som återstår före din första LIVE: anslut TikTok-kontot, välj widgetar och lägg overlay-länken i OBS. Samtidigt kommer ett mejl med en länk som verifierar din e-post.':
+      'After signing up, the studio opens on the overview. It lists what is left before your first LIVE: connect your TikTok account, pick widgets and add the overlay link in OBS. At the same time you get an email with a link that verifies your email address.',
+    'Studion, overlayn och Action & Event körs i webbläsaren. VYRA Desktop för Windows är ett tillval.':
+      'The studio, the overlay and Action & Event run in the browser. VYRA Desktop for Windows is optional.',
+    'Översikten i VYRA:s studio för ett nytt konto': 'The overview in the VYRA studio for a new account',
+    'VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
+      'VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
     'En kväll med VYRA': 'An evening with VYRA',
     'VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
       'VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
@@ -101,8 +113,6 @@
     'Prova själv:': 'Try it yourself:',
     'Tre dagar gratis. Sedan 15 USD i månaden.': 'Three days free. Then 15 USD a month.',
 
-    'Nej. Overlayn, studion och Action & Event körs i webbläsaren. VYRA Desktop för Windows är ett tillval.':
-      'No. The overlay, the studio and Action & Event run in the browser. VYRA Desktop for Windows is optional.',
     'Nej. VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
       'No. VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
     'VYRA — TikTok LIVE, under kontroll': 'VYRA — TikTok LIVE, under control',
@@ -612,6 +622,8 @@
     [/^Senast kontrollerad (.+?) · statusen är inte färsk$/, 'Last checked $1 · the status is not fresh'],
     [/^Senast kontrollerad (.+)$/, 'Last checked $1'],
     [/^Länk till (.+)$/, 'Link to $1'],
+    // Temaknapparna på startsidan byter bildens alt-text (landing-natt.js).
+    [/^Temat (.+) i VYRA:s studio$/, 'The $1 theme in the VYRA studio'],
     [/^Spela ([A-Z].*)$/, 'Play $1'],
     [/^Pausa ([A-Z].*)$/, 'Pause $1'],
     [/^Senaste lyckade kontroll (.+?) · statusen är inte färsk\. Försök igen om en stund\.$/, 'Last successful check $1 · the status is not fresh. Try again in a moment.'],
