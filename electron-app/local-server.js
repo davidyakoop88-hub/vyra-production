@@ -376,6 +376,74 @@ function startLocalServer(root, port = 4173, options = {}) {
   const molnTimer = setInterval(molnPuls, MOLN_PULS_MS);
   if (typeof molnTimer.unref === 'function') molnTimer.unref();
 
+  /* statisk-cache */
+  // STUDIONS FILER HALLS I MINNET UNDER KORNINGEN (David 2026-12-03: "den ska ladda allt nar den ar
+  // igang ... det kanns som hela sidan glappar"). Varje fil hamtades fran molnet vid varje anrop med
+  // Cache-Control: no-store. Chromium oppnar sex anslutningar at gangen mot 127.0.0.1, sa Studions
+  // ~660 filer tog ~17 s — och telefonens exempel (studio.html?overlay=1&demo=1, en hel andra Studio)
+  // hamtade allt en gang till EFTER att fonstret visats: 480 filer och DOM-andringar i 12 s.
+  //
+  // Bara statiska filer cachas, aldrig /api/ och aldrig HTML. En fil med ?v= ar oforanderlig (en
+  // deploy byter versionen) och ligger kvar hela korningen; en utan ?v= (bilder i assets/) lever i
+  // tio minuter, sa en deploy syns utan omstart. Taket skyddar mot att minnet vaxer utan grans.
+  const statiskCache = new Map();
+  let cacheBytes = 0;
+  const CACHE_TAK = 150 * 1024 * 1024, OVERSIONERAD_TTL = 10 * 60 * 1000;
+  const cachebar = p => !p.startsWith('/api/') && /\.(js|css|png|jpe?g|webp|svg|gif|woff2?|json|mp3|wav|ogg)$/i.test(p);
+  const versionerad = (p, search) => cachebar(p) && /[?&]v=/.test(search || '');
+  function hamtaStatisk(p, search) {
+    const key = p + (search || '');
+    const finns = statiskCache.get(key);
+    if (finns && (finns.evig || Date.now() - finns.t < OVERSIONERAD_TTL)) return finns.lofte;
+    const lofte = fetch(cloudOrigin + key, { redirect: 'follow', signal: AbortSignal.timeout(5000) }).then(async upstream => {
+      if (!upstream.ok || !upstream.body) throw new Error('upstream ' + upstream.status);
+      return { type: upstream.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await upstream.arrayBuffer()) };
+    });
+    if (cachebar(p)) {
+      statiskCache.set(key, { lofte, t: Date.now(), evig: versionerad(p, search) });
+      lofte.then(r => {
+        cacheBytes += r.body.length;
+        if (cacheBytes > CACHE_TAK) { statiskCache.clear(); cacheBytes = 0; }
+      }, () => statiskCache.delete(key));
+    }
+    return lofte;
+  }
+  // FORVARMNING: medan huvudfonstret star pa molnets inloggningssteg (~4 s) hamtas Studions skript och
+  // stilmallar parallellt — de som studio.html namner och de som skript-svansen i media.js laddar
+  // sjalv ('namn.js?v=…'). Nar den lokala Studion sen oppnas svarar servern ur minnet.
+  async function forvarm() {
+    if (!cloudOrigin) return { filer: 0 };
+    const html = await (await fetch(cloudOrigin + '/studio.html', { signal: AbortSignal.timeout(8000) })).text();
+    const ko = new Set(), sedda = new Set();
+    const lagg = u => {
+      try {
+        const url = new URL(u, cloudOrigin + '/');
+        if (url.origin === cloudOrigin && /\.(js|css)$/i.test(url.pathname)) ko.add(url.pathname + url.search);
+      } catch { /* inte en adress */ }
+    };
+    for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) lagg(m[1]);
+    let filer = 0;
+    for (let varv = 0; varv < 4; varv++) {
+      const nya = [...ko].filter(k => !sedda.has(k));
+      if (!nya.length) break;
+      nya.forEach(k => sedda.add(k));
+      let i = 0;
+      await Promise.all(Array.from({ length: 12 }, async () => {
+        while (i < nya.length) {
+          const url = new URL(nya[i++], cloudOrigin);
+          try {
+            const r = await hamtaStatisk(url.pathname, url.search);
+            filer++;
+            if (url.pathname.endsWith('.js')) {
+              for (const m of r.body.toString('utf8').matchAll(/['"`]([\w\-./]+\.(?:js|css)\?v=[\w\-.]+)['"`]/g)) lagg(m[1]);
+            }
+          } catch { /* hamtas vid anropet i stallet */ }
+        }
+      }));
+    }
+    return { filer };
+  }
+
   const server = http.createServer(async (req, res) => {
     try {
       const parsed = new URL(req.url, `http://127.0.0.1:${port}`);
@@ -634,14 +702,13 @@ function startLocalServer(root, port = 4173, options = {}) {
 
       if (!cloudOrigin) return serveLocalFile();
       try {
-        const upstream = await fetch(cloudOrigin + p + (parsed.search || ''), {
-          redirect: 'follow', signal: AbortSignal.timeout(5000)
-        });
-        if (!upstream.ok || !upstream.body) throw new Error('upstream ' + upstream.status);
-        const body = Buffer.from(await upstream.arrayBuffer());
+        const { type, body } = await hamtaStatisk(p, parsed.search || '');
+        // En versionerad fil far ligga i Chromiums cache: main.js tommer den vid varje start, och en
+        // deploy byter ?v=. Allt annat fortsatter med no-store.
         res.writeHead(200, {
-          'Content-Type': upstream.headers.get('content-type') || 'application/octet-stream',
-          'Cache-Control': 'no-store', 'Content-Length': body.length
+          'Content-Type': type,
+          'Cache-Control': versionerad(p, parsed.search) ? 'public, max-age=31536000, immutable' : 'no-store',
+          'Content-Length': body.length
         });
         res.end(body);
       } catch {
@@ -656,6 +723,7 @@ function startLocalServer(root, port = 4173, options = {}) {
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
+    server.forvarm = forvarm;
     server.listen(port, '127.0.0.1', () => resolve(server));
   });
 }
