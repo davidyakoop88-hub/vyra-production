@@ -252,14 +252,15 @@ test('sidan har tre delar i ratt ordning', { skip, timeout: 60000 }, async () =>
 // David 2026-11-09: sidan visade två nyheter av ~170 designer, men han vill inte visa ut designerna
 // "så de inte blir kopierade". Sektionen visar därför FAMILJERNA som text, i sex grupper — ingen
 // bild, ingen video, ingen miniatyr, inget som går att kopiera av. Designerna finns i studion.
-test('kvällen: fyra steg som telefonen spelar upp, och galleriet nås från sidfoten', { skip, timeout: 60000 }, async () => {
+test('kvällen: tio steg som telefonen spelar upp, en widget i taget, och galleriet nås från sidfoten', { skip, timeout: 60000 }, async () => {
   // Ersätter widgetlistan (2026-11-09): i stället för en lista med namn visar telefonen VYRA:s riktiga
   // widgetar i en kväll som spelas upp medan man scrollar. Alla designer finns kvar i galleriet.
   const { context, page } = await sidan();
   try {
     const m = await page.evaluate(() => {
       // Stegen står sedan 2026-12-03 (fjärde varvet) i en egen rad efter rubriken: på telefon är raden
-      // det man sveper i under telefonen. Samma fyra steg, i samma ordning, direkt efter rubriken.
+      // det man sveper i under telefonen. Sedan 2026-12-03 (widgetvalet) är det tio steg — ett per widget
+      // efter 19:55 — i samma ordning som telefonen spelar dem, direkt efter rubriken.
       const steg = [...document.querySelectorAll('#kvallen + [data-steg-rad] > [data-steg]')];
       return {
         rubrik: (document.querySelector('#kvallen h2') || {}).textContent || '',
@@ -270,7 +271,8 @@ test('kvällen: fyra steg som telefonen spelar upp, och galleriet nås från sid
       };
     });
     assert.match(m.rubrik, /En kväll med VYRA/);
-    assert.deepEqual(m.steg, [['obs', '19:55'], ['lion', '20:14'], ['niva', '20:31'], ['topp', '21:05']]);
+    assert.deepEqual(m.steg, [['obs', '19:55'], ['toplike', '20:02'], ['topgift', '20:14'], ['streak', '20:22'], ['paket', '20:30'],
+      ['mvp', '20:35'], ['fl50', '20:41'], ['gifter', '20:52'], ['fan', '21:05'], ['guardian', '21:20']]);
     assert.ok(m.synliga, 'ett steg i kvällen syns inte');
     assert.ok(m.telefon, 'telefonen med demoläget saknas');
     assert.ok(m.galleri, 'galleriet går inte att nå från sidfoten');

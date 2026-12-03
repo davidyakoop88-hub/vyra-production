@@ -1,25 +1,35 @@
 // DEMOLAYOUTEN för startsidans telefon. Laddas bara av vyra-demo-lage.js, alltså bara när
 // studio.html?overlay=1&demo=1 — och först när lagring och nätverk redan är avstängda.
 //
-// DAVIDS LAYOUT, EN WIDGET I TAGET (David 2026-12-02: "kolla på layout widget jag har sparat de ska du
-// vissa ut en och en placering hur de funkar", "jag vill inte alla ska lyssa samtidigt"). Sju
-// widgetar ur hans sparade layout, i hans ordning: Top Like, Top Gift (med Lion-gåvans video och bild),
-// Top Streak, Fan Level 50, Guardian, Gifter Level Up och Fan Level Up. Diamantmålet, podiet,
-// kampanjen och Senaste gåvogivare som stod här förut var inte hans val (2026-12-03: "start sidan sa
-// jag inte vi använder de widget jag ville").
+// DAVIDS LAYOUT, EN WIDGET I TAGET. David 2026-12-02: "kolla på layout widget jag har sparat de ska du
+// vissa ut en och en placering hur de funkar", och 2026-12-03: "jag vill inte alla ska synas samtigt
+// som den gör kao skicka lion så kommer top gift med lion spelar upp och vem som skickar den, matchen
+// tar slut mvp lyser upp och om de levlar ska du lyssa upp gardian kommer in den ska lyssa upp top
+// like ska vissa hur ramarna snurrar och alternativ och det som är viktigt att vi har battel paket
+// också". Widgetarna ur hans sparade layout plus Battle MVP och ett battle-paket. Diamantmålet,
+// podiet, kampanjen och Senaste gåvogivare som stod här förut var inte hans val.
 //
-// Widgetarna är VYRA:s riktiga, skapade ur katalogen med VyraWidgets.create, och händelserna går
-// samma väg som i en sändning: allt går in genom VyraLive.ingest, som bryggan och servern levererar
-// det. Likes och gåvor räknas av topplistorna. Fan Level 50, Guardian, Gifter Level Up och Fan Level
-// Up når sina widgetar genom sina egna sessioner och triggers: fan-level-50-session.js →
-// VyraFanLevel50.addAuto, guardian-session.js → triggerGuardianEmblem, gifter-level-session.js →
-// triggerGifterLevelUp och fan-level-session.js → triggerFanLevelUp. Att gå via ingest och inte
-// anropa triggern direkt är också det som tänder widgeten i overlayn (overlay-aktivering.js visar en
-// widget först när en riktig händelse av rätt slag kommit). Ingen provgåva, inget __test.
+// EN HÄNDELSE TÄNDER EN WIDGET. Varje steg på startsidan skickar `live` med stegets händelser och
+// vilken widget som är i fokus. Demon nollställer, låter händelserna gå in, och visar BARA den widget
+// som händelsen gäller: zoomad, i full styrka. Resten syns inte (demoStil). Svaret { vyraDemoLive }
+// kommer först när fokuswidgeten faktiskt syns, så att telefonen aldrig säger LIVE med en tom skärm
+// (granskningen 2026-12-03, nionde varvet).
 //
-// INZOOMNINGEN. `fokus` zoomar overlayn mot en widget och tonar ned resten, så att bara den widget som
-// visas just nu syns i full styrka. Zoomen och nedtoningen är demons egen stil (demoStil) och gäller
-// bara i den här ramen — widgetarna i studion och i OBS rörs inte.
+// RIKTIGA VÄGAR. Widgetarna är VYRA:s riktiga, skapade ur katalogen med VyraWidgets.create, och allt
+// går in genom VyraLive.ingest, så som bryggan och servern levererar det:
+//   likes och gåvor      → topplistorna, Top Gift och Top Streak räknar som i en sändning
+//   battle start         → battle-fx-auto.js spelar battle-paketets Tap Tap-klipp i paketwidgeten
+//   battle start/slut    → battle-mvp-session.js räknar matchens gåvor och tänder triggerBattleMvp
+//   fanklubbsnivå 50     → fan-level-50-session.js → VyraFanLevel50.addAuto
+//   gåvonivå {from,to}   → gifter-level-session.js → triggerGifterLevelUp
+//   fanklubbsnivå {from,to} → fan-level-session.js → triggerFanLevelUp
+//   guardian             → guardian-session.js → triggerGuardianEmblem
+// Att gå via ingest och inte anropa triggern direkt är också det som tänder widgeten i overlayn
+// (overlay-aktivering.js visar en widget först när en riktig händelse av rätt slag kommit). Ingen
+// provgåva, inget __test. Inget ljud: all media i ramen spelas utan ljud.
+//
+// Zoomen, döljandet och ljudspärren är demons egna och gäller bara i den här ramen — widgetarna i
+// studion och i OBS rörs inte.
 //
 // Startsidan styr med postMessage({ vyraDemo: '<händelse>', … }) från samma adress. Demon svarar
 // { vyraDemoRedo: true } när den är redo. Okända händelser och meddelanden från andra adresser
@@ -31,20 +41,26 @@
   // Overlayns koordinater är 432 × 768 (9:16, som en TikTok-skärm); i en 540 × 960-ruta ritas allt
   // 1,25 gånger större. Startsidan skalar ner rutan till telefonen. Placeringen följer Davids sparade
   // layout: topplistan uppe till vänster, Top Gift uppe till höger med Top Streak under, Fan Level 50
-  // till vänster och Guardian i mitten. Level up-firandena står mitt i bild och syns bara när de händer.
-  // Widgetarna ligger mellan TikToks översta rad (namn och LIVE) och chatten längst ned i telefonen.
+  // till vänster och Guardian i mitten. Battle-paketet är ett band i layoutens bredd, och firandena
+  // (MVP, level up) står mitt i bild.
   var LAYOUT = [
-    ['toplike', 'catalog:toplike:ljusring:vanster', { x: 14, y: 78, width: 210, widgetScale: 0.64, tlnRam: 'lila', tlnTextStorlek: 100 }],
+    ['toplike', 'catalog:toplike:ljusring:vanster', { x: 14, y: 78, width: 210, widgetScale: 0.64, tlnRam: 'lila', tlnLevande: 'snurra', tlnTextStorlek: 100 }],
     ['topgift', 'catalog:topgift:premium:neon', { x: 262, y: 64, widgetScale: 0.56 }],
     ['streak', 'catalog:topstreak:design:2', { x: 296, y: 262, width: 116 }],
+    ['paket', 'catalog:glovesnipe:pinkPrincess:pack:2', { x: 0, y: 300, width: 432 }],
+    ['mvp', 'catalog:battlemvp:royal', { x: 76, y: 200 }],
     ['fl50', 'catalog:fanlevel50:royal', { x: 18, y: 318, width: 156, fanl50Design: 'zeus', fanl50Mode: 'slideshow', fanl50Source: 'auto' }],
-    ['guardian', 'catalog:guardianemblem:model:emerald', { x: 190, y: 380, width: 160, height: 228 }],
     ['gifter', 'catalog:gifterlevel:profile', { x: 80, y: 220, width: 270 }],
-    ['fan', 'catalog:fanlevel:layout:ascend', { x: 66, y: 200 }]
+    ['fan', 'catalog:fanlevel:layout:ascend', { x: 66, y: 200 }],
+    ['guardian', 'catalog:guardianemblem:model:emerald', { x: 136, y: 280, width: 160, height: 228 }]
   ];
-  // Alerts har ingen ruta förrän de spelar, och byts mot nya vid nollställning så att inget firande
-  // ligger kvar över nästa steg.
-  var ALERT = { guardian: 1, gifter: 1, fan: 1 };
+  // Firanden och klipp byts mot nya widgetar vid nollställning, så att inget av dem (video, nivåtext,
+  // utgångsanimation) ligger kvar över nästa steg.
+  var NYA = { paket: 1, mvp: 1, gifter: 1, fan: 1, guardian: 1 };
+  // Top Like: ramarna som visas som alternativ, en i taget (alla 21 finns i studion).
+  var RAMAR = ['lila', 'regnbage', 'guld', 'virvel', 'turkos'];
+  // Battle-paketen som visas, ett per gång steget spelas. Namnen är paketens egna i katalogen.
+  var PAKET = ['pinkPrincess', 'royalRuby', 'cloudFox'];
   var GAVOR = {
     Rose: { giftId: 5655, diamondCount: 1 },
     Lion: { giftId: 6369, diamondCount: 29999 },
@@ -53,7 +69,7 @@
   // Lion-gåvans egen animation från TikToks server, samma länk som bryggan skickar med gåvan. Top Gift
   // spelar den på kortets gåvosida (topgift-video.js).
   var LEJON_VIDEO = 'https://sf16-webcast.tiktokcdn.com/obj/maliva/webcast-va/resource/0a7c24a91de2bd8356a6c0f6496feb43.zip';
-  var lopnr = 0;
+  var lopnr = 0, paketNr = 0, ramTimer = null;
 
   // Guardian-emblemet skriver sin banderoll och undertext på svenska eller engelska. I telefonen
   // följer det startsidans språk, inte webbläsarens.
@@ -62,10 +78,9 @@
   }
   function skapa(rad) {
     var w = Object.assign(root.VyraWidgets.create(rad[1]), rad[2]);
-    if (w.type === 'templateGuardianEmblem') w.guardianLang = sprak();
     w.vyraDemo = rad[0];
-    // Ingen widget i telefonen har ljud (startsidan spelar aldrig upp ljud för en besökare).
-    ['sound', 'soundUrl', 'soundEnabled', 'audio', 'ljud'].forEach(function (k) { if (k in w) w[k] = typeof w[k] === 'boolean' ? false : ''; });
+    if (w.type === 'templateGuardianEmblem') w.guardianLang = sprak();
+    if (rad[0] === 'paket') w.boostPack = PAKET[paketNr % PAKET.length];
     return w;
   }
   function widget(nyckel) { return state.widgets.filter(function (w) { return w.vyraDemo === nyckel; })[0]; }
@@ -73,13 +88,15 @@
     var w = widget(nyckel);
     return w ? root.document.querySelector('.canvas [data-id="' + w.id + '"]') : null;
   }
+  function syns(el) {
+    if (!el || !el.getClientRects().length) return false;
+    var cs = root.getComputedStyle(el), b = el.getBoundingClientRect();
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.5 && b.width > 4 && b.height > 4 && !el.classList.contains('widget-hidden');
+  }
 
   function person(namn) { return { uniqueId: namn, username: namn, nickname: namn }; }
   function ingest(o) {
     root.VyraLive.ingest(Object.assign({ id: 'demo-' + (++lopnr) + '-' + Date.now(), timestamp: new Date().toISOString() }, o));
-  }
-  function likes(lista) {
-    (lista || []).forEach(function (r) { ingest(Object.assign(person(r[0]), { type: 'like', count: r[1], likeCount: r[1] })); });
   }
   function gava(namn, giftName, antal, video, extra) {
     var g = GAVOR[giftName]; if (!g) return;
@@ -92,14 +109,14 @@
     }, video ? { giftVideo: LEJON_VIDEO } : {}, extra || {}));
   }
 
-  // ---- inzoomningen --------------------------------------------------------------------------------
+  // ---- fokus och inzoomning ------------------------------------------------------------------------
   // Ytan i telefonen där en widget får stå: under TikToks översta rad och ovanför chatten, i overlayns
   // koordinater (432 × 768). Uppmätt mot startsidans telefon.
   var YTA = { x: 14, y: 70, w: 404, h: 560 };
   var MAX_ZOOM = 2.1;
   // Guardian-emblemets banderoll och namn är bredare än widgetens ruta; med full zoom klipptes
-  // "BESKYDDARE" vid telefonens kanter.
-  var MAX_ZOOM_FOR = { guardian: 1.4 };
+  // "BESKYDDARE" vid telefonens kanter. Battle-paketets band ska stå i hela bredden.
+  var MAX_ZOOM_FOR = { guardian: 1.4, paket: 1.25, streak: 3 };
   var fokusNyckel = null, fokusTimers = [];
   function sattZoom(s, x, y) {
     var h = root.document.documentElement.style;
@@ -110,16 +127,15 @@
   function rikta() {
     var html = root.document.documentElement, stil = root.document.querySelector('style[data-vyra-demo-fokus]');
     var w = fokusNyckel && widget(fokusNyckel), el = fokusNyckel && nod(fokusNyckel);
-    if (stil) stil.textContent = w ? '.canvas>.widget:not([data-id="' + w.id + '"]){opacity:.18!important}' +
-      '.canvas>[data-id="' + w.id + '"]{opacity:1!important}' : '';
+    // Bara widgeten i fokus syns. Regeln skrivs per id: studion ritar om duken, men id:t står kvar.
+    if (stil) stil.textContent = w ? '.canvas>.widget:not([data-id="' + w.id + '"]){opacity:0!important;visibility:hidden!important}' : '';
     html.classList.toggle('vyra-demo-fokus', !!w);
-    if (!el || !el.getClientRects().length) { sattZoom(1, 0, 0); return; }
+    if (!syns(el)) { sattZoom(1, 0, 0); return; }
     // Rutan mäts med zoomen på och räknas tillbaka till overlayns koordinater.
     var k = root.innerWidth / 432, cs = root.getComputedStyle(html);
     var s0 = parseFloat(cs.getPropertyValue('--vyra-demo-s')) || 1, x0 = parseFloat(cs.getPropertyValue('--vyra-demo-x')) || 0, y0 = parseFloat(cs.getPropertyValue('--vyra-demo-y')) || 0;
     var b = el.getBoundingClientRect();
     var r = { x: (b.left - x0) / s0 / k, y: (b.top - y0) / s0 / k, w: b.width / s0 / k, h: b.height / s0 / k };
-    if (r.w < 4 || r.h < 4) { sattZoom(1, 0, 0); return; }
     var s = Math.max(1, Math.min(MAX_ZOOM_FOR[fokusNyckel] || MAX_ZOOM, YTA.w / r.w, YTA.h / r.h));
     var cx = YTA.x + YTA.w / 2, cy = YTA.y + YTA.h / 2;
     sattZoom(+s.toFixed(3), Math.round((cx - (r.x + r.w / 2) * s) * k), Math.round((cy - (r.y + r.h / 2) * s) * k));
@@ -130,29 +146,80 @@
     rikta();
     // En widget som just fått sin första händelse (eller ett firande som just börjat) har ingen ruta
     // förrän den ritats; sikta om när den finns.
-    [120, 500, 1300].forEach(function (ms) { fokusTimers.push(root.setTimeout(rikta, ms)); });
+    [120, 500, 1300, 2600].forEach(function (ms) { fokusTimers.push(root.setTimeout(rikta, ms)); });
+  }
+
+  // TOP LIKE: RAMARNA SNURRAR, OCH ALTERNATIVEN VISAS. Ramen snurrar med widgetens eget läge "Ramen
+  // snurrar" (tlnLevande), och var 1,6:e sekund byts den mot nästa ram i RAMAR — samma fält som
+  // studions egenskapspanel ändrar.
+  function ramar(pa) {
+    clearInterval(ramTimer); ramTimer = null;
+    var w = widget('toplike'); if (!w) return;
+    w.tlnRam = RAMAR[0];
+    if (!pa) return;
+    var i = 0;
+    ramTimer = setInterval(function () {
+      var x = widget('toplike'); if (!x || fokusNyckel !== 'toplike') { clearInterval(ramTimer); ramTimer = null; return; }
+      x.tlnRam = RAMAR[++i % RAMAR.length];
+      root.render();
+    }, 1600);
   }
 
   // NOLLSTÄLL: varje steg på startsidan visar ett facit, inte en summa av allt som skickats sedan sidan
-  // öppnades. Samma väg som en ny sändning (`live:start` på vyra-live-session): topplistorna och
-  // rekordet börjar om. Fan Level 50-tavlans lista töms med tavlans egen ingång, och firandena byts mot
-  // nya widgetar så att inget av dem (video, nivåtext, utgångsanimation) ligger kvar.
+  // öppnades. Samma väg som en sändning som tar slut och en ny som börjar (`vyra-session-ended`, sedan
+  // `live:start` på vyra-live-session): alertkön (runtime-controls.js) och battle-sessionen töms,
+  // topplistorna och rekordet börjar om, och overlay-aktivering.js döljer allt igen tills nästa
+  // händelse. Fan Level 50-tavlans lista töms med tavlans egen ingång.
   function nollstall() {
-    fokus(null);
-    var F = root.VyraFanLevel50;
-    if (F && typeof F.roster === 'function') F.roster().forEach(function (m) { F.remove(m.name); });
+    fokus(null); ramar(false);
+    var F = root.VyraFanLevel50, tavla = F && typeof F.roster === 'function' ? F.roster() : [];
+    tavla.forEach(function (m) { F.remove(m.name); });
     state.widgets = state.widgets.map(function (w) {
-      if (!ALERT[w.vyraDemo]) return w;
-      var rad = LAYOUT.filter(function (r) { return r[0] === w.vyraDemo; })[0];
-      return skapa(rad);
+      if (!NYA[w.vyraDemo]) return w;
+      return skapa(LAYOUT.filter(function (r) { return r[0] === w.vyraDemo; })[0]);
     });
     state.widgets.forEach(function (w) { w.hidden = false; });
     if (root.VyraDemo) root.VyraDemo.widgets = state.widgets;
-    // Förra stegets firanden i alertkön (runtime-controls.js) kastas, så att nästa steg inte väntar
-    // bakom ett firande som inte syns längre. Samma signal som när en sändning tar slut.
     root.dispatchEvent(new CustomEvent('vyra-session-ended', { detail: { orsak: 'demo' } }));
     root.dispatchEvent(new CustomEvent('vyra-live-session', { detail: { event: 'live:start', at: Date.now() } }));
     root.render();
+    // Tavlan ritar om duken 300 ms efter att listan ändrats (fan-level-50.js schedule). Den
+    // omritningen byter ut noderna, så ett firande som tänts innan dess försvinner.
+    return tavla.length ? 400 : 0;
+  }
+
+  // En händelse från startsidan: [typ, data].
+  var SLAG = {
+    likes: function (d) { (d.lista || []).forEach(function (r) { ingest(Object.assign(person(r[0]), { type: 'like', count: r[1], likeCount: r[1] })); }); },
+    gava: function (d) { gava(d.namn || 'sara', d.gava || 'Lion', d.antal, !!d.video); },
+    // Matchen: bryggan skickar battle med battleStatus när en match börjar och slutar. Gåvorna mellan
+    // start och slut avgör MVP (battle-mvp-session.js), och när matchen börjar spelar battle-paketet
+    // sitt Tap Tap-klipp (battle-fx-auto.js; paketwidgeten i layouten är paketvalet). `kvar` är
+    // TikToks återstående sekunder: en match som redan pågått en stund får inget Tap Tap i efterhand.
+    battle: function (d) {
+      var e = { type: 'battle', battleStatus: d.status || 'start', battleId: d.id || 'demo-match' };
+      if (d.kvar) e.remainingSec = d.kvar;
+      ingest(e);
+    },
+    // Fan Level 50: TikTok skickar fanklubbsnivån på tittarens händelser. Nivå 50 lägger tittaren på
+    // tavlan.
+    fl50: function (d) { ingest(Object.assign(person(d.namn || 'noah'), { type: 'chat', comment: d.text || 'hej!', teamLevel: 50, fanClubLevel: 50, isTeamMember: true })); },
+    // Gåvonivån stiger av gåvor, så höjningen kommer på en gåva — som i en sändning. Servern stämplar
+    // höjningen med {from,to} (viewer-levels.js).
+    gifter: function (d) {
+      var niva = d.niva || 25;
+      gava(d.namn || 'leo', d.gava || 'Galaxy', 1, false, { gifterLevel: niva, gifterLevelUp: { from: niva - 1, to: niva } });
+    },
+    fan: function (d) {
+      var niva = d.niva || 12;
+      ingest(Object.assign(person(d.namn || 'mira'), { type: 'chat', comment: d.text || 'yes!', teamLevel: niva, fanClubLevel: niva, isTeamMember: true, fanLevelUp: { from: niva - 1, to: niva } }));
+    },
+    guardian: function (d) { ingest(Object.assign(person(d.namn || 'elin'), { type: 'guardian' })); }
+  };
+  function spela(lista) {
+    (Array.isArray(lista) ? lista : []).forEach(function (h) {
+      if (Array.isArray(h) && SLAG[h[0]]) SLAG[h[0]](h[1] || {});
+    });
   }
 
   var HANDELSER = {
@@ -163,27 +230,38 @@
       state.widgets.forEach(function (w) { w.hidden = true; });
       root.render();
     },
-    likes: function (d) { likes(d.lista); },
-    gava: function (d) { gava(d.namn || 'sara', d.gava || 'Lion', d.antal, !!d.video); },
-    // Fan Level 50: TikTok skickar fanklubbsnivån på tittarens händelser. Nivå 50 lägger tittaren på
-    // tavlan (fan-level-50-session.js → VyraFanLevel50.addAuto).
-    fl50: function (d) {
-      ingest(Object.assign(person(d.namn || 'leo'), { type: 'chat', comment: d.text || 'hej!', teamLevel: 50, fanClubLevel: 50, isTeamMember: true }));
+    // TELEFONEN GÅR LIVE MED SIN HÄNDELSE (granskningen 2026-12-03, nionde varvet). Nollställningen,
+    // händelserna och fokus sker i samma uppgift, och svaret { vyraDemoLive } går först när widgeten
+    // i fokus syns. Startsidan byter till "LIVE nu" på det svaret, aldrig före. `gavor` är den äldre
+    // formen (bara gåvor) och fungerar som förut.
+    live: function (d) {
+      if (d.widget === 'paket') paketNr++;
+      var vila = nollstall();
+      if (d.widget) fokus(d.widget);
+      if (d.widget === 'toplike') ramar(true);
+      var svar = function () { if (root.parent && root.parent !== root) root.parent.postMessage({ vyraDemoLive: d.id || true }, root.location.origin); };
+      // Händelserna går in EFTER att duken ritats om: en omritning efteråt byter ut noderna, och då
+      // försvinner ett firande som redan tänts på den gamla noden (fan-active, ge-active, mvp-active).
+      var spelaNu = function () {
+        (Array.isArray(d.gavor) ? d.gavor : []).forEach(function (g) { gava(g.namn || 'sara', g.gava || 'Lion', g.antal); });
+        spela(d.handelser);
+        // Fan Level 50-tavlan ritar sin nya lista först 300 ms efter att listan ändrats, men tänds
+        // (overlay-aktivering.js) direkt av händelsen — och utan lista visar den sina exempelnamn.
+        // Den ritas om här, med den nya listan. Den är inget firande, så inget går förlorat.
+        if (!d.widget || d.widget === 'fl50') root.render();
+        if (!d.widget) return svar();
+        // Firandena går genom alertkön och ritas en stund efter händelsen. Svara när widgeten syns,
+        // och senast efter 3 s (då är något fel, och telefonen ska ändå inte stå kvar i "Inte live än").
+        var forsok = 0;
+        (function vanta() {
+          if (syns(nod(d.widget)) || ++forsok > 60) { rikta(); return svar(); }
+          root.setTimeout(vanta, 50);
+        })();
+      };
+      if (vila) root.setTimeout(spelaNu, vila); else spelaNu();
     },
-    // Guardian: händelsen av typen guardian (guardian-session.js → triggerGuardianEmblem).
-    guardian: function (d) { ingest(Object.assign(person(d.namn || 'elin'), { type: 'guardian' })); },
-    // Gifter Level Up och Fan Level Up: servern stämplar händelsen med {from,to} när nivån stigit
-    // (viewer-levels.js), och sessionerna (gifter-level-session.js, fan-level-session.js) tänder
-    // widgetens egen trigger (triggerGifterLevelUp, triggerFanLevelUp). Gåvonivån stiger av gåvor,
-    // så höjningen kommer på en gåva — som i en sändning, där den också räknas i topplistorna.
-    gifter: function (d) {
-      var niva = d.niva || 25;
-      gava(d.namn || 'leo', d.gava || 'Galaxy', 1, false, { gifterLevel: niva, gifterLevelUp: { from: niva - 1, to: niva } });
-    },
-    fan: function (d) {
-      var niva = d.niva || 12;
-      ingest(Object.assign(person(d.namn || 'sara'), { type: 'chat', comment: d.text || 'yes!', teamLevel: niva, fanClubLevel: niva, isTeamMember: true, fanLevelUp: { from: niva - 1, to: niva } }));
-    },
+    // Fler händelser i samma steg (likes som räknar upp, en streak som växer).
+    handelser: function (d) { spela(d.lista); },
     fokus: function (d) { fokus(d.widget || null); }
   };
 
@@ -197,8 +275,7 @@
       // Variablerna står på <html> och överlever att studion ritar om duken.
       'html.overlay-output .workarea{transform-origin:0 0;transform:translate(var(--vyra-demo-x,0px),var(--vyra-demo-y,0px)) scale(var(--vyra-demo-s,1));' +
       'transition:transform .9s cubic-bezier(.3,.7,.2,1)}' +
-      // De andra widgetarna tonas ned medan en står i fokus (regeln per widget skrivs av rikta()).
-      'html.vyra-demo-fokus .canvas>.widget{transition:opacity .5s ease}' +
+      'html.vyra-demo-fokus .canvas>.widget{transition:opacity .4s ease}' +
       // Fan Level Up: introhjärtat flyger inte över namnet; märket står vid nivåsiffran från början
       // (samma slutbild som widgeten visar vid reducerad rörelse), och golvets glödlinje ritas inte.
       '.fan-level-up .fa-mark-golv{display:none!important}' +
@@ -211,18 +288,32 @@
     (d.head || d.documentElement).appendChild(f);
   }
 
+  // INGET LJUD. Startsidan spelar aldrig upp ljud för en besökare: video och ljud i ramen spelas
+  // utan ljud, ljudmotorer startar pausade och ingenting läses upp.
+  function tyst() {
+    var M = root.HTMLMediaElement && root.HTMLMediaElement.prototype;
+    if (M && !M.__vyraDemoTyst) {
+      var spela = M.play;
+      M.play = function () { this.muted = true; this.volume = 0; return spela.apply(this, arguments); };
+      M.__vyraDemoTyst = true;
+    }
+    ['AudioContext', 'webkitAudioContext'].forEach(function (n) {
+      var A = root[n]; if (typeof A !== 'function') return;
+      A.prototype.resume = function () { return Promise.resolve(); };
+      var Tyst = function (o) { var c = new A(o); try { c.suspend(); } catch (e) {} return c; };
+      Tyst.prototype = A.prototype;
+      try { root[n] = Tyst; } catch (e) {}
+    });
+    if (root.speechSynthesis) { try { root.speechSynthesis.speak = function () {}; } catch (e) {} }
+  }
+
   function klar() {
     return typeof root.render === 'function' && root.VyraWidgets && root.VyraLive && typeof root.VyraLive.ingest === 'function';
   }
 
   function starta() {
     root.toast = function () {};
-    // Ingen widget spelar ljud i telefonen, oavsett vad modellen har som standard.
-    var mediaProto = root.HTMLMediaElement && root.HTMLMediaElement.prototype;
-    if (mediaProto) {
-      var spela = mediaProto.play;
-      mediaProto.play = function () { this.muted = true; return spela.apply(this, arguments); };
-    }
+    tyst();
     var widgets = LAYOUT.map(skapa);
     // `state` är studions egen (const i studio.js). I demoläget finns ingen sparad layout att ta
     // hänsyn till — lagringen är tom och i minnet.

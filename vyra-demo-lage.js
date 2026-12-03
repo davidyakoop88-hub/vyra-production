@@ -103,7 +103,7 @@
   // 4. Demolayouten och händelserna från startsidan, när sidan har laddats.
   root.addEventListener('load', function () {
     var s = root.document.createElement('script');
-    s.src = 'vyra-demo.js?v=20261203-8';
+    s.src = 'vyra-demo.js?v=20261203-9';
     root.document.body.appendChild(s);
   });
 })(window);
