@@ -377,3 +377,39 @@ test('Action & Event utan Actions: en primarknapp, och texten star fore knappen'
     assert.equal(svar.pekar, true, '"＋ Skapa Action" ska pekas ut — det ar dar svaret leder');
   } finally { await s.stang() }
 });
+
+// ---- Prov 9 - telefon: tomtexterna fyller raden och star pa korthuvudets linje -------------------
+// Beslut 4. Pa iPhone 14 brot "Inga Events ännu. Koppla ett Event till en Action." en rad for tidigt
+// (text-wrap: pretty), och tomtexterna stod 3 px innanfor "Actions"/"Events" (18 mot huvudets 15 px).
+// Provet jamfor radantalet med vanlig radbrytning i stallet for att gissa ett antal rader: typsnittet
+// ritar olika pa olika maskiner, men "inte fler rader an vanlig brytning" galler overallt.
+// iPhone 14 utskriven: tests/browser-rigg.test.js forbjuder playwright-core direkt.
+const IPHONE_14 = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1',
+  viewport: { width: 390, height: 664 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
+test('telefon: Action & Events tomtexter bryts inte i fortid och star pa korthuvudets vansterlinje', { skip, timeout: 300000 }, async () => {
+  const rigg = await servera();
+  const context = await browser.newContext(IPHONE_14);
+  const page = await context.newPage();
+  try {
+    await page.goto(`${rigg.bas}/studio.html`, { waitUntil: 'load', timeout: 90000 });
+    await page.evaluate(() => new Promise(r => setTimeout(r, 3200)));
+    await tillVy(page, 'actions');
+    const m = await page.evaluate(() => ['.ae-actions-card', '.ae-events-card', '.ae-logg'].map(sel => {
+      const kort = document.querySelector('#view ' + sel);
+      const h3 = kort && kort.querySelector(':scope > header h3');
+      const t = kort && kort.querySelector('[data-tom], .ae-logg-tom');
+      if (!h3 || !t) return { sel, saknas: true };
+      const hojd = t.getBoundingClientRect().height;
+      const fore = t.style.textWrap; t.style.textWrap = 'wrap';
+      const vanlig = t.getBoundingClientRect().height; t.style.textWrap = fore;
+      return { sel, h3: h3.getBoundingClientRect().left, tom: t.getBoundingClientRect().left, hojd, vanlig };
+    }));
+    const fel = [];
+    for (const x of m) {
+      if (x.saknas) { fel.push(`${x.sel}: tomlaget visas inte`); continue }
+      if (Math.abs(x.h3 - x.tom) > 1) fel.push(`${x.sel}: tomtexten star pa ${x.tom}, korthuvudet pa ${x.h3}`);
+      if (x.hojd > x.vanlig + 1) fel.push(`${x.sel}: tomtexten ar ${x.hojd} px hog, med vanlig radbrytning ${x.vanlig} — den bryts i fortid`);
+    }
+    assert.deepEqual(fel, [], 'tomtexterna pa telefon:\n  ' + fel.join('\n  '));
+  } finally { await context.close(); await rigg.stang() }
+});
