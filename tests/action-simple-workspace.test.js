@@ -15,8 +15,11 @@ test('arbetsytan har ett hopfällbart avancerat område', () => {
   assert.match(source, /class="ae-advanced"/);
   assert.match(source, /data-ae-advanced-body/);
   assert.match(source, /OBS-länkar, testläge, timer, poängsystem och backup/);
-  assert.match(source, /Välj skärm i din Action/,
+  // Räknarremsan ("0/1 Skärmar online") är borttagen 2026-12-03: statusen är en mening och varje
+  // rad visar sin egen scen. Ett tomt konto säger "Inget kopplat ännu", aldrig 0/0.
+  assert.match(source, /Inget kopplat ännu/,
     'tomt konto får inte visa den förvirrande statusen 0\/0 skärmar');
+  assert.doesNotMatch(source, /Skärmar online/, 'räknarremsan har kommit tillbaka');
 });
 
 test('varje Action har en tydlig väg till sin OBS-länk', () => {
