@@ -92,7 +92,9 @@ test('telefonen kör VYRA:s riktiga widgetar — och den AI-genererade bilden ä
     'ramen ska laddas av landing-telefon.js efter sidan, inte direkt — studion är tung');
   assert.doesNotMatch(index, /vyralive-live-lejon/, 'den AI-genererade bilden står kvar');
   assert.doesNotMatch(index, /class="hero-gava/, 'gåvoringen runt den gamla bilden står kvar');
-  assert.match(index, /data-telefon-gava-knapp="Lion"/, '"Prova själv" saknar Lion');
+  // 2026-12-03: ingen provgåva. Telefonen visar en widget i taget när kvällens händelse kommer.
+  assert.doesNotMatch(index, /data-telefon-gava-knapp/, 'en provgåva-knapp står kvar');
+  assert.doesNotMatch(index, /Prova själv/, '"Prova själv" står kvar');
   assert.match(index, /<script src="landing-telefon\.js\?v=\d{8}-\d+" defer><\/script>/);
   assert.match(index, /<script src="gavovideo\.js\?v=\d{8}-\d+" defer><\/script>/,
     'gåvans egen animation spelas med gavovideo.js — samma spelare som studion');

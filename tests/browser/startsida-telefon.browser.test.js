@@ -3,10 +3,11 @@
 // förklara allt där").
 //
 // Telefonen laddar VYRA:s riktiga overlay i demoläge och skickar händelser dit. Provet kör det som en
-// besökare gör: öppnar startsidan, väntar tills telefonen är redo, trycker "Prova själv → Lion" — och
-// läser sedan i demoramen att VYRA:s widgetar räknade gåvan (topplistan får @du, Senaste gåvogivare
-// visar Lion). Dessutom: chatten skriver på besökarens språk, och vid reducerad rörelse stiger inga
-// hjärtan.
+// besökare gör: öppnar startsidan, väntar tills telefonen är redo, rullar till ett steg i kvällen — och
+// läser sedan i demoramen att stegets händelse tände just den widgeten (20:14: @sara skickar Lion, och
+// Top Gift tänds med hennes namn), och ingen annan (David 2026-12-03: "jag vill inte alla ska synas
+// samtigt"). Det finns ingen provgåva-knapp. Dessutom: chatten skriver på besökarens språk, och vid
+// reducerad rörelse stiger inga hjärtan.
 const test = require('node:test'), assert = require('node:assert/strict');
 const path = require('path'), http = require('http'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..'), { startaWebblasare, hoppaOver } = require('../helpers/webblasare.js');
@@ -35,16 +36,27 @@ async function oppna(opt = {}) {
   return { ctx, page, fel };
 }
 
-test('"Prova själv → Lion" når VYRA:s riktiga widgetar i telefonen', { skip, timeout: 90000 }, async () => {
+// Widgetarna som syns i demoramen just nu (overlayns duk), med sin text.
+const synligaWidgetar = demo => demo.evaluate(() => [...document.querySelectorAll('.canvas > .widget')].filter(w => {
+  const cs = getComputedStyle(w), r = w.getBoundingClientRect();
+  return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.5 && r.width > 4 && r.height > 4 && !w.classList.contains('widget-hidden');
+}).map(w => ({ klass: w.className, text: w.textContent.replace(/\s+/g, ' ') })));
+const tillSteg = (page, s) => page.evaluate(s => { const e = document.querySelector(`[data-steg="${s}"]`); const b = e.getBoundingClientRect(); scrollBy(0, b.top + b.height / 2 - innerHeight / 2); }, s);
+
+test('20:14 i kvällen: Lion från @sara tänder Top Gift med hennes namn, och bara den', { skip, timeout: 90000 }, async () => {
   const { ctx, page, fel } = await oppna({ lugn: true });
   try {
-    await page.click('[data-telefon-gava-knapp="Lion"]');
+    assert.equal(await page.locator('[data-telefon-gava-knapp], .telefon-prova').count(), 0, 'en provgåva-knapp står kvar');
+    await tillSteg(page, 'topgift');
     const demo = page.frame({ url: /demo=1/ });
     assert.ok(demo, 'demoramen laddades inte');
-    await demo.waitForFunction(() => /du/.test(document.querySelector('.templatePgPodium')?.textContent || '')
-      && /lion/i.test(document.querySelector('.last-x-widget')?.textContent || ''), null, { timeout: 15000, polling: 100 });
-    const chatt = await page.evaluate(() => document.querySelector('[data-telefon-chatt]').textContent);
-    assert.match(chatt, /@du skickade Lion/);
+    await demo.waitForFunction(() => /sara/.test(document.querySelector('.vyra-topgift')?.textContent || ''), null, { timeout: 15000, polling: 100 });
+    await page.waitForFunction(() => /@sara skickade Lion/.test(document.querySelector('[data-telefon-chatt]').textContent), null, { timeout: 8000 });
+    const syns = await synligaWidgetar(demo);
+    assert.equal(syns.length, 1, `fler än Top Gift syns i telefonen: ${syns.map(w => w.klass).join(' | ')}`);
+    assert.match(syns[0].klass, /vyra-topgift/);
+    assert.match(syns[0].text, /sara/);
+    assert.match(await page.evaluate(() => document.querySelector('[data-telefon-status]').textContent), /LIVE/);
     assert.deepEqual(fel, []);
   } finally { await ctx.close() }
 });
@@ -63,19 +75,18 @@ test('vid reducerad rörelse stiger inga hjärtan och heron spelar inte av sig s
 test('chatten i telefonen skriver på engelska när sidan är på engelska', { skip, timeout: 60000 }, async () => {
   const { ctx, page } = await oppna({ lugn: true, sok: '?lang=en' });
   try {
-    await page.click('[data-telefon-gava-knapp="Rose"]');
-    await page.waitForTimeout(2500);
+    await tillSteg(page, 'streak');
+    await page.waitForFunction(() => /@leo sent Rose ×18/.test(document.querySelector('[data-telefon-chatt]').textContent), null, { timeout: 10000 });
     const chatt = await page.evaluate(() => document.querySelector('[data-telefon-chatt]').textContent);
-    assert.match(chatt, /@du sent Rose ×5/);
     assert.doesNotMatch(chatt, /[åäöÅÄÖ]/, `svensk text i den engelska chatten: ${chatt}`);
   } finally { await ctx.close() }
 });
 
 // GRANSKNINGEN 2026-12-03, åttonde varvet: på 390 × 664 tog telefon, Prova själv, prickarna och
-// stegraden 669 px, så när raden stod i nederkant låg telefonens överkant (@dinkanal, LIVE) mot
+// stegraden 669 px (Prova själv är borttagen sedan 2026-12-03; kravet gäller fortfarande), så när raden stod i nederkant låg telefonens överkant (@dinkanal, LIVE) mot
 // skärmkanten. Allt ska rymmas med minst 16 px luft ovanför telefonen och 8 px under raden, och
 // telefonen får inte bli smalare än 200 px för det (F33 i framsida-konto-yta).
-test('telefon: telefonen, Prova själv, prickarna och stegraden ryms på 390 × 664 med luft ovanför', { skip, timeout: 60000 }, async () => {
+test('telefon: telefonen, prickarna och stegraden ryms på 390 × 664 med luft ovanför', { skip, timeout: 60000 }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   try {
     const page = await ctx.newPage();
@@ -98,7 +109,8 @@ test('telefon: telefonen, Prova själv, prickarna och stegraden ryms på 390 × 
 // GRANSKNINGEN 2026-12-03, nionde varvet: heron gick från "Inte live än" till "LIVE nu" 1,2 s innan
 // Lionen kom, och overlayn visar en widget först vid dess första händelse — telefonen stod LIVE med
 // en tom skärm mellan EXEMPEL och chatten. Provet mäter varje bildruta i heron och vid 19:55 → 20:14
-// i kvällen: så fort telefonen säger LIVE ska målet, topplistan och kampanjen synas i overlayn.
+// i kvällen. Sedan 2026-12-03 visar telefonen en widget i taget: så fort telefonen säger LIVE ska
+// exakt en widget synas i overlayn — aldrig ingen, och aldrig flera samtidigt.
 // Webblasaren startas med { aktivering: true }: provriggens utväg visar annars widgetarna utan
 // händelser, och då syns inte den tomma skärmen.
 test('telefonen säger aldrig LIVE med en tom overlay — varken i heron eller vid 20:14', { skip, timeout: 90000 }, async () => {
@@ -112,18 +124,16 @@ test('telefonen säger aldrig LIVE med en tom overlay — varken i heron eller v
       const fig = document.querySelector('.hero-mobil');
       const syns = () => {
         const d = ram.contentDocument; if (!d) return [];
-        return ['.social-goal', '.templatePgPodium', '.vyra-gcm'].filter(s => {
-          const w = d.querySelector(s); const box = w && (w.closest('.widget') || w);
-          if (!box) return false;
+        return [...d.querySelectorAll('.canvas > .widget')].filter(box => {
           const cs = d.defaultView.getComputedStyle(box), r = box.getBoundingClientRect();
-          return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.5 && r.height > 0;
-        });
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.5 && r.height > 4 && !box.classList.contains('widget-hidden');
+        }).map(box => box.className.split(' ')[1]);
       };
       const varv = () => {
         if (!window.__tomLive) return;
         if (/LIVE/.test(status.textContent) && !fig.classList.contains('telefon-fore')) {
           window.__liveRutor++;
-          const s = syns(); if (s.length < 3) window.__tomLive.push(Math.round(performance.now()) + ': ' + (s.join(', ') || 'inget'));
+          const s = syns(); if (s.length !== 1) window.__tomLive.push(Math.round(performance.now()) + ': ' + (s.join(', ') || 'inget'));
         }
         requestAnimationFrame(varv);
       };
@@ -131,23 +141,23 @@ test('telefonen säger aldrig LIVE med en tom overlay — varken i heron eller v
     });
     const resultat = () => page.evaluate(() => { const r = { tomma: window.__tomLive.slice(0, 5), antal: window.__tomLive.length, live: window.__liveRutor }; window.__tomLive = null; return r; });
 
-    // Heron: från "Inte live än" till Lionen.
+    // Heron: från "Inte live än" genom Top Like.
     await matning();
     await page.waitForTimeout(5000);
     let r = await resultat();
     assert.ok(r.live > 0, 'telefonen gick aldrig live i heron');
-    assert.equal(r.antal, 0, `heron: telefonen sa LIVE med tom overlay i ${r.antal} bildrutor: ${r.tomma.join(' | ')}`);
+    assert.equal(r.antal, 0, `heron: telefonen sa LIVE med tom eller full overlay i ${r.antal} bildrutor: ${r.tomma.join(' | ')}`);
 
     // Kvällen: 19:55 (inte live) och sedan 20:14 (Lion).
     const till = s => page.evaluate(s => { const e = document.querySelector(`[data-steg="${s}"]`); const b = e.getBoundingClientRect(); scrollBy(0, b.top + b.height / 2 - innerHeight / 2); }, s);
     await till('obs');
     await page.waitForFunction(() => document.querySelector('.hero-mobil').classList.contains('telefon-fore'), null, { timeout: 8000 });
     await matning();
-    await till('lion');
+    await till('topgift');
     await page.waitForFunction(() => !document.querySelector('.hero-mobil').classList.contains('telefon-fore'), null, { timeout: 8000 });
     await page.waitForTimeout(1500);
     r = await resultat();
     assert.ok(r.live > 0, 'telefonen gick aldrig live vid 20:14');
-    assert.equal(r.antal, 0, `20:14: telefonen sa LIVE med tom overlay i ${r.antal} bildrutor: ${r.tomma.join(' | ')}`);
+    assert.equal(r.antal, 0, `20:14: telefonen sa LIVE med tom eller full overlay i ${r.antal} bildrutor: ${r.tomma.join(' | ')}`);
   } finally { await ctx.close(); await webblasare.close() }
 });
