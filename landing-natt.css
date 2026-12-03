@@ -497,3 +497,39 @@ body.natt-startsida .steg-prickar{display:none}
 body.natt-startsida .tt-hjartan{height:96px}
 body.natt-startsida .tt-hjartan i{animation-name:nsStigChatt}
 @keyframes nsStigChatt{55%{opacity:.9}to{transform:translate(var(--x,0),-64px) scale(1.1);opacity:0}}
+
+/* ---- Granskningen 2026-12-03, åttonde varvet (bara skärmdumpar) ---- */
+/* Telefon: telefon, Prova själv, prickarna och stegraden tog 669 px, så på en 390 × 664-skärm låg
+   telefonens överkant (@dinkanal, LIVE) mot skärmkanten när raden stod i nederkant. Raden är lika
+   hög som det högsta kortet (19:55, med raden om VYRA Desktop). Tätare mellanrum och radavstånd ger
+   plats för samma luft ovanför telefonen som på dator; telefonen är lika stor som förut (201 px). */
+@media (max-width:900px){
+  body.natt-startsida .hero-mobil-scen{gap:6px}
+  body.natt-startsida .steg-prickar{margin-top:6px}
+  body.natt-startsida .steg-rad{margin-top:6px}
+  body.natt-startsida .steg{padding-top:8px}
+  body.natt-startsida .steg time{line-height:1}
+  body.natt-startsida .steg h3{margin:2px 0 4px}
+  body.natt-startsida .steg p{line-height:1.4}
+  body.natt-startsida .steg .steg-not{font-size:13px;line-height:1.35;margin-top:4px}
+}
+
+/* "Se vad som händer under en kväll ↓": pilen hängde under textens baslinje (tecknet går ned under
+   raden). Den står nu i höjd med versalerna och gungar 3 px nedåt i stället för 5. */
+body.natt-startsida .vidare{align-items:baseline}
+body.natt-startsida .vidare span{transform:translateY(-3px);animation-name:nsNerLinje}
+@keyframes nsNerLinje{0%,100%{transform:translateY(-3px)}50%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){ body.natt-startsida .vidare span{animation:none} }
+
+/* Ingressen under "En kväll med VYRA" var 14 px medan stegens brödtext är 17 px (14,5 på telefon).
+   Ingressen är minst lika stor som texten den inleder. */
+body.natt-startsida .steg-rubrik p{font-size:17px}
+@media (max-width:900px){ body.natt-startsida .steg-rubrik p{font-size:15px} }
+
+/* 1920 × 1080: heron var en hel skärm hög och texten centrerad i den, så texten började ~160 px under
+   telefonens överkant och ~200 px stod tomt under den. På höga skärmar (telefonen i full storlek)
+   är heron lika hög som telefonen med Prova själv, och texten står mitt för telefonen. Telefonens
+   läge (24 px under sidhuvudet) ändras inte. Lägre skärmar som förut. */
+@media (min-width:901px) and (min-height:961px){
+  body.natt-startsida .hero-text{min-height:calc(699px * var(--tz) + 60px);margin-top:92px;padding:0}
+}

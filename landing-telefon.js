@@ -71,13 +71,13 @@
       'ljudet är perfekt ikväll', 'hur länge kör du ikväll?', 'mysig stämning här', 'följer nu!', 'tog med en kompis hit',
       'när är nästa battle?', 'snygg overlay', 'kollar från bussen', 'hälsningar från Malmö', 'vilken låt är det här?',
       'vi fixar målet', 'skickar en ros snart', 'har saknat dina streams', 'hej från Luleå, minus tolv här', 'okej det där var snyggt',
-      'säg hej till min lillebror!', 'äntligen fredag', 'du låter glad ikväll', 'hann äntligen vara med live'],
+      'säg hej till min lillebror!', 'äntligen fredag', 'du låter glad ikväll', 'äntligen hann jag hit'],
     en: ['What a stream!', 'hi from London', 'start a battle!', 'first time here', 'that effect though', 'goal tonight?',
       'nice!', 'evening everyone', 'just got home, what did I miss?', 'haha', 'hi from Dublin', 'the sound is perfect tonight',
       'how long are you live tonight?', 'cosy vibe in here', 'following now!', 'brought a friend along', 'when is the next battle?',
       'nice overlay', 'watching from the bus', 'greetings from Leeds', 'what song is this?', "we'll make the goal",
       'sending a rose soon', 'missed your streams', 'okay that was smooth', 'say hi to my little brother!',
-      'finally friday', 'you sound happy tonight', 'first time I made it live']
+      'finally friday', 'you sound happy tonight', 'finally made it in time']
   };
   var T = {
     skickade: { sv: 'skickade', en: 'sent' },

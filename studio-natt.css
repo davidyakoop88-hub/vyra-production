@@ -745,3 +745,32 @@ html:not(.overlay-output) .hem-telefon-botten span { display: block; padding: 7p
   html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > em { grid-column: 2; grid-row: 2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   html:not(.overlay-output) #view .hem-topp.hem-live .hem-koppl.live-status > span > button { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
 }
+
+/* ---- Granskningen 2026-12-03, åttonde varvet (bara skärmdumpar) ------------------------------ */
+/* Hem: rubrikerna i högerspalten stod 4 px lägre än i vänster (12 px på telefon), för att knapparna
+   "Öppna Layout" och "Alla regler" är högre än rubriken och sköt upp rubrikradens höjd. Knappen
+   står nu mitt för rubriken med negativ marginal och styr inte radens höjd: rubrikraden är lika hög
+   i alla paneler (rubrikens egen rad), och avståndet till brödtexten är detsamma. På telefon, där
+   knappen är 44 px (vyra-hig.css), är rubrikraden 32 px i alla paneler så att knappen inte når
+   panelens kant. */
+html:not(.overlay-output) #view .hem-rubrik > .hem-knapp { margin-block: -6px; }
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .hem-rubrik { min-height: 32px; }
+  html:not(.overlay-output) #view .hem-rubrik > .hem-knapp { margin-block: -6px; }
+}
+/* Bara Din historik hade en linje under rubriken (linjen skiljer siffrorna från meningen under dem).
+   Utan siffror står meningen direkt under rubriken som i de andra panelerna, utan linje. */
+html:not(.overlay-output) #view .hem-panel.alltime:has(.alltime-stats[hidden]) [data-alltime-note] { padding-top: 0; border-top: 0; }
+/* Meningen i Din historik var dessutom svagare än tomlägena i de andra panelerna (opacity .6 i
+   studio.css ovanpå samma färg). Samma ton som de andra. */
+html:not(.overlay-output) #view .hem-panel [data-alltime-note] { opacity: 1; }
+/* Dina trognaste givare: tomlägets mening hade 18 px egen luft ovanför (overview-premium.css), så
+   avståndet rubrik → brödtext var 34 px mot 16 i de andra panelerna. */
+html:not(.overlay-output) #view .hem-panel .toppgivare-tom { padding: 0; }
+/* Kopplingarna på telefon: raderna med knapp (Välj, Koppla) var 60 px och de utan 52, för att
+   knappen är 44 px hög. Alla rader är nu lika höga. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .hem-koppl.live-status > span { min-height: 60px; }
+}
+/* Rosa knappar: ingen mörkrosa textskugga (skuggan under knappen är borta i --natt-knapp-rosa-skugga). */
+html:not(.overlay-output) :is(#view, body > dialog) :is(button.primary, .btn-primary, .primary.big, #testGift, .owg-add, .hem-knapp.rosa):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) { text-shadow: none !important; }

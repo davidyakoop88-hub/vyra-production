@@ -70,3 +70,27 @@ test('chatten i telefonen skriver på engelska när sidan är på engelska', { s
     assert.doesNotMatch(chatt, /[åäöÅÄÖ]/, `svensk text i den engelska chatten: ${chatt}`);
   } finally { await ctx.close() }
 });
+
+// GRANSKNINGEN 2026-12-03, åttonde varvet: på 390 × 664 tog telefon, Prova själv, prickarna och
+// stegraden 669 px, så när raden stod i nederkant låg telefonens överkant (@dinkanal, LIVE) mot
+// skärmkanten. Allt ska rymmas med minst 16 px luft ovanför telefonen och 8 px under raden, och
+// telefonen får inte bli smalare än 200 px för det (F33 i framsida-konto-yta).
+test('telefon: telefonen, Prova själv, prickarna och stegraden ryms på 390 × 664 med luft ovanför', { skip, timeout: 60000 }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  try {
+    const page = await ctx.newPage();
+    await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
+    await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
+    await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+    const m = await page.evaluate(() => {
+      const tel = document.querySelector('.hero-mobil').getBoundingClientRect();
+      const rad = document.querySelector('[data-steg-rad]').getBoundingClientRect();
+      const prickar = document.querySelector('[data-steg-prickar]').getBoundingClientRect();
+      return { hojd: Math.ceil(rad.bottom - tel.top), bredd: Math.round(tel.width),
+        prickarSyns: prickar.height > 0 && prickar.top > tel.bottom && prickar.bottom < rad.top };
+    });
+    assert.ok(m.hojd <= 664 - 16 - 8, `telefon + knappar + prickar + stegrad är ${m.hojd} px — ryms inte med 16 px ovanför och 8 px under på 664`);
+    assert.ok(m.bredd >= 200, `telefonen är ${m.bredd} px bred (minst 200)`);
+    assert.ok(m.prickarSyns, 'prickarna står inte mellan telefonen och stegraden');
+  } finally { await ctx.close() }
+});

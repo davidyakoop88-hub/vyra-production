@@ -181,6 +181,10 @@
       'box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);animation:vyraDemoTackning .4s ease both}' +
       '@keyframes vyraDemoTackning{from{opacity:0}}' +
       '.vyra-demo-niva .widget.fan-level-up{z-index:3!important}' +
+      // Golvet under märket (en lila glödlinje, fa-mark-golv) stod som ett lysande streck mot
+      // täckningens nederkant i den lilla telefonen (granskningen 2026-12-03, åttonde varvet). Bara
+      // i demon; widgeten i studion och i OBS ritar sitt golv som förut.
+      '.fan-level-up .fa-mark-golv{display:none!important}' +
       // Pallen med bara en givare: plats 2 och 3 (tomma, klassen dim) såg ut som platshållare. I
       // demon syns de bara som en svag kontur av pallen, utan bild, namn och siffra.
       '.templatePgPodium .pcol.dim :is(.avw,.nm,.cn,.crown){visibility:hidden!important}' +
