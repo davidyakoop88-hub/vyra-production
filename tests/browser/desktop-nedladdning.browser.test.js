@@ -329,7 +329,10 @@ for (const [enhet, opt] of [
         const [r, g, b] = cs.color.match(/\d+/g).map(Number);
         return { text: document.querySelector('.toast').textContent.trim(), topp: t.top, botten: t.bottom,
           vanster: t.left, hoger: t.right, B: innerWidth, H: innerHeight, flikTopp: fr ? fr.top : null,
-          ljus: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, yta: cs.backgroundImage,
+          ljus: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, yta: cs.backgroundColor, gradient: cs.backgroundImage,
+          skugga: cs.boxShadow, radie: cs.borderRadius, ikon: getComputedStyle(document.querySelector('.toast'), '::before').maskImage
+            || getComputedStyle(document.querySelector('.toast'), '::before').webkitMaskImage,
+          knappRadie: getComputedStyle(document.querySelector('#view .hem-koppl [data-ladda-desktop]')).borderRadius,
           sidhuvud: document.querySelector('main > header').getBoundingClientRect().bottom };
       });
       assert.equal(m.text, FEL_SVARAR);
@@ -337,7 +340,17 @@ for (const [enhet, opt] of [
         `toasten star utanfor fonstret: ${JSON.stringify(m)}`);
       // Beslut 3: ljusgra text pa mork botten lastes som en del av ett kort. Vit text, egen yta.
       assert.ok(m.ljus > 0.9, `toastens text ar for dov (ljushet ${m.ljus.toFixed(2)})`);
-      assert.notEqual(m.yta, 'none', 'toasten ska ha en egen yta (--natt-toast-yta)');
+      assert.notEqual(m.yta, 'rgba(0, 0, 0, 0)', 'toasten ska ha en egen yta (--natt-toast-yta)');
+      // Beslut 4: toasten sag ut som en knapp — samma gra gradient, radie och skugga. Nu ett meddelande:
+      // platt yta, smal vansterkant (inset 3px), en statusikon och inte knapparnas radie.
+      assert.equal(m.gradient, 'none', `toasten har knapparnas gradient: ${m.gradient}`);
+      assert.match(m.skugga, /inset 3px 0px 0px|3px 0px 0px 0px inset/, `toasten saknar sin vansterkant: ${m.skugga}`);
+      assert.match(String(m.ikon), /^url\(/, `toasten saknar statusikon: ${m.ikon}`);
+      assert.notEqual(m.radie, m.knappRadie, `toasten har samma radie som knapparna (${m.radie})`);
+      // Den ska forsvinna av sig sjalv inom ca 3 s (studio.js: 1,7 s).
+      const borta = await page.waitForFunction(() => !document.querySelector('.toast.show'), null, { timeout: 3000 })
+        .then(() => true, () => false);
+      assert.equal(borta, true, 'toasten stod kvar mer an 3 s');
       if (enhet === 'dator') {
         // Nere till hoger lag den over kortens raknebrickor (Korloggens "0"). Nu overst i mitten, under sidhuvudet.
         assert.ok(Math.abs((m.vanster + m.hoger) / 2 - m.B / 2) <= 2,
@@ -372,9 +385,17 @@ for (const [enhet, opt, minHojd] of [['dator', { viewport: { width: 1440, height
         const spara = document.querySelector('.settings-page > .primary');
         if (!k || !spara) return { saknas: true };
         const a = getComputedStyle(k), s = getComputedStyle(spara);
+        const ab = document.querySelector('#hanteraAbonnemang');
+        const vikter = [...document.querySelectorAll('.settings-page button:not(.primary), .settings-page a.desktop-nedladdning-knapp')]
+          .filter(el => el.offsetWidth).map(el => [el.textContent.trim(), getComputedStyle(el).fontWeight]);
         return { yta: a.backgroundImage, hojd: k.getBoundingClientRect().height, radie: a.borderRadius, sparaRadie: s.borderRadius,
-          sparaHojd: spara.getBoundingClientRect().height };
+          sparaHojd: spara.getBoundingClientRect().height, abVikt: ab ? getComputedStyle(ab).fontWeight : null, vikter };
       });
+      // Beslut 4: "Hantera abonnemang" var den enda sekundarknappen i normal vikt (400 mot 600).
+      assert.notEqual(m.abVikt, null, 'kontrollmatning: Hantera abonnemang ska finnas');
+      const export_ = m.vikter.find(([t]) => /^Exportera/.test(t));
+      assert.ok(export_, 'kontrollmatning: Exportera-knappen ska synas: ' + JSON.stringify(m.vikter));
+      assert.equal(m.abVikt, export_[1], `Hantera abonnemang har vikt ${m.abVikt}, ${export_[0]} ${export_[1]}`);
       assert.ok(!m.saknas, 'kontrollmatning: raden och Spara ska finnas');
       assert.doesNotMatch(m.yta, /255, 46, 99|146, 53, 237/, `knappen ar rosa eller lila: ${m.yta}`);
       assert.match(m.yta, /58, 50, 65/, `knappen ska ha --natt-knapp som Hems Ladda ner: ${m.yta}`);

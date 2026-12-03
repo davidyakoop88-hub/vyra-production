@@ -880,16 +880,16 @@ html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae
 html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae-empty-state) > header { align-self: stretch; }
 html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state { display: contents; }
 html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > [data-tom] {
-  order: 1; margin: 18px 18px 4px; text-align: left; max-width: 520px;
+  order: 1; margin: 18px var(--ae-tom-indrag) 4px; text-align: left; max-width: 520px;
 }
 html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > .ae-empty-exempel {
-  order: 2; margin: 0 18px 14px; text-align: left; max-width: 520px;
+  order: 2; margin: 0 var(--ae-tom-indrag) 14px; text-align: left; max-width: 520px;
 }
 html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae-empty-state) > .ae-actions-toolbar {
-  order: 3; margin: 0; padding: 0 18px;
+  order: 3; margin: 0; padding: 0 var(--ae-tom-indrag);
 }
 html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > :not([data-tom]):not(.ae-empty-exempel) {
-  order: 4; margin: 12px 18px 0;
+  order: 4; margin: 12px var(--ae-tom-indrag) 0;
 }
 
 /* ---- Granskningen 2026-12-03, beslut 3 (bara skärmdumpar) ----------------------------------- */
@@ -903,7 +903,35 @@ html:not(.overlay-output):not(#natt) #view .ae-workspace #newAeAction[data-natt-
 }
 /* Körloggens tomtext: samma storlek, vikt och vänsterlinje (18 px från kortets kant) som tomtexterna
    i Actions- och Events-korten. action-event.css gav den 12 px och 20 px indrag (12 px på telefon). */
-html:not(.overlay-output) #view .ae-work-columns .ae-logg-lista:has(> .ae-logg-tom:only-child) { padding: 0 18px 6px; }
+html:not(.overlay-output) #view .ae-work-columns .ae-logg-lista:has(> .ae-logg-tom:only-child) { padding: 0 var(--ae-tom-indrag) 6px; }
 html:not(.overlay-output) #view .ae-work-columns .ae-logg-tom {
   padding: 18px 0 14px; font-size: var(--natt-text-md); font-weight: 620; line-height: 1.45; color: var(--natt-text); text-wrap: pretty;
 }
+
+/* ---- Granskningen 2026-12-03, beslut 4 (bara skärmdumpar) ----------------------------------- */
+/* Tomtexterna i Action & Event står på korthuvudets vänsterlinje: 18 px, och 15 px under 520 px där
+   action-event.css ger .ae-work-columns header padding 15px (på iPhone 14 stod texten 3 px innanför
+   "Actions" och "Events"). */
+html:not(.overlay-output) #view .ae-workspace { --ae-tom-indrag: 18px; }
+@media (max-width: 520px) { html:not(.overlay-output) #view .ae-workspace { --ae-tom-indrag: 15px; } }
+/* På telefon bröt text-wrap: pretty "Inga Events ännu. Koppla ett Event till en Action." en rad för
+   tidigt ("till / en Action."). Vanlig radbrytning: raden fylls innan den bryts. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .ae-workspace :is(.ae-empty-state > :is([data-tom], .ae-empty-exempel), .ae-logg-tom) { text-wrap: wrap; }
+}
+
+/* Toasten såg ut som en knapp (samma grå fyllning, radie och skugga). Nu ett meddelande: platt yta,
+   mindre radie, en smal vänsterkant och en liten statusikon. Koden skiljer inte på fel och info —
+   allt går genom samma toast(text) i studio.js — så kanten är neutral. Visningstiden är studio.js
+   1,7 s; tests/browser/desktop-nedladdning.browser.test.js kräver att toasten är borta inom 3 s. */
+html:not(.overlay-output) .toast {
+  display: flex; align-items: center; gap: 10px; padding: 11px 16px 11px 14px; border-radius: var(--natt-radie-sm);
+  background: var(--natt-toast-yta); box-shadow: inset 3px 0 0 var(--natt-toast-kant), var(--natt-toast-skugga);
+}
+html:not(.overlay-output) .toast::before {
+  content: ""; flex: none; width: 16px; height: 16px; background: var(--natt-toast-kant);
+  -webkit-mask: var(--natt-toast-ikon) center / contain no-repeat; mask: var(--natt-toast-ikon) center / contain no-repeat;
+}
+
+/* Inställningar: "Hantera abonnemang" var den enda sekundärknappen i normal vikt. Bara stilen. */
+html:not(.overlay-output) #view .settings-page #hanteraAbonnemang { font-weight: 600; }
