@@ -241,7 +241,7 @@ body.natt-startsida :is(.natt-avsnitt, .slut){--sidmarg:40px;border-top:0;
   body.natt-startsida .hero-mobil-scen{flex-direction:row;justify-content:center;align-items:center;gap:18px;padding:10px 16px 8px;border-bottom:0}
   body.natt-startsida .hero-mobil-scen::after{content:"";position:absolute;left:0;right:0;top:100%;height:56px;pointer-events:none;
     background:linear-gradient(var(--natt) 0,rgba(5,4,7,.85) 35%,rgba(5,4,7,0))}
-  body.natt-startsida .hero-mobil{zoom:.6}
+  body.natt-startsida .hero-mobil{--tsk:.6}
 }
 
 /* ---- Granskningen 2026-12-03, fjärde varvet (bara skärmdumpar) ---- */
@@ -279,7 +279,7 @@ body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-grat
   body.natt-startsida .steg-rubrik{grid-row:2;padding:12px 0 14px}
   body.natt-startsida .hero-mobil-scen{grid-row:3;position:relative;top:auto;z-index:auto;margin:0;padding:0;background:none;border:0;gap:16px}
   body.natt-startsida .hero-mobil-scen::after{display:none}
-  body.natt-startsida .hero-mobil{zoom:.59}
+  body.natt-startsida .hero-mobil{--tsk:.59}
   body.natt-startsida .telefon-lage{font-size:21px;left:26px;right:26px;padding:14px 16px}
   body.natt-startsida .steg-rad{grid-row:4;display:flex;gap:14px;margin:18px -16px 0;padding:0 calc(14% + 16px) 4px 16px;overflow-x:auto;overscroll-behavior-x:contain;
     scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
@@ -349,7 +349,7 @@ body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-grat
 @media (min-width:901px){
   body.natt-startsida .spel{--tz:1}
   body.natt-startsida .hero-mobil-scen{margin-top:92px;top:max(24px,calc(50vh - 420px))}
-  body.natt-startsida .hero-mobil{zoom:var(--tz)}
+  body.natt-startsida .hero-mobil{--tsk:var(--tz)}
   /* Luften under sista steget: telefonens nederkant (överst + skal + knappar) minus stegets mitt. */
   body.natt-startsida .spalt{padding-bottom:max(24px,calc(max(24px,50vh - 420px) + 699px * var(--tz) + 60px - 50vh - 132px))}
 }
@@ -689,3 +689,11 @@ body.natt-startsida .slut-oberoende a{color:var(--natt-text)}
   body.natt-startsida .natt-utlosare .natt-skarmdump,
   body.natt-startsida .natt-kontot-bild{width:min(320px,100%)}
 }
+
+/* ---- Telefonen skalas med transform, inte zoom (David 2026-12-03, Safari på Mac) ---- */
+/* Safari räknar CSS-zoom på sitt eget sätt: kamerabilden (inset:0) blev 80 % av skärmen uppe till
+   vänster och resten av skärmen stod vit. Skalan (--tsk: .6/.59 på telefon, --tz på dator) läggs nu
+   som transform, och marginalerna drar ihop telefonens plats i flödet till den skalade storleken
+   (340 × 699 px oskalad), så att knappar och steg står där de stod med zoom. */
+body.natt-startsida .hero-mobil{zoom:1;transform:scale(var(--tsk,1));transform-origin:0 0;
+  margin:0 calc(340px * (var(--tsk,1) - 1)) calc(699px * (var(--tsk,1) - 1)) 0}
