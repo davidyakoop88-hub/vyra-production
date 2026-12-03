@@ -236,3 +236,56 @@ body.natt-startsida .natt-tangenter li:first-child .natt-tangent{color:var(--nat
   body.natt-startsida #kedja.natt-avsnitt{padding-bottom:48px}
   body.natt-startsida .slut{padding-top:56px}
 }
+
+/* ---- Granskningen 2026-12-03, tredje varvet (bara skärmdumpar) ---- */
+/* Telefonen är ett föremål på sidan, inte en ljuskälla. Bort: neonstrecken bakom den (.ljus), den
+   rosa halon runt skalet och den rosa/blå konturen med glöd kring personen i kameran. Kvar: en
+   vanlig skugga under, och personen som en mörk siluett. */
+body.natt-startsida .ljus{display:none}
+body.natt-startsida .hero-mobil{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 90px -20px rgba(0,0,0,.8)}
+body.natt-startsida .telefon-person{filter:none}
+body.natt-startsida .telefon-person path:first-of-type{stroke:rgba(255,255,255,.1);stroke-width:2}
+body.natt-startsida .telefon-person rect{stroke:rgba(255,255,255,.1)}
+body.natt-startsida .telefon-kamera{background:radial-gradient(ellipse at 50% 30%,#1c171f 0,#0b090d 62%)}
+
+/* Hjärtana steg 230 px och la sig över kortet "Senaste gåvogivare". Nu stiger de från gilla-knappen
+   längst ner och tonar ut under kortet, som i TikTok, där de bara stiger en bit. */
+body.natt-startsida .tt-hjartan{right:14px;bottom:50px;height:120px}
+body.natt-startsida .tt-hjartan i{animation-name:nsStigKort}
+@keyframes nsStigKort{60%{opacity:.9}to{transform:translate(var(--x,0),-96px) scale(1.15);opacity:0}}
+
+/* Avdelarlinjerna gick från rutans ytterkant (x 100) medan innehållet börjar vid x 140. Linjen ritas
+   nu inom sidmarginalen, på samma vänsterlinje som rubrikerna. */
+body.natt-startsida :is(.natt-avsnitt, .slut){--sidmarg:40px;border-top:0;
+  background:linear-gradient(var(--natt-kant),var(--natt-kant)) var(--sidmarg) 0/calc(100% - 2 * var(--sidmarg)) 1px no-repeat}
+/* Kedjan: panelen stod centrerad (x 230) under en vänsterställd rubrik (x 140). Samma vänsterlinje. */
+body.natt-startsida .natt-kedja-panel{margin:0}
+/* Stegraderna: titel och förklaring låg kant i kant. */
+body.natt-startsida .natt-gor li{row-gap:4px}
+body.natt-startsida .natt-gor b{line-height:1.3}
+body.natt-startsida .natt-gor span{line-height:1.45}
+@media (min-width:901px){
+  /* Stream Deck-raden: avsnittet slutar där tangenterna gör i stället för 130 px senare. */
+  body.natt-startsida #kedja.natt-avsnitt{padding-bottom:72px}
+  body.natt-startsida .natt-deck{margin-top:88px}
+  body.natt-startsida .slut{padding-top:88px}
+  /* Efter 21:05 stod ~300 px tomt före gaming-avsnittet: spelets 120 px botten plus stegets höjd. */
+  body.natt-startsida .spel{padding-bottom:24px}
+  body.natt-startsida .steg:last-child{min-height:0;padding-bottom:72px}
+}
+
+/* ---- Telefon: den fasta telefonen tar mindre av skärmen ---- */
+/* Telefon och knappar tog ~75 % av höjden, och en textrad klipptes mitt itu under panelens kant.
+   Nu: telefonen lite mindre, "Prova själv"-knapparna i en spalt bredvid den i stället för en rad
+   under, och under panelen en toning i sidans färg: text som rullar in under den tonar bort i
+   stället för att kapas av en hård kant. */
+@media (max-width:900px){
+  body.natt-startsida :is(.natt-avsnitt, .slut){--sidmarg:16px}
+  body.natt-startsida .hero-mobil-scen{flex-direction:row;justify-content:center;align-items:center;gap:18px;padding:10px 16px 8px;border-bottom:0}
+  body.natt-startsida .hero-mobil-scen::after{content:"";position:absolute;left:0;right:0;top:100%;height:56px;pointer-events:none;
+    background:linear-gradient(var(--natt) 0,rgba(5,4,7,.85) 35%,rgba(5,4,7,0))}
+  body.natt-startsida .hero-mobil{zoom:.6}
+  body.natt-startsida .telefon-prova{flex-direction:column;align-items:stretch;gap:8px;font-size:13px}
+  body.natt-startsida .telefon-prova span{text-align:center}
+  body.natt-startsida .telefon-prova button{padding:10px 14px}
+}

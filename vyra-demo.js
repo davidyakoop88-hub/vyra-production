@@ -58,7 +58,32 @@
     });
   }
 
+  // NOLLSTÄLL: startsidans kvällssteg visar ett facit (landing-telefon.js), inte en summa av allt
+  // som skickats sedan sidan öppnades. Samma väg som en ny sändning (`live:start` på
+  // vyra-live-session): topplistan, podiet och kampanjens egen räkning börjar om. Målet och
+  // kampanjens fack bor på widgetarna i demon och nollas här.
+  function nollstall() {
+    // Ett pågående Fan Level Up-firande (steget före) avslutas, och Senaste gåvogivare kommer
+    // tillbaka: annars låg firandet över topplistan som steget handlar om.
+    clearTimeout(HANDELSER.niva.t);
+    state.widgets.forEach(function (w) {
+      if (w.type === 'templateLastX') w.hidden = false;
+      if (w.type !== 'templateFanLevel') return;
+      var box = root.document.querySelector('[data-id="' + w.id + '"]');
+      if (!box) return;
+      clearTimeout(box._fanTimer); clearTimeout(box._fanExitTimer);
+      box.classList.remove('fan-active', 'fan-exit', 'playing-level-video');
+    });
+    state.widgets.forEach(function (w) {
+      if (w.type === 'templateSocialGoal' && w.goalKind === 'diamonds') w.goalCurrent = 0;
+      if (w.type === 'templateGiftCampaign') for (var i = 0; i < 6; i++) w['giftCurrent' + i] = 0;
+    });
+    root.dispatchEvent(new CustomEvent('vyra-live-session', { detail: { event: 'live:start', at: Date.now() } }));
+    root.render();
+  }
+
   var HANDELSER = {
+    nollstall: function () { nollstall(); },
     gava: function (d) { gava(d.namn || 'sara', d.gava || 'Lion', d.antal); },
     niva: function (d) {
       if (typeof root.triggerFanLevelUp !== 'function') return;

@@ -171,12 +171,12 @@ window.VyraPremiumHome = home = function () {
 
   return `<section class="home-welcome hem-topp${live ? ' hem-live' : ''}">
     <div class="hem-halsning">
-      <div class="hem-vem"><span class="hem-bild" aria-hidden="true">${hemEsc(initial)}</span><span>${hemEsc(idag.charAt(0).toUpperCase() + idag.slice(1))}</span>${live ? '<span class="hem-livemarke">LIVE</span>' : ''}</div>
+      <div class="hem-vem"><span class="hem-bild" aria-hidden="true">${hemEsc(initial)}</span><span>${hemEsc(idag.charAt(0).toUpperCase() + idag.slice(1))}</span></div>
       <h2>${rubrik}</h2>
       <p class="hem-ingress">${text}</p>
       <div class="hem-cta">${cta}</div>
       <div class="live-status hem-koppl">
-        ${chip(tiktok || tiktokLive ? 'pa' : 'av', 'TikTok', [tiktok ? '@' + tiktok.replace(/^@/, '') : '', tiktokLive ? 'LIVE' : ''].filter(Boolean).join(' · '), tiktok || tiktokLive ? '' : '<button type="button" data-hem-anslut>Koppla</button>')}
+        ${chip(tiktok || tiktokLive ? 'pa' : 'av', 'TikTok', tiktok ? '@' + tiktok.replace(/^@/, '') : (tiktokLive ? 'sänder' : ''), tiktok || tiktokLive ? '' : '<button type="button" data-hem-anslut>Koppla</button>')}
         ${chip(desk || desktopIgang ? 'pa' : 'av', 'VYRA Desktop', desktopText, desk || desktopIgang ? '' : '<button type="button" data-ladda-desktop>Ladda ner</button>')}
         ${chip(widgetAntal ? 'pa' : 'av', 'Overlay', overlayText, widgetAntal ? '' : '<button type="button" data-hem-ga="view:overlay">Välj</button>')}
         ${chip(online ? 'pa' : 'av', 'OBS', online ? `${online} ${online === 1 ? 'scen öppen' : 'scener öppna'}` : 'ingen scen öppen')}
@@ -190,14 +190,14 @@ window.VyraPremiumHome = home = function () {
       <section class="hem-panel card alltime" data-alltime>
         <div class="hem-rubrik alltime-head">
           <h3>Din historik</h3>
-          <div class="alltime-periods" role="group" aria-label="Period">
+          <div class="alltime-periods" role="group" aria-label="Period" hidden>
             ${[['all', 'All tid'], ['90d', '90 dagar'], ['30d', '30 dagar'], ['7d', '7 dagar']]
               .map(([v, etikett], i) => `<button type="button" data-alltime-period="${v}"${i === 0 ? ' class="vald"' : ''}>${etikett}</button>`).join('')}
           </div>
         </div>
-        <div class="alltime-stats">
+        <div class="alltime-stats" hidden>
           ${[['Diamanter', 'diamonds'], ['Gåvor', 'gifts'], ['Likes', 'likes']]
-            .map(([etikett, nyckel]) => `<div><strong data-alltime-stat="${nyckel}">—</strong><small>${etikett}</small></div>`).join('')}
+            .map(([etikett, nyckel]) => `<div><strong data-alltime-stat="${nyckel}"></strong><small>${etikett}</small></div>`).join('')}
         </div>
         <div class="historikgivare" data-historikgivare hidden>
           <h4>Dina toppgivare <span>sedan start</span></h4>
@@ -385,6 +385,16 @@ let uppdateraToppgivareSnart = () => {};
     const nod = document.querySelector(`[data-alltime-stat="${stat}"]`);
     if (nod) nod.textContent = varde;
   }
+  // SIFFRORNA SYNS FÖRST NÄR DE ÄR SANNA (granskningen 2026-12-03, tredje varvet). Markupen bar tre
+  // "—" som stod kvar utan konto och medan historiken hämtades: de såg ut som något ofärdigt.
+  // Raden och periodknapparna är dolda tills servern svarat; utan svar står bara meningen under.
+  // Ett svar med nollor visar nollor — det är sant för ett konto utan sändningar.
+  function visaSiffror(ja) {
+    for (const sel of ['[data-alltime] .alltime-stats', '[data-alltime] .alltime-periods']) {
+      const nod = document.querySelector(sel);
+      if (nod) nod.hidden = !ja;
+    }
+  }
   function notera(text) {
     const nod = document.querySelector('[data-alltime-note]');
     if (nod) nod.textContent = text;
@@ -541,7 +551,11 @@ let uppdateraToppgivareSnart = () => {};
 
   function mala(data) {
     malaToppgivare(data);
-    for (const stat of ['gifts', 'diamonds', 'likes']) skriv(stat, nummer(data.totalt?.[stat]));
+    // Ett fel skriver inga nollor: en rad som redan ritats står kvar, annars förblir den dold.
+    if (!data.fel) {
+      for (const stat of ['gifts', 'diamonds', 'likes']) skriv(stat, nummer(data.totalt?.[stat]));
+      visaSiffror(true);
+    }
     for (const knapp of document.querySelectorAll('[data-alltime-period]')) {
       knapp.classList.toggle('vald', knapp.dataset.alltimePeriod === period);
     }

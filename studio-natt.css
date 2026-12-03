@@ -111,11 +111,7 @@ html:not(.overlay-output) .natt-lage-markor i { width: 7px; height: 7px; border-
 html:not(.overlay-output) .natt-lage-scen { display: inline-flex; align-items: center; gap: 7px; }
 html:not(.overlay-output) .natt-lage-scen i { width: 7px; height: 7px; border-radius: 50%; background: var(--natt-gron); box-shadow: 0 0 8px rgba(61, 220, 151, .8); }
 html:not(.overlay-output) .natt-lage-text { overflow: hidden; text-overflow: ellipsis; }
-html:not(.overlay-output).natt-live main > header { background: linear-gradient(180deg, #ff4a77, #e3164c); border-bottom-color: transparent; color: #fff; }
-html:not(.overlay-output).natt-live main > header :is(h1#title, .natt-lage, .natt-lage-scen) { color: #fff; }
-html:not(.overlay-output).natt-live .natt-lage-markor { background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
 html:not(.overlay-output).natt-live .natt-lage-markor i { background: #fff; animation: nattBlink 1.6s steps(2) infinite; }
-html:not(.overlay-output).natt-live .natt-lage-scen i { background: #fff; box-shadow: 0 0 6px #fff; }
 @keyframes nattBlink { 50% { opacity: .3; } }
 
 /* Sidhuvudets knappar: mörka, upphöjda, samma som resten. studio.css sätter lila ram och glöd på
@@ -136,12 +132,6 @@ html:not(.overlay-output):not(#natt) main > header .head-actions .connection.con
 html:not(.overlay-output):not(#natt) main > header [data-sprakval] { background: transparent; border: 0; padding: 0; gap: 0; }
 html:not(.overlay-output):not(#natt) main > header [data-sprakval] button { background: transparent !important; color: var(--natt-svag) !important; font: 600 12.5px var(--natt-font); padding: 6px 8px; border-radius: var(--natt-radie-xs); }
 html:not(.overlay-output):not(#natt) main > header [data-sprakval] button[aria-pressed="true"] { background: transparent !important; color: var(--natt-text) !important; box-shadow: inset 0 -2px 0 var(--natt-neon); border-radius: 0; }
-/* Mot den rosa raden: språkvalet vitt (inte grått) och den avstängda VYRA Desktop-knappen helt
-   ogenomskinlig med ljus text — förut tonade den in i rosa och blev oläslig. */
-html:not(.overlay-output):not(#natt).natt-live main > header [data-sprakval] button { color: #fff !important; opacity: .82; }
-html:not(.overlay-output):not(#natt).natt-live main > header [data-sprakval] button[aria-pressed="true"] { color: #fff !important; opacity: 1; box-shadow: inset 0 -2px 0 #fff; }
-html:not(.overlay-output):not(#natt).natt-live main > header .head-actions [aria-disabled="true"] { opacity: 1 !important; color: var(--natt-dov) !important; }
-html:not(.overlay-output):not(#natt).natt-live main > header .head-actions [aria-disabled="true"] > svg { color: var(--natt-dov); }
 
 /* ---- Sidorna i #view ------------------------------------------------------------------------- */
 html:not(.overlay-output) #view:not(:has(> .editor-shell)) { padding: 28px 40px 72px; max-width: 1320px; }
@@ -255,7 +245,6 @@ html:not(.overlay-output) .hem-bild {
   background: radial-gradient(circle at 34% 28%, #ff9ab4 0, var(--natt-neon) 45%, #a50d36 100%);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 0 0 2px var(--natt), 0 0 0 3px rgba(255, 255, 255, .16);
 }
-html:not(.overlay-output) .hem-livemarke { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #fff; background: var(--natt-neon); padding: 3px 8px; border-radius: 6px; }
 html:not(.overlay-output) #view .hem-topp h2 {
   margin: 0; font-size: var(--natt-rubrik-xl); font-weight: 640; line-height: .95; letter-spacing: -.03em; color: var(--natt-text);
   background: none; -webkit-text-fill-color: currentColor;
@@ -631,3 +620,23 @@ html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar small { font-size: 
   /* Körloggens förklaring stod högerställd med indrag under Töm loggen. */
   html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar small { margin-left: 0; flex-basis: 100%; text-align: left; }
 }
+
+/* ---- Granskningen 2026-12-03, tredje varvet (bara skärmdumpar) ------------------------------ */
+/* Hem: telefonen står rakt. Lutningen i 3D var en klyscha, och i lutningen hamnade kortet
+   "Senaste gåvogivare" utanför skärmens vänsterkant. */
+html:not(.overlay-output) .hem-telefon { perspective: none; }
+html:not(.overlay-output) .hem-telefon-skal { transform: none; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16), 0 30px 60px -18px rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .8); }
+
+/* Historiken: siffrorna ritas först när servern svarat. Innan dess, och utan konto, står bara
+   meningen under — inte tre streck som ser ut som något ofärdigt. */
+html:not(.overlay-output) #view .hem-panel :is(.alltime-stats, .alltime-periods)[hidden] { display: none; }
+
+/* LIVE: hela sidhuvudet var knallrosa (reglerna borta ovan). Nu är raden mörk som annars, och
+   bara brickan säger LIVE: röd med en vit, blinkande prick. */
+html:not(.overlay-output).natt-live .natt-lage-markor { color: #fff; background: var(--natt-neon); box-shadow: none; }
+
+/* Action & Event: titel och förklaring i stegraden låg kant i kant. Statusraden utan skärm visar
+   en mening i stället för ett streck. */
+html:not(.overlay-output) #view .ae-workspace .ae-steps > div > :is(span, small) { line-height: 1.35; }
+html:not(.overlay-output) #view .ae-workspace .ae-steps > div > small { margin-top: 2px; }
+html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips span { color: var(--natt-dov); }

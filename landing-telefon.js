@@ -100,16 +100,26 @@
     Lion: function (vem) { helskarm(LEJON_VIDEO); skicka('gava', { namn: vem, gava: 'Lion' }); chattrad('@' + vem, t('skickade') + ' Lion', true); },
     Galaxy: function (vem) { skicka('gava', { namn: vem, gava: 'Galaxy' }); chattrad('@' + vem, t('skickade') + ' Galaxy', true); }
   };
+  // KVÄLLEN ÄR ETT FACIT, INTE EN SUMMA (granskningen 2026-12-03, tredje varvet). Stegen la förut
+  // gåvor ovanpå allt som heron och tidigare steg redan skickat: vid 21:05 stod @sara på 89 997 och
+  // @leo på plats 2 med 62 000, medan texten sa att leo tar förstaplatsen. Nu nollställer varje
+  // steg som visar siffror demon och spelar upp kvällen fram till sig självt, så att telefonen
+  // visar exakt det texten säger: 20:14 @sara 29 999 (ett Lion), 21:05 @leo 31 000 (31 Galaxy à
+  // 1 000) före @sara 29 999. Priserna står i vyra-demo.js.
+  var provat = false;
   var STEG = {
     obs: function () { chattrad('@mira', t('hej')); },
-    lion: function () { GAVOR.Lion('sara'); },
+    lion: function () { skicka('nollstall'); GAVOR.Lion('sara'); },
     niva: function () { skicka('niva', { namn: 'HeartRiser', niva: 12 }); chattrad('@HeartRiser', t('niva'), true); },
-    topp: function () { skicka('gava', { namn: 'leo', gava: 'Galaxy', antal: 31 }); chattrad('@leo', t('skickade') + ' Galaxy ×31', true); }
+    topp: function () {
+      skicka('nollstall'); skicka('gava', { namn: 'sara', gava: 'Lion' });
+      skicka('gava', { namn: 'leo', gava: 'Galaxy', antal: 31 }); chattrad('@leo', t('skickade') + ' Galaxy ×31', true);
+    }
   };
   telefon.querySelectorAll('[data-telefon-gava-knapp]').forEach(function (b) {
     b.addEventListener('click', function () {
       var g = GAVOR[b.getAttribute('data-telefon-gava-knapp')]; if (!g) return;
-      g('du'); for (var k = 0; k < 6; k++) setTimeout(hjarta, k * 90);
+      provat = true; g('du'); for (var k = 0; k < 6; k++) setTimeout(hjarta, k * 90);
     });
   });
 
@@ -124,7 +134,8 @@
   var hero = doc.querySelector('[data-telefon-hero]'), iHero = true;
   if (hero && root.IntersectionObserver) new root.IntersectionObserver(function (e) { iHero = e[0].isIntersecting; }, { threshold: 0.35 }).observe(hero);
   function slinga() {
-    if (iHero && !lugn) STEG.lion();
+    // Har besökaren själv skickat en gåva nollställs ingenting: då står hens egna gåvor kvar.
+    if (iHero && !lugn) { if (provat) GAVOR.Lion('sara'); else STEG.lion(); }
     setTimeout(function () { if (iHero && !lugn) STEG.niva(); setTimeout(slinga, 4200); }, 9600);
   }
   setTimeout(slinga, 2500);
