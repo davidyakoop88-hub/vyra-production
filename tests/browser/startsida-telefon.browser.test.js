@@ -231,7 +231,9 @@ test('telefonen säger aldrig LIVE med en tom overlay — varken i heron eller v
 // mitt i sin inglidning. Varje bildruta ska stämma: står raden om miras 480 likes i chatten är mira
 // etta med 480 i listan, och ingen chattrad är på väg in.
 test('heron: chatten och Top Like-listan stämmer i varje bildruta, och ingen chattrad glider in', { skip, timeout: 90000 }, async () => {
-  const { ctx, page, fel } = await oppna();
+  // Med overlayns riktiga aktivering: provriggens utväg visar annars widgetar som inte fått händelser.
+  const webblasare = await startaWebblasare({ aktivering: true });
+  const { ctx, page, fel } = await oppna({ webblasare });
   try {
     const m = await page.evaluate(() => new Promise(klar => {
       const ut = [], slut = Date.now() + 9000;
@@ -242,6 +244,9 @@ test('heron: chatten och Top Like-listan stämmer i varje bildruta, och ingen ch
         const etta = d && d.querySelector('.vyra-toplike .tl-plats.p1');
         const lista = etta ? etta.querySelector('.tl-namn').textContent.trim() + ' ' + etta.querySelector('.tl-antal').textContent.replace(/\D/g, '') : '';
         if (/@mira tryckte 480 likes/.test(chatt.textContent)) { sett = true; if (lista !== 'mira 480') ut.push(`chatten säger 480 medan listans etta är "${lista}"`); }
+        // Fjortonde varvet: samma slutläge i varje bild — syns Top Like är mira etta med 480.
+        const tl = d && d.querySelector('.canvas > .vyra-toplike');
+        if (tl && tl.getClientRects().length && +getComputedStyle(tl).opacity > 0.5 && lista !== 'mira 480') ut.push(`Top Like syns med "${lista}" som etta`);
         for (const li of chatt.children) {
           const cs = getComputedStyle(li);
           if (+cs.opacity < 1 || cs.transform !== 'none') ut.push(`"${li.textContent}" ritas med opacitet ${cs.opacity} och ${cs.transform}`);
@@ -252,6 +257,69 @@ test('heron: chatten och Top Like-listan stämmer i varje bildruta, och ingen ch
     assert.ok(m.sett, 'heron kom aldrig fram till miras 480 likes');
     assert.deepEqual(m.brott, []);
     assert.deepEqual(fel, []);
+  } finally { await ctx.close(); await webblasare.close() }
+});
+
+// FJORTONDE VARVET: chatten ska låta som tittare och passa stunden, och händelser står som händelser.
+// "@noah tack för gåvan" och "@lina tack alla som skickade" lät som streamern, "@lina mira tar
+// ledningen snart" stod när mira redan ledde, och matchstarten stod som en tittares rad ("@leo matchen
+// börjar!"). Fan Level Up skrev "@mira" medan alla andra widgetar skriver namnet utan @.
+test('dator: chatten låter som tittare, matchstarten är en händelse och Fan Level Up skriver mira utan @', { skip, timeout: 150000 }, async () => {
+  const { ctx, page, fel } = await oppna();
+  try {
+    const rader = {}, brott = [];
+    for (const steg of ['toplike', 'paket', 'mvp', 'gifter', 'fan']) {
+      await tillSteg(page, steg);
+      rader[steg] = new Set();
+      for (let i = 0; i < 14; i++) {
+        await page.waitForTimeout(500);
+        const lis = await page.evaluate(() => [...document.querySelectorAll('[data-telefon-chatt] li')].map(li => ({
+          text: li.textContent, system: li.classList.contains('system'), namn: !!li.querySelector('b') })));
+        lis.forEach(l => rader[steg].add(JSON.stringify(l)));
+        if (steg === 'paket') {
+          const sist = lis[lis.length - 1];
+          if (i > 4 && !(sist && sist.system && !sist.namn)) brott.push(`20:30: sista raden är inte matchstarten som händelse: ${JSON.stringify(sist)}`);
+        }
+        if (steg === 'fan') {
+          const namn = await page.frame({ url: /demo=1/ }).evaluate(() => { const n = document.querySelector('.fan-level-up .fa-namn'); return n && n.getClientRects().length ? n.textContent : null; });
+          if (namn && /@/.test(namn)) brott.push(`Fan Level Up skriver "${namn}"`);
+        }
+      }
+    }
+    for (const [steg, set] of Object.entries(rader)) {
+      for (const l of [...set].map(JSON.parse)) {
+        if (!l.system && /tack[^!]*(gåv|skickade)/i.test(l.text)) brott.push(`${steg}: tittaren låter som streamern: "${l.text}"`);
+        if (steg === 'toplike' && /tar ledningen/.test(l.text)) brott.push(`20:02: "${l.text}" när mira redan leder`);
+      }
+    }
+    assert.ok([...rader.paket].some(s => /Matchen har börjat/.test(s)), 'matchstarten kom aldrig i chatten');
+    assert.deepEqual([...new Set(brott)], []);
+    assert.deepEqual(fel, []);
+  } finally { await ctx.close() }
+});
+
+// FJORTONDE VARVET: på telefonens första skärm stod "19:55 Innan du går live" med första pricken tänd
+// under telefonen medan heron visade LIVE och Top Like. Raden och prickarna syns inte medan heron
+// spelar, och när kvällen tagit över säger raden samma steg som telefonen.
+test('telefon: stegraden säger aldrig något annat än telefonen', { skip, timeout: 90000 }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  try {
+    const page = await ctx.newPage();
+    await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
+    await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
+    await page.waitForFunction(() => /LIVE/.test(document.querySelector('[data-telefon-status]').textContent), null, { timeout: 60000, polling: 200 });
+    const syns = () => page.evaluate(() => ({
+      rad: getComputedStyle(document.querySelector('[data-steg-rad]')).visibility !== 'hidden' && +getComputedStyle(document.querySelector('[data-steg-rad]')).opacity > 0.1,
+      prickar: getComputedStyle(document.querySelector('[data-steg-prickar]')).visibility !== 'hidden',
+      widget: document.querySelector('[data-telefon-widget]').textContent }));
+    assert.deepEqual(await syns().then(s => [s.rad, s.prickar]), [false, false], 'stegraden syns under heron');
+    // Kvällen: telefonen rullas upp, raden kommer fram och 20:02 sveps in — telefonen visar Top Like.
+    await page.evaluate(() => { const r = document.querySelector('.hero-mobil').getBoundingClientRect(); scrollBy({ top: r.top - 12, behavior: 'instant' }); });
+    await page.evaluate(() => { const rad = document.querySelector('[data-steg-rad]'), e = document.querySelector('[data-steg="toplike"]'); rad.scrollTo({ left: e.offsetLeft - rad.offsetLeft - 16, behavior: 'instant' }); });
+    await page.waitForFunction(() => document.querySelector('[data-telefon-widget]').textContent === 'Top Like', null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const s = await syns();
+    assert.deepEqual([s.rad, s.prickar], [true, true], 'stegraden kom aldrig fram när kvällen tog över');
   } finally { await ctx.close() }
 });
 

@@ -105,6 +105,9 @@ test('demon tänder en widget per händelse och rör varken kundens lagring elle
           video: !!document.querySelector('.vyra-topgift.tgv-aktiv, .vyra-topgift .vyra-topgift-video') }));
         assert.equal(sida.ikon, 1, 'Top Gift visar inte Lion-ikonen');
         assert.equal(sida.video, false, 'Top Gift spelar gåvovideon i telefonen');
+        // Kronan hör till profilsidan: den svävade över Lion-ikonen (fjortonde varvet).
+        const krona = await demo.evaluate(() => { const k = document.querySelector('.vyra-topgift .tgd-kronfaste'); return k ? +getComputedStyle(k).opacity : null; });
+        assert.ok(krona !== null && krona < 0.1, `kronan syns över gåvosidan (opacitet ${krona})`);
         // Varvet är 16 s i demon: gåvosidan står kvar en stund, inte drygt 4 s som kortets egna 10 s.
         await demo.waitForTimeout(4000);
         const kvar = await demo.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.vyra-topgift .vyra-flip')).transform).m11);
@@ -126,6 +129,9 @@ test('demon tänder en widget per händelse och rör varken kundens lagring elle
       }, sel);
       assert.ok(Math.abs(c.mitt - c.bredd / 2) < c.bredd * 0.06, `${widget}: står inte mitt i ramen (mitten ${Math.round(c.mitt)} av ${c.bredd})`);
       // Battle-paketet: matchstarten spelar paketets Tap Tap-klipp i widgeten (battle-fx-auto.js).
+      // Battle MVP och Guardian står i sidans typsnitt i demon, inte i kursiv antikva (fjortonde varvet).
+      if (widget === 'mvp') assert.deepEqual(await demo.evaluate(() => [...document.querySelectorAll('.battle-mvp .mvp-copy :is(small,h2)')]
+        .map(e => { const cs = getComputedStyle(e); return /Georgia|(^|,\s*)serif$/i.test(cs.fontFamily) || cs.fontStyle === 'italic'; })), [false, false], 'Battle MVP står i kursiv antikva');
       if (widget === 'paket') assert.match(await demo.evaluate(() => (document.querySelector('.battle-pack-full.pack-active video') || {}).src || ''), /\/tap\.webm$/, 'matchstarten spelade inte Tap Tap');
     }
 

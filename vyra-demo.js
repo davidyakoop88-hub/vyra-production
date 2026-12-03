@@ -226,8 +226,14 @@
   }
   function gavosidanForst() {
     var w = widget('topgift'); if (!w) return;
-    gavaStil().textContent = '.vyra-topgift[data-id="' + w.id + '"].play .vyra-flip{animation-duration:' + GAVA_VARV +
-      's!important;animation-delay:-' + (GAVA_VARV / 2) + 's!important}';
+    var nod = '.vyra-topgift[data-id="' + w.id + '"].play ';
+    // Kronan står ovanför kortet och svävade över Lion-ikonen på gåvosidan (fjortonde varvet). Den
+    // följer vändningen: syns över profilbilden (0–43 %), tonar bort medan kortet vänder till gåvan
+    // och är borta medan gåvan syns (50–93 %). Samma längd och fas som vändningen.
+    gavaStil().textContent = nod + '.vyra-flip{animation-duration:' + GAVA_VARV +
+      's!important;animation-delay:-' + (GAVA_VARV / 2) + 's!important}' +
+      nod + '.tgd-kronfaste{animation:vyraDemoKrona ' + GAVA_VARV + 's linear -' + (GAVA_VARV / 2) + 's infinite}' +
+      '@keyframes vyraDemoKrona{0%,43%{opacity:1}47%,93%{opacity:0}97%,100%{opacity:1}}';
   }
 
   // NOLLSTÄLL: varje steg på startsidan visar ett facit, inte en summa av allt som skickats sedan sidan
@@ -375,6 +381,9 @@
       '.guardian-emblem :is(.ge-namn,.ge-undertext){font-family:var(--natt-font,system-ui,sans-serif);letter-spacing:0;text-shadow:0 1px 3px #000}' +
       '.guardian-emblem .ge-namn{font-weight:700}' +
       '.guardian-emblem .ge-undertext{zoom:1.25;color:#f5f0e6;font-weight:550}' +
+      // Battle MVP: "MVP" och namnet stod i kursiv Georgia — samma byte som Guardian (fjortonde varvet).
+      '.battle-mvp .mvp-copy :is(small,h2){font-family:var(--natt-font,system-ui,sans-serif)!important;font-style:normal!important}' +
+      '.battle-mvp .mvp-copy h2{font-weight:700!important}' +
       '@media (prefers-reduced-motion:reduce){html.overlay-output .workarea{transition:none}}';
     (d.head || d.documentElement).appendChild(s);
     var f = d.createElement('style');
@@ -401,6 +410,19 @@
     if (root.speechSynthesis) { try { root.speechSynthesis.speak = function () {}; } catch (e) {} }
   }
 
+  // NAMNEN UTAN @ (fjortonde varvet). Fan Level Up skriver "@mira" (media.js fanNamnHtml), medan alla
+  // andra widgetar i telefonen skriver namnet utan @. I demon tas snabel-a:t bort när namnet ritas.
+  function utanSnabel() {
+    var d = root.document;
+    var fixa = function () {
+      d.querySelectorAll('.fan-level-up .fa-namn, .fan-level-up [data-fhm="namn"]').forEach(function (n) {
+        if (n.children.length === 0 && /^\s*@/.test(n.textContent)) n.textContent = n.textContent.replace(/^\s*@/, '');
+      });
+    };
+    new root.MutationObserver(fixa).observe(d.body || d.documentElement, { subtree: true, childList: true, characterData: true });
+    fixa();
+  }
+
   function klar() {
     return typeof root.render === 'function' && root.VyraWidgets && root.VyraLive && typeof root.VyraLive.ingest === 'function';
   }
@@ -413,6 +435,7 @@
     // hänsyn till — lagringen är tom och i minnet.
     state.widgets = widgets;
     demoStil();
+    utanSnabel();
     root.render();
     root.addEventListener('resize', function () { if (fokusNyckel) rikta(); });
     root.VyraDemo = {

@@ -664,3 +664,28 @@ body.natt-startsida .natt-meny-knapp[aria-expanded="true"] .natt-meny-kryss{disp
 @media (max-width:900px){
   body.natt-startsida .steg h3{font-size:17px}
 }
+
+/* ---- Granskningen 2026-12-03, fjortonde varvet (bara skärmdumpar) ---- */
+/* Telefon: stegraden och prickarna vilar medan heron spelar (landing-telefon.js .vilar), så att
+   raden aldrig säger 19:55 under en telefon som visar LIVE och Top Like. Platsen står kvar. */
+@media (max-width:900px){
+  body.natt-startsida :is(.steg-rad, .steg-prickar){transition:opacity .3s ease,visibility .3s}
+  body.natt-startsida :is(.steg-rad, .steg-prickar).vilar{opacity:0;visibility:hidden}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  body.natt-startsida :is(.steg-rad, .steg-prickar){transition:none}
+}
+/* Menyn på telefon: en slöja under panelen döljer sidan (telefonens EXEMPEL-etikett klipptes av
+   panelens nederkant), och SV | EN är en rad som de andra: 48 px hög, på länkarnas vänsterlinje. */
+@media (max-width:900px){
+  body.natt-startsida .natt-topp.meny-oppen::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(5,4,7,.86)}
+  body.natt-startsida .natt-topp.meny-oppen .natt-meny-sprak{margin:0;padding:0;gap:0;border:0;background:transparent}
+  body.natt-startsida .natt-meny-sprak button{padding:0 14px}
+}
+/* Chatten på dator: 12 px i telefonen skalades med telefonen (--tz) till ~10 px. Storleken räknas
+   nu så att raderna blir 12 px på skärmen i alla upplösningar, och chatten går 12 px närmare
+   hjärtana så att varje rad fortfarande ryms på en rad. */
+@media (min-width:901px){
+  body.natt-startsida .tt-chatt{right:58px}
+  body.natt-startsida .tt-chatt li{font-size:calc(12px / var(--tz,1))}
+}

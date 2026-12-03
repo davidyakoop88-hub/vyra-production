@@ -63,7 +63,7 @@
     'Välj widgetar i studion, kopiera overlay-länken och lägg den som Browser Source i OBS eller Streamlabs. Bakgrunden är genomskinlig, så bara effekterna syns.':
       'Pick widgets in the studio, copy the overlay link and add it as a Browser Source in OBS or Streamlabs. The background is transparent, so only the effects show.',
     // Kvällens steg, en widget i taget (David 2026-12-02 och 2026-12-03).
-    '@mira går om på Top Like': '@mira overtakes on Top Like',
+    '@mira leder Top Like': '@mira leads Top Like',
     'Varje like räknas på den som tryckte, och när någon går förbi byter raderna plats. Profilramen snurrar, och i studion väljer du bland 21 ramar.':
       'Every like counts for the person who tapped, and when someone passes, the rows swap places. The profile frame spins, and in the studio you pick from 21 frames.',
     '@sara skickar en Lion': '@sara sends a Lion',

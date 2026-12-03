@@ -64,10 +64,10 @@
   var RADER = {
     toplike: [['kim', 'god kväll allihop', 'evening everyone'], ['omar', 'ljudet är perfekt ikväll', 'the sound is perfect tonight'],
       ['ella', 'tog med en kompis hit', 'brought a friend along'], ['theo', 'trycker likes för fullt', 'tapping likes like crazy'],
-      ['lina', 'mira tar ledningen snart', 'mira is about to take the lead'], ['alex', 'följer nu!', 'following now!']],
+      ['lina', 'heja mira!', 'go mira!'], ['alex', 'följer nu!', 'following now!']],
     topgift: [['noah', 'hej från Göteborg', 'hi from London'], ['ella', 'första gången här', 'first time here'],
       ['kim', 'vänta, en Lion?!', 'wait, a Lion?!'], ['omar', 'sara alltså', 'sara though'],
-      ['theo', 'tack sara!', 'thank you sara!'], ['lina', 'ett helt lejon!', 'a whole lion!']],
+      ['theo', 'heja sara!', 'go sara!'], ['lina', 'ett helt lejon!', 'a whole lion!']],
     streak: [['alex', 'snygg overlay', 'nice overlay'], ['kim', 'leo slutar inte', 'leo is not stopping'],
       ['ella', 'rosorna bara kommer', 'the roses keep coming'], ['omar', 'hur många nu?', 'how many now?'],
       ['noah', 'skickar en ros snart', 'sending a rose soon'], ['lina', 'haha leo', 'haha leo']],
@@ -76,15 +76,15 @@
       ['lina', 'hälsningar från Malmö', 'greetings from Leeds'], ['alex', 'ge allt nu', 'give it everything']],
     mvp: [['ella', 'gg!', 'gg!'], ['kim', 'grattis leo!', 'congrats leo!'],
       ['omar', 'vilken match', 'what a battle'], ['theo', 'leo bar oss', 'leo carried us'],
-      ['lina', 'tack alla som skickade', 'thanks everyone who sent gifts'], ['noah', 'gg wp', 'gg wp']],
+      ['lina', 'jag skakar fortfarande', 'still shaking'], ['noah', 'gg wp', 'gg wp']],
     fl50: [['kim', 'nivå 50, wow', 'level 50, wow'], ['ella', 'grattis noah!', 'congrats noah!'],
       ['alex', 'noah har varit här länge', 'noah has been here for ages'], ['omar', 'snyggt kort', 'nice card'],
       ['lina', 'heja fanklubben', 'go fan club'], ['theo', 'heja noah', 'go noah']],
     gifter: [['ella', 'leo igen!', 'leo again!'], ['kim', 'grattis till nivån', 'congrats on the level'],
-      ['omar', 'vilken kväll för leo', 'what a night for leo'], ['noah', 'tack för gåvan', 'thanks for the gift'],
-      ['lina', 'kom precis hem, vad har hänt?', 'just got home, what did I miss?'], ['alex', 'haha', 'haha']],
+      ['omar', 'vilken kväll för leo', 'what a night for leo'], ['noah', 'snyggt leo', 'nice one leo'],
+      ['lina', 'vad har jag missat?', 'what did I miss?'], ['alex', 'haha', 'haha']],
     fan: [['kim', 'grattis mira!', 'congrats mira!'], ['theo', 'mira klättrar', 'mira is climbing'],
-      ['ella', 'jag är också med i fanklubben', "I'm in the fan club too"], ['omar', 'mysig stämning här', 'cosy vibe in here'],
+      ['ella', 'jag är också med', "I'm in it too"], ['omar', 'mysig stämning här', 'cosy vibe in here'],
       ['noah', 'du låter glad ikväll', 'you sound happy tonight'], ['lina', 'hej från Umeå', 'hi from Dublin']],
     guardian: [['ella', 'elin!', 'elin!'], ['omar', 'välkommen elin', 'welcome elin'],
       ['kim', 'snyggt emblem', 'nice emblem'], ['theo', 'vilken avslutning', 'what an ending'],
@@ -93,12 +93,12 @@
   var T = {
     skickade: { sv: 'skickade', en: 'sent' },
     likes: { sv: 'tryckte 480 likes', en: 'tapped 480 likes' },
-    match: { sv: 'matchen börjar!', en: 'the battle starts!' },
+    match: { sv: 'Matchen har börjat', en: 'The battle has started' },
     mvp: { sv: 'blev matchens MVP', en: 'became MVP of the battle' },
     fl50: { sv: 'nådde nivå 50 i fanklubben', en: 'reached level 50 in the fan club' },
     guardian: { sv: 'kom in som din Beskyddare', en: 'joined as your Guardian' },
     gifter: { sv: 'gick upp en gåvonivå', en: 'went up a gifter level' },
-    fan: { sv: 'gick upp en nivå i fanklubben', en: 'went up a level in the fan club' },
+    fan: { sv: 'gick upp en fanklubbsnivå', en: 'went up a fan club level' },
     hej: { sv: 'hej hej!', en: 'hey hey!' },
     liveNu: { sv: 'LIVE nu', en: 'LIVE now' },
     matchSlut: { sv: 'Matchen slut', en: 'Battle over' },
@@ -134,8 +134,9 @@
   function chattrad(vem, text, system) {
     if (!chatt) return;
     var li = doc.createElement('li'); if (system) li.className = 'system';
-    var b = doc.createElement('b'); b.textContent = vem;
-    li.append(b, doc.createTextNode(' ' + text));
+    // En händelse utan avsändare (matchstarten) står utan namn, som TikToks egna rader.
+    if (vem) { var b = doc.createElement('b'); b.textContent = vem; li.append(b, doc.createTextNode(' ' + text)); }
+    else { li.classList.add('handelse'); li.textContent = text; }
     var fast = chatt.querySelector('li.fast');
     if (system) { if (fast) fast.classList.remove('fast'); li.classList.add('fast'); chatt.append(li); }
     else if (fast) chatt.insertBefore(li, fast); else chatt.append(li);
@@ -248,8 +249,7 @@
   var stegTimers = [];
   var sen = function (ms, f) { stegTimers.push(setTimeout(f, ms)); };
   function rensaSteg() { stegTimers.forEach(clearTimeout); stegTimers = []; }
-  // Väntar tills Top Like i telefonen visar `namn` först med `antal`, och tills raderna bytt plats
-  // färdigt (toplike-ljusring.js flyttar dem på 950 ms). Ramen är samma adress som sidan, så den går
+  // Väntar tills Top Like i telefonen visar `namn` först med `antal`. Ramen är samma adress som sidan, så den går
   // att läsa. Står listan inte där inom 4 s kommer ingen chattrad — hellre ingen rad än en som inte
   // stämmer med listan.
   function narEtta(namn, antal, f) {
@@ -258,23 +258,21 @@
       var etta = null;
       try { etta = ram.contentDocument.querySelector('.vyra-toplike .tl-plats.p1'); } catch (e) { etta = null; }
       var n = etta && etta.querySelector('.tl-namn'), a = etta && etta.querySelector('.tl-antal');
-      if (n && a && n.textContent.trim() === namn && a.textContent.replace(/\D/g, '') === String(antal)) { sen(1000, f); return; }
+      if (n && a && n.textContent.trim() === namn && a.textContent.replace(/\D/g, '') === String(antal)) { sen(200, f); return; }
       if (++forsok < 40) sen(100, koll);
     })();
   }
   var STEG = {
     obs: function () { rensaSteg(); vantarLive = null; sattLive(false); skicka('tom'); },
-    // Top Like: tre som redan tryckt, och @mira som går förbi dem. Ramen är guld hela steget.
+    // Top Like: @mira leder med 480 likes före sara och leo. Ramen är guld hela steget.
     toplike: function () {
       rensaSteg();
-      // Samma tre namn hela steget, i heron och i kvällen (tolfte varvet): @mira börjar trea och går om.
-      // Chattraden "@mira tryckte 480 likes" kommer först när listan i telefonen visar mira etta med
-      // 480 (trettonde varvet: raden stod där medan listan fortfarande visade mira trea med 320).
-      gaLive('toplike', [['likes', { lista: [['sara', 420], ['leo', 380], ['mira', 320]] }]], function () {
-        sen(900, function () {
-          skicka('handelser', { lista: [['likes', { lista: [['mira', 160]] }]] });
-          narEtta('mira', 480, function () { chattrad('@mira', t('likes'), true); });
-        });
+      // SAMMA SLUTLÄGE I VARJE BILD (fjortonde varvet). Listan började med mira trea på 320 och lät
+      // henne gå om; en bild tagen i början av heron och en tagen i 20:02 visade då två olika listor
+      // från samma kväll. Nu står mira etta med 480 från första bildrutan, i heron och i kvällen.
+      // Chattraden "@mira tryckte 480 likes" kommer först när listan i telefonen visar just det.
+      gaLive('toplike', [['likes', { lista: [['mira', 480], ['sara', 420], ['leo', 380]] }]], function () {
+        narEtta('mira', 480, function () { chattrad('@mira', t('likes'), true); });
       });
     },
     // Top Gift tänds när Lion kommer: gåvosidan visar TikToks Lion-ikon och vem som skickade. Ingen
@@ -294,7 +292,7 @@
     paket: function () {
       rensaSteg();
       match({ kvar: 298 });
-      gaLive('paket', [['battle', { status: 'start', id: 'match-' + (++matchNr) }]], function () { chattrad('@leo', t('match'), true); });
+      gaLive('paket', [['battle', { status: 'start', id: 'match-' + (++matchNr) }]], function () { chattrad(null, t('match'), true); });
     },
     // Battle MVP: matchens gåvor räknas, och när matchen tar slut tänds MVP för den som gav mest.
     mvp: function () {
@@ -420,11 +418,16 @@
     // började kvällen när rubriken "En kväll med VYRA" nått mitten; nu ligger den rubriken precis
     // ovanför telefonen, redan på första skärmen, så heron hade aldrig spelats. Heron spelar tills
     // telefonen rullats upp mot skärmens överkant, där stegraden står under den.
-    var skarm = $('.hero-mobil') || telefon, vantar = false;
+    // RADEN VILAR MEDAN HERON SPELAR (fjortonde varvet). Under telefonen stod "19:55 Innan du går
+    // live" med första pricken tänd medan telefonen visade LIVE och Top Like. Raden och prickarna
+    // syns först när kvällen tagit över telefonen; de behåller sin plats så att inget hoppar.
+    var skarm = $('.hero-mobil') || telefon, vantar = false, prickRad = doc.querySelector('[data-steg-prickar]');
+    var vila = function (pa) { rad.classList.toggle('vilar', pa); if (prickRad) prickRad.classList.toggle('vilar', pa); };
     var kollaKvall = function () {
       vantar = false;
       var t = skarm.getBoundingClientRect();
       var nu = t.top < root.innerHeight * 0.25 && t.bottom > root.innerHeight * 0.2;
+      vila(!nu);
       if (nu === kvallMobil) return;
       var forr = iHero();
       kvallMobil = nu;

@@ -37,7 +37,8 @@
     if (e.key === 'Escape' && knapp.getAttribute('aria-expanded') === 'true') satt(false, true);
   });
   document.addEventListener('click', function (e) {
-    if (knapp.getAttribute('aria-expanded') === 'true' && !topp.contains(e.target)) satt(false);
+    // Ett tryck utanför menyn, också på slöjan under den (sidhuvudets ::after, där målet är sidhuvudet självt), stänger.
+    if (knapp.getAttribute('aria-expanded') === 'true' && (!topp.contains(e.target) || e.target === topp)) satt(false);
   });
   // Blir fönstret så brett att länkarna står i sidhuvudet igen stängs menyn.
   if (window.matchMedia) {
