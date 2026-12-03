@@ -1950,6 +1950,8 @@ button.guide-feature-where{min-height:28px;padding:4px 0}
 /* C-033: pilen i "Driftstatus" hamnade ensam pa rad tva. C-034: bara "Hantera abonnemang" brots. */
 .support-status{white-space:nowrap}
 .settings-page .vb-settings button{white-space:nowrap;flex:none}
+/* Sekundärknapparna i Inställningar har samma vikt (beslut 4): Hantera backup / Exportera fil som Hantera abonnemang. */
+html:not(.overlay-output) #view .settings-page .vb-settings :is(button,.vb-actions>label){font-weight:600}
 /* C-034: Installningar hade en annan aktiv markering (vansterlist) an alla andra vyer (helram). */
 aside .aside-bottom>button[data-view="settings"].active{background:linear-gradient(145deg,rgba(177,60,255,.24),rgba(120,40,200,.08))!important;border:1px solid rgba(200,120,255,.4)!important;border-radius:12px!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 26px rgba(177,60,255,.16),0 0 0 1px rgba(177,60,255,.12),0 10px 28px rgba(150,50,220,.26)!important}
 /* C-035: TTS-faltens etiketter stod olika vid 390 px - nagra bredvid faltet, andra ovanfor. */

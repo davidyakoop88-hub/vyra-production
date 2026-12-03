@@ -382,7 +382,8 @@ for (const [enhet, opt, minHojd] of [['dator', { viewport: { width: 1440, height
       await page.waitForTimeout(800);
       const m = await page.evaluate(() => {
         const k = document.querySelector('.settings-page .desktop-nedladdning-knapp');
-        const spara = document.querySelector('.settings-page > .primary');
+        // Spara står sedan 2026-12-03 i namnraden (#ss, "Spara namn"), inte längre direkt under sidan.
+        const spara = document.querySelector('.settings-page #ss');
         if (!k || !spara) return { saknas: true };
         const a = getComputedStyle(k), s = getComputedStyle(spara);
         const ab = document.querySelector('#hanteraAbonnemang');
@@ -393,7 +394,8 @@ for (const [enhet, opt, minHojd] of [['dator', { viewport: { width: 1440, height
       });
       // Beslut 4: "Hantera abonnemang" var den enda sekundarknappen i normal vikt (400 mot 600).
       assert.notEqual(m.abVikt, null, 'kontrollmatning: Hantera abonnemang ska finnas');
-      const export_ = m.vikter.find(([t]) => /^Exportera/.test(t));
+      // I Desktop-läget (riggen kör på 127.0.0.1) heter backupraden "Hantera backup", i webben "Exportera fil".
+      const export_ = m.vikter.find(([t]) => /^(Exportera|Hantera backup)/.test(t));
       assert.ok(export_, 'kontrollmatning: Exportera-knappen ska synas: ' + JSON.stringify(m.vikter));
       assert.equal(m.abVikt, export_[1], `Hantera abonnemang har vikt ${m.abVikt}, ${export_[0]} ${export_[1]}`);
       assert.ok(!m.saknas, 'kontrollmatning: raden och Spara ska finnas');
