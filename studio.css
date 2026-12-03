@@ -1767,6 +1767,8 @@ html:not(.overlay-output) .editor-shell .editor-library-tabs b{font-size:11px}
    till 9px!important och h4 till 8px!important, och de reglerna vann över raderna här, så panelen
    visade 9 px etiketter, 8 px gruppnamn och 10 px rullistor (uppmätt 2026-12-03, Top Coins). */
 html:not(.overlay-output) .editor-shell .properties label{font-size:var(--panel-text-etikett)!important;line-height:1.35;color:var(--ed-text-2)}
+/* Färgpalettens rubrik har panelens etikettstil (B-028). */
+html:not(.overlay-output) .editor-shell .properties .pg-pal-rubrik{font-size:var(--panel-text-etikett)!important}
 html:not(.overlay-output) .editor-shell .properties :is(input,select,textarea){font-size:var(--panel-text-falt)}
 html:not(.overlay-output) .editor-shell .property-group h4{font-size:var(--panel-text-grupp)!important;color:#cf6bd6}
 /* Hjälptexten: #view-regeln i vyra-hig.css (max(11px,.85em) på small) och inline-stilar i
