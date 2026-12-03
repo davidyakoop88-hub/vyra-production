@@ -507,7 +507,8 @@
         "tests/browser/sidomeny-bredd.browser.test.js",
         "tests/browser/overlaylank-synlig.browser.test.js",
         "tests/browser/overlay-passform.browser.test.js",
-        "tests/browser/agency-test-detalj.browser.test.js"
+        "tests/browser/agency-test-detalj.browser.test.js",
+        "tests/browser/hem-telefon-en-laddning.browser.test.js"
       ],
       "matning": [],
       "risker": [

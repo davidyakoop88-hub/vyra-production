@@ -93,10 +93,74 @@
     telefon();
   }
 
+  // EN LADDNING PER BESÖK PÅ HEM (2026-12-03). Studions render() bygger om hela #view, och när
+  // studion startar körs den 20–30 gånger på två sekunder. Varje gång blev telefonens iframe en ny
+  // nod med ny src: demon (studio.html?overlay=1&demo=1) laddades om lika många gånger, och de
+  // laddningar som hann starta battle-widgetens video (pink-princess/x2.webm, ~4 MB) höll var sin
+  // hämtning öppen — fem stycken i CI. En iframe som lyfts ur dokumentet förlorar sin sida, så den
+  // kan inte bara flyttas tillbaka efteråt.
+  //
+  // Därför lyfts telefonens skärm (iframe, chatt och LIVE-rad) åt sidan MED moveBefore() precis
+  // före render(), och sätts sedan in i stället för den nya, tomma skärmen. moveBefore flyttar
+  // noden utan att den lämnar dokumentet, så iframen behåller sin sida. Ritar render() ingen telefon
+  // (en annan vy, eller LIVE där "Just nu" tar platsen) tas skärmen bort: demon stängs när man
+  // lämnar Hem och laddas på nytt när man kommer tillbaka.
+  // Webbläsare utan moveBefore() får i stället vänta tills #view stått still en stund innan src sätts,
+  // så att startens omritningar inte hinner ladda demon flera gånger.
+  // tests/browser/hem-telefon-en-laddning.browser.test.js räknar laddningarna och videohämtningarna.
+  const FLYTTA = typeof Element !== 'undefined' && typeof Element.prototype.moveBefore === 'function';
+  let parkering = null, skarmObs = null, laddTimer = 0;
+  function parkera() {
+    if (!parkering || !parkering.isConnected) {
+      parkering = document.createElement('div');
+      parkering.dataset.hemParkering = '';
+      parkering.hidden = true;
+      document.body.append(parkering);
+    }
+    return parkering;
+  }
+  function slappTelefon(skarm) {
+    if (skarmObs) { skarmObs.disconnect(); skarmObs = null; }
+    skarm.remove();
+  }
+  function behallTelefonGenomRender() {
+    if (!FLYTTA || typeof render !== 'function' || render.vyraNattTelefon) return;
+    const tidigare = render;
+    const ny = function () {
+      const ram = document.querySelector('#view [data-hem-ram][data-laddad]');
+      let skarm = ram && ram.parentElement, src = ram && ram.dataset.src;
+      if (skarm) { try { parkera().moveBefore(skarm, null); } catch (_) { skarm = null; } }
+      try { return tidigare.apply(this, arguments); }
+      finally {
+        if (skarm) {
+          const plats = document.querySelector('#view [data-hem-ram]:not([data-laddad])');
+          const nySkarm = plats && plats.dataset.src === src ? plats.parentElement : null;
+          let insatt = false;
+          if (nySkarm && nySkarm.parentElement) {
+            try { nySkarm.parentElement.moveBefore(skarm, nySkarm); nySkarm.remove(); insatt = true; } catch (_) {}
+          }
+          if (!insatt) slappTelefon(skarm);
+        }
+      }
+    };
+    ny.vyraNattTelefon = true;
+    render = ny;
+  }
+
   // Telefonen laddas först när den syns, och bara där den får plats (inte på telefon).
   function telefon() {
     const ram = document.querySelector('#view [data-hem-ram]');
     if (!ram || ram.dataset.laddad || SMAL.matches) return;
+    if (!FLYTTA) {
+      // Ingen moveBefore(): vänta tills omritningarna lagt sig, och ladda den ram som då står kvar.
+      clearTimeout(laddTimer);
+      laddTimer = setTimeout(() => { if (ram.isConnected) laddaTelefon(ram); }, 400);
+      return;
+    }
+    laddaTelefon(ram);
+  }
+  function laddaTelefon(ram) {
+    if (ram.dataset.laddad) return;
     ram.dataset.laddad = '1';
     const skarm = ram.parentElement;
     // Overlayn ritas i samma bredd som startsidans telefon (320 px, skalad upp till skärmen) och
@@ -111,7 +175,9 @@
       ram.style.transform = 'scale(' + s.toFixed(4) + ')';
     };
     skala();
-    if (window.ResizeObserver && skarm) new ResizeObserver(skala).observe(skarm);
+    if (skarmObs) skarmObs.disconnect();
+    skarmObs = window.ResizeObserver && skarm ? new ResizeObserver(skala) : null;
+    if (skarmObs) skarmObs.observe(skarm);
     ram.src = ram.dataset.src;
   }
   // Demon ritar sina widgetar tomma tills något händer. Tre provgåvor när den är redo, så att
@@ -284,6 +350,7 @@
     if (SMAL.matches) { flikrad(); markeraFlik(); }
   }
   function start() {
+    behallTelefonGenomRender();
     efterRender();
     senastLive = liveNu();
     const vy = document.getElementById('view');

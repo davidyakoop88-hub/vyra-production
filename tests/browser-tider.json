@@ -19,6 +19,7 @@
     "command-center-grind.browser.test.js": 9,
     "command-center-toppgivare.browser.test.js": 14,
     "demo-lage.browser.test.js": 11,
+    "hem-telefon-en-laddning.browser.test.js": 20,
     "design-vid-storlek.browser.test.js": 32,
     "desktop-nedladdning.browser.test.js": 86,
     "diamanter-vid-gransen.browser.test.js": 1,
