@@ -153,6 +153,9 @@
     'Provbild': 'Sample',
     'Provbild: så ser en widget ut med färgschemat': 'Sample: how a widget looks with the color scheme',
     'Lisa skickade en Rose': 'Lisa sent a Rose',
+    // Hem: exemplets chatt i telefonen (studio-natt.js).
+    'skickade Lion': 'sent Lion',
+    'skickade Galaxy ×3': 'sent Galaxy ×3',
     '× 5 · 25 diamanter': '× 5 · 25 diamonds',
     'GÅVA': 'GIFT',
     'Färgschema sparat': 'Color scheme saved',

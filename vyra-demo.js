@@ -156,8 +156,15 @@
       // en mörk botten bakom namn och nivå. Introhjärtat flyger inte över namnet; märket står vid
       // nivåsiffran från början (samma slutbild som widgeten visar vid reducerad rörelse).
       '.vyra-demo-niva .widget:not(.fan-level-up):not(.social-goal){opacity:.3!important;transition:opacity .4s ease!important}' +
-      '.fan-level-up.fhm .fhm-scen::before{content:"";position:absolute;left:-40%;right:-40%;top:20%;bottom:-6%;z-index:-1;pointer-events:none;' +
-      'background:linear-gradient(rgba(8,6,12,0),rgb(8,6,12) 14%,rgb(8,6,12) 88%,rgba(8,6,12,0))}' +
+      // Granskningen 2026-12-03, sjätte varvet: bottnen var en toning från 20 % av höjden, så de
+      // nedtonade widgetarna lyste igenom nivåringen (Lion-raden i ringens kant, pallens etta vid
+      // vänsterkanten). Nu ett helt kort med solid botten bakom HELA firandet, ring inräknad.
+      '.fan-level-up.fhm .fhm-scen::before{content:"";position:absolute;left:-14%;right:-14%;top:3%;bottom:-2%;z-index:-1;pointer-events:none;' +
+      'border-radius:34px;background:rgb(8,6,12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.6)}' +
+      // Pallen med bara en givare: plats 2 och 3 (tomma, klassen dim) såg ut som platshållare. I
+      // demon syns de bara som en svag kontur av pallen, utan bild, namn och siffra.
+      '.templatePgPodium .pcol.dim :is(.avw,.nm,.cn,.crown){visibility:hidden!important}' +
+      '.templatePgPodium .pcol.dim{opacity:.22!important}' +
       '.fan-level-up.fhm .fhm-hjarta{visibility:hidden!important}' +
       '.fan-level-up.fhm .fhm-markhjarta{visibility:visible!important}';
     (d.head || d.documentElement).appendChild(s);

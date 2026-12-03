@@ -390,3 +390,51 @@ body.natt-startsida .natt-nar{background:var(--natt-yta-1)}
   body.natt-startsida .steg:last-child{padding-bottom:24px}
   body.natt-startsida .spalt{padding-bottom:max(213px,calc(657px - 50vh))}
 }
+
+/* ---- Granskningen 2026-12-03, sjätte varvet (bara skärmdumpar) ---- */
+/* Dator: telefonen började 40 px ned, alltså inne i sidhuvudet (68 px högt), och SV/EN, Logga in och
+   Testa 3 dagar gratis låg ovanpå dess kant. Nu börjar den 24 px under sidhuvudet, och den skalas
+   efter skärmens höjd så att telefonen OCH Prova själv står hela på första skärmen: sidhuvudet 68 +
+   luft 24 + telefonen 699 × skala + 16 + knapparna 44 + 24 nederst. Upp till 960 px höjd är telefonen 90 %, så att
+   luften under 21:05 blir ~140 px i stället för ~210. Skalan står i --tz på .spel, så att
+   luften under 21:05 (på .spalt) räknas med samma telefon. Uppmätt på 1440 × 900, 1280 × 720, 1366 × 768, 1920 × 1080
+   och 1024 × 768. */
+@media (min-width:901px){
+  body.natt-startsida .spel{--tz:1}
+  body.natt-startsida .hero-mobil-scen{margin-top:92px;top:max(24px,calc(50vh - 420px))}
+  body.natt-startsida .hero-mobil{zoom:var(--tz)}
+  /* Luften under sista steget: telefonens nederkant (överst + skal + knappar) minus stegets mitt. */
+  body.natt-startsida .spalt{padding-bottom:max(24px,calc(max(24px,50vh - 420px) + 699px * var(--tz) + 60px - 50vh - 132px))}
+}
+@media (min-width:901px) and (max-height:960px){ body.natt-startsida .spel{--tz:.9} }
+@media (min-width:901px) and (max-height:804px){ body.natt-startsida .spel{--tz:.8} }
+@media (min-width:901px) and (max-height:734px){ body.natt-startsida .spel{--tz:.75} }
+@media (min-width:901px) and (max-height:699px){ body.natt-startsida .spel{--tz:.7} }
+
+/* SV/EN: det valda språket hade en rosa böjd linje (en skugga i en rund knapp). Nu en rak
+   understrykning under bokstäverna. */
+body.natt-startsida .natt-topp [data-sprakval] button{border-radius:0}
+body.natt-startsida .natt-topp [data-sprakval] button[aria-pressed="true"]{box-shadow:none;
+  background:linear-gradient(var(--natt-neon),var(--natt-neon)) 50% calc(100% - 1px)/calc(100% - 20px) 2px no-repeat}
+
+/* Personen i kameran: hörlurarnas båge syntes som ett streck mellan pallen och Galaxy-raden. Bågen
+   och kåporna bort, kroppen en svag skugga utan kontur. */
+body.natt-startsida .telefon-person :is(path:nth-of-type(2), rect){display:none}
+body.natt-startsida .telefon-person{opacity:.3}
+body.natt-startsida .telefon-person path:first-of-type{stroke:none}
+
+/* 19:55 (inte live än): Prova själv-knapparna döljs. Gåvor kan inte komma innan sändningen börjat. */
+body.natt-startsida .telefon-prova{transition:opacity .25s,visibility .25s}
+body.natt-startsida .telefon-scen-fore .telefon-prova{opacity:0;visibility:hidden}
+
+/* Chatten: raderna tonade in under 350 ms och den översta raden var alltid halvt bortmaskad, så en
+   bild visade gärna två halvsynliga rader. Nu tonar en ny rad in på 180 ms och inget maskas bort. */
+body.natt-startsida .tt-chatt{-webkit-mask-image:none;mask-image:none}
+body.natt-startsida .tt-chatt li{animation-duration:.18s}
+
+/* Stream Deck på telefon: "Byt OBS-scen" och "Låtönskning" gick kant i kant. Mindre etikett och
+   mindre inre kant ger luft mellan dem. */
+@media (max-width:900px){
+  body.natt-startsida .natt-tangenter{padding:16px 10px;gap:14px 8px}
+  body.natt-startsida .natt-tangenter span{font-size:12px}
+}

@@ -121,7 +121,16 @@
   addEventListener('message', e => {
     const ram = document.querySelector('#view [data-hem-ram]');
     if (!ram || e.origin !== location.origin || e.source !== ram.contentWindow || !e.data || !e.data.vyraDemoRedo) return;
-    const skicka = (d, ms) => setTimeout(() => { if (ram.isConnected) ram.contentWindow.postMessage(Object.assign({ vyraDemo: 'gava' }, d), location.origin); }, ms);
+    // Telefonens nedre del var tom och svart (granskningen 2026-12-03, sjätte varvet). Varje gåva får
+    // en rad i en chatt längst ner, som i startsidans telefon.
+    const chattrad = d => {
+      const ul = document.querySelector('#view [data-hem-chatt]'); if (!ul) return;
+      const li = document.createElement('li'), b = document.createElement('b');
+      b.textContent = '@' + d.namn;
+      li.append(b, document.createTextNode(' skickade ' + d.gava + (d.antal > 1 ? ' ×' + d.antal : '')));
+      ul.append(li);
+    };
+    const skicka = (d, ms) => setTimeout(() => { if (ram.isConnected) { ram.contentWindow.postMessage(Object.assign({ vyraDemo: 'gava' }, d), location.origin); chattrad(d); } }, ms);
     // Samma tre gåvor som startsidans stillbild: topplistan 29 999 + 3 000 + 1 000 och diamantmålet
     // (som börjar på 0 i demon) 33 999 — siffrorna går ihop.
     skicka({ namn: 'sara', gava: 'Lion', antal: 1 }, 300);

@@ -39,6 +39,8 @@
     redo = true;
     telefon.classList.add('telefon-redo');
     while (ko.length) ram.contentWindow.postMessage(ko.shift(), root.location.origin);
+    // Heronslingan börjar först nu, i 19:55-läget, så att hela uppbyggnaden syns i telefonen.
+    if (!lugn) heroBorja();
     // REDUCERAD RÖRELSE. Overlayn visar en widget först när den fått sin första händelse
     // (overlay-aktivering.js), och utan slingan kommer ingen — telefonen blev en tom silhuett. Tre
     // gåvor en gång, så att widgetarna står där stilla. Samma Lion från @sara som heron annars
@@ -117,6 +119,8 @@
     if (live === pa) return;
     live = pa;
     if (figur) figur.classList.toggle('telefon-fore', !pa);
+    // Prova själv döljs medan telefonen säger "Inte live än" (landing-natt.css).
+    telefon.classList.toggle('telefon-scen-fore', !pa);
     if (statusEl) statusEl.textContent = t(pa ? 'liveNu' : 'inteLive');
     if (lageEl) { lageEl.textContent = t('lage'); lageEl.hidden = pa; }
     if (!pa && chatt) chatt.textContent = '';
@@ -184,27 +188,42 @@
   setInterval(function () { tittare = Math.max(900, tittare + Math.round(Math.random() * 14 - 5)); if (tittareEl) tittareEl.textContent = tittare.toLocaleString('sv-SE'); }, 1300);
   setInterval(function () { if (live) chattrad(nastaNamn(), nastaRad()); }, 1900);
   setInterval(function () { for (var k = 0; k < 1 + Math.random() * 3; k++) setTimeout(hjarta, k * 140); }, 800);
-  chattrad('@leo', t('kor'));
 
-  // Heron spelar ett eget levande exempel tills kvällen börjar: Lion, sedan Fan Level Up, om och om.
-  // Kommer man tillbaka till heron från kvällen börjar exemplet direkt, inte först nästa varv.
+  // HERON SPELAR EN EGEN SLINGA SOM BÖRJAR FÖRE SÄNDNINGEN (granskningen 2026-12-03, sjätte varvet).
+  // Förut stod heron redan i 20:14-läget (LIVE, Lion) när sidan öppnades, och när man rullade till
+  // 19:55 blev telefonen "Inte live än" — tiden såg ut att gå baklänges. Nu börjar heron i 19:55-läget
+  // (tom overlay, inte live), går live efter ett ögonblick och bygger upp: "Nu kör vi", Lion, Fan Level
+  // Up. Varje följande varv börjar om från en tom overlay (live), och kommer man tillbaka till heron
+  // från kvällen börjar slingan om från 19:55.
   //
   // HERON RÄKNAS SOM SYNLIG när minst 35 % av den syns — förut räckte en pixel (isIntersecting är sant
   // vid all överlappning, oavsett tröskel), så slingan spelade Lion över kvällens 19:55 så länge
   // heron skymtade ovanför. På telefon slutar heron dessutom gälla när kvällen börjat (kvallMobil).
   var hero = doc.querySelector('[data-telefon-hero]'), heroSyns = true, kvallMobil = false;
   var iHero = function () { return heroSyns && !kvallMobil; };
-  function heroLion() { sattLive(true); if (provat) GAVOR.Lion('sara'); else STEG.lion(); }
+  var varv = 0, varvTimers = [];
+  function heroVarv(fran) {
+    // Ett nytt varv avbryter det förra; fran = 'fore' börjar i 19:55-läget.
+    varvTimers.forEach(clearTimeout); varvTimers = [];
+    var mitt = ++varv;
+    var sen = function (ms, f) { varvTimers.push(setTimeout(function () { if (mitt === varv && iHero() && !lugn) f(); }, ms)); };
+    var start = 0;
+    if (!provat && fran === 'fore') { STEG.obs(); start = 1800; }
+    sen(start, function () {
+      sattLive(true);
+      if (!provat) { skicka('nollstall'); chattrad('@leo', t('kor')); }
+    });
+    sen(start + 1200, function () { GAVOR.Lion('sara'); });
+    sen(start + 10800, function () { nivaUpp(); });
+    sen(start + 15000, function () { heroVarv('live'); });
+  }
+  function heroBorja() { if (iHero() && !lugn) heroVarv('fore'); }
   if (hero && root.IntersectionObserver) new root.IntersectionObserver(function (e) {
     var forr = iHero(); heroSyns = e[0].isIntersecting && e[0].intersectionRatio >= 0.34;
-    if (iHero() && !forr && !lugn) heroLion();
+    if (iHero() && !forr) heroBorja();
   }, { threshold: [0, 0.35] }).observe(hero);
-  function slinga() {
-    // Har besökaren själv skickat en gåva nollställs ingenting: då står hens egna gåvor kvar.
-    if (iHero() && !lugn) heroLion();
-    setTimeout(function () { if (iHero() && !lugn) { sattLive(true); nivaUpp(); } setTimeout(slinga, 4200); }, 9600);
-  }
-  setTimeout(slinga, 2500);
+  // Tills demon är redo står telefonen i 19:55-läget; slingan startar när den svarat (se ovan).
+  if (!lugn) sattLive(false);
 
   // Kvällens steg styr telefonen.
   //   Dator: stegen står under varandra och telefonen följer med bredvid. Ett steg spelas när det
@@ -242,7 +261,7 @@
       var forr = iHero();
       kvallMobil = nu;
       if (kvallMobil) { spelat = null; spela(iRad || steg[0]); }
-      else if (iHero() && !forr && !lugn) heroLion();
+      else if (iHero() && !forr) heroBorja();
     };
     root.addEventListener('scroll', function () { if (!vantar) { vantar = true; root.requestAnimationFrame(kollaKvall); } }, { passive: true });
     root.addEventListener('resize', kollaKvall);
