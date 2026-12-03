@@ -171,9 +171,13 @@ test('A: rutan ligger högst 3 px från det synliga i varje rättad design och s
         // säger luft avgör pixlarna (alfa > 128) — per sida det minsta av de två.
         // Gränsen är 3 dukpx: Gifter Levels namnruta står 10 rotpx in vid 100 % men 12 vid 150 %
         // (läsbarhetsläget ändrar innerkanten), och sidokanten följer den minsta — 2 rotpx = 3 dukpx.
+        // CI-löparna ritar text några tiondels px annorlunda än en lokal Chromium, och skillnaden växer
+        // med Storleken (podiet vid 150 %: 4,08 px under på GitHub, under 3 lokalt). Gränsen följer
+        // därför skalan: 3 dukpx vid 100 % och mindre, 4,5 vid 150 %.
+        const grans = 3 * Math.max(1, s);
         let marg = m.marg;
-        if (marg.some(v => v > 3)) { const p = await pixelMarg(page, id); if (p) marg = marg.map((v, i) => Math.min(v, p[i])); }
-        if (marg.some(v => v > 3)) fel.push(`${fall}: marginal [över, höger, under, vänster] = ${marg.join(', ')} px`);
+        if (marg.some(v => v > grans)) { const p = await pixelMarg(page, id); if (p) marg = marg.map((v, i) => Math.min(v, p[i])); }
+        if (marg.some(v => v > grans)) fel.push(`${fall}: marginal [över, höger, under, vänster] = ${marg.join(', ')} px`);
       }
     }
     assert.deepEqual(fel, [], 'rutan passar inte det synliga:\n  ' + fel.join('\n  '));
@@ -204,6 +208,9 @@ const DELAR = {
   gifterlevel: ['.gifter-orbit', '.gifter-level-badge'],
   guardianemblem: ['.ge-bild', '.gem-rubrik'],
 };
+// Gränsen är 1 px: GitHubs löpare ritar text upp till 0,81 px från en lokal Chromium (MVP-emblemet,
+// podiets avatar), så 0,5 px fällde provet på maskinen och inte på koden. En widget som flyttats av
+// marginalen flyttas tiotals px, så 1 px skiljer fortfarande fel från rätt.
 // FACIT, uppmätt 2026-12-03 i ?overlay=1 med koden FÖRE ändringen (8336ae19, utan widget-lada.js):
 // mittpunkten av delarna ovan, i dukens px. Literal med flit — ett facit som räknas fram av koden det
 // provar bevisar ingenting.
@@ -263,7 +270,7 @@ test('B: en widget sparad före ändringen ritas i overlayn där den stod, och f
       if (!m) { fel.push(id + ': ritades inte'); continue; }
       for (const del of Object.keys(f)) {
         const p = m.delar[del], d = p && [p[0] - f[del][0], p[1] - f[del][1]];
-        if (!d || Math.hypot(d[0], d[1]) >= 0.5) fel.push(`${id} ${del}: ${d ? d.map(v => v.toFixed(2)).join(', ') : 'saknas'} px från där den stod`);
+        if (!d || Math.hypot(d[0], d[1]) >= 1) fel.push(`${id} ${del}: ${d ? d.map(v => v.toFixed(2)).join(', ') : 'saknas'} px från där den stod`);
       }
       if (m.lada !== 1) fel.push(id + ': fick inte lada');
       if (!m.ram) fel.push(id + ': rutan lades inte om');
