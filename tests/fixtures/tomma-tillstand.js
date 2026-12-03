@@ -51,6 +51,16 @@ const TOMMA = {
     laddar: 'Hämtar dina toppgivare…',
     kalla: 'overview-premium.js',
   },
+  // Hem-sidans två nya rutor (nattutseendet, 2026-12-02): Events som är igång och widgetarna på
+  // overlayn. Båda ritas av overview-premium.js och syns i tomt läge.
+  'hem-regler': {
+    text: 'Inga Events ännu. Ett Event bestämmer vad en gåva, en följare eller en knapp ska starta.',
+    kalla: 'overview-premium.js',
+  },
+  'hem-widgetar': {
+    text: 'Overlayn är tom. Välj en design i galleriet, så hamnar den här och i OBS-länken.',
+    kalla: 'overview-premium.js',
+  },
   // 'oversikt-puls' STOD har till 2026-10-10: LIVE-PULS-kortet ar borttaget pa Davids ord.
   // Overlay (wrapper: rubrik + rad — bada raknas in i texten)
   'overlay-tom': { text: 'Inga widgets ännu. Lägg till en från katalogen nedan så visas den här direkt.' },
@@ -92,7 +102,7 @@ const TOMMA = {
 
 // Vilka tillstand varje vy ska visa i TOMT lage (lokal server utan inloggning/livedata).
 const PER_VY = {
-  home: ['oversikt-toppgivare', 'oversikt-historik'],
+  home: ['oversikt-toppgivare', 'oversikt-historik', 'hem-regler', 'hem-widgetar'],
   overlay: ['overlay-tom'],
   actions: ['automatik-scenlank', 'automatik-actions', 'automatik-events', 'automatik-timers'],
   ttsChat: ['tts-special', 'tts-logg'],

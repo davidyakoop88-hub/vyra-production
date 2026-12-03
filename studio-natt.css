@@ -118,7 +118,7 @@ html:not(.overlay-output).natt-live .natt-lage-scen i { background: #fff; box-sh
    VYRA Desktop och Färgschema med !important; samma vikt krävs här för att ta tillbaka dem. */
 html:not(.overlay-output):not(#natt) main > header .head-actions :is(button, a):not(.studio-sprakval *) {
   border: 0 !important; border-radius: var(--natt-radie-sm); padding: 7px 12px; min-height: 32px;
-  background: var(--natt-knapp) !important; box-shadow: var(--natt-knapp-skugga) !important; color: var(--natt-text) !important;
+  background: #241e2a var(--natt-knapp) !important; /* färgen under: desktop-nedladdning.browser.test.js läser background-color */ box-shadow: var(--natt-knapp-skugga) !important; color: var(--natt-text) !important;
   font: 600 13px var(--natt-font);
 }
 html:not(.overlay-output):not(#natt) main > header .head-actions :is(button, a):not(.studio-sprakval *):hover { filter: brightness(1.14); }
