@@ -57,14 +57,23 @@ body.natt-startsida .natt-huvud{display:grid;grid-template-columns:minmax(0,1fr)
 body.natt-startsida .natt-huvud h2{margin:0;color:var(--natt-text)}
 body.natt-startsida .natt-huvud p{margin:0;color:var(--natt-dov);font-size:17.5px;line-height:1.55}
 
-/* Gaming overlay: bilden i en telefonram, temaknappar bredvid */
-body.natt-startsida .natt-spel-scen{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:72px;align-items:center}
-body.natt-startsida .natt-spel-bild{position:relative;margin:0;border-radius:34px;overflow:hidden;aspect-ratio:9/16;background:var(--natt-yta-1);
+/* Gaming overlay: telefonen till vänster, och rubrik, ingress och temaknappar i EN spalt bredvid.
+   Avsnittet följer inte de andras mall (rubrik vänster, ingress höger): här är bilden det man ska
+   titta på, och knapparna som byter den står direkt under texten som förklarar dem. Telefonen är
+   så hög att hela avsnittet ryms i en 900 px hög skärm. Temanamnet står under telefonen, inte på
+   bilden, där det täckte topplistans etta. */
+body.natt-startsida .natt-spel{padding-top:96px;padding-bottom:96px}
+body.natt-startsida .natt-spel-scen{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:88px;align-items:start}
+body.natt-startsida .natt-spel-bild{margin:0;display:flex;flex-direction:column;align-items:center;gap:22px}
+body.natt-startsida .natt-spel-skarm{position:relative;width:100%;border-radius:34px;overflow:hidden;aspect-ratio:9/16;background:var(--natt-yta-1);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 9px var(--natt-yta-2),0 0 0 10px rgba(255,255,255,.1),-14px 40px 90px -30px rgba(0,0,0,.95)}
-body.natt-startsida .natt-spel-bild img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-body.natt-startsida .natt-spel-bild figcaption{position:absolute;left:14px;top:14px;padding:7px 11px;border-radius:9px;font-size:12.5px;font-weight:650;
-  color:var(--natt-text);background:rgba(10,8,12,.76);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-body.natt-startsida .natt-teman{display:flex;flex-wrap:wrap;gap:10px}
+body.natt-startsida .natt-spel-skarm img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+body.natt-startsida .natt-spel-bild figcaption{font-size:14px;font-weight:600;color:var(--natt-dov)}
+body.natt-startsida .natt-spel-text{padding-top:28px}
+body.natt-startsida .natt-spel-text h2{margin:0;max-width:11em;color:var(--natt-text);font-family:var(--natt-font);font-variation-settings:normal;font-stretch:86%;font-weight:640;
+  letter-spacing:-.026em;word-spacing:.04em;line-height:.98;font-size:clamp(40px,4.6vw,66px)}
+body.natt-startsida .natt-spel-ingress{margin:26px 0 40px;max-width:32em;color:var(--natt-dov);font-size:17.5px;line-height:1.55}
+body.natt-startsida .natt-teman{display:flex;flex-wrap:wrap;gap:10px;max-width:640px}
 body.natt-startsida .natt-teman button{font:600 15px/1 var(--natt-font);color:var(--natt-dov);padding:13px 18px;border-radius:12px;border:0;cursor:pointer;
   background:var(--natt-yta-2);box-shadow:inset 0 0 0 1px var(--natt-kant);transition:color .2s,box-shadow .2s}
 body.natt-startsida .natt-teman button:hover{color:var(--natt-text)}
@@ -118,8 +127,15 @@ body.natt-startsida .mini-sidfot{border-top:1px solid var(--natt-kant)}
   body.natt-startsida .natt-avsnitt{padding:72px 16px}
   body.natt-startsida .natt-huvud{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:36px}
   body.natt-startsida .natt-huvud p{font-size:16px}
-  body.natt-startsida .natt-spel-scen{grid-template-columns:minmax(0,1fr);gap:28px}
-  body.natt-startsida .natt-spel-bild{width:min(300px,78vw);margin:0 auto}
+  /* Telefon: rubrik och ingress först, sedan bilden, sedan knapparna som byter den. */
+  body.natt-startsida .natt-spel{padding-top:72px;padding-bottom:72px}
+  body.natt-startsida .natt-spel-scen{display:flex;flex-direction:column;gap:0}
+  body.natt-startsida .natt-spel-text{display:contents}
+  body.natt-startsida .natt-spel-text h2{order:1;font-size:38px}
+  body.natt-startsida .natt-spel-ingress{order:2;margin:16px 0 32px;font-size:16px}
+  body.natt-startsida .natt-spel-bild{order:3;width:min(300px,78vw);margin:0 auto;gap:14px}
+  body.natt-startsida .natt-teman{order:4;margin-top:28px}
+  body.natt-startsida .natt-spel-not{order:5}
   body.natt-startsida .natt-kedja-panel{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}
   body.natt-startsida .natt-nar{flex-direction:row;padding:14px 16px}
   body.natt-startsida .natt-nar img{width:52px;height:52px}
@@ -169,3 +185,17 @@ body.natt-startsida .natt-teman button[aria-pressed="true"]{box-shadow:inset 0 0
   body.natt-startsida .natt-tangenter{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;padding:18px 14px}
   body.natt-startsida .natt-tangenter span{font-size:13.5px;line-height:1.25;color:var(--natt-text)}
 }
+
+/* ---- Granskningen 2026-12-03 (bara skärmdumpar) ---- */
+/* Telefon: märket, rubriken, ingressen, knappen, länken och villkoren står på samma vänsterlinje
+   (sidans 16 px). Förut hade ingressen 4 px extra och knappen, länken och villkoren centrerades i en
+   320 px bred spalt (landing-startsida.css), så kanterna hamnade på tre olika ställen. */
+@media (max-width:900px){
+  body.natt-startsida .hero .lead{padding:0}
+  body.natt-startsida .hero .hero-cta{align-items:stretch}
+  body.natt-startsida .hero .hero-cta .hero-prova{width:100%}
+  body.natt-startsida .hero-se{align-self:flex-start}
+  body.natt-startsida .hero-villkor{max-width:none;margin:0}
+}
+/* Rubrikerna bryts jämnt, så att ett ensamt ord ("saker") inte hamnar på en egen rad. */
+body.natt-startsida :is(.natt-huvud h2, .slut h2, .natt-spel-text h2){text-wrap:balance}

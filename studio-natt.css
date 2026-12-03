@@ -573,3 +573,18 @@ html:not(.overlay-output) #view .kat-scen-yta::after {
   font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #fff; background: rgba(0, 0, 0, .55); padding: 3px 8px; border-radius: 6px;
 }
 html[lang="en"]:not(.overlay-output) #view .kat-scen-yta::after { content: "EXAMPLE"; }
+/* Hem efter granskningen 2026-12-03 (bara skärmdumpar).
+   Kopplingarna står två och två: med fyra i en flexrad hamnade OBS ensam på en egen rad.
+   Under LIVE står "Just nu" bredvid hälsningen, där telefonen står offline — högerhalvan var tom. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .hem-koppl { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; }
+  html:not(.overlay-output) .hem-topp.hem-live { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: stretch; gap: 40px; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu { display: flex; flex-direction: column; min-height: 0; max-height: 460px; }
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu [data-hem-flode] { flex: 1; min-height: 0; overflow: auto; }
+}
+@media (min-width: 768px) and (max-width: 1180px) {
+  html:not(.overlay-output) .hem-topp.hem-live { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 28px; }
+}
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .hem-topp.hem-live .hem-nu { margin-top: 22px; }
+}
