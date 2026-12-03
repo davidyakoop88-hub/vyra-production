@@ -360,9 +360,37 @@
     ram.setAttribute('aria-hidden', 'true');
     ram.style.width = box.w + 'px';
     ram.style.height = box.h + 'px';
-    ram.append(k);
+    // Klonen bor i en egen skuggrot. Widgetskripten letar ofta med document.querySelector('.battle-mvp…')
+    // eller querySelectorAll('.lf-p'), och listan står före duken i dokumentet: i ljus DOM hittade de
+    // miniatyren först och tände firandet där i stället för på duken (battle-mvp-entreruta,
+    // like-fountain-duk). Sidans stilmallar följer med som en kopierad, delad stilmall.
+    try {
+      const rot = ram.attachShadow({ mode: 'open' });
+      rot.adoptedStyleSheets = [sidansStil()];
+      rot.append(k);
+    } catch (_) { ram.append(k) }
     skalaKlon(ram, box);
     return ram;
+  }
+  // En kopia av sidans regler som skuggrötterna delar. Byggs om bara när stilmallarna ändrats.
+  let stilKopia = null, stilNyckel = '';
+  function sidansStil() {
+    const ark = [...document.styleSheets];
+    let antal = 0;
+    for (const a of ark) { try { antal += a.cssRules.length } catch (_) {} }
+    const nyckel = ark.length + ':' + antal;
+    if (stilKopia && nyckel === stilNyckel) return stilKopia;
+    const regler = [];
+    for (const a of ark) {
+      try { for (const r of a.cssRules) if (!(r instanceof CSSImportRule)) regler.push(r.cssText) } catch (_) {}
+    }
+    // Inne i skuggroten finns ingen html-rot: regler som börjar med html:not(.overlay-output) matchar
+    // aldrig där, så det ledet tas bort.
+    const css = regler.join('\n').replace(/html:not\(\.overlay-output\)\s*/g, '');
+    const ny = new CSSStyleSheet();
+    ny.replaceSync(css);
+    stilKopia = ny; stilNyckel = nyckel;
+    return ny;
   }
   // Rutans storlek står i lagerlista.css (32 px, 40 px på telefon) och läses inte ur layouten.
   const TUMME = () => (document.documentElement.classList.contains('vy-mobil') ? 40 : 32);

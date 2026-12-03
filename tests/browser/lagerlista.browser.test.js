@@ -318,8 +318,10 @@ test('miniatyren: en stilla klon av widgeten utan id, gjord om bara när widgete
     const sel = `.lagerrad[data-layer-id="${topLikes}"] .lagerrad-tumme`;
     await page.waitForSelector(`${sel} .lagerrad-klon`, { timeout: 10000 });
     const fore = await page.evaluate(([sel, n]) => {
-      const t = document.querySelector(sel), k = t.querySelector('.lagerrad-klon'), r = k.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      const t = document.querySelector(sel), ram = t.querySelector('.lagerrad-klon'), k = ram.shadowRoot || ram, r = ram.getBoundingClientRect(), tr = t.getBoundingClientRect();
       return {
+        // Skuggroten: widgetskript som letar med document.querySelector ska aldrig hitta miniatyren.
+        iSkugga: !!ram.shadowRoot,
         idIListan: document.querySelectorAll('.lagerlista [id]').length,
         dataIdIListan: document.querySelectorAll('.lagerlista [data-id]').length,
         widgetarPaDuken: document.querySelectorAll('.canvas .widget[data-id]').length,
@@ -331,6 +333,7 @@ test('miniatyren: en stilla klon av widgeten utan id, gjord om bara när widgete
         n
       };
     }, [sel, ids.length]);
+    assert.equal(fore.iSkugga, true, 'klonen ska ligga i en skuggrot: annars hittar widgetskriptens document.querySelector miniatyren före duken');
     assert.equal(fore.idIListan, 0, 'klonen får inte ta med id-attribut');
     assert.equal(fore.dataIdIListan, 0, 'klonen får inte ta med data-id: skript som letar efter widgetens nod hade hittat den');
     assert.equal(fore.widgetarPaDuken, fore.n);
