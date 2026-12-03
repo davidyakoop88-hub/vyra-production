@@ -222,12 +222,17 @@
     if (!chatt) return;
     while (chatt.children.length < 3) nastaRepliker();
   }
+  // HJÄRTANA SPRIDS (femtonde varvet: upp till tre hjärtan var 0,8:e sekund, alla från samma punkt,
+  // blev en grumlig klump ovanför hjärtknappen). Nu stiger högst fyra åt gången, ett i taget, och
+  // vart och ett börjar i nästa av tre banor så att två hjärtan i rad aldrig startar på samma ställe.
+  var HJARTBANOR = [0, 13, 6], hjartBana = 0;
   function hjarta() {
     if (lugn || !hjartan) return;
-    if (!live) return;
+    if (!live || hjartan.children.length >= 4) return;
     var i = doc.createElement('i'); i.textContent = '♥';
     i.style.color = slump(['#ff2e63', '#ff7aa0', '#ffb02e', '#3fb8ff']);
-    i.style.setProperty('--x', (Math.random() * 40 - 20) + 'px');
+    i.style.left = (HJARTBANOR[hjartBana++ % HJARTBANOR.length] + 2) + 'px';
+    i.style.setProperty('--x', (Math.random() * 12 - 6) + 'px');
     hjartan.append(i); setTimeout(function () { i.remove(); }, 2700);
   }
   // ---- Händelserna -----------------------------------------------------------------------------------
@@ -331,7 +336,7 @@
     if (tittareEl && TITTARE[widget]) tittareEl.textContent = TITTARE[widget].toLocaleString('sv-SE');
   }
   setInterval(function () { if (live) nastaRepliker(); }, 1900);
-  setInterval(function () { for (var k = 0; k < 1 + Math.random() * 3; k++) setTimeout(hjarta, k * 140); }, 800);
+  setInterval(hjarta, 700);
 
   // HERON SPELAR EN EGEN SLINGA. Sjätte varvet lät den börja i 19:55-läget (tom overlay, inte live);
   // sedan tionde varvet börjar den direkt med Top Like, eftersom en tom telefon under "När gåvan

@@ -370,3 +370,75 @@ test('dator: texten i telefonens widgetar är minst 11 px, och Guardian har avat
     assert.deepEqual(fel, []);
   } finally { await ctx.close() }
 });
+
+// FEMTONDE VARVET: Top Like stod ~50 px till höger om telefonens mitt på första skärmen. Zoomen
+// glider 0,9 s, och demon mätte widgeten mitt i glidningen men räknade tillbaka med glidningens mål
+// — första siktet blev fel och rättades först vid nästa mätning (1,3 s). Nu ska siktet sättas rätt
+// från början: zoomens förskjutning får inte flytta sig efter att Top Like syns, och när glidningen
+// är klar står listans text mitt i telefonen.
+for (const [namn, vy] of [['dator', { viewport: { width: 1440, height: 900 } }], ['telefon', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) {
+  test(`${namn}: heron riktar Top Like en gång, mitt i telefonen`, { skip, timeout: 90000 }, async () => {
+    const webblasare = await startaWebblasare({ aktivering: true });
+    const ctx = await webblasare.newContext(vy);
+    try {
+      const page = await ctx.newPage();
+      await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
+      await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
+      await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+      const demo = page.frame({ url: /overlay=1/ });
+      await demo.waitForFunction(() => { const tl = document.querySelector('.canvas > .vyra-toplike'); return tl && tl.getClientRects().length && +getComputedStyle(tl).opacity > 0.5 && document.documentElement.classList.contains('vyra-demo-fokus'); }, null, { timeout: 30000, polling: 20 });
+      const m = await demo.evaluate(() => new Promise(klar => {
+        const lagen = new Set(), slut = Date.now() + 2800;
+        (function prov() {
+          lagen.add(getComputedStyle(document.documentElement).getPropertyValue('--vyra-demo-x').trim());
+          if (Date.now() < slut) return setTimeout(prov, 30);
+          const tl = document.querySelector('.canvas > .vyra-toplike');
+          const tecken = [...tl.querySelectorAll('*')].flatMap(n => [...n.childNodes].filter(t => t.nodeType === 3 && t.nodeValue.trim()).map(t => { const r = document.createRange(); r.selectNodeContents(t); return r.getBoundingClientRect(); })).filter(r => r.width);
+          const v = Math.min(...tecken.map(r => r.left)), h = Math.max(...tecken.map(r => r.right));
+          klar({ lagen: [...lagen], mitt: Math.round((v + h) / 2 - innerWidth / 2), bredd: innerWidth });
+        })();
+      }));
+      assert.ok(m.lagen.length <= 2, `zoomen siktade om efter att Top Like syntes: ${m.lagen.join(' → ')}`);
+      assert.ok(Math.abs(m.mitt) <= m.bredd * 0.02, `Top Likes text står ${m.mitt} px från telefonens mitt (ramen är ${m.bredd} px)`);
+    } finally { await ctx.close(); await webblasare.close() }
+  });
+}
+
+// FEMTONDE VARVET: menyns "Widgetar" landade med telefonen 22 px ner och villkorslänkens
+// nederkant ("Så fungerar provperioden") och understrykning kvar överst — en lös grå linje.
+test('telefon: menyns Widgetar visar telefonen överst utan en bit av villkorslänken ovanför', { skip, timeout: 60000 }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  try {
+    const page = await ctx.newPage();
+    await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
+    await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
+    await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+    await page.click('[data-natt-meny]');
+    await page.click('#natt-meny a[href="#kvallen"]');
+    await page.waitForFunction(() => { const y = scrollY; return new Promise(r => setTimeout(() => r(y > 0 && scrollY === y), 250)); }, null, { timeout: 8000, polling: 300 });
+    const m = await page.evaluate(() => ({ lank: document.querySelector('.hero-villkor a').getBoundingClientRect().bottom, telefon: document.querySelector('.hero-mobil').getBoundingClientRect().top }));
+    assert.ok(m.lank <= 0, `villkorslänken sticker ner ${m.lank.toFixed(1)} px på skärmen ovanför telefonen`);
+    assert.ok(m.telefon >= 0 && m.telefon <= 16, `telefonens överkant står ${m.telefon.toFixed(1)} px ner`);
+  } finally { await ctx.close() }
+});
+
+// FEMTONDE VARVET: upp till tre hjärtan var 0,8:e sekund från samma punkt blev en grumlig klump
+// ovanför hjärtknappen (nio på en gång, två hjärtan 2 px från varandra). Högst fyra åt gången, och
+// inga två får täcka varandra.
+test('hjärtana stiger utspridda, högst fyra åt gången', { skip, timeout: 60000 }, async () => {
+  const { ctx, page } = await oppna();
+  try {
+    await page.waitForFunction(() => document.querySelectorAll('[data-telefon-hjartan] i').length > 0, null, { timeout: 30000, polling: 200 });
+    const m = await page.evaluate(() => new Promise(klar => {
+      let flest = 0; const nara = [], slut = Date.now() + 5000;
+      (function prov() {
+        const h = [...document.querySelectorAll('[data-telefon-hjartan] i')].filter(i => +getComputedStyle(i).opacity > 0.3).map(i => { const r = i.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; });
+        flest = Math.max(flest, h.length);
+        for (let a = 0; a < h.length; a++) for (let c = a + 1; c < h.length; c++) { const d = Math.hypot(h[a][0] - h[c][0], h[a][1] - h[c][1]); if (d < h[a][2] * 0.5) nara.push(d.toFixed(1)); }
+        if (Date.now() < slut) setTimeout(prov, 50); else klar({ flest, nara });
+      })();
+    }));
+    assert.ok(m.flest <= 4, `${m.flest} hjärtan samtidigt`);
+    assert.deepEqual(m.nara, [], 'hjärtan ovanpå varandra (avstånd mellan mittpunkterna i px)');
+  } finally { await ctx.close() }
+});

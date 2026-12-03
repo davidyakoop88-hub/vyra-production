@@ -181,9 +181,13 @@
     if (stil) stil.textContent = w ? '.canvas>.widget:not([data-id="' + w.id + '"]){opacity:0!important;visibility:hidden!important}' : '';
     html.classList.toggle('vyra-demo-fokus', !!w);
     if (!syns(el)) { sattZoom(1, 0, 0); return; }
-    // Rutan mäts med zoomen på och räknas tillbaka till overlayns koordinater.
+    // Rutan mäts med zoomen på och räknas tillbaka till overlayns koordinater. Zoomen glider (0,9 s),
+    // så rutan räknas tillbaka med den zoom som RITAS just nu, inte med målet i variablerna
+    // (femtonde varvet: en mätning mitt i glidningen satte Top Like ~50 px till höger på första skärmen).
     var k = root.innerWidth / 432, cs = root.getComputedStyle(html);
     var s0 = parseFloat(cs.getPropertyValue('--vyra-demo-s')) || 1, x0 = parseFloat(cs.getPropertyValue('--vyra-demo-x')) || 0, y0 = parseFloat(cs.getPropertyValue('--vyra-demo-y')) || 0;
+    var yta = root.document.querySelector('.workarea'), m = yta && /^matrix\(([^)]+)\)$/.exec(root.getComputedStyle(yta).transform);
+    if (m) { m = m[1].split(',').map(parseFloat); if (m[0] > 0) { s0 = m[0]; x0 = m[4]; y0 = m[5]; } }
     var b = innehall(el);
     var r = { x: (b.left - x0) / s0 / k, y: (b.top - y0) / s0 / k, w: b.width / s0 / k, h: b.height / s0 / k };
     var Y = fokusNyckel === 'paket' || fokusNyckel === 'mvp' ? YTA_MATCH : YTA;
