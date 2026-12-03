@@ -359,6 +359,7 @@
     'VYRA AUTOMATIK': 'VYRA AUTOMATION',
     'Bestäm vad som händer': 'Decide what happens',
     'när någon skickar en gåva.': 'when someone sends a gift.',
+    'när någon skickar en gåva': 'when someone sends a gift',
     'Välj först vad som ska hända. Koppla sedan när det ska hända. VYRA skickar det till rätt overlay-skärm.': 'First choose what should happen. Then link when it should happen. VYRA sends it to the right overlay screen.',
     'Automatik aktiv': 'Automation active',
     'Automatik pausad': 'Automation paused',

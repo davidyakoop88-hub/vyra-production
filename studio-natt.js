@@ -118,9 +118,18 @@
   // Demon ritar sina widgetar tomma tills något händer. Tre provgåvor när den är redo, så att
   // exemplet visar vad widgetarna gör — samma demo och samma händelser som startsidans telefon.
   // De går bara in i iframens minne (demoläget stänger lagring och nätverk).
+  //
+  // Telefonens översta rad (@dinkanal, LIVE) som i startsidans telefon (granskningen 2026-12-03,
+  // nionde varvet). Den syns först när demon svarat att den första gåvan är ritad ({ vyraDemoLive }):
+  // telefonen säger aldrig LIVE med en tom overlay.
   addEventListener('message', e => {
     const ram = document.querySelector('#view [data-hem-ram]');
-    if (!ram || e.origin !== location.origin || e.source !== ram.contentWindow || !e.data || !e.data.vyraDemoRedo) return;
+    if (!ram || e.origin !== location.origin || e.source !== ram.contentWindow || !e.data) return;
+    if (e.data.vyraDemoLive) {
+      const topp = document.querySelector('#view [data-hem-topp]'); if (topp) topp.hidden = false;
+      return;
+    }
+    if (!e.data.vyraDemoRedo) return;
     // Telefonens nedre del var tom och svart (granskningen 2026-12-03, sjätte varvet). Varje gåva får
     // en rad i en chatt längst ner, som i startsidans telefon.
     const chattrad = d => {
@@ -133,7 +142,8 @@
     const skicka = (d, ms) => setTimeout(() => { if (ram.isConnected) { ram.contentWindow.postMessage(Object.assign({ vyraDemo: 'gava' }, d), location.origin); chattrad(d); } }, ms);
     // Samma tre gåvor som startsidans stillbild: topplistan 29 999 + 3 000 + 1 000 och diamantmålet
     // (som börjar på 0 i demon) 33 999 — siffrorna går ihop.
-    skicka({ namn: 'sara', gava: 'Lion', antal: 1 }, 300);
+    // Den första gåvan gör telefonen live ('live' i vyra-demo.js: nollställ och gåva i samma steg).
+    setTimeout(() => { if (ram.isConnected) { ram.contentWindow.postMessage({ vyraDemo: 'live', id: 1, gavor: [{ namn: 'sara', gava: 'Lion', antal: 1 }] }, location.origin); chattrad({ namn: 'sara', gava: 'Lion', antal: 1 }); } }, 300);
     skicka({ namn: 'leo', gava: 'Galaxy', antal: 3 }, 1400);
     skicka({ namn: 'mira', gava: 'Galaxy', antal: 1 }, 2600);
   });

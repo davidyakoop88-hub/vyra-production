@@ -185,7 +185,8 @@ window.VyraPremiumHome = home = function () {
   const telefon = live ? justNu : `<div class="hem-telefon" aria-hidden="true"><div class="hem-telefon-skal"><div class="hem-skarm">
       <iframe data-hem-ram data-src="studio.html?overlay=1&amp;demo=1" title="Exempel på VYRA:s widgetar" tabindex="-1"></iframe>
       <ul class="hem-telefon-chatt" data-hem-chatt></ul><div class="hem-telefon-botten"><span>Säg något …</span></div>
-      <span class="hem-telefon-etikett">EXEMPEL</span></div></div></div>`;
+      <span class="hem-telefon-etikett">EXEMPEL</span>
+      <div class="hem-telefon-topp" data-hem-topp hidden><span class="hem-tt-avatar"></span><span class="hem-tt-namn"><b>@dinkanal</b><small>LIVE nu</small></span><span class="hem-tt-live">LIVE</span></div></div></div></div>`;
 
   return `<section class="home-welcome hem-topp${live ? ' hem-live' : ''}">
     <div class="hem-halsning">
