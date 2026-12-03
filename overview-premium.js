@@ -37,10 +37,26 @@ function hemLive() {
 }
 const hemDesktop = () => /(?:^|[?&])desktop=1(?:&|$)/.test(location.search);
 
+// Studions standardnamn när inget konto gett ett namn ("Streamer" i session-state.js, "Konto" i
+// studio.html, "VYRA-konto" i account-profile.js). Hem skrev "God kväll, Streamer" till någon som
+// aldrig hetat så (granskningen 2026-12-03, femte varvet). Bara visningen: ett inloggat konto vars
+// namn råkar vara ett av orden visas som vanligt.
+const HEM_PLATSHALLARE = ['Streamer', 'Konto', 'VYRA-konto'];
+function hemRiktigtNamn(namn) {
+  const n = String(namn || '').trim();
+  if (!n || !HEM_PLATSHALLARE.includes(n)) return n;
+  try {
+    const u = window.VyraAuth?.currentUser?.();
+    if (u && (u.displayName || u.display_name) === n) return n;
+  } catch (_) {}
+  return '';
+}
+window.VyraHemNamn = hemRiktigtNamn;
+
 function hemHalsning() {
   const titel = (document.getElementById('title')?.textContent || '').trim();
   const m = titel.match(/^(God (?:morgon|dag|kväll|natt)),\s*(.+)$/);
-  if (m) return { halsning: m[1], namn: m[2] };
+  if (m) return { halsning: m[1], namn: hemRiktigtNamn(m[2]) };
   const h = new Date().getHours();
   return { halsning: h < 5 ? 'God natt' : h < 10 ? 'God morgon' : h < 18 ? 'God dag' : 'God kväll', namn: '' };
 }

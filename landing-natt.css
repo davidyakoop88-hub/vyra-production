@@ -353,3 +353,40 @@ body.natt-startsida .natt-kedja-panel{max-width:none}
      står hel bredvid det; luften ligger bredvid telefonen, inte som ett tomt band. */
   body.natt-startsida .spalt{padding-bottom:240px}
 }
+
+/* ---- Granskningen 2026-12-03, femte varvet (bara skärmdumpar) ---- */
+/* "När någon skickar Galaxy": svag röd glöd bakom gåvan. Rutan är nu jämn som resten av panelen. */
+body.natt-startsida .natt-nar{background:var(--natt-yta-1)}
+
+/* Telefon: en layout byggd för telefon. Förut stod telefonen liten till vänster med tre stora
+   Prova-knappar i en egen spalt till höger och tomt under, telefonens överkant (målet) försvann
+   ovanför bilden när stegraden syntes, och karusellen snäppte ojämnt (21:05 började 43 px in, med
+   rester av förra kortet vid kanten). Nu: telefonen centrerad, knapparna i en kompakt rad direkt
+   under, och stegen under dem. Telefon, knappar och stegrad ryms tillsammans på en 390 × 664-skärm
+   så att målet överst syns medan man sveper. Varje kort är exakt radens bredd minus kanten som visar
+   nästa kort, och snäpper på sidans vänsterlinje (16 px) — även det sista. */
+@media (max-width:900px){
+  body.natt-startsida .hero-mobil-scen{flex-direction:column;align-items:center;gap:10px}
+  body.natt-startsida .telefon-prova{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;font-size:13px}
+  body.natt-startsida .telefon-prova span{text-align:left}
+  body.natt-startsida .telefon-prova button{padding:0 14px;min-height:44px;font-size:14px}
+  body.natt-startsida .steg-rad{margin-top:14px;padding:0 48px 0 16px;scroll-padding-inline:16px 48px}
+  body.natt-startsida .steg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;
+    display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:start}
+  body.natt-startsida .steg > :not(time, h3){grid-column:1 / -1}
+  body.natt-startsida .steg time{font-size:28px;line-height:1.1}
+  body.natt-startsida .steg h3{font-size:18px;line-height:1.2;margin:2px 0 8px;align-self:center}
+  body.natt-startsida .steg p{font-size:14.5px;line-height:1.45}
+  body.natt-startsida .steg .steg-not{font-size:13.5px;line-height:1.4;margin-top:6px}
+  body.natt-startsida .spel{padding-bottom:28px}
+}
+@media (min-width:901px){
+  /* 21:05 på dator: ~340 px tomt under texten (granskningen 2026-12-03, femte varvet). Luften behövs
+     för att telefonen ska stå hel bredvid steget när det står mitt på skärmen, men den kan bli
+     mindre: telefonen ligger 30 px högre (överst 24 px på låga skärmar), sista steget har 24 px under
+     texten i stället för 72, och resten räknas ut från skärmens höjd — telefonens 759 px (skal +
+     Prova själv) minus det som står ovanför den. På 900 px hög skärm ~260 px i stället för 336. */
+  body.natt-startsida .hero-mobil-scen{top:max(24px,calc(50vh - 420px))}
+  body.natt-startsida .steg:last-child{padding-bottom:24px}
+  body.natt-startsida .spalt{padding-bottom:max(213px,calc(657px - 50vh))}
+}

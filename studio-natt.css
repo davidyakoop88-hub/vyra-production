@@ -675,3 +675,17 @@ html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar[hidden] { display: 
 /* Scenrutorna har meningar i stället för tillståndsord ("Inte öppnad i OBS ännu", "Inga Actions
    kopplade"); rutan är bred nog för att de står på en rad var. */
 html:not(.overlay-output) .hem-scener { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+
+/* ---- Granskningen 2026-12-03, femte varvet (bara skärmdumpar) ------------------------------- */
+/* Sidhuvudet: "Du är inte live just nu" och sidans namn ("Action & Event") stod direkt efter
+   varandra som en mening. En tunn linje och luft skiljer läget från sidans namn. */
+html:not(.overlay-output) main > header > .natt-lage ~ div:not(.head-actions) h1#title { padding-left: 18px; border-left: 1px solid var(--natt-kant-stark); line-height: 20px; }
+/* Hem: telefonens skärm hade en rosa och en lila ton i bakgrunden. Nu samma mörka kamerabotten som
+   startsidans telefon, och etiketten EXEMPEL på samma ställe som där: uppe till vänster, ovanför
+   målet (9,5 % ned på skärmen, 12 px in). */
+html:not(.overlay-output) .hem-skarm { background: radial-gradient(ellipse at 50% 30%, var(--natt-yta-3) 0, var(--natt-falt) 62%); }
+html:not(.overlay-output) .hem-telefon-etikett { top: 9.5%; bottom: auto; }
+/* Kontots rad: "Kontrollerar konto…" blinkade fram i varje bild fast kontrollen oftast är klar på
+   under en sekund. Raden syns först efter 1,5 s (och töms efter 6 s utan svar, studio-natt.js). */
+html:not(.overlay-output) aside .user #accountPlan { animation: nattKontoVanta 1.5s step-end; }
+@keyframes nattKontoVanta { from, to { visibility: hidden; } }

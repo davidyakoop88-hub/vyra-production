@@ -6,7 +6,7 @@
 //      (vyra-demo-lage.js) stänger lagring och nätverk där, så besökarens egen layout aldrig rörs.
 //      Den här filen skickar händelser dit med postMessage, bara till samma adress.
 //   2. TikTok — det tittarna ser oavsett VYRA: tittarantal, chatt, hjärtan och gåvans egen
-//      helskärmsanimation (Lejonet spelas från TikToks server med gavovideo.js, samma spelare som
+//      helskärmsanimation (Lion-gåvan spelas från TikToks server med gavovideo.js, samma spelare som
 //      studion använder). Allt här är exempel, och sidan säger det.
 //
 // Tre sätt att få saker att hända: heron spelar av sig själv, kvällens steg spelas när man scrollar
@@ -41,7 +41,7 @@
     while (ko.length) ram.contentWindow.postMessage(ko.shift(), root.location.origin);
     // REDUCERAD RÖRELSE. Overlayn visar en widget först när den fått sin första händelse
     // (overlay-aktivering.js), och utan slingan kommer ingen — telefonen blev en tom silhuett. Tre
-    // gåvor en gång, så att widgetarna står där stilla. Samma Lejon från @sara som heron annars
+    // gåvor en gång, så att widgetarna står där stilla. Samma Lion från @sara som heron annars
     // spelar: topplistan visar 29 999 + 3 000 + 1 000, och diamantmålet (som börjar på 0 i demon)
     // visar summan, 33 999.
     if (lugn && !stillbild) {
@@ -58,9 +58,23 @@
   var NAMN = ['sara', 'leo', 'mira', 'alex', 'noah', 'ella', 'kim', 'omar', 'lina', 'theo'];
   // Chatten skrivs på besökarens språk (vyra-sprak.js översätter bara text som står på sidan från början).
   var en = function () { return !!(root.VyraLang && root.VyraLang.current && root.VyraLang.current() === 'en'); };
+  // CHATTEN (granskningen 2026-12-03, femte varvet). Åtta repliker roterade, så "första gången här"
+  // kom från två personer efter varandra och "hej från Göteborg" syntes om och om. Nu ett större
+  // set, och väljaren (nastaRad/nastaNamn nedan) tar aldrig en replik som syntes nyss eller samma
+  // person två gånger i rad.
   var RADER = {
-    sv: ['Vilken grym stream!', 'Nu kör vi', 'hej från Göteborg', 'kör en battle!', 'första gången här', 'den effekten alltså', 'mål ikväll?', 'snyggt!'],
-    en: ['What a stream!', "Let's go", 'hi from London', 'start a battle!', 'first time here', 'that effect though', 'goal tonight?', 'nice!']
+    sv: ['Vilken grym stream!', 'hej från Göteborg', 'kör en battle!', 'första gången här', 'den effekten alltså',
+      'mål ikväll?', 'snyggt!', 'god kväll allihop', 'kom precis hem, vad har jag missat?', 'haha', 'hej från Umeå',
+      'ljudet är perfekt ikväll', 'hur länge kör du ikväll?', 'mysig stämning här', 'följer nu!', 'tog med en kompis hit',
+      'när är nästa battle?', 'snygg overlay', 'kollar från bussen', 'hälsningar från Malmö', 'vilken låt är det här?',
+      'vi fixar målet', 'skickar en ros snart', 'har saknat dina streams', 'hej från Luleå, minus tolv här', 'okej det där var snyggt',
+      'kan du säga hej till min lillebror?', 'äntligen fredag', 'du låter glad ikväll', 'första gången jag hinner vara med live'],
+    en: ['What a stream!', 'hi from London', 'start a battle!', 'first time here', 'that effect though', 'goal tonight?',
+      'nice!', 'evening everyone', 'just got home, what did I miss?', 'haha', 'hi from Dublin', 'the sound is perfect tonight',
+      'how long are you live tonight?', 'cosy vibe in here', 'following now!', 'brought a friend along', 'when is the next battle?',
+      'nice overlay', 'watching from the bus', 'greetings from Leeds', 'what song is this?', "we'll make the goal",
+      'sending a rose soon', 'missed your streams', 'okay that was smooth', 'can you say hi to my little brother?',
+      'finally friday', 'you sound happy tonight', 'first time I made it live']
   };
   var T = {
     skickade: { sv: 'skickade', en: 'sent' },
@@ -73,8 +87,23 @@
   };
   var t = function (k) { return T[k][en() ? 'en' : 'sv']; };
   var slump = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  // Senast använda repliker och namn. En replik kommer tillbaka först när tolv andra syntes; ett namn
+  // står aldrig två gånger i rad (även systemrader som "@sara skickade Lion" räknas).
+  var nyssRader = [], nyssNamn = [];
+  function nastaRad() {
+    var alla = RADER[en() ? 'en' : 'sv'];
+    var fria = alla.filter(function (r) { return nyssRader.indexOf(r) < 0; });
+    var r = slump(fria.length ? fria : alla);
+    nyssRader.push(r); while (nyssRader.length > 12) nyssRader.shift();
+    return r;
+  }
+  function nastaNamn() {
+    var fria = NAMN.filter(function (n) { return nyssNamn.indexOf('@' + n) < 0; });
+    return '@' + slump(fria.length ? fria : NAMN);
+  }
   function chattrad(vem, text, system) {
     if (!chatt) return;
+    nyssNamn.push(vem); while (nyssNamn.length > 3) nyssNamn.shift();
     var li = doc.createElement('li'); if (system) li.className = 'system';
     var b = doc.createElement('b'); b.textContent = vem;
     li.append(b, doc.createTextNode(' ' + text));
@@ -153,22 +182,27 @@
   // Bakgrundsliv i TikTok-lagret.
   var tittare = 1284;
   setInterval(function () { tittare = Math.max(900, tittare + Math.round(Math.random() * 14 - 5)); if (tittareEl) tittareEl.textContent = tittare.toLocaleString('sv-SE'); }, 1300);
-  setInterval(function () { if (live) chattrad('@' + slump(NAMN), slump(RADER[en() ? 'en' : 'sv'])); }, 1900);
+  setInterval(function () { if (live) chattrad(nastaNamn(), nastaRad()); }, 1900);
   setInterval(function () { for (var k = 0; k < 1 + Math.random() * 3; k++) setTimeout(hjarta, k * 140); }, 800);
   chattrad('@leo', t('kor'));
 
   // Heron spelar ett eget levande exempel tills kvällen börjar: Lion, sedan Fan Level Up, om och om.
   // Kommer man tillbaka till heron från kvällen börjar exemplet direkt, inte först nästa varv.
-  var hero = doc.querySelector('[data-telefon-hero]'), iHero = true;
+  //
+  // HERON RÄKNAS SOM SYNLIG när minst 35 % av den syns — förut räckte en pixel (isIntersecting är sant
+  // vid all överlappning, oavsett tröskel), så slingan spelade Lion över kvällens 19:55 så länge
+  // heron skymtade ovanför. På telefon slutar heron dessutom gälla när kvällen börjat (kvallMobil).
+  var hero = doc.querySelector('[data-telefon-hero]'), heroSyns = true, kvallMobil = false;
+  var iHero = function () { return heroSyns && !kvallMobil; };
   function heroLion() { sattLive(true); if (provat) GAVOR.Lion('sara'); else STEG.lion(); }
   if (hero && root.IntersectionObserver) new root.IntersectionObserver(function (e) {
-    var forr = iHero; iHero = e[0].isIntersecting;
-    if (iHero && !forr && !lugn) heroLion();
-  }, { threshold: 0.35 }).observe(hero);
+    var forr = iHero(); heroSyns = e[0].isIntersecting && e[0].intersectionRatio >= 0.34;
+    if (iHero() && !forr && !lugn) heroLion();
+  }, { threshold: [0, 0.35] }).observe(hero);
   function slinga() {
     // Har besökaren själv skickat en gåva nollställs ingenting: då står hens egna gåvor kvar.
-    if (iHero && !lugn) heroLion();
-    setTimeout(function () { if (iHero && !lugn) { sattLive(true); nivaUpp(); } setTimeout(slinga, 4200); }, 9600);
+    if (iHero() && !lugn) heroLion();
+    setTimeout(function () { if (iHero() && !lugn) { sattLive(true); nivaUpp(); } setTimeout(slinga, 4200); }, 9600);
   }
   setTimeout(slinga, 2500);
 
@@ -176,8 +210,11 @@
   //   Dator: stegen står under varandra och telefonen följer med bredvid. Ett steg spelas när det
   //   passerar mitten av skärmen.
   //   Telefon: telefonen står still och stegen ligger i en rad under den som man sveper mellan
-  //   (landing-telefon.css). Ett steg spelas när det står mitt i raden OCH raden syns på skärmen —
-  //   annars hade 19:55 tömt telefonen redan när sidan öppnades.
+  //   (landing-natt.css). Ett steg spelas när det står först i raden OCH kvällen har börjat, alltså
+  //   när rubriken "En kväll med VYRA" nått skärmens övre halva medan telefonen syns — annars hade
+  //   19:55 tömt telefonen redan när sidan öppnades. Förut krävdes att halva stegraden syntes, så
+  //   telefonen hann synas under rubriken med heron Lion medan 19:55 stod direkt under
+  //   (granskningen 2026-12-03, femte varvet).
   var steg = doc.querySelectorAll('[data-steg]');
   var smal = root.matchMedia && root.matchMedia('(max-width: 900px)').matches;
   var spelat = null;
@@ -190,18 +227,28 @@
   }
   var rad = doc.querySelector('[data-steg-rad]');
   if (root.IntersectionObserver && smal && rad) {
-    var iRad = null, radSyns = false;
+    var iRad = null;
     var iRaden = new root.IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) iRad = e.target; });
-      if (radSyns) spela(iRad);
+      if (kvallMobil) spela(iRad);
     }, { root: rad, threshold: 0.6 });
     steg.forEach(function (x) { iRaden.observe(x); });
-    new root.IntersectionObserver(function (es) {
-      radSyns = es[0].isIntersecting;
-      if (radSyns) { spelat = null; spela(iRad || steg[0]); }
-    }, { threshold: 0.5 }).observe(rad);
+    var rubrik = doc.getElementById('kvallen'), skarm = $('.hero-mobil') || telefon, vantar = false;
+    var kollaKvall = function () {
+      vantar = false;
+      var r = (rubrik || rad).getBoundingClientRect(), t = skarm.getBoundingClientRect();
+      var nu = r.top < root.innerHeight * 0.5 && t.bottom > root.innerHeight * 0.2;
+      if (nu === kvallMobil) return;
+      var forr = iHero();
+      kvallMobil = nu;
+      if (kvallMobil) { spelat = null; spela(iRad || steg[0]); }
+      else if (iHero() && !forr && !lugn) heroLion();
+    };
+    root.addEventListener('scroll', function () { if (!vantar) { vantar = true; root.requestAnimationFrame(kollaKvall); } }, { passive: true });
+    root.addEventListener('resize', kollaKvall);
+    kollaKvall();
     // Ett tryck på ett steg som sticker in från kanten rullar fram det.
-    steg.forEach(function (x) { x.addEventListener('click', function () { x.scrollIntoView({ behavior: lugn ? 'auto' : 'smooth', block: 'nearest', inline: 'center' }); }); });
+    steg.forEach(function (x) { x.addEventListener('click', function () { x.scrollIntoView({ behavior: lugn ? 'auto' : 'smooth', block: 'nearest', inline: 'start' }); }); });
   } else if (root.IntersectionObserver) {
     var obs = new root.IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { spelat = null; spela(e.target); } });

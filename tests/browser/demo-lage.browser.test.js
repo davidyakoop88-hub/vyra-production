@@ -74,11 +74,24 @@ test('demon kör de riktiga widgetarna och rör varken kundens lagring eller API
   assert.ok(syns.fan, 'Fan Level Up ritades inte');
   assert.equal(syns.senasteDold, false);
 
-  // Fan Level Up firas över mitten; Senaste gåvogivare döljs under firandet och kommer tillbaka.
+  // Fan Level Up firas över mitten. Senaste gåvogivare (och topplistan, kampanjen) står kvar men
+  // tonas ned till 30 % under firandet — att de försvann såg ut som en krasch (granskningen
+  // 2026-12-03, femte varvet) — och kommer tillbaka i full styrka efteråt. Målet överst tonas aldrig.
+  const opak = () => demo.evaluate(() => ({
+    senaste: +getComputedStyle(document.querySelector('.last-x-widget')).opacity,
+    mal: +getComputedStyle(document.querySelector('.social-goal')).opacity,
+    dold: state.widgets.find(w => w.type === 'templateLastX').hidden === true
+  }));
   await skicka('niva', { namn: 'HeartRiser', niva: 12 });
-  await demo.waitForFunction(() => state.widgets.find(w => w.type === 'templateLastX').hidden === true
+  await demo.waitForFunction(() => document.documentElement.classList.contains('vyra-demo-niva')
     && /HeartRiser/.test(document.querySelector('.fan-level-up')?.textContent || ''), null, { timeout: 10000, polling: 100 });
-  await demo.waitForFunction(() => state.widgets.find(w => w.type === 'templateLastX').hidden === false, null, { timeout: 12000, polling: 200 });
+  await demo.waitForTimeout(600);
+  const under = await opak();
+  assert.equal(under.dold, false, 'Senaste gåvogivare doldes under Fan Level Up i stället för att tonas ned');
+  assert.ok(Math.abs(under.senaste - 0.3) < 0.05, `Senaste gåvogivare har opacitet ${under.senaste} under firandet, inte 0,3`);
+  assert.equal(under.mal, 1, 'målet tonades ned under Fan Level Up');
+  await demo.waitForFunction(() => !document.documentElement.classList.contains('vyra-demo-niva')
+    && +getComputedStyle(document.querySelector('.last-x-widget')).opacity === 1, null, { timeout: 12000, polling: 200 });
   assert.ok(syns.stoppade > 0, 'demon försökte inte ens nå API:t — då prövas inte skyddet');
   assert.doesNotMatch(String(syns.demoLagring), /kundens-mal/, 'demon såg kundens layout');
 

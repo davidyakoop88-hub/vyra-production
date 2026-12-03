@@ -84,6 +84,7 @@
     // ingenting av firandet (video, nivåtext, utgångsanimation) ligger kvar över nästa steg — förut
     // stod "LEVEL UP 12" kvar ovanpå Senaste gåvogivare vid 21:05.
     clearTimeout(HANDELSER.niva.t);
+    root.document.documentElement.classList.remove('vyra-demo-niva');
     state.widgets = state.widgets.map(function (w) {
       if (w.type !== 'templateFanLevel') return w;
       var rad = LAYOUT.filter(function (r) { return /^catalog:fanlevel:/.test(r[0]); })[0];
@@ -111,13 +112,16 @@
     gava: function (d) { gava(d.namn || 'sara', d.gava || 'Lion', d.antal); },
     niva: function (d) {
       if (typeof root.triggerFanLevelUp !== 'function') return;
-      // Fan Level Up firas över mitten av skärmen. I telefonens lilla yta låg det ovanpå topplistan,
-      // kampanjen och Senaste gåvogivare, så de döljs under firandet (samma `hidden` som studion
-      // använder) och kommer tillbaka efteråt. Bara målet överst står kvar; det ligger ovanför.
-      var andra = state.widgets.filter(function (w) { return w.type !== 'templateFanLevel' && w.type !== 'templateSocialGoal'; });
-      andra.forEach(function (w) { w.hidden = true; }); root.render();
+      // Fan Level Up firas över mitten av skärmen, ovanpå topplistan, kampanjen och Senaste
+      // gåvogivare. De doldes förut under firandet, och att de försvann såg ut som en krasch
+      // (granskningen 2026-12-03, femte varvet). Nu står de kvar men tonas ned till 30 %
+      // (klassen vyra-demo-niva, demoStil nedan), och firandet har en mörk botten bakom namnet och
+      // nivån, så att ingenting bakom — varken de nedtonade widgetarna eller personen i telefonens
+      // kamera — korsar texten. Målet överst står kvar i full styrka; det ligger ovanför.
+      var html = root.document.documentElement;
+      html.classList.add('vyra-demo-niva');
       clearTimeout(HANDELSER.niva.t);
-      HANDELSER.niva.t = root.setTimeout(function () { andra.forEach(function (w) { w.hidden = false; }); root.render(); stillKampanj(); }, 7600);
+      HANDELSER.niva.t = root.setTimeout(function () { html.classList.remove('vyra-demo-niva'); stillKampanj(); }, 7600);
       // Nivån visas som den nya, utan övergången från förra nivån: övergången lämnade en
       // halvgenomskinlig "LV. 11" i bilden.
       var niva = d.niva || 12;
@@ -143,7 +147,19 @@
       '.last-x-emblem{filter:none!important;animation:none!important}' +
       // Kortets långsamma 3D-lutning flyttade bilden utanför telefonens kant (Hem, granskningen
       // 2026-12-03 fjärde varvet). I den lilla telefonen står kortet rakt.
-      '.last-x-tilt{animation:none!important;transform:none!important}';
+      '.last-x-tilt{animation:none!important;transform:none!important}' +
+      // Kortets inglidning från vänster (entrance-slide-left, 48 px) flyttade det utanför telefonens
+      // skärm på Hem, och fotot fångade avataren avklippt (granskningen 2026-12-03, femte varvet).
+      // I demon tonar kortet bara in, utan förflyttning.
+      '.widget.last-x-widget.last-x-widget.last-x-widget{transform:none!important}' +
+      // Fan Level Up (se HANDELSER.niva): övriga widgetar tonas ned under firandet, och firandet får
+      // en mörk botten bakom namn och nivå. Introhjärtat flyger inte över namnet; märket står vid
+      // nivåsiffran från början (samma slutbild som widgeten visar vid reducerad rörelse).
+      '.vyra-demo-niva .widget:not(.fan-level-up):not(.social-goal){opacity:.3!important;transition:opacity .4s ease!important}' +
+      '.fan-level-up.fhm .fhm-scen::before{content:"";position:absolute;left:-40%;right:-40%;top:20%;bottom:-6%;z-index:-1;pointer-events:none;' +
+      'background:linear-gradient(rgba(8,6,12,0),rgb(8,6,12) 14%,rgb(8,6,12) 88%,rgba(8,6,12,0))}' +
+      '.fan-level-up.fhm .fhm-hjarta{visibility:hidden!important}' +
+      '.fan-level-up.fhm .fhm-markhjarta{visibility:visible!important}';
     (d.head || d.documentElement).appendChild(s);
   }
 

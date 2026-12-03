@@ -61,9 +61,9 @@
     'Innan du går live: en länk i OBS': 'Before you go live: one link in OBS',
     'Välj widgetar i studion, kopiera overlay-länken och lägg den som Browser Source i OBS eller Streamlabs. Bakgrunden är genomskinlig, så bara effekterna syns.':
       'Pick widgets in the studio, copy the overlay link and add it as a Browser Source in OBS or Streamlabs. The background is transparent, so only the effects show.',
-    '@sara skickar ett Lejon': '@sara sends a Lion',
-    'Lejonet spelar över hela skärmen. Kampanjen räknar upp, och topplistan får en ny etta.':
-      'The Lion plays across the whole screen. The campaign counts up, and the leaderboard gets a new number one.',
+    '@sara skickar en Lion': '@sara sends a Lion',
+    'Lion-gåvans animation spelar över hela skärmen. Kampanjen räknar upp, och topplistan får en ny etta.':
+      'The Lion animation plays across the whole screen. The campaign counts up, and the leaderboard gets a new number one.',
     '@HeartRiser når nivå 12 i fanklubben': '@HeartRiser reaches level 12 in the fan club',
     'Fan Level Up visar profilbilden, namnet och den nya nivån för hela LIVE:n.': 'Fan Level Up shows the profile picture, the name and the new level to the whole LIVE.',
     'Topplistan byter ledare': 'The leaderboard gets a new leader',

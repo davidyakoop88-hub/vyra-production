@@ -223,12 +223,19 @@
   // första bokstaven i namnet ("S" för Streamer). Bägge läser nu samma namn: det som står i
   // #userName (studio.js och account-profile.js skriver det). Inloggningen rörs inte — bokstaven
   // följer bara texten som redan visas.
+  // NAMNET I SIDOMENYN (granskningen 2026-12-03, femte varvet): utan konto stod studions
+  // standardnamn "Streamer" där, som om det var användarens. Ett standardnamn (overview-premium.js,
+  // VyraHemNamn) visas som "Ditt konto" och ger bokstaven V. Bara texten som visas ändras — state.user
+  // och inloggningen rörs inte, och ett riktigt namn skrivs som vanligt av studio.js/account-profile.js.
+  const DITT_KONTO = 'Ditt konto';
   function profilbokstav() {
     const namn = document.getElementById('userName');
     const ruta = document.querySelector('aside .user > i');
     if (!namn || !ruta) return;
-    const t = (namn.textContent || '').trim();
-    const bokstav = (t && t !== 'Konto' ? t : 'V').charAt(0).toUpperCase();
+    let t = (namn.textContent || '').trim();
+    const riktigt = typeof window.VyraHemNamn === 'function' ? window.VyraHemNamn(t) : (['Streamer', 'Konto', 'VYRA-konto'].includes(t) ? '' : t);
+    if (t && t !== DITT_KONTO && !riktigt) { namn.textContent = DITT_KONTO; t = DITT_KONTO; }
+    const bokstav = (t && t !== DITT_KONTO && riktigt ? t : 'V').charAt(0).toUpperCase();
     if (ruta.textContent !== bokstav) ruta.textContent = bokstav;
     if (!ruta.hasAttribute('aria-hidden')) ruta.setAttribute('aria-hidden', 'true');
   }
