@@ -26,6 +26,10 @@ html:not(.overlay-output) body > .auth-gate {
   color: rgb(245, 246, 248); font-family: Inter, sans-serif; -webkit-font-smoothing: auto; accent-color: rgb(177, 60, 255);
 }
 html:not(.overlay-output) :is(.canvas, .widget, .owg-thumb, .owg-configure-preview) { --text-muted: #746982; --muted: #746982; }
+/* Widgetarna ska ritas som i OBS-länken, där nattens grund inte laddas: samma typsnitt, färg och
+   kantutjämning som före nattpaletten. Annars blev Top Gift Design 1 bredare i studion än i overlayn
+   och rutan runt den passade inte (topgift-lada.browser.test.js). */
+html:not(.overlay-output) :is(.canvas, .owg-thumb, .owg-configure-preview) { color: rgb(245, 246, 248); font-family: Inter, sans-serif; -webkit-font-smoothing: auto; }
 html:not(.overlay-output) :is(aside, main > header, #view, body > dialog, .meny-ruta, .natt-flikar) :is(button, input, select, textarea):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) {
   font-family: var(--natt-font);
 }
