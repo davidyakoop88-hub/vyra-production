@@ -52,7 +52,10 @@ html.vy-mobil body:has(.editor-shell) .vy-mobilflikar{display:flex;gap:6px;heigh
    underkant 90 px under skärmen och "+ Lägg till widget" med den. main har redan rätt höjd (studio.css), så
    #view tar det som blir kvar under huvudet och flikarna. */
 html.vy-mobil body:has(.editor-shell)>main{display:flex;flex-direction:column}
-html.vy-mobil body:has(.editor-shell)>main>:not(#view){flex:none}
+/* Utan :has(): ett ospecifikt sista led under body:has() räknade om hela body-trädet vid varje
+   DOM-ändring (se studio.css vid .editor-toolbar). flex verkar bara när main är flex, och det är
+   den bara i redigeraren (raden ovan). Klassen står två gånger för att behålla specificiteten. */
+html.vy-mobil.vy-mobil body>main>:not(#view){flex:none}
 html.vy-mobil body:has(.editor-shell) #view{flex:1 1 0;min-height:0;height:auto;padding:0 0 8px}
 html.vy-mobil body:has(.editor-shell) .editor-shell{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;border-radius:0}
 html.vy-mobil .editor-shell>.elements,html.vy-mobil .editor-shell>.workarea,html.vy-mobil .editor-shell>.properties{grid-column:1;grid-row:1;width:auto!important;min-width:0}
