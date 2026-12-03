@@ -356,6 +356,18 @@
 .ae-modal-action .ae-avancerat>summary:focus-visible{outline:2px solid #c64dea;outline-offset:2px;border-radius:6px}
 .ae-modal-action .ae-avancerat[open]>summary{border-bottom:1px solid #2a1730;margin-bottom:4px}
 
+/* Statusraden (granskning 2026-12-02): den sista siffran fick en kantlinje mot ingenting, och på
+   telefon bröts raden så att en lodrät linje svävade under och en tom tredje spalt blev kvar.
+   Nu tre lika spalter med siffran över etiketten på smala skärmar, och ingen linje efter den sista. */
+.ae-health>div:last-of-type{border-right:0;margin-right:0}
+@media(max-width:640px){
+  .ae-health{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 14px}
+  .ae-health>div{flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:14px 10px 12px;border-right:1px solid #302536}
+  .ae-health>div:first-child{padding-left:0}
+  .ae-health>div:last-of-type{border-right:0}
+  .ae-health span{font-size:12.5px;line-height:1.3}
+  .ae-health p{grid-column:1/-1;padding:10px 0 13px;border-top:1px solid #302536;font-size:12.5px}
+}
 /* ══ LILA DESIGNEN FÖR NY ACTION OCH NYTT EVENT (godkänd 2026-10-19) ═══════════════════════════
    Ett gemensamt komponentlager för de två formulären: plommonlila panel, ljusare kort, tydliga
    fältkanter, ljus text och lila accent. Värdena är designpaketets design-tokens.css. Allt är

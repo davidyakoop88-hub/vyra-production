@@ -49,13 +49,13 @@
   ]);
 
   // Grupperna i flikordning. En sektion hamnar i den FÖRSTA gruppen vars mönster matchar rubriken,
-  // så "FOLLOWER, LIKE & DIAMOND GOALS" blir Mål och inte Alerts. Det som inte matchar blir Övrigt.
+  // så "FOLLOWER, LIKE & DIAMOND GOALS" blir Mål och inte Notiser (alerts). Det som inte matchar blir Övrigt.
   const GRUPPER = [
     { id: 'toplike', namn: 'Top Like', re: /RANKING|TOP LIKE|TOP COINS|TOP POINTS/ },
     { id: 'topgifter', namn: 'Top Gifter', re: /TOP GIFT/ },
     { id: 'topstreak', namn: 'Top Streak', re: /STREAK/ },
     { id: 'mal', namn: 'Mål', re: /GOAL|GIFT JAR|GIFT CAMPAIGN|MÅL/ },
-    { id: 'alerts', namn: 'Alerts', re: /ALERT|LEVEL|GUARDIAN|FOLLOWER/ },
+    { id: 'alerts', namn: 'Notiser', re: /ALERT|LEVEL|GUARDIAN|FOLLOWER/ },
     { id: 'battle', namn: 'Battle', re: /BATTLE|BOXGAME|VIDEO FX/ },
     { id: 'effekter', namn: 'Effekter', re: /FIREWORKS|BUBBLES|HJÄRTAN|FOUNTAIN|MOLN/ },
     { id: 'ovrigt', namn: 'Övrigt', re: null }

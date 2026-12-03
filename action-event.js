@@ -476,10 +476,13 @@
   function shell(){
     const state=read(),usedScenes=[...new Set(state.actions.map(a=>Number(a.scene?.number)||1))],onlineScenes=usedScenes.filter(sceneOnline).length;
     const activeEvents=state.events.filter(event=>event.enabled).length;
+    // "Automatik aktiv" bara när något faktiskt kan triggas: minst en Action och ett påslaget Event.
+    // Med 0 Actions / 0 events stod det grönt "aktiv" (granskning 2026-12-02).
+    const automatikLage=!actionsEnabled(state)?'pausad':(state.actions.length&&activeEvents)?'aktiv':'tom';
     return `<section class="ae-workspace">
       <header class="ae-hero">
-        <div class="ae-hero-copy"><span class="ae-eyebrow">VYRA AUTOMATIK</span><h2>Gör liven levande<br>utan att hålla i allt själv.</h2><p>Välj först vad som ska hända. Koppla sedan när det ska hända. VYRA skickar det till rätt overlay-skärm.</p></div>
-        <div class="ae-hero-side"><span class="ae-live-pill ${actionsEnabled(state)?'is-on':'is-off'}"><i></i>${actionsEnabled(state)?'Automatik aktiv':'Automatik pausad'}</span><div class="ae-hero-actions"><button class="primary" data-new-ae-action>＋ Ny Action</button><button data-new-ae-event>＋ Nytt Event</button></div></div>
+        <div class="ae-hero-copy"><span class="ae-eyebrow">VYRA AUTOMATIK</span><h2>Bestäm vad som händer<br>när någon skickar en gåva.</h2><p>Välj först vad som ska hända. Koppla sedan när det ska hända. VYRA skickar det till rätt overlay-skärm.</p></div>
+        <div class="ae-hero-side"><span class="ae-live-pill ${automatikLage==='aktiv'?'is-on':'is-off'}"><i></i>${automatikLage==='aktiv'?'Automatik aktiv':automatikLage==='pausad'?'Automatik pausad':'Inget kopplat ännu'}</span><div class="ae-hero-actions"><button class="primary" data-new-ae-action>＋ Ny Action</button><button data-new-ae-event>＋ Nytt Event</button></div></div>
       </header>
       <div class="ae-health" aria-label="Status för automatik"><div><b>${state.actions.length}</b><span>Actions</span></div><div><b>${activeEvents}</b><span>Aktiva events</span></div><div><b>${usedScenes.length?`${onlineScenes}/${usedScenes.length}`:'–'}</b><span>${usedScenes.length?'Skärmar online':'Välj skärm i din Action'}</span></div><p><strong>Så fungerar det:</strong> Event → Action → Overlay</p></div>
       <div class="ae-steps ae-new-steps"><div><b>1</b><span>Skapa en Action</span><small>Vad ska VYRA göra?</small></div><i>→</i><div><b>2</b><span>Koppla ett Event</span><small>När ska det hända?</small></div><i>→</i><div><b>3</b><span>Välj skärm</span><small>Var ska det synas?</small></div></div>

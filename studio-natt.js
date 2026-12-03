@@ -5,7 +5,7 @@
 //      Under en LIVE blir hela sidhuvudet neonrosa (html.natt-live) — det ska inte gå att missa.
 //   2. HEM: knapparna på sidan (overview-premium.js ritar den), telefonens exempel-iframe, och en
 //      omritning när LIVE startar eller slutar. "Just nu" uppdateras på plats, utan render().
-//   3. FLIKRADEN på telefon: Hem · LIVE · Scener · Mer. "Mer" öppnar samma meny som förut
+//   3. FLIKRADEN på telefon: Hem · LIVE · Overlay · Mer. Fliken heter som sidan den öppnar. "Mer" öppnar samma meny som förut
 //      (vyra-mobil.js lådan från vänster). Hamburgaren i
 //      sidhuvudet öppnar samma låda (tests/browser/studio-mobil.browser.test.js vaktar den).
 //
@@ -92,6 +92,7 @@
     const kol = vy.querySelector('.hem-rutnat .hem-kol');
     if (nyFlode && kol) kol.prepend(nyFlode);
     telefon();
+    desktopPaHem();
   }
 
   // Telefonen laddas först när den syns, och bara där den får plats (inte på telefon).
@@ -152,7 +153,7 @@
   });
 
   /* ---- 3. Flikraden på telefon ----------------------------------------------------------------- */
-  const FLIKAR = [['hem', 'Hem', 'view:home'], ['live', 'LIVE', 'extra:liveControl'], ['scener', 'Scener', 'view:overlay'], ['mer', 'Mer', '']];
+  const FLIKAR = [['hem', 'Hem', 'view:home'], ['live', 'LIVE', 'extra:liveControl'], ['overlay', 'Overlay', 'view:overlay'], ['mer', 'Mer', '']];
   function flikrad() {
     let nav = document.querySelector('[data-natt-flikar]');
     if (nav) return nav;
@@ -189,10 +190,29 @@
     });
   }
 
+  // VYRA Desktop på Hem: knappen "Ladda ner" får bara erbjudas när servern har en publicerad version.
+  // Samma källa som Inställningar och sidhuvudet (VyraDesktop.hamtaMetadata i vyra-desktop.js); utan
+  // den sa Hem "Ladda ner" medan Inställningar sa "Windows-installationen publiceras snart".
+  function desktopPaHem() {
+    const knappar = document.querySelectorAll('#view .hem-koppl [data-ladda-desktop]:not([data-natt-kollad])');
+    if (!knappar.length || !window.VyraDesktop || typeof window.VyraDesktop.hamtaMetadata !== 'function') return;
+    knappar.forEach(k => { k.dataset.nattKollad = '1'; });
+    window.VyraDesktop.hamtaMetadata().then(data => {
+      if (!data || !data.fel) return;
+      knappar.forEach(k => {
+        if (!k.isConnected) return;
+        const em = document.createElement('em');
+        em.textContent = 'publiceras snart';
+        k.replaceWith(em);
+      });
+    }).catch(() => {});
+  }
+
   /* ---- Uppstart ------------------------------------------------------------------------------ */
   function efterRender() {
     lagesrad();
     telefon();
+    desktopPaHem();
     if (SMAL.matches) { flikrad(); markeraFlik(); }
   }
   function start() {

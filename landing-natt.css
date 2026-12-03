@@ -129,3 +129,43 @@ body.natt-startsida .mini-sidfot{border-top:1px solid var(--natt-kant)}
 @media (max-width:380px){
   body.natt-startsida .natt-topp .sprakval-hornet{display:none}
 }
+
+/* ---- Granskningen 2026-12-02 (bara skärmdumpar) ---- */
+/* En kväll med VYRA: stegen var 40 % genomskinliga tills rullningen nådde dem, med kontur-siffror
+   och 56 vh luft. På en hel sida (och utan rörelse) blev det svaga rader i stora tomrum. Nu är
+   texten alltid fullt läsbar; det aktiva steget märks bara på att tiden blir rosa. Luften räcker
+   ändå för att varje steg ska passera skärmens mitt och spela upp sitt i telefonen. */
+body.natt-startsida .steg{opacity:1;min-height:0;padding:56px 0;transition:none}
+body.natt-startsida .steg time{color:var(--natt-svag);-webkit-text-stroke:0;text-shadow:none;transition:color .3s}
+body.natt-startsida .steg.aktiv time{color:var(--natt-neon-ljus);text-shadow:none}
+body.natt-startsida .steg p{color:var(--natt-dov)}
+body.natt-startsida .steg .steg-not{color:var(--natt-svag)}
+@media (min-width:901px){
+  /* Telefonen ligger fast bredvid; stegen får lite mer höjd så att varje händelse hinner synas. */
+  body.natt-startsida .steg{min-height:32vh;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  body.natt-startsida .steg time{transition:none}
+}
+
+/* Etiketten ovanför rubriken: vanlig skrift, inte spärrade versaler. */
+body.natt-startsida .hero .eyebrow{font-size:14px;letter-spacing:0;text-transform:none;font-weight:550;color:var(--natt-dov)}
+
+/* Telefonen: siffrorna (tittare, mål, chatt) är exempel och märks så, som på Hem i studion.
+   Bokehbollarna i kameran bort — de var dekor utan innehåll. */
+body.natt-startsida .telefon-bokeh{display:none}
+body.natt-startsida .telefon-exempel{position:absolute;left:12px;top:64px;z-index:6;pointer-events:none;
+  font:700 11px/1 var(--natt-font);letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+@media (max-width:900px){
+  /* Telefonen är zoomad till 62 % på telefon; etiketten ritas större så att den blir ~11 px. */
+  body.natt-startsida .telefon-exempel{font-size:16px;padding:5px 10px;border-radius:8px;top:60px;left:16px}
+}
+
+/* Valt tema: ring utan glöd. */
+body.natt-startsida .natt-teman button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--natt-neon)}
+
+/* Stream Deck-tangenternas etiketter var för små på telefon. */
+@media (max-width:900px){
+  body.natt-startsida .natt-tangenter{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;padding:18px 14px}
+  body.natt-startsida .natt-tangenter span{font-size:13.5px;line-height:1.25;color:var(--natt-text)}
+}
