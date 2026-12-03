@@ -169,7 +169,7 @@
     'sedan start · uppdateras under LIVE': 'since the start · updates during LIVE',
     'Ingen TikTok ansluten ännu. Toppgivarna börjar räknas när du sänder första gången.': 'No TikTok connected yet. Top gifters start counting the first time you broadcast.',
     'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.': 'No top gifters to show yet. Log in and the five who gave you the most are fetched.',
-    'Inga toppgivare att visa här ännu. De fem som gett dig mest visas när studion har kontakt med ditt konto.': 'No top gifters to show here yet. The five who gave you the most appear once the studio can reach your account.',
+    'Inga toppgivare att visa här ännu. De fem som gett dig mest hämtas tillsammans med din historik.': 'No top gifters to show here yet. The five who gave you the most are fetched together with your history.',
     'TOTALT': 'TOTAL',
     'Din historik': 'Your history',
     'All tid': 'Lifetime',
@@ -365,6 +365,7 @@
     'Status för automatik': 'Automation status',
     'Aktiva Events': 'Active Events',
     'Välj skärm i din Action': 'Pick a screen in your Action',
+    'Skärmar online visas här när din första Action har fått en skärm.': 'Screens online show here once your first Action has a screen.',
     'Så fungerar det:': 'How it works:',
     'Skapa en Action': 'Create an Action',
     'Vad ska VYRA göra?': 'What should VYRA do?',
@@ -1345,8 +1346,8 @@
     'Spela igen': 'Play again',
     'omspelning': 'replay',
     'Okänd': 'Unknown',
-    'Inget har hänt ännu. Skicka ett test i Event Simulator under Avancerat, eller vänta på första gåvan.':
-      'Nothing has happened yet. Send a test in Event Simulator under Advanced, or wait for the first gift.',
+    'Inget har hänt ännu. Skicka ett testevent under Avancerat, eller vänta på första gåvan.':
+      'Nothing has happened yet. Send a test event under Advanced, or wait for the first gift.',
     'Eventet är avstängt': 'The event is turned off',
     'Automatiken är pausad': 'Automation is paused',
     'Tittaren hade inte behörighet för eventet': "The viewer didn't have permission for the event",
@@ -1653,7 +1654,8 @@
       'The designs you pick in the gallery end up here. You also see whether each one shows in the stream.',
     'Dold i sändningen': 'Hidden in the stream', 'Syns i sändningen': 'Shows in the stream',
     'Varje scen har en egen länk till OBS': 'Each scene has its own link for OBS',
-    'Öppen i OBS': 'Open in OBS', 'Inte öppen': 'Not open',
+    'Öppen i OBS': 'Open in OBS', 'Inte öppen': 'Not open', 'Inte öppnad i OBS ännu': 'Not opened in OBS yet',
+    'Inga Actions kopplade': 'No Actions linked', '1 Action kopplad': '1 Action linked', 'inga widgetar ännu': 'no widgets yet',
     'Alla regler': 'All rules',
     'Inga Events ännu. Ett Event bestämmer vad en gåva, en följare eller en knapp ska starta.':
       'No Events yet. An Event decides what a gift, a follower or a button should start.',
@@ -1668,6 +1670,7 @@
     'Så kopplar du knapparna': 'How to connect the buttons',
   });
   monster.push(
+    [/^(\d+) Actions kopplade$/, '$1 Actions linked'],
     [/^(Måndag|Tisdag|Onsdag|Torsdag|Fredag|Lördag|Söndag) (\d+) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)$/, (m, d, n, mn) =>
       ({ Måndag: 'Monday', Tisdag: 'Tuesday', Onsdag: 'Wednesday', Torsdag: 'Thursday', Fredag: 'Friday', Lördag: 'Saturday', Söndag: 'Sunday' })[d] + ' ' + n + ' '
       + ({ januari: 'January', februari: 'February', mars: 'March', april: 'April', maj: 'May', juni: 'June', juli: 'July', augusti: 'August', september: 'September', oktober: 'October', november: 'November', december: 'December' })[mn]],

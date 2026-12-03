@@ -54,10 +54,10 @@
     'Visa widget': 'Show widget',
     'Låtönskning': 'Song request',
     'En kväll med VYRA': 'An evening with VYRA',
-    'VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
-      'VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
-    'Scrolla, så spelas kvällen upp i telefonen. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
-      'Scroll, and the evening plays out in the phone. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
+    'Det här görs helt i webbläsaren. Telefonen visar läget före sändningen: overlayn är på, men tom.':
+      'This is all done in the browser. The phone shows the moment before the stream: the overlay is on, but empty.',
+    'Kvällen spelas upp i telefonen, steg för steg. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
+      'The evening plays out in the phone, step by step. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
     'Innan du går live: en länk i OBS': 'Before you go live: one link in OBS',
     'Välj widgetar i studion, kopiera overlay-länken och lägg den som Browser Source i OBS eller Streamlabs. Bakgrunden är genomskinlig, så bara effekterna syns.':
       'Pick widgets in the studio, copy the overlay link and add it as a Browser Source in OBS or Streamlabs. The background is transparent, so only the effects show.',
@@ -75,8 +75,7 @@
     'Prova själv': 'Try it yourself',
     'Prova själv:': 'Try it yourself:',
     'Tre dagar gratis. Sedan 15 USD i månaden.': 'Three days free. Then 15 USD a month.',
-    'Säg upp innan provperioden slutar, så dras ingenting. Funkar med OBS, Streamlabs och TikTok LIVE Studio.':
-      'Cancel before the trial ends and nothing is charged. Works with OBS, Streamlabs and TikTok LIVE Studio.',
+
     'Nej, allt sker i webbläsaren. VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
       'No, everything happens in the browser. VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
     'Nej. VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
@@ -111,8 +110,9 @@
     'Testa 3 dagar gratis': 'Try 3 days free',
     'Se effekterna': 'See the effects',
     '15 USD/mån efter 3 dagar gratis': '15 USD/month after 3 free days',
-    'automatisk förnyelse, säg upp innan så dras inget': 'renews automatically, cancel before and nothing is charged',
+    'automatisk förnyelse': 'renews automatically',
     'Funkar med OBS, Streamlabs och TikTok LIVE Studio': 'Works with OBS, Streamlabs and TikTok LIVE Studio',
+    'Funkar med OBS, Streamlabs och TikTok LIVE Studio.': 'Works with OBS, Streamlabs and TikTok LIVE Studio.',
     'Varje gåva spelar sin egen video': 'Every gift plays its own video',
     'Tittaren firas med guldhjärta': 'The viewer is celebrated with a golden heart',
     'Gift Campaign: varje gåva spelar sin egen video': 'Gift Campaign: every gift plays its own video',

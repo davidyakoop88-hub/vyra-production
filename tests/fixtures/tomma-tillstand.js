@@ -48,7 +48,7 @@ const TOMMA = {
   // inga gavor, fel —
   // plus laddtexten, som ar ett overgangslage och star i markupen tills forsta svaret.
   'oversikt-toppgivare': {
-    text: 'Inga toppgivare att visa här ännu. De fem som gett dig mest visas när studion har kontakt med ditt konto.',
+    text: 'Inga toppgivare att visa här ännu. De fem som gett dig mest hämtas tillsammans med din historik.',
     varianter: [
       'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.',
       'Inga gåvor registrerade ännu — dina toppgivare visas här efter din första sändning.',

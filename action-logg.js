@@ -162,7 +162,13 @@
     const lista=las(),mal=sektion.querySelector('[data-logg-lista]');
     // Räknaren visar 0 när loggen är tom, som Actions- och Events-korten (granskningen 2026-12-03: en tom cirkel).
     sektion.querySelector('[data-logg-antal]').textContent=String(lista.length);
-    mal.innerHTML=lista.length?lista.map(radHtml).join(''):'<li class="ae-logg-tom">Inget har hänt ännu. Skicka ett test i Event Simulator under Avancerat, eller vänta på första gåvan.</li>';
+    mal.innerHTML=lista.length?lista.map(radHtml).join(''):'<li class="ae-logg-tom">Inget har hänt ännu. Skicka ett testevent under Avancerat, eller vänta på första gåvan.</li>';
+    // Tom logg: inget att tömma och inget att räkna (granskningen 2026-12-03, fjärde varvet). Knappen
+    // och raden om de senaste händelserna syns först när det finns händelser.
+    const verktyg=sektion.querySelector('.ae-actions-toolbar');
+    if(verktyg)verktyg.hidden=!lista.length;
+    const rensaKnapp=sektion.querySelector('[data-logg-rensa]');
+    if(rensaKnapp)rensaKnapp.disabled=!lista.length;
     mal.querySelectorAll('[data-logg-igen]').forEach(b=>b.onclick=()=>{if(!spelaIgen(b.dataset.loggIgen))window.toast?.('Kunde inte spela upp igen — se den nya raden')});
   }
   function render(){

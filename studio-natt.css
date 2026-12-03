@@ -124,10 +124,11 @@ html:not(.overlay-output):not(#natt) main > header .head-actions :is(button, a):
 html:not(.overlay-output):not(#natt) main > header .head-actions :is(button, a):not(.studio-sprakval *):hover { filter: brightness(1.14); }
 html:not(.overlay-output):not(#natt) main > header .head-actions :is(button, a) > svg { color: var(--natt-svag); }
 html:not(.overlay-output):not(#natt) main > header .head-actions .connection.connected i { background: var(--natt-gron) !important; }
-/* Ansluten TikTok lyser i sin egen färg: en grön kant, så att statusen inte drunknar bland knapparna. */
+/* Ansluten TikTok syns på den gröna pricken och en grön kant, så att statusen inte drunknar bland
+   knapparna. Ingen grön glöd runt knappen (granskningen 2026-12-03, fjärde varvet). */
 html:not(.overlay-output):not(#natt) main > header .head-actions .connection.connected {
-  box-shadow: var(--natt-knapp-skugga), inset 0 0 0 1px rgba(61, 220, 151, .45), 0 0 14px -4px rgba(61, 220, 151, .55) !important;
-  transition: filter .15s ease !important;   /* statusen byts direkt, utan att glöden tonar in */
+  box-shadow: var(--natt-knapp-skugga), inset 0 0 0 1px rgba(61, 220, 151, .45) !important;
+  transition: filter .15s ease !important;   /* statusen byts direkt, utan att kanten tonar in */
 }
 html:not(.overlay-output):not(#natt) main > header [data-sprakval] { background: transparent; border: 0; padding: 0; gap: 0; }
 html:not(.overlay-output):not(#natt) main > header [data-sprakval] button { background: transparent !important; color: var(--natt-svag) !important; font: 600 12.5px var(--natt-font); padding: 6px 8px; border-radius: var(--natt-radie-xs); }
@@ -640,3 +641,37 @@ html:not(.overlay-output).natt-live .natt-lage-markor { color: #fff; background:
 html:not(.overlay-output) #view .ae-workspace .ae-steps > div > :is(span, small) { line-height: 1.35; }
 html:not(.overlay-output) #view .ae-workspace .ae-steps > div > small { margin-top: 2px; }
 html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips span { color: var(--natt-dov); }
+
+/* ---- Granskningen 2026-12-03, fjärde varvet (bara skärmdumpar) ------------------------------- */
+/* Hem under LIVE: "Just nu" stod ensam i högerspalten med ett tomt fält under sig medan vänster
+   spalt fortsatte med knappen och kopplingarna. Kopplingarna står nu under "Just nu", så att båda
+   spalterna slutar ungefär samtidigt. Hälsningens delar blir rutnätets egna rader. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) .hem-topp.hem-live { grid-template-rows: auto auto auto auto; row-gap: 0; align-items: start; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning { display: contents; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > * { grid-column: 1; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > .hem-vem { grid-row: 1; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > h2 { grid-row: 2; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > .hem-ingress { grid-row: 3; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-halsning > .hem-cta { grid-row: 4; }
+  html:not(.overlay-output) .hem-topp.hem-live > .hem-nu { grid-column: 2; grid-row: 1 / span 2; }
+  html:not(.overlay-output) #view .hem-topp.hem-live > .hem-halsning > .hem-koppl { grid-column: 2; grid-row: 3 / span 2; align-self: start;
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+}
+/* Hem på telefon: Din historik hade 24 px indrag (egen regel) medan de andra korten har 16. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .hem-panel.alltime { padding: 18px 16px; }
+}
+/* Action & Event: utan Actions står en mening med en länk i statusraden, inte en sifferruta utan siffra. */
+html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips { flex: 1; width: auto; margin: 0; padding: 14px 0 14px 20px; border-left: 1px solid #302536;
+  font-size: var(--natt-text-sm); line-height: 1.45; color: var(--natt-dov); }
+html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips a { color: var(--natt-text); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .ae-workspace .ae-health:has(.ae-health-tips) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:not(.overlay-output) #view .ae-workspace .ae-health .ae-health-tips { grid-column: 1 / -1; padding: 10px 0 13px; border-left: 0; border-top: 1px solid #302536; }
+}
+/* Körloggen: verktygsraden (Töm loggen + raden om de senaste händelserna) är dold medan loggen är tom. */
+html:not(.overlay-output) #view .ae-logg .ae-actions-toolbar[hidden] { display: none; }
+/* Scenrutorna har meningar i stället för tillståndsord ("Inte öppnad i OBS ännu", "Inga Actions
+   kopplade"); rutan är bred nog för att de står på en rad var. */
+html:not(.overlay-output) .hem-scener { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }

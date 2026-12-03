@@ -25,6 +25,7 @@
   var $ = function (sel) { return telefon.querySelector(sel); };
   var ram = $('[data-telefon-ram]'), chatt = $('[data-telefon-chatt]'), hjartan = $('[data-telefon-hjartan]');
   var tittareEl = $('[data-telefon-tittare]'), gavaDuk = $('[data-telefon-gava]');
+  var figur = $('.telefon'), statusEl = $('[data-telefon-status]'), lageEl = $('[data-telefon-lage]');
   var redo = false, ko = [], stillbild = false;
 
   // ---- VYRA-lagret ---------------------------------------------------------------------------------
@@ -65,6 +66,9 @@
     skickade: { sv: 'skickade', en: 'sent' },
     niva: { sv: 'nådde nivå 12', en: 'reached level 12' },
     hej: { sv: 'hej hej!', en: 'hey hey!' },
+    liveNu: { sv: 'LIVE nu', en: 'LIVE now' },
+    inteLive: { sv: 'Inte live än', en: 'Not live yet' },
+    lage: { sv: 'Overlay-länken ligger i OBS. Inget syns förrän något händer i din LIVE.', en: 'The overlay link is in OBS. Nothing shows until something happens in your LIVE.' },
     kor: { sv: 'Nu kör vi', en: "Let's go" }
   };
   var t = function (k) { return T[k][en() ? 'en' : 'sv']; };
@@ -77,14 +81,32 @@
     chatt.append(li);
     while (chatt.children.length > 4) chatt.firstChild.remove();
   }
+  // LIVE ELLER INTE (granskningen 2026-12-03, fjärde varvet). Vid 19:55 är man inte live än: ingen
+  // LIVE-bricka, inga tittare, ingen chatt, inga hjärtan — och overlayn är tom. Allt annat är live.
+  var live = true;
+  function sattLive(pa) {
+    if (live === pa) return;
+    live = pa;
+    if (figur) figur.classList.toggle('telefon-fore', !pa);
+    if (statusEl) statusEl.textContent = t(pa ? 'liveNu' : 'inteLive');
+    if (lageEl) { lageEl.textContent = t('lage'); lageEl.hidden = pa; }
+    if (!pa && chatt) chatt.textContent = '';
+    if (!pa && hjartan) hjartan.textContent = '';
+  }
   function hjarta() {
     if (lugn || !hjartan) return;
+    if (!live) return;
     var i = doc.createElement('i'); i.textContent = '♥';
     i.style.color = slump(['#ff2e63', '#ff7aa0', '#ffb02e', '#3fb8ff']);
     i.style.setProperty('--x', (Math.random() * 40 - 20) + 'px');
     hjartan.append(i); setTimeout(function () { i.remove(); }, 2700);
   }
   var gavaSpelar = null;
+  function stoppaGava() {
+    try { if (gavaSpelar) gavaSpelar.stoppa(); } catch (e) {}
+    gavaSpelar = null;
+    if (gavaDuk) gavaDuk.classList.remove('spelar');
+  }
   function helskarm(url) {
     if (!gavaDuk || !root.VyraGavovideo || lugn) return;
     try { if (gavaSpelar) gavaSpelar.stoppa(); } catch (e) {}
@@ -100,59 +122,90 @@
     Lion: function (vem) { helskarm(LEJON_VIDEO); skicka('gava', { namn: vem, gava: 'Lion' }); chattrad('@' + vem, t('skickade') + ' Lion', true); },
     Galaxy: function (vem) { skicka('gava', { namn: vem, gava: 'Galaxy' }); chattrad('@' + vem, t('skickade') + ' Galaxy', true); }
   };
-  // KVÄLLEN ÄR ETT FACIT, INTE EN SUMMA (granskningen 2026-12-03, tredje varvet). Stegen la förut
-  // gåvor ovanpå allt som heron och tidigare steg redan skickat: vid 21:05 stod @sara på 89 997 och
-  // @leo på plats 2 med 62 000, medan texten sa att leo tar förstaplatsen. Nu nollställer varje
-  // steg som visar siffror demon och spelar upp kvällen fram till sig självt, så att telefonen
-  // visar exakt det texten säger: 20:14 @sara 29 999 (ett Lion), 21:05 @leo 31 000 (31 Galaxy à
-  // 1 000) före @sara 29 999. Priserna står i vyra-demo.js.
+  // KVÄLLEN ÄR ETT FACIT, INTE EN SUMMA (granskningen 2026-12-03, tredje varvet). Varje steg
+  // nollställer demon och spelar upp kvällen fram till sig självt, så att telefonen visar exakt det
+  // texten säger — och inget av det som kommer senare (fjärde varvet: vid 19:55 stod redan Lionen från
+  // 20:14 där). 19:55 tom overlay och inte live, 20:14 @sara 29 999 (ett Lion), 20:31 samma läge och
+  // Fan Level Up ensam i mitten, 21:05 @leo 31 000 (31 Galaxy à 1 000) före @sara 29 999. Priserna
+  // står i vyra-demo.js.
   var provat = false;
+  function nivaUpp() {
+    skicka('niva', { namn: 'HeartRiser', niva: 12 }); chattrad('@HeartRiser', t('niva'), true);
+  }
   var STEG = {
-    obs: function () { chattrad('@mira', t('hej')); },
-    lion: function () { skicka('nollstall'); GAVOR.Lion('sara'); },
-    niva: function () { skicka('niva', { namn: 'HeartRiser', niva: 12 }); chattrad('@HeartRiser', t('niva'), true); },
+    obs: function () { stoppaGava(); sattLive(false); skicka('tom'); },
+    lion: function () { sattLive(true); skicka('nollstall'); GAVOR.Lion('sara'); },
+    niva: function () {
+      stoppaGava(); sattLive(true); skicka('nollstall'); skicka('gava', { namn: 'sara', gava: 'Lion' }); nivaUpp();
+    },
     topp: function () {
-      skicka('nollstall'); skicka('gava', { namn: 'sara', gava: 'Lion' });
+      stoppaGava(); sattLive(true); skicka('nollstall'); skicka('gava', { namn: 'sara', gava: 'Lion' });
       skicka('gava', { namn: 'leo', gava: 'Galaxy', antal: 31 }); chattrad('@leo', t('skickade') + ' Galaxy ×31', true);
     }
   };
   telefon.querySelectorAll('[data-telefon-gava-knapp]').forEach(function (b) {
     b.addEventListener('click', function () {
       var g = GAVOR[b.getAttribute('data-telefon-gava-knapp')]; if (!g) return;
-      provat = true; g('du'); for (var k = 0; k < 6; k++) setTimeout(hjarta, k * 90);
+      provat = true; sattLive(true); g('du'); for (var k = 0; k < 6; k++) setTimeout(hjarta, k * 90);
     });
   });
 
   // Bakgrundsliv i TikTok-lagret.
   var tittare = 1284;
   setInterval(function () { tittare = Math.max(900, tittare + Math.round(Math.random() * 14 - 5)); if (tittareEl) tittareEl.textContent = tittare.toLocaleString('sv-SE'); }, 1300);
-  setInterval(function () { chattrad('@' + slump(NAMN), slump(RADER[en() ? 'en' : 'sv'])); }, 1900);
+  setInterval(function () { if (live) chattrad('@' + slump(NAMN), slump(RADER[en() ? 'en' : 'sv'])); }, 1900);
   setInterval(function () { for (var k = 0; k < 1 + Math.random() * 3; k++) setTimeout(hjarta, k * 140); }, 800);
   chattrad('@leo', t('kor'));
 
-  // Heron spelar av sig själv tills kvällen börjar.
+  // Heron spelar ett eget levande exempel tills kvällen börjar: Lion, sedan Fan Level Up, om och om.
+  // Kommer man tillbaka till heron från kvällen börjar exemplet direkt, inte först nästa varv.
   var hero = doc.querySelector('[data-telefon-hero]'), iHero = true;
-  if (hero && root.IntersectionObserver) new root.IntersectionObserver(function (e) { iHero = e[0].isIntersecting; }, { threshold: 0.35 }).observe(hero);
+  function heroLion() { sattLive(true); if (provat) GAVOR.Lion('sara'); else STEG.lion(); }
+  if (hero && root.IntersectionObserver) new root.IntersectionObserver(function (e) {
+    var forr = iHero; iHero = e[0].isIntersecting;
+    if (iHero && !forr && !lugn) heroLion();
+  }, { threshold: 0.35 }).observe(hero);
   function slinga() {
     // Har besökaren själv skickat en gåva nollställs ingenting: då står hens egna gåvor kvar.
-    if (iHero && !lugn) { if (provat) GAVOR.Lion('sara'); else STEG.lion(); }
-    setTimeout(function () { if (iHero && !lugn) STEG.niva(); setTimeout(slinga, 4200); }, 9600);
+    if (iHero && !lugn) heroLion();
+    setTimeout(function () { if (iHero && !lugn) { sattLive(true); nivaUpp(); } setTimeout(slinga, 4200); }, 9600);
   }
   setTimeout(slinga, 2500);
 
-  // Kvällens steg styr telefonen när de passerar mitten av skärmen.
-  // På telefon ligger telefonen fast överst och täcker halva skärmen, så stegen spelas när de
-  // passerar den nedre delen, där de syns.
+  // Kvällens steg styr telefonen.
+  //   Dator: stegen står under varandra och telefonen följer med bredvid. Ett steg spelas när det
+  //   passerar mitten av skärmen.
+  //   Telefon: telefonen står still och stegen ligger i en rad under den som man sveper mellan
+  //   (landing-telefon.css). Ett steg spelas när det står mitt i raden OCH raden syns på skärmen —
+  //   annars hade 19:55 tömt telefonen redan när sidan öppnades.
   var steg = doc.querySelectorAll('[data-steg]');
   var smal = root.matchMedia && root.matchMedia('(max-width: 900px)').matches;
-  if (root.IntersectionObserver) {
+  var spelat = null;
+  function spela(x) {
+    if (!x) return;
+    steg.forEach(function (y) { y.classList.toggle('aktiv', y === x); });
+    if (spelat === x) return;
+    spelat = x;
+    var f = STEG[x.getAttribute('data-steg')]; if (f) f();
+  }
+  var rad = doc.querySelector('[data-steg-rad]');
+  if (root.IntersectionObserver && smal && rad) {
+    var iRad = null, radSyns = false;
+    var iRaden = new root.IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) iRad = e.target; });
+      if (radSyns) spela(iRad);
+    }, { root: rad, threshold: 0.6 });
+    steg.forEach(function (x) { iRaden.observe(x); });
+    new root.IntersectionObserver(function (es) {
+      radSyns = es[0].isIntersecting;
+      if (radSyns) { spelat = null; spela(iRad || steg[0]); }
+    }, { threshold: 0.5 }).observe(rad);
+    // Ett tryck på ett steg som sticker in från kanten rullar fram det.
+    steg.forEach(function (x) { x.addEventListener('click', function () { x.scrollIntoView({ behavior: lugn ? 'auto' : 'smooth', block: 'nearest', inline: 'center' }); }); });
+  } else if (root.IntersectionObserver) {
     var obs = new root.IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        steg.forEach(function (x) { x.classList.toggle('aktiv', x === e.target); });
-        var f = STEG[e.target.getAttribute('data-steg')]; if (f) f();
-      });
-    }, { rootMargin: smal ? '-66% 0px -14% 0px' : '-45% 0px -45% 0px' });
+      es.forEach(function (e) { if (e.isIntersecting) { spelat = null; spela(e.target); } });
+    }, { rootMargin: '-45% 0px -45% 0px' });
     steg.forEach(function (x) { obs.observe(x); });
   }
 

@@ -135,7 +135,8 @@ window.VyraPremiumHome = home = function () {
 
   // Overlay-raden ändras med widgetantalet (tests/browser/forsta-motet.browser.test.js) och påstår
   // aldrig något om OBS som ingen modul vet.
-  const overlayText = widgetAntal ? `${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgetar'}` : 'tom';
+  // Utan widgetar: en mening, inte tillståndsordet "tom" (granskningen 2026-12-03, fjärde varvet).
+  const overlayText = widgetAntal ? `${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgetar'}` : 'inga widgetar ännu';
   const desktopText = desk ? 'den här datorn' : desktopIgang ? 'igång' : '';
   const chip = (klass, titel, text, knapp) => `<span class="${klass}"><i></i><b>${titel}</b>${text ? `<em>${hemEsc(text)}</em>` : ''}${knapp || ''}</span>`;
 
@@ -148,7 +149,7 @@ window.VyraPremiumHome = home = function () {
     cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="extra:liveControl">Öppna LIVE-kontroll</button><p>Där ser du varje händelse och vad den startade.</p>`;
   } else if (!widgetAntal) {
     rubrik = `${hemEsc(halsning)}${namn ? ', ' + hemEsc(namn) : ''}`;
-    // "Overlay tom" sägs EN gång, i kopplingsraden nedan. Ingressen säger vad man gör åt det.
+    // Att overlayn saknar widgetar sägs EN gång, i kopplingsraden nedan. Ingressen säger vad man gör åt det.
     text = 'Välj en design i galleriet och lägg overlay-länken i OBS, så syns den i din nästa LIVE.';
     cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="view:overlay">Öppna galleriet</button><p>Över hundra designer: topplistor, mål, notiser och effekter.</p>`;
   } else {
@@ -222,7 +223,7 @@ window.VyraPremiumHome = home = function () {
       </section>
       <section class="hem-panel">
         <div class="hem-rubrik"><h3>Scener</h3><span>Varje scen har en egen länk till OBS</span></div>
-        <ul class="hem-scener">${scener.map(s => `<li class="${s.online ? 'on' : ''}"><b>Scen ${s.n}</b><span>${s.online ? 'Öppen i OBS' : 'Inte öppen'}</span><small>${s.actions} ${s.actions === 1 ? 'Action' : 'Actions'}</small></li>`).join('')}</ul>
+        <ul class="hem-scener">${scener.map(s => `<li class="${s.online ? 'on' : ''}"><b>Scen ${s.n}</b><span>${s.online ? 'Öppen i OBS' : 'Inte öppnad i OBS ännu'}</span><small>${!s.actions ? 'Inga Actions kopplade' : s.actions === 1 ? '1 Action kopplad' : s.actions + ' Actions kopplade'}</small></li>`).join('')}</ul>
       </section>
       <section class="hem-panel">
         <div class="hem-rubrik"><h3>Action &amp; Event</h3><button type="button" class="hem-knapp liten" data-hem-ga="extra:actions">Alla regler</button></div>
@@ -594,7 +595,7 @@ let uppdateraToppgivareSnart = () => {};
       const rad = document.querySelector('[data-toppgivare]');
       if (rad) toppgivareText(rad, utloggad
         ? 'Inga toppgivare att visa ännu. Logga in så hämtas de fem som gett dig mest.'
-        : 'Inga toppgivare att visa här ännu. De fem som gett dig mest visas när studion har kontakt med ditt konto.', { skelettBort: true });
+        : 'Inga toppgivare att visa här ännu. De fem som gett dig mest hämtas tillsammans med din historik.', { skelettBort: true });
       return notera(utloggad
         ? 'Ingen historik att visa ännu. Logga in så hämtas dina gåvor, diamanter och likes.'
         : 'Ingen historik att visa här ännu. Den visas när studion har kontakt med ditt VYRA-konto.');

@@ -97,10 +97,12 @@
 
   --natt-knapp: linear-gradient(180deg, #3a3241 0%, #241e2a 55%, #1b161f 100%);
   --natt-knapp-skugga: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 -1px 0 rgba(0, 0, 0, .55), 0 8px 16px -8px rgba(0, 0, 0, .9), 0 0 0 1px rgba(0, 0, 0, .75);
-  --natt-knapp-rosa: linear-gradient(180deg, #ff86a5 0%, #ff2e63 46%, #e3164c 54%, #c40f3d 100%);
+  /* Utan glans (granskningen 2026-12-03, fjärde varvet): toppen gick från ljusrosa #ff86a5 med en vit
+     innerkant, och knappen såg blank ut som en AI-mall. Nu en jämn rosa med en svag mörkare botten. */
+  --natt-knapp-rosa: linear-gradient(180deg, #ff2e63 0%, #f1255a 100%);
   /* Ingen rosa glöd under knappen (granskning 2026-12-02): djupet kommer av kanterna och samma mörka
      skugga som de mörka knapparna. En glöd under varje primärknapp läses som AI-mall. */
-  --natt-knapp-rosa-skugga: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(110, 0, 28, .5), 0 8px 16px -8px rgba(0, 0, 0, .9), 0 0 0 1px rgba(120, 0, 30, .85);
+  --natt-knapp-rosa-skugga: inset 0 -2px 0 rgba(110, 0, 28, .4), 0 6px 14px -8px rgba(0, 0, 0, .9), 0 0 0 1px rgba(120, 0, 30, .85);
   --natt-panel: linear-gradient(180deg, #141017 0%, #0d0b10 100%);
   --natt-panel-skugga: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .035), 0 20px 40px -20px rgba(0, 0, 0, .95);
   --natt-vald: linear-gradient(180deg, #2a2330, #1d1822);

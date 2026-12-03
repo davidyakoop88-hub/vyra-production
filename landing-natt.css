@@ -289,3 +289,65 @@ body.natt-startsida .natt-gor span{line-height:1.45}
   body.natt-startsida .telefon-prova span{text-align:center}
   body.natt-startsida .telefon-prova button{padding:10px 14px}
 }
+
+/* ---- Granskningen 2026-12-03, fjärde varvet (bara skärmdumpar) ---- */
+/* Kvällens steg ligger i en egen ruta (.steg-rad). På dator syns den inte: stegen står under
+   varandra som förut. */
+body.natt-startsida .steg-rad{display:contents}
+
+/* 19:55 — innan live. Telefonen visar läget före sändningen: ingen LIVE-bricka, inga tittare, ingen
+   chatt och en tom overlay. En rad i telefonen säger varför den är tom. */
+body.natt-startsida .telefon-fore :is(.tt-live, .tt-tittare){visibility:hidden}
+body.natt-startsida .telefon-fore :is(.tt-chatt, .tt-hjartan){display:none}
+body.natt-startsida .telefon-lage{position:absolute;left:22px;right:22px;top:40%;z-index:5;margin:0;padding:12px 14px;border-radius:var(--natt-radie-md);
+  font:600 14px/1.45 var(--natt-font);color:var(--natt-text);text-align:center;background:rgba(10,8,14,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+body.natt-startsida .telefon-lage[hidden]{display:none}
+
+/* Glöd bort på sidans egna knappar (widgetarna i telefonen rörs inte): de rosa knapparna är jämnt
+   rosa utan glans (--natt-knapp-rosa i design-tokens.css), utan text-skugga, och "Prova själv" får
+   en ram utan rosa sken vid hovring. */
+body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-gratis], .natt-topp-prova){text-shadow:none}
+body.natt-startsida .telefon-prova button:is(:hover, :focus-visible){box-shadow:none}
+
+/* Stream Deck-ruta: "Byt OBS‑scen" bröts på två rader i fyra kolumner på telefon. */
+body.natt-startsida .natt-tangenter span{white-space:nowrap}
+
+/* Kedjan: panelen slutade vid x ≈ 1120 medan ingressen ovanför gick till 1300. Samma bredd som
+   rubrikraden. */
+body.natt-startsida .natt-kedja-panel{max-width:none}
+
+/* ---- Telefon: telefonen står still, stegen sveper man mellan under den ---- */
+/* Förut låg telefonen fast överst och tog ~65 % av höjden; rubrikerna 19:55–21:05 rullade in under
+   den och var halvt dolda. Nu: rubriken "En kväll med VYRA", sedan telefonen, och direkt under den
+   kvällens fyra steg i en rad som man sveper mellan. Det steg som står i raden spelas i telefonen.
+   Telefon och steg ryms tillsammans på en skärm, och ingen text ligger någonsin under telefonen. */
+@media (max-width:900px){
+  body.natt-startsida .hero-text{grid-row:1}
+  body.natt-startsida .steg-rubrik{grid-row:2;padding:40px 0 20px}
+  body.natt-startsida .hero-mobil-scen{grid-row:3;position:relative;top:auto;z-index:auto;margin:0;padding:0;background:none;border:0;gap:16px}
+  body.natt-startsida .hero-mobil-scen::after{display:none}
+  body.natt-startsida .hero-mobil{zoom:.52}
+  body.natt-startsida .telefon-lage{font-size:24px;left:28px;right:28px;padding:16px 18px}
+  body.natt-startsida .steg-rad{grid-row:4;display:flex;gap:14px;margin:18px -16px 0;padding:0 calc(14% + 16px) 4px 16px;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+  body.natt-startsida .steg-rad::-webkit-scrollbar{display:none}
+  body.natt-startsida .steg{flex:0 0 86%;min-height:0;justify-content:flex-start;scroll-snap-align:start;padding:12px 0 0;
+    border-top:2px solid var(--natt-kant);cursor:pointer}
+  body.natt-startsida .steg.aktiv{border-top-color:var(--natt-neon)}
+  body.natt-startsida .steg time{font-size:34px}
+  body.natt-startsida .steg h3{font-size:21px;margin:6px 0 6px}
+  body.natt-startsida .steg p{font-size:15px;line-height:1.5}
+  body.natt-startsida .steg .steg-not{font-size:14px;margin-top:8px}
+}
+@media (min-width:901px){
+  /* Gaming: texten och temaknapparna slutade ~200 px före telefonbilden, och under dem stod ett
+     tomt fält. Texten står nu mitt för bilden. */
+  body.natt-startsida .natt-spel-scen{align-items:center}
+  body.natt-startsida .natt-spel-text{padding-top:0}
+}
+@media (min-width:901px){
+  /* 21:05: när steget stod mitt på skärmen hade den fasta telefonen redan nått avsnittets slut och
+     rullat upp, så målet överst kapades. Det sista steget får så mycket luft under sig att telefonen
+     står hel bredvid det; luften ligger bredvid telefonen, inte som ett tomt band. */
+  body.natt-startsida .spalt{padding-bottom:240px}
+}

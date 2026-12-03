@@ -22,7 +22,13 @@
   var LAYOUT = [
     ['catalog:socialgoal:diamonds:diamond-rail:landscape', { x: 16, y: 64, width: 400, goalTarget: 500000, goalCurrent: 0 }],
     ['catalog:pgpodium:none', { x: 14, y: 168, width: 200 }],
-    ['catalog:giftcampaign:fokus:portrait', { x: 232, y: 170, width: 192 }],
+    // Kampanjen har tre gåvor som står still hela kvällen (granskningen 2026-12-03, fjärde varvet:
+    // raderna roterade, så Rose dök upp mellan två steg utan att någon skickat den). Lion står i
+    // mitten, Galaxy under och Rose över — samma tre gåvor som "Prova själv" skickar.
+    ['catalog:giftcampaign:fokus:portrait', { x: 232, y: 170, width: 192, giftCount: 3,
+      giftName0: 'Lion', giftImage0: 'assets/gifts/events/8371_Lion.png', giftTarget0: 50, giftCurrent0: 0,
+      giftName1: 'Galaxy', giftImage1: 'assets/gifts/events/7973_Galaxy.png', giftTarget1: 100, giftCurrent1: 0,
+      giftName2: 'Rose', giftImage2: 'assets/gifts/events/0001_Rose.png', giftTarget2: 250, giftCurrent2: 0 }],
     ['catalog:lastx:card', { x: 16, y: 404, width: 400 }],
     ['catalog:fanlevel:layout:ascend', { x: 66, y: 220 }]
   ];
@@ -56,6 +62,17 @@
       giftName: giftName, giftId: g.giftId, repeatCount: antal || 1, count: antal || 1, diamondCount: g.diamondCount,
       coins: g.diamondCount * (antal || 1), timestamp: nu
     });
+    // Kampanjens räknare skrivs av gift-event-images.js; den stillastående kampanjen ritas om med dem.
+    root.setTimeout(stillKampanj, 0); root.setTimeout(stillKampanj, 400);
+  }
+
+  // STILLASTÅENDE KAMPANJ. Fokus-modellen roterar sina gåvor var 9,3:e sekund och flyttar fokus till
+  // den gåva som kom in. I telefonen ska raderna stå kvar, så demon använder modellens egen stillbild
+  // (VyraKampanjModeller.vila, samma som pixelvakten): utgångsläget med aktuella räknare, ingen video.
+  function stillKampanj() {
+    var M = root.VyraKampanjModeller;
+    if (!M || typeof M.vila !== 'function') return;
+    root.document.querySelectorAll('.vyra-gcm').forEach(function (nod) { M.vila(nod); });
   }
 
   // NOLLSTÄLL: startsidans kvällssteg visar ett facit (landing-telefon.js), inte en summa av allt
@@ -63,40 +80,72 @@
   // vyra-live-session): topplistan, podiet och kampanjens egen räkning börjar om. Målet och
   // kampanjens fack bor på widgetarna i demon och nollas här.
   function nollstall() {
-    // Ett pågående Fan Level Up-firande (steget före) avslutas, och Senaste gåvogivare kommer
-    // tillbaka: annars låg firandet över topplistan som steget handlar om.
+    // Ett pågående Fan Level Up-firande (steget före) avslutas. Widgeten byts mot en ny, så att
+    // ingenting av firandet (video, nivåtext, utgångsanimation) ligger kvar över nästa steg — förut
+    // stod "LEVEL UP 12" kvar ovanpå Senaste gåvogivare vid 21:05.
     clearTimeout(HANDELSER.niva.t);
-    state.widgets.forEach(function (w) {
-      if (w.type === 'templateLastX') w.hidden = false;
-      if (w.type !== 'templateFanLevel') return;
-      var box = root.document.querySelector('[data-id="' + w.id + '"]');
-      if (!box) return;
-      clearTimeout(box._fanTimer); clearTimeout(box._fanExitTimer);
-      box.classList.remove('fan-active', 'fan-exit', 'playing-level-video');
+    state.widgets = state.widgets.map(function (w) {
+      if (w.type !== 'templateFanLevel') return w;
+      var rad = LAYOUT.filter(function (r) { return /^catalog:fanlevel:/.test(r[0]); })[0];
+      return Object.assign(root.VyraWidgets.create(rad[0]), rad[1]);
     });
     state.widgets.forEach(function (w) {
+      w.hidden = false;
       if (w.type === 'templateSocialGoal' && w.goalKind === 'diamonds') w.goalCurrent = 0;
       if (w.type === 'templateGiftCampaign') for (var i = 0; i < 6; i++) w['giftCurrent' + i] = 0;
     });
+    if (root.VyraDemo) root.VyraDemo.widgets = state.widgets;
     root.dispatchEvent(new CustomEvent('vyra-live-session', { detail: { event: 'live:start', at: Date.now() } }));
     root.render();
+    stillKampanj();
   }
 
   var HANDELSER = {
     nollstall: function () { nollstall(); },
+    // INNAN LIVE (19:55): overlayn är tom — länken ligger i OBS, men inget har hänt än.
+    tom: function () {
+      nollstall();
+      state.widgets.forEach(function (w) { w.hidden = true; });
+      root.render();
+    },
     gava: function (d) { gava(d.namn || 'sara', d.gava || 'Lion', d.antal); },
     niva: function (d) {
       if (typeof root.triggerFanLevelUp !== 'function') return;
-      // Fan Level Up firas över mitten av skärmen. I telefonens lilla yta skulle det ligga ovanpå
-      // Senaste gåvogivare, så den döljs under firandet (samma `hidden` som studion använder) och
-      // kommer tillbaka efteråt.
-      var senaste = state.widgets.filter(function (w) { return w.type === 'templateLastX'; });
-      senaste.forEach(function (w) { w.hidden = true; }); root.render();
+      // Fan Level Up firas över mitten av skärmen. I telefonens lilla yta låg det ovanpå topplistan,
+      // kampanjen och Senaste gåvogivare, så de döljs under firandet (samma `hidden` som studion
+      // använder) och kommer tillbaka efteråt. Bara målet överst står kvar; det ligger ovanför.
+      var andra = state.widgets.filter(function (w) { return w.type !== 'templateFanLevel' && w.type !== 'templateSocialGoal'; });
+      andra.forEach(function (w) { w.hidden = true; }); root.render();
       clearTimeout(HANDELSER.niva.t);
-      HANDELSER.niva.t = root.setTimeout(function () { senaste.forEach(function (w) { w.hidden = false; }); root.render(); }, 7600);
-      root.triggerFanLevelUp({ name: d.namn || 'HeartRiser', level: d.niva || 12, fromLevel: (d.niva || 12) - 1, isTeamMember: true });
+      HANDELSER.niva.t = root.setTimeout(function () { andra.forEach(function (w) { w.hidden = false; }); root.render(); stillKampanj(); }, 7600);
+      // Nivån visas som den nya, utan övergången från förra nivån: övergången lämnade en
+      // halvgenomskinlig "LV. 11" i bilden.
+      var niva = d.niva || 12;
+      root.triggerFanLevelUp({ name: d.namn || 'HeartRiser', level: niva, fromLevel: niva, isTeamMember: true });
     }
   };
+
+  // Demons egen stil, bara i den här ramen (overlay=1&demo=1). Diamantmålets konst lyser längs hela
+  // spåret, så det såg fullt ut vid 6 %. I telefonen släcks den tomma delen av spåret och glödpulsen
+  // stängs av. Den riktiga widgetens utseende i en sändning rörs inte.
+  function demoStil() {
+    var d = root.document, s = d.createElement('style');
+    s.setAttribute('data-vyra-demo-stil', '');
+    s.textContent =
+      '.goal-diamond-rail.goal-motion-landscape .goal-motion-art{animation:none!important;filter:none!important}' +
+      '.goal-diamond-rail.goal-motion-landscape .goal-motion-livefill{box-shadow:none;opacity:.9}' +
+      '.goal-diamond-rail.goal-motion-landscape .goal-motion-dim{display:block;position:absolute;z-index:2;pointer-events:none;' +
+      'left:calc(7% + var(--goal-fill) * .86);right:6%;top:27%;bottom:27%;border-radius:0 999px 999px 0;background:rgba(10,8,16,.86);transition:left .6s ease}' +
+      // Senaste gåvogivare: guldglöden runt kortet, bilden och stjärnan blir en vanlig skugga och en
+      // guldkant. I telefonen på startsidan och Hem var det det enda som lyste.
+      '.last-x-tilt{box-shadow:0 10px 26px -10px rgba(3,1,4,.7)!important}' +
+      '.last-x-avatar{box-shadow:0 0 0 2px rgba(255,211,93,.85)!important}' +
+      '.last-x-emblem{filter:none!important;animation:none!important}' +
+      // Kortets långsamma 3D-lutning flyttade bilden utanför telefonens kant (Hem, granskningen
+      // 2026-12-03 fjärde varvet). I den lilla telefonen står kortet rakt.
+      '.last-x-tilt{animation:none!important;transform:none!important}';
+    (d.head || d.documentElement).appendChild(s);
+  }
 
   function klar() {
     return typeof root.render === 'function' && root.VyraWidgets && root.VyraLive && typeof root.VyraLive.ingest === 'function';
@@ -110,7 +159,15 @@
     // `state` är studions egen (const i studio.js). I demoläget finns ingen sparad layout att ta
     // hänsyn till — lagringen är tom och i minnet.
     state.widgets = widgets;
+    demoStil();
     root.render();
+    stillKampanj();
+    // Ritar studion om kampanjen (en ny nod) står den still igen.
+    if (typeof root.MutationObserver === 'function') {
+      new root.MutationObserver(function () {
+        if (root.document.querySelector('.vyra-gcm:not([data-gcm-vila])')) stillKampanj();
+      }).observe(root.document.body, { childList: true, subtree: true });
+    }
     root.VyraDemo = {
       widgets: widgets,
       skicka: function (namn, d) { var f = HANDELSER[namn]; if (f) f(d || {}); return !!f; }
