@@ -73,10 +73,21 @@ const TOMMA = {
   'overlay-tom': { text: 'Inga widgets ännu. Lägg till en från katalogen nedan så visas den här direkt.' },
   // Automatik (mallen)
   'automatik-scenlank': { text: 'Ingen säker OBS-länk ännu — scenen kan inte öppnas i OBS förrän du skapat en.' },
+  //
+  // EN KNAPP PER TOMLÄGE (Davids beslut 2026-12-03). Fram till dess bar Actions-tomläget tre
+  // knappar för samma sak — "+ Skapa Action", "Skapa din första Action" och "Börja med ett
+  // startpaket" — och Events två ("+ Koppla Event", "Koppla ditt första Event"). 'handling' (en
+  // egen knapp som syskon) är därför borttagen här; i stället säger 'enKnapp' vilken knapp som är
+  // den enda: kortets egen, som sitter i samma kort och redan var den riktiga mekanismen.
+  // tomma-handlingar.browser.test.js kräver att den går att nå, att den är den ENDA synliga
+  // knappen i kortet och att ingen [data-tom-handling] ritas bredvid. 'lank' är startpaketet: en
+  // <a>, inte en knapp, i tomläget, och ett klick ska öppna paketdialogen.
   'automatik-actions': { text: 'Inga Actions ännu. Skapa den första.',
-    handling: { etikett: 'Skapa din första Action', mal: '#newAeAction' } },
+    enKnapp: { mal: '#newAeAction', kort: '.ae-actions-card', etikett: '＋ Skapa Action' },
+    lank: { valjare: '.ae-empty-state a[data-oppna-paket]', etikett: 'Börja med ett startpaket',
+      oppnar: '#aeModal [data-paket]' } },
   'automatik-events': { text: 'Inga Events ännu. Koppla ett event till en Action.',
-    handling: { etikett: 'Koppla ditt första Event', mal: '#newAeEventCard' } },
+    enKnapp: { mal: '#newAeEventCard', kort: '.ae-events-card', etikett: '＋ Koppla Event' } },
   'automatik-timers': { text: 'Inga timers ännu. Skapa en som kör en Action på schema.',
     handling: { etikett: 'Skapa din första timer', mal: '#newAeTimer' } },
   // TTS Chat

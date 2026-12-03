@@ -156,13 +156,16 @@
       b.type='button';b.className='ae-paket-knapp';b.dataset.oppnaPaket='';b.textContent='Startpaket';
       b.onclick=oppna;skapa.after(b);
     }
-    // Tom lista: snabbstarten är det naturliga första steget, så den visas där blicken redan är —
-    // under "Skapa din första Action" (vyra-tomma-handlingar.js), som förblir den primära knappen.
+    // Tom lista: snabbstarten visas där blicken redan är, men som en LITEN TEXTLÄNK och inte som
+    // knapp. Davids beslut 2026-12-03: tomläget har en enda Skapa-knapp ("+ Skapa Action" i
+    // kortets verktygsrad); tre knappar för samma sak ("+ Skapa Action", "Skapa din första
+    // Action", "Börja med ett startpaket") gjorde valet otydligt. href finns så att länken går att
+    // nå med tangentbordet; klicket stoppas och öppnar dialogen.
     const tom=document.querySelector('.ae-actions-card .ae-empty-state');
     if(tom&&!tom.querySelector('[data-oppna-paket]')){
-      const b=document.createElement('button');
-      b.type='button';b.dataset.oppnaPaket='';b.textContent='Börja med ett startpaket';
-      b.onclick=oppna;tom.append(b);
+      const a=document.createElement('a');
+      a.href='#startpaket';a.className='ae-paket-lank';a.dataset.oppnaPaket='';a.textContent='Börja med ett startpaket';
+      a.onclick=e=>{e.preventDefault();oppna()};tom.append(a);
     }
   }
 
