@@ -379,6 +379,61 @@
   .ae-health span{font-size:12.5px;line-height:1.3}
   .ae-health p{grid-column:1/-1;padding:10px 0 13px;border-top:1px solid #302536;font-size:12.5px}
 }
+/* ---- Bildgranskningen 2026-12-03, omgång 2 -------------------------------------------------------
+   Status: en mening med en punkt, inte ett piller. Grön bara när TikTok LIVE är ansluten. */
+html:not(.overlay-output) #view .ae-workspace [data-ae-status]{margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--natt-dov,#bcb0c2);font-size:13px;font-weight:600}
+html:not(.overlay-output) #view .ae-workspace [data-ae-status] b{color:var(--natt-text,#fff)}
+html:not(.overlay-output) #view .ae-workspace [data-ae-status].is-on{color:var(--natt-gron-ljus,#81f2af)}
+html:not(.overlay-output) #view .ae-workspace [data-ae-status="vantar"] i{background:var(--natt-guld,#f5c451)}
+
+/* "Aktiverad": kryssrutan och ordet på en rad. Förut ärvde etiketten studions blockläge för label,
+   och den rundade ramen blev en stor ring med rutan uppe till vänster och texten nere till höger. */
+html:not(.overlay-output) #view .ae-workspace .ae-actions-toolbar .ae-master-toggle{display:inline-flex;flex-direction:row;align-items:center;gap:8px;width:auto;height:auto;min-height:36px;margin:0 0 0 auto;padding:0 12px;border:1px solid #3b2b41;border-radius:var(--radius-sm,8px);background:transparent;color:var(--natt-text,#eee);font-size:13px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+html:not(.overlay-output) #view .ae-workspace .ae-master-toggle input{flex:none;width:16px;height:16px;margin:0}
+html:not(.overlay-output) #view .ae-workspace .ae-master-toggle span{display:inline}
+
+/* Skärm-cellen på en rad: punkten (öppen i OBS eller inte), "Scen 1" och OBS-länken. */
+html:not(.overlay-output) #view .ae-workspace .ae-col-screen{white-space:nowrap}
+html:not(.overlay-output) #view .ae-workspace .ae-skarm{display:inline-flex;align-items:center;gap:7px;margin-right:10px;vertical-align:middle}
+html:not(.overlay-output) #view .ae-workspace i.ae-action-scene{display:inline-block;flex:none;width:8px;height:8px;margin:0;padding:0;border-radius:50%;background:#6f6575}
+html:not(.overlay-output) #view .ae-workspace i.ae-action-scene.online{background:#4de78e}
+html:not(.overlay-output) #view .ae-workspace .ae-col-screen .ae-scene-link{display:inline-flex;align-items:center;justify-content:center;margin:0;vertical-align:middle}
+html:not(.overlay-output) #view .ae-workspace .ae-col-media{color:#c9bccd;white-space:nowrap}
+html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table{min-width:720px}
+html:not(.overlay-output) #view .ae-workspace .ae-event-pa{display:inline-flex;align-items:center;margin:0;cursor:pointer}
+html:not(.overlay-output) #view .ae-workspace .ae-event-pa span{display:none}
+html:not(.overlay-output) #view .ae-workspace .ae-pil{display:none}
+/* "+ Skapa Action" som sekundärknapp (när Actions finns men inga Events): samma form som
+   primärknappen, studions sekundära yta. */
+html:not(.overlay-output):not(#natt) #view .ae-workspace #newAeAction:not(.primary){border:0 !important;padding:9px 13px !important;border-radius:9px !important;min-height:34px;background:var(--natt-knapp) !important;box-shadow:var(--natt-knapp-skugga) !important;color:var(--natt-text) !important;text-shadow:none;font-weight:650}
+html:not(.overlay-output) #view .ae-logg-tom a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* Telefon: raderna blir kort. Nio kolumner fick bara plats med Namn och Skärm, utan tecken på att
+   tabellen gick att rulla, och de fyra ikonknapparna bröt namnet på fyra rader. */
+@media (max-width:767.98px){
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-scroll{overflow:visible}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns :is(.ae-actions-table,.ae-actions-table tbody){display:block;width:100%;min-width:0}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table thead{display:none}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:14px 16px;border-bottom:1px solid #241528}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table td{display:block;padding:0;border:0;max-width:none;width:auto;text-align:left}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table td[data-etikett]::before{content:attr(data-etikett) " ";color:#8f8296}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table td:is(.ae-col-name,.ae-col-trigger){order:1;flex:1 1 100%;font-size:15px;font-weight:700;color:#fff}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table td.ae-col-desc{order:2;flex:1 1 100%;white-space:normal;overflow:visible;font-size:13px}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table td:is(.ae-col-screen,.ae-col-duration,.ae-col-points,.ae-col-media,.ae-col-user,.ae-col-check){order:3;font-size:13px}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table td.ae-col-icons{order:4;flex:1 1 100%;margin-top:6px}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table .ae-col-icons .ae-ik{width:40px;height:40px}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table .ae-col-icons .ae-ik+.ae-ik{margin-left:10px}
+  html:not(.overlay-output) #view .ae-workspace .ae-pil{display:inline;color:#8f8296}
+  html:not(.overlay-output) #view .ae-workspace .ae-event-pa{gap:8px}
+  html:not(.overlay-output) #view .ae-workspace .ae-event-pa span{display:inline;color:#c9bccd}
+  html:not(.overlay-output) #view .ae-workspace .ae-events-table td.ae-col-desc{color:#e9e1ec}
+  html:not(.overlay-output) #view .ae-workspace .ae-actions-toolbar :is(#aeActionSearch,#aeEventSearch){flex:1 1 100%;min-width:0;margin-left:0}
+  html:not(.overlay-output) #view .ae-workspace .ae-actions-toolbar .ae-master-toggle{margin-left:0 !important;min-height:40px}
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-actions-table tr:last-child{border-bottom:0}
+  /* Eventkortet har bara två ikoner: de står på samma rad som Aktiv och Vem, längst till höger. */
+  html:not(.overlay-output) #view .ae-workspace .ae-work-columns .ae-events-table td.ae-col-icons{order:5;flex:0 0 auto;margin:0 0 0 auto}
+}
+
 /* ══ LILA DESIGNEN FÖR NY ACTION OCH NYTT EVENT (godkänd 2026-10-19) ═══════════════════════════
    Ett gemensamt komponentlager för de två formulären: plommonlila panel, ljusare kort, tydliga
    fältkanter, ljus text och lila accent. Värdena är designpaketets design-tokens.css. Allt är

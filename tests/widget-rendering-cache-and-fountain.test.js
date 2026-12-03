@@ -488,7 +488,12 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261203-7: tomläget i Events säger "Koppla ett Event" med stort E, som knappen.
   // 20261203-8: förklaringen "Action först, sedan Event" står en gång, i rubrikens text. Stegraden
   // 1-2-3, kortens underrubriker och statusradens långa mening sa samma sak igen (bildgranskning).
-  assert.match(media, /action-event\.js\?v=20261203-8/, 'action-event.js cachebustades inte');
+  // 20261203-9: en status (meningen i rubriken, räknarremsan borttagen), en Media-kolumn i stället
+  // för fyra tomma kryssrutekolumner, skärmen på en rad, inga emojis i Events, och "Koppla Event"
+  // som primärknapp när det finns Actions men inga Events.
+  assert.match(media, /action-event\.js\?v=20261203-9/, 'action-event.js cachebustades inte');
+  // action-logg.js 20261203-3: tomläget länkar till testläget i stället för att säga "under Avancerat".
+  assert.match(media, /action-logg\.js\?v=20261203-3/, 'action-logg.js cachebustades inte');
   // action-event.css fick NY-etiketten 2026-10-14 och foljer sin fil.
   // ... och 2026-10-18 `.scenplacerad` for alerten (F01).
   // ... och 2026-10-20 fast rubrik/fotrad och fällbara avancerade val i Ny Action (F35).
@@ -501,7 +506,9 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // ... och 2026-12-03 startpaketsknappen i verktygsraden döljs medan listan är tom (en gång, inte två).
   // ... och 2026-12-03 (20261203-1) Körloggens lista fick samma utfyllnad som verktygsraden.
   // ... och 2026-12-03 (20261203-2) startpaketet i tomläget är en textlänk `.ae-paket-lank`, inte en knapp.
-  assert.match(media, /action-event\.css\?v=20261203-2/, 'action-event.css cachebustades inte');
+  // ... och 2026-12-03 (20261203-3) statusmeningen, "Aktiverad" på en rad, skärmcellen på en rad och
+  // raderna som kort på telefon.
+  assert.match(media, /action-event\.css\?v=20261203-3/, 'action-event.css cachebustades inte');
   // goal-client.js fick ett tyst nollställningsläge för actionen "Styr ett mål"; den laddas
   // från studio.html, inte från media.js.
   assert.match(read('studio.html'), /goal-client\.js\?v=20260916-facit/, 'goal-client.js cachebustades inte');
