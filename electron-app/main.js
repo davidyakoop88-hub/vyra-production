@@ -101,7 +101,7 @@ async function createMainWindow() {
   // Nu visas fonstret bara nar nagot finns for anvandaren att se: den nya Studion ar ritad, molnet
   // vill ha en inloggning (stabilt, tva sonder i rad), ett hinder ska forklaras, eller molnet gar
   // inte att na. Ett nodfall visar fonstret efter 30 s oavsett — hellre en gammal vy an en evig ruta.
-  let fonsterVisat=false, redoTimer=null, inloggningIRad=0, gateSedan=0;
+  let fonsterVisat=false, redoTimer=null, inloggningIRad=0, gateSedan=0, ritadSedan=0;
   const visaFonster=varfor=>{
     if(fonsterVisat||!main||main.isDestroyed())return;
     fonsterVisat=true; clearInterval(redoTimer); clearTimeout(nodfallTimer);
@@ -113,6 +113,7 @@ async function createMainWindow() {
   nodfallTimer.unref?.();
   // Den nya Studion ar ritad nar nattskalet (studio-natt.js) och hemsidan (overview-premium.js) har
   // laddats och grundvyns gamla oversikt inte langre star i #view.
+  const ALLT_LADDAT_OCH_STILLA=`(()=>{if(!window.__vyraStilla){window.__vyraStilla=performance.now();new MutationObserver(()=>{window.__vyraStilla=performance.now()}).observe(document.documentElement,{childList:true,subtree:true})}const ramar=[...document.querySelectorAll('iframe')].every(f=>{try{return !f.contentDocument||f.contentDocument.readyState==='complete'}catch(e){return true}});return document.readyState==='complete'&&ramar&&performance.now()-window.__vyraStilla>500})()`;
   const NY_STUDIO_RITAD=`(()=>{const v=document.getElementById('view');return document.readyState!=='loading'&&!!window.VyraNatt&&!!window.VyraPremiumHome&&!!v&&!/Live-engagemang/.test(v.innerText||'')})()`;
   // INLOGGNINGSRUTAN PA DEN LOKALA STUDION KAN ALDRIG FUNGERA: den postar till 127.0.0.1, som svarar
   // 405 (se desktop-auth.test.js). Inloggningen ar redan provad mot molnet innan sidan oppnas, sa en
@@ -126,7 +127,7 @@ async function createMainWindow() {
     vantaPaLokalStudio();
   });
   const vantaPaLokalStudio=()=>{
-    clearInterval(redoTimer); gateSedan=0;
+    clearInterval(redoTimer); gateSedan=0; ritadSedan=0;
     redoTimer=setInterval(async()=>{
       if(!main||main.isDestroyed()||!main.webContents.getURL().startsWith(localOrigin))return clearInterval(redoTimer);
       try{
@@ -134,7 +135,16 @@ async function createMainWindow() {
         // och den lokala sidan blir klar langt efter att Studion ar ritad.
         const [ritad,gate]=await main.webContents.mainFrame.executeJavaScript(`[${NY_STUDIO_RITAD},!!document.querySelector('.auth-gate')]`);
         if(gate&&!gateSedan){gateSedan=Date.now();log('lokal studio: auth-client ville visa inloggningsrutan — dold')}
-        if(ritad)visaFonster('ny studio ritad');
+        if(!ritad){ritadSedan=0;return}
+        ritadSedan=ritadSedan||Date.now();
+        // ALLT LADDAT OCH STILLA (David 2026-12-03: "den ska ladda allt nar den ar igang"). Ritad ar
+        // inte nog: telefonens exempel-iframe och sena skript fortsatte andra sidan i ~12 s efter att
+        // fonstret visats. Vanta pa att sidan och dess ramar ar klara och att DOM:en star still i
+        // 500 ms — men hogst 4 s efter att Studion ritats, sa en sida som aldrig blir helt stilla
+        // (en klocka, en animation) inte haller kvar startrutan till nodfallet.
+        const stilla=await main.webContents.mainFrame.executeJavaScript(ALLT_LADDAT_OCH_STILLA);
+        if(stilla)visaFonster('allt laddat och stilla');
+        else if(Date.now()-ritadSedan>4000)visaFonster('ritad, inte stilla efter 4 s');
       }catch{/* sidan byts — nasta varv */}
     },150);
   };
@@ -351,6 +361,11 @@ app.whenReady().then(async () => {
       dataDir: app.getPath('userData')
     });
     log('local server listening on', PORT, 'root =', appRoot());
+    // Hamtar Studions filer till minnet medan molnets inloggningssteg pagar (se statisk-cache i
+    // local-server.js). Far aldrig hindra starten: ett fel betyder bara att filerna hamtas vid anropet.
+    const forvarmStart=Date.now();
+    httpServer.forvarm?.().then(r=>log('forvarmde',r.filer,'filer pa',Date.now()-forvarmStart,'ms'))
+      .catch(err=>log('forvarmning foll:',err.message));
   } catch (err) {
     log('local server failed to start:', err.message);
   }
