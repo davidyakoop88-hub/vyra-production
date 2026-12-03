@@ -756,3 +756,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Gifter Level Ups diamantmärke utan fyrkantig bakgrund (genomskinlig PNG)
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 2 av 186 (filter: gifterlevel:number,gifterlevel:profile) — catalog:gifterlevel:number, catalog:gifterlevel:profile
+
+## 2026-12-03 — 15 referenser skrivna
+
+- **Motiv:** Battle MVP: MVP och namnet i studions typsnitt Archivo, upprätt i stället för kursiv Georgia (David 2026-12-03)
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 15 av 186 (filter: battlemvp) — catalog:battlemvp:aurora, catalog:battlemvp:celebration:gold-ribbon, catalog:battlemvp:celebration:lion-clash, catalog:battlemvp:celebration:ram-aurora, catalog:battlemvp:celebration:ram-cyber, catalog:battlemvp:celebration:ram-ice, catalog:battlemvp:celebration:ram-inferno, catalog:battlemvp:celebration:ram-royal, catalog:battlemvp:celebration:ram-samurai, catalog:battlemvp:celebration:ram-storm, catalog:battlemvp:cyber, catalog:battlemvp:inferno, catalog:battlemvp:royal, catalog:battlemvp:samurai, catalog:battlemvp:storm
