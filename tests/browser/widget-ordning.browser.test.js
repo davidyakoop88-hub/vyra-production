@@ -94,7 +94,8 @@ test('Flytta upp lägger den undre widgeten överst, Flytta ner lägger tillbaka
       const r = rad.getBoundingClientRect(), lista = rad.parentElement.getBoundingClientRect();
       const rects = [...rad.children].map(n => n.getBoundingClientRect());
       const overlapp = rects.some((a, i) => rects.slice(i + 1).some(b => a.right > b.left + 0.5 && b.right > a.left + 0.5));
-      return { ryms: r.right <= lista.right + 0.5, overlapp, namnBredd: Math.round(rects[0].width) };
+      const namn = rad.querySelector('.lagerrad-val').getBoundingClientRect();
+      return { ryms: r.right <= lista.right + 0.5, overlapp, namnBredd: Math.round(namn.width) };
     });
     assert.ok(rad.ryms, 'raden ska rymmas i listan');
     assert.equal(rad.overlapp, false, 'knapparna får inte överlappa');

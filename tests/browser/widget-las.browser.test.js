@@ -91,7 +91,7 @@ async function dra(page, id, dx, dy) {
 
 // Lagerraden ritas sedan 2026-12-02 av lagerlista.js: bild + namn, sedan lås, öga och ⋯. ▲▼ och
 // papperskorgen ligger i ⋯-menyn (tests/browser/lagerlista.browser.test.js).
-test('lagerraden är namn + tre ikoner (lås, öga, ⋯), och raden blir inte bredare', { skip }, async () => {
+test('lagerraden är draghandtag + namn + tre ikoner (lås, öga, ⋯), och raden blir inte bredare', { skip }, async () => {
   const page = await editorn();
   try {
     const m = await page.evaluate(() => {
@@ -105,10 +105,10 @@ test('lagerraden är namn + tre ikoner (lås, öga, ⋯), och raden blir inte br
         textIKnappar: [...rad.querySelectorAll('.lagerrad-ik')].map(n => n.innerText.trim()).join(''),
         bredder: [...rad.querySelectorAll('.lagerrad-ik')].map(n => Math.round(n.getBoundingClientRect().width)) };
     });
-    assert.deepEqual(m.barn, ['lagerrad-val', 'lagerrad-las', 'lagerrad-oga', 'lagerrad-mer']);
+    assert.deepEqual(m.barn, ['lagerrad-grepp', 'lagerrad-val', 'lagerrad-las', 'lagerrad-oga', 'lagerrad-mer']);
     assert.ok(m.ryms, 'raden ska rymmas i listan');
     assert.equal(m.overlapp, false, 'knapparna får inte överlappa');
-    assert.equal(m.titel, 'Lås position och storlek');
+    assert.equal(m.titel, 'Lås position');
     assert.equal(m.textIKnappar, '', 'bara ikoner — ingen text mellan symbolerna');
     assert.equal(new Set(m.bredder).size, 1, `ikonerna ska vara lika breda: ${m.bredder}`);
   } finally { await page.close(); }

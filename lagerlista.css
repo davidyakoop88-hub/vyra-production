@@ -32,25 +32,45 @@ html:not(.overlay-output) .lagerlista-ingen{margin:6px 4px;font-size:13px;color:
 /* Sökningen döljer rader med hidden; display:grid nedan hade annars slagit ut attributet. */
 html:not(.overlay-output) .lagerlista-rader>[hidden]{display:none}
 html:not(.overlay-output) .lagerrad{
-  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:0;
+  position:relative;display:grid;grid-template-columns:10px minmax(0,1fr) auto auto auto;align-items:center;gap:0;
   min-height:48px;padding:0 1px 0 0;border-radius:var(--radius-sm);
 }
-html:not(.overlay-output) .lagerrad.vald{background:var(--surface-2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+/* Vald rad: en ljusare yta med neutral kant - inte en tunn ring som kan tas för fokus. */
+html:not(.overlay-output) .lagerrad.vald{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+
+/* Draghandtaget: sex prickar till vänster om bilden. Med mus syns det när pekaren är på raden; på
+   pekskärm alltid, och där är det handtaget man drar i (lagerlista.js pekDrag). */
+html:not(.overlay-output) .lagerrad-grepp{
+  display:grid;place-items:center;align-self:stretch;width:10px;color:var(--text-muted);cursor:grab;touch-action:none;
+  opacity:0;transition:opacity .12s;
+}
+html:not(.overlay-output) .lagerrad-grepp svg{width:6px;height:11px;fill:currentColor}
+html:not(.overlay-output) .lagerrad:focus-within .lagerrad-grepp{opacity:1}
+html:not(.overlay-output) .lagerrad.drar .lagerrad-grepp{opacity:1;cursor:grabbing;color:var(--text-primary)}
 
 html:not(.overlay-output) .lagerlista .lagerrad-val{
-  display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;width:100%;min-width:0;
-  margin:0;padding:6px 2px 6px 4px;background:none;border:0;border-radius:var(--radius-sm);
+  display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:7px;width:100%;min-width:0;
+  margin:0;padding:6px 2px 6px 0;background:none;border:0;border-radius:var(--radius-sm);
   color:inherit;font:inherit;text-align:left;cursor:pointer;
 }
 html:not(.overlay-output) .lagerlista .lagerrad-val:hover{background:none}
 html:not(.overlay-output) .lagerlista .lagerrad-val:focus-visible{outline:2px solid var(--text-primary);outline-offset:-2px}
 
+/* contain + content-visibility: en miniatyr utanför listans synliga del stilsätts och läggs ut inte alls.
+   Uppmätt 2026-12-02 med 30 Top Likes metall: montera() 390 ms utan, 89 ms med (före klonerna: 75 ms). */
 html:not(.overlay-output) .lagerrad-tumme{
-  width:32px;height:32px;border-radius:6px;overflow:hidden;display:grid;place-items:center;
+  position:relative;width:32px;height:32px;border-radius:6px;overflow:hidden;display:grid;place-items:center;contain:strict;content-visibility:auto;contain-intrinsic-size:32px 32px;
   background:var(--bg-app);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
 }
 html:not(.overlay-output) .lagerrad-tumme img{width:100%;height:100%;object-fit:contain;display:block}
-html:not(.overlay-output) .lagerrad.dold .lagerrad-tumme img{opacity:.35}
+html:not(.overlay-output) .lagerrad.dold .lagerrad-tumme>*{opacity:.35}
+/* Stillbilden av widgeten från duken (lagerlista.js fyllTumme): skalad med transform, stilla och
+   oåtkomlig. Den negativa fördröjningen visar animationernas slutläge i stället för första rutan. */
+html:not(.overlay-output) .lagerrad-klon{position:absolute;left:50%;top:50%;transform-origin:50% 50%;pointer-events:none;overflow:hidden}
+html:not(.overlay-output) .lagerrad-klon,
+html:not(.overlay-output) .lagerrad-klon *{
+  animation-play-state:paused!important;animation-delay:-30s!important;transition:none!important;pointer-events:none!important;
+}
 
 html:not(.overlay-output) .lagerrad-namn{min-width:0;display:block}
 html:not(.overlay-output) .lagerrad-namn b{
@@ -63,25 +83,33 @@ html:not(.overlay-output) .editor-shell .elements .lagerrad-namn small{
 }
 
 html:not(.overlay-output) .lagerlista .lagerrad-ik{
-  display:grid;place-items:center;width:24px;height:30px;min-width:0;margin:0;padding:0;
+  display:grid;place-items:center;width:22px;height:30px;min-width:0;margin:0;padding:0;
   background:none;border:0;border-radius:6px;color:var(--text-secondary);cursor:pointer;
 }
 html:not(.overlay-output) .lagerlista .lagerrad-ik:focus-visible{outline:2px solid var(--text-primary);outline-offset:-2px}
 html:not(.overlay-output) .lagerlista .lagerrad-ik svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html:not(.overlay-output) .lagerlista .lagerrad-mer svg{fill:currentColor;stroke:none}
-/* Låset syns alltid, men dovt när widgeten är olåst: det är ett läge, inte en uppmaning. */
-html:not(.overlay-output) .lagerlista .lagerrad-las{opacity:.45}
+/* Låset syns alltid, något svagare när widgeten är olåst: det är ett läge, inte en uppmaning - men
+   det ska inte se avstängt ut. */
+html:not(.overlay-output) .lagerlista .lagerrad-las{opacity:.75}
 html:not(.overlay-output) .lagerlista .lagerrad-las:focus-visible{opacity:1}
 html:not(.overlay-output) .lagerlista .lagerrad-las.pa{opacity:1;color:var(--status-warning)}
 html:not(.overlay-output) .lagerlista .lagerrad-oga.av{color:var(--status-warning)}
 
-/* ---- Borttagen: en rad längst ner i listan i fem sekunder ---- */
+/* ---- Borttagen: en egen ruta under listan i fem sekunder, med en stapel som räknar ned ----
+   Rutan ska inte kunna tas för en lagerrad: ljusare yta, tydlig kant och skugga, och avstånd till listan. */
 html:not(.overlay-output) .lagerlista-angra{display:none}
 html:not(.overlay-output) .lagerlista-angra.syns{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;
-  padding:6px 6px 6px 12px;border-radius:var(--radius-sm);background:var(--surface-2);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:13px;color:var(--text-secondary);
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;
+  padding:8px 6px 10px 12px;border-radius:10px;background:#2a1d38;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 24px -12px rgba(0,0,0,.9);font-size:13px;color:var(--text-secondary);
 }
+html:not(.overlay-output) .lagerlista-angra-tid{
+  position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.55);
+  transform-origin:0 50%;transform:scaleX(1);
+}
+html:not(.overlay-output) .lagerlista-angra.gar .lagerlista-angra-tid{animation:lagerlista-angra-tid 5s linear forwards}
+@keyframes lagerlista-angra-tid{to{transform:scaleX(0)}}
 html:not(.overlay-output) .lagerlista-angra b{font-weight:600;color:var(--text-primary)}
 html:not(.overlay-output) .lagerlista .lagerlista-angra-knapp{
   display:inline-block;width:auto;flex:0 0 auto;margin:0;padding:6px 10px;border:0;border-radius:6px;
@@ -104,6 +132,12 @@ html:not(.overlay-output) .lagerlista-meny button:disabled{color:var(--text-mute
 html:not(.overlay-output) .lagerlista-meny kbd{font:inherit;font-size:11.5px;color:var(--text-muted)}
 html:not(.overlay-output) .lagerlista-meny .bort{color:var(--status-danger)}
 html:not(.overlay-output) .lagerlista-meny hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:4px 2px}
+html:not(.overlay-output) .lagerlista-meny-namn{margin:4px 10px 8px;font-size:13px;font-weight:600;color:var(--text-secondary)}
+/* Telefon: arket ligger mot skärmens underkant, och resten av skärmen tonas ned bakom det. */
+html:not(.overlay-output) .lagerlista-meny.ark{
+  left:0;right:0;bottom:0;top:auto;min-width:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));
+  border-radius:14px 14px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 0 0 100vmax rgba(0,0,0,.55);
+}
 
 /* ---- Duken: markering, vald ram och dolda widgetar ----
    Lagret ligger i .canvas och skalas med den. --k = 1 / dukens skala, så att linjer och etiketten
@@ -135,18 +169,25 @@ html[lang="en"]:not(.overlay-output) .lager-spoke i::after{content:"Hidden"}
   html:not(.overlay-output) .lagerrad:not(.vald):hover{background:var(--surface-1)}
   html:not(.overlay-output) .lagerlista .lagerrad-ik:hover{background:var(--surface-2);color:var(--text-primary)}
   html:not(.overlay-output) .lagerlista .lagerrad:hover .lagerrad-las{opacity:1}
+  html:not(.overlay-output) .lagerlista .lagerrad:hover .lagerrad-grepp{opacity:1}
   html:not(.overlay-output) .lagerlista .lagerlista-angra-knapp:hover{background:var(--surface-1)}
 }
 
 /* ---- Telefon: inga hovringsberoenden, tryckytor minst 36 px (vyra-mobil.css ger 44) ---- */
 @media (hover:none){
-  html:not(.overlay-output) .lagerlista .lagerrad-las{opacity:.7}
+  html:not(.overlay-output) .lagerlista .lagerrad-las{opacity:.85}
+  html:not(.overlay-output) .lagerlista .lagerrad-grepp{opacity:1}
   /* Kortkommandon säger ingenting utan tangentbord. */
   html:not(.overlay-output) .lagerlista-meny kbd{display:none}
 }
 html.vy-mobil:not(.overlay-output) .lagerlista .lagerrad-ik{width:44px;height:44px}
+/* Fliken ovanför heter redan "Lager": panelen visar bara räknaren. */
+html.vy-mobil:not(.overlay-output) .lagerlista-huvud h2{display:none}
+html.vy-mobil:not(.overlay-output) .lagerlista-huvud{justify-content:flex-start;padding-top:8px}
+html.vy-mobil:not(.overlay-output) .lagerrad{grid-template-columns:28px minmax(0,1fr) auto auto auto}
+html.vy-mobil:not(.overlay-output) .lagerrad-grepp{width:28px}
 html.vy-mobil:not(.overlay-output) .lagerlista .lagerrad-val{min-height:52px;grid-template-columns:40px minmax(0,1fr);gap:10px}
-html.vy-mobil:not(.overlay-output) .lagerrad-tumme{width:40px;height:40px}
+html.vy-mobil:not(.overlay-output) .lagerrad-tumme{width:40px;height:40px;contain-intrinsic-size:40px 40px}
 html.vy-mobil:not(.overlay-output) .lagerrad-namn b{font-size:14px}
 html.vy-mobil:not(.overlay-output) .lagerlista-meny button{min-height:44px}
 html.vy-mobil:not(.overlay-output) .lagerlista-sok{min-height:44px;font-size:16px}

@@ -403,6 +403,9 @@ html:not(.overlay-output) .natt-flikar { display: none; }
   html:not(.overlay-output) .natt-flik-prick { display: none; position: absolute; top: 8px; margin-left: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--natt-neon); }
   html:not(.overlay-output).natt-live .natt-flik-prick { display: inline-block; }
   html:not(.overlay-output) body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* Redigeraren har fast höjd (studio.css) och flyttas inte av body-utfyllnaden ovan: utan det här hamnade
+     "+ Lägg till widget" i lagerlistan under flikraden och gick inte att trycka på (lagerlista.browser.test.js). */
+  html:not(.overlay-output).vy-mobil body:has(.editor-shell) > main { height: calc(100vh - var(--verifiering-hojd, 0px) - 64px - env(safe-area-inset-bottom)); }
   html:not(.overlay-output) .vy-till-egenskaper { bottom: calc(72px + env(safe-area-inset-bottom)); background: var(--natt-knapp-rosa); border: 0; border-radius: var(--natt-radie-md); box-shadow: var(--natt-knapp-rosa-skugga); }
 
   /* Menyn är vyra-mobil.js låda från vänster, som förut (studio-mobil.browser.test.js vaktar att ett
