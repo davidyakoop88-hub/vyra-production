@@ -111,7 +111,10 @@ test('Top Coins far inget skinn och behaller sin egen bredd', { skip }, async ()
       `${nyckel} fick en skin-klass injicerad. Klasser: ${m.klasser.join(' ')}`);
     // 230 px ar Top Coins egen bredd (DESIGNS[...].width i topcoins-v2.js), satt som inline-stil.
     // Med skin-clean-bar blev den 250 px, och widgeten 42 px hog i stallet for ~190.
-    assert.equal(m.raknadBredd, '230px',
+    // Signal Orbit ar Top Gift · Design 4: sedan 2026-12-02 ar roten rutan runt portratt och platta
+    // (184 px, topgift-designer.js LÅDAN); listan inuti behaller radbredden 230 px.
+    const vantad = nyckel.endsWith(':signal-orbit') ? '184px' : '230px';
+    assert.equal(m.raknadBredd, vantad,
       `${nyckel} ritas ${m.raknadBredd} bred — clean-bar tvingar 250px!important over inline-stilen`);
     assert.ok(m.hojd > 150,
       `${nyckel} ar bara ${m.hojd} px hog — designen har plattats till en clean-bar-stapel`);

@@ -88,8 +88,9 @@ const klassregler = namn => EGEN[namn]
   : regler('topgift', namn);
 
 test('topgift-designer.js ritar Design 2 och 3 med de klasser provet raknar', () => {
-  assert.match(DESIGNER, /w\.theme === 'royal'\) return design2\(w\)/);
-  assert.match(DESIGNER, /w\.theme === 'fokus'\) return design3\(w\)/);
+  // flyttStil (2026-12-02, LÅDAN) flyttar bara en sparad widgets left/top en gång; markupen är design2/3:s.
+  assert.match(DESIGNER, /w\.theme === 'royal'\) return (flyttStil\(w, )?design2\(w\)/);
+  assert.match(DESIGNER, /w\.theme === 'fokus'\) return (flyttStil\(w, )?design3\(w\)/);
   assert.match(DESIGNER, /rot\(w, 'tgd2 /);
   assert.match(DESIGNER, /rot\(w, 'tgd3'/);
 });

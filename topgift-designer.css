@@ -169,3 +169,22 @@
 .vyra-topgift.tgd1.utan-gava.utan-profil .vyra-flip{display:none!important}
 .vyra-topgift.tgd1.utan-gava .vyra-flip,.vyra-topgift.tgd1.utan-profil .vyra-flip,
 .vyra-topgift.tgd1.utan-gava .vyra-profile-face,.vyra-topgift.tgd1.utan-profil .vyra-gift-face{animation:none!important;transform:none!important}
+
+/* ===== LÅDAN PASSAR PROFILSIDAN (David 2026-12-02) =====
+   Roten är rutan som markeringen, handtagen och snappen mäter. Den är nu det synliga innehållet i vila
+   (profilbild med ram, krona, namn och värde) i stället för ett fast kort runt det. Kompositionen inuti
+   ritas exakt som förut; topgift-designer.js (LÅDAN) räknar måtten och flyttar sparade layouter.
+   Design 2 och 3: rotens bredd och tgd-in:s negativa marginal står inline. */
+/* Design 1: rutan är namnplattans bredd (--tgd-b) och börjar vid kronans överkant (--tgd-pt). Kronans
+   behållare och plattans största bredd är kortets gamla innerbredd, 178, så kronan och ett långt namn
+   ritas som förut — namnet kortas med ellips vid samma bredd och får sticka ut någon pixel. */
+.widget.vyra-topgift.premium-topgift.topgift-neon.tgd1.tgd-ram{width:var(--tgd-b,173px)!important;aspect-ratio:auto!important;height:auto!important;
+  min-height:0!important;padding:var(--tgd-pt,2px) 0 0!important;justify-content:flex-start!important}
+.vyra-topgift.tgd1.tgd-ram .tgd-kronfaste{width:178px;flex:none}
+.vyra-topgift.premium-topgift.tgd1.tgd-ram .topgift-copy{max-width:178px!important}
+.vyra-topgift.premium-topgift.tgd1.tgd-ram .topgift-copy strong{min-height:var(--tgd-nh,0px)}
+/* Resten av flytten (under en halv skärmpixel, se HELA PIXLAR i topgift-designer.js) ritas inuti. */
+.vyra-topgift.tgd1.tgd-ram>.tgd-kronfaste,.vyra-topgift.tgd1.tgd-ram>.vyra-flip,.vyra-topgift.tgd1.tgd-ram>.topgift-copy{left:var(--tgd-rx,0px);top:var(--tgd-ry,0px)}
+/* Design 4 (Signal Orbit): listan behåller radbredden (porträttet är 72 % av den) och dras ut åt vänster. */
+html body .widget.vyra-topcoins-new.tgd-ram .toplike-list{width:var(--tgd-lw)!important;max-width:none!important;margin-left:var(--tgd-ml,0px)!important;
+  margin-top:var(--tgd-mt,0px)!important;margin-bottom:calc(-1 * var(--tgd-mt,0px))!important}
