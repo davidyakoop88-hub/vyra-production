@@ -102,6 +102,8 @@
     'Gåvoeffekter, topplistor och mål för din LIVE Streaming — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning.':
       'Gift effects, leaderboards and goals for your LIVE Streaming — right in OBS, Streamlabs and TikTok LIVE Studio. No coding.',
     'OVERLAYS FÖR LIVE STREAMING': 'OVERLAYS FOR LIVE STREAMING',
+    'Overlays för LIVE Streaming': 'Overlays for LIVE Streaming',
+    'EXEMPEL': 'EXAMPLE',
     'Gör din LIVE till en': 'Turn your LIVE into a',
     'Gåvoeffekter, topplistor och mål som syns ovanpå din LIVE när tittarna skickar gåvor. Välj en design, anpassa den och lägg in länken i OBS. Klart på några minuter, ingen kodning.':
       'Gift effects, leaderboards and goals that appear on top of your LIVE when viewers send gifts. Pick a design, customize it and add the link in OBS. Done in minutes, no coding.',

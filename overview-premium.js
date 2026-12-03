@@ -23,8 +23,17 @@ const hemTal = n => Number(n || 0).toLocaleString('sv-SE');
 function hemLive() {
   try {
     const t = window.VyraLive && window.VyraLive.tillstand && window.VyraLive.tillstand();
-    return { live: !!t && t.live === 'aktiv', desktopIgang: !!t && t.connector === 'ansluten' };
-  } catch (_) { return { live: false, desktopIgang: false } }
+    // connector === 'ansluten' betyder att TikTok-LIVE:n levererar händelser (live-client.js
+    // byggLiveTillstand), INTE att VYRA Desktop är igång. Förut lästes den som Desktop, så Hem kunde
+    // visa "VYRA Desktop igång" bredvid TikTok "Koppla" under en LIVE i webbläget. Desktop är igång när
+    // studion körs mot den lokala servern (lage 'desktop') och den svarar.
+    return {
+      live: !!t && t.live === 'aktiv',
+      tiktokLive: !!t && t.connector === 'ansluten',
+      konto: (t && t.konto) || '',
+      desktopIgang: !!t && t.lage === 'desktop' && !(t.server && t.server.varning)
+    };
+  } catch (_) { return { live: false, tiktokLive: false, konto: '', desktopIgang: false } }
 }
 const hemDesktop = () => /(?:^|[?&])desktop=1(?:&|$)/.test(location.search);
 
@@ -112,9 +121,9 @@ function hemNytt() {
 }
 
 window.VyraPremiumHome = home = function () {
-  const { live, desktopIgang } = hemLive();
+  const { live, tiktokLive, konto, desktopIgang } = hemLive();
   const desk = hemDesktop();
-  const tiktok = state.tiktok ? String(state.tiktok) : '';
+  const tiktok = state.tiktok ? String(state.tiktok) : (konto ? String(konto) : '');
   const widgetAntal = Array.isArray(state.widgets) ? state.widgets.length : 0;
   const synliga = Array.isArray(state.widgets) ? state.widgets.filter(w => !w.hidden).length : 0;
   const { halsning, namn } = hemHalsning();
@@ -138,12 +147,11 @@ window.VyraPremiumHome = home = function () {
   } else if (!widgetAntal) {
     rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
     text = 'Overlayn är tom. Välj en design i galleriet, lägg overlay-länken i OBS, så syns den i din nästa LIVE.';
-    cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="view:overlay">Öppna galleriet</button><p>Över hundra designer: topplistor, mål, alerts och effekter.</p>`;
-  } else if (!desk && !desktopIgang) {
-    rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
-    text = `Overlayn har ${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgetar'}. VYRA Desktop tar emot gåvorna från din LIVE och skickar dem till OBS.`;
-    cta = `<button type="button" class="hem-knapp rosa stor" data-ladda-desktop>Ladda ner VYRA Desktop</button><p>Windows. Behövs för OBS-styrning, Stream Deck och backup.</p>`;
+    cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="view:overlay">Öppna galleriet</button><p>Över hundra designer: topplistor, mål, notiser och effekter.</p>`;
   } else {
+    // Gåvorna kommer via molnet även utan VYRA Desktop (startsidan: Desktop behövs bara för
+    // OBS-scenstyrning, Stream Deck och backup). Därför är nästa steg TikTok, inte en nedladdning;
+    // Desktop erbjuds i kopplingsraden nedan.
     rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
     text = `Overlayn har ${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgetar'}. Starta LIVE:n i TikTok, så hämtar VYRA gåvorna därifrån.`;
     cta = tiktok
@@ -162,7 +170,7 @@ window.VyraPremiumHome = home = function () {
       <p class="hem-ingress">${text}</p>
       <div class="hem-cta">${cta}</div>
       <div class="live-status hem-koppl">
-        ${chip(tiktok ? 'pa' : 'av', 'TikTok', tiktok ? '@' + tiktok.replace(/^@/, '') : '', tiktok ? '' : '<button type="button" data-hem-anslut>Koppla</button>')}
+        ${chip(tiktok || tiktokLive ? 'pa' : 'av', 'TikTok', [tiktok ? '@' + tiktok.replace(/^@/, '') : '', tiktokLive ? 'LIVE' : ''].filter(Boolean).join(' · '), tiktok || tiktokLive ? '' : '<button type="button" data-hem-anslut>Koppla</button>')}
         ${chip(desk || desktopIgang ? 'pa' : 'av', 'VYRA Desktop', desktopText, desk || desktopIgang ? '' : '<button type="button" data-ladda-desktop>Ladda ner</button>')}
         ${chip(widgetAntal ? 'pa' : 'av', 'Overlay', overlayText, widgetAntal ? '' : '<button type="button" data-hem-ga="view:overlay">Välj</button>')}
         ${chip(online ? 'pa' : 'av', 'OBS', online ? `${online} ${online === 1 ? 'scen öppen' : 'scener öppna'}` : 'ingen scen öppen')}

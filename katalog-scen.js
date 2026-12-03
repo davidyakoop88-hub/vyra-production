@@ -35,7 +35,7 @@
   let vy = 'galleri';
   try { if (localStorage.getItem(NYCKEL) === 'lista') vy = 'lista'; } catch (_) {}
 
-  const HJALP_GALLERI = 'Välj en familj till vänster och en design i raden. Den visas stort här, och du lägger till den med knappen under.';
+  const HJALP_GALLERI = 'Välj en familj och sedan en design i raden. Den visas stort här, och du lägger till den med knappen under.';
   let valdFamilj = null;            // rubriktexten för vald familj
   const valtKort = new Map();       // rubriktext → katalognyckel
   let ritadNyckel = null;           // nyckeln som står på scenen just nu

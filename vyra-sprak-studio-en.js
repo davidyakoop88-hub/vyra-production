@@ -352,11 +352,12 @@
 
     // ---- Action & Event ---------------------------------------------------------------------------
     'VYRA AUTOMATIK': 'VYRA AUTOMATION',
-    'Gör liven levande': 'Bring your live to life',
-    'utan att hålla i allt själv.': 'without handling everything yourself.',
+    'Bestäm vad som händer': 'Decide what happens',
+    'när någon skickar en gåva.': 'when someone sends a gift.',
     'Välj först vad som ska hända. Koppla sedan när det ska hända. VYRA skickar det till rätt overlay-skärm.': 'First choose what should happen. Then link when it should happen. VYRA sends it to the right overlay screen.',
     'Automatik aktiv': 'Automation active',
     'Automatik pausad': 'Automation paused',
+    'Inget kopplat ännu': 'Nothing linked yet',
     '＋ Ny Action': '＋ New Action',
     '＋ Nytt Event': '＋ New Event',
     'Status för automatik': 'Automation status',
@@ -1611,14 +1612,14 @@
     'Du är inte live just nu': 'You are not live right now',
     'Du sänder nu': 'You are streaming now',
     'Snabbval': 'Shortcuts',
-    'Hem': 'Home', 'Scener': 'Scenes', 'Mer': 'More',
+    'Hem': 'Home', 'Scener': 'Scenes', 'Mer': 'More', 'publiceras snart': 'coming soon', 'Notiser': 'Alerts',
     'God natt': 'Good night', 'God natt,': 'Good night,', 'God morgon': 'Good morning', 'God morgon,': 'Good morning,',
     'God dag': 'Good afternoon', 'God dag,': 'Good afternoon,', 'God kväll': 'Good evening', 'God kväll,': 'Good evening,',
     'Du är live': 'You are live', 'Du är live,': 'You are live,',
     'Overlayn är tom. Välj en design i galleriet, lägg overlay-länken i OBS, så syns den i din nästa LIVE.':
       'The overlay is empty. Pick a design in the gallery, add the overlay link in OBS, and it shows in your next LIVE.',
     'Öppna galleriet': 'Open the gallery',
-    'Över hundra designer: topplistor, mål, alerts och effekter.': 'Over a hundred designs: leaderboards, goals, alerts and effects.',
+    'Över hundra designer: topplistor, mål, notiser och effekter.': 'Over a hundred designs: leaderboards, goals, alerts and effects.',
     'Inga widgetar syns i sändningen just nu. Provgåvor är avstängda tills du slutar sända.':
       'No widgets show in the stream right now. Test gifts are off until you stop streaming.',
     'Öppna LIVE-kontroll': 'Open LIVE control',
