@@ -10,8 +10,7 @@
 //
 // Två sätt att få saker att hända: heron spelar av sig själv, och kvällens steg spelas när man
 // scrollar förbi dem. Det finns ingen provgåva-knapp: varje widget visas med den händelse som tänder
-// den i en riktig sändning (David 2026-12-03). Lion-gåvans egen animation spelas av Top Gift i
-// telefonen (topgift-video.js i demoramen).
+// den i en riktig sändning (David 2026-12-03). Top Gift visar Lion med gåvans ikon, inte dess video.
 //
 // Ramen laddas först när sidan är klar (studion är tung), och vid reducerad rörelse spelar heron inte
 // av sig själv och inga hjärtan stiger — stegen fungerar som vanligt.
@@ -54,27 +53,42 @@
   else root.addEventListener('load', function () { setTimeout(laddaRam, 300); });
 
   // ---- TikTok-lagret ---------------------------------------------------------------------------------
-  var NAMN = ['sara', 'leo', 'mira', 'alex', 'noah', 'ella', 'kim', 'omar', 'lina', 'theo'];
+  var slump = function (a) { return a[Math.floor(Math.random() * a.length)]; };
   // Chatten skrivs på besökarens språk (vyra-sprak.js översätter bara text som står på sidan från början).
   var en = function () { return !!(root.VyraLang && root.VyraLang.current && root.VyraLang.current() === 'en'); };
-  // CHATTEN (granskningen 2026-12-03, femte varvet). Åtta repliker roterade, så "första gången här"
-  // kom från två personer efter varandra och "hej från Göteborg" syntes om och om. Nu ett större
-  // set, och väljaren (nastaRad/nastaNamn nedan) tar aldrig en replik som syntes nyss eller samma
-  // person två gånger i rad. Varje replik ryms på en rad i telefonens chatt (sjunde varvet: en
-  // replik på två rader sköt upp chatten mot Fan Level Up-ytan).
+  // CHATTEN FÖLJER KVÄLLEN (granskningen 2026-12-03, tolfte varvet). Repliker drogs slumpvis ur en
+  // gemensam påse, så "kör en battle!" kunde stå efter att matchen tagit slut och två körningar
+  // aldrig såg likadana ut. Nu har varje steg sina egna repliker som passar händelsen, i fast
+  // ordning: steget börjar med de tre första, och sedan kommer en ny var 1,9:e sekund. Varje replik
+  // ryms på en rad i telefonens chatt (sjunde varvet).
   var RADER = {
-    sv: ['Vilken grym stream!', 'hej från Göteborg', 'kör en battle!', 'första gången här', 'den effekten alltså',
-      'mål ikväll?', 'snyggt!', 'god kväll allihop', 'kom precis hem, vad har hänt?', 'haha', 'hej från Umeå',
-      'ljudet är perfekt ikväll', 'hur länge kör du ikväll?', 'mysig stämning här', 'följer nu!', 'tog med en kompis hit',
-      'när är nästa battle?', 'snygg overlay', 'kollar från bussen', 'hälsningar från Malmö', 'vilken låt är det här?',
-      'vi fixar målet', 'skickar en ros snart', 'har saknat dina streams', 'hej från Luleå, minus tolv här', 'okej det där var snyggt',
-      'säg hej till min lillebror!', 'äntligen fredag', 'du låter glad ikväll', 'äntligen hann jag hit'],
-    en: ['What a stream!', 'hi from London', 'start a battle!', 'first time here', 'that effect though', 'goal tonight?',
-      'nice!', 'evening everyone', 'just got home, what did I miss?', 'haha', 'hi from Dublin', 'the sound is perfect tonight',
-      'how long are you live tonight?', 'cosy vibe in here', 'following now!', 'brought a friend along', 'when is the next battle?',
-      'nice overlay', 'watching from the bus', 'greetings from Leeds', 'what song is this?', "we'll make the goal",
-      'sending a rose soon', 'missed your streams', 'okay that was smooth', 'say hi to my little brother!',
-      'finally friday', 'you sound happy tonight', 'finally made it in time']
+    toplike: [['kim', 'god kväll allihop', 'evening everyone'], ['omar', 'ljudet är perfekt ikväll', 'the sound is perfect tonight'],
+      ['ella', 'tog med en kompis hit', 'brought a friend along'], ['theo', 'trycker likes för fullt', 'tapping likes like crazy'],
+      ['lina', 'mira tar ledningen snart', 'mira is about to take the lead'], ['alex', 'följer nu!', 'following now!']],
+    topgift: [['noah', 'hej från Göteborg', 'hi from London'], ['ella', 'första gången här', 'first time here'],
+      ['kim', 'vänta, en Lion?!', 'wait, a Lion?!'], ['omar', 'sara alltså', 'sara though'],
+      ['theo', 'tack sara!', 'thank you sara!'], ['lina', 'ett helt lejon!', 'a whole lion!']],
+    streak: [['alex', 'snygg overlay', 'nice overlay'], ['kim', 'leo slutar inte', 'leo is not stopping'],
+      ['ella', 'rosorna bara kommer', 'the roses keep coming'], ['omar', 'hur många nu?', 'how many now?'],
+      ['noah', 'skickar en ros snart', 'sending a rose soon'], ['lina', 'haha leo', 'haha leo']],
+    paket: [['theo', 'äntligen battle', 'battle time'], ['ella', 'nu kör vi!', "let's go!"],
+      ['kim', 'tryck tryck tryck', 'tap tap tap'], ['omar', 'vi tar den här', "we've got this"],
+      ['lina', 'hälsningar från Malmö', 'greetings from Leeds'], ['alex', 'ge allt nu', 'give it everything']],
+    mvp: [['ella', 'gg!', 'gg!'], ['kim', 'grattis leo!', 'congrats leo!'],
+      ['omar', 'vilken match', 'what a battle'], ['theo', 'leo bar oss', 'leo carried us'],
+      ['lina', 'tack alla som skickade', 'thanks everyone who sent gifts'], ['noah', 'gg wp', 'gg wp']],
+    fl50: [['kim', 'nivå 50, wow', 'level 50, wow'], ['ella', 'grattis noah!', 'congrats noah!'],
+      ['alex', 'noah har varit här länge', 'noah has been here for ages'], ['omar', 'snyggt kort', 'nice card'],
+      ['lina', 'heja fanklubben', 'go fan club'], ['theo', 'heja noah', 'go noah']],
+    gifter: [['ella', 'leo igen!', 'leo again!'], ['kim', 'grattis till nivån', 'congrats on the level'],
+      ['omar', 'vilken kväll för leo', 'what a night for leo'], ['noah', 'tack för gåvan', 'thanks for the gift'],
+      ['lina', 'kom precis hem, vad har hänt?', 'just got home, what did I miss?'], ['alex', 'haha', 'haha']],
+    fan: [['kim', 'grattis mira!', 'congrats mira!'], ['theo', 'mira klättrar', 'mira is climbing'],
+      ['ella', 'jag är också med i fanklubben', "I'm in the fan club too"], ['omar', 'mysig stämning här', 'cosy vibe in here'],
+      ['noah', 'du låter glad ikväll', 'you sound happy tonight'], ['lina', 'hej från Umeå', 'hi from Dublin']],
+    guardian: [['ella', 'elin!', 'elin!'], ['omar', 'välkommen elin', 'welcome elin'],
+      ['kim', 'snyggt emblem', 'nice emblem'], ['theo', 'vilken avslutning', 'what an ending'],
+      ['noah', 'hur länge kör du ikväll?', 'how long are you live tonight?'], ['alex', 'tack för ikväll', 'thanks for tonight']]
   };
   var T = {
     skickade: { sv: 'skickade', en: 'sent' },
@@ -102,33 +116,23 @@
     lage: { sv: 'Overlay-länken ligger i OBS. Inget syns förrän något händer i din LIVE.', en: 'The overlay link is in OBS. Nothing shows until something happens in your LIVE.' }
   };
   var t = function (k) { return T[k][en() ? 'en' : 'sv']; };
-  var slump = function (a) { return a[Math.floor(Math.random() * a.length)]; };
-  // Senast använda repliker och namn. En replik kommer tillbaka först när tolv andra syntes; ett namn
-  // står aldrig två gånger i rad (även systemrader som "@sara skickade Lion" räknas).
-  // Granskningen 2026-12-03, tionde varvet: "Vilken grym stream!" syntes två gånger. Nu en påse:
-  // ingen replik kommer tillbaka förrän alla andra har synts (~1 minut).
-  var pase = [], paseSprak = null, nyssNamn = [];
-  function nastaRad() {
-    var sprak = en() ? 'en' : 'sv';
-    if (!pase.length || paseSprak !== sprak) {
-      var sist = pase.sist;
-      pase = RADER[sprak].slice().sort(function () { return Math.random() - 0.5; });
-      if (pase[pase.length - 1] === sist) pase.unshift(pase.pop());
-      paseSprak = sprak;
-    }
-    var r = pase.pop(); pase.sist = r;
-    return r;
+  var radSteg = 'toplike', radNr = 0;
+  function nastaRepliker() {
+    var lista = RADER[radSteg] || RADER.toplike, r = lista[radNr++ % lista.length];
+    chattrad('@' + r[0], en() ? r[2] : r[1]);
   }
-  function nastaNamn() {
-    var fria = NAMN.filter(function (n) { return nyssNamn.indexOf('@' + n) < 0; });
-    return '@' + slump(fria.length ? fria : NAMN);
+  // Ett nytt steg börjar sin egen chatt (gaLive).
+  function chattFor(steg) {
+    radSteg = RADER[steg] ? steg : 'toplike'; radNr = 0;
+    if (!chatt) return;
+    chatt.textContent = '';
+    if (live) for (var i = 0; i < 3; i++) nastaRepliker();
   }
   // STEGETS RAD STÅR KVAR (granskningen 2026-12-03, tionde varvet). "@sara skickade Lion" rullade
   // bort under Lion-steget när vanliga repliker kom. Systemraden för stegets händelse står kvar tills
   // nästa steg; vanliga repliker rullar förbi ovanför den.
   function chattrad(vem, text, system) {
     if (!chatt) return;
-    nyssNamn.push(vem); while (nyssNamn.length > 3) nyssNamn.shift();
     var li = doc.createElement('li'); if (system) li.className = 'system';
     var b = doc.createElement('b'); b.textContent = vem;
     li.append(b, doc.createTextNode(' ' + text));
@@ -165,10 +169,10 @@
       stapel.style.setProperty('--andel', (a + b ? Math.round(100 * a / (a + b)) : 50) + '%');
     };
     if (lage.slut) { tid.textContent = t('matchSlut'); satt(lage.oss, lage.dem); return; }
+    // Tiden står still på stegets egen tid (tolfte varvet: 4:57 i en körning, 4:56 i en annan).
     var kvar = lage.kvar || 300;
-    var visa = function () { tid.textContent = Math.floor(kvar / 60) + ':' + String(kvar % 60).padStart(2, '0'); };
-    satt(0, 0); visa();
-    matchTimer = setInterval(function () { if (kvar > 0) kvar--; visa(); }, 1000);
+    satt(0, 0);
+    tid.textContent = Math.floor(kvar / 60) + ':' + String(kvar % 60).padStart(2, '0');
   }
   // LIVE ELLER INTE (granskningen 2026-12-03, fjärde varvet). Vid 19:55 är man inte live än: ingen
   // LIVE-bricka, inga tittare, ingen chatt, inga hjärtan — och overlayn är tom. Allt annat är live.
@@ -198,6 +202,8 @@
     var id = ++liveNr;
     vantarLive = { id: id, sedan: sedan, widget: widget };
     slappRad();
+    chattFor(widget);
+    sattTittare(widget);
     if (widget !== 'paket' && widget !== 'mvp') match(null);
     skicka('live', { id: id, widget: widget, handelser: handelser });
   }
@@ -213,7 +219,7 @@
   // redan en chatt: tre vanliga rader (samma väljare, inga upprepningar) står där från början.
   function fyllChatt() {
     if (!chatt) return;
-    while (chatt.children.length < 3) chattrad(nastaNamn(), nastaRad());
+    while (chatt.children.length < 3) nastaRepliker();
   }
   function hjarta() {
     if (lugn || !hjartan) return;
@@ -248,16 +254,17 @@
     // alternativ medan steget står (vyra-demo.js).
     toplike: function () {
       rensaSteg();
-      gaLive('toplike', [['likes', { lista: [['sara', 420], ['leo', 380], ['elin', 300], ['mira', 160]] }]], function () {
-        [900, 1800].forEach(function (ms) { sen(ms, function () { skicka('handelser', { lista: [['likes', { lista: [['mira', 160]] }]] }); }); });
-        sen(1800, function () { chattrad('@mira', t('likes'), true); });
+      // Samma tre namn hela steget, i heron och i kvällen (tolfte varvet): @mira börjar trea och går om.
+      gaLive('toplike', [['likes', { lista: [['sara', 420], ['leo', 380], ['mira', 320]] }]], function () {
+        sen(900, function () { skicka('handelser', { lista: [['likes', { lista: [['mira', 160]] }]] }); });
+        sen(900, function () { chattrad('@mira', t('likes'), true); });
       });
     },
-    // Top Gift tänds när Lion kommer: kortet visar vem som skickade, och gåvosidan spelar Lion-gåvans
-    // egen animation.
+    // Top Gift tänds när Lion kommer: gåvosidan visar TikToks Lion-ikon och vem som skickade. Ingen
+    // gåvovideo i telefonen (David 2026-12-03: videons beskurna lejonhuvud såg ut som ett fotoporträtt).
     topgift: function () {
       rensaSteg();
-      gaLive('topgift', [['gava', { namn: 'sara', gava: 'Lion', video: true }]], function () { chattrad('@sara', t('skickade') + ' Lion', true); });
+      gaLive('topgift', [['gava', { namn: 'sara', gava: 'Lion' }]], function () { chattrad('@sara', t('skickade') + ' Lion', true); });
     },
     streak: function () {
       rensaSteg();
@@ -269,7 +276,7 @@
     // Battle-paketet: matchen börjar, och paketet spelar sitt Tap Tap-klipp.
     paket: function () {
       rensaSteg();
-      match({ kvar: 300 });
+      match({ kvar: 298 });
       gaLive('paket', [['battle', { status: 'start', id: 'match-' + (++matchNr) }]], function () { chattrad('@leo', t('match'), true); });
     },
     // Battle MVP: matchens gåvor räknas, och när matchen tar slut tänds MVP för den som gav mest.
@@ -301,9 +308,14 @@
   };
 
   // Bakgrundsliv i TikTok-lagret.
-  var tittare = 1284;
-  setInterval(function () { tittare = Math.max(900, tittare + Math.round(Math.random() * 14 - 5)); if (tittareEl) tittareEl.textContent = tittare.toLocaleString('sv-SE'); }, 1300);
-  setInterval(function () { if (live) chattrad(nastaNamn(), nastaRad()); }, 1900);
+  // TITTARANTALET HÖR TILL STEGET (granskningen 2026-12-03, tolfte varvet). Det drev slumpvis, så
+  // samma steg visade 1 335 i en körning och 1 313 i en annan. Nu har varje steg sitt eget antal, och
+  // det stiger genom kvällen i stegens ordning — heron och kvällen är samma kväll.
+  var TITTARE = { toplike: 1284, topgift: 1312, streak: 1338, paket: 1371, mvp: 1396, fl50: 1402, gifter: 1418, fan: 1433, guardian: 1450 };
+  function sattTittare(widget) {
+    if (tittareEl && TITTARE[widget]) tittareEl.textContent = TITTARE[widget].toLocaleString('sv-SE');
+  }
+  setInterval(function () { if (live) nastaRepliker(); }, 1900);
   setInterval(function () { for (var k = 0; k < 1 + Math.random() * 3; k++) setTimeout(hjarta, k * 140); }, 800);
 
   // HERON SPELAR EN EGEN SLINGA. Sjätte varvet lät den börja i 19:55-läget (tom overlay, inte live);
@@ -332,10 +344,13 @@
   // Granskningen 2026-12-03, tionde varvet: på dator stod telefonen tom ("Inte live än") under
   // rubriken "När gåvan landar …". Heron börjar nu direkt med Top Like; 19:55-läget finns i kvällen.
   function heroBorja() { if (iHero() && !lugn) heroVarv('live'); }
-  if (hero && root.IntersectionObserver) new root.IntersectionObserver(function (e) {
+  // På telefon har herotexten ingen egen ruta (landing-natt.css: rubrik, knapp och telefon står i
+  // samma rutnät, David 2026-12-03), så där räknas heron som synlig så länge telefonen syns.
+  var heroYta = hero && root.getComputedStyle(hero).display === 'contents' ? (doc.querySelector('.hero-mobil') || telefon) : hero;
+  if (heroYta && root.IntersectionObserver) new root.IntersectionObserver(function (e) {
     var forr = iHero(); heroSyns = e[0].isIntersecting && e[0].intersectionRatio >= 0.34;
     if (iHero() && !forr) heroBorja();
-  }, { threshold: [0, 0.35] }).observe(hero);
+  }, { threshold: [0, 0.35] }).observe(heroYta);
   // Tills demon är redo och svarat står telefonen i 19:55-läget, även vid reducerad rörelse.
   sattLive(false);
 
@@ -344,7 +359,7 @@
   //   passerar mitten av skärmen.
   //   Telefon: telefonen står still och stegen ligger i en rad under den som man sveper mellan
   //   (landing-natt.css). Ett steg spelas när det står först i raden OCH kvällen har börjat, alltså
-  //   när rubriken "En kväll med VYRA" nått skärmens övre halva medan telefonen syns — annars hade
+  //   när telefonen rullats upp mot skärmens överkant (se kollaKvall nedan) — annars hade
   //   19:55 tömt telefonen redan när sidan öppnades. Förut krävdes att halva stegraden syntes, så
   //   telefonen hann synas under rubriken med heron Lion medan 19:55 stod direkt under
   //   (granskningen 2026-12-03, femte varvet).
@@ -384,11 +399,15 @@
     visaPrick();
     root.addEventListener('resize', visaPrick);
     steg.forEach(function (x) { iRaden.observe(x); });
-    var rubrik = doc.getElementById('kvallen'), skarm = $('.hero-mobil') || telefon, vantar = false;
+    // KVÄLLEN BÖRJAR NÄR STEGRADEN SYNS (David 2026-12-03: telefonen står på första skärmen). Förut
+    // började kvällen när rubriken "En kväll med VYRA" nått mitten; nu ligger den rubriken precis
+    // ovanför telefonen, redan på första skärmen, så heron hade aldrig spelats. Heron spelar tills
+    // telefonen rullats upp mot skärmens överkant, där stegraden står under den.
+    var skarm = $('.hero-mobil') || telefon, vantar = false;
     var kollaKvall = function () {
       vantar = false;
-      var r = (rubrik || rad).getBoundingClientRect(), t = skarm.getBoundingClientRect();
-      var nu = r.top < root.innerHeight * 0.5 && t.bottom > root.innerHeight * 0.2;
+      var t = skarm.getBoundingClientRect();
+      var nu = t.top < root.innerHeight * 0.25 && t.bottom > root.innerHeight * 0.2;
       if (nu === kvallMobil) return;
       var forr = iHero();
       kvallMobil = nu;

@@ -44,21 +44,23 @@
   // till vänster och Guardian i mitten. Battle-paketet är ett band i layoutens bredd, och firandena
   // (MVP, level up) står mitt i bild.
   var LAYOUT = [
-    ['toplike', 'catalog:toplike:ljusring:vanster', { x: 64, y: 78, width: 210, widgetScale: 0.64, tlnRam: 'lila', tlnLevande: 'snurra', tlnTextStorlek: 100 }],
+    ['toplike', 'catalog:toplike:ljusring:vanster', { x: 64, y: 78, width: 210, widgetScale: 0.64, tlnRam: 'guld', tlnLevande: 'snurra', tlnTextStorlek: 100 }],
     ['topgift', 'catalog:topgift:premium:neon', { x: 262, y: 64, widgetScale: 0.56 }],
     ['streak', 'catalog:topstreak:design:2', { x: 296, y: 262, width: 116 }],
     ['paket', 'catalog:glovesnipe:pinkPrincess:pack:2', { x: 0, y: 300, width: 432 }],
     ['mvp', 'catalog:battlemvp:royal', { x: 76, y: 200 }],
-    ['fl50', 'catalog:fanlevel50:royal', { x: 18, y: 318, width: 156, fanl50Design: 'zeus', fanl50Mode: 'slideshow', fanl50Source: 'auto' }],
+    ['fl50', 'catalog:fanlevel50:royal', { x: 18, y: 318, width: 156, fanl50Design: 'royal', fanl50Mode: 'slideshow', fanl50Source: 'auto' }],
     ['gifter', 'catalog:gifterlevel:profile', { x: 80, y: 220, width: 270 }],
     ['fan', 'catalog:fanlevel:layout:ascend', { x: 66, y: 200 }],
-    ['guardian', 'catalog:guardianemblem:model:emerald', { x: 136, y: 280, width: 160, height: 228 }]
+    ['guardian', 'catalog:guardianemblem:1', { x: 136, y: 280, width: 160, height: 228 }]
   ];
+  // BILDERNA I DEMON (David 2026-12-03, "byt ut"): Fan Level 50 visar Fly Love-kortet, den enda av
+  // katalogens fyra designer utan en målad figur (Zeus, örnen och lejonen har en). Guardian visar
+  // guldmodellens första praktsteg, "Ram": vingar och ram utan hjorten och kristallerna. Bara demons
+  // val ändras; widgetarna och katalogen är desamma i studion.
   // Firanden och klipp byts mot nya widgetar vid nollställning, så att inget av dem (video, nivåtext,
   // utgångsanimation) ligger kvar över nästa steg.
   var NYA = { paket: 1, mvp: 1, gifter: 1, fan: 1, guardian: 1 };
-  // Top Like: ramarna som visas som alternativ, en i taget (alla 21 finns i studion).
-  var RAMAR = ['lila', 'regnbage', 'guld', 'virvel', 'turkos'];
   // Battle-paketet som spelas: Pink Princess. Startsidan skriver paketets namn i telefonen
   // (granskningen 2026-12-03, tionde varvet: ett paket som byttes mellan varven gick inte att namnge).
   var PAKET = 'pinkPrincess';
@@ -121,7 +123,8 @@
   var MAX_ZOOM = 2.1;
   // Guardian-emblemets banderoll och namn är bredare än widgetens ruta; med full zoom klipptes
   // "BESKYDDARE" vid telefonens kanter. Battle-paketets band ska stå i hela bredden.
-  var MAX_ZOOM_FOR = { guardian: 1.4, paket: 1.25, streak: 3 };
+  // Gifter Level Up fyllde allt från EXEMPEL till chatten (tolfte varvet); den står nu fritt med luft.
+  var MAX_ZOOM_FOR = { guardian: 1.4, paket: 1.25, streak: 3, gifter: 1.25 };
   var fokusNyckel = null, fokusTimers = [];
   function sattZoom(s, x, y) {
     var h = root.document.documentElement.style;
@@ -195,29 +198,25 @@
     [120, 500, 1300, 2600].forEach(function (ms) { fokusTimers.push(root.setTimeout(rikta, ms)); });
   }
 
-  // TOP LIKE: RAMARNA SNURRAR, OCH ALTERNATIVEN VISAS. Ramen snurrar med widgetens eget läge "Ramen
-  // snurrar" (tlnLevande), och var 1,6:e sekund byts den mot nästa ram i RAMAR — samma fält som
-  // studions egenskapspanel ändrar.
-  function ramar(pa) {
+  // TOP LIKE: RAMEN SNURRAR. Ramen snurrar med widgetens eget läge "Ramen snurrar" (tlnLevande).
+  // Tionde varvet bytte ram var 1,6:e sekund för att visa alternativen; tolfte varvet: då såg heron
+  // och kvällens 20:02 olika ut beroende på när man tittade. Nu står guldramen hela steget, och
+  // stegets text säger att studion har 21 ramar.
+  function ramar() {
     clearInterval(ramTimer); ramTimer = null;
-    var w = widget('toplike'); if (!w) return;
-    w.tlnRam = RAMAR[0];
-    if (!pa) return;
-    var i = 0;
-    ramTimer = setInterval(function () {
-      var x = widget('toplike'); if (!x || fokusNyckel !== 'toplike') { clearInterval(ramTimer); ramTimer = null; return; }
-      x.tlnRam = RAMAR[++i % RAMAR.length];
-      root.render();
-    }, 1600);
+    var w = widget('toplike'); if (w) w.tlnRam = 'guld';
   }
+
 
   // TOP GIFT VISAR GÅVAN FÖRST (elfte varvet). Kortet vänder sig för alltid mellan profilen och
   // gåvan (studio.css vyraFlipSmooth: profilen 0–43 % av varvet, gåvan 50–93 %), och varvet börjar på
   // profilen. I telefonen ska Lion synas när steget börjar, så demon lägger vändningens fas mitt i
-  // varvet. Varvets längd ändras när Lion-videons längd blivit känd (topgift-video.js förlänger sidan
-  // till hela uppspelningar), och VyraFlip skriver sin egen fas på noden vid varje gåva — därför en
-  // regel i demons stil, med varvets halva längd, som följer längden de första sekunderna. Bara
-  // vändningen flyttas; kortet fortsätter att vända efteråt. Regeln tas bort vid nästa steg.
+  // varvet. Telefonen skickar Lion utan gåvovideo (David 2026-12-03: gåvans ikon, inte videons
+  // beskurna lejonhuvud), så varvet är kortets egna 10 s och gåvosidan stod bara drygt 4 s. Demon
+  // ger varvet 16 s, så att varje sida står i ungefär 7 s. VyraFlip skriver sin egen fas på noden
+  // vid varje gåva, därför en regel i demons stil. Kortet fortsätter att vända efteråt, och regeln
+  // tas bort vid nästa steg.
+  var GAVA_VARV = 16;
   function gavaStil() {
     var d = root.document, s = d.querySelector('style[data-vyra-demo-gava]');
     if (!s) { s = d.createElement('style'); s.setAttribute('data-vyra-demo-gava', ''); (d.head || d.documentElement).appendChild(s); }
@@ -225,18 +224,8 @@
   }
   function gavosidanForst() {
     var w = widget('topgift'); if (!w) return;
-    var forsok = 0, langd = 0;
-    (function folj() {
-      var el = nod('topgift'), v = el && el.classList.contains('play') && el.querySelector('.vyra-flip');
-      if (v) {
-        var dur = parseFloat(root.getComputedStyle(v).animationDuration) || 10;
-        if (dur !== langd) {
-          langd = dur;
-          gavaStil().textContent = '.vyra-topgift[data-id="' + w.id + '"].play .vyra-flip{animation-delay:-' + (dur * 0.5).toFixed(2) + 's!important}';
-        }
-      }
-      if (++forsok < 80) root.setTimeout(folj, 50);
-    })();
+    gavaStil().textContent = '.vyra-topgift[data-id="' + w.id + '"].play .vyra-flip{animation-duration:' + GAVA_VARV +
+      's!important;animation-delay:-' + (GAVA_VARV / 2) + 's!important}';
   }
 
   // NOLLSTÄLL: varje steg på startsidan visar ett facit, inte en summa av allt som skickats sedan sidan

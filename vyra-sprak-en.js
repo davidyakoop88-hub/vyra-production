@@ -22,6 +22,9 @@
     'Avsnitt': 'Sections',
     'Widgetar': 'Widgets',
     'Pris': 'Pricing',
+    // Menyknappen i sidhuvudet på telefon (2026-12-03).
+    'Meny': 'Menu',
+    'Stäng menyn': 'Close menu',
     'Ett tema byter stil på hela skärmen': 'One theme restyles the whole screen',
     'Välj ett tema så får du allt på en gång: kameraram överst, spelet under och dina widgetar i samma stil. Varje del är ändå en egen widget som du kan flytta eller gömma.':
       'Pick a theme and you get everything at once: a camera frame on top, the game below and your widgets in the same style. Each part is still its own widget that you can move or hide.',
@@ -64,8 +67,8 @@
     'Varje like räknas på den som tryckte, och när någon går förbi byter raderna plats. Profilramen snurrar, och i studion väljer du bland 21 ramar.':
       'Every like counts for the person who tapped, and when someone passes, the rows swap places. The profile frame spins, and in the studio you pick from 21 frames.',
     '@sara skickar en Lion': '@sara sends a Lion',
-    'Top Gift tänds med namnet på den som skickade. Kortet vänder till Lion-gåvan, som spelas med TikToks egen animation.':
-      "Top Gift lights up with the name of the sender. The card flips to the Lion gift, played with TikTok's own animation.",
+    'Top Gift tänds med Lion-gåvan. Kortet visar gåvan med namnet på den som skickade den, och vänder sedan till hennes profilbild.':
+      'Top Gift lights up with the Lion gift. The card shows the gift with the name of the sender, then turns to her profile picture.',
     '@leo skickar Rose 18 gånger i rad': '@leo sends Rose 18 times in a row',
     'Top Streak visar den som skickar flest gåvor i rad, med gåvan bredvid. Siffran räknar upp så länge streaken håller.':
       'Top Streak shows who sends the most gifts in a row, with the gift next to them. The number counts up as long as the streak lasts.',

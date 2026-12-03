@@ -591,3 +591,53 @@ body.natt-startsida .telefon-match .telefon-person{opacity:.12}
 @media (max-width:900px) and (prefers-reduced-motion:reduce){
   body.natt-startsida .steg-rad{transition:none}
 }
+
+/* ---- Davids beslut 2026-12-03: telefonen på första skärmen och en meny på telefon ---- */
+/* Sidhuvudet på telefon: loggan, Logga in och en menyknapp. Länkarna (Widgetar, Gaming, Action &
+   Event, Pris) är desamma som på dator och fälls ut under sidhuvudet tillsammans med SV | EN
+   (landing-natt.js). Varje rad är en hel tumbredd hög. "Testa 3 dagar gratis" står direkt under
+   rubriken i heron, så den dubbla knappen i sidhuvudet tas bort på telefon. */
+body.natt-startsida :is(.natt-logga, .natt-meny-knapp, .natt-meny-sprak){display:none}
+@media (max-width:900px){
+  body.natt-startsida .natt-topp{padding:0 12px 0 16px}
+  body.natt-startsida .natt-logga{display:flex;align-items:center;min-height:var(--natt-tryckyta);margin-right:auto}
+  body.natt-startsida .natt-logga img{display:block;height:22px;width:auto}
+  body.natt-startsida .natt-logga:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:4px;border-radius:2px}
+  body.natt-startsida .natt-topp > .sprakval-hornet,
+  body.natt-startsida .natt-topp .natt-topp-prova{display:none}
+  body.natt-startsida .natt-meny-knapp{display:grid;place-items:center;flex:0 0 auto;width:var(--natt-tryckyta);height:var(--natt-tryckyta);padding:0;
+    border:0;border-radius:var(--natt-radie-knapp);color:var(--natt-text);background:var(--natt-knapp);box-shadow:var(--natt-knapp-skugga);cursor:pointer}
+  body.natt-startsida .natt-meny-knapp:focus-visible{outline:2px solid var(--natt-neon-ljus);outline-offset:3px}
+  body.natt-startsida .natt-topp.meny-oppen .natt-nav{display:flex;flex-direction:column;gap:2px;position:absolute;top:60px;left:12px;right:12px;margin:0;padding:8px;
+    font-size:var(--natt-text-lg);background:var(--natt-panel);box-shadow:var(--natt-panel-skugga);border-radius:var(--natt-radie-panel)}
+  body.natt-startsida .natt-topp.meny-oppen .natt-nav a{display:flex;align-items:center;min-height:var(--natt-tryckyta);padding:0 14px;
+    border-radius:var(--natt-radie-md);color:var(--natt-text)}
+  body.natt-startsida .natt-topp.meny-oppen .natt-nav a:active{background:var(--natt-vald)}
+  body.natt-startsida .natt-topp.meny-oppen .natt-meny-sprak{display:inline-flex;align-self:flex-start;margin:6px 6px 2px}
+  body.natt-startsida .natt-meny-sprak button{display:inline-flex;align-items:center;min-height:var(--natt-tryckyta);padding:0 16px;box-sizing:border-box}
+}
+
+/* Heron på telefon: rubriken, "Testa 3 dagar gratis" med villkoren och telefonen med widgeten som
+   spelar ryms på första skärmen, också på 390 × 664 (framsida-konto-yta.browser.test.js, F33).
+   Loggan står i sidhuvudet. Rubriken "En kväll med VYRA" och dess ingress läses av skärmläsare och
+   ligger kvar som ankare (#kvallen) precis ovanför telefonen; att widgetarna är riktiga och resten
+   exempel står i telefonen (EXEMPEL och widgetens namn). Ingressen om VYRA kommer efter stegen.
+   Heron byter till kvällens steg när stegraden rullas fram (landing-telefon.js).
+   Ingressen står först i DOM:en men sist på skärmen, så webbläsarens rullningsankare valde den: när
+   stegraden bytte höjd mellan stegen höll webbläsaren ingressen still och telefonen hoppade upp till
+   40 px. Ingressen får därför aldrig vara ankare. */
+@media (max-width:900px){
+  body.natt-startsida .hero-text{display:contents}
+  body.natt-startsida :is(.hero-marke, .hero .eyebrow, .hero-se, .hero-funkar, .vidare){display:none}
+  body.natt-startsida .hero h1{grid-row:1;margin:70px 0 0;font-size:32px}
+  body.natt-startsida .hero h1 span{display:block}
+  body.natt-startsida .hero-erbjudande{grid-row:2;margin:14px 0 0}
+  body.natt-startsida .hero .hero-cta{margin:0 0 8px}
+  body.natt-startsida .hero-villkor{line-height:1.35;row-gap:2px}
+  body.natt-startsida .steg-rubrik{grid-row:3;position:relative;height:0;margin:0;padding:0;scroll-margin-top:12px}
+  body.natt-startsida .steg-rubrik > *{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body.natt-startsida .hero-mobil-scen{grid-row:4;margin-top:10px}
+  body.natt-startsida .steg-prickar{grid-row:5}
+  body.natt-startsida .steg-rad{grid-row:6}
+  body.natt-startsida .hero .lead{grid-row:7;margin:28px 0 0;overflow-anchor:none}
+}

@@ -117,6 +117,7 @@
   --natt-flikrad-hojd: 64px;
   --natt-flyt-luft: 12px;
   --natt-sidhuvud-hojd: 52px;     /* studions sidhuvud på datorn (OFFLINE … Anslut TikTok) */
+  --natt-tryckyta: 48px;          /* minsta höjd för ett tumtryck: menyknappen och menyns rader på telefon */
   /* Toasten: ljusare än korten den flyter över, så att den läses som ett meddelande. Platt, inte
      knapparnas gradient — den ska inte se tryckbar ut (beslut 4). */
   --natt-toast-yta: #221c27;

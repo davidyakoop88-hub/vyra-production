@@ -220,6 +220,106 @@ test('F33 · på telefon visar första skärmen produkten — bilden börjar på
   assert.deepEqual(brott, [], 'första skärmen på telefon:\n  ' + brott.join('\n  '));
 });
 
+// DAVID 2026-12-03 ("fixa så de syns"): på iPhone 14 (390 × 664) började telefonen under första
+// skärmen — man såg rubrik och text men aldrig en widget utan att rulla. Nu ska rubriken, knappen
+// "Testa 3 dagar gratis" och telefonen med en widget som spelar stå på första skärmen. Utan
+// reducerad rörelse, så att heron spelar som för en besökare.
+test('F33b · på 390 × 664 och 360 × 740 syns rubriken, Testa 3 dagar gratis och en widget som spelar i telefonen',
+  { skip, timeout: 150000 }, async () => {
+  const brott = [];
+  for (const vy of [{ width: 390, height: 664 }, { width: 360, height: 740 }]) {
+    const context = await browser.newContext({ viewport: vy });
+    const page = await context.newPage();
+    try {
+      await page.route(/tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
+      await page.goto(`${rigg.bas}/index.html`, { waitUntil: 'load' });
+      // Heron går live när demoramen svarat att widgeten syns (landing-telefon.js gaLive).
+      await page.waitForFunction(() => /LIVE/.test(document.querySelector('[data-telefon-status]').textContent), null, { timeout: 60000, polling: 200 });
+      await page.waitForTimeout(1500);
+      const m = await page.evaluate(() => {
+        const r = s => document.querySelector(s).getBoundingClientRect();
+        const ram = document.querySelector('[data-telefon-ram]'), d = ram.contentDocument, rr = ram.getBoundingClientRect();
+        const k = rr.width / d.documentElement.clientWidth;
+        const w = [...d.querySelectorAll('.canvas > .widget')].find(x => x.getClientRects().length && getComputedStyle(x).display !== 'none' && +getComputedStyle(x).opacity > 0.5);
+        const wb = w && w.getBoundingClientRect();
+        return { y: scrollY, h1: Math.round(r('.hero h1').bottom), knapp: Math.round(r('.hero [data-prova-gratis]').bottom),
+          bildT: Math.round(r('.hero-mobil').top), bildB: Math.round(r('.hero-mobil').width),
+          widget: wb ? { top: Math.round(rr.top + wb.top * k), bottom: Math.round(rr.top + wb.bottom * k) } : null };
+      });
+      const vid = `${vy.width}×${vy.height}`;
+      if (m.y !== 0) brott.push(`${vid}: sidan rullade av sig själv (${m.y})`);
+      if (m.h1 > vy.height) brott.push(`${vid}: rubriken slutar på y=${m.h1}, under första skärmen`);
+      if (m.knapp > vy.height) brott.push(`${vid}: Testa 3 dagar gratis slutar på y=${m.knapp}, under första skärmen`);
+      if (m.bildB < 200) brott.push(`${vid}: telefonen är ${m.bildB} px bred (minst 200)`);
+      if (!m.widget) brott.push(`${vid}: ingen widget syns i telefonen`);
+      else if (m.widget.top < m.bildT || m.widget.bottom > vy.height) brott.push(`${vid}: widgeten står på y=${m.widget.top}–${m.widget.bottom}, inte inom första skärmen`);
+    } finally { await context.close() }
+  }
+  assert.deepEqual(brott, [], 'första skärmen på telefon:\n  ' + brott.join('\n  '));
+});
+
+// DAVID 2026-12-03: sidhuvudet på telefon har loggan och en menyknapp som öppnar samma länkar som
+// på dator (Widgetar, Gaming, Action & Event, Pris), med tumvänliga träffytor. Logga in är orörd.
+test('F33c · menyn på telefon: samma länkar som på dator, tumvänliga, och den stänger sig', { skip, timeout: 120000 }, async () => {
+  const dator = await sidan({ width: 1440, height: 900 });
+  let lankarDator;
+  try {
+    lankarDator = await dator.page.evaluate(() => [...document.querySelectorAll('.natt-nav a')].filter(a => a.getClientRects().length).map(a => [a.getAttribute('href'), a.textContent]));
+    assert.deepEqual(lankarDator.map(l => l[0]), ['#kvallen', '#gaming', '#kedja', '#pris']);
+    assert.equal(await dator.page.locator('[data-natt-meny]').isVisible(), false, 'menyknappen syns på dator');
+  } finally { await dator.context.close() }
+
+  for (const vy of [{ width: 390, height: 664 }, { width: 360, height: 740 }]) {
+    const { context, page } = await sidan(vy);
+    const vid = `${vy.width}×${vy.height}`;
+    try {
+      const knapp = page.locator('[data-natt-meny]');
+      assert.ok(await knapp.isVisible(), `${vid}: menyknappen syns inte`);
+      assert.ok(await page.locator('.natt-logga img').isVisible(), `${vid}: loggan syns inte i sidhuvudet`);
+      assert.ok(await page.locator('.natt-topp .topp-logga-in').isVisible(), `${vid}: Logga in syns inte i sidhuvudet`);
+      const kb = await knapp.boundingBox();
+      assert.ok(kb.width >= 44 && kb.height >= 44, `${vid}: menyknappen är ${kb.width} × ${kb.height} px`);
+      assert.equal(await knapp.getAttribute('aria-expanded'), 'false');
+      assert.equal(await page.locator('#natt-meny a').first().isVisible(), false, `${vid}: länkarna syns innan menyn öppnats`);
+
+      await knapp.click();
+      assert.equal(await knapp.getAttribute('aria-expanded'), 'true');
+      const m = await page.evaluate(() => ({
+        lankar: [...document.querySelectorAll('#natt-meny a')].filter(a => a.getClientRects().length).map(a => {
+          const b = a.getBoundingClientRect(); return { href: a.getAttribute('href'), text: a.textContent, h: b.height, w: b.width, inne: b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth };
+        }),
+        sprak: [...document.querySelectorAll('#natt-meny [data-sprakval] button')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect().height)
+      }));
+      assert.deepEqual(m.lankar.map(l => [l.href, l.text]), lankarDator, `${vid}: menyn har andra länkar än datorns`);
+      for (const l of m.lankar) {
+        assert.ok(l.h >= 44 && l.w >= 200, `${vid}: "${l.text}" är ${l.w} × ${l.h} px — för litet för en tumme`);
+        assert.ok(l.inne, `${vid}: "${l.text}" står utanför skärmen`);
+      }
+      assert.equal(m.sprak.length, 2, `${vid}: SV | EN saknas i menyn`);
+      assert.ok(m.sprak.every(h => h >= 44), `${vid}: SV | EN är ${m.sprak.join(' och ')} px höga`);
+
+      // Esc stänger och lämnar markören på knappen.
+      await page.keyboard.press('Escape');
+      assert.equal(await knapp.getAttribute('aria-expanded'), 'false', `${vid}: Esc stängde inte menyn`);
+      assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-natt-meny')), true);
+      // Ett tryck på en länk tar en dit och stänger menyn.
+      await knapp.click();
+      await page.click('#natt-meny a[href="#pris"]');
+      // Sidan rullar mjukt (styles.css scroll-behavior): vänta tills Pris står still.
+      await page.waitForFunction(() => Math.abs(document.querySelector('#pris').getBoundingClientRect().top) < 80, null, { timeout: 8000, polling: 100 }).catch(() => {});
+      const efter = await page.evaluate(() => ({ oppen: document.querySelector('[data-natt-meny]').getAttribute('aria-expanded'), hash: location.hash,
+        pris: Math.round(document.querySelector('#pris').getBoundingClientRect().top) }));
+      assert.equal(efter.oppen, 'false', `${vid}: menyn stod kvar efter ett tryck på Pris`);
+      assert.equal(efter.hash, '#pris');
+      assert.ok(Math.abs(efter.pris) < 80, `${vid}: Pris står på y=${efter.pris} efter trycket`);
+      // Logga in öppnar fortfarande inloggningen.
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.click('.natt-topp .topp-logga-in');
+      await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'loginEmail', null, { timeout: 5000 });
+    } finally { await context.close() }
+  }
+});
+
 // GRANSKNINGEN 2026-11-09: sidans enda stora knapp var "Logga in" — "Skapa konto" en flik bredvid,
 // "3 dagar gratis" bara text, och efter exemplen längst ner fanns ingen knapp alls. Två knappar
 // "Skapa konto — 3 dagar gratis" (prisrutan och sidans slut) går genom SAMMA kort: de byter till
@@ -235,7 +335,10 @@ test('F34 · "Testa 3 dagar gratis" i erbjudandet och längst ner leder till reg
         const knappar = await page.$$('[data-prova-gratis]');
         assert.ok(knappar.length >= 2, `${vy.width}: ${knappar.length} knappar — en i prisrutan och en längst ner`);
         assert.ok(await page.$('[data-hero-pris] [data-prova-gratis]'), 'prisrutan saknar knappen');
-        const knapp = vilken === 'forsta' ? knappar[0] : knappar[knappar.length - 1];
+        // Den första SYNLIGA: på telefon står knappen i heron, inte i sidhuvudet (David 2026-12-03).
+        const synliga = [];
+        for (const k of knappar) if (await k.isVisible()) synliga.push(k);
+        const knapp = vilken === 'forsta' ? synliga[0] : knappar[knappar.length - 1];
         await knapp.scrollIntoViewIfNeeded();
         assert.match(await knapp.innerText(), /3 dagar gratis/);
         await knapp.click();

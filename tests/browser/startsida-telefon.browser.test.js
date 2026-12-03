@@ -47,6 +47,7 @@ test('20:14 i kvällen: Lion från @sara tänder Top Gift med hennes namn, och b
   const { ctx, page, fel } = await oppna({ lugn: true });
   try {
     assert.equal(await page.locator('[data-telefon-gava-knapp], .telefon-prova').count(), 0, 'en provgåva-knapp står kvar');
+    const gavovideo = []; page.on('request', r => { if (/tiktokcdn\.com/.test(r.url())) gavovideo.push(r.url()); });
     await tillSteg(page, 'topgift');
     const demo = page.frame({ url: /demo=1/ });
     assert.ok(demo, 'demoramen laddades inte');
@@ -60,6 +61,11 @@ test('20:14 i kvällen: Lion från @sara tänder Top Gift med hennes namn, och b
     // Widgetens namn står bredvid EXEMPEL (designen har en krona i stället för rubriken), och
     // stegets chattrad står kvar medan vanliga repliker rullar förbi (granskningen, tionde varvet).
     assert.equal(await page.evaluate(() => document.querySelector('[data-telefon-widget]').textContent), 'Top Gift');
+    // Lion visas med TikToks gåvoikon, inte med gåvovideons beskurna lejonhuvud (David 2026-12-03).
+    assert.deepEqual(await demo.evaluate(() => ({
+      ikon: [...document.querySelectorAll('.vyra-topgift img')].some(i => /8371_Lion\.png/.test(i.getAttribute('src') || '')),
+      video: !!document.querySelector('.vyra-topgift .vyra-topgift-video') })), { ikon: true, video: false });
+    assert.deepEqual(gavovideo, [], 'telefonen hämtade Lion-gåvans video');
     // Chatten rymmer fyra rader och får en ny var 1,9:e sekund: efter 10 s har raden passerat toppen.
     await page.waitForTimeout(10000);
     assert.match(await page.evaluate(() => document.querySelector('[data-telefon-chatt]').textContent), /@sara skickade Lion/,
@@ -137,6 +143,30 @@ test('telefon: telefonen, prickarna och stegraden ryms på 390 × 664 med luft o
     assert.ok(m.hojd <= 664 - 16 - 8, `telefon + knappar + prickar + stegrad är ${m.hojd} px — ryms inte med 16 px ovanför och 8 px under på 664`);
     assert.ok(m.bredd >= 200, `telefonen är ${m.bredd} px bred (minst 200)`);
     assert.ok(m.prickarSyns, 'prickarna står inte mellan telefonen och stegraden');
+  } finally { await ctx.close() }
+});
+
+// GRANSKNINGEN 2026-12-03, tolfte varvet: i 20:30/20:35 stod telefonen 40–60 px högre än i de andra
+// stegen. Felet låg i sidan, inte i skärmdumparna: ingressen står först i DOM:en men under stegraden
+// på skärmen, webbläsarens rullningsankare valde den, och när raden bytte höjd mellan stegen höll
+// webbläsaren ingressen still och flyttade telefonen. Sidan får aldrig rulla av sig själv när man
+// sveper mellan stegen.
+test('telefon: telefonen står still medan man sveper mellan kvällens steg', { skip, timeout: 120000 }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  try {
+    const page = await ctx.newPage();
+    await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
+    await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
+    await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+    await page.evaluate(() => { const r = document.querySelector('.hero-mobil').getBoundingClientRect(); scrollBy({ top: r.top - 12, behavior: 'instant' }); });
+    await page.waitForTimeout(600);
+    const lagen = [];
+    for (const s of ['toplike', 'paket', 'mvp', 'obs', 'guardian', 'streak']) {
+      await page.evaluate(s => { const rad = document.querySelector('[data-steg-rad]'), e = document.querySelector(`[data-steg="${s}"]`); rad.scrollTo({ left: e.offsetLeft - rad.offsetLeft - 16, behavior: 'instant' }); }, s);
+      await page.waitForTimeout(900);
+      lagen.push([s, await page.evaluate(() => Math.round(document.querySelector('.hero-mobil').getBoundingClientRect().top))]);
+    }
+    assert.deepEqual(lagen.filter(([, y]) => y !== 12), [], `telefonens överkant flyttade sig: ${JSON.stringify(lagen)}`);
   } finally { await ctx.close() }
 });
 

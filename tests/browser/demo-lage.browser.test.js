@@ -36,7 +36,7 @@ const lagring = page => page.evaluate(() => JSON.stringify({ l: Object.entries(l
 // Kvällens steg som startsidan skickar dem (landing-telefon.js), vad som ska synas och vilket namn.
 const STEG = [
   ['toplike', [['likes', { lista: [['sara', 420], ['leo', 380], ['elin', 300]] }]], '.vyra-toplike', /sara/],
-  ['topgift', [['gava', { namn: 'sara', gava: 'Lion', video: true }]], '.vyra-topgift', /sara/],
+  ['topgift', [['gava', { namn: 'sara', gava: 'Lion' }]], '.vyra-topgift', /sara/],
   ['streak', [['gava', { namn: 'leo', gava: 'Rose', antal: 18 }]], '.vyra-streak', /leo/],
   ['paket', [['battle', { status: 'start', id: 'prov-match-1' }]], '.battle-pack-full', null],
   ['mvp', [['battle', { status: 'start', id: 'prov-match-2', kvar: 20 }], ['gava', { namn: 'leo', gava: 'Galaxy', antal: 3 }],
@@ -100,6 +100,15 @@ test('demon tänder en widget per händelse och rör varken kundens lagring elle
       if (widget === 'topgift') {
         const fram = await demo.evaluate(() => { const f = document.querySelector('.vyra-topgift .vyra-flip'); return f ? new DOMMatrix(getComputedStyle(f).transform).m11 : null; });
         assert.ok(fram !== null && fram < -0.5, `Top Gift visar inte gåvosidan när Lion landat (m11 = ${fram})`);
+        // Gåvosidan är TikToks Lion-ikon, inte gåvovideons beskurna lejonhuvud (David 2026-12-03).
+        const sida = await demo.evaluate(() => ({ ikon: [...document.querySelectorAll('.vyra-topgift img')].map(i => i.getAttribute('src')).filter(s => /8371_Lion\.png/.test(s)).length,
+          video: !!document.querySelector('.vyra-topgift.tgv-aktiv, .vyra-topgift .vyra-topgift-video') }));
+        assert.equal(sida.ikon, 1, 'Top Gift visar inte Lion-ikonen');
+        assert.equal(sida.video, false, 'Top Gift spelar gåvovideon i telefonen');
+        // Varvet är 16 s i demon: gåvosidan står kvar en stund, inte drygt 4 s som kortets egna 10 s.
+        await demo.waitForTimeout(4000);
+        const kvar = await demo.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.vyra-topgift .vyra-flip')).transform).m11);
+        assert.ok(kvar < -0.5, `Top Gift vände till profilen efter några sekunder (m11 = ${kvar})`);
       }
       // CENTRERAD (elfte varvet: Top Like och Top Streak stod till vänster om mitten). När zoomen
       // landat ska det som syns av widgeten — text, bilder, video — stå mitt i ramen i sidled.
