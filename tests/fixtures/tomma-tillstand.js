@@ -58,7 +58,7 @@ const TOMMA = {
     kalla: 'overview-premium.js',
   },
   'hem-widgetar': {
-    text: 'Overlayn är tom. Välj en design i galleriet, så hamnar den här och i OBS-länken.',
+    text: 'Här hamnar designerna du väljer i galleriet. Du ser också om var och en syns i sändningen.',
     kalla: 'overview-premium.js',
   },
   // 'oversikt-puls' STOD har till 2026-10-10: LIVE-PULS-kortet ar borttaget pa Davids ord.

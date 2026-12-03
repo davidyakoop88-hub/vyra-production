@@ -70,7 +70,7 @@ test('demon kör de riktiga widgetarna och rör varken kundens lagring eller API
   assert.match(syns.podium, /sara/); assert.match(syns.podium, /29\s?999/);
   assert.match(syns.senaste, /kim/i); assert.match(syns.senaste, /rose/i);
   assert.match(syns.kampanj, /Lion/);
-  assert.equal(syns.mal, 61200 + 29999 + 5, 'diamantmålet räknades inte upp');
+  assert.equal(syns.mal, 29999 + 5, 'diamantmålet räknades inte upp');
   assert.ok(syns.fan, 'Fan Level Up ritades inte');
   assert.equal(syns.senasteDold, false);
 

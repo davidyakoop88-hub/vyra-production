@@ -22,18 +22,16 @@
     'Avsnitt': 'Sections',
     'Widgetar': 'Widgets',
     'Pris': 'Pricing',
-    'Gaming overlay,': 'Gaming overlay,',
-    'hela paketet': 'the whole package',
+    'Ett tema byter stil på hela skärmen': 'One theme restyles the whole screen',
     'Välj ett tema så får du allt på en gång: kameraram överst, spelet under och dina widgetar i samma stil. Varje del är ändå en egen widget som du kan flytta eller gömma.':
       'Pick a theme and you get everything at once: a camera frame on top, the game below and your widgets in the same style. Each part is still its own widget that you can move or hide.',
     'Teman': 'Themes',
     'Storstad': 'Big City',
     'Pixelvärld': 'Pixel World',
     'Militär': 'Military',
-    'Tretton teman finns i studion. Temanas namn är VYRA:s egna; VYRA har ingen koppling till spelen de är inspirerade av.':
-      'The studio has thirteen themes. The theme names are VYRA’s own; VYRA has no connection to the games that inspired them.',
-    'En gåva,': 'One gift,',
-    'fyra saker händer': 'four things happen',
+    'Temanas namn är VYRA:s egna; VYRA har ingen koppling till spelen de är inspirerade av.':
+      'The theme names are VYRA’s own; VYRA has no connection to the games that inspired them.',
+    'En Galaxy startar fyra saker': 'One Galaxy starts four things',
     'I Action & Event bestämmer du vad en gåva startar. Så här kan en Galaxy vara inställd, i den ordning det sker.':
       'In Action & Event you decide what a gift starts. This is how a Galaxy could be set up, in the order it happens.',
     'När någon skickar': 'When someone sends',
@@ -74,7 +72,7 @@
     'Säg något …': 'Say something …',
     'Prova själv': 'Try it yourself',
     'Prova själv:': 'Try it yourself:',
-    '15 USD i månaden, efter tre gratis dagar': '15 USD a month, after three free days',
+    'Tre dagar gratis. Sedan 15 USD i månaden.': 'Three days free. Then 15 USD a month.',
     'Säg upp innan provperioden slutar, så dras ingenting. Funkar med OBS, Streamlabs och TikTok LIVE Studio.':
       'Cancel before the trial ends and nothing is charged. Works with OBS, Streamlabs and TikTok LIVE Studio.',
     'Nej, allt sker i webbläsaren. VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':

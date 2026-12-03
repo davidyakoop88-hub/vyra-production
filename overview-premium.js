@@ -83,7 +83,7 @@ function hemRegler(ae) {
 function hemWidgetar() {
   const alla = Array.isArray(state.widgets) ? state.widgets : [];
   if (!alla.length) {
-    return `<p class="hem-tom" data-tom="hem-widgetar">Overlayn är tom. Välj en design i galleriet, så hamnar den här och i OBS-länken.</p>`;
+    return `<p class="hem-tom" data-tom="hem-widgetar">Här hamnar designerna du väljer i galleriet. Du ser också om var och en syns i sändningen.</p>`;
   }
   const namn = w => { try { return typeof liveLayerName === 'function' ? liveLayerName(w) : (w.name || w.type) } catch (_) { return w.name || w.type || 'Widget' } };
   const rader = alla.slice(0, 8).map(w => `<li class="${w.hidden ? 'dold' : ''}"><b>${hemEsc(namn(w))}</b><span>${w.hidden ? 'Dold i sändningen' : 'Syns i sändningen'}</span></li>`);
@@ -141,25 +141,31 @@ window.VyraPremiumHome = home = function () {
 
   let rubrik, text, cta;
   if (live) {
-    rubrik = `Du är live${namn ? ',<br>' + hemEsc(namn) : ''}`;
+    // Granskningen 2026-12-03: alla rubriker följde samma formel (hälsning, komma, radbrytning,
+    // namn). Live är nu bara det som gäller, på en rad; hälsningen offline står också på en rad.
+    rubrik = 'Du är live';
     text = `${synliga ? `${synliga} ${synliga === 1 ? 'widget syns' : 'widgetar syns'} i sändningen.` : 'Inga widgetar syns i sändningen just nu.'} Provgåvor är avstängda tills du slutar sända.`;
     cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="extra:liveControl">Öppna LIVE-kontroll</button><p>Där ser du varje händelse och vad den startade.</p>`;
   } else if (!widgetAntal) {
-    rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
-    text = 'Overlayn är tom. Välj en design i galleriet, lägg overlay-länken i OBS, så syns den i din nästa LIVE.';
+    rubrik = `${hemEsc(halsning)}${namn ? ', ' + hemEsc(namn) : ''}`;
+    // "Overlay tom" sägs EN gång, i kopplingsraden nedan. Ingressen säger vad man gör åt det.
+    text = 'Välj en design i galleriet och lägg overlay-länken i OBS, så syns den i din nästa LIVE.';
     cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="view:overlay">Öppna galleriet</button><p>Över hundra designer: topplistor, mål, notiser och effekter.</p>`;
   } else {
     // Gåvorna kommer via molnet även utan VYRA Desktop (startsidan: Desktop behövs bara för
     // OBS-scenstyrning, Stream Deck och backup). Därför är nästa steg TikTok, inte en nedladdning;
     // Desktop erbjuds i kopplingsraden nedan.
-    rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
+    rubrik = `${hemEsc(halsning)}${namn ? ', ' + hemEsc(namn) : ''}`;
     text = `Overlayn har ${widgetAntal} ${widgetAntal === 1 ? 'widget' : 'widgetar'}. Starta LIVE:n i TikTok, så hämtar VYRA gåvorna därifrån.`;
     cta = tiktok
       ? `<button type="button" class="hem-knapp rosa stor" data-hem-ga="extra:liveControl">Öppna LIVE-kontroll</button><p>Där ser du att gåvorna kommer fram.</p>`
       : `<button type="button" class="hem-knapp rosa stor" data-hem-anslut>Anslut TikTok</button><p>Kontot du går live med.</p>`;
   }
 
-  const telefon = live ? '' : `<div class="hem-telefon" aria-hidden="true"><div class="hem-telefon-skal"><div class="hem-skarm">
+  // Under LIVE tar "Just nu" telefonens plats bredvid hälsningen: det är det man vill se medan man
+  // sänder, och högerhalvan stod annars tom.
+  const justNu = `<section class="hem-panel hem-nu"><div class="hem-rubrik"><h3>Just nu</h3><span>Senaste först</span></div><div data-hem-flode>${hemFlode()}</div></section>`;
+  const telefon = live ? justNu : `<div class="hem-telefon" aria-hidden="true"><div class="hem-telefon-skal"><div class="hem-skarm">
       <iframe data-hem-ram data-src="studio.html?overlay=1&amp;demo=1" title="Exempel på VYRA:s widgetar" tabindex="-1"></iframe>
       <span class="hem-telefon-etikett">EXEMPEL</span></div></div></div>`;
 
@@ -181,7 +187,6 @@ window.VyraPremiumHome = home = function () {
   ${live ? '' : hemNytt()}
   <div class="hem-rutnat">
     <div class="hem-kol">
-      ${live ? `<section class="hem-panel"><div class="hem-rubrik"><h3>Just nu</h3><span>Senaste först</span></div><div data-hem-flode>${hemFlode()}</div></section>` : ''}
       <section class="hem-panel card alltime" data-alltime>
         <div class="hem-rubrik alltime-head">
           <h3>Din historik</h3>

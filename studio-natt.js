@@ -86,11 +86,10 @@
     const gammaltNytt = vy.querySelector('.hem-nytt'), nyttNytt = t.content.querySelector('.hem-nytt');
     if (gammaltNytt) gammaltNytt.remove();
     if (nyttNytt) nyTopp.after(nyttNytt);
-    const panel = n => n && n.closest('.hem-panel');
-    const gammalFlode = panel(vy.querySelector('[data-hem-flode]')), nyFlode = panel(t.content.querySelector('[data-hem-flode]'));
-    if (gammalFlode) gammalFlode.remove();
-    const kol = vy.querySelector('.hem-rutnat .hem-kol');
-    if (nyFlode && kol) kol.prepend(nyFlode);
+    // "Just nu" ligger sedan 2026-12-03 i toppen (bredvid hälsningen under LIVE), så det följer med
+    // toppen ovan. Står det kvar en panel i rutnätet från en äldre ritning tas den bort.
+    const gammalFlode = vy.querySelector('.hem-rutnat [data-hem-flode]');
+    if (gammalFlode && gammalFlode.closest('.hem-panel')) gammalFlode.closest('.hem-panel').remove();
     telefon();
     desktopPaHem();
   }
@@ -113,7 +112,9 @@
     const ram = document.querySelector('#view [data-hem-ram]');
     if (!ram || e.origin !== location.origin || e.source !== ram.contentWindow || !e.data || !e.data.vyraDemoRedo) return;
     const skicka = (d, ms) => setTimeout(() => { if (ram.isConnected) ram.contentWindow.postMessage(Object.assign({ vyraDemo: 'gava' }, d), location.origin); }, ms);
-    skicka({ namn: 'sara', gava: 'Rose', antal: 12 }, 300);
+    // Samma tre gåvor som startsidans stillbild: topplistan 29 999 + 3 000 + 1 000 och diamantmålet
+    // (som börjar på 0 i demon) 33 999 — siffrorna går ihop.
+    skicka({ namn: 'sara', gava: 'Lion', antal: 1 }, 300);
     skicka({ namn: 'leo', gava: 'Galaxy', antal: 3 }, 1400);
     skicka({ namn: 'mira', gava: 'Galaxy', antal: 1 }, 2600);
   });
@@ -208,9 +209,24 @@
     }).catch(() => {});
   }
 
+  // PROFILBOKSTAVEN i sidomenyn stod som "AV" ur studio.html och ändrades aldrig, medan Hem visade
+  // första bokstaven i namnet ("S" för Streamer). Bägge läser nu samma namn: det som står i
+  // #userName (studio.js och account-profile.js skriver det). Inloggningen rörs inte — bokstaven
+  // följer bara texten som redan visas.
+  function profilbokstav() {
+    const namn = document.getElementById('userName');
+    const ruta = document.querySelector('aside .user > i');
+    if (!namn || !ruta) return;
+    const t = (namn.textContent || '').trim();
+    const bokstav = (t && t !== 'Konto' ? t : 'V').charAt(0).toUpperCase();
+    if (ruta.textContent !== bokstav) ruta.textContent = bokstav;
+    if (!ruta.hasAttribute('aria-hidden')) ruta.setAttribute('aria-hidden', 'true');
+  }
+
   /* ---- Uppstart ------------------------------------------------------------------------------ */
   function efterRender() {
     lagesrad();
+    profilbokstav();
     telefon();
     desktopPaHem();
     if (SMAL.matches) { flikrad(); markeraFlik(); }
@@ -223,6 +239,8 @@
     new MutationObserver(markeraFlik).observe(rot, { attributes: true, attributeFilter: ['class'] });
     const aside = document.querySelector('body>aside');
     if (aside) new MutationObserver(markeraFlik).observe(aside, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    const anvandare = document.getElementById('userName');
+    if (anvandare && window.MutationObserver) new MutationObserver(profilbokstav).observe(anvandare, { childList: true, characterData: true, subtree: true });
     if (SMAL.addEventListener) SMAL.addEventListener('change', efterRender);
     addEventListener('vyra-live-tillstand', liveAndrat);
     setInterval(() => { if (!document.hidden) liveAndrat(); }, 5000);

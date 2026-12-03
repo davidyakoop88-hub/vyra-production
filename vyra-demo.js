@@ -14,10 +14,15 @@
 
   // Overlayns koordinater är 432 × 768 (9:16, som en TikTok-skärm); i en 540 × 960-ruta ritas allt
   // 1,25 gånger större. Startsidan skalar ner rutan till telefonen. Uppmätt med skärmdumpar.
+  //
+  // SIFFRORNA GÅR IHOP (granskningen 2026-12-03). Diamantmålet börjar på 0, inte på en påhittad
+  // startsumma: då är målet exakt summan av gåvorna som topplistan visar, även i stillbilden vid
+  // reducerad rörelse. Podiet ligger 14 px in (förut 2, så tvåans pall gick utanför telefonen) och
+  // kampanjen fick 192 i stället för 160 i bredd, så att dess rader går att läsa i telefonen.
   var LAYOUT = [
-    ['catalog:socialgoal:diamonds:diamond-rail:landscape', { x: 16, y: 64, width: 400, goalTarget: 500000, goalCurrent: 61200 }],
-    ['catalog:pgpodium:none', { x: 2, y: 168, width: 250 }],
-    ['catalog:giftcampaign:fokus:portrait', { x: 266, y: 182, width: 160 }],
+    ['catalog:socialgoal:diamonds:diamond-rail:landscape', { x: 16, y: 64, width: 400, goalTarget: 500000, goalCurrent: 0 }],
+    ['catalog:pgpodium:none', { x: 14, y: 168, width: 200 }],
+    ['catalog:giftcampaign:fokus:portrait', { x: 232, y: 170, width: 192 }],
     ['catalog:lastx:card', { x: 16, y: 404, width: 400 }],
     ['catalog:fanlevel:layout:ascend', { x: 66, y: 220 }]
   ];
@@ -29,11 +34,13 @@
   var lopnr = 0;
 
   // Målen räknas på servern i en riktig sändning (goal-runtime). Demon når inte servern, så den
-  // räknar upp diamantmålet här, i minnet, med samma summa som servern hade lagt till.
+  // räknar upp diamantmålet här, i minnet, med samma summa som servern hade lagt till. Servern
+  // stannar inte vid målet, och det gör inte demon heller — annars skulle målet efter ett antal
+  // lejon visa mindre än topplistan.
   function maletUpp(diamanter) {
     var andrat = false;
     state.widgets.forEach(function (w) {
-      if (w.type === 'templateSocialGoal' && w.goalKind === 'diamonds') { w.goalCurrent = Math.min(w.goalTarget, (+w.goalCurrent || 0) + diamanter); andrat = true; }
+      if (w.type === 'templateSocialGoal' && w.goalKind === 'diamonds') { w.goalCurrent = (+w.goalCurrent || 0) + diamanter; andrat = true; }
     });
     if (andrat) root.render();
   }
@@ -44,7 +51,9 @@
     var nu = new Date().toISOString();
     root.VyraLive.ingest({
       type: 'gift', id: 'demo-' + (++lopnr) + '-' + Date.now(), uniqueId: namn, username: namn, nickname: namn,
-      giftName: giftName, giftId: g.giftId, repeatCount: antal || 1, diamondCount: g.diamondCount,
+      // `count` som bryggan skickar (tiktok-bridge/normalizer.js): kampanjen räknar på det, och utan
+      // det räknades tolv rosor som en.
+      giftName: giftName, giftId: g.giftId, repeatCount: antal || 1, count: antal || 1, diamondCount: g.diamondCount,
       coins: g.diamondCount * (antal || 1), timestamp: nu
     });
   }

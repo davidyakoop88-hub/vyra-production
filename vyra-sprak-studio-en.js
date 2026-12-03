@@ -1093,8 +1093,8 @@
     'Kontoborttagningen är avbruten': 'The account deletion is cancelled',
     'Flytta studion mellan datorer': 'Move the studio between computers',
     'Exporterar scener, widgets och Action & Event som en JSON-fil.': 'Exports scenes, widgets and Action & Event as a JSON file.',
-    '↓ Exportera studion': '↓ Export the studio',
-    '↑ Importera studion': '↑ Import the studio',
+    'Exportera studion': 'Export the studio',
+    'Importera studion': 'Import the studio',
 
     // Backup och versionshistorik (state-backup.js). Raden saknades i Inställningar tills 2026-11-26 (se
     // injectSettings), så ordlistan fick aldrig dess text — den visas i webben (JSON-filer) och i Desktop
@@ -1417,6 +1417,10 @@
   // Texter med ett värde i (namn, antal, tider). Prövas i ordning efter de exakta träffarna.
   const monster = [
     [/^God kväll, (.+)$/, 'Good evening, $1'],
+    // Hem skriver hälsningen och namnet på en rad sedan 2026-12-03 (förut två textnoder med <br>).
+    [/^God natt, (.+)$/, 'Good night, $1'],
+    [/^God morgon, (.+)$/, 'Good morning, $1'],
+    [/^God dag, (.+)$/, 'Good afternoon, $1'],
     [/^(\d+) valda$/, '$1 selected'],
     [/^Ansluten som (.+)$/, 'Connected as $1'],
     [/^Inte ansluten — (.+)$/, 'Not connected — $1'],
@@ -1617,8 +1621,8 @@
     'God natt': 'Good night', 'God natt,': 'Good night,', 'God morgon': 'Good morning', 'God morgon,': 'Good morning,',
     'God dag': 'Good afternoon', 'God dag,': 'Good afternoon,', 'God kväll': 'Good evening', 'God kväll,': 'Good evening,',
     'Du är live': 'You are live', 'Du är live,': 'You are live,',
-    'Overlayn är tom. Välj en design i galleriet, lägg overlay-länken i OBS, så syns den i din nästa LIVE.':
-      'The overlay is empty. Pick a design in the gallery, add the overlay link in OBS, and it shows in your next LIVE.',
+    'Välj en design i galleriet och lägg overlay-länken i OBS, så syns den i din nästa LIVE.':
+      'Pick a design in the gallery and add the overlay link in OBS, and it shows in your next LIVE.',
     'Öppna galleriet': 'Open the gallery',
     'Över hundra designer: topplistor, mål, notiser och effekter.': 'Over a hundred designs: leaderboards, goals, alerts and effects.',
     'Inga widgetar syns i sändningen just nu. Provgåvor är avstängda tills du slutar sända.':
@@ -1642,8 +1646,8 @@
       'Nothing has come in yet. Gifts, followers and shares show up here in the order they happen.',
     'Dina trognaste givare': 'Your most loyal gifters',
     'Dina widgetar': 'Your widgets', 'Öppna Layout': 'Open Layout',
-    'Overlayn är tom. Välj en design i galleriet, så hamnar den här och i OBS-länken.':
-      'The overlay is empty. Pick a design in the gallery and it ends up here and in the OBS link.',
+    'Här hamnar designerna du väljer i galleriet. Du ser också om var och en syns i sändningen.':
+      'The designs you pick in the gallery end up here. You also see whether each one shows in the stream.',
     'Dold i sändningen': 'Hidden in the stream', 'Syns i sändningen': 'Shows in the stream',
     'Varje scen har en egen länk till OBS': 'Each scene has its own link for OBS',
     'Öppen i OBS': 'Open in OBS', 'Inte öppen': 'Not open',

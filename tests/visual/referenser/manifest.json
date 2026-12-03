@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 266,
  "senaste": {
-  "motiv": "Like Fountain: fem nya katalogkort, ett per hjärtmodell (#859)",
-  "nycklar": 5,
-  "filter": "likefountain:portal:modell",
-  "tid": "2026-11-30T18:49:17.333Z"
+  "motiv": "Top Gift-rutan följer profilsidan: lådan krymper till innehållet (b9ad52ab), Signal Orbit-roten 184 px",
+  "nycklar": 4,
+  "filter": "catalog:topgift:premium:,catalog:ranking:templateTopCoins:signal-orbit",
+  "tid": "2026-12-03T01:01:41.466Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -243,11 +243,11 @@
    "fyllnad": 100
   },
   "catalog:topgift:premium:neon": {
-   "matt": "210x270",
+   "matt": "173x268",
    "fyllnad": 100
   },
   "catalog:topgift:premium:royal": {
-   "matt": "340x207",
+   "matt": "252x180",
    "fyllnad": 100
   },
   "catalog:topstreak": {
@@ -335,7 +335,7 @@
    "fyllnad": 100
   },
   "catalog:ranking:templateTopCoins:signal-orbit": {
-   "matt": "230x231",
+   "matt": "184x231",
    "fyllnad": 100
   },
   "catalog:socialgoal:diamonds:prism-core:landscape": {
@@ -787,7 +787,7 @@
    "fyllnad": 100
   },
   "catalog:topgift:premium:fokus": {
-   "matt": "340x360",
+   "matt": "262x337",
    "fyllnad": 100
   },
   "catalog:topstreak:design:1": {
