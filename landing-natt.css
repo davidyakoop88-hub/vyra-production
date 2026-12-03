@@ -320,14 +320,16 @@ body.natt-startsida .natt-kedja-panel{max-width:none}
 /* Förut låg telefonen fast överst och tog ~65 % av höjden; rubrikerna 19:55–21:05 rullade in under
    den och var halvt dolda. Nu: rubriken "En kväll med VYRA", sedan telefonen, och direkt under den
    kvällens fyra steg i en rad som man sveper mellan. Det steg som står i raden spelas i telefonen.
-   Telefon och steg ryms tillsammans på en skärm, och ingen text ligger någonsin under telefonen. */
+   Telefon och steg ryms tillsammans på en skärm, och ingen text ligger någonsin under telefonen.
+   Telefonen är minst 200 px bred och börjar på första skärmen även på 360 × 740
+   (framsida-konto-yta.browser.test.js, F33); därför är rubrikens luft snål. */
 @media (max-width:900px){
   body.natt-startsida .hero-text{grid-row:1}
-  body.natt-startsida .steg-rubrik{grid-row:2;padding:40px 0 20px}
+  body.natt-startsida .steg-rubrik{grid-row:2;padding:12px 0 14px}
   body.natt-startsida .hero-mobil-scen{grid-row:3;position:relative;top:auto;z-index:auto;margin:0;padding:0;background:none;border:0;gap:16px}
   body.natt-startsida .hero-mobil-scen::after{display:none}
-  body.natt-startsida .hero-mobil{zoom:.52}
-  body.natt-startsida .telefon-lage{font-size:24px;left:28px;right:28px;padding:16px 18px}
+  body.natt-startsida .hero-mobil{zoom:.59}
+  body.natt-startsida .telefon-lage{font-size:21px;left:26px;right:26px;padding:14px 16px}
   body.natt-startsida .steg-rad{grid-row:4;display:flex;gap:14px;margin:18px -16px 0;padding:0 calc(14% + 16px) 4px 16px;overflow-x:auto;overscroll-behavior-x:contain;
     scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
   body.natt-startsida .steg-rad::-webkit-scrollbar{display:none}

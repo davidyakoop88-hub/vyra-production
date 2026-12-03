@@ -54,8 +54,8 @@
     'Visa widget': 'Show widget',
     'Låtönskning': 'Song request',
     'En kväll med VYRA': 'An evening with VYRA',
-    'Det här görs helt i webbläsaren. Telefonen visar läget före sändningen: overlayn är på, men tom.':
-      'This is all done in the browser. The phone shows the moment before the stream: the overlay is on, but empty.',
+    'VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
+      'VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
     'Kvällen spelas upp i telefonen, steg för steg. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
       'The evening plays out in the phone, step by step. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
     'Innan du går live: en länk i OBS': 'Before you go live: one link in OBS',
@@ -76,8 +76,8 @@
     'Prova själv:': 'Try it yourself:',
     'Tre dagar gratis. Sedan 15 USD i månaden.': 'Three days free. Then 15 USD a month.',
 
-    'Nej, allt sker i webbläsaren. VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
-      'No, everything happens in the browser. VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
+    'Nej. Overlayn, studion och Action & Event körs i webbläsaren. VYRA Desktop för Windows är ett tillval.':
+      'No. The overlay, the studio and Action & Event run in the browser. VYRA Desktop for Windows is optional.',
     'Nej. VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
       'No. VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
     'VYRA — TikTok LIVE, under kontroll': 'VYRA — TikTok LIVE, under control',

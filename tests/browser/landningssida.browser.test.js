@@ -258,7 +258,9 @@ test('kvällen: fyra steg som telefonen spelar upp, och galleriet nås från sid
   const { context, page } = await sidan();
   try {
     const m = await page.evaluate(() => {
-      const steg = [...document.querySelectorAll('#kvallen ~ [data-steg]')];
+      // Stegen står sedan 2026-12-03 (fjärde varvet) i en egen rad efter rubriken: på telefon är raden
+      // det man sveper i under telefonen. Samma fyra steg, i samma ordning, direkt efter rubriken.
+      const steg = [...document.querySelectorAll('#kvallen + [data-steg-rad] > [data-steg]')];
       return {
         rubrik: (document.querySelector('#kvallen h2') || {}).textContent || '',
         steg: steg.map(s => [s.getAttribute('data-steg'), (s.querySelector('time') || {}).textContent]),
