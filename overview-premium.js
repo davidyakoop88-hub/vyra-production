@@ -83,7 +83,7 @@ function hemRegler(ae) {
 function hemWidgetar() {
   const alla = Array.isArray(state.widgets) ? state.widgets : [];
   if (!alla.length) {
-    return `<p class="hem-tom" data-tom="hem-widgetar">Overlayn är tom. Välj en design i galleriet, så hamnar den här och i OBS-länken.</p>`;
+    return `<p class="hem-tom" data-tom="hem-widgetar">Här hamnar designerna du väljer i galleriet. Du ser också om var och en syns i sändningen.</p>`;
   }
   const namn = w => { try { return typeof liveLayerName === 'function' ? liveLayerName(w) : (w.name || w.type) } catch (_) { return w.name || w.type || 'Widget' } };
   const rader = alla.slice(0, 8).map(w => `<li class="${w.hidden ? 'dold' : ''}"><b>${hemEsc(namn(w))}</b><span>${w.hidden ? 'Dold i sändningen' : 'Syns i sändningen'}</span></li>`);
@@ -146,7 +146,8 @@ window.VyraPremiumHome = home = function () {
     cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="extra:liveControl">Öppna LIVE-kontroll</button><p>Där ser du varje händelse och vad den startade.</p>`;
   } else if (!widgetAntal) {
     rubrik = `${hemEsc(halsning)}${namn ? ',<br>' + hemEsc(namn) : ''}`;
-    text = 'Overlayn är tom. Välj en design i galleriet, lägg overlay-länken i OBS, så syns den i din nästa LIVE.';
+    // "Overlay tom" sägs EN gång, i kopplingsraden nedan. Ingressen säger vad man gör åt det.
+    text = 'Välj en design i galleriet och lägg overlay-länken i OBS, så syns den i din nästa LIVE.';
     cta = `<button type="button" class="hem-knapp rosa stor" data-hem-ga="view:overlay">Öppna galleriet</button><p>Över hundra designer: topplistor, mål, notiser och effekter.</p>`;
   } else {
     // Gåvorna kommer via molnet även utan VYRA Desktop (startsidan: Desktop behövs bara för

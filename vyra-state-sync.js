@@ -323,12 +323,12 @@
 
     var exportButton = document.createElement('button');
     exportButton.type = 'button';
-    exportButton.textContent = '↓ Exportera studion';
+    exportButton.textContent = 'Exportera studion';
     exportButton.addEventListener('click', downloadSnapshot);
 
     var importButton = document.createElement('button');
     importButton.type = 'button';
-    importButton.textContent = '↑ Importera studion';
+    importButton.textContent = 'Importera studion';
 
     var fileInput = document.createElement('input');
     fileInput.type = 'file';
