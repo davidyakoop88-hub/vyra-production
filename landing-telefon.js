@@ -35,7 +35,9 @@
     ram.contentWindow.postMessage(m, root.location.origin);
   }
   root.addEventListener('message', function (e) {
-    if (e.origin !== root.location.origin || e.source !== (ram && ram.contentWindow) || !e.data || !e.data.vyraDemoRedo) return;
+    if (e.origin !== root.location.origin || e.source !== (ram && ram.contentWindow) || !e.data) return;
+    if (e.data.vyraDemoLive) { liveSvar(e.data.vyraDemoLive); return; }
+    if (!e.data.vyraDemoRedo) return;
     redo = true;
     telefon.classList.add('telefon-redo');
     while (ko.length) ram.contentWindow.postMessage(ko.shift(), root.location.origin);
@@ -48,8 +50,7 @@
     // visar summan, 33 999.
     if (lugn && !stillbild) {
       stillbild = true;
-      [{ namn: 'sara', gava: 'Lion', antal: 1 }, { namn: 'leo', gava: 'Galaxy', antal: 3 }, { namn: 'mira', gava: 'Galaxy', antal: 1 }]
-        .forEach(function (d) { skicka('gava', d); });
+      gaLive([{ namn: 'sara', gava: 'Lion', antal: 1 }, { namn: 'leo', gava: 'Galaxy', antal: 3 }, { namn: 'mira', gava: 'Galaxy', antal: 1 }]);
     }
   });
   function laddaRam() { if (ram && !ram.src) ram.src = ram.getAttribute('data-src'); }
@@ -128,6 +129,25 @@
     if (!pa && hjartan) hjartan.textContent = '';
     if (pa) fyllChatt();
   }
+  // ALDRIG LIVE MED TOM OVERLAY (granskningen 2026-12-03, nionde varvet). Heron sa "LIVE nu" i 1,2 s
+  // innan Lionen kom, och overlayn visar en widget först vid dess första händelse — telefonen stod
+  // LIVE med en tom skärm mellan EXEMPEL och chatten. Nu går telefonen live i ett enda steg: demon
+  // nollställer och tar emot gåvorna i samma uppgift ('live', vyra-demo.js) och svarar när
+  // widgetarna är ritade. Först på svaret byter telefonen till "LIVE nu" (och sedan körs `sedan`,
+  // t.ex. Lionens helskärm och chattraden). Ett senare steg som hinner före svaret tar över
+  // (vantarLive töms), så ett gammalt svar aldrig gör telefonen live i fel steg.
+  var vantarLive = null, liveNr = 0;
+  function gaLive(gavor, sedan) {
+    var id = ++liveNr;
+    vantarLive = { id: id, sedan: sedan };
+    skicka('live', { id: id, gavor: gavor });
+  }
+  function liveSvar(id) {
+    if (!vantarLive || vantarLive.id !== id) return;
+    var f = vantarLive.sedan; vantarLive = null;
+    sattLive(true);
+    if (typeof f === 'function') f();
+  }
   // CHATTEN BÖRJAR INTE TOM (granskningen 2026-12-03, sjunde varvet). När telefonen gick live stod
   // en eller två rader längst ned och ett hål ovanför dem i 20:14. En LIVE som pågått en stund har
   // redan en chatt: tre vanliga rader (samma väljare, inga upprepningar) står där från början.
@@ -174,15 +194,16 @@
   function nivaUpp() {
     skicka('niva', { namn: 'HeartRiser', niva: 12 }); chattrad('@HeartRiser', t('niva'), true);
   }
+  var LEJON = { namn: 'sara', gava: 'Lion' };
+  // Lionens helskärm och chattrad, efter att demon redan räknat gåvan (gaLive).
+  var lejonSyns = function () { helskarm(LEJON_VIDEO); chattrad('@sara', t('skickade') + ' Lion', true); };
   var STEG = {
-    obs: function () { stoppaGava(); sattLive(false); skicka('tom'); },
-    lion: function () { sattLive(true); skicka('nollstall'); GAVOR.Lion('sara'); },
-    niva: function () {
-      stoppaGava(); sattLive(true); skicka('nollstall'); skicka('gava', { namn: 'sara', gava: 'Lion' }); nivaUpp();
-    },
+    obs: function () { vantarLive = null; stoppaGava(); sattLive(false); skicka('tom'); },
+    lion: function () { gaLive([LEJON], lejonSyns); },
+    niva: function () { stoppaGava(); gaLive([LEJON], nivaUpp); },
     topp: function () {
-      stoppaGava(); sattLive(true); skicka('nollstall'); skicka('gava', { namn: 'sara', gava: 'Lion' });
-      skicka('gava', { namn: 'leo', gava: 'Galaxy', antal: 31 }); chattrad('@leo', t('skickade') + ' Galaxy ×31', true);
+      stoppaGava();
+      gaLive([LEJON, { namn: 'leo', gava: 'Galaxy', antal: 31 }], function () { chattrad('@leo', t('skickade') + ' Galaxy ×31', true); });
     }
   };
   telefon.querySelectorAll('[data-telefon-gava-knapp]').forEach(function (b) {
@@ -218,13 +239,13 @@
     var sen = function (ms, f) { varvTimers.push(setTimeout(function () { if (mitt === varv && iHero() && !lugn) f(); }, ms)); };
     var start = 0;
     if (!provat && fran === 'fore') { STEG.obs(); start = 1800; }
+    // Telefonen går live MED Lionen (gaLive): ingen stund med "LIVE nu" och tom overlay.
     sen(start, function () {
-      sattLive(true);
-      if (!provat) { skicka('nollstall'); chattrad('@leo', t('kor')); }
+      if (provat) { sattLive(true); GAVOR.Lion('sara'); return; }
+      gaLive([LEJON], function () { chattrad('@leo', t('kor')); lejonSyns(); });
     });
-    sen(start + 1200, function () { GAVOR.Lion('sara'); });
-    sen(start + 10800, function () { nivaUpp(); });
-    sen(start + 15000, function () { heroVarv('live'); });
+    sen(start + 9600, function () { nivaUpp(); });
+    sen(start + 13800, function () { heroVarv('live'); });
   }
   function heroBorja() { if (iHero() && !lugn) heroVarv('fore'); }
   if (hero && root.IntersectionObserver) new root.IntersectionObserver(function (e) {
@@ -232,7 +253,8 @@
     if (iHero() && !forr) heroBorja();
   }, { threshold: [0, 0.35] }).observe(hero);
   // Tills demon är redo står telefonen i 19:55-läget; slingan startar när den svarat (se ovan).
-  if (!lugn) sattLive(false); else fyllChatt();
+  // Gäller även vid reducerad rörelse: stillbildens tre gåvor gör telefonen live (gaLive ovan).
+  sattLive(false);
 
   // Kvällens steg styr telefonen.
   //   Dator: stegen står under varandra och telefonen följer med bredvid. Ett steg spelas när det

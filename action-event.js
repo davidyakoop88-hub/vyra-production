@@ -481,7 +481,7 @@
     const automatikLage=!actionsEnabled(state)?'pausad':(state.actions.length&&activeEvents)?'aktiv':'tom';
     return `<section class="ae-workspace">
       <header class="ae-hero">
-        <div class="ae-hero-copy"><span class="ae-eyebrow">VYRA AUTOMATIK</span><h2>Bestäm vad som händer<br>när någon skickar en gåva.</h2><p>Välj först vad som ska hända. Koppla sedan när det ska hända. VYRA skickar det till rätt overlay-skärm.</p></div>
+        <div class="ae-hero-copy"><span class="ae-eyebrow">VYRA AUTOMATIK</span><h2>Bestäm vad som händer<br>när någon skickar en gåva</h2><p>Välj först vad som ska hända. Koppla sedan när det ska hända. VYRA skickar det till rätt overlay-skärm.</p></div>
         <div class="ae-hero-side"><span class="ae-live-pill ${automatikLage==='aktiv'?'is-on':'is-off'}"><i></i>${automatikLage==='aktiv'?'Automatik aktiv':automatikLage==='pausad'?'Automatik pausad':'Inget kopplat ännu'}</span><div class="ae-hero-actions"><button class="primary" data-new-ae-action>＋ Ny Action</button><button data-new-ae-event>＋ Nytt Event</button></div></div>
       </header>
       <div class="ae-health" aria-label="Status för automatik"><div><b>${state.actions.length}</b><span>Actions</span></div><div><b>${activeEvents}</b><span>Aktiva Events</span></div>${usedScenes.length?`<div><b>${onlineScenes}/${usedScenes.length}</b><span>Skärmar online</span></div>`:'<p class="ae-health-tips">Skärmar online visas här när din första Action har fått en skärm. <a href="#newAeAction" data-ae-health-ny>Välj skärm i din Action</a></p>'}</div>

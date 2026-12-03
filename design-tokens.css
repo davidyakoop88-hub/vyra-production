@@ -108,6 +108,10 @@
   --natt-panel-skugga: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .035), 0 20px 40px -20px rgba(0, 0, 0, .95);
   --natt-vald: linear-gradient(180deg, #2a2330, #1d1822);
   --natt-vald-skugga: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px rgba(0, 0, 0, .6);
+  /* Exempeltelefonen (startsidan och Hem): en mörk kant och en vanlig skugga under, ingen glans. */
+  --natt-telefon-kant: #18151a;
+  --natt-telefon-bla: #3fb8ff;    /* avatarens ring i exemplets TikTok-rad */
+  --natt-telefon-skugga: 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 90px -20px rgba(0, 0, 0, .8);
 
   /* Typ: en familj, rubriker smalare och tyngre än brödtexten. */
   --natt-font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;

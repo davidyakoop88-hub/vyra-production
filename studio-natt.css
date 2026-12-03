@@ -774,3 +774,47 @@ html:not(.overlay-output) #view .hem-panel .toppgivare-tom { padding: 0; }
 }
 /* Rosa knappar: ingen mörkrosa textskugga (skuggan under knappen är borta i --natt-knapp-rosa-skugga). */
 html:not(.overlay-output) :is(#view, body > dialog) :is(button.primary, .btn-primary, .primary.big, #testGift, .owg-add, .hem-knapp.rosa):not(:is(.canvas, .widget, .owg-thumb, .owg-configure-preview, .live-layer-panel) *) { text-shadow: none !important; }
+
+/* ---- Granskningen 2026-12-03, nionde varvet (bara skärmdumpar) ------------------------------- */
+/* Hem under LIVE: "Just nu" och kopplingarna började 46 px längre in än korten under (976 mot 930).
+   Topprutnätet har nu samma spalter som rutnätet under (7fr 5fr, 22 px mellan), så högerspalten har
+   en vänsterkant hela vägen ned. Under 961 px är rutnätet under en spalt, och då gäller det gamla. */
+@media (min-width: 961px) {
+  html:not(.overlay-output) .hem-topp.hem-live { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 22px; }
+}
+/* Kopplingarna hade två former: offline namn och läge på en rad med knappen inne i raden, under LIVE
+   namnet över läget. Nu samma form i båda: rutor två och två, lika breda, namnet överst, läget under
+   och knappen (Koppla, Välj, Ladda ner) till höger i rutan. */
+@media (min-width: 768px) {
+  html:not(.overlay-output) #view .hem-topp .hem-koppl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html:not(.overlay-output) #view .hem-topp:not(.hem-live) .hem-koppl { max-width: 560px; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span {
+    display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px;
+    align-items: center; align-content: center; min-width: 0; min-height: 58px; padding: 10px 12px; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span > i { grid-column: 1; grid-row: 1; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span > b { grid-column: 2; grid-row: 1; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span > em { grid-column: 2; grid-row: 2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span > button { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+  /* Utan läge (TikTok innan den kopplats) står namnet och pricken mitt i rutan, inte i övre raden. */
+  html:not(.overlay-output) #view .hem-topp .hem-koppl.live-status > span:not(:has(> em)) > :is(i, b) { grid-row: 1 / span 2; }
+}
+/* Hem-telefonen: samma föremål som startsidans telefon — mörk kant, en vanlig skugga under, ingen
+   ljus ring och inget sken bakom. Högerkanten står i linje med korten under (1352 mot 1395). Överst
+   @dinkanal och LIVE som i startsidans telefon; raden visas först när overlayn ritat sin första gåva
+   (studio-natt.js). */
+html:not(.overlay-output) .hem-topp::before { display: none; }
+html:not(.overlay-output) .hem-telefon { justify-items: end; }
+html:not(.overlay-output) .hem-telefon-skal { background: var(--natt-telefon-kant); box-shadow: var(--natt-telefon-skugga); }
+html:not(.overlay-output) .hem-telefon-topp { position: absolute; left: 10px; right: 10px; top: 12px; z-index: 2; display: flex; align-items: center; gap: 6px; color: #fff; }
+html:not(.overlay-output) .hem-telefon-topp[hidden] { display: none; }
+html:not(.overlay-output) .hem-tt-avatar { flex: none; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--natt-neon), var(--natt-telefon-bla)); border: 2px solid #fff; }
+html:not(.overlay-output) .hem-tt-namn { display: flex; flex-direction: column; line-height: 1.15; padding: 3px 8px 3px 6px; border-radius: 14px; background: rgba(0, 0, 0, .35); }
+html:not(.overlay-output) .hem-tt-namn b { font-size: 10.5px; font-weight: 700; }
+html:not(.overlay-output) .hem-tt-namn small { font-size: 9px; color: #ddd; }
+html:not(.overlay-output) .hem-tt-live { margin-left: auto; padding: 4px 6px; border-radius: 4px; font: 800 9.5px/1 var(--natt-font); letter-spacing: .04em; background: var(--natt-neon); }
+html:not(.overlay-output) .hem-telefon-etikett { top: calc(12px + 30px + 8px); }
+/* Sidomenyn: Support, Guide och Inställningar stod 34 px isär mot 25 px i menyn ovanför. Samma rad
+   och samma mellanrum. Mobilmenyn (vy-mobil, 44 px rader) rörs inte. */
+html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom { gap: 1px; }
+html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom > :is(button, .sidebar-feedback-cta) { padding: 3px 12px; }
+html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom > .user { margin-top: 9px; }

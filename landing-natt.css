@@ -533,3 +533,20 @@ body.natt-startsida .steg-rubrik p{font-size:17px}
 @media (min-width:901px) and (min-height:961px){
   body.natt-startsida .hero-text{min-height:calc(699px * var(--tz) + 60px);margin-top:92px;padding:0}
 }
+
+/* ---- Granskningen 2026-12-03, nionde varvet (bara skärmdumpar) ---- */
+/* Telefon: kortet som sticker in från kanten visade "20:" avklippt. Nu syns inget av nästa kort —
+   varken tid, linje eller text — förrän det står i raden; prickarna visar att det finns fler.
+   "Prova själv" stod 6 px under telefonen; nu 12. För att allt fortfarande ska rymmas på 390 × 664
+   (startsida-telefon-provet) tas 6 px från mellanrummen kring prickarna och kortets överkant. */
+@media (max-width:900px){
+  body.natt-startsida .steg{transition:opacity .25s ease}
+  body.natt-startsida .steg:not(.i-raden){opacity:0}
+  body.natt-startsida .hero-mobil-scen{gap:12px}
+  body.natt-startsida .steg-prickar{margin-top:4px}
+  body.natt-startsida .steg-rad{margin-top:4px}
+  body.natt-startsida .steg{padding-top:6px}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  body.natt-startsida .steg{transition:none}
+}

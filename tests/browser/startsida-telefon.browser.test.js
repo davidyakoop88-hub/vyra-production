@@ -25,7 +25,7 @@ test.before(async () => { if (skip) return; browser = await startaWebblasare(); 
 test.after(async () => { if (browser) await browser.close(); if (server) await new Promise(r => server.close(r)); });
 
 async function oppna(opt = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: opt.lugn ? 'reduce' : 'no-preference' });
+  const ctx = await (opt.webblasare || browser).newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: opt.lugn ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   const fel = []; page.on('pageerror', e => fel.push(e.message));
   // Ingen riktig server bakom: inloggningskollen och TikToks video får svara tomt.
@@ -93,4 +93,61 @@ test('telefon: telefonen, Prova själv, prickarna och stegraden ryms på 390 × 
     assert.ok(m.bredd >= 200, `telefonen är ${m.bredd} px bred (minst 200)`);
     assert.ok(m.prickarSyns, 'prickarna står inte mellan telefonen och stegraden');
   } finally { await ctx.close() }
+});
+
+// GRANSKNINGEN 2026-12-03, nionde varvet: heron gick från "Inte live än" till "LIVE nu" 1,2 s innan
+// Lionen kom, och overlayn visar en widget först vid dess första händelse — telefonen stod LIVE med
+// en tom skärm mellan EXEMPEL och chatten. Provet mäter varje bildruta i heron och vid 19:55 → 20:14
+// i kvällen: så fort telefonen säger LIVE ska målet, topplistan och kampanjen synas i overlayn.
+// Webblasaren startas med { aktivering: true }: provriggens utväg visar annars widgetarna utan
+// händelser, och då syns inte den tomma skärmen.
+test('telefonen säger aldrig LIVE med en tom overlay — varken i heron eller vid 20:14', { skip, timeout: 90000 }, async () => {
+  const webblasare = await startaWebblasare({ aktivering: true });
+  const { ctx, page } = await oppna({ webblasare });
+  try {
+    const matning = () => page.evaluate(() => {
+      window.__tomLive = [];
+      window.__liveRutor = 0;
+      const ram = document.querySelector('[data-telefon-ram]'), status = document.querySelector('[data-telefon-status]');
+      const fig = document.querySelector('.hero-mobil');
+      const syns = () => {
+        const d = ram.contentDocument; if (!d) return [];
+        return ['.social-goal', '.templatePgPodium', '.vyra-gcm'].filter(s => {
+          const w = d.querySelector(s); const box = w && (w.closest('.widget') || w);
+          if (!box) return false;
+          const cs = d.defaultView.getComputedStyle(box), r = box.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.5 && r.height > 0;
+        });
+      };
+      const varv = () => {
+        if (!window.__tomLive) return;
+        if (/LIVE/.test(status.textContent) && !fig.classList.contains('telefon-fore')) {
+          window.__liveRutor++;
+          const s = syns(); if (s.length < 3) window.__tomLive.push(Math.round(performance.now()) + ': ' + (s.join(', ') || 'inget'));
+        }
+        requestAnimationFrame(varv);
+      };
+      requestAnimationFrame(varv);
+    });
+    const resultat = () => page.evaluate(() => { const r = { tomma: window.__tomLive.slice(0, 5), antal: window.__tomLive.length, live: window.__liveRutor }; window.__tomLive = null; return r; });
+
+    // Heron: från "Inte live än" till Lionen.
+    await matning();
+    await page.waitForTimeout(5000);
+    let r = await resultat();
+    assert.ok(r.live > 0, 'telefonen gick aldrig live i heron');
+    assert.equal(r.antal, 0, `heron: telefonen sa LIVE med tom overlay i ${r.antal} bildrutor: ${r.tomma.join(' | ')}`);
+
+    // Kvällen: 19:55 (inte live) och sedan 20:14 (Lion).
+    const till = s => page.evaluate(s => { const e = document.querySelector(`[data-steg="${s}"]`); const b = e.getBoundingClientRect(); scrollBy(0, b.top + b.height / 2 - innerHeight / 2); }, s);
+    await till('obs');
+    await page.waitForFunction(() => document.querySelector('.hero-mobil').classList.contains('telefon-fore'), null, { timeout: 8000 });
+    await matning();
+    await till('lion');
+    await page.waitForFunction(() => !document.querySelector('.hero-mobil').classList.contains('telefon-fore'), null, { timeout: 8000 });
+    await page.waitForTimeout(1500);
+    r = await resultat();
+    assert.ok(r.live > 0, 'telefonen gick aldrig live vid 20:14');
+    assert.equal(r.antal, 0, `20:14: telefonen sa LIVE med tom overlay i ${r.antal} bildrutor: ${r.tomma.join(' | ')}`);
+  } finally { await ctx.close(); await webblasare.close() }
 });

@@ -106,6 +106,37 @@
     stillKampanj();
   }
 
+  // TELEFONENS SKÄRM BAKOM YTAN (nionde varvet). Ramen ligger ovanpå telefonens skärm i startsidan
+  // (figure.hero-mobil, kameran .telefon-kamera) och på Hem (.hem-skarm). Skärmen har en radiell
+  // gradient (`ellipse at 50% 30%`, två färger). Ytan bakom Fan Level Up får samma gradient, flyttad
+  // och skalad till ytans egna koordinater, så att den inte syns som en ruta. Utan förälder (demon
+  // öppnad direkt) står ytan i skärmens mörka färg.
+  function skarmBotten() {
+    var html = root.document.documentElement, ram = root.frameElement;
+    if (!ram || !ram.parentElement) return;
+    var kandidater = [ram.parentElement].concat([].slice.call(ram.parentElement.children));
+    var pw = ram.ownerDocument.defaultView, skarm = null, bild = '';
+    for (var i = 0; i < kandidater.length; i++) {
+      var b = pw.getComputedStyle(kandidater[i]).backgroundImage || '';
+      if (/radial-gradient/.test(b)) { skarm = kandidater[i]; bild = b; break; }
+    }
+    var farger = bild.match(/rgba?\([^)]*\)/g);
+    if (!skarm || !farger || farger.length < 2) return;
+    var S = skarm.getBoundingClientRect(), F = ram.getBoundingClientRect();
+    var duk = root.document.querySelector('.canvas'); if (!duk || !duk.offsetWidth) return;
+    var C = duk.getBoundingClientRect(), k = C.width / duk.offsetWidth;
+    var f = F.width / root.innerWidth;                    // förälderns px per px i ramen
+    // Punkt i förälderns koordinater -> ytans koordinater (dukens, före skalningen, minus ytans hörn).
+    var x = function (px) { return ((px - F.left) / f - C.left) / k - 4; };
+    var y = function (py) { return ((py - F.top) / f - C.top) / k - 163; };
+    // `ellipse at 50% 30%` utan storlek är farthest-corner: radierna √2 · bredden/2 och √2 · 70 % av höjden.
+    var rx = Math.SQRT2 * 0.5 * S.width / f / k, ry = Math.SQRT2 * 0.7 * S.height / f / k;
+    var stopp = (bild.match(/\)\s+([\d.]+%)\s*\)?\s*$/) || [, '62%'])[1];
+    html.style.setProperty('--vyra-demo-skarm-farg', farger[farger.length - 1]);
+    html.style.setProperty('--vyra-demo-skarm', 'radial-gradient(' + rx.toFixed(1) + 'px ' + ry.toFixed(1) + 'px at ' +
+      x(S.left + S.width * 0.5).toFixed(1) + 'px ' + y(S.top + S.height * 0.3).toFixed(1) + 'px, ' + farger[0] + ' 0, ' + farger[farger.length - 1] + ' ' + stopp + ')');
+  }
+
   var HANDELSER = {
     nollstall: function () { nollstall(); },
     // INNAN LIVE (19:55): overlayn är tom — länken ligger i OBS, men inget har hänt än.
@@ -115,6 +146,17 @@
       root.render();
     },
     gava: function (d) { gava(d.namn || 'sara', d.gava || 'Lion', d.antal); },
+    // TELEFONEN GÅR LIVE (granskningen 2026-12-03, nionde varvet). Startsidan nollställde först och
+    // skickade Lion 1,2 s senare, och overlayn visar en widget först vid dess första händelse
+    // (overlay-aktivering.js) — så telefonen stod "LIVE nu" med en tom skärm mellan EXEMPEL och
+    // chatten. Nu nollställs och spelas gåvorna i SAMMA uppgift, och demon svarar { vyraDemoLive }
+    // först när widgetarna är ritade. Startsidan byter till "LIVE nu" på det svaret, aldrig före.
+    live: function (d) {
+      nollstall();
+      (Array.isArray(d.gavor) ? d.gavor : []).forEach(function (g) { gava(g.namn || 'sara', g.gava || 'Lion', g.antal); });
+      root.render();
+      if (root.parent && root.parent !== root) root.parent.postMessage({ vyraDemoLive: d.id || true }, root.location.origin);
+    },
     niva: function (d) {
       if (typeof root.triggerFanLevelUp !== 'function') return;
       // Fan Level Up firas över mitten av skärmen, ovanpå topplistan, kampanjen och Senaste
@@ -124,6 +166,7 @@
       // inget halvt täckt kort längre (sjunde varvet). Firandet står ensamt på ytan. Målet överst
       // står kvar i full styrka; det ligger ovanför ytan.
       var html = root.document.documentElement;
+      skarmBotten();
       html.classList.add('vyra-demo-niva');
       clearTimeout(HANDELSER.niva.t);
       HANDELSER.niva.t = root.setTimeout(function () { html.classList.remove('vyra-demo-niva'); stillKampanj(); }, 7600);
@@ -177,8 +220,16 @@
       // firandet pågår, visas den. tests/browser/demo-lage.browser.test.js kräver att varje widget
       // utom målet ligger helt inom ytan.
       'html.overlay-output.vyra-demo-niva .canvas::after{content:"";display:block!important;position:absolute;z-index:2;pointer-events:none;' +
-      'left:4px;right:4px;top:163px;bottom:124px;padding:0;border:0;border-radius:26px;background:rgb(8,6,12);' +
-      'box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);animation:vyraDemoTackning .4s ease both}' +
+      // Nionde varvet: ytan syntes som en egen ruta — mörkare än telefonens skärm och med en ljus
+      // kant — och gick nästan ut till skärmkanten, bredare än alla widgetar. Nu ingen kant, och samma
+      // botten som skärmen bakom ramen (skarmBotten ovan räknar om telefonens gradient till ytans
+      // koordinater), så att ytan inte syns som något eget. Den är fortfarande helt ogenomskinlig.
+      'left:4px;right:4px;top:163px;bottom:124px;padding:0;border:0;border-radius:26px;' +
+      'background-color:var(--vyra-demo-skarm-farg,rgb(11,9,13));background-image:var(--vyra-demo-skarm,none);' +
+      // Nederkanten tonar ut på 26 px: där börjar kamerans siluett (startsidan), som ytan annars skar
+      // av i en rak linje. Senaste gåvogivare slutar 32 px ovanför nederkanten, alltså helt täckt.
+      'box-shadow:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);' +
+      'animation:vyraDemoTackning .4s ease both}' +
       '@keyframes vyraDemoTackning{from{opacity:0}}' +
       '.vyra-demo-niva .widget.fan-level-up{z-index:3!important}' +
       // Golvet under märket (en lila glödlinje, fa-mark-golv) stod som ett lysande streck mot
@@ -189,6 +240,11 @@
       // demon syns de bara som en svag kontur av pallen, utan bild, namn och siffra.
       '.templatePgPodium .pcol.dim :is(.avw,.nm,.cn,.crown){visibility:hidden!important}' +
       '.templatePgPodium .pcol.dim{opacity:.22!important}' +
+      // Nionde varvet: rubriken TOP GIFTERS, namnen, siffrorna och pallens 1-2-3 hade guldglöd och
+      // kronan ett guldsken — det enda som lyste i telefonen. I demon står de med en vanlig mörk
+      // skugga för läsbarheten; widgeten i studion och i OBS lyser som förut.
+      '.templatePgPodium *{text-shadow:0 1px 2px rgba(0,0,0,.85)!important}' +
+      '.templatePgPodium .crown{filter:none!important}' +
       '.fan-level-up.fhm .fhm-hjarta{visibility:hidden!important}' +
       '.fan-level-up.fhm .fhm-markhjarta{visibility:visible!important}';
     (d.head || d.documentElement).appendChild(s);
