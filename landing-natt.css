@@ -641,3 +641,26 @@ body.natt-startsida :is(.natt-logga, .natt-meny-knapp, .natt-meny-sprak){display
   body.natt-startsida .steg-rad{grid-row:6}
   body.natt-startsida .hero .lead{grid-row:7;margin:28px 0 0;overflow-anchor:none}
 }
+
+/* ---- Granskningen 2026-12-03, trettonde varvet (bara skärmdumpar) ---- */
+/* Personen i kameran: kroppens kanter (blått till vänster, rosa till höger) syntes som ett svagt
+   bågformat sken ovanför inmatningsfältet, tydligast vid 19:55 när inget annat står i bild. Den var
+   dekor utan innehåll, som bokehbollarna; kameran är nu bara sin mörka bakgrund. */
+body.natt-startsida .telefon-person{display:none}
+/* Chatten: en ny rad gled in 8 px nedifrån och tonade in. En bild tagen mitt i (och ögat, när två
+   rader kom tätt) såg en grå rad som låg för nära raden under. Raderna står nu direkt på plats. */
+body.natt-startsida .tt-chatt li{animation:none}
+/* Menyn på telefon: knappen visar ett kryss när menyn är öppen, och raderna står tätare (varje rad
+   är fortfarande 48 px hög). */
+body.natt-startsida .natt-meny-knapp .natt-meny-kryss{display:none}
+body.natt-startsida .natt-meny-knapp[aria-expanded="true"] .natt-meny-streck{display:none}
+body.natt-startsida .natt-meny-knapp[aria-expanded="true"] .natt-meny-kryss{display:inline}
+@media (max-width:900px){
+  body.natt-startsida .natt-topp.meny-oppen .natt-nav{gap:0;padding:6px}
+  body.natt-startsida .natt-topp.meny-oppen .natt-meny-sprak{margin:4px 6px 0}
+}
+/* Stegens rubriker på telefon bröts tungt bredvid tiden ("@elin kommer in som din / Beskyddare
+   (Guardian)"). Rubriken är kortare och ett snäpp mindre; Guardian står i texten under. */
+@media (max-width:900px){
+  body.natt-startsida .steg h3{font-size:17px}
+}

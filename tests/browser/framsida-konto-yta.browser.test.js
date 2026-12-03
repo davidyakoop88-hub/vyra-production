@@ -282,8 +282,13 @@ test('F33c · menyn på telefon: samma länkar som på dator, tumvänliga, och d
       assert.equal(await knapp.getAttribute('aria-expanded'), 'false');
       assert.equal(await page.locator('#natt-meny a').first().isVisible(), false, `${vid}: länkarna syns innan menyn öppnats`);
 
+      const ikon = () => page.evaluate(() => ({ streck: !!document.querySelector('.natt-meny-streck').getClientRects().length,
+        kryss: !!document.querySelector('.natt-meny-kryss').getClientRects().length }));
+      assert.deepEqual(await ikon(), { streck: true, kryss: false }, `${vid}: stängd meny ska visa tre streck`);
       await knapp.click();
       assert.equal(await knapp.getAttribute('aria-expanded'), 'true');
+      // Öppen meny: knappen blir ett kryss (trettonde varvet).
+      assert.deepEqual(await ikon(), { streck: false, kryss: true }, `${vid}: öppen meny ska visa ett kryss`);
       const m = await page.evaluate(() => ({
         lankar: [...document.querySelectorAll('#natt-meny a')].filter(a => a.getClientRects().length).map(a => {
           const b = a.getBoundingClientRect(); return { href: a.getAttribute('href'), text: a.textContent, h: b.height, w: b.width, inne: b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth };

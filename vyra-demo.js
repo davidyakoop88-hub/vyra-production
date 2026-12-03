@@ -73,6 +73,8 @@
   // spelar den på kortets gåvosida (topgift-video.js).
   var LEJON_VIDEO = 'https://sf16-webcast.tiktokcdn.com/obj/maliva/webcast-va/resource/0a7c24a91de2bd8356a6c0f6496feb43.zip';
   var lopnr = 0, ramTimer = null;
+  // Avatar 1: den enda profilbild exemplet använder (Davids regel).
+  var AVATAR_1 = 'assets/images/test-profile.svg';
 
   // Guardian-emblemet skriver sin banderoll och undertext på svenska eller engelska. I telefonen
   // följer det startsidans språk, inte webbläsarens.
@@ -285,7 +287,9 @@
       var niva = d.niva || 12;
       ingest(Object.assign(person(d.namn || 'mira'), { type: 'chat', comment: d.text || 'yes!', teamLevel: niva, fanClubLevel: niva, isTeamMember: true, fanLevelUp: { from: niva - 1, to: niva } }));
     },
-    guardian: function (d) { ingest(Object.assign(person(d.namn || 'elin'), { type: 'guardian' })); }
+    // Guardian ritar en grå siluett när händelsen saknar bild, medan de andra widgetarna faller
+    // tillbaka på avatar 1. I telefonen får elin avatar 1 som alla andra (trettonde varvet).
+    guardian: function (d) { ingest(Object.assign(person(d.namn || 'elin'), { type: 'guardian', profileImage: AVATAR_1 })); }
   };
   function spela(lista) {
     (Array.isArray(lista) ? lista : []).forEach(function (h) {
@@ -355,6 +359,22 @@
       '.battle-pack-full .pack-fx-video,.battle-pack-full .pack-fx-poster{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}' +
       '.fan-level-up.fhm .fhm-hjarta{visibility:hidden!important}' +
       '.fan-level-up.fhm .fhm-markhjarta{visibility:visible!important}' +
+      // LÄSBAR I TELEFONEN (trettonde varvet). Telefonen ritar overlayn i ungefär en tredjedel av
+      // dess storlek, så widgetarnas småtext blev 5–10 px på en datorskärm. Uppmätt (smatext-mätningen
+      // på 1440 × 900) och förstorat till minst ~12 px, bara i demon: Top Streaks STREAK, Gifter Level
+      // Ups NY NIVÅ UPPLÅST och nivåbricka, Fan Level Ups LEVEL UP och Guardians namn och undertext.
+      // Top Likes banderoll (NY ETTA!) och klätterpil blev 5 px och står inte kvar länge nog att läsas
+      // i ett exempel; de visas inte i telefonen.
+      '.vyra-toplike :is(.tl-banderoll,.tl-pil){display:none!important}' +
+      '.vyra-streak .approved-streak-copy em small{font-size:.78em!important}' +
+      '.gifter-level-up>p{zoom:1.6}' +
+      '.gifter-level-up .gifter-level-badge{zoom:1.15}' +
+      '.fan-level-up .fa-ny .fa-etikett{zoom:1.45}' +
+      // Guardian: Cinzel med 78 % opacitet blev en grå antikva på 10 px. I telefonen står namnet och
+      // undertexten i sidans typsnitt och full färg, med samma skugga som chatten.
+      '.guardian-emblem :is(.ge-namn,.ge-undertext){font-family:var(--natt-font,system-ui,sans-serif);letter-spacing:0;text-shadow:0 1px 3px #000}' +
+      '.guardian-emblem .ge-namn{font-weight:700}' +
+      '.guardian-emblem .ge-undertext{zoom:1.25;color:#f5f0e6;font-weight:550}' +
       '@media (prefers-reduced-motion:reduce){html.overlay-output .workarea{transition:none}}';
     (d.head || d.documentElement).appendChild(s);
     var f = d.createElement('style');

@@ -248,16 +248,33 @@
   var stegTimers = [];
   var sen = function (ms, f) { stegTimers.push(setTimeout(f, ms)); };
   function rensaSteg() { stegTimers.forEach(clearTimeout); stegTimers = []; }
+  // Väntar tills Top Like i telefonen visar `namn` först med `antal`, och tills raderna bytt plats
+  // färdigt (toplike-ljusring.js flyttar dem på 950 ms). Ramen är samma adress som sidan, så den går
+  // att läsa. Står listan inte där inom 4 s kommer ingen chattrad — hellre ingen rad än en som inte
+  // stämmer med listan.
+  function narEtta(namn, antal, f) {
+    var forsok = 0;
+    (function koll() {
+      var etta = null;
+      try { etta = ram.contentDocument.querySelector('.vyra-toplike .tl-plats.p1'); } catch (e) { etta = null; }
+      var n = etta && etta.querySelector('.tl-namn'), a = etta && etta.querySelector('.tl-antal');
+      if (n && a && n.textContent.trim() === namn && a.textContent.replace(/\D/g, '') === String(antal)) { sen(1000, f); return; }
+      if (++forsok < 40) sen(100, koll);
+    })();
+  }
   var STEG = {
     obs: function () { rensaSteg(); vantarLive = null; sattLive(false); skicka('tom'); },
-    // Top Like: tre som redan tryckt, och @mira som går förbi dem. Ramen snurrar och byts mot nästa
-    // alternativ medan steget står (vyra-demo.js).
+    // Top Like: tre som redan tryckt, och @mira som går förbi dem. Ramen är guld hela steget.
     toplike: function () {
       rensaSteg();
       // Samma tre namn hela steget, i heron och i kvällen (tolfte varvet): @mira börjar trea och går om.
+      // Chattraden "@mira tryckte 480 likes" kommer först när listan i telefonen visar mira etta med
+      // 480 (trettonde varvet: raden stod där medan listan fortfarande visade mira trea med 320).
       gaLive('toplike', [['likes', { lista: [['sara', 420], ['leo', 380], ['mira', 320]] }]], function () {
-        sen(900, function () { skicka('handelser', { lista: [['likes', { lista: [['mira', 160]] }]] }); });
-        sen(900, function () { chattrad('@mira', t('likes'), true); });
+        sen(900, function () {
+          skicka('handelser', { lista: [['likes', { lista: [['mira', 160]] }]] });
+          narEtta('mira', 480, function () { chattrad('@mira', t('likes'), true); });
+        });
       });
     },
     // Top Gift tänds när Lion kommer: gåvosidan visar TikToks Lion-ikon och vem som skickade. Ingen

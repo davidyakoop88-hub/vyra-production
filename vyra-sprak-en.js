@@ -86,10 +86,10 @@
       'Gifter Level Up shows the name and the new level when a gift lifts someone to the next level. The level comes from TikTok.',
     '@mira går upp en nivå i fanklubben': '@mira goes up a level in the fan club',
     'Fan Level Up firar nivån i fanklubben med profilbilden, namnet och den nya nivån.': 'Fan Level Up celebrates the fan club level with the profile picture, the name and the new level.',
-    '@elin kommer in som din Beskyddare (Guardian)':
-      '@elin joins as your Guardian',
-    'Emblemet öppnar sig mitt i bild med namnet på din Beskyddare. Det spelar en gång och försvinner sedan.':
-      'The emblem opens in the middle of the screen with the name of your Guardian. It plays once and then disappears.',
+    '@elin blir din Beskyddare':
+      '@elin becomes your Guardian',
+    'Guardian-emblemet öppnar sig mitt i bild med namnet på din Beskyddare. Det spelar en gång och försvinner sedan.':
+      'The Guardian emblem opens in the middle of the screen with the name of your Guardian. It plays once and then disappears.',
     'Kvällen spelas upp i telefonen, en widget i taget. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
       'The evening plays out in the phone, one widget at a time. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
     'Se widgetarna i arbete': 'See the widgets at work',

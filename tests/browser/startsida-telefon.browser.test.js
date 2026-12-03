@@ -225,3 +225,80 @@ test('telefonen säger aldrig LIVE med en tom overlay — varken i heron eller v
     assert.equal(r.antal, 0, `20:14: telefonen sa LIVE med tom eller full overlay i ${r.antal} bildrutor: ${r.tomma.join(' | ')}`);
   } finally { await ctx.close(); await webblasare.close() }
 });
+
+// GRANSKNINGEN 2026-12-03, trettonde varvet: heron visade sara 420 / leo 380 / mira 320 i Top Like
+// medan chatten redan sa "@mira tryckte 480 likes", och en ny chattrad kunde fångas halvgenomskinlig
+// mitt i sin inglidning. Varje bildruta ska stämma: står raden om miras 480 likes i chatten är mira
+// etta med 480 i listan, och ingen chattrad är på väg in.
+test('heron: chatten och Top Like-listan stämmer i varje bildruta, och ingen chattrad glider in', { skip, timeout: 90000 }, async () => {
+  const { ctx, page, fel } = await oppna();
+  try {
+    const m = await page.evaluate(() => new Promise(klar => {
+      const ut = [], slut = Date.now() + 9000;
+      let sett = false;
+      (function prov() {
+        const chatt = document.querySelector('[data-telefon-chatt]');
+        const d = document.querySelector('[data-telefon-ram]').contentDocument;
+        const etta = d && d.querySelector('.vyra-toplike .tl-plats.p1');
+        const lista = etta ? etta.querySelector('.tl-namn').textContent.trim() + ' ' + etta.querySelector('.tl-antal').textContent.replace(/\D/g, '') : '';
+        if (/@mira tryckte 480 likes/.test(chatt.textContent)) { sett = true; if (lista !== 'mira 480') ut.push(`chatten säger 480 medan listans etta är "${lista}"`); }
+        for (const li of chatt.children) {
+          const cs = getComputedStyle(li);
+          if (+cs.opacity < 1 || cs.transform !== 'none') ut.push(`"${li.textContent}" ritas med opacitet ${cs.opacity} och ${cs.transform}`);
+        }
+        if (Date.now() < slut) setTimeout(prov, 40); else klar({ brott: [...new Set(ut)], sett });
+      })();
+    }));
+    assert.ok(m.sett, 'heron kom aldrig fram till miras 480 likes');
+    assert.deepEqual(m.brott, []);
+    assert.deepEqual(fel, []);
+  } finally { await ctx.close() }
+});
+
+// Trettonde varvet: widgetarnas småtext (STREAK, NY NIVÅ UPPLÅST, LV. 24 → 25, LEVEL UP, Guardians
+// undertext, Top Likes NY ETTA!) ritades 5–10 px på en datorskärm. All text med bokstäver eller
+// siffror i widgeten som syns ska vara minst 11 px hög på skärmen, Guardians namn står inte i
+// antikva, och Guardian visar avatar 1 som de andra stegen.
+test('dator: texten i telefonens widgetar är minst 11 px, och Guardian har avatar 1', { skip, timeout: 150000 }, async () => {
+  const { ctx, page, fel } = await oppna();
+  try {
+    const brott = [];
+    for (const [steg, vanta] of [['toplike', 3400], ['streak', 3200], ['gifter', 3000], ['fan', 3000], ['guardian', 2600]]) {
+      await page.evaluate(s => { const e = document.querySelector(`[data-steg="${s}"]`); const b = e.getBoundingClientRect(); scrollBy({ top: b.top + b.height / 2 - innerHeight / 2, behavior: 'instant' }); }, steg);
+      await page.waitForTimeout(vanta);
+      const m = await page.evaluate(() => {
+        const ram = document.querySelector('[data-telefon-ram]'), d = ram.contentDocument, k = ram.getBoundingClientRect().width / d.documentElement.clientWidth;
+        const ut = [];
+        let typsnitt = null, avatar = null;
+        for (const w of d.querySelectorAll('.canvas > .widget')) {
+          const ws = getComputedStyle(w);
+          if (!w.getClientRects().length || ws.display === 'none' || +ws.opacity < 0.5) continue;
+          const tw = d.createTreeWalker(w, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = tw.nextNode())) {
+            const text = n.textContent.trim();
+            if (!/[\p{L}\p{N}]{2,}|[\p{L}\p{N}]\s*[.!→]/u.test(text)) continue;
+            const el = n.parentElement, cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+            const r = d.createRange(); r.selectNodeContents(n); const bb = r.getBoundingClientRect();
+            if (!bb.width) continue;
+            // Teckenhöjden på skärmen: fontstorleken gånger all skalning (zoom, transform, ramen).
+            const skala = bb.height / (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2);
+            const px = parseFloat(cs.fontSize) * (isFinite(skala) && skala > 0 ? skala : 1) * k;
+            if (px < 11) ut.push(`"${text.slice(0, 24)}" ${px.toFixed(1)} px`);
+          }
+          const namn = w.querySelector('.ge-namn'); if (namn) typsnitt = getComputedStyle(namn).fontFamily;
+          if (w.matches('.guardian-emblem')) { const bild = w.querySelector('.ge-avatar img'); avatar = bild ? bild.getAttribute('src') : ''; }
+        }
+        return { ut, typsnitt, avatar };
+      });
+      m.ut.forEach(t => brott.push(`${steg}: ${t}`));
+      if (steg === 'guardian') {
+        assert.match(m.avatar || '', /test-profile\.svg/, `Guardian visar inte avatar 1 (${m.avatar})`);
+        assert.doesNotMatch(m.typsnitt || '', /Cinzel/, 'Guardians namn står fortfarande i Cinzel');
+      }
+    }
+    assert.deepEqual(brott, [], 'för liten text i telefonen:\n  ' + brott.join('\n  '));
+    assert.deepEqual(fel, []);
+  } finally { await ctx.close() }
+});
