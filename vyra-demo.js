@@ -134,7 +134,17 @@
     // Rutan mäts med zoomen på och räknas tillbaka till overlayns koordinater.
     var k = root.innerWidth / 432, cs = root.getComputedStyle(html);
     var s0 = parseFloat(cs.getPropertyValue('--vyra-demo-s')) || 1, x0 = parseFloat(cs.getPropertyValue('--vyra-demo-x')) || 0, y0 = parseFloat(cs.getPropertyValue('--vyra-demo-y')) || 0;
-    var b = el.getBoundingClientRect();
+    var b0 = el.getBoundingClientRect(), b = { left: b0.left, top: b0.top, right: b0.right, bottom: b0.bottom };
+    // Det som sticker ut ur widgetens ruta (Top Likes placeringssiffror står till vänster om den)
+    // ska också rymmas, annars klipps det av zoomen. Bara måttligt utstickande delar räknas, så att
+    // ett helskärmslager inte drar ut rutan.
+    var mx = b0.width * 0.25, my = b0.height * 0.25;
+    Array.prototype.forEach.call(el.querySelectorAll('*'), function (d) {
+      var q = d.getBoundingClientRect();
+      if (!q.width || !q.height || q.left < b0.left - mx || q.right > b0.right + mx || q.top < b0.top - my || q.bottom > b0.bottom + my) return;
+      b.left = Math.min(b.left, q.left); b.top = Math.min(b.top, q.top); b.right = Math.max(b.right, q.right); b.bottom = Math.max(b.bottom, q.bottom);
+    });
+    b.width = b.right - b.left; b.height = b.bottom - b.top;
     var r = { x: (b.left - x0) / s0 / k, y: (b.top - y0) / s0 / k, w: b.width / s0 / k, h: b.height / s0 / k };
     var s = Math.max(1, Math.min(MAX_ZOOM_FOR[fokusNyckel] || MAX_ZOOM, YTA.w / r.w, YTA.h / r.h));
     var cx = YTA.x + YTA.w / 2, cy = YTA.y + YTA.h / 2;
