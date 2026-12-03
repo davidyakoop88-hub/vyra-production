@@ -1113,10 +1113,16 @@
     'Automatisk förnyelse stoppas. Kontot och data i arbetsytor du äger raderas permanent efter 7 dagar om du inte ångrar dig.': "Automatic renewal is stopped. The account and data in workspaces you own are deleted permanently after 7 days unless you change your mind.",
     'Jag förstår att raderingen blir permanent.': 'I understand that the deletion is permanent.',
     'Kontoborttagningen är avbruten': 'The account deletion is cancelled',
-    'Flytta studion mellan datorer': 'Move the studio between computers',
-    'Exporterar scener, widgets och Action & Event som en JSON-fil.': 'Exports scenes, widgets and Action & Event as a JSON file.',
-    'Exportera studion': 'Export the studio',
-    'Importera studion': 'Import the studio',
+    // Grupperna och namnraden (vyra-installningar.js, 2026-12-03). Raden "Flytta studion mellan
+    // datorer" (vyra-state-sync.js) är borttagen; export/import står i state-backup.js rad nedan.
+    'Spara namn': 'Save name',
+    'Studion': 'Studio',
+    'Säkerhet': 'Security',
+    'Dina uppgifter': 'Your data',
+    'Exportera och importera studion': 'Export and import the studio',
+    'Layouten med widgets och Action & Event sparas i en JSON-fil. Läs in filen på en annan dator, eller spara den som egen kopia. Automatisk versionshistorik finns i VYRA Desktop.': 'The layout with widgets and Action & Event is saved in a JSON file. Load the file on another computer, or keep it as your own copy. Automatic version history is available in VYRA Desktop.',
+    'Exportera fil': 'Export file',
+    'Importera fil': 'Import file',
 
     // Backup och versionshistorik (state-backup.js). Raden saknades i Inställningar tills 2026-11-26 (se
     // injectSettings), så ordlistan fick aldrig dess text — den visas i webben (JSON-filer) och i Desktop
@@ -1124,7 +1130,6 @@
     'Backup och versionshistorik': 'Backup and version history',
     'Automatiskt skydd för layout, widgets och automationer.': 'Automatic protection for layout, widgets and automations.',
     'Hantera backup': 'Manage backup',
-    'Automatisk backup och versionshistorik finns i VYRA Desktop. Här kan du spara och läsa in layouten som JSON-fil.': 'Automatic backup and version history are available in VYRA Desktop. Here you can save and load the layout as a JSON file.',
     'Exportera JSON': 'Export JSON',
     'Importera JSON': 'Import JSON',
     'BACKUP & ÅTERSTÄLLNING': 'BACKUP & RESTORE',

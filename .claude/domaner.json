@@ -62,6 +62,7 @@
         "vyra-historik.js",
         "vyra-proportioner.js",
         "vyra-panelordning.js",
+        "vyra-installningar.js",
         "vyra-tomma-handlingar.js",
         "widget-handles.js",
         "widget-markering.js",

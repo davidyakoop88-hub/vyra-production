@@ -1542,7 +1542,7 @@ Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='styl
    ligger i repot, deployas, och stylar precis de klasser skriptet bygger (.vb-modal, .vb-settings,
    .vb-actions, .vb-versions) - men ingen laddade den, sa sakerhetskopiedialogen renderades ostylad.
    Samma par-monster som grannarna ovan anvander. */
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='state-backup.css?v=20261018-1';document.head.append(css);let js=document.createElement('script');js.src='state-backup.js?v=20261018-1';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='state-backup.css?v=20261018-1';document.head.append(css);let js=document.createElement('script');js.src='state-backup.js?v=20261203-1';document.body.append(js)});
 /* Fan Level Up:s trigger. Laddas efter media.js sa routeLiveBattleEvent finns att skriva om, och
    den slar upp triggerFanLevelUp vid ANROPET - runtime-controls.js byter ut funktionen mot en koad
    variant en stund efter start. */
@@ -2093,3 +2093,8 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // piltangenter, den valda overst i editorn, X/Y i synliga px och rullning till handtagen.
 // Bara editorn: i overlay-laget laddas den inte alls.
 Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let js=document.createElement('script');js.src='widget-markering.js?v=20261202-1';document.body.append(js)});
+// Inställningar i en ordning: rader från sju filer sorteras i grupper (Kontoinställningar, Studion,
+// Säkerhet, Dina uppgifter), Spara står i namnraden och heter Spara namn (2026-12-03). Kedjar
+// bind() och bevakar #view; beror inte på ordningen mot raderna, som sorteras när de landar.
+// Laddas inte alls i overlay-laget.
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let js=document.createElement('script');js.src='vyra-installningar.js?v=20261203-1';document.body.append(js)});

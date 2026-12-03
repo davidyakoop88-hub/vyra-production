@@ -1762,13 +1762,20 @@ html:not(.overlay-output) .editor-shell .widget-catalog button small{font-size:1
 html:not(.overlay-output) .editor-shell .catalog-notice b{font-size:12px}
 html:not(.overlay-output) .editor-shell .catalog-notice span{font-size:11.5px;color:#a690b0}
 html:not(.overlay-output) .editor-shell .editor-library-tabs b{font-size:11px}
-/* egenskaper */
-html:not(.overlay-output) .editor-shell .properties label{font-size:12.5px;color:var(--ed-text-2)}
-html:not(.overlay-output) .editor-shell .properties input{font-size:13px}
-html:not(.overlay-output) .editor-shell .property-group h4{font-size:12px;color:#cf6bd6}
+/* egenskaper. Storlekarna kommer från tokens i design-tokens.css (--panel-text-*). Etiketten och
+   gruppnamnet behöver !important: toplike-studio.css sätter `.properties .property-group label`
+   till 9px!important och h4 till 8px!important, och de reglerna vann över raderna här, så panelen
+   visade 9 px etiketter, 8 px gruppnamn och 10 px rullistor (uppmätt 2026-12-03, Top Coins). */
+html:not(.overlay-output) .editor-shell .properties label{font-size:var(--panel-text-etikett)!important;line-height:1.35;color:var(--ed-text-2)}
+html:not(.overlay-output) .editor-shell .properties :is(input,select,textarea){font-size:var(--panel-text-falt)}
+html:not(.overlay-output) .editor-shell .property-group h4{font-size:var(--panel-text-grupp)!important;color:#cf6bd6}
+/* Hjälptexten: #view-regeln i vyra-hig.css (max(11px,.85em) på small) och inline-stilar i
+   overlay-aktivering.js (12px) vann annars. Widgetförhandsvisningar i panelen rörs inte. */
+html:not(.overlay-output) #view .editor-shell .properties :is(small,p):not(.widget *){font-size:var(--panel-text-hjalp)!important;line-height:1.45}
+html:not(.overlay-output) .editor-shell .properties :is(.template-badge,.pr-live){font-size:var(--panel-text-markor)}
 html:not(.overlay-output) .editor-shell .property-group.collapsible .pg-toggle{font-size:13px}
 html:not(.overlay-output) .editor-shell .properties-empty{font-size:13px}
-html:not(.overlay-output) .editor-shell .editor-help{font-size:12px;color:#b29cbc}
+html:not(.overlay-output) .editor-shell .editor-help{font-size:var(--panel-text-hjalp);color:#b29cbc}
 html:not(.overlay-output) .editor-shell .property-actions button{font-size:12.5px}
 /* verktygsrad */
 html:not(.overlay-output) .editor-shell .editor-toolbar button{font-size:13px}
@@ -1978,18 +1985,32 @@ body:has(.editor-shell) .editor-shell{grid-template-columns:240px minmax(0,1fr) 
 /* N-C-005 / N-C-006: Inställningarnas kort kom från sju filer med var sin marginal (16-24 px), inre
    marginal (16/18 px) och undertext (8 eller 10,8 px). Ett mönster för alla: 16 px mellan korten,
    18 px inre marginal, 12 px undertext. På mobil ligger knappen under texten i alla kort. */
-.settings-page>.vb-settings,.settings-page>.logout-settings,.settings-page>.mfa-settings,.settings-page>.desktop-nedladdning,.settings-page>.session-settings,.settings-page>.security-events,.settings-page>.privacy-settings,.settings-page>#vyra-state-sync{margin-top:16px;padding:18px;border:1px solid #432451;border-radius:14px;background:#0d0612;box-sizing:border-box}
-.settings-page>.vb-settings b,.settings-page>.logout-settings b,.settings-page>.mfa-settings b,.settings-page>.desktop-nedladdning b,.settings-page>.session-settings header b,.settings-page>.security-events header b,.settings-page>.privacy-settings header b,.settings-page>#vyra-state-sync>span>b{font-size:13px}
-.settings-page>.vb-settings small,.settings-page>.logout-settings small,.settings-page>.mfa-settings small,.settings-page>.desktop-nedladdning small,.settings-page>.session-settings small,.settings-page>.security-events small,.settings-page>.privacy-settings small,.settings-page>#vyra-state-sync small{font-size:12px;line-height:1.45;color:#a996b3}
+.settings-page>.vb-settings,.settings-page>.logout-settings,.settings-page>.mfa-settings,.settings-page>.desktop-nedladdning,.settings-page>.session-settings,.settings-page>.security-events,.settings-page>.privacy-settings{margin-top:16px;padding:18px;border:1px solid #432451;border-radius:14px;background:#0d0612;box-sizing:border-box}
+.settings-page>.vb-settings b,.settings-page>.logout-settings b,.settings-page>.mfa-settings b,.settings-page>.desktop-nedladdning b,.settings-page>.session-settings header b,.settings-page>.security-events header b,.settings-page>.privacy-settings header b{font-size:13px}
+.settings-page>.vb-settings small,.settings-page>.logout-settings small,.settings-page>.mfa-settings small,.settings-page>.desktop-nedladdning small,.settings-page>.session-settings small,.settings-page>.security-events small,.settings-page>.privacy-settings small{font-size:12px;line-height:1.45;color:#a996b3}
 .settings-page>.vb-settings small b{font-size:inherit}
 .settings-page>.session-settings .session-list:empty{display:none}
-@media(min-width:768px){.settings-page>#vyra-state-sync>span{flex:1;min-width:0}.settings-page>#vyra-state-sync .vss-row{flex:none}}
 .settings-page>.privacy-settings .privacy-actions{flex-wrap:wrap}
 .settings-page>.privacy-settings .privacy-actions>*{white-space:nowrap}
 @media(max-width:767px){
-.settings-page>.vb-settings,.settings-page>.logout-settings,.settings-page>.mfa-settings,.settings-page>#vyra-state-sync,.settings-page>.session-settings>header{flex-direction:column;align-items:stretch;gap:12px}
+.settings-page>.vb-settings,.settings-page>.logout-settings,.settings-page>.mfa-settings,.settings-page>.session-settings>header{flex-direction:column;align-items:stretch;gap:12px}
 .settings-page>.vb-settings>button,.settings-page>.logout-settings>button,.settings-page>.session-settings>header>button{align-self:flex-start}
 }
+/* INSTÄLLNINGAR I GRUPPER (vyra-installningar.js, 2026-12-03). Spara sparar bara Visningsnamn och står
+   därför i namnraden. Gruppnamnen har sidomenyns form (versaler, spärrade, dämpade) så att sidan läses
+   som resten av studion: en liten rubrik över det som hör ihop. */
+.settings-page>.installningar-namnrad{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.settings-page>.installningar-namnrad>label{flex:1;min-width:0;border-bottom:0}
+.settings-page>.installningar-namnrad>#ss{flex:none;margin:0}
+.settings-page>.installningar-grupp{margin:32px 0 0;font:700 var(--panel-text-sektion) Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d7fa6}
+.settings-page>.installningar-grupp+*{margin-top:10px}
+.settings-page>.installningar-grupp[hidden]{display:none}
+/* Exportera fil / Importera fil står bredvid varandra och har samma form som kortens andra knappar
+   (state-backup.css ger .vb-actions 11 px och radbrytning, så de staplades smalt under varandra). */
+.settings-page>.vb-settings>.vb-actions{flex:none;flex-wrap:nowrap}
+.settings-page>.vb-settings>.vb-actions>:is(button,label){padding:10px 14px;border:1px solid #8e36bd;border-radius:8px;background:#24102f;font-size:13px;white-space:nowrap}
+.settings-page>.vb-settings>.vb-actions>label:focus-within{outline:2px solid var(--border-active);outline-offset:2px}
+@media(max-width:767px){.settings-page>.installningar-namnrad{flex-wrap:wrap;gap:0 12px;padding-bottom:16px}.settings-page>.installningar-namnrad>label{flex-basis:100%;padding-bottom:12px}}
 /* N-C-007: knapparna Aktiv/Ändra/Ta bort låg kant i kant med Handling-rutan. */
 .flow-row{column-gap:14px}
 .flow-knappar .flow-bekrafta-text{flex-basis:100%;margin:0;text-align:right;font-size:12px;color:#ffb3c1}

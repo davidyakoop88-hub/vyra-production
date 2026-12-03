@@ -183,7 +183,9 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261107-12: Like Fountain i balans — fartfaktorerna borta, Ghost tonar inte ner under 60 %.
   // 20261025-1: overlayn tar bort .editor-shells lila skugga (0 0 35px) — den låg kvar som ett svagt sken i OBS.
   // 20261203-1: verktygsradens barnregler utan body:has() — varje DOM-ändring räknade om hela body-trädets stil.
-  assert.match(studio, /studio\.css\?v=20261203-1/);
+  // 20261203-2: egenskapspanelens text via --panel-text-* (etiketter 9 -> 13 px) och Inställningarnas
+  // grupper, namnrad och exportknappar. En cachad studio.css hade visat 9 px-etiketterna vidare.
+  assert.match(studio, /studio\.css\?v=20261203-2/);
   // Bumpad igen 2026-09-23: topgift.theme och topgift.extra pensionerades ur varianttabellen.
   // studio.css ar DENNA gang oforandrad — skinnen star kvar och premiumdesignerna anvander dem,
   // sa ingen sparad widget andrar utseende. Strangarna foljer filerna, inte varandra.
