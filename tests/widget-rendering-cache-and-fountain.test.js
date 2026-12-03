@@ -485,7 +485,8 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261203-5: statusraden utan Actions är en mening med en länk som öppnar Ny Action, inte en
   // sifferruta utan siffra.
   // 20261203-6: rubriken "Bestäm vad som händer när någon skickar en gåva" utan punkt.
-  assert.match(media, /action-event\.js\?v=20261203-6/, 'action-event.js cachebustades inte');
+  // 20261203-7: tomläget i Events säger "Koppla ett Event" med stort E, som knappen.
+  assert.match(media, /action-event\.js\?v=20261203-7/, 'action-event.js cachebustades inte');
   // action-event.css fick NY-etiketten 2026-10-14 och foljer sin fil.
   // ... och 2026-10-18 `.scenplacerad` for alerten (F01).
   // ... och 2026-10-20 fast rubrik/fotrad och fällbara avancerade val i Ny Action (F35).

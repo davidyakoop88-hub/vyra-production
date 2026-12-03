@@ -830,16 +830,35 @@ html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom > .user { margin-to
   }
 }
 
-/* Inställningar: "Ladda ner för Windows" var sidans enda lila-rosa gradient (auth-client.css).
-   Samma primärstil som appens andra primärknappar. Medan versionen hämtas (aria-disabled) är den
-   en mörk knapp med svag text. */
-html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp {
-  border: 0; border-radius: var(--natt-radie-knapp); color: #fff; font-weight: 650; font-family: var(--natt-font);
-  background: var(--natt-knapp-rosa); box-shadow: var(--natt-knapp-rosa-skugga);
+/* Toasten är ett meddelande, inte en del av ett kort (beslut 3): egen ljusare yta, vit text och en
+   ring och skugga från tokens. På datorn står den överst i mitten, strax under sidhuvudet. Nere till
+   höger låg den över kortens räknebrickor (Körloggens "0") och Hems nyhetskort; nedtill i mitten
+   täckte den "Läs allt nytt". Räknebrickorna sitter vid kortens högerkant, så mitten går fri.
+   Telefonens läge ovanför flikraden (ovan) står kvar. */
+html:not(.overlay-output) .toast {
+  padding: 12px 18px; border: 0; border-radius: var(--natt-radie-md); pointer-events: none;
+  background: var(--natt-toast-yta); box-shadow: var(--natt-toast-skugga);
+  color: var(--natt-text); font: 600 var(--natt-text-md)/1.4 var(--natt-font);
 }
-html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp:hover { filter: brightness(1.1); }
-html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp[aria-disabled="true"] {
-  background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-svag); filter: none;
+@media (min-width: 768px) {
+  html:not(.overlay-output) .toast {
+    left: 50%; right: auto; bottom: auto; top: calc(var(--verifiering-hojd, 0px) + var(--natt-sidhuvud-hojd) + var(--natt-flyt-luft));
+    z-index: 3150; max-width: min(560px, calc(100vw - 48px)); transform: translateX(-50%);
+  }
+}
+
+/* Inställningar: "Ladda ner för Windows" (auth-client.css: lila-rosa gradient, 34 px hög) är samma
+   sekundära knapp som Hems "Ladda ner" — samma åtgärd ser likadan ut överallt, och sidan har färre
+   rosa knappar. Höjd, luft och radie som "Aktivera" bredvid: 38 px på dator, 44 px på telefon. */
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; box-sizing: border-box;
+  border: 0; border-radius: var(--natt-radie-knapp); font: 600 13px var(--natt-font);
+  background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-text);
+}
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp:hover { filter: brightness(1.14); }
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp[aria-disabled="true"] { color: var(--natt-svag); filter: none; }
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp { min-height: 44px; }
 }
 
 /* Action & Event: "＋ Koppla Event" var lika rosa som "＋ Skapa Action" fast det inte fanns någon
@@ -871,4 +890,20 @@ html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae
 }
 html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > :not([data-tom]):not(.ae-empty-exempel) {
   order: 4; margin: 12px 18px 0;
+}
+
+/* ---- Granskningen 2026-12-03, beslut 3 (bara skärmdumpar) ----------------------------------- */
+/* Action & Event: efter "＋ Koppla Event" utan Actions fick Events-kortet en röd ram. Det var
+   design-system.css .card:hover (--border-active, !important) — musen stod kvar över kortet, och
+   ramen lästes som ett fel på Events fast meddelandet gällde Actions. Korten byter inte kant vid
+   hovring. I stället pekar studio-natt.js ut "＋ Skapa Action" med en ring en stund. */
+html:not(.overlay-output) #view .ae-workspace .card:hover { border-color: var(--border-subtle) !important; }
+html:not(.overlay-output):not(#natt) #view .ae-workspace #newAeAction[data-natt-pekar] {
+  box-shadow: 0 0 0 3px var(--natt-yta-1), 0 0 0 5px var(--natt-neon) !important;
+}
+/* Körloggens tomtext: samma storlek, vikt och vänsterlinje (18 px från kortets kant) som tomtexterna
+   i Actions- och Events-korten. action-event.css gav den 12 px och 20 px indrag (12 px på telefon). */
+html:not(.overlay-output) #view .ae-work-columns .ae-logg-lista:has(> .ae-logg-tom:only-child) { padding: 0 18px 6px; }
+html:not(.overlay-output) #view .ae-work-columns .ae-logg-tom {
+  padding: 18px 0 14px; font-size: var(--natt-text-md); font-weight: 620; line-height: 1.45; color: var(--natt-text); text-wrap: pretty;
 }

@@ -116,6 +116,10 @@
      det som flyter ovanför (toasten). */
   --natt-flikrad-hojd: 64px;
   --natt-flyt-luft: 12px;
+  --natt-sidhuvud-hojd: 52px;     /* studions sidhuvud på datorn (OFFLINE … Anslut TikTok) */
+  /* Toasten: ljusare än korten den flyter över, så att den läses som ett meddelande. */
+  --natt-toast-yta: linear-gradient(180deg, #332b3a, #261f2c);
+  --natt-toast-skugga: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(255, 255, 255, .16), 0 18px 40px -12px rgba(0, 0, 0, .95);
 
   /* Typ: en familj, rubriker smalare och tyngre än brödtexten. */
   --natt-font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;

@@ -86,7 +86,7 @@ const TOMMA = {
     enKnapp: { mal: '#newAeAction', kort: '.ae-actions-card', etikett: '＋ Skapa Action' },
     lank: { valjare: '.ae-empty-state a[data-oppna-paket]', etikett: 'Börja med ett startpaket',
       oppnar: '#aeModal [data-paket]' } },
-  'automatik-events': { text: 'Inga Events ännu. Koppla ett event till en Action.',
+  'automatik-events': { text: 'Inga Events ännu. Koppla ett Event till en Action.',
     enKnapp: { mal: '#newAeEventCard', kort: '.ae-events-card', etikett: '＋ Koppla Event' } },
   'automatik-timers': { text: 'Inga timers ännu. Skapa en som kör en Action på schema.',
     handling: { etikett: 'Skapa din första timer', mal: '#newAeTimer' } },

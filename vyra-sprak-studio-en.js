@@ -387,7 +387,7 @@
     '＋ Koppla Event': '＋ Link Event',
     'Koppla din första trigger': 'Link your first trigger',
     'Exempel: en gåva, följning, likes eller ett kommando i chatten.': 'Example: a gift, a follow, likes or a command in the chat.',
-    'Inga Events ännu. Koppla ett event till en Action.': 'No Events yet. Link an event to an Action.',
+    'Inga Events ännu. Koppla ett Event till en Action.': 'No Events yet. Link an event to an Action.',
     'Koppla ditt första Event': 'Link your first Event',
     'Avancerat': 'Advanced',
     'OBS-länkar, testläge, timer, poängsystem och backup': 'OBS links, test mode, timer, points system and backup',

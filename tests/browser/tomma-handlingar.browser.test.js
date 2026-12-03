@@ -353,11 +353,27 @@ test('Action & Event utan Actions: en primarknapp, och texten star fore knappen'
       assert.ok(Math.abs(x.knappVanster - x.tomVanster) <= 2, `${namn}: texten och knappen ska dela vansterlinje (${x.tomVanster} / ${x.knappVanster})`);
       assert.ok(x.luftUnder <= 40 && x.luftOver <= 40, `${namn}: kortet har tom yta (${Math.round(x.luftOver)} px over, ${Math.round(x.luftUnder)} px under)`);
     }
+    // Beslut 3: Korloggens tomtext star pa samma vansterlinje och i samma storlek som de andra.
+    const logg = await s.page.evaluate(() => {
+      const l = document.querySelector('#view .ae-logg-tom'), t = document.querySelector('#view [data-tom="automatik-actions"]');
+      if (!l || !t) return { saknas: true };
+      return { lv: l.getBoundingClientRect().left, tv: t.getBoundingClientRect().left,
+        ls: getComputedStyle(l).fontSize, ts: getComputedStyle(t).fontSize };
+    });
+    assert.ok(!logg.saknas, 'kontrollmatning: Korloggens tomtext ska finnas');
+    assert.ok(Math.abs(logg.lv - logg.tv) <= 1, `Korloggens tomtext star pa ${logg.lv}, de andra pa ${logg.tv}`);
+    assert.equal(logg.ls, logg.ts, 'Korloggens tomtext ska ha samma storlek som de andra tomtexterna');
+    // Riktigt musklick: musen star kvar over Events-kortet efterat, precis som for en anvandare.
     await s.page.click('#view #newAeEventCard');
     await s.page.waitForTimeout(300);
     const svar = await s.page.evaluate(() => ({ toast: (document.querySelector('.toast.show') || {}).textContent || '',
-      modal: !!document.querySelector('#aeModal .ae-modal') }));
+      modal: !!document.querySelector('#aeModal .ae-modal'),
+      eventsKant: getComputedStyle(document.querySelector('#view .ae-events-card')).borderTopColor,
+      pekar: document.querySelector('#view #newAeAction').hasAttribute('data-natt-pekar') }));
     assert.equal(svar.toast, 'Skapa en Action först', 'klicket ska svara tydligt');
     assert.equal(svar.modal, false, 'ingen Event-dialog utan Action att koppla');
+    // Beslut 3: Events-kortet fick en rod ram (design-system.css .card:hover) fast svaret gallde Actions.
+    assert.doesNotMatch(svar.eventsKant, /255, 46, 99/, `Events-kortet far en rod ram efter klicket: ${svar.eventsKant}`);
+    assert.equal(svar.pekar, true, '"＋ Skapa Action" ska pekas ut — det ar dar svaret leder');
   } finally { await s.stang() }
 });
