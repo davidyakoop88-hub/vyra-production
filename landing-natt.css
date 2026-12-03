@@ -578,3 +578,16 @@ body.natt-startsida .telefon-match .telefon-person{opacity:.12}
   body.natt-startsida .tt-match-stapel{height:28px;border-radius:14px}
   body.natt-startsida .tt-match-stapel b{font-size:17px;line-height:28px;padding:0 12px}
 }
+
+/* ---- Granskningen 2026-12-03, elfte varvet (bara skärmdumpar) ---- */
+/* Telefon: stegets rosa linje gick från 16 px till 48 px före högerkanten — kanten som visade nästa
+   kort, som inte syns sedan nionde varvet. Nu 16 px på båda sidor, mitt under prickarna. Raden är
+   lika hög som steget i den (landing-telefon.js visaPrick), så att inget tomt står under ett kort
+   steg; stegen ligger överst i raden och det som är högre än raden klipps tills det står där. */
+@media (max-width:900px){
+  body.natt-startsida .steg-rad{padding:0 16px;scroll-padding-inline:16px;align-items:flex-start;overflow-y:hidden;-webkit-mask-image:none;mask-image:none;
+    transition:height .25s ease}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){
+  body.natt-startsida .steg-rad{transition:none}
+}

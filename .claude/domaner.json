@@ -369,6 +369,7 @@
         "tests/guardian-emblem-fas.test.js",
         "tests/guardian-emblem-models.test.js",
         "tests/gifter-level-session.test.js",
+        "tests/gifter-diamant-transparent.test.js",
         "tests/guardian-session.test.js",
         "tests/gift-jar.test.js",
         "tests/gift-source-single.test.js",

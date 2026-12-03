@@ -96,8 +96,40 @@ test('demon tänder en widget per händelse och rör varken kundens lagring elle
         if (namn) assert.match(m.text, namn, `${widget}: namnet syns inte i widgeten: ${m.text}`);
         assert.ok(m.zoom >= 1 && m.zoom <= 3, `${widget}: zoomen är ${m.zoom}`);
       }
+      // Top Gift visar gåvosidan (Lion) när steget börjar, inte profilen (granskningen, elfte varvet).
+      if (widget === 'topgift') {
+        const fram = await demo.evaluate(() => { const f = document.querySelector('.vyra-topgift .vyra-flip'); return f ? new DOMMatrix(getComputedStyle(f).transform).m11 : null; });
+        assert.ok(fram !== null && fram < -0.5, `Top Gift visar inte gåvosidan när Lion landat (m11 = ${fram})`);
+      }
+      // CENTRERAD (elfte varvet: Top Like och Top Streak stod till vänster om mitten). När zoomen
+      // landat ska det som syns av widgeten — text, bilder, video — stå mitt i ramen i sidled.
+      await demo.waitForTimeout(2000);
+      const c = await demo.evaluate(sel => {
+        const el = [...document.querySelectorAll('.canvas > .widget')].find(w => w.matches(sel) && getComputedStyle(w).visibility !== 'hidden');
+        let v = Infinity, h = -Infinity; const b0 = el.getBoundingClientRect();
+        const ta = r => { if (r.width < 1 || r.height < 1 || r.left < b0.left - b0.width / 4 || r.right > b0.right + b0.width / 4) return; v = Math.min(v, r.left); h = Math.max(h, r.right); };
+        el.querySelectorAll('img, video, canvas, svg, *').forEach(d => {
+          const cs = getComputedStyle(d); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.05) return;
+          if (/^(IMG|VIDEO|CANVAS)$/.test(d.tagName)) return ta(d.getBoundingClientRect());
+          d.childNodes.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim()) { const r = document.createRange(); r.selectNodeContents(n); ta(r.getBoundingClientRect()); } });
+        });
+        return { mitt: (v + h) / 2, bredd: innerWidth };
+      }, sel);
+      assert.ok(Math.abs(c.mitt - c.bredd / 2) < c.bredd * 0.06, `${widget}: står inte mitt i ramen (mitten ${Math.round(c.mitt)} av ${c.bredd})`);
       // Battle-paketet: matchstarten spelar paketets Tap Tap-klipp i widgeten (battle-fx-auto.js).
       if (widget === 'paket') assert.match(await demo.evaluate(() => (document.querySelector('.battle-pack-full.pack-active video') || {}).src || ''), /\/tap\.webm$/, 'matchstarten spelade inte Tap Tap');
+    }
+
+    // SAMMA SIFFROR VARJE GÅNG (elfte varvet: Gifter visade 25 → 26 i en körning och 24 → 25 i en
+    // annan). Samma steg en gång till ger samma nivåer.
+    for (const [widget, handelser, sel, , vantat] of [['gifter', [['gifter', { namn: 'leo', niva: 25 }]], '.gifter-level-up', null, /24\s*→\s*25/],
+      ['fan', [['fan', { namn: 'mira', niva: 12 }]], '.fan-level-up', null, /LEVEL UP\s*12/]]) {
+      id++;
+      await page.evaluate(([widget, handelser, id]) => document.getElementById('demo').contentWindow.postMessage({ vyraDemo: 'live', id, widget, handelser }, location.origin), [widget, handelser, id]);
+      await page.waitForFunction(id => window.__svar.includes(id), id, { timeout: 8000, polling: 50 });
+      await demo.waitForTimeout(900);
+      const text = await demo.evaluate(sel => [...document.querySelectorAll(sel)].filter(w => getComputedStyle(w).visibility !== 'hidden').map(w => w.textContent.replace(/\s+/g, ' ')).join(' | '), sel);
+      assert.match(text, vantat, `${widget} visade andra siffror andra gången: ${text}`);
     }
 
     // INGET LJUD: all media som spelas i ramen är tyst.

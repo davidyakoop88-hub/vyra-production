@@ -116,7 +116,7 @@
   // vid ~115, matchstapeln vid ~214 och chatten börjar vid ~732 (granskningen 2026-12-03, tionde
   // varvet: Gifter Level Ups ring gick in i EXEMPEL). Under en match står stapeln överst, så ytan
   // börjar under den.
-  var YTA = { x: 14, y: 122, w: 404, h: 600 };
+  var YTA = { x: 14, y: 132, w: 404, h: 590 };
   var YTA_MATCH = { x: 14, y: 222, w: 404, h: 500 };
   var MAX_ZOOM = 2.1;
   // Guardian-emblemets banderoll och namn är bredare än widgetens ruta; med full zoom klipptes
@@ -129,6 +129,46 @@
     h.setProperty('--vyra-demo-x', x + 'px');
     h.setProperty('--vyra-demo-y', y + 'px');
   }
+  // VAD SOM SYNS AV WIDGETEN, inte dess ruta (granskningen 2026-12-03, elfte varvet). Top Like och
+  // Top Streak stod till vänster om telefonens mitt: rutan är bredare än det som ritas (namnkolumnen
+  // är ett block i hela bredden, streakens ruta har tom yta till höger). Zoomen centreras nu på det
+  // som faktiskt syns — text mäts med sina tecken (Range), bilder, video och dekor med sina rutor.
+  // Det som sticker ut ur rutan (Top Likes placeringssiffror) räknas med, men bara måttligt
+  // utstickande delar, så att ett helskärmslager inte drar ut ytan. Hittas inget används rutan.
+  function innehall(el) {
+    var b0 = el.getBoundingClientRect(), mx = b0.width * 0.25, my = b0.height * 0.25;
+    var b = null, doc = root.document;
+    function ta(q) {
+      if (!q || q.width < 1 || q.height < 1) return;
+      if (q.left < b0.left - mx || q.right > b0.right + mx || q.top < b0.top - my || q.bottom > b0.bottom + my) return;
+      if (!b) b = { left: q.left, top: q.top, right: q.right, bottom: q.bottom };
+      else { b.left = Math.min(b.left, q.left); b.top = Math.min(b.top, q.top); b.right = Math.max(b.right, q.right); b.bottom = Math.max(b.bottom, q.bottom); }
+    }
+    function synlig(d) {
+      for (var n = d; n && n !== el.parentNode; n = n.parentElement) {
+        var cs = root.getComputedStyle(n);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false;
+      }
+      return true;
+    }
+    Array.prototype.forEach.call(el.querySelectorAll('*'), function (d) {
+      if (!d.getClientRects().length) return;
+      var media = /^(IMG|VIDEO|CANVAS|SVG|svg)$/.test(d.tagName);
+      var harText = Array.prototype.some.call(d.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });
+      var ledig = !d.children.length && !harText;   // dekor: ringar, glöd, linjer
+      if (!media && !harText && !ledig) return;
+      if (!synlig(d)) return;
+      if (harText) {
+        Array.prototype.forEach.call(d.childNodes, function (n) {
+          if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+          var r = doc.createRange(); r.selectNodeContents(n); ta(r.getBoundingClientRect());
+        });
+      } else ta(d.getBoundingClientRect());
+    });
+    b = b || { left: b0.left, top: b0.top, right: b0.right, bottom: b0.bottom };
+    b.width = b.right - b.left; b.height = b.bottom - b.top;
+    return b;
+  }
   function rikta() {
     var html = root.document.documentElement, stil = root.document.querySelector('style[data-vyra-demo-fokus]');
     var w = fokusNyckel && widget(fokusNyckel), el = fokusNyckel && nod(fokusNyckel);
@@ -139,17 +179,7 @@
     // Rutan mäts med zoomen på och räknas tillbaka till overlayns koordinater.
     var k = root.innerWidth / 432, cs = root.getComputedStyle(html);
     var s0 = parseFloat(cs.getPropertyValue('--vyra-demo-s')) || 1, x0 = parseFloat(cs.getPropertyValue('--vyra-demo-x')) || 0, y0 = parseFloat(cs.getPropertyValue('--vyra-demo-y')) || 0;
-    var b0 = el.getBoundingClientRect(), b = { left: b0.left, top: b0.top, right: b0.right, bottom: b0.bottom };
-    // Det som sticker ut ur widgetens ruta (Top Likes placeringssiffror står till vänster om den)
-    // ska också rymmas, annars klipps det av zoomen. Bara måttligt utstickande delar räknas, så att
-    // ett helskärmslager inte drar ut rutan.
-    var mx = b0.width * 0.25, my = b0.height * 0.25;
-    Array.prototype.forEach.call(el.querySelectorAll('*'), function (d) {
-      var q = d.getBoundingClientRect();
-      if (!q.width || !q.height || q.left < b0.left - mx || q.right > b0.right + mx || q.top < b0.top - my || q.bottom > b0.bottom + my) return;
-      b.left = Math.min(b.left, q.left); b.top = Math.min(b.top, q.top); b.right = Math.max(b.right, q.right); b.bottom = Math.max(b.bottom, q.bottom);
-    });
-    b.width = b.right - b.left; b.height = b.bottom - b.top;
+    var b = innehall(el);
     var r = { x: (b.left - x0) / s0 / k, y: (b.top - y0) / s0 / k, w: b.width / s0 / k, h: b.height / s0 / k };
     var Y = fokusNyckel === 'paket' || fokusNyckel === 'mvp' ? YTA_MATCH : YTA;
     var s = Math.max(1, Math.min(MAX_ZOOM_FOR[fokusNyckel] || MAX_ZOOM, Y.w / r.w, Y.h / r.h));
@@ -181,6 +211,34 @@
     }, 1600);
   }
 
+  // TOP GIFT VISAR GÅVAN FÖRST (elfte varvet). Kortet vänder sig för alltid mellan profilen och
+  // gåvan (studio.css vyraFlipSmooth: profilen 0–43 % av varvet, gåvan 50–93 %), och varvet börjar på
+  // profilen. I telefonen ska Lion synas när steget börjar, så demon lägger vändningens fas mitt i
+  // varvet. Varvets längd ändras när Lion-videons längd blivit känd (topgift-video.js förlänger sidan
+  // till hela uppspelningar), och VyraFlip skriver sin egen fas på noden vid varje gåva — därför en
+  // regel i demons stil, med varvets halva längd, som följer längden de första sekunderna. Bara
+  // vändningen flyttas; kortet fortsätter att vända efteråt. Regeln tas bort vid nästa steg.
+  function gavaStil() {
+    var d = root.document, s = d.querySelector('style[data-vyra-demo-gava]');
+    if (!s) { s = d.createElement('style'); s.setAttribute('data-vyra-demo-gava', ''); (d.head || d.documentElement).appendChild(s); }
+    return s;
+  }
+  function gavosidanForst() {
+    var w = widget('topgift'); if (!w) return;
+    var forsok = 0, langd = 0;
+    (function folj() {
+      var el = nod('topgift'), v = el && el.classList.contains('play') && el.querySelector('.vyra-flip');
+      if (v) {
+        var dur = parseFloat(root.getComputedStyle(v).animationDuration) || 10;
+        if (dur !== langd) {
+          langd = dur;
+          gavaStil().textContent = '.vyra-topgift[data-id="' + w.id + '"].play .vyra-flip{animation-delay:-' + (dur * 0.5).toFixed(2) + 's!important}';
+        }
+      }
+      if (++forsok < 80) root.setTimeout(folj, 50);
+    })();
+  }
+
   // NOLLSTÄLL: varje steg på startsidan visar ett facit, inte en summa av allt som skickats sedan sidan
   // öppnades. Samma väg som en sändning som tar slut och en ny som börjar (`vyra-session-ended`, sedan
   // `live:start` på vyra-live-session): alertkön (runtime-controls.js) och battle-sessionen töms,
@@ -188,6 +246,7 @@
   // händelse. Fan Level 50-tavlans lista töms med tavlans egen ingång.
   function nollstall() {
     fokus(null); ramar(false);
+    gavaStil().textContent = '';
     var F = root.VyraFanLevel50, tavla = F && typeof F.roster === 'function' ? F.roster() : [];
     tavla.forEach(function (m) { F.remove(m.name); });
     state.widgets = state.widgets.map(function (w) {
@@ -197,6 +256,11 @@
     state.widgets.forEach(function (w) { w.hidden = false; });
     if (root.VyraDemo) root.VyraDemo.widgets = state.widgets;
     root.dispatchEvent(new CustomEvent('vyra-session-ended', { detail: { orsak: 'demo' } }));
+    // SAMMA SIFFROR VARJE GÅNG (elfte varvet: Gifter visade 25→26 på dator och 24→25 på mobil).
+    // Nivåsessionerna minns vilka höjningar de visat (samma namn och nivå visas en gång per sida).
+    // Demon glömmer dem vid varje steg med sessionernas egen ingång, så att startsidan kan skicka
+    // samma nivå varje gång. Fan Level-sessionen lyssnar inte på vyra-session-ended.
+    ['VyraGifterLevel', 'VyraFanLevel'].forEach(function (n) { var S = root[n]; if (S && typeof S.glom === 'function') S.glom(); });
     root.dispatchEvent(new CustomEvent('vyra-live-session', { detail: { event: 'live:start', at: Date.now() } }));
     root.render();
     // Tavlan ritar om duken 300 ms efter att listan ändrats (fan-level-50.js schedule). Den
@@ -266,6 +330,7 @@
         // (overlay-aktivering.js) direkt av händelsen — och utan lista visar den sina exempelnamn.
         // Den ritas om här, med den nya listan. Den är inget firande, så inget går förlorat.
         if (!d.widget || d.widget === 'fl50') root.render();
+        if (d.widget === 'topgift') gavosidanForst();
         if (!d.widget) return svar();
         // Firandena går genom alertkön och ritas en stund efter händelsen. Svara när widgeten syns,
         // och senast efter 3 s (då är något fel, och telefonen ska ändå inte stå kvar i "Inte live än").
@@ -296,6 +361,9 @@
       // Fan Level Up: introhjärtat flyger inte över namnet; märket står vid nivåsiffran från början
       // (samma slutbild som widgeten visar vid reducerad rörelse), och golvets glödlinje ritas inte.
       '.fan-level-up .fa-mark-golv{display:none!important}' +
+      // Battle-paketets klipp: röken går ut till videons nederkant och slutade i en rak linje
+      // (elfte varvet). I telefonen tonar klippets nedersta del ut.
+      '.battle-pack-full .pack-fx-video,.battle-pack-full .pack-fx-poster{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}' +
       '.fan-level-up.fhm .fhm-hjarta{visibility:hidden!important}' +
       '.fan-level-up.fhm .fhm-markhjarta{visibility:visible!important}' +
       '@media (prefers-reduced-motion:reduce){html.overlay-output .workarea{transition:none}}';

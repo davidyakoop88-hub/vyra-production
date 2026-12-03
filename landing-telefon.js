@@ -234,11 +234,11 @@
   // KVÄLLEN ÄR ETT FACIT, INTE EN SUMMA (granskningen 2026-12-03, tredje varvet). Varje steg
   // nollställer demon och spelar sin egen händelse, så att telefonen visar exakt det texten säger.
   //
-  // Nivåerna i Gifter Level Up och Fan Level Up stiger ett steg varje gång steget spelas: samma person
-  // kan inte nå samma nivå två gånger, och sessionen visar varje höjning bara en gång
-  // (gifter-level-session.js, fan-level-session.js). Matchernas id är nya varje gång av samma skäl.
+  // Nivåerna är desamma varje gång steget spelas (Gifter 24 → 25, Fan Level 12; elfte varvet): demon
+  // låter nivåsessionerna glömma tidigare höjningar vid varje steg (vyra-demo.js nollstall). Matchernas
+  // id är nya varje gång, så att battle-sessionen räknar varje match för sig.
   var ORDNING = ['toplike', 'topgift', 'streak', 'paket', 'mvp', 'fl50', 'gifter', 'fan', 'guardian'];
-  var nivaGifter = 0, nivaFan = 0, matchNr = 0;
+  var matchNr = 0;
   var stegTimers = [];
   var sen = function (ms, f) { stegTimers.push(setTimeout(f, ms)); };
   function rensaSteg() { stegTimers.forEach(clearTimeout); stegTimers = []; }
@@ -288,11 +288,11 @@
     },
     gifter: function () {
       rensaSteg();
-      gaLive('gifter', [['gifter', { namn: 'leo', niva: 25 + (nivaGifter++ % 20) }]], function () { chattrad('@leo', t('gifter'), true); });
+      gaLive('gifter', [['gifter', { namn: 'leo', niva: 25 }]], function () { chattrad('@leo', t('gifter'), true); });
     },
     fan: function () {
       rensaSteg();
-      gaLive('fan', [['fan', { namn: 'mira', niva: 12 + (nivaFan++ % 30) }]], function () { chattrad('@mira', t('fan'), true); });
+      gaLive('fan', [['fan', { namn: 'mira', niva: 12 }]], function () { chattrad('@mira', t('fan'), true); });
     },
     guardian: function () {
       rensaSteg();
@@ -369,13 +369,20 @@
       var n = Array.prototype.indexOf.call(steg, iRad || steg[0]);
       prickar.forEach(function (p, i) { p.classList.toggle('aktiv', i === n); });
       steg.forEach(function (x, i) { x.classList.toggle('i-raden', i === n); });
+      // RADEN ÄR SÅ HÖG SOM STEGET SOM STÅR I DEN (elfte varvet). Raden var lika hög som det högsta
+      // steget, så under ett kort steg stod ~70 px tomt. Höjden följer nu steget i raden.
+      var h = (steg[n] || steg[0]).offsetHeight;
+      if (h) rad.style.height = h + 'px';
     };
+    // Bara bredden avgör vilket steg som står i raden: ett steg som är högre än raden (som följer
+    // steget före) ska ändå räknas, så roten sträcks nedåt.
     var iRaden = new root.IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) iRad = e.target; });
       visaPrick();
       if (kvallMobil) spela(iRad);
-    }, { root: rad, threshold: 0.6 });
+    }, { root: rad, threshold: 0.6, rootMargin: '0px 0px 2000px 0px' });
     visaPrick();
+    root.addEventListener('resize', visaPrick);
     steg.forEach(function (x) { iRaden.observe(x); });
     var rubrik = doc.getElementById('kvallen'), skarm = $('.hero-mobil') || telefon, vantar = false;
     var kollaKvall = function () {
