@@ -72,10 +72,14 @@
 .ae-modal .ae-paket button:hover:not(:disabled){border-color:#7a4f88;background:#1d1424}
 .ae-modal .ae-paket button:disabled{cursor:default;color:#43eb98;border-color:#264a39}
 .ae-paket.is-tillagt .ae-paket-ikon{opacity:.6}
-.ae-empty-state [data-oppna-paket]{margin-top:8px;border-color:#3d2f4c;background:transparent;color:#d9cfdd;font-weight:600}
+/* Startpaketet i tomläget är en textlänk, inte en knapp (Davids beslut 2026-12-03): en Skapa-knapp
+   per tomläge, och snabbstarten som ett diskret alternativ under texten. */
+.ae-empty-state a.ae-paket-lank{display:inline-block;margin-top:10px;padding:2px 0;color:#d9cfdd;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6d5a78;cursor:pointer}
+.ae-empty-state a.ae-paket-lank:hover{color:#fff;text-decoration-color:currentColor}
+.ae-empty-state a.ae-paket-lank:focus-visible{outline:2px solid #b98ad0;outline-offset:3px;border-radius:3px}
 .ae-actions-toolbar .ae-paket-knapp{padding:9px 13px;border:1px solid #3d2f4c;border-radius:9px;background:transparent;color:#e9e1ec;font-weight:650;cursor:pointer}
 .ae-actions-toolbar .ae-paket-knapp:hover{border-color:#7a4f88;background:#1d1424}
-/* Tom lista: startpaketet erbjuds en gång, under "Skapa din första Action". Knappen i verktygsraden
+/* Tom lista: startpaketet erbjuds en gång, som länk i tomläget. Knappen i verktygsraden
    finns kvar i DOM (tests/action-startpaket.test.js) men döljs tills listan har en Action. */
 .ae-actions-card:has(.ae-empty-state) .ae-actions-toolbar .ae-paket-knapp{display:none}
 @media (max-width:520px){.ae-paket{grid-template-columns:30px minmax(0,1fr)}.ae-paket button{grid-column:2;justify-self:start}}

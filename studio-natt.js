@@ -91,7 +91,6 @@
     const gammalFlode = vy.querySelector('.hem-rutnat [data-hem-flode]');
     if (gammalFlode && gammalFlode.closest('.hem-panel')) gammalFlode.closest('.hem-panel').remove();
     telefon();
-    desktopPaHem();
   }
 
   // Telefonen laddas först när den syns, och bara där den får plats (inte på telefon).
@@ -210,23 +209,10 @@
     });
   }
 
-  // VYRA Desktop på Hem: knappen "Ladda ner" får bara erbjudas när servern har en publicerad version.
-  // Samma källa som Inställningar och sidhuvudet (VyraDesktop.hamtaMetadata i vyra-desktop.js); utan
-  // den sa Hem "Ladda ner" medan Inställningar sa "Windows-installationen publiceras snart".
-  function desktopPaHem() {
-    const knappar = document.querySelectorAll('#view .hem-koppl [data-ladda-desktop]:not([data-natt-kollad])');
-    if (!knappar.length || !window.VyraDesktop || typeof window.VyraDesktop.hamtaMetadata !== 'function') return;
-    knappar.forEach(k => { k.dataset.nattKollad = '1'; });
-    window.VyraDesktop.hamtaMetadata().then(data => {
-      if (!data || !data.fel) return;
-      knappar.forEach(k => {
-        if (!k.isConnected) return;
-        const em = document.createElement('em');
-        em.textContent = 'publiceras snart';
-        k.replaceWith(em);
-      });
-    }).catch(() => {});
-  }
+  // VYRA Desktop på Hem: här bytte desktopPaHem() ut knappen "Ladda ner" mot "publiceras snart" när
+  // metadatan inte gick att hämta. Davids beslut 2026-12-03: Desktop finns och beskrivs aldrig som
+  // "kommer snart". Knappen står kvar; vyra-desktop.js tar klicket och försöker igen, och säger
+  // "Nedladdningen svarar inte just nu — försök igen om en stund" om servern fortfarande inte svarar.
 
   // PROFILBOKSTAVEN i sidomenyn stod som "AV" ur studio.html och ändrades aldrig, medan Hem visade
   // första bokstaven i namnet ("S" för Streamer). Bägge läser nu samma namn: det som står i
@@ -268,7 +254,6 @@
     lagesrad();
     profilbokstav();
     telefon();
-    desktopPaHem();
     if (SMAL.matches) { flikrad(); markeraFlik(); }
   }
   function start() {

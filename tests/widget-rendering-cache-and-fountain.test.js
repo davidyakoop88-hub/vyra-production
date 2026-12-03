@@ -496,7 +496,8 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // ... och 2026-11-16 prioritetsmärket `.ae-prio` i Actions-listan.
   // ... och 2026-12-03 startpaketsknappen i verktygsraden döljs medan listan är tom (en gång, inte två).
   // ... och 2026-12-03 (20261203-1) Körloggens lista fick samma utfyllnad som verktygsraden.
-  assert.match(media, /action-event\.css\?v=20261203-1/, 'action-event.css cachebustades inte');
+  // ... och 2026-12-03 (20261203-2) startpaketet i tomläget är en textlänk `.ae-paket-lank`, inte en knapp.
+  assert.match(media, /action-event\.css\?v=20261203-2/, 'action-event.css cachebustades inte');
   // goal-client.js fick ett tyst nollställningsläge för actionen "Styr ett mål"; den laddas
   // från studio.html, inte från media.js.
   assert.match(read('studio.html'), /goal-client\.js\?v=20260916-facit/, 'goal-client.js cachebustades inte');
