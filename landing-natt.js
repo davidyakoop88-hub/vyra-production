@@ -1,7 +1,8 @@
 // landing-natt.js — startsidans gaming-avsnitt (2026-12-02, förslaget "start-l" som David godkände)
 // och menyn i sidhuvudet på telefon (2026-12-03).
-// Temaknapparna byter bilden till ett annat tema. Bilderna är studions riktiga förhandsvisningar
-// (assets/spellayout/<tema>/forhandsvisning.webp).
+// Temaknapparna byter bilden till ett annat tema. Bilderna är skärmdumpar ur studions layoutvy med
+// temat lagt (assets/startsida/studio-tema-<tema>.webp, 2026-12-03): förhandsvisningarna förut hade
+// en målad streamer och en målad spelbild i fälten, där OBS i verkligheten lägger kamera och spel.
 (function () {
   'use strict';
   var bild = document.querySelector('[data-natt-tema-bild]');
@@ -12,7 +13,7 @@
       k.addEventListener('click', function () {
         knappar.forEach(function (x) { x.setAttribute('aria-pressed', String(x === k)); });
         bild.src = k.getAttribute('data-natt-tema');
-        bild.alt = 'Gaming overlay med temat ' + k.textContent;
+        bild.alt = 'Temat ' + k.textContent + ' i VYRA:s studio';
         if (namn) namn.textContent = k.textContent;
       });
     });

@@ -243,7 +243,12 @@ test('sidan har tre delar i ratt ordning', { skip, timeout: 60000 }, async () =>
     // 2026-12-02 (David godkände förslaget "start-l"): två avsnitt efter kvällen, med riktigt material.
     // #gaming visar studions egna temabilder (assets/spellayout/<tema>/forhandsvisning.webp) och
     // #kedja hur en gåva startar en Action, och Stream Deck-pluginets knappar.
-    assert.deepEqual(m.delar, ['hero', 'gaming', 'kedja', 'logos', 'premium', 'pris', 'mini-sidfot'],
+    // 2026-12-03 (granskningen: slutet följde en mall): bilderna är skärmdumpar ur studion
+    // (assets/startsida/). #gaming visar layoutvyn med temat lagt, #kedja actionen Galaxy och
+    // valen för vad som startar ett Event (där Stream Deck står), och #kontot — nytt, före priset —
+    // vad man ser efter registreringen. Ikonrutan för Stream Deck, den numrerade listan och de två
+    // frågorna är borta; frågan om TikTok är en rad under villkoren.
+    assert.deepEqual(m.delar, ['hero', 'gaming', 'kedja', 'logos', 'premium', 'kontot', 'pris', 'mini-sidfot'],
       `sidans delar i ordning: ${m.delar.join(', ')}`);
   } finally { await context.close() }
 });
