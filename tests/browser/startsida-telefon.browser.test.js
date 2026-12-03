@@ -57,6 +57,40 @@ test('20:14 i kvällen: Lion från @sara tänder Top Gift med hennes namn, och b
     assert.match(syns[0].klass, /vyra-topgift/);
     assert.match(syns[0].text, /sara/);
     assert.match(await page.evaluate(() => document.querySelector('[data-telefon-status]').textContent), /LIVE/);
+    // Widgetens namn står bredvid EXEMPEL (designen har en krona i stället för rubriken), och
+    // stegets chattrad står kvar medan vanliga repliker rullar förbi (granskningen, tionde varvet).
+    assert.equal(await page.evaluate(() => document.querySelector('[data-telefon-widget]').textContent), 'Top Gift');
+    // Chatten rymmer fyra rader och får en ny var 1,9:e sekund: efter 10 s har raden passerat toppen.
+    await page.waitForTimeout(10000);
+    assert.match(await page.evaluate(() => document.querySelector('[data-telefon-chatt]').textContent), /@sara skickade Lion/,
+      'raden om Lion rullade bort under Lion-steget');
+    assert.deepEqual(fel, []);
+  } finally { await ctx.close() }
+});
+
+// 20:35: matchen är slut när MVP tänds. TikToks matchstapel (TikTok-lagret i telefonen) visar
+// slutresultatet med båda sidorna, och Battle MVP tänds med leo.
+test('20:35 i kvällen: matchstapeln säger "Matchen slut" och Battle MVP tänds för leo', { skip, timeout: 90000 }, async () => {
+  const { ctx, page, fel } = await oppna({ lugn: true });
+  try {
+    await tillSteg(page, 'mvp');
+    const demo = page.frame({ url: /demo=1/ });
+    await demo.waitForFunction(() => /leo/.test(document.querySelector('.battle-mvp')?.textContent || ''), null, { timeout: 15000, polling: 100 });
+    // Telefonen skriver widgetens namn när demon svarat att MVP syns (liveSvar).
+    await page.waitForFunction(() => document.querySelector('[data-telefon-widget]').textContent === 'Battle MVP', null, { timeout: 10000 });
+    const m = await page.evaluate(() => {
+      const el = document.querySelector('[data-telefon-match]');
+      return { syns: !el.hidden && el.getBoundingClientRect().height > 0, text: el.textContent, namn: document.querySelector('[data-telefon-widget]').textContent };
+    });
+    assert.ok(m.syns, 'matchstapeln syns inte när MVP tänds');
+    assert.match(m.text, /Matchen slut/);
+    assert.match(m.text, /3\s005/);
+    const syns = await synligaWidgetar(demo);
+    assert.equal(syns.length, 1, `fler än Battle MVP syns: ${syns.map(w => w.klass).join(' | ')}`);
+    assert.match(syns[0].klass, /battle-mvp/);
+    // Stapeln hör till matchen: i nästa steg är den borta.
+    await tillSteg(page, 'fl50');
+    await page.waitForFunction(() => document.querySelector('[data-telefon-match]').hidden, null, { timeout: 10000 });
     assert.deepEqual(fel, []);
   } finally { await ctx.close() }
 });

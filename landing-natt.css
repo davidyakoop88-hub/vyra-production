@@ -285,9 +285,6 @@ body.natt-startsida .natt-gor span{line-height:1.45}
   body.natt-startsida .hero-mobil-scen::after{content:"";position:absolute;left:0;right:0;top:100%;height:56px;pointer-events:none;
     background:linear-gradient(var(--natt) 0,rgba(5,4,7,.85) 35%,rgba(5,4,7,0))}
   body.natt-startsida .hero-mobil{zoom:.6}
-  body.natt-startsida .telefon-prova{flex-direction:column;align-items:stretch;gap:8px;font-size:13px}
-  body.natt-startsida .telefon-prova span{text-align:center}
-  body.natt-startsida .telefon-prova button{padding:10px 14px}
 }
 
 /* ---- Granskningen 2026-12-03, fjärde varvet (bara skärmdumpar) ---- */
@@ -307,7 +304,6 @@ body.natt-startsida .telefon-lage[hidden]{display:none}
    rosa utan glans (--natt-knapp-rosa i design-tokens.css), utan text-skugga, och "Prova själv" får
    en ram utan rosa sken vid hovring. */
 body.natt-startsida :is(.hero .hero-cta .hero-prova, .slut-pris [data-prova-gratis], .natt-topp-prova){text-shadow:none}
-body.natt-startsida .telefon-prova button:is(:hover, :focus-visible){box-shadow:none}
 
 /* Stream Deck-ruta: "Byt OBS‑scen" bröts på två rader i fyra kolumner på telefon. */
 body.natt-startsida .natt-tangenter span{white-space:nowrap}
@@ -367,9 +363,6 @@ body.natt-startsida .natt-nar{background:var(--natt-yta-1)}
    nästa kort, och snäpper på sidans vänsterlinje (16 px) — även det sista. */
 @media (max-width:900px){
   body.natt-startsida .hero-mobil-scen{flex-direction:column;align-items:center;gap:10px}
-  body.natt-startsida .telefon-prova{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;font-size:13px}
-  body.natt-startsida .telefon-prova span{text-align:left}
-  body.natt-startsida .telefon-prova button{padding:0 14px;min-height:44px;font-size:14px}
   body.natt-startsida .steg-rad{margin-top:14px;padding:0 48px 0 16px;scroll-padding-inline:16px 48px}
   body.natt-startsida .steg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;
     display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:start}
@@ -422,10 +415,6 @@ body.natt-startsida .natt-topp [data-sprakval] button[aria-pressed="true"]{box-s
 body.natt-startsida .telefon-person :is(path:nth-of-type(2), rect){display:none}
 body.natt-startsida .telefon-person{opacity:.3}
 body.natt-startsida .telefon-person path:first-of-type{stroke:none}
-
-/* 19:55 (inte live än): Prova själv-knapparna döljs. Gåvor kan inte komma innan sändningen börjat. */
-body.natt-startsida .telefon-prova{transition:opacity .25s,visibility .25s}
-body.natt-startsida .telefon-scen-fore .telefon-prova{opacity:0;visibility:hidden}
 
 /* Chatten: raderna tonade in under 350 ms och den översta raden var alltid halvt bortmaskad, så en
    bild visade gärna två halvsynliga rader. Nu tonar en ny rad in på 180 ms och inget maskas bort. */
@@ -549,4 +538,43 @@ body.natt-startsida .steg-rubrik p{font-size:17px}
 }
 @media (max-width:900px) and (prefers-reduced-motion:reduce){
   body.natt-startsida .steg{transition:none}
+}
+
+/* ---- Granskningen 2026-12-03, tionde varvet (bara skärmdumpar) ---- */
+/* Dator: "Prova själv" (16 + 44 px under telefonen) är borttagen, men heron och luften under sista
+   steget räknades fortfarande med den, så det blev ~160 px svart under telefonen i heron och ~140 px
+   under 21:20. Heron är nu lika hög som telefonen (92 px ned + skalet) plus 40 px, med texten mitt
+   för telefonen, och luften under sista steget räknas utan knapparna. */
+@media (min-width:901px){
+  body.natt-startsida .hero-text{min-height:calc(92px + 699px * var(--tz) + 40px);padding-top:0;padding-bottom:0}
+  body.natt-startsida .spalt{padding-bottom:max(24px,calc(min(92px,max(24px,50vh - 420px)) + 699px * var(--tz) - 50vh - 132px))}
+}
+@media (min-width:901px) and (min-height:961px){
+  body.natt-startsida .hero-text{min-height:calc(699px * var(--tz) + 40px)}
+}
+/* Widgetens namn bredvid EXEMPEL (landing-telefon.js visaNamn): man ser vilken widget som tänts,
+   också när designen inte skriver sitt namn (Top Gift har en krona i stället för rubrik). */
+body.natt-startsida .telefon-exempel{white-space:nowrap}
+body.natt-startsida .telefon-widget{font-weight:600;letter-spacing:0;margin-left:7px;padding-left:7px;
+  border-left:1px solid var(--natt-kant-stark)}
+/* Matchen i TikTok-lagret (battle-paketet och Battle MVP): skärmen delad i två sidor och TikToks
+   matchstapel med båda sidornas poäng och tiden. Exempel, som chatten. */
+body.natt-startsida .tt-match{position:absolute;left:12px;right:12px;top:94px;z-index:6;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+body.natt-startsida .tt-match[hidden]{display:none}
+body.natt-startsida .tt-match-tid{font:700 12px/1 var(--natt-font);color:var(--natt-text);background:rgba(0,0,0,.6);
+  padding:4px 9px;border-radius:6px;font-variant-numeric:tabular-nums}
+body.natt-startsida .tt-match-stapel{align-self:stretch;display:flex;justify-content:space-between;height:20px;border-radius:10px;overflow:hidden;
+  background:linear-gradient(90deg,var(--natt-neon) var(--andel,50%),var(--natt-telefon-bla) var(--andel,50%))}
+body.natt-startsida .tt-match-stapel b{font:700 12px/20px var(--natt-font);color:#fff;padding:0 9px;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(0,0,0,.45)}
+body.natt-startsida .telefon-match .telefon-kamera::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(255,46,99,.08) 50%,rgba(63,184,255,.08) 50%)}
+body.natt-startsida .telefon-match .telefon-person{opacity:.12}
+@media (max-width:900px){
+  body.natt-startsida .telefon-widget{font-size:14px;margin-left:6px;padding-left:6px}
+  body.natt-startsida .tt-match{top:98px;left:16px;right:16px;gap:7px}
+  body.natt-startsida .tt-match-tid{font-size:17px;padding:5px 11px;border-radius:8px}
+  body.natt-startsida .tt-match-stapel{height:28px;border-radius:14px}
+  body.natt-startsida .tt-match-stapel b{font-size:17px;line-height:28px;padding:0 12px}
 }
