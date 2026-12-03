@@ -2098,3 +2098,8 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // bind() och bevakar #view; beror inte på ordningen mot raderna, som sorteras när de landar.
 // Laddas inte alls i overlay-laget.
 Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let js=document.createElement('script');js.src='vyra-installningar.js?v=20261203-1';document.body.append(js)});
+// Rutan passar innehållet (widget-lada.js, 2026-12-03): Last-X, Battle MVP, Top Gifter Podium,
+// Fan/Gifter Level Up och Guardian får roten krympt till det som syns, och sparade layouter flyttas
+// en gång så att innehållet står kvar. Lägger om rutan när render() returnerar och bevakar duken
+// med en MutationObserver, så ordningen mot familjernas renderare spelar ingen roll. Laddas även i overlay-läget: där ska samma ruta ritas.
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widget-lada.js?v=20261203-1';document.body.append(js)});
