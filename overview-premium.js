@@ -195,7 +195,7 @@ window.VyraPremiumHome = home = function () {
       <p class="hem-ingress">${text}</p>
       <div class="hem-cta">${cta}</div>
       <div class="live-status hem-koppl">
-        ${chip(tiktok || tiktokLive ? 'pa' : 'av', 'TikTok', tiktok ? '@' + tiktok.replace(/^@/, '') : (tiktokLive ? 'sänder' : ''), tiktok || tiktokLive ? '' : '<button type="button" data-hem-anslut>Koppla</button>')}
+        ${chip(tiktok || tiktokLive ? 'pa' : 'av', 'TikTok', tiktok ? '@' + tiktok.replace(/^@/, '') : (tiktokLive ? 'sänder' : ''), tiktok || tiktokLive ? '' : '<button type="button" data-hem-anslut>Anslut</button>')}
         ${chip(desk || desktopIgang ? 'pa' : 'av', 'VYRA Desktop', desktopText, desk || desktopIgang ? '' : '<button type="button" data-ladda-desktop>Ladda ner</button>')}
         ${chip(widgetAntal ? 'pa' : 'av', 'Overlay', overlayText, widgetAntal ? '' : '<button type="button" data-hem-ga="view:overlay">Välj</button>')}
         ${chip(online ? 'pa' : 'av', 'OBS', online ? `${online} ${online === 1 ? 'scen öppen' : 'scener öppna'}` : 'ingen scen öppen')}

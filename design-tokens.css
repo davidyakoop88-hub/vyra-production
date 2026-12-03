@@ -112,6 +112,10 @@
   --natt-telefon-kant: #18151a;
   --natt-telefon-bla: #3fb8ff;    /* avatarens ring i exemplets TikTok-rad */
   --natt-telefon-skugga: 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 90px -20px rgba(0, 0, 0, .8);
+  /* Telefonens flikrad (Hem/LIVE/Overlay/Mer) utan säkerhetsmarginalen, och luften mellan den och
+     det som flyter ovanför (toasten). */
+  --natt-flikrad-hojd: 64px;
+  --natt-flyt-luft: 12px;
 
   /* Typ: en familj, rubriker smalare och tyngre än brödtexten. */
   --natt-font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;

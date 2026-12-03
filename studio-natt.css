@@ -818,3 +818,57 @@ html:not(.overlay-output) .hem-telefon-etikett { top: calc(12px + 30px + 8px); }
 html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom { gap: 1px; }
 html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom > :is(button, .sidebar-feedback-cta) { padding: 3px 12px; }
 html:not(.overlay-output):not(.vy-mobil) aside .aside-bottom > .user { margin-top: 9px; }
+
+/* ---- Granskningen 2026-12-03, beslut 2 (bara skärmdumpar) ----------------------------------- */
+/* Toasten stod bakom flikraden på telefon (y 594–644 av 664 på iPhone 14; flikraden börjar på 605).
+   Den står nu ovanför flikraden, över hela bredden med sidans marginal, och ovanpå den i z-led om
+   ett ark skulle ligga där. studio.css och styles.css ger den right/bottom 20–22 px. */
+@media (max-width: 767.98px) {
+  html:not(.overlay-output) .toast {
+    left: 16px; right: 16px; z-index: 3150; pointer-events: none;   /* dold toast (opacity 0) får aldrig ta ett tryck */
+    bottom: calc(var(--natt-flikrad-hojd) + var(--natt-flyt-luft) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Inställningar: "Ladda ner för Windows" var sidans enda lila-rosa gradient (auth-client.css).
+   Samma primärstil som appens andra primärknappar. Medan versionen hämtas (aria-disabled) är den
+   en mörk knapp med svag text. */
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp {
+  border: 0; border-radius: var(--natt-radie-knapp); color: #fff; font-weight: 650; font-family: var(--natt-font);
+  background: var(--natt-knapp-rosa); box-shadow: var(--natt-knapp-rosa-skugga);
+}
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp:hover { filter: brightness(1.1); }
+html:not(.overlay-output) #view .settings-page .desktop-nedladdning-knapp[aria-disabled="true"] {
+  background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-svag); filter: none;
+}
+
+/* Action & Event: "＋ Koppla Event" var lika rosa som "＋ Skapa Action" fast det inte fanns någon
+   Action att koppla. Utan Actions är den en sekundär knapp; ett klick svarar "Skapa en Action först"
+   (action-event.js eventModal). Tomläget i Actions-kortet är det som avgör — :has() på kortlistan,
+   inte på body. */
+html:not(.overlay-output):not(#natt) #view .ae-simple-flow:has(> .ae-actions-card > .ae-empty-state) #newAeEventCard {
+  background: var(--natt-knapp) !important; box-shadow: var(--natt-knapp-skugga) !important;
+  color: var(--natt-text) !important; text-shadow: none;
+}
+
+/* Action & Event på dator och telefon: knappen stod uppe till vänster och den tomma texten centrerad
+   100–150 px längre ned, i ett kort med ~300 px tom yta. Nu en grupp på kortets vänsterlinje:
+   meningen, exemplet, knappen och sist startpaketets textlänk. Tomläget släpper sin egen låda
+   (display: contents) så att verktygsraden kan stå mellan exemplet och länken. */
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae-empty-state) {
+  display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 20px;
+}
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae-empty-state) > header { align-self: stretch; }
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state { display: contents; }
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > [data-tom] {
+  order: 1; margin: 18px 18px 4px; text-align: left; max-width: 520px;
+}
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > .ae-empty-exempel {
+  order: 2; margin: 0 18px 14px; text-align: left; max-width: 520px;
+}
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card):has(> .ae-empty-state) > .ae-actions-toolbar {
+  order: 3; margin: 0; padding: 0 18px;
+}
+html:not(.overlay-output) #view :is(.ae-actions-card, .ae-events-card) > .ae-empty-state > :not([data-tom]):not(.ae-empty-exempel) {
+  order: 4; margin: 12px 18px 0;
+}

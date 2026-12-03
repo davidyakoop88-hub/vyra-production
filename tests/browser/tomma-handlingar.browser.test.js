@@ -314,3 +314,50 @@ test('startpaketet nas via en textlank som oppnar dialogen', { skip, timeout: 30
     assert.deepEqual(fel, [], 'startpaketets lank:\n  ' + fel.join('\n  '));
   } finally { await s.stang() }
 });
+
+// ---- Prov 8 - Action forst, och knappen star ihop med texten ------------------------------------
+// Granskningen 2026-12-03 (beslut 2, bara skarmdumpar). (a) Med 0 Actions var "＋ Koppla Event" lika
+// rosa som "＋ Skapa Action" — tva primarknappar, och den ena gick inte att anvanda an. Den ar nu
+// sekundar men klickbar, och klicket svarar "Skapa en Action först" (action-event.js eventModal).
+// (b) Knappen satt overst till vanster och texten centrerad 100–150 px under, i kort med ~300 px
+// tom yta. Nu: meningen, exemplet, knappen — i den ordningen, och kortet ar inte hogre an sa.
+test('Action & Event utan Actions: en primarknapp, och texten star fore knappen', { skip, timeout: 300000 }, async () => {
+  const s = await oppnaStudio();
+  try {
+    await tillVy(s.page, 'actions');
+    const m = await s.page.evaluate(() => {
+      const ut = {};
+      for (const [namn, kortSel, knappSel] of [['actions', '.ae-actions-card', '#newAeAction'], ['events', '.ae-events-card', '#newAeEventCard']]) {
+        const kort = document.querySelector('#view ' + kortSel);
+        const tom = kort && kort.querySelector('[data-tom]');
+        const knapp = kort && kort.querySelector(knappSel);
+        if (!tom || !knapp) { ut[namn] = { saknas: true }; continue }
+        const k = kort.getBoundingClientRect(), t = tom.getBoundingClientRect(), b = knapp.getBoundingClientRect();
+        const h = kort.querySelector(':scope > header').getBoundingClientRect();
+        // Sista synliga innehallet i kortet (knappen eller startpaketets lank).
+        const botten = Math.max(...[...kort.querySelectorAll('[data-tom], .ae-empty-exempel, button, a')]
+          .filter(el => el.getBoundingClientRect().height).map(el => el.getBoundingClientRect().bottom));
+        ut[namn] = { bakgrund: getComputedStyle(knapp).backgroundImage, tomBotten: t.bottom, knappTopp: b.top,
+          tomVanster: t.left, knappVanster: b.left, luftUnder: k.bottom - botten, luftOver: t.top - h.bottom };
+      }
+      return ut;
+    });
+    assert.ok(!m.actions.saknas && !m.events.saknas, 'kontrollmatning: bada korten ska visa sitt tomlage: ' + JSON.stringify(m));
+    assert.match(m.actions.bakgrund, /255, 46, 99/, '"＋ Skapa Action" ar sidans primarknapp (neonrosa)');
+    assert.doesNotMatch(m.events.bakgrund, /255, 46, 99/,
+      '"＋ Koppla Event" ar rosa fast det inte finns nagon Action — en primarknapp per sida');
+    for (const namn of ['actions', 'events']) {
+      const x = m[namn];
+      assert.ok(x.knappTopp >= x.tomBotten, `${namn}: knappen (${x.knappTopp}) ska sta under texten (${x.tomBotten})`);
+      assert.ok(x.knappTopp - x.tomBotten < 80, `${namn}: ${Math.round(x.knappTopp - x.tomBotten)} px mellan texten och knappen — de ska vara en grupp`);
+      assert.ok(Math.abs(x.knappVanster - x.tomVanster) <= 2, `${namn}: texten och knappen ska dela vansterlinje (${x.tomVanster} / ${x.knappVanster})`);
+      assert.ok(x.luftUnder <= 40 && x.luftOver <= 40, `${namn}: kortet har tom yta (${Math.round(x.luftOver)} px over, ${Math.round(x.luftUnder)} px under)`);
+    }
+    await s.page.click('#view #newAeEventCard');
+    await s.page.waitForTimeout(300);
+    const svar = await s.page.evaluate(() => ({ toast: (document.querySelector('.toast.show') || {}).textContent || '',
+      modal: !!document.querySelector('#aeModal .ae-modal') }));
+    assert.equal(svar.toast, 'Skapa en Action först', 'klicket ska svara tydligt');
+    assert.equal(svar.modal, false, 'ingen Event-dialog utan Action att koppla');
+  } finally { await s.stang() }
+});
