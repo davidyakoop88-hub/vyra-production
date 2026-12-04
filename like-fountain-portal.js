@@ -670,7 +670,8 @@
       var sektion = function (rubrik, html) { return typeof pgSection === 'function' ? pgSection(rubrik, html, true) : '<div class="property-group"><h4>' + rubrik + '</h4>' + html + '</div>'; };
       var innehall = '<label>Färgpalett<select id="lfpPalett">' + Object.keys(PALETTNAMN).map(function (k) { return '<option value="' + k + '"' + (k === pal ? ' selected' : '') + '>' + PALETTNAMN[k] + '</option>'; }).join('') + '</select></label>'
         + '<label class="range-label">Hjärtan per paket (max) <b>' + per + '</b><input id="lfpPer" type="range" min="1" max="15" value="' + per + '"></label>'
-        + '<label class="switch-row">Tittarens profilbild stiger med<input id="lfpBubblor" type="checkbox"' + (w.fountainAvatarHearts === false ? '' : ' checked') + '><i></i></label>'
+        // Rutan till vänster om texten, som alla andra kryssrutor i panelen (granskningen 2026-12-04).
+        + '<label><input id="lfpBubblor" type="checkbox"' + (w.fountainAvatarHearts === false ? '' : ' checked') + '> Tittarens profilbild stiger med</label>'
         + '<label>Hjärtmodell<select id="lfpModell">' + Object.keys(MODELLER).map(function (k) { return '<option value="' + k + '"' + (k === stil ? ' selected' : '') + '>' + MODELLER[k] + '</option>'; }).join('') + '</select></label>'
         + '<div class="switch-row"><button id="lfpTest" type="button">♥ Testa (15 likes)</button></div>';
       return '<h3>HJÄRTFONTÄN · PORTAL</h3><div class="template-badge">LIVE · STIGER NÄR TITTARNA TAPPAR</div><div hidden><input id="pt" value="' + saker(w.title || '') + '"><input id="pv" value=""></div>'

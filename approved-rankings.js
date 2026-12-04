@@ -74,7 +74,7 @@
     // '×0 STREAK' - en nolla som såg ut som ett riktigt resultat. Nu står 'Ingen streak än' där namnet
     // står (samma vila som Top Streak Flip) och talraden är dold tills den första gåvan skrivs:
     // skrivProfilNod i gift-event-images.js tar bort data-streak-vila när den skriver talet.
-    const name = demo ? 'Ingen streak än' : VyraSafe.text(w.dataName, 'MAYA');
+    const name = demo ? 'Ingen combo än' : VyraSafe.text(w.dataName, 'MAYA');
     const vila = demo ? ' data-streak-vila style="display:none"' : '';
     const value = demo ? '0' : VyraSafe.text(w.dataValue, overlay ? '0' : '18');
     const width = Math.max(150, Number(w.width) || 220);
@@ -86,7 +86,7 @@
     // som de andra familjerna. Utan arv — eller där bk() saknas (proven som laddar filen ensam) — är det
     // widgetens egen accent som förut.
     const accent = typeof bk === 'function' ? bk(w, w.accent, 'highlight', '#ffc94d') : (w.accent || '#ffc94d');
-    return `<div class="widget vyra-streak approved-streak${w.hidden?' widget-hidden':''}${selected===w.id?' selected':''}" data-id="${w.id}" style="${dold}left:${w.x||0}px;top:${w.y||0}px;width:${width}px;opacity:${(w.opacity??100)/100};z-index:${w.layer||1};--streak:${accent};--flip-duration:${Math.max(4,Number(w.streakFlipSeconds)||8)}s;zoom:${w.widgetScale||1}"><div class="streak-flip"><div class="streak-gift-face"><img src="${gift}" alt=""></div><div class="streak-profile-face"><img src="${profile}" alt=""></div></div><div class="approved-streak-copy"><strong>${name}</strong><em${vila}>×<b>${value}</b> STREAK</em></div>${selected===w.id?'<span class="resize-handle">↘</span>':''}</div>`;
+    return `<div class="widget vyra-streak approved-streak${w.hidden?' widget-hidden':''}${selected===w.id?' selected':''}" data-id="${w.id}" style="${dold}left:${w.x||0}px;top:${w.y||0}px;width:${width}px;opacity:${(w.opacity??100)/100};z-index:${w.layer||1};--streak:${accent};--flip-duration:${Math.max(4,Number(w.streakFlipSeconds)||8)}s;zoom:${w.widgetScale||1}"><div class="streak-flip"><div class="streak-gift-face"><img src="${gift}" alt=""></div><div class="streak-profile-face"><img src="${profile}" alt=""></div></div><div class="approved-streak-copy"><strong>${name}</strong><em${vila}>×<b>${value}</b> COMBO</em></div>${selected===w.id?'<span class="resize-handle">↘</span>':''}</div>`;
   }
 
   function approvedStreakProps(w) {

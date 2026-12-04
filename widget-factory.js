@@ -359,7 +359,7 @@
       // marginal (x 11, bredd 410 i 432-duken, F02), 40 hög (handtagens minsta höjd), rubrik och meddelande, Broadcast och Normal.
       { type: v.type, x: v.kind === 'text' ? 11 : 60, y: v.kind === 'text' ? 91 : 120 },
       v.kind === 'text' ? { width: 410, height: 40, textFontSize: 15, textLabel: 'VÄLKOMMEN',
-                            customText: 'Välkommen till liven! 💜 Följ och bli en del av teamet · Tack för alla gåvor! ✨',
+                            customText: 'Välkommen till liven! Följ och bli en del av teamet · Tack för alla gåvor!',
                             textStyle: 'broadcast', textSpeed: 'normal' }
                         : { width: 300, height: v.kind === 'video' ? 450 : 300 }
     ),
@@ -979,6 +979,9 @@
   // `placement` decides which link a widget answers to. A widget without the field is a layout
   // widget — every layout saved before this existed has to keep working, so absence means layout and
   // never the other way round.
+  // Familjerna vars ruta krymps till innehållet av widget-lada.js (2026-12-03).
+  const LADA_TYPER = new Set(['templateLastX', 'templateBattleMvp', 'templatePgPodium', 'templateFanLevel',
+    'templateGifterLevel', 'templateGuardianEmblem']);
   function create(catalogKey, options) {
     const opts = options || {};
     const [builderName, values, canonicalKey] = resolve(catalogKey, opts.values);
@@ -989,6 +992,9 @@
     // id first so a caller cannot shadow it; createdFrom and placement last so they are never
     // mistaken for part of the shipped default configuration.
     const widget = Object.assign({ id: newId(defaults.type) }, defaults, { createdFrom: canonicalKey || catalogKey });
+    // lada: x/y är rutan runt det som syns (widget-lada.js). En sparad widget utan flaggan flyttas en
+    // gång när den ritas, så att innehållet står kvar där det stod.
+    if (LADA_TYPER.has(widget.type)) widget.lada = 1;
     if (opts.placement === 'standalone') widget.placement = 'standalone';
     return widget;
   }

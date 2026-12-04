@@ -75,12 +75,12 @@ test('B-018: Top Streak utan data visar vilan "Ingen streak än" utan nolla i s�
     for (const n of ['catalog:topstreak', 'catalog:topstreak:design:1', 'catalog:topstreak:design:2', 'catalog:topstreak:design:3']) {
       await iOverlay(page, n);
       const t = await page.evaluate(synligText);
-      assert.match(t, /Ingen streak än/, n + ': vilan saknas');
-      assert.doesNotMatch(t, /×\s*0|STREAK/, n + ': "×0 STREAK" syns i sändningen: ' + t);
+      assert.match(t, /Ingen combo än/, n + ': vilan saknas');
+      assert.doesNotMatch(t, /×\s*0|STREAK|COMBO/, n + ': "×0 STREAK" syns i sändningen: ' + t);
     }
     await iOverlay(page, 'catalog:pgstreak:royal-wings');
     const flip = await page.evaluate(synligText);
-    assert.match(flip, /Ingen streak än/);
+    assert.match(flip, /Ingen combo än/);
     assert.doesNotMatch(flip, /\b0\b/, 'Top Streak Flip visar fortfarande "STREAK 0": ' + flip);
   } finally { await page.close(); }
 });

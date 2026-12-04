@@ -207,7 +207,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // Bumpad 2026-10-15: familjen 'spellayout' (spelteman). BARA widget-factory.js andrades av de
   // befintliga filerna; spellayout.js/.css är nya och laddas med egna strängar.
   // Bumpad 2026-11-12: nyckeln catalog:giftfireworks:november (november-fyrverkeriet som egen design).
-  assert.match(studio, /widget-factory\.js\?v=20261204-1/);
+  assert.match(studio, /widget-factory\.js\?v=20261204-13/);
   // 20261012-1: Gift Campaigns rakning nollstalls i Studios minne vid live:start (#271).
   // 20261020-26: kampanjen räknar på gåvan som valts i flikraden (giftMatch), även med ändrat visningsnamn.
   // 20261021-13: en gåva till en annan värd (tillVarden:false) tar inte Top Gift.
@@ -219,7 +219,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // Bumpad 2026-10-18: ingen strackning langre (widgetScaleY migreras), generisk zoom, ny proportionslogik.
   // 20261019-1: Top Coins Halo/Signal Orbit — transformskalan komponeras in i rotationen (cssSkala).
   assert.match(studio, /vyra-rotation\.js\?v=20261019-1/);
-  assert.match(studio, /vyra-proportioner\.js\?v=20261018-2/);
+  assert.match(studio, /vyra-proportioner\.js\?v=20261204-11/);
   // Bumpad 2026-09-20: resize-handtagen klamper bredden sa att hela widgeten ryms pa duken.
   // Bumpad 2026-10-18: alla handtag skalar fasta kompositioner likformigt, laset galler text/media.
   // -2 (verifieringen samma dag): forankring ur ladan, motzoomade handtag, panelens Bredd/Hojd skalar.
@@ -359,10 +359,10 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // nya skinnens CSS ligger i ranking-sixpack.css) — men bada bumpas tillsammans har eftersom
   // skinnlistan (toplike-design.js) och skinnklassens konsumenter andrades i samma omgang.
   assert.match(media, /toplike-studio\.css\?v=20261011-1/);   // 20261011-1: kryssrutor + ws-anim-specificitet
-  assert.match(media, /toplike-studio\.js\?v=20261204-1/);
+  assert.match(media, /toplike-studio\.js\?v=20261204-13/);
   // Bumpade 2026-09-08 (ramen ror inte bildmattet): gift-alert-frames.js/.css lagger ramen runt hela
   // flippen med utatskalad konst, profile-frames-premium.css bar Top Likes syskonregler.
-  assert.match(media, /gift-alert-frames\.js\?v=20261204-1/);
+  assert.match(media, /gift-alert-frames\.js\?v=20261204-13/);
   assert.match(media, /gift-alert-frames\.css\?v=3/);
   assert.match(media, /profile-frames-premium\.css\?v=9/);
     // Bumpad 2026-09-04: premium-final.js AR den levande renderaren for social goals — den
@@ -394,7 +394,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261018-1: guardian-emblem-models.css doljer inte langre en modell utan fasklocka.
   // 20261019-3: like-fountain-portal.js spelar ▶ Testa widget på en klon och har Färg 1–3 i Egna färger (PR 13).
   // 20261020-6: streamdeck.js beskriver lokal väg och molnväg som två alternativ (granskning F16).
-  assert.match(media, /const version='20261204-1'/);
+  assert.match(media, /const version='20261204-13'/);
   // Bumpad 2026-09-22 for gavororelsen (docs/gavororelsen.md §1 och §7): widget-fas.js fick
   // `spelar(box)` och en uttrycklig vagran att koppla sig nar `triggerNamn` saknas. media.js BAR
   // strangen, sa media.js sjalv maste bumpas — annars pekar en cachad media.js pa den gamla
@@ -517,14 +517,14 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // Grannarna i samma laddningslista ar ororda och ska INTE ha bumpats med.
   // De tva filer panellagningen rorde. En bump utan andring ar en gratis omladdning; en andring
   // utan bump ar en tyst gammal fil som fortsatter riva panelen vid varje tangenttryck.
-  assert.match(media, /custom-widgets\.js\?v=20261204-1/);
+  assert.match(media, /custom-widgets\.js\?v=20261204-13/);
   // Bumpad 2026-09-25: den naturliga motorn och dess vard laddas tillsammans.
   // Classics och panelen ar ororda och behaller sina tidigare versioner.
   // 2026-10-01: gift-fireworks.js ombumpad (burst1) for den gemensamma Fireworks+Bubbles-
   // katalogsektionen. Bara katalog-injektionen andrades; motorerna nedan ar ororda och
   // behaller darfor natural1 (olika version i samma laddningslista ar ofarligt).
   // 20261019-1: per-nod-funktionen fwSpelaPa for ▶ Testa widget (panelspecifikationen PR 12).
-  assert.match(media, /gift-fireworks\.js\?v=20261204-1/);  // 20261202-5: tyst, inga ljud. 20261011-1: testknappens profilbild -> test-profile.svg (en testavatar for alla)
+  assert.match(media, /gift-fireworks\.js\?v=20261204-13/);  // 20261202-5: tyst, inga ljud. 20261011-1: testknappens profilbild -> test-profile.svg (en testavatar for alla)
   // 2026-10-18: ett fyrverkeri i taget — motorerna fick toppen(), triggern release/tempo.
   assert.match(media, /gift-natural-engine\.js\?v=20261018-1/);
   assert.match(media, /gift-supernova-engine\.js\?v=20261019-1/);  // 20261019-1: arv av färgschemat, Dölj namnet och glom (PR 12)

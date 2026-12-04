@@ -7,8 +7,9 @@
   // in dem med legacyId, så samma bindningar fortsätter att gälla: Text går live-vägen (vyraLivePatch),
   // resten committar med save() och render().
   //
-  // INGET ▶ TESTA WIDGET. Widgeten har ingen händelse att spela: texten syns i vila precis som i sändningen,
-  // och rullningen går hela tiden. Därför har posten inget test och panelen ingen sektion 1.
+  // ▶ TESTA WIDGET (granskningen 2026-12-04: Egen bild och Egen video hade knappen, Egen text inte). Texten har
+  // ingen händelse; testet spelar samma sak som för bild och video — widgetens Inträdeseffekt, en stund i bild
+  // och en uttoning — på en klon i studion (adaptern 'egenmedia' nedan).
   //
   // FÖRÄNDRAT MOT DEN GAMLA PANELEN (fälten ligger kvar i state, ingenting byter namn):
   //   * Rullhastighet visas bara när Rulla oändligt är på — utan rullning läses den inte (studio.css:
@@ -34,6 +35,7 @@
     rubrik: () => 'Egen text',
     marke: w => 'Egen · ' + (rullar(w) ? 'rullande text' : 'text'),
     katalognyckel: () => 'catalog:custom:text',
+    test: 'egenmedia',
     kontroller: [
       // 2 · Innehåll
       // Textraden (David 2026-11-07): Rubrik och Meddelande, rullning och hastighet Lugn/Normal/Snabb.
@@ -54,7 +56,7 @@
       { sektion: 4, typ: 'tal', falt: 'textShadowBlur', etikett: 'Skugga (px)', legacyId: '#ctwShadowBlur' },
       { sektion: 4, typ: 'farg', falt: 'textShadowColor', etikett: 'Skuggfärg', legacyId: '#ctwShadowColor' },
       // 5 · Utseende — textradens tre stilar först
-      { sektion: 5, typ: 'val', falt: 'textStyle', etikett: 'Stil', legacyId: '#ctwStyle' },
+      { sektion: 5, typ: 'val', falt: 'textStyle', etikett: 'Design', legacyId: '#ctwStyle' },
       { sektion: 5, typ: 'farg', falt: 'textColor', etikett: 'Textfärg', legacyId: '#ctwColor', arv: 'text' },
       { sektion: 5, typ: 'kryss', falt: 'textRainbow', etikett: 'Regnbågsfärg', legacyId: '#ctwRainbow' },
       { sektion: 5, typ: 'std-bakgrund' },
@@ -144,12 +146,11 @@
       { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] },
       // 5 · Utseende
       // Spotify har två egna designer i mörk VYRA-lila (spotify-request-view.js); Rubrik och Färg gäller bara YouTube.
-      { sektion: 5, typ: 'val', falt: 'latSpotifyDesign', etikett: 'Utseende', legacyId: '#latSpotifyDesign', om: w => (w && w.latKalla) === 'spotify' },
-      { sektion: 5, typ: 'text', falt: 'latRubrik', etikett: 'Rubrik', legacyId: '#latRubrik', om: w => (w && w.latKalla) !== 'spotify' },
-      { sektion: 5, typ: 'farg', falt: 'latFarg', etikett: 'Färg', legacyId: '#latFarg', om: w => (w && w.latKalla) !== 'spotify' },
+      { sektion: 5, typ: 'val', falt: 'latSpotifyDesign', etikett: 'Design', legacyId: '#latSpotifyDesign', om: w => (w && w.latKalla) === 'spotify' },
+      { sektion: 2, typ: 'text', falt: 'latRubrik', etikett: 'Rubrik', legacyId: '#latRubrik', om: w => (w && w.latKalla) !== 'spotify' },
+      { sektion: 5, typ: 'farg', falt: 'latFarg', etikett: 'Accentfärg', legacyId: '#latFarg', om: w => (w && w.latKalla) !== 'spotify' },
       { sektion: 5, typ: 'kryss', falt: 'latVisaKo', etikett: 'Visa kön i widgeten', legacyId: '#latVisaKo' },
       { sektion: 5, typ: 'tal', falt: 'latVisa', etikett: 'Visa låtar i kön', enhet: 'st', legacyId: '#latVisa' },
-      { sektion: 5, typ: 'tal', falt: 'latVolym', etikett: 'Volym (YouTube)', enhet: '%', legacyId: '#latVolym' },
       // 7
       { sektion: 7, typ: 'std-aterstall' },
     ],
@@ -167,7 +168,10 @@
     utanText: true,
     kontroller: [
       // 1 · Testa
-      { sektion: 1, typ: 'knapp', id: 'skTesta', etikett: '▶ Testa kista (30 s)', legacyId: '#skTesta' },
+      // Samma namn och samma utseende som de andra familjernas testknapp (granskningen 2026-12-04); vad den
+      // gör står i raden under (#skTestaInfo).
+      { sektion: 1, typ: 'knapp', id: 'skTesta', etikett: '▶ Testa widget', legacyId: '#skTesta' },
+      { sektion: 1, typ: 'text', falt: 'prSkTestaInfo', legacyId: '#skTestaInfo' },
       // 2 · Innehåll
       { sektion: 2, typ: 'kryss', falt: 'kistaVisaAvsandare', etikett: 'Visa avsändaren', legacyId: '#skAvsandare' },
       { sektion: 2, typ: 'tal', falt: 'kistaEfterOppning', etikett: 'Visas öppen efteråt (s)', legacyId: '#skEfter' },
@@ -176,8 +180,8 @@
       { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] },
       // 5 · Utseende
       { sektion: 5, typ: 'val', falt: 'kistaDesign', etikett: 'Design', legacyId: '#skDesign' },
-      { sektion: 5, typ: 'farg', falt: 'kistaFarg', etikett: 'Färg', legacyId: '#skFarg' },
-      { sektion: 5, typ: 'text', falt: 'kistaRubrik', etikett: 'Rubrik', legacyId: '#skRubrik' },
+      { sektion: 5, typ: 'farg', falt: 'kistaFarg', etikett: 'Accentfärg', legacyId: '#skFarg' },
+      { sektion: 2, typ: 'text', falt: 'kistaRubrik', etikett: 'Rubrik', legacyId: '#skRubrik' },
       // 7
       { sektion: 7, typ: 'std-aterstall' },
     ],

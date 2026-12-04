@@ -60,12 +60,12 @@ test('central retirement guard loads last with its own cache version', () => {
   // 20261011-1: tomDesignGrupp() — DESIGN-rubriken utan kontroller tas bort (panelen utan glapp).
   // 20261019-1: Ärv färgschema (accenten via bk()), streakSpelaPa för ▶ Testa widget och Clean Flips döda
   // reglage bort (topstreak-designer.js rensa) — Top Streak i panelramen, PR 10.
-  assert.match(html, /approved-rankings\.js\?v=20261204-1/);
-  assert.ok(html.indexOf('approved-rankings.js?v=20261204-1') > html.indexOf('vyra-state-sync.js'));
+  assert.match(html, /approved-rankings\.js\?v=20261204-13/);
+  assert.ok(html.indexOf('approved-rankings.js?v=20261204-13') > html.indexOf('vyra-state-sync.js'));
   // vyra-tom-widget.js 20260922-1: regeln om osynliga tomma widgetar galler alla sex familjer,
   // inte bara Top Gift och Top Streak. Ordningen ar oforandrad och det ar den provet vaktar.
   assert.ok(html.indexOf('vyra-tom-widget.js?v=20261021-1') > -1
-    && html.indexOf('vyra-tom-widget.js?v=20261021-1') < html.indexOf('approved-rankings.js?v=20261204-1'),
+    && html.indexOf('vyra-tom-widget.js?v=20261021-1') < html.indexOf('approved-rankings.js?v=20261204-13'),
     'vyra-tom-widget.js ska laddas fore approved-rankings.js (doljOmTom laser window.VyraTomWidget)');
 });
 
@@ -101,7 +101,7 @@ test('Clean Flip i overlay: fabrikens demoperson blir vilan "Ingen streak än", 
     const r = cleanRad(riggClean(true), { id: 's1', type: 'templateTopStreak', dataName: demo, dataValue: 18 });
     // Slutgranskning B-018 (2026-10-20): '×0 STREAK' sag ut som ett riktigt resultat. Vilan sager i stallet
     // 'Ingen streak än' dar namnet star, och talraden ar dold tills forsta gavan skriver talet.
-    assert.equal(r.strong.textContent, 'Ingen streak än', `demonamnet ${demo} ska inte na sandningen`);
+    assert.equal(r.strong.textContent, 'Ingen combo än', `demonamnet ${demo} ska inte na sandningen`);
     assert.equal(r.em.style.display, 'none', 'talraden ar dold i vilan - ingen nolla i sandningen');
     assert.ok(r.em.hasAttribute('data-streak-vila'), 'vilan ar markerad sa att livepatchen kan visa raden');
     assert.equal(r.b && r.b.textContent, '0', 'talet ligger i ett eget <b> for livepatchen');
@@ -111,7 +111,7 @@ test('Clean Flip i overlay: fabrikens demoperson blir vilan "Ingen streak än", 
   // vid en omritning mitt i sandningen.
   const live = cleanRad(riggClean(true), { id: 's1', type: 'templateTopStreak', dataName: 'wpwer17', dataValue: 23 });
   assert.equal(live.strong.textContent, 'wpwer17');
-  assert.equal(live.em.textContent, '×23 STREAK');
+  assert.equal(live.em.textContent, '×23 COMBO');
 });
 
 test('Clean Flip i overlay: en TOMD widget doljs (Davids beslut 2026-09-09), demovarden doljs inte', () => {
@@ -131,7 +131,7 @@ test('Clean Flip i overlay: en TOMD widget doljs (Davids beslut 2026-09-09), dem
 test('Clean Flip i editorn behaller demodatan att designa mot', () => {
   const r = cleanRad(riggClean(false), { id: 's1', type: 'templateTopStreak' });
   assert.equal(r.strong.textContent, 'MAYA');
-  assert.equal(r.em.textContent, '×18 STREAK');
+  assert.equal(r.em.textContent, '×18 COMBO');
   assert.equal(r.b.textContent, '18');
 });
 
@@ -142,7 +142,7 @@ test('Clean Flip i editorn behaller demodatan att designa mot', () => {
 const tomJs = fs.readFileSync('vyra-tom-widget.js', 'utf8');
 const giftJs = fs.readFileSync('gift-event-images.js', 'utf8');
 
-test('hela kedjan: tomd Clean Flip doljs, forsta gavan visar "wpwer17 ×3 STREAK"', async () => {
+test('hela kedjan: tomd Clean Flip doljs, forsta gavan visar "wpwer17 ×3 COMBO"', async () => {
   const dom = new JSDOM('<!doctype html><body><div class="canvas"></div></body>',
     { url: 'http://localhost/studio.html?overlay=1', runScripts: 'outside-only' });
   const w = dom.window;
@@ -165,11 +165,11 @@ test('hela kedjan: tomd Clean Flip doljs, forsta gavan visar "wpwer17 ×3 STREAK
     type: 'gift', giftName: 'Rose', username: 'wpwer17', coins: 30, count: 3, profileImage: 'https://cdn/p.jpg', giftImage: 'assets/gifts/rose.png' } }));
   await new Promise(r => setTimeout(r, 40));
   assert.equal(el.querySelector('.approved-streak-copy strong').textContent, 'wpwer17');
-  assert.equal(el.querySelector('.approved-streak-copy em').textContent, '×3 STREAK', 'talet i <b>, prefix och STREAK kvar');
+  assert.equal(el.querySelector('.approved-streak-copy em').textContent, '×3 COMBO', 'talet i <b>, prefix och COMBO kvar');
   assert.equal(el.style.display, '', 'doljningen ska vara borta efter forsta gavan');
 });
 
-test('hela kedjan: vilan "Ingen streak än" blir "wpwer17 ×3 STREAK" vid forsta gavan (B-018)', async () => {
+test('hela kedjan: vilan "Ingen streak än" blir "wpwer17 ×3 COMBO" vid forsta gavan (B-018)', async () => {
   const dom = new JSDOM('<!doctype html><body><div class="canvas"></div></body>',
     { url: 'http://localhost/studio.html?overlay=1', runScripts: 'outside-only' });
   const w = dom.window;
@@ -186,13 +186,13 @@ test('hela kedjan: vilan "Ingen streak än" blir "wpwer17 ×3 STREAK" vid forsta
   box.innerHTML = w.eval('wh')(widget);
   const el = box.querySelector('[data-id="s1"]');
   const em = () => el.querySelector('.approved-streak-copy em');
-  assert.equal(el.querySelector('.approved-streak-copy strong').textContent, 'Ingen streak än');
+  assert.equal(el.querySelector('.approved-streak-copy strong').textContent, 'Ingen combo än');
   assert.equal(em().style.display, 'none', 'ingen "×0 STREAK" i vilan');
   w.dispatchEvent(new w.CustomEvent('vyra-live-event', { detail: {
     type: 'gift', giftName: 'Rose', username: 'wpwer17', coins: 30, count: 3, profileImage: 'https://cdn/p.jpg', giftImage: 'assets/gifts/rose.png' } }));
   await new Promise(r => setTimeout(r, 40));
   assert.equal(el.querySelector('.approved-streak-copy strong').textContent, 'wpwer17');
-  assert.equal(em().textContent, '×3 STREAK');
+  assert.equal(em().textContent, '×3 COMBO');
   assert.equal(em().style.display, '', 'talraden visas när talet skrivs');
   assert.equal(em().hasAttribute('data-streak-vila'), false);
 });
@@ -213,10 +213,10 @@ test('en riktig tittare som heter Maya blankas inte - giftName skiljer demo fran
   // om igen. gift-event-images.js satter giftName pa varje rekord; fabriken lamnar faltet tomt.
   const w = riggClean(true);
   const demo = cleanRad(w, { id: 's1', type: 'templateTopStreak', dataName: 'MAYA', dataValue: 18 });
-  assert.equal(demo.strong.textContent, 'Ingen streak än', 'fabrikens demoperson ska inte na sandningen');
+  assert.equal(demo.strong.textContent, 'Ingen combo än', 'fabrikens demoperson ska inte na sandningen');
 
   const riktig = cleanRad(w, { id: 's1', type: 'templateTopStreak', dataName: 'Maya', dataValue: 12, giftName: 'Rose' });
   assert.equal(riktig.strong.textContent, 'Maya', 'en riktig tittare som heter Maya ska synas');
-  assert.equal(riktig.em.textContent, '×12 STREAK', 'och hennes streak ska sta kvar');
+  assert.equal(riktig.em.textContent, '×12 COMBO', 'och hennes streak ska sta kvar');
 });
 

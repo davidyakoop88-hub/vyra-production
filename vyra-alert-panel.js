@@ -53,8 +53,11 @@
     loyalty: 'Lojalitetsring', hearts: 'Stigande hjärtan', ribbon: 'Välkomstband', duo: 'Fanduo',
     ascend: 'Uppstigning', heartreveal: 'Hjärtat öppnas', heartgift: 'Hjärtats gåva', goldenstage: 'Guldscenen', heartlift: 'Hjärtlyft', luminous: 'Lysande' };
   // Hjärtmodellerna (fan-hjarta.js) är färdiga scener med eget guldhjärta och egna färger: tema,
-  // färger, typsnitt, rubrik, nivåtext, meddelande, profilram, bakgrund och entré verkar inte där och
-  // visas därför inte (BARA KONTROLLER SOM GÖR NÅGOT, ovan).
+  // färger, rubrik, nivåtext, meddelande och profilram verkar inte där och visas därför inte (BARA
+  // KONTROLLER SOM GÖR NÅGOT, ovan). Scenerna är HTML-text, inte video: typsnitt, skugga och kontur
+  // (vyra-textgrupp.js), bakgrunden (widget-background.js) och inträdeseffekten (vyra-intro.js, ws-anim-*)
+  // når namnet och nivån — uppmätt 2026-12-04 på Ascend och Luminous — och har därför Text, Utseende,
+  // Animation och Återställ utseende som de åtta andra.
   const FAN_HJARTA = new Set(['ascend', 'heartreveal', 'heartgift', 'goldenstage', 'heartlift', 'luminous']);
   const GIFTER = { profile: 'Profil i orbit', number: 'Stort nivånummer', stack: 'Diamantstapel', sidebadge: 'Sidobadge',
     reveal: 'Diamantreveal', orbitlevel: 'Orbitnivå', risingtier: 'Stigande nivåer', flip: 'Myntvändning', duo: 'Kompakt duo' };
@@ -109,9 +112,9 @@
       typsnitt(true),
       { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
       // 5 · Utseende
-      { sektion: 5, typ: 'val', falt: 'fanTheme', etikett: 'Tema', legacyId: '#fanTheme' },
-      { sektion: 5, typ: 'farg', falt: 'fanColor', etikett: 'Huvudfärg', legacyId: '#fanColor', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'fanLight', etikett: 'Ljus färg', legacyId: '#fanLight', arv: 'secondary' },
+      { sektion: 5, typ: 'val', falt: 'fanTheme', etikett: 'Design', legacyId: '#fanTheme' },
+      { sektion: 5, typ: 'farg', falt: 'fanColor', etikett: 'Accentfärg', legacyId: '#fanColor', arv: 'highlight' },
+      { sektion: 5, typ: 'farg', falt: 'fanLight', etikett: 'Andra färg', legacyId: '#fanLight', arv: 'secondary' },
       ...(profil ? [profilram] : []),
       { sektion: 5, typ: 'std-bakgrund' },
       // 6 · Animation
@@ -148,7 +151,8 @@
       katalognyckel: () => 'catalog:fanlevel:layout:' + modell,
       test: 'fanlevel',
       ersatter: ['#testFanLevel', '#fanProfile'],
-      arv: [],
+      // Inget arv: panel-krav mätte "Ärv färgschema" utan synlig verkan i Ascend (2026-12-04) — scenen
+      // tar inte varumärkets typsnitt, och färgerna är fasta.
       kontroller: [
         // 2 · Innehåll
         { sektion: 2, typ: 'kryss', falt: 'levelVideoMode', etikett: 'Spela en egen video för vissa nivåer', legacyId: '#fanLevelVideoMode' },
@@ -160,10 +164,18 @@
         { sektion: 2, typ: 'tal', falt: 'minLevel', etikett: 'Minsta nivå', legacyId: '#fanMinLevel' },
         // 3 · Storlek och placering
         { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] },
+        // 4 · Text: namnet och nivån är text i scenen. Typsnittet ärver inte (se arv ovan).
+        typsnitt(false),
+        { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
+        // 5 · Utseende: bara bakgrunden — guldhjärtat och scenens färger är fasta.
+        { sektion: 5, typ: 'std-bakgrund' },
         // 6 · Animation: hela firandet ryms i den förvalda visningstiden (widget-factory.js).
+        { sektion: 6, typ: 'std-entre' },
         { sektion: 6, typ: 'tal', falt: 'fanDuration', etikett: 'Visningstid', enhet: 's', legacyId: '#fanDuration' },
+        // 7 · Återställ utseende
+        { sektion: 7, typ: 'std-aterstall' },
       ],
-      utseendeFalt: [],
+      utseendeFalt: ['inheritBrandKit', ...ENTREFALT, ...TEXTFALT, ...BAKGRUNDSFALT],
     };
   }
 
@@ -184,9 +196,9 @@
       ...(fastBredd('templateGifterLevel', modell) ? [fastBreddRad] : []),
       typsnitt(true),
       { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
-      { sektion: 5, typ: 'val', falt: 'gifterTheme', etikett: 'Tema', legacyId: '#gifterTheme' },
-      { sektion: 5, typ: 'farg', falt: 'gifterColor', etikett: 'Huvudfärg', legacyId: '#gifterColor', arv: 'highlight' },
-      ...(ljus ? [{ sektion: 5, typ: 'farg', falt: 'gifterLight', etikett: 'Ljus färg', legacyId: '#gifterLight', arv: 'secondary' }] : []),
+      { sektion: 5, typ: 'val', falt: 'gifterTheme', etikett: 'Design', legacyId: '#gifterTheme' },
+      { sektion: 5, typ: 'farg', falt: 'gifterColor', etikett: 'Accentfärg', legacyId: '#gifterColor', arv: 'highlight' },
+      ...(ljus ? [{ sektion: 5, typ: 'farg', falt: 'gifterLight', etikett: 'Andra färg', legacyId: '#gifterLight', arv: 'secondary' }] : []),
       ...(ram ? [profilram] : []),
       { sektion: 5, typ: 'std-bakgrund' },
       { sektion: 6, typ: 'std-entre' },
@@ -231,7 +243,7 @@
       { sektion: 3, typ: 'tal', falt: 'widgetScale', legacyId: '.follower-size-editor' },
       typsnitt(true),
       { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
-      { sektion: 5, typ: 'val', falt: 'followTheme', etikett: 'Tema', legacyId: '#followTheme' },
+      { sektion: 5, typ: 'val', falt: 'followTheme', etikett: 'Design', legacyId: '#followTheme' },
       { sektion: 5, typ: 'farg', falt: 'followColor', etikett: 'Accentfärg', legacyId: '#followColor', arv: 'highlight' },
       profilram,
       { sektion: 5, typ: 'std-bakgrund' },
@@ -263,7 +275,7 @@
         { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] },
         typsnitt(false),
         { sektion: 4, typ: 'std-text', utan: guld ? ['vtFont'] : ['vtFont', ...SKUGGA] },
-        { sektion: 5, typ: 'val', falt: 'guardianModel', etikett: 'Modell', legacyId: '#geModel' },
+        { sektion: 5, typ: 'val', falt: 'guardianModel', etikett: 'Design', legacyId: '#geModel' },
         ...(guld ? [{ sektion: 5, typ: 'val', falt: 'guardianStep', etikett: 'Praktsteg', legacyId: '#geStep' }] : []),
         { sektion: 5, typ: 'val', falt: 'guardianLang', etikett: 'Språk', legacyId: '#geLang' },
         { sektion: 5, typ: 'text', falt: 'prFastBild', legacyId: '#prFastBild' },
@@ -320,10 +332,21 @@
   // till en ny nivå. Fältet är detsamma som förut: w.levelVideos[nivå] = videons adress, och
   // w.levelVideoMode slår på uppspelningen (playLevelVideo i media.js). Adressen visas aldrig.
   const nyNiva = new Map();                     // widget-id → nivån för nästa video; bara i minnet
+  // Raderna syns bara när "Spela en egen video för vissa nivåer" är ikryssad (granskningen 2026-12-04).
+  // Kryssrutan är media.js egen och ritar inte om panelen, så raden följer den direkt.
+  function foljKryss(w, rot) {
+    const kryss = document.querySelector('.properties #fanLevelVideoMode, .properties #gifterLevelVideoMode');
+    rot.hidden = !(kryss ? kryss.checked : w.levelVideoMode);
+    if (kryss && !kryss.dataset.prNivavideoFoljer) {
+      kryss.dataset.prNivavideoFoljer = '1';
+      kryss.addEventListener('change', () => { const r = document.querySelector('.properties #prNivavideo'); if (r) r.hidden = !kryss.checked; });
+    }
+  }
   function byggNivavideo(w) {
     const rot = document.querySelector('.properties #prNivavideo');
     const M = window.VyraMediaval;
     if (!rot || !M || typeof M.falt !== 'function') return;
+    foljKryss(w, rot);
     if (rot.dataset.prNivavideoFor === String(w.id) && rot.dataset.prNivavideoVarde === JSON.stringify(w.levelVideos || {})) return;
     rot.dataset.prNivavideoFor = String(w.id);
     rot.dataset.prNivavideoVarde = JSON.stringify(w.levelVideos || {});
@@ -381,6 +404,11 @@
   }
 
   function storlekEtikett() {
+    // Reglaget står som en rad i Storlek och placering, inte som en egen grupp "SKALA" utan synlig rubrik
+    // (granskningen 2026-12-04): inne i ramen är behållaren ingen .property-group längre. gift-fireworks.js
+    // letar efter #followScale, inte efter klassen, så nästa bind bygger den inte igen.
+    const red = document.querySelector('.properties [data-panelram-sektion] .follower-size-editor.property-group');
+    if (red) red.classList.remove('property-group');
     const lab = document.querySelector('.properties .follower-size-editor label');
     if (!lab) return;
     const t = [...lab.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());

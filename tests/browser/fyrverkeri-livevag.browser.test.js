@@ -322,7 +322,7 @@ test('Gift Fireworks: panelen — Rundning 0, paletten och Ärv färgschema når
     await page.evaluate(() => { state.brandKit = { background: '#123456', highlight: '#12ab34', text: '#edcba9', secondaryText: '#a1b2c3', fontFamily: 'Impact' }; render(); });
     await page.waitForTimeout(500);
     await page.evaluate(() => document.querySelectorAll('.properties [data-panelram-sektion].collapsible').forEach(s => s.classList.add('open')));
-    assert.equal(await page.textContent('.properties .pr-arv-lista'), 'Ärver: accentfärg, andra färgen och typsnitt.');
+    assert.equal(await page.textContent('.properties .pr-arv-lista'), 'Ärver: Accentfärg, Andra färg och Typsnitt.');
     const fore = (await spela()).inp;
     assert.notEqual(fore.primary, '#12ab34', 'kontrollmätning: arvet är av');
     await page.click('#pr-inheritBrandKit');

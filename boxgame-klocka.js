@@ -240,17 +240,18 @@
     if (!w || w.type !== TYP) return oldProps();
     const l = lage(w), igang = l.kor;
     return `<h3>BOXGAME-KLOCKA</h3><div class="template-badge">RONDTIMER · SIGNAL · UPPLÄSNING 10→1</div><div hidden><input id="pt" value="Boxgame-klocka"><input id="pv" value=""></div>`
-      + `<div class="property-group bgx-panel"><h4>RONDEN</h4><div class="bgx-paneltid" id="bgxPanelTid">${tidText(sekunder(l))}</div>`
+      // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna till sina sektioner med id:t.
+      + `<div class="property-group bgx-panel"><h4>RONDEN</h4><div id="bgxBlockRond" class="bgx-panel"><div class="bgx-paneltid" id="bgxPanelTid">${tidText(sekunder(l))}</div>`
       + `<div class="bgx-knappar"><button type="button" id="bgxStart" class="bgx-primar">${knappText(w)}</button><button type="button" id="bgxNollstall">Återställ</button></div>`
       + `<label>Rondlängd (minuter)<input id="bgxMinuter" type="number" min="1" max="120" value="${minuter(w)}"${igang ? ' disabled' : ''}></label>`
       + `<label>Rond nummer<input id="bgxRond" type="number" min="1" max="99" value="${klamp(w.boxRond, 1, 99, 1)}"></label>`
-      + `<small>OBS-länken följer ronden. Start, paus och återställ syns där efter några sekunder, och båda visar samma sekund.</small></div>`
-      + `<div class="property-group"><h4>LJUD</h4><label>Volym <span class="bgx-varde">${klamp(w.boxVolym, 0, 100, 70)}%</span><input id="bgxVolym" type="range" min="0" max="100" value="${klamp(w.boxVolym, 0, 100, 70)}"></label>`
+      + `<small>OBS-länken följer ronden. Start, paus och återställ syns där efter några sekunder, och båda visar samma sekund.</small></div></div>`
+      + `<div class="property-group"><h4>LJUD</h4><div id="bgxBlockLjud"><small class="pk-under">Ljud</small><label>Volym <span class="bgx-varde">${klamp(w.boxVolym, 0, 100, 70)}%</span><input id="bgxVolym" type="range" min="0" max="100" value="${klamp(w.boxVolym, 0, 100, 70)}"></label>`
       + `<label><input id="bgxRost" type="checkbox"${w.boxRost === false ? '' : ' checked'}> Engelska sifferutrop</label>`
       + `<small>Läser upp de sista 10 sekunderna. Ljudet spelas bara i OBS-länken, inte här i studion — så hörs det en gång.</small>`
-      + `<button type="button" id="bgxProvlyssna">▶ Provlyssna här</button></div>`
-      + `<div class="property-group"><h4>TEST</h4><button type="button" id="bgxProv10">▶ Testa sista 10 sekunderna</button>`
-      + `<small>Ersätter den pågående ronden, även i OBS. Tryck Återställ efteråt för din rondlängd.</small></div>`
+      + `<button type="button" id="bgxProvlyssna">Provlyssna här</button></div></div>`
+      + `<div class="property-group"><h4>TEST</h4><button type="button" id="bgxProv10">▶ Testa widget</button>`
+      + `<small id="bgxProv10Info">Spelar de sista 10 sekunderna. Ersätter den pågående ronden, även i OBS. Tryck Återställ efteråt för din rondlängd.</small></div>`
       + `<div class="property-group"><h4>DESIGN</h4><label><input id="bgxVisaKlocka" type="checkbox"${w.boxVisaKlocka === false ? '' : ' checked'}> Visa klockan (av = bara alerten)</label>`
       + `<label>Alertens storlek (%)<input id="bgxAlertSkala" type="number" min="40" max="300" value="${klamp(w.boxAlertSkala, 40, 300, 100)}"></label></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width || 340}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;

@@ -346,6 +346,8 @@ test('Neonramar: ramen väljs på scenen och följer med till layouten och teste
     });
     await page.locator('.widget-catalog [data-tln-skapa="liggande"]').click();
     await page.waitForFunction(() => !document.querySelector('.kat-scen-val').hidden, null, { timeout: 5000 });
+    // Scenens tumnagel ritas efter valraden; på en långsam CI-löpare var ringen ännu inte där (2026-12-03).
+    await page.waitForFunction(() => { const t = document.querySelector('.kat-scen-kort .owg-thumb'); return !!(t && (t.shadowRoot || t).querySelector('.tl-ram-ring')?.getAttribute('src')); }, null, { timeout: 5000 });
     const start = await las();
     assert.deepEqual(start.vaxel, ['Rund*', 'Fyrkant']);
     assert.equal(start.antal, 21, 'alla 21 ramarna ska gå att välja');

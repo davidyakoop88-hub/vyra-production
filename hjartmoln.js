@@ -261,6 +261,8 @@
   } catch (_) {}
 
   // ---------- panelen ----------
+  // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna nedan till sina sektioner med id:t; grupperna
+  // runt dem är den gamla panelens och parkeras av ramen. Rubriken i ett block (.pk-under) syns bara i ramen.
   const optioner = (lista, valt) => lista.map(v => `<option value="${v[0]}"${v[0] === valt ? ' selected' : ''}>${esc(v[1])}</option>`).join('');
   const oldProps = props;
   props = function () {
@@ -268,21 +270,23 @@
     if (!w || w.type !== TYP) return oldProps();
     const v = variant(w), l = lage(w);
     const galleri = VARIANTER.filter(x => x[4]), fler = VARIANTER.filter(x => !x[4]);
-    return `<h3>Hjärtan & moln</h3><div class="template-badge">TRANSPARENT EFFEKT · LIVE</div><div hidden><input id="pt" value="Hjärtan & moln"><input id="pv" value=""></div>`
-      + `<div class="property-group hm-panel"><h4>EFFEKT</h4><img class="hm-panelbild" src="${esc(affischUrl(w))}" alt="">`
+    return `<h3>HJÄRTAN & MOLN</h3><div class="template-badge">TRANSPARENT EFFEKT · LIVE</div><div hidden><input id="pt" value="Hjärtan & moln"><input id="pv" value=""></div>`
+      // Profilhjärtan har EN plats (granskningen 2026-12-04): kryssrutan står i samma block som Effekt, direkt under
+      // valet, i stället för i en egen grupp. Varianten Profilhjärtan slår fortfarande på den (bind nedan).
+      + `<div class="property-group hm-panel"><h4>EFFEKT</h4><div id="hmBlockEffekt" class="hm-panel"><img class="hm-panelbild" src="${esc(affischUrl(w))}" alt="">`
       + `<label>Effekt<select id="hmVariant"><optgroup label="Galleriet">${optioner(galleri, v.id)}</optgroup><optgroup label="Fler varianter">${optioner(fler, v.id)}</optgroup></select></label>`
-      + `<small>${esc(v.text)}.</small></div>`
-      + `<div class="property-group"><h4>NÄR SKA DEN SPELAS?</h4><label>Starta<select id="hmLage">${optioner(LAGEN, l.id)}</select></label>`
+      + `<small>${esc(v.text)}.</small>`
+      + `<label><input id="hmProfiler" type="checkbox"${profiler(w) ? ' checked' : ''}> Visa tittarnas profilbilder som hjärtan</label>`
+      + `<small>Bara riktiga tittare med profilbild. Utan bild blir det inget porträtt.</small></div></div>`
+      + `<div class="property-group"><h4>NÄR SKA DEN SPELAS?</h4><div id="hmBlockNar"><small class="pk-under">När den spelas</small><label>Starta<select id="hmLage">${optioner(LAGEN, l.id)}</select></label>`
       + (l.slag.includes('like') ? `<label>Minsta antal hjärtan per paket<input id="hmMinLikes" type="number" min="1" max="1000" value="${klamp(w.hmMinLikes, 1, 1000, 1)}"></label>` : '')
       + (l.id === 'alltid' ? '<small>Effekten syns i OBS hela tiden och loopar utan skarv.</small>'
         : `<label>Fortsätt i sekunder efter senaste händelsen<input id="hmHall" type="number" min="2" max="60" value="${hall(w)}"></label><small>Varje ny händelse förlänger effekten. När det blir tyst tonas den bort.</small>`)
-      + `</div>`
-      + `<div class="property-group"><h4>PROFILHJÄRTAN</h4><label><input id="hmProfiler" type="checkbox"${profiler(w) ? ' checked' : ''}> Visa tittarnas profilbilder som hjärtan</label>`
-      + `<small>Bara riktiga tittare med profilbild. Utan bild blir det inget porträtt.</small></div>`
+      + `</div></div>`
       + `<div class="property-group"><h4>UTSEENDE</h4><label>Synlighet <span class="hm-varde">${klamp(w.hmOpacitet, 10, 100, 100)}%</span><input id="hmOpacitet" type="range" min="10" max="100" value="${klamp(w.hmOpacitet, 10, 100, 100)}"></label>`
       + `<label>Hastighet<select id="hmHastighet">${optioner([['0.75', 'Lugn (0,75×)'], ['1', 'Normal'], ['1.25', 'Snabb (1,25×)']], String(klamp(w.hmHastighet, 0.5, 2, 1)))}</select></label>`
       + `<label><input id="hmSpegla" type="checkbox"${w.hmSpegla ? ' checked' : ''}> Spegla vågrätt</label></div>`
-      + `<div class="property-group"><h4>TESTA</h4><button type="button" id="hmTesta">▶ Testa här</button><small>Spelar effekten här i studion. OBS-länken påverkas inte.</small></div>`
+      + `<div class="property-group"><h4>TESTA</h4><button type="button" id="hmTesta">▶ Testa widget</button><small id="hmTestaInfo">Spelar effekten här i studion. OBS-länken påverkas inte.</small></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><button type="button" id="hmHelskarm">Fyll hela skärmen</button><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width || DUK_B}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   };
 

@@ -32,7 +32,11 @@ const VOLATILE = ['id', 'placement', 'createdFrom'];
 // design shows the winner's name, not just the seven frames. Measured under PR #313: the ten style
 // models rendered only the word MVP and never who actually won. Proven by name in the test below
 // and, at the render level, in tests/battle-mvp-display.test.js.
-const DELIBERATELY_CHANGED = ['goalCurrent', 'heartCurrent', 'mvpShowName'];
+// lada joined on 2026-12-03: a new widget in the six families widget-lada.js shrinks (Last-X, Battle
+// MVP, Top Gifter Podium, Fan/Gifter Level Up, Guardian) carries `lada: 1` — its x/y is the box around
+// what is visible, and a saved widget without the flag is moved once. Not part of the pre-factory
+// literals; proven by type in the test below.
+const DELIBERATELY_CHANGED = ['goalCurrent', 'heartCurrent', 'mvpShowName', 'lada'];
 const stripVolatile = w => {
   const copy = Object.assign({}, w);
   VOLATILE.concat(DELIBERATELY_CHANGED).forEach(k => delete copy[k]);
@@ -84,6 +88,17 @@ test('varje Battle MVP-design visar vinnarens namn som standard', () => {
     // Coins är en annan fråga och ska INTE ha följt med: den vore en tyst utvidgning av beslutet.
     assert.equal(w.mvpShowCoins, false, `${row.key} slog på coins på köpet`);
   }
+});
+
+test('de sex familjerna widget-lada.js krymper får lada: 1, inga andra', () => {
+  const LADA = new Set(['templateLastX', 'templateBattleMvp', 'templatePgPodium', 'templateFanLevel', 'templateGifterLevel', 'templateGuardianEmblem']);
+  const sedda = new Set();
+  for (const row of CONTRACT) {
+    const w = VyraWidgets.create(row.key, { values: row.values });
+    if (LADA.has(w.type)) { sedda.add(w.type); assert.equal(w.lada, 1, `${row.key} saknar lada`); }
+    else assert.equal('lada' in w, false, `${row.key} (${w.type}) fick lada`);
+  }
+  assert.deepEqual([...sedda].sort(), [...LADA].sort(), 'kontrakten täcker inte alla sex familjerna');
 });
 
 test('snapshot och kontrakt beskriver samma katalog', () => {

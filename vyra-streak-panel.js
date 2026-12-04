@@ -110,9 +110,9 @@
       { sektion: 4, typ: 'val', falt: 'fontStyle', etikett: 'Textstil', legacyId: '#universalFontStyle' },
       { sektion: 4, typ: 'std-text', utan: ['vtScale'] },
       // 5 · Utseende. Stilen i Design 3 fyller Färg 1 och Färg 2, och ärvs därför med dem.
-      ...(d === 3 ? [{ sektion: 5, typ: 'val', falt: 'streakStil', etikett: 'Stil', legacyId: '#tsdStil', arv: 'highlight' }] : []),
-      { sektion: 5, typ: 'farg', falt: 'accent', etikett: 'Färg 1', legacyId: '#tsdFarg', arv: 'highlight' },
-      ...(d === 1 ? [] : [{ sektion: 5, typ: 'farg', falt: 'accent2', etikett: 'Färg 2', legacyId: '#tsdFarg2', arv: 'secondary' }]),
+      ...(d === 3 ? [{ sektion: 5, typ: 'val', falt: 'streakStil', etikett: 'Design', legacyId: '#tsdStil', arv: 'highlight' }] : []),
+      { sektion: 5, typ: 'farg', falt: 'accent', etikett: 'Accentfärg', legacyId: '#tsdFarg', arv: 'highlight' },
+      ...(d === 1 ? [] : [{ sektion: 5, typ: 'farg', falt: 'accent2', etikett: 'Andra färg', legacyId: '#tsdFarg2', arv: 'secondary' }]),
       { sektion: 5, typ: 'tal', falt: 'streakGlow', etikett: 'Ljus', enhet: '%', legacyId: '#tsdLjus' },
       { sektion: 5, typ: 'std-bakgrund' },
       // 6 · Animation: bara Design 1 vänder.

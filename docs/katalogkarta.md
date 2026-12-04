@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `db0a2d94`
+Commit: `64d07d72`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -62,7 +62,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | TOPPGÅVA · DESIGNVAL | 4 | 4/4 | 1/4 ⚠️ | 4/4 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | GIVARPALLEN · VARJE RAM SEPARAT | 13 | 13/13 | 0/13 ⚠️ | 13/13 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | BOXGAME | 1 | 1/1 | 1/1 | 1/1 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
-| Hjärtan & moln | 9 | 9/9 | 9/9 | 9/9 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
+| HJÄRTAN & MOLN | 9 | 9/9 | 9/9 | 9/9 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 | BERTIL PAKET | 1 | 1/1 | 1/1 | 1/1 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 | CHATTAVATAR | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 | TITTARFOKUS | 3 | 3/3 | 3/3 | 3/3 | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
@@ -356,7 +356,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 |---|---|---|---|---|---|
 | Boxgame-klocka | `catalog:boxgame` | ✓ | ✓ | 2026-11-23 | [#831](https://github.com/davidyakoop88-hub/vyra-production/pull/831) |
 
-### Hjärtan & moln
+### HJÄRTAN & MOLN
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|

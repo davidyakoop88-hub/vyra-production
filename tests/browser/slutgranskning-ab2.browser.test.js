@@ -85,8 +85,8 @@ test('N-AB-004: Top Streak Flip i vila visar inget tomt STREAK-piller', { skip, 
   try {
     await iOverlay(page, 'catalog:pgstreak:royal-wings');
     const t = await page.evaluate(() => document.querySelector('[data-id="prov"]').innerText.replace(/\s+/g, ' ').trim());
-    assert.match(t, /Ingen streak än/);
-    assert.doesNotMatch(t, /STREAK/, 'pillret står kvar utan tal: ' + t);
+    assert.match(t, /Ingen combo än/);
+    assert.doesNotMatch(t, /STREAK|COMBO/, 'pillret står kvar utan tal: ' + t);
   } finally { await page.close(); }
 });
 

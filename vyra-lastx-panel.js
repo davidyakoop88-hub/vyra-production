@@ -90,7 +90,7 @@
       ...perTyp,
       ...(visarMeddelande ? [{ sektion: 2, typ: 'text', falt: 'lastXMeddelandeTips', legacyId: '#lastXMeddelandeTips' }] : []),
       // Reglage 3–30 s i hela sekunder (last-x-alerts.js durationOf); de gamla valen 5/10/15 betyder samma tid.
-      { sektion: 2, typ: 'tal', falt: 'followDuration', etikett: 'Visningstid', enhet: 's', min: 3, max: 30, steg: 1, legacyId: '#followDuration' },
+      { sektion: 6, typ: 'tal', falt: 'followDuration', etikett: 'Visningstid', enhet: 's', min: 3, max: 30, steg: 1, legacyId: '#followDuration' },
       { sektion: 2, typ: 'kryss', falt: 'lastXPersistent', legacyId: '#lastXPersistent' },
       { sektion: 2, kalla: 'live', typ: 'text', etikett: live },
       // 3 · Storlek och placering

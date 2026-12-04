@@ -547,7 +547,7 @@ test('studion: ▶ Testa spelar i fliken; panelen och katalogen är på svenska'
   const { h, $, spelade } = rigg();
   h.window.eval("selected='ca1'");
   const panel = h.window.eval('props()');
-  for (const ord of ['VEM FÅR STYRA', 'Bara du och dina moderatorer', 'Hälsa medlemmar välkomna', 'NÄR INGEN SKRIVER', 'Dansar och ber om tryck', '▶ Be om tryck', '!s meddelande', 'TESTA', 'Eget meddelande']) assert.ok(panel.includes(ord), ord);
+  for (const ord of ['VEM FÅR STYRA', 'Bara du och dina moderatorer', 'Hälsa medlemmar välkomna', 'NÄR INGEN SKRIVER', 'Växlar mellan dans och tap', 'Be om tap', '!s meddelande', 'TESTA', 'Eget meddelande']) assert.ok(panel.includes(ord), ord);
   h.window.VyraChattavatar.testa(h.window.eval('state.widgets[0]'), '!d1'); await mikro();
   assert.deepEqual(spelade, ['dance']);
   assert.ok($('.ca-status').textContent.startsWith('Dans 1'));

@@ -138,7 +138,7 @@
         // 4 · Text
         { sektion: 4, typ: 'std-text' },
         // 5 · Utseende
-        { sektion: 5, typ: 'val', falt: 'heartTheme', etikett: 'Tema', legacyId: '#heartTheme' },
+        { sektion: 5, typ: 'val', falt: 'heartTheme', etikett: 'Design', legacyId: '#heartTheme' },
         { sektion: 5, typ: 'farg', falt: 'heartColor', etikett: 'Hjärta', legacyId: '#heartColor', arv: 'highlight' },
         { sektion: 5, typ: 'farg', falt: 'heartTextColor', etikett: 'Text', legacyId: '#heartTextColor', arv: 'text' },
         { sektion: 5, typ: 'farg', falt: 'heartNumberColor', etikett: 'Antal', legacyId: '#heartNumberColor', arv: 'secondary' },
@@ -260,13 +260,13 @@
 
   // GULDRADEN (gift-campaign-guldrad.js, 2026-11-29). Alltid fem kort, så Antal gåvor och orientering
   // visas inte. Ett gemensamt färgval för kortens bakgrund och en egen text per kort (rullar i kortet;
-  // tomt fält = gåvans namn).
+  // tomt fält = gåvans namn). Texten står i gåvans flik (vyra-kampanj-gavoval.js, "Text på kortet") sedan
+  // 2026-12-04, inte som fem fält under flikarna.
   function kampanjGuldrad(orient) {
     const post = kampanjFokus('guldrad', orient);
     post.marke = () => KAMPANJMODELLER.guldrad;
     post.kontroller = post.kontroller.filter(k => k.falt !== 'campaignOrientation' && k.falt !== 'giftCount').concat([
       { sektion: 5, typ: 'farg', falt: 'guldFarg', etikett: 'Kortens bakgrund', standard: '#e0a52c' },
-      ...[0, 1, 2, 3, 4].map(i => ({ sektion: 2, typ: 'text', falt: 'guldText' + i, etikett: 'Text kort ' + (i + 1) })),
     ]);
     post.utseendeFalt = ['guldFarg'];
     return post;

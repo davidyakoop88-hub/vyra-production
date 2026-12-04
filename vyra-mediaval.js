@@ -418,7 +418,9 @@
     nod.dataset.mediavalTyp = o.typ;
     nod.dataset.mediavalNyckel = nyckelAv(o.w, o.falt);
     const valjText = o.typ === 'video' ? 'Välj video' : o.typ === 'gava' ? 'Välj gåva' : 'Välj bild';
-    const autoText = o.harReserv ? 'Använd automatisk' : 'Ta bort';
+    // "Ta bort" ensam förväxlades med widgetens egen Ta bort-knapp längst ned (granskningen 2026-12-04):
+    // knappen säger vad den tar bort.
+    const autoText = o.harReserv ? 'Använd automatisk' : (o.typ === 'video' ? 'Ta bort videon' : 'Ta bort bilden');
     const accept = (o.typ === 'video' ? VIDEOTYPER : BILDTYPER).join(',');
     nod.innerHTML =
       `<div class="vm-rad"><div class="vm-miniatyr" aria-hidden="true"></div>`

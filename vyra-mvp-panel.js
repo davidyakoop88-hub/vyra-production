@@ -91,7 +91,7 @@
 
   // Gemensamma rader.
   const typsnitt = arv => Object.assign({ sektion: 4, typ: 'val', falt: 'textFont', etikett: 'Typsnitt', legacyId: '#vtFont' }, arv ? { arv: 'fontFamily' } : {});
-  const stil = { sektion: 5, typ: 'val', falt: 'mvpStyle', etikett: 'Stil', legacyId: '#mvpStyle' };
+  const stil = { sektion: 5, typ: 'val', falt: 'mvpStyle', etikett: 'Design', legacyId: '#mvpStyle' };
   const fastBild = { sektion: 5, typ: 'text', falt: 'prMvpFast', legacyId: '#prMvpFast' };
   const bakgrund = { sektion: 5, typ: 'std-bakgrund', om: harEgenBakgrund };
   const visningstid = { sektion: 6, typ: 'tal', falt: 'mvpDuration', etikett: 'Visningstid', enhet: 's', legacyId: '#mvpDuration' };
@@ -134,8 +134,8 @@
       typsnitt(true),
       { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
       stil,
-      { sektion: 5, typ: 'farg', falt: 'mvpColor', etikett: 'Färg 1', legacyId: '#mvpColor', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'mvpColor2', etikett: 'Färg 2', legacyId: '#mvpColor2', arv: 'secondary' },
+      { sektion: 5, typ: 'farg', falt: 'mvpColor', etikett: 'Accentfärg', legacyId: '#mvpColor', arv: 'highlight' },
+      { sektion: 5, typ: 'farg', falt: 'mvpColor2', etikett: 'Andra färg', legacyId: '#mvpColor2', arv: 'secondary' },
       bakgrund,
       visningstid,
       aterstall,
@@ -217,7 +217,7 @@
 
   function fastText(w) {
     const m = modell(w);
-    if (m === 'firande:gold-ribbon') return 'Guldbandet är en fast bild: färgerna och ordet MVP går inte att ändra.';
+    if (m === 'firande:gold-ribbon') return 'Designen är en fast bild: färgerna och ordet MVP går inte att ändra.';
     if (m.startsWith('firande:ram-')) return 'Ramen är en fast bild med fyra varianter att välja mellan. Färgschemat påverkar den inte.';
     if (m === 'firande:lion-clash') return 'Lejonstriden är en fast bild utan rubrik: bara namnet och profilbilden byts.';
     if (m.startsWith('ram:')) return 'Ramen är en fast bild och påverkas inte av färgschemat. Poängen visas inte i ramarna.';

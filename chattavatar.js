@@ -371,26 +371,27 @@
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
     if (!w || w.type !== TYP) return oldProps();
     return `<h3>${esc(MODELLER[modell(w)].kort.toUpperCase())}</h3><div class="template-badge">${esc(MODELLER[modell(w)].namn.toUpperCase())} · STYRS FRÅN CHATTEN</div><div hidden><input id="pt" value="${NAMN}"><input id="pv" value=""></div>`
-      + `<div class="property-group"><h4>VEM FÅR STYRA</h4><label>Kommandon<select id="caPublik">`
+      // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna till sina sektioner med id:t; .pk-under syns bara i ramen.
+      + `<div class="property-group"><h4>VEM FÅR STYRA</h4><div id="caBlockVem"><label>Kommandon<select id="caPublik">`
       + `<option value="mod"${publik(w) === 'mod' ? ' selected' : ''}>Bara du och dina moderatorer</option>`
       + `<option value="alla"${publik(w) === 'alla' ? ' selected' : ''}>Tittare får också dansa (!d1 !d2 !d3 !t)</option></select></label>`
       + `<small>Moderatorer: !d1 !d2 !d3 dans${harKlipp(modell(w), 'dance4') ? ' · !d4 dans 4' : ''}${harKlipp(modell(w), 'kick') ? ' · !k kickboxning' : ''} · !t tap tap · !g handske · !f fira (eller !f egen text) · !hej namn · !s meddelande (eller !säg) · !stopp. `
-      + `Tittare har 20 s väntetid var och 8 s mellan två tittare. Högst ${M.MAX_KO} kommandon väntar i kön.</small></div>`
-      + `<div class="property-group"><h4>AUTOMATISKT</h4>`
+      + `Tittare har 20 s väntetid var och 8 s mellan två tittare. Högst ${M.MAX_KO} kommandon väntar i kön.</small></div></div>`
+      + `<div class="property-group"><h4>AUTOMATISKT</h4><div id="caBlockAuto"><small class="pk-under">Automatiskt</small>`
       + `<label><input id="caHalsa" type="checkbox"${halsa(w) ? ' checked' : ''}> Hälsa medlemmar välkomna: nya prenumeranter och fanklubbsmedlemmar som kommer in</label>`
       + `<label><input id="caTacka" type="checkbox"${tacka(w) ? ' checked' : ''}> Tacka nya följare (högst var 10:e sekund)</label>`
-      + `<small>Samma person hälsas högst en gång per tio minuter. Hälsningar tar aldrig mer än två platser i kön.</small></div>`
-      + `<div class="property-group"><h4>NÄR INGEN SKRIVER</h4><label>Avataren<select id="caVila">`
-      + [['bada', 'Dansar och ber om tryck, varannan gång'], ['dans', 'Dansar'], ['tap', 'Ber tittarna tappa på skärmen'], ['av', 'Står still']]
+      + `<small>Samma person hälsas högst en gång per tio minuter. Hälsningar tar aldrig mer än två platser i kön.</small></div></div>`
+      + `<div class="property-group"><h4>NÄR INGEN SKRIVER</h4><div id="caBlockVila"><small class="pk-under">När ingen skriver</small><label>Avataren<select id="caVila">`
+      + [['bada', 'Växlar mellan dans och tap'], ['dans', 'Dansar'], ['tap', 'Ber tittarna tappa på skärmen'], ['av', 'Står still']]
         .map(([v, n]) => `<option value="${v}"${vilaLage(w) === v ? ' selected' : ''}>${n}</option>`).join('')
       + `</select></label><label>Hur ofta<select id="caVilaSek">`
       + M.VILA_SEK.map(s => `<option value="${s}"${vilaSek(w) === s ? ' selected' : ''}>Efter ${s} s utan kommandon</option>`).join('')
-      + `</select></label><label>Text när den ber om tryck<input id="caVilaText" maxlength="${M.VILA_MAX_TEXT}" value="${esc(vilaText(w))}" placeholder="${esc(M.KOMMANDON.uppmaning.text)}"></label>`
-      + `<small>Bara i OBS. Ett kommando från chatten går alltid före och skjuter upp nästa.</small></div>`
-      + `<div class="property-group ca-panel"><h4>TESTA</h4><small>Spelas bara här i studion, aldrig i OBS.</small>`
+      + `</select></label><label>Text när den ber om tap<input id="caVilaText" maxlength="${M.VILA_MAX_TEXT}" value="${esc(vilaText(w))}" placeholder="${esc(M.KOMMANDON.uppmaning.text)}"></label>`
+      + `<small>Bara i OBS. Ett kommando från chatten går alltid före och skjuter upp nästa.</small></div></div>`
+      + `<div class="property-group ca-panel"><h4>TESTA</h4><div id="caBlockTesta" class="ca-panel"><small class="pk-under">Testa här i studion</small><small>Spelas bara här i studion, aldrig i OBS.</small>`
       + `<div class="ca-knappar">${TESTER.filter(([, , kl]) => !kl || harKlipp(modell(w), kl)).map(([c, n]) => `<button type="button" data-ca-testa="${esc(c)}">${esc(n)}</button>`).join('')}</div>`
       + `<label>Eget meddelande<input id="caText" maxlength="${M.MAX_TEXT}" placeholder="Skriv ett meddelande"></label>`
-      + `<div class="ca-knappar"><button type="button" id="caUppmaning">▶ Be om tryck</button><button type="button" id="caSag">▶ Säg</button><button type="button" id="caStopp">■ Stopp</button></div></div>`
+      + `<div class="ca-knappar"><button type="button" id="caUppmaning">Be om tap</button><button type="button" id="caSag">Säg</button><button type="button" id="caStopp">Stopp</button></div></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><button type="button" id="caStorlek">Samma storlek som paketet</button><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width || STANDARD_B}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   };
 

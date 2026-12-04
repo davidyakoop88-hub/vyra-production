@@ -41,6 +41,8 @@
     "fargarv-sant.browser.test.js": 228,
     "topgift-livevag.browser.test.js": 20,
     "topgift-lada.browser.test.js": 20,
+    "widget-lada.browser.test.js": 90,
+    "battle-mvp-rak.browser.test.js": 12,
     "lastx-livevag.browser.test.js": 40,
     "alert-livevag.browser.test.js": 75,
     "mvp-livevag.browser.test.js": 20,
@@ -160,6 +162,7 @@
     "widgetlank-filtrering.browser.test.js": 42,
     "zoom.browser.test.js": 23,
     "fan-hjarta.browser.test.js": 70,
-    "startsida-telefon.browser.test.js": 13
+    "startsida-telefon.browser.test.js": 13,
+    "panel-ingen-emoji-spill.browser.test.js": 157
   }
 }

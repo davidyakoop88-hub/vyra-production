@@ -180,11 +180,11 @@ const STREAK_MAP=Object.fromEntries(STREAK_MODELS.map(m=>[m.id,m]));
 W.streak={name:"Toppcombo",title:false,
   defaults:{accent:"#ffc83d",accent2:"#ff8a1f"},schema:[
     {k:"model",l:"Modell",t:"select",o:STREAK_MODELS.map(m=>[m.id,m.name]),d:"royal-wings"},
-    {k:"mcol",l:"Färger",t:"select",o:[["1","Från modellen"],["0","Egna (Färg 1 och 2)"]],d:"1"},
+    {k:"mcol",l:"Färger",t:"select",o:[["1","Från modellen"],["0","Egna (Accentfärg och Andra färg)"]],d:"1"},
     {k:"gap",l:"Combo bryts efter",u:"s",t:"range",min:3,max:20,step:1,d:8},
     {k:"minn",l:"Visa från combo",u:"st",t:"range",min:1,max:10,step:1,d:2},
-    {k:"showname",l:"Visa namn",t:"select",o:[["1","Ja"],["0","Nej"]],d:"1"},
-    {k:"flip",l:"Flippa mellan profil och gåva",t:"select",o:[["1","Ja"],["0","Nej"]],d:"1"},
+    {k:"showname",l:"Visa namn",t:"select",o:[["1","På"],["0","Av"]],d:"1"},
+    {k:"flip",l:"Flippa mellan profil och gåva",t:"select",o:[["1","På"],["0","Av"]],d:"1"},
     {k:"flipt",l:"Vändtid",u:"s",t:"range",min:2,max:10,step:.5,d:3.5}],
   create(root,O){
     const FL='<svg viewBox="0 0 24 24"><path d="M13.5 2s.6 3.2-1.3 5.5C10.4 9.6 8 11 8 14.500A5.500 5.500 0 0 0 13.500 20c3 0 5.500-2.300 5.500-5.600 0-2.200-1-3.800-2-5 0 0-.5 1.700-1.700 2.500.3-3-.8-6.400-1.800-9.900z"/></svg>';
@@ -212,7 +212,7 @@ W.streak={name:"Toppcombo",title:false,
       const has=t.user&&t.n>=O().x.minn;el.classList.toggle("stk-empty",!has);el.classList.toggle("stk-ingen",!t.user);
       fa.textContent="";fa.style.background="url('"+((t.user&&t.img)||TESTAVATAR)+"') center/cover";
       if(t.user){ge.innerHTML=giftHTML(t.gift);ge2.innerHTML=giftHTML(t.gift)}else{ge.innerHTML="";ge2.innerHTML=""}
-      nm.textContent=t.user?t.user:"Ingen streak än";nm.style.display=O().x.showname==="1"?"":"none";
+      nm.textContent=t.user?t.user:"Ingen combo än";nm.style.display=O().x.showname==="1"?"":"none";
       if(swap){setSide(0);av.classList.remove("swap");void av.offsetWidth;av.classList.add("swap")}
       // Demot räknas inte upp av loop() (den jagar top.n, som är 0): skriv siffran direkt.
       if(t!==top){shown=t.n;cnt.textContent=t.n}else if(!raf)loop();
@@ -519,12 +519,12 @@ Object.assign(W.goal,{name:"Mål / progress",title:true,
     {k:"design",l:"Design",t:"select",o:[["1","Rak stapel"],["2","Kapsel"],["3","Ring"],["4","Mätare"],["5","Steg"],["6","Bara siffra"],["7","Stående"],["8","Smal med pil"],["9","Stående kapsel"],["all","Alla (jämför)"]],d:"1"},
     {k:"metric",l:"Mäter",t:"select",o:GMETOPT,d:"coins"},
     {k:"target",l:"Mål",t:"range",min:5,max:20000,step:5,d:2000},
-    {k:"last",l:"Visa senaste bidrag",t:"select",o:[["1","Ja"],["0","Nej"]],d:"0"},
-    {k:"pace",l:"Visa takt och tid kvar",t:"select",o:[["1","Ja"],["0","Nej"]],d:"0"},
+    {k:"last",l:"Visa senaste bidrag",t:"select",o:[["1","På"],["0","Av"]],d:"0"},
+    {k:"pace",l:"Visa takt och tid kvar",t:"select",o:[["1","På"],["0","Av"]],d:"0"},
     {k:"toasts",l:"Milstolpe-meddelanden",t:"select",o:[["1","På"],["0","Av"]],d:"1"},
-    {k:"cap",l:"Visa designnamn",t:"select",o:[["0","Nej"],["1","Ja"]],d:"0"},
+    {k:"cap",l:"Visa designnamn",t:"select",o:[["1","På"],["0","Av"]],d:"0"},
     {k:"skin",l:"Stilskinn",t:"select",o:[["std","Standard"],["glass","Glas"],["neon","Neon"],["parallel","Parallellogram"],["pixel","Pixel"],["hud","HUD (spel)"]],d:"std"},
-    {k:"badge",l:"Procentbricka",t:"select",o:[["0","Av"],["1","På"]],d:"0"}],
+    {k:"badge",l:"Procentbricka",t:"select",o:[["1","På"],["0","Av"]],d:"0"}],
   create(root,O,ctx){
     const inst=W.goalvar.create(root,O,ctx);
     let lastM=O().x.metric;
@@ -567,7 +567,7 @@ const GLOBAL=[
   {k:"enter",l:"Entré / utgång",t:"select",o:[["zoom","Zooma in med studs"],["drop","Falla in"],["bounce","Studsa in"],["rise","Stiga upp"],["glass","Glas"],["neon","Neon-flimmer"],["none","Ingen"]]},
   {k:"frame",l:"Ramlager på avatar",t:"select",o:[["halo","Gloria + krusning"],["flame","Flamma"],["bolt","Blixt"],["glint","Guld + glimt"],["ripple","Krusning"],["comet","Komet"],["petals","Kronblad"],["none","Ingen"]]},
   {k:"namefx",l:"Namneffekt",t:"select",o:[["none","Ingen"],["shimmer","Skimmer"],["aurora","Aurora"],["flicker","Flimmer"]]},
-  {k:"accent",l:"Färg 1",t:"color"},{k:"accent2",l:"Färg 2",t:"color"},{k:"text",l:"Textfärg",t:"color"},
+  {k:"accent",l:"Accentfärg",t:"color"},{k:"accent2",l:"Andra färg",t:"color"},{k:"text",l:"Textfärg",t:"color"},
   {k:"font",l:"Typsnitt",t:"select",o:[["'Segoe UI',system-ui,sans-serif","Segoe UI"],["Impact,'Arial Narrow Bold',sans-serif","Impact"],["Georgia,serif","Georgia (serif)"],["'Trebuchet MS',sans-serif","Trebuchet"],["'Courier New',monospace","Mono"]]},
   {k:"scale",l:"Storlek",t:"range",min:.5,max:1.8,step:.05},
   {k:"speed",l:"Rörelsehastighet",u:"×",t:"range",min:.4,max:2.5,step:.1},

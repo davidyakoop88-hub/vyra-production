@@ -256,14 +256,18 @@
   // säger exakt vad som ärvs. När arvet är på blir modellens egna kontroller för de delarna inaktiva,
   // med texten "Från färgschemat". Fältet är det som redan finns: w.inheritBrandKit, samma som
   // bk() i media.js läser.
-  const ARV_NAMN = { highlight: 'accentfärg', secondary: 'andra färgen', text: 'textfärg', background: 'bakgrundsfärg', fontFamily: 'typsnitt' };
+  // "Ärver: …" nämner delarna med samma ord som panelens etiketter (Accentfärg, Andra färg, Textfärg,
+  // Bakgrundsfärg, Typsnitt — granskningen 2026-12-04) och alltid i den här ordningen, oavsett postens ordning.
+  const ARV_NAMN = { highlight: 'Accentfärg', secondary: 'Andra färg', text: 'Textfärg', background: 'Bakgrundsfärg', fontFamily: 'Typsnitt' };
+  const ARV_ORDNING = Object.keys(ARV_NAMN);
   function arvLista(w, R) {
     const r = reg();
     if (r && typeof r.arv === 'function') { try { return r.arv(w); } catch (_) { return []; } }
     return [];
   }
   function upprakning(lista) {
-    const ord = lista.map(a => ARV_NAMN[a] || a);
+    const plats = a => { const i = ARV_ORDNING.indexOf(a); return i < 0 ? ARV_ORDNING.length : i; };
+    const ord = lista.slice().sort((a, b) => plats(a) - plats(b)).map(a => ARV_NAMN[a] || a);
     return ord.length > 1 ? ord.slice(0, -1).join(', ') + ' och ' + ord[ord.length - 1] : (ord[0] || '');
   }
   function byggArv(w, lista) {

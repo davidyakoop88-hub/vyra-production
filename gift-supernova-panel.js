@@ -49,7 +49,10 @@ const REGLAGE={
 const tal=(v,reserv)=>{const n=Number(v);return v!==''&&v!=null&&Number.isFinite(n)?n:reserv};
 const varde=(w,k)=>{const r=REGLAGE[k],n=Number(w[k]);return Number.isFinite(n)?Math.min(r[2],Math.max(r[1],n)):r[4]};
 const opt=(lista,val)=>lista.map(([k,l])=>`<option value="${k}" ${val===k?'selected':''}>${l}</option>`).join('');
-const reglage=(w,k)=>{const r=REGLAGE[k],v=varde(w,k);return `<label class="range-label">${r[0]} <b id="${k}Val">${r[5](v)}</b><input id="${k}" type="range" min="${r[1]}" max="${r[2]}" step="${r[3]}" value="${v}"></label>`};
+// Minsta gåva är ett talfält, som i November-temat (granskningen 2026-12-04: samma sak ska se likadan ut).
+// Samma gränser och samma bindning som reglaget (bind nedan läser REGLAGE för båda).
+const TALFALT=new Set(['fwMin']);
+const reglage=(w,k)=>{const r=REGLAGE[k],v=varde(w,k);if(TALFALT.has(k))return `<label>${r[0]} (coins)<input id="${k}" type="number" min="${r[1]}" max="${r[2]}" step="${r[3]}" value="${v}"></label>`;return `<label class="range-label">${r[0]} <b id="${k}Val">${r[5](v)}</b><input id="${k}" type="range" min="${r[1]}" max="${r[2]}" step="${r[3]}" value="${v}"></label>`};
 
 const previousProps=props;
 props=function(){
@@ -62,8 +65,8 @@ props=function(){
   <label>Entré / utgång<select id="fwEnter">${opt(ENTRE,w.fwEnter||'zoom')}</select></label>
   <label>Namneffekt<select id="fwNameFx">${opt(NAMNFX,w.fwNameFx||'none')}</select></label>
   <div class="fw-farger" id="fwFarger"><span class="pg-pal-rubrik">Färgpalett</span><div class="fw-pal" role="group" aria-label="Färgpalett">${sw}</div></div>
-  <label>Färg 1<input id="fwColor" type="color" value="${p}"></label>
-  <label>Färg 2<input id="fwColor2" type="color" value="${s}"></label>
+  <label>Accentfärg<input id="fwColor" type="color" value="${p}"></label>
+  <label>Andra färg<input id="fwColor2" type="color" value="${s}"></label>
   <label>Textfärg<input id="fwTextColor" type="color" value="${color(w.fwTextColor,'#ffffff')}"></label>
   <label>Typsnitt<select id="fwFont">${opt(TYPSNITT,w.fwFont||TYPSNITT[0][0])}</select></label>
   ${reglage(w,'fwScale')}${reglage(w,'fwPlaySpeed')}${reglage(w,'fwGlow')}${reglage(w,'fwRadius')}

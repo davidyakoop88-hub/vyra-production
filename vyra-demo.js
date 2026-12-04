@@ -385,9 +385,6 @@
       '.guardian-emblem :is(.ge-namn,.ge-undertext){font-family:var(--natt-font,system-ui,sans-serif);letter-spacing:0;text-shadow:0 1px 3px #000}' +
       '.guardian-emblem .ge-namn{font-weight:700}' +
       '.guardian-emblem .ge-undertext{zoom:1.25;color:#f5f0e6;font-weight:550}' +
-      // Battle MVP: "MVP" och namnet stod i kursiv Georgia — samma byte som Guardian (fjortonde varvet).
-      '.battle-mvp .mvp-copy :is(small,h2){font-family:var(--natt-font,system-ui,sans-serif)!important;font-style:normal!important}' +
-      '.battle-mvp .mvp-copy h2{font-weight:700!important}' +
       '@media (prefers-reduced-motion:reduce){html.overlay-output .workarea{transition:none}}';
     (d.head || d.documentElement).appendChild(s);
     var f = d.createElement('style');

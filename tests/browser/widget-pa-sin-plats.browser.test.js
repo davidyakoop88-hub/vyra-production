@@ -149,8 +149,11 @@ test('sparade Fan Level- och Gifter Level-lådor som flödet sköt ned står kva
   // igen, och en SPARAD layout utan markeringarna (levelPlacering/guardianPlacering) ritas: först
   // med den gamla regeln (där syntes de), sedan med dagens CSS. Två designer som aldrig låg i flödet
   // (hero, profile) står kvar orörda och markeras.
+  // En så gammal layout saknar också `lada` (widget-lada.js, 2026-12-03), och den gamla bilden ritas
+  // utan den: lådorna knuffade då varandra med sin hela höjd. Rutan krymper nu medan innehållet står
+  // still, så det som jämförs är innehållet (unionen av lådans delar), inte roten.
   const LAYOUT = () => {
-    const mk = (n, id, x, y, extra) => { const w = VyraWidgets.create(n); delete w.levelPlacering; delete w.guardianPlacering; return Object.assign(w, { id, x, y }, extra || {}); };
+    const mk = (n, id, x, y, extra) => { const w = VyraWidgets.create(n); delete w.levelPlacering; delete w.guardianPlacering; delete w.lada; return Object.assign(w, { id, x, y }, extra || {}); };
     return [mk('catalog:fanlevel:layout:heartbeat', 'f1', 20, 30), mk('catalog:gifterlevel:orbitlevel', 'g1', 40, 50),
       mk('catalog:fanlevel:layout:heartbeat', 'f2', 60, 10, { widgetScale: 0.5 }), mk('catalog:guardianemblem:model:sapphire', 'e1', 16, 40, { widgetScale: 0.35 }),
       mk('catalog:fanlevel:layout:hero', 'h1', 70, 300), mk('catalog:gifterlevel:profile', 'p1', 90, 400)];
@@ -161,10 +164,19 @@ test('sparade Fan Level- och Gifter Level-lådor som flödet sköt ned står kva
     try {
       const matt = () => page.evaluate(idn => {
         const duk = document.querySelector('.canvas'), c = duk.getBoundingClientRect(), s = c.width / duk.offsetWidth;
-        return idn.map(id => { const b = document.querySelector(`.canvas [data-id="${id}"]`).getBoundingClientRect();
-          return { x: +((b.left - c.left) / s).toFixed(1), y: +((b.top - c.top) / s).toFixed(1) }; });
+        return idn.map(id => {
+          const el = document.querySelector(`.canvas [data-id="${id}"]`);
+          let u = null;
+          for (const n of el.querySelectorAll('*')) {
+            if (getComputedStyle(n).display === 'none') continue;   // i vila är lådorna osynliga men ritade
+            const b = n.getBoundingClientRect(); if (b.width < 1 || b.height < 1) continue;
+            u = u ? [Math.min(u[0], b.left), Math.min(u[1], b.top)] : [b.left, b.top];
+          }
+          if (!u) { const b = el.getBoundingClientRect(); u = [b.left, b.top]; }
+          return { x: +((u[0] - c.left) / s).toFixed(1), y: +((u[1] - c.top) / s).toFixed(1) }; });
       }, IDN);
       await page.evaluate(L => {
+        window.__vyraLadaAv = true;                                   // den gamla bilden: utan lådan
         // Lådornas tomgångsanimationer (transform) flyttar rektangeln med tiden — de fryses, så att
         // det som jämförs är placeringen och inte var i en animation mätningen råkade landa.
         const frys = document.createElement('style');
@@ -181,6 +193,7 @@ test('sparade Fan Level- och Gifter Level-lådor som flödet sköt ned står kva
       assert.ok(gammalt[1].y > 50 + 40, `kontrollmätning (${lage}): heartbeat sköt inte ned orbitlevel (${JSON.stringify(gammalt[1])})`);
       await page.evaluate(L => {
         document.getElementById('plats-gammalt').remove();
+        window.__vyraLadaAv = false;
         state.widgets = (new Function('return (' + L + ')()'))(); selected = null; render();
       }, LAYOUT.toString());
       await page.waitForTimeout(300);
@@ -188,7 +201,12 @@ test('sparade Fan Level- och Gifter Level-lådor som flödet sköt ned står kva
       gammalt.forEach((g, i) => assert.ok(nara(nu[i].x, g.x) && nara(nu[i].y, g.y), `${lage}: ${IDN[i]} syns på ${JSON.stringify(nu[i])}, förut ${JSON.stringify(g)}`));
       const m = await page.evaluate(() => state.widgets.map(w => w.levelPlacering || w.guardianPlacering));
       assert.deepEqual(m, ['absolut', 'absolut', 'absolut', 'absolut', 'absolut', 'absolut'], `${lage}: markeringen sattes inte`);
-      const hero = await page.evaluate(() => state.widgets.filter(w => w.id === 'h1' || w.id === 'p1').map(w => [w.x, w.y]));
+      // Flödesmigreringen rör dem inte; bara lådans engångsflytt (rutans kant, x/y += vänster/över).
+      const hero = await page.evaluate(() => state.widgets.filter(w => w.id === 'h1' || w.id === 'p1').map(w => {
+        const el = document.querySelector(`.canvas [data-id="${w.id}"]`);
+        const f = window.VyraLada.skift(window.VyraLada.kanter(w, el).map(v => Math.max(0, Math.round(v))), w, 1);
+        return [+(w.x - f.x).toFixed(2), +(w.y - f.y).toFixed(2)];
+      }));
       assert.deepEqual(hero, [[70, 300], [90, 400]], `${lage}: en design som aldrig låg i flödet flyttades`);
       await page.evaluate(() => render());
       await page.waitForTimeout(150);

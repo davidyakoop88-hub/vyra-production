@@ -97,7 +97,7 @@ const VYRA_OVERLAY=new URLSearchParams(location.search).has('overlay');
 function ph(value,placeholder){return value??(VYRA_OVERLAY?0:placeholder)}       // counters where a stored 0 is real
 function phv(value,placeholder){return value||(VYRA_OVERLAY?0:placeholder)}      // free-text value fields
 function phn(value,placeholder){return value||(VYRA_OVERLAY?'':placeholder)}     // names — no invented person
-function bkCheckbox(w){return `<div class="switch-row one"><label><input id="bkInherit" type="checkbox" ${w.inheritBrandKit?'checked':''}> Ärv globalt färgschema (🎨 Färgschema)</label></div>`}
+function bkCheckbox(w){return `<div class="switch-row one"><label><input id="bkInherit" type="checkbox" ${w.inheritBrandKit?'checked':''}> Ärv färgschema</label></div>`}
 function bkBind(w){let el=document.querySelector('#bkInherit');if(el)el.onchange=e=>{w.inheritBrandKit=e.target.checked;save();render()}}
 function topGiftLayer(){return''}
 function giftCounterLayer(w){return w.group==='Gift Counter'?`<div class="gift-counter-data" style="color:${bk(w,w.counterColor,'highlight','#ff2d78')};font-size:${w.counterSize||54}px;opacity:${w.showCounter===false?0:1}"><span>${w.counterLabel||'GIFTS MOTTAGNA'}</span><strong>${phv(w.counterValue,'1 248')}</strong></div>`:''}
@@ -439,7 +439,7 @@ const topLikePeople=[['Alex','98\u00a0700'],['Mia','82\u00a0400'],['Leo','71\u00
 function topLikeTextEffectStyle(w){let shadow=w.textShadowBlur||w.textShadowX||w.textShadowY?`${w.textShadowX||0}px ${w.textShadowY||0}px ${w.textShadowBlur||0}px ${w.textShadowColor||'#000000'}`:'none',outline=w.textOutlineWidth?`${w.textOutlineWidth}px ${w.textOutlineColor||'#000000'}`:'0 transparent';return `--row-shadow:${shadow};--row-outline:${outline}`}
 function vyraTopLike(w){let count=Math.max(1,Math.min(10,w.likeCount||5)),avatar=vyraReservbild(w.profileImage)||'assets/images/test-profile.svg';return `<div class="widget vyra-toplike like-${w.likeTheme||'clean'}${selected===w.id?' selected':''}" data-id="${w.id}" style="left:${w.x}px;top:${w.y}px;width:${w.width||300}px;--like:${w.accent||'#ff4da6'};zoom:${w.widgetScale||1};font-family:${w.customFontFamily||w.fontFamily||'Inter'};${topLikeTextEffectStyle(w)}"><h3 style="display:${w.showTitle===false?'none':'block'};transform:translate(${w.titleOffsetX||0}px,${w.titleOffsetY||0}px)">${w.templateTitle||'FLEST HJÄRTAN'}</h3><div class="toplike-list">${topLikePeople.slice(0,count).map((p,i)=>`<div class="toplike-row rank-${i+1}"><b>${i+1}</b><img style="display:${w.showProfile===false?'none':'block'}" src="${avatar}"><span style="display:${w.showDataName===false?'none':'flex'};transform:translate(${w.nameOffsetX||0}px,${w.nameOffsetY||0}px)"><strong>${p[0]}</strong><small>@${p[0].toLowerCase()}</small></span><em style="display:${w.showDataValue===false?'none':'block'};transform:translate(${w.valueOffsetX||0}px,${w.valueOffsetY||0}px)">♥ ${p[1]}</em></div>`).join('')}</div>${selected===w.id?'<span class="resize-handle" title="Skala hela listan">↘</span>':''}</div>`}
 const topLikeWh=wh;wh=function(w){return w.type==='templateTopLike'?vyraTopLike(w):topLikeWh(w)};
-const topLikeProps=props;props=function(){let w=liveWidget(selected);if(!w||w.type!=='templateTopLike')return topLikeProps();return `<h3>FLEST HJÄRTAN DESIGNER</h3><div class="template-badge">DESIGN 1 · CLEAN VÄNSTER</div><div hidden><input id="pt" value="${w.title||''}"><input id="pv" value="${w.value||''}"></div><div class="property-group"><h4>CLEAN · VÄNSTER</h4><label class="range-label">Antal profiler <b>${w.likeCount||5}</b><input id="likeCount" type="range" min="1" max="10" value="${w.likeCount||5}"></label><label>Rubrik<input id="likeTitle" value="${w.templateTitle||'FLEST HJÄRTAN'}"></label><div class="switch-row two"><label><input id="likeShowAvatar" type="checkbox" ${w.showProfile===false?'':'checked'}> Bilder</label><label><input id="likeShowName" type="checkbox" ${w.showDataName===false?'':'checked'}> Namn</label><label><input id="likeShowValue" type="checkbox" ${w.showDataValue===false?'':'checked'}> Hjärtan</label><label><input id="likeShowTitle" type="checkbox" ${w.showTitle===false?'':'checked'}> Rubrik</label></div></div><div class="property-group"><h4>DESIGN</h4><label>Position<select id="likeTheme"><option value="clean">Vänster</option><option value="center">Mitten</option><option value="right">Höger</option></select></label><label>Accent<input id="likeAccent" type="color" value="${w.accent||'#ff4da6'}"></label></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x||0}"></label><label>Y<input id="propY" type="number" value="${w.y||0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width||220}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer||1}"></label></div></div><div class="property-actions"><button id="duplicateWidget">Duplicera</button></div><button class="delete" id="del">Ta bort</button>`};
+const topLikeProps=props;props=function(){let w=liveWidget(selected);if(!w||w.type!=='templateTopLike')return topLikeProps();return `<h3>FLEST HJÄRTAN DESIGNER</h3><div class="template-badge">DESIGN 1 · CLEAN VÄNSTER</div><div hidden><input id="pt" value="${w.title||''}"><input id="pv" value="${w.value||''}"></div><div class="property-group"><h4>CLEAN · VÄNSTER</h4><label class="range-label">Antal profiler <b>${w.likeCount||5}</b><input id="likeCount" type="range" min="1" max="10" value="${w.likeCount||5}"></label><label>Rubrik<input id="likeTitle" value="${w.templateTitle||'FLEST HJÄRTAN'}"></label><div class="switch-row two"><label><input id="likeShowAvatar" type="checkbox" ${w.showProfile===false?'':'checked'}> Bilder</label><label><input id="likeShowName" type="checkbox" ${w.showDataName===false?'':'checked'}> Namn</label><label><input id="likeShowValue" type="checkbox" ${w.showDataValue===false?'':'checked'}> Hjärtan</label><label><input id="likeShowTitle" type="checkbox" ${w.showTitle===false?'':'checked'}> Rubrik</label></div></div><div class="property-group"><h4>DESIGN</h4><label>Position<select id="likeTheme"><option value="clean">Vänster</option><option value="center">Mitten</option><option value="right">Höger</option></select></label><label>Accent<input id="likeAccent" type="color" value="${w.accent||'#ff4da6'}"></label></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x||0}"></label><label>Y<input id="propY" type="number" value="${w.y||0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width||220}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`};
 const topLikeBind=bind;bind=function(){topLikeBind();if(view!=='editor')return;let w=liveWidget(selected);if(!w||w.type!=='templateTopLike')return;let f=(id,key,num=false)=>{let el=document.querySelector(id);if(!el)return;const las=e=>num?+e.target.value:e.target.value;el.oninput=e=>vyraLivePatch(w,el,key,las(e));el.onchange=e=>{w[key]=las(e);save();vyraRenderKeepingPanel()}};f('#likeCount','likeCount',true);f('#likeTitle','templateTitle');f('#likeTheme','likeTheme');f('#likeAccent','accent');{const lt=document.querySelector('#likeTheme');if(lt)lt.value=w.likeTheme||'clean'}[['#likeShowAvatar','showProfile'],['#likeShowName','showDataName'],['#likeShowValue','showDataValue'],['#likeShowTitle','showTitle']].forEach(([id,key])=>document.querySelector(id).onchange=e=>{w[key]=e.target.checked;save();render()})};
 const topLikeCatalogBind=bind;bind=function(){topLikeCatalogBind();if(view!=='editor'&&view!=='overlay')return;let catalog=document.querySelector('.widget-catalog');if(!catalog||catalog.querySelector('[data-toplike-template]'))return;let section=document.createElement('section');section.dataset.toplikeTemplate='1';section.className='toplike-template-section';let tlStyles=[['clean','Stil 1 · Lista'],['center','Stil 2 · Tre i mitten'],['podium','Stil 3 · Podium'],['neon','Stil 4 · Neon']];section.innerHTML='<h4>FLEST HJÄRTAN · VARJE DESIGN SEPARAT</h4>'+tlStyles.map(([t,label],i)=>`<button data-top-like-theme="${t}"><i>${i+1}</i><span><b>${label}</b><small>1–10 profiler · transparent</small></span></button>`).join('');catalog.prepend(section);section.querySelectorAll('button').forEach(b=>{const theme=b.dataset.topLikeTheme,label=tlStyles.find(s=>s[0]===theme)[1],catalogKey='catalog:toplike:'+theme;b.dataset.catalogKey=catalogKey;b.onclick=()=>{let created=VyraWidgets.create(catalogKey),id=created.id;state.widgets=state.widgets.filter(w=>VyraWidgets.isStandalone(w)||w.type!=='templateTopLike');state.widgets.push(created);selected=id;save();render();toast(label+' skapad')}})};
 const topLikeFrameWh=wh;wh=function(w){let html=topLikeFrameWh(w);if(w.type==='templateTopLike')html=html.replaceAll('<img style=','<img class="profile-frame frame-none" style=');return html}; // frame-none ar konstant: professionalFrameResetWh pa naste rad tvingar profileFrame='none' for Flest hjärtan innan den har nas. Klassen behalls som krok for regexen nedan.
@@ -889,7 +889,7 @@ const LIKE_FOUNTAIN_MOTIONS={
   bloom:{name:'Hjärtbukett',description:'Öppnar sig som en bukett',icon:'♡'},
   firefly:{name:'Eldflugor',description:'Mjuk svävande rörelse',icon:'✦'},
   cascade:{name:'Hjärtkaskad',description:'Hjärtformation utan profilbild',icon:'♡'},
-  pulse:{name:'Neonsken',description:'Glöden pulserar lugnt',icon:'♥'},
+  pulse:{name:'Neonsken',description:'Glöden pulserar lugnt',icon:'◉'},
   pixel:{name:'Pixelhopp',description:'Hoppar i steg som ett arkadspel',icon:'▦'},
   bubble:{name:'Svävande bubblor',description:'Bred gungning, spricker högst upp',icon:'○'},
   ghost:{name:'Spökflimmer',description:'Tonar in och ut på vägen',icon:'◌'},
@@ -1513,10 +1513,10 @@ Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.cs
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261203-8';document.body.append(js)});
 /* profile-frames-premium.js raderades 2026-08-18: sjalvdeklarerat dott mellansteg vars bindare saknade typvakt och kunde kapa Gift/Alert-familjens picker vid bind() utan render. CSS-filen LEVER — dess .pro-frame-picker-regler stylar dagens ws-picker (button img 58px slar .ws-frame-swatch img 38px) och foljer inte med i raderingen. */
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='profile-frames-premium.css?v=9';document.head.append(css)});
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='toplike-studio.css?v=20261011-1';document.head.append(css);let js=document.createElement('script');js.src='toplike-studio.js?v=20261204-1';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='toplike-studio.css?v=20261011-1';document.head.append(css);let js=document.createElement('script');js.src='toplike-studio.js?v=20261204-13';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='standalone-widgets.js?v=20260801-2';document.body.append(js)});
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='last-x-alerts.css?v=20261023-14';document.head.append(css);let js=document.createElement('script');js.src='last-x-alerts.js?v=20261204-1';document.body.append(js)});
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='gift-alert-frames.css?v=3';document.head.append(css);let js=document.createElement('script');js.src='gift-alert-frames.js?v=20261204-1';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='last-x-alerts.css?v=20261023-14';document.head.append(css);let js=document.createElement('script');js.src='last-x-alerts.js?v=20261204-13';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='gift-alert-frames.css?v=3';document.head.append(css);let js=document.createElement('script');js.src='gift-alert-frames.js?v=20261204-13';document.body.append(js)});
 // Inträdeseffekten för alla widgetar (vyra-intro.js, 2026-10-11): laddas EFTER studio.html:s
 // statiska skript, så dess renderkrok ligger utanför approved-rankings.js:s vakt och når även
 // Clean Flips markup. Egen rad, inte en andra sträng på raden ovanför (se live-leaderboard).
@@ -1593,7 +1593,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='batt
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='latency-probe.js?v=20261117-1';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-packages.js?v=20261119-1';document.body.append(js)});
 
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='custom-widgets.js?v=20261204-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='custom-widgets.js?v=20261204-13';document.body.append(js)});
 
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sound-alerts.js?v=20261121-1';document.body.append(js)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='chatbot-overlay.css?v=1';document.head.append(css);let js=document.createElement('script');js.src='chatbot-overlay.js?v=1';document.body.append(js)});
@@ -1845,7 +1845,7 @@ Promise.resolve().then(()=>{
   // Premium-renderarna ersatter de klassiska renderarna. Den har maste bytas nar
   // premium-final.* andras; annars kan en cachead gammal renderer rita grunddesignen
   // samtidigt som panelen redan erbjuder de nya stilnamnen.
-  const version='20261204-1';
+  const version='20261204-13';
   ['premium-final.css','runtime-controls.css','guardian-emblem-models.css','goal-motion.css','topgift-designer.css'].forEach(href=>{
     if(document.querySelector('link[href^="'+href+'"]'))return;
     const css=document.createElement('link');
@@ -1913,11 +1913,11 @@ const giftJarProps=props;props=function(){let w=liveWidget(selected);if(!w||w.ty
 const giftJarBind=bind;bind=function(){giftJarBind();if(view!=='editor')return;let w=liveWidget(selected);if(!w||w.type!=='templateGiftJar')return;let set=(id,key,num=false)=>{let el=document.querySelector(id);if(el)el.onchange=e=>{w[key]=num?+e.target.value:e.target.value;save();render()}};set('#jarCapacity','jarCapacity',true);set('#jarAutoReset','jarAutoResetMs',true);set('#jarAccent','jarAccent');set('#jarLight','jarLight');document.querySelector('#jarShowCounter')?.addEventListener('change',e=>{w.jarShowCounter=e.target.checked;save();render()});document.querySelector('#jarModel')?.addEventListener('change',e=>{let m=GIFT_JAR_MODELS[e.target.value];w.jarModel=e.target.value;w.jarAccent=m.accent;w.jarLight=m.light;w.jarSymbol=m.symbol;save();render()});document.querySelector('#jarDropTest')?.addEventListener('click',()=>triggerGiftJarDrop({type:'gift',giftName:'Rose',giftImage:'assets/gifts/events/0001_Rose.png',__amount:5}));document.querySelector('#jarReset')?.addEventListener('click',()=>resetGiftJar(w));document.querySelector('#jarDefaults')?.addEventListener('click',()=>{let m=GIFT_JAR_MODELS.lion;Object.assign(w,{jarModel:'lion',jarAccent:m.accent,jarLight:m.light,jarSymbol:m.symbol,jarCapacity:50,jarShowCounter:false,jarAutoResetMs:0});resetGiftJar(w);save();render()})};
 const giftJarCatalogBind=bind;bind=function(){giftJarCatalogBind();if(view!=='editor'&&view!=='overlay')return;let catalog=document.querySelector('.widget-catalog');if(!catalog||catalog.querySelector('[data-gift-jar]'))return;let section=document.createElement('section');section.dataset.giftJar='1';section.className='gift-jar-template-section';let rubrik=document.createElement('h4');rubrik.textContent='GÅVOBURK \u00b7 VARJE MODELL SEPARAT';section.append(rubrik);Object.entries(GIFT_JAR_MODELS).forEach(([model,m])=>{let button=document.createElement('button');button.style.setProperty('--swatch',m.accent);let ikon=document.createElement('i');ikon.textContent=m.symbol;let text=document.createElement('span'),namn=document.createElement('b'),under=document.createElement('small');namn.textContent=m.label;under.textContent='Gåvor live \u00b7 transparent';text.append(namn,under);button.append(ikon,text);button.dataset.jarModel=model;button.dataset.catalogKey='catalog:giftjar:'+model;/* Nyckeln skrivs EN gang och lases tillbaka ur knappen. Att upprepa strangen i create() gor att den publicerade nyckeln och den anvanda kan sara sig — ett prov vaktar just det. */button.onclick=()=>{let created=VyraWidgets.create(button.dataset.catalogKey);state.widgets.push(created);selected=created.id;save();render();toast(m.label+' skapad')};section.append(button)});catalog.prepend(section)};
 
-Promise.resolve().then(()=>{if(!document.querySelector('link[data-mvp-celebrations]')){let css=document.createElement('link');css.rel='stylesheet';css.href='battle-mvp-celebrations.css?v=20261025-1';css.dataset.mvpCelebrations='1';document.head.append(css)}let js=document.createElement('script');js.src='battle-mvp-celebrations.js?v=20261204-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(!document.querySelector('link[data-mvp-celebrations]')){let css=document.createElement('link');css.rel='stylesheet';css.href='battle-mvp-celebrations.css?v=20261204-1';css.dataset.mvpCelebrations='1';document.head.append(css)}let js=document.createElement('script');js.src='battle-mvp-celebrations.js?v=20261204-13';document.body.append(js)});
 
 // Supernova shares the VFX ticker; load its dependencies before the fireworks entry point.
 Promise.resolve().then(()=>{
-  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261204-1','gift-fireworks-session.js?v=20261018-7','gift-supernova-panel.js?v=20261204-1'];
+  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261204-13','gift-fireworks-session.js?v=20261018-7','gift-supernova-panel.js?v=20261204-13'];
   const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};
   next(0);
 });
@@ -1925,7 +1925,7 @@ Promise.resolve().then(()=>{
 // Playground-widgetar: Top Gifter Podium, Top Streak Flip, Goal Pro (egen renderare + HD-ramar i assets/playground/).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-playground-widgets]')){let css=document.createElement('link');css.rel='stylesheet';css.href='playground-widgets.css?v=20261025-1';css.dataset.playgroundWidgets='1';document.head.append(css)}
-  const files=['playground-assets.js?v=20261204-1','playground-widgets.js?v=20261204-1'];
+  const files=['playground-assets.js?v=20261204-13','playground-widgets.js?v=20261204-13'];
   const next=i=>{if(i>=files.length)return;const s=document.createElement('script');s.src=files[i];s.async=false;s.onload=()=>next(i+1);s.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(s)};
   next(0);
 });
@@ -1933,7 +1933,7 @@ Promise.resolve().then(()=>{
 // Gift Bubbles - systerwidget till Gift Fireworks, egen fristaende canvas/DOM-motor.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-gift-bubbles]')){let css=document.createElement('link');css.rel='stylesheet';css.href='gift-bubbles.css?v=20260928-1';css.dataset.giftBubbles='1';document.head.append(css)}
-  const files=['gift-bubbles.js?v=20261204-1','gift-bubbles-session.js?v=20261018-state'];
+  const files=['gift-bubbles.js?v=20261204-13','gift-bubbles-session.js?v=20261018-state'];
   const next=i=>{if(i>=files.length)return;const s=document.createElement('script');s.src=files[i];s.async=false;s.onload=()=>next(i+1);s.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(s)};
   next(0);
 });
@@ -1941,7 +1941,7 @@ Promise.resolve().then(()=>{
 // Heart Fireworks - modell 2, egen fristaende canvas-motor (skotten formar hjartan).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-heart-fireworks]')){let css=document.createElement('link');css.rel='stylesheet';css.href='heart-fireworks.css?v=20260928-1';css.dataset.heartFireworks='1';document.head.append(css)}
-  const files=['heart-fireworks.js?v=20261204-1','heart-fireworks-session.js?v=20261018-7'];
+  const files=['heart-fireworks.js?v=20261204-13','heart-fireworks-session.js?v=20261018-7'];
   const next=i=>{if(i>=files.length)return;const s=document.createElement('script');s.src=files[i];s.async=false;s.onload=()=>next(i+1);s.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(s)};
   next(0);
 });
@@ -1949,37 +1949,37 @@ Promise.resolve().then(()=>{
 // Boxgame-klocka - rondtimer med 10->1-alert, sifferutrop och slutklocka (boxgame-klocka.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-boxgame]')){let css=document.createElement('link');css.rel='stylesheet';css.href='boxgame-klocka.css?v=20261025-1';css.dataset.boxgame='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='boxgame-klocka.js?v=20261204-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda boxgame-klocka.js');document.body.append(s);
+  const s=document.createElement('script');s.src='boxgame-klocka.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda boxgame-klocka.js');document.body.append(s);
 });
 
 // Hjärtan & moln - transparenta hjärt- och molneffekter som spelas vid likes, gåvor eller följare (hjartmoln.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-hjartmoln]')){let css=document.createElement('link');css.rel='stylesheet';css.href='hjartmoln.css?v=20261025-2';css.dataset.hjartmoln='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='hjartmoln.js?v=20261204-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda hjartmoln.js');document.body.append(s);
+  const s=document.createElement('script');s.src='hjartmoln.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda hjartmoln.js');document.body.append(s);
 });
 
 // Bertil paket - gåvoscen där valda gåvor kastar ägg, glass och vattenmelon (bertil-paket.js). gift-scene.js är
 // paketets provade modell för gåvor, kö och repliker och måste laddas först.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-bertil-paket]')){let css=document.createElement('link');css.rel='stylesheet';css.href='bertil-paket.css?v=20261102-1';css.dataset.bertilPaket='1';document.head.append(css)}
-  for(const f of ['gift-scene.js?v=20261102-1','bertil-paket.js?v=20261204-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  for(const f of ['gift-scene.js?v=20261102-1','bertil-paket.js?v=20261204-13']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 
 // Chattavatar - streamerns avatar i OBS, styrd från TikTok-chatten (chattavatar.js). Modellen (vem får styra,
 // väntetider, kö, pratbubblans delar) laddas först.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-chattavatar]')){let css=document.createElement('link');css.rel='stylesheet';css.href='chattavatar.css?v=20261120-1';css.dataset.chattavatar='1';document.head.append(css)}
-  for(const f of ['chattavatar-modell.js?v=20261204-1','chattavatar.js?v=20261204-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  for(const f of ['chattavatar-modell.js?v=20261128-1','chattavatar.js?v=20261204-11']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 // Viewer Showcase - streamern eller en moderator lyfter fram en tittare i 8 sekunder (viewer-showcase.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-viewer-showcase]')){let css=document.createElement('link');css.rel='stylesheet';css.href='viewer-showcase.css?v=20261108-2';css.dataset.viewerShowcase='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='viewer-showcase.js?v=20261204-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda viewer-showcase.js');document.body.append(s);
+  const s=document.createElement('script');s.src='viewer-showcase.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda viewer-showcase.js');document.body.append(s);
 });
 // Energimätaren - fylls av likes, gåvor, delningar, följare och chatt, töms över tid (energimatare.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-energimatare]')){let css=document.createElement('link');css.rel='stylesheet';css.href='energimatare.css?v=20261108-3';css.dataset.energimatare='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='energimatare.js?v=20261204-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda energimatare.js');document.body.append(s);
+  const s=document.createElement('script');s.src='energimatare.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda energimatare.js');document.body.append(s);
 });
 // Spelinnehåll - frågorna till Quiz och orden till Ordjakten, skilda från widgetkoden (spelinnehall.js). Laddas FÖRE båda:
 // skripten läggs in med async=false och körs därför i den ordning de läggs in.
@@ -1989,25 +1989,25 @@ Promise.resolve().then(()=>{
 // Ordjakten - chatten gissar det blandade ordet, moderatorer styr med !nästa och !lösning (ordjakten.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-ordjakten]')){let css=document.createElement('link');css.rel='stylesheet';css.href='ordjakten.css?v=20261112-1';css.dataset.ordjakten='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='ordjakten.js?v=20261112-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda ordjakten.js');document.body.append(s);
+  const s=document.createElement('script');s.src='ordjakten.js?v=20261204-11';s.async=false;s.onerror=()=>console.error('Kunde inte ladda ordjakten.js');document.body.append(s);
 });
 // Quiz - chatten svarar A, B eller C, en moderator startar med !quiz (quiz.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-quiz]')){let css=document.createElement('link');css.rel='stylesheet';css.href='quiz.css?v=20261201-1';css.dataset.quiz='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='quiz.js?v=20261204-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda quiz.js');document.body.append(s);
+  const s=document.createElement('script');s.src='quiz.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda quiz.js');document.body.append(s);
 });
 
 // Katalogens ordning - utgångna kort bort, sektionerna i grupper med flikar (katalog-ordning.js, David 2026-11-03).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-katalog-ordning]')){let css=document.createElement('link');css.rel='stylesheet';css.href='katalog-ordning.css?v=20261107-1';css.dataset.katalogOrdning='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='katalog-ordning.js?v=20261204-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-ordning.js');document.body.append(s);
+  const s=document.createElement('script');s.src='katalog-ordning.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-ordning.js');document.body.append(s);
 });
 
 // Galleriet i Overlay-vyn - familjelista, scen och remsa i stallet for en lang lista (katalog-scen.js, David 2026-11-11).
 // Laddas EFTER katalog-ordning.js: galleriet laser dess grupper och flikar.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-katalog-scen]')){let css=document.createElement('link');css.rel='stylesheet';css.href='katalog-scen.css?v=20261111-3';css.dataset.katalogScen='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='katalog-scen.js?v=20261204-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-scen.js');document.body.append(s);
+  const s=document.createElement('script');s.src='katalog-scen.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-scen.js');document.body.append(s);
 });
 
 // Testadaptrar for galleriets scen: Quiz, Hjartan & moln, Energimatare och Viewer Showcase (katalog-testadaptrar.js, David 2026-11-11).
@@ -2018,7 +2018,7 @@ Promise.resolve().then(()=>{
 // Social-alert - vaxlar mellan streamerns sociala konton, tva designer (social-alert.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-social-alert]')){let css=document.createElement('link');css.rel='stylesheet';css.href='social-alert.css?v=20261025-1';css.dataset.socialAlert='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='social-alert.js?v=20261204-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda social-alert.js');document.body.append(s);
+  const s=document.createElement('script');s.src='social-alert.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda social-alert.js');document.body.append(s);
 });
 
 // Approved Campaign Aura replaces the old campaign presentation; session binds live roots only.
@@ -2027,18 +2027,18 @@ Promise.resolve().then(()=>{
  // Fokus, Classic och Gåvoflöde (2026-11-06) ritas av gift-campaign-modeller.js, som läggs UTANPÅ Aura i
  // wh-kedjan; gift-campaign-video.js spelar varje gåvas egen animation (strikt på giftId).
  if(!document.querySelector('link[data-gcm]')){const m=document.createElement('link');m.rel='stylesheet';m.href='gift-campaign-modeller.css?v=20261122-1';m.dataset.gcm='1';document.head.append(m)}if(!document.querySelector('link[data-gck]')){const m=document.createElement('link');m.rel='stylesheet';m.href='gift-campaign-karusell.css?v=20261128-1';m.dataset.gck='1';document.head.append(m)}if(!document.querySelector('link[data-gld]')){const m=document.createElement('link');m.rel='stylesheet';m.href='gift-campaign-guldrad.css?v=20261129-1';m.dataset.gld='1';document.head.append(m)}if(!document.querySelector('link[data-nr]')){const m=document.createElement('link');m.rel='stylesheet';m.href='gift-campaign-neonrad.css?v=20261129-1';m.dataset.nr='1';document.head.append(m)}
- const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','vfx-performance-monitor.js?v=20260912-1','vfx-quality-manager.js?v=20260912-1','gift-campaign-aura-engine.js?v=20261202-5','gift-campaign-aura.js?v=20261204-1','gift-campaign-aura-session.js?v=20260912-1','gift-campaign-video.js?v=20261106-1','gift-campaign-modeller.js?v=20261204-1','gift-campaign-karusell.js?v=20261128-1','gift-campaign-guldrad.js?v=20261129-1','gift-campaign-neonrad.js?v=20261129-1'];
+ const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','vfx-performance-monitor.js?v=20260912-1','vfx-quality-manager.js?v=20260912-1','gift-campaign-aura-engine.js?v=20261202-5','gift-campaign-aura.js?v=20261204-13','gift-campaign-aura-session.js?v=20260912-1','gift-campaign-video.js?v=20261106-1','gift-campaign-modeller.js?v=20261204-13','gift-campaign-karusell.js?v=20261128-1','gift-campaign-guldrad.js?v=20261129-1','gift-campaign-neonrad.js?v=20261129-1'];
  const next=i=>{if(i>=files.length){if(typeof render==='function')render();return}const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};next(0);
 });
 
 // Approved animal jars share the existing live state and drop pipeline.
-Promise.resolve().then(()=>{const css=document.createElement('link');css.rel='stylesheet';css.href='gift-jar-animals.css?v=20260913-1';document.head.append(css);const files=['gift-jar-textures.js?v=20260913-1','gift-jar-animals.js?v=20261204-1'];const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);document.body.append(script)};next(0)});
+Promise.resolve().then(()=>{const css=document.createElement('link');css.rel='stylesheet';css.href='gift-jar-animals.css?v=20260913-1';document.head.append(css);const files=['gift-jar-textures.js?v=20260913-1','gift-jar-animals.js?v=20261204-13'];const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);document.body.append(script)};next(0)});
 
 // Fan Level 50-tavlan: milstolpe-kort med live-roster + manuell lista. Renderaren definierar
 // VyraFanLevel50, sessionen matar den — ladda i den ordningen.
 /* Fan Level Up · hjärtmodellerna (fan-hjarta.js): motorn först, sedan de sex modellerna. Stilarna läggs före skripten, så att en modell aldrig ritas utan sin CSS. */
-Promise.resolve().then(()=>{['fan-hjarta.css?v=20261105-1','fan-hjarta-ascend.css?v=20261105-1','fan-hjarta-heartreveal.css?v=20261105-1','fan-hjarta-heartgift.css?v=20261105-1','fan-hjarta-goldenstage.css?v=20261105-1','fan-hjarta-heartlift.css?v=20261105-1','fan-hjarta-luminous.css?v=20261105-1'].forEach(href=>{if(document.querySelector(`link[href="${href}"]`))return;const css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});const files=['fan-hjarta.js?v=20261204-1','fan-hjarta-ascend.js?v=20261204-1','fan-hjarta-heartreveal.js?v=20261204-1','fan-hjarta-heartgift.js?v=20261204-1','fan-hjarta-goldenstage.js?v=20261204-1','fan-hjarta-heartlift.js?v=20261204-1','fan-hjarta-luminous.js?v=20261204-1'];const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>{console.error('Kunde inte ladda',files[i]);next(i+1)};document.body.append(script)};next(0)});
-Promise.resolve().then(()=>{if(!document.querySelector('link[data-fl50]')){const css=document.createElement('link');css.rel='stylesheet';css.href='fan-level-50.css?v=20261025-1';css.dataset.fl50='1';document.head.append(css)}const files=['fan-level-50.js?v=20261204-1','fan-level-50-session.js?v=20260929-1'];const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};next(0)});
+Promise.resolve().then(()=>{['fan-hjarta.css?v=20261105-1','fan-hjarta-ascend.css?v=20261105-1','fan-hjarta-heartreveal.css?v=20261105-1','fan-hjarta-heartgift.css?v=20261105-1','fan-hjarta-goldenstage.css?v=20261105-1','fan-hjarta-heartlift.css?v=20261105-1','fan-hjarta-luminous.css?v=20261105-1'].forEach(href=>{if(document.querySelector(`link[href="${href}"]`))return;const css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});const files=['fan-hjarta.js?v=20261204-13','fan-hjarta-ascend.js?v=20261204-13','fan-hjarta-heartreveal.js?v=20261204-13','fan-hjarta-heartgift.js?v=20261204-13','fan-hjarta-goldenstage.js?v=20261204-13','fan-hjarta-heartlift.js?v=20261204-13','fan-hjarta-luminous.js?v=20261204-13'];const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>{console.error('Kunde inte ladda',files[i]);next(i+1)};document.body.append(script)};next(0)});
+Promise.resolve().then(()=>{if(!document.querySelector('link[data-fl50]')){const css=document.createElement('link');css.rel='stylesheet';css.href='fan-level-50.css?v=20261025-1';css.dataset.fl50='1';document.head.append(css)}const files=['fan-level-50.js?v=20261204-13','fan-level-50-session.js?v=20260929-1'];const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};next(0)});
 
 // Dold betyder dold, oavsett vilken renderare som ritade widgeten. Laddas sist i svansen men beror
 // inte pa ordningen: overlay-dolda.js fragar DOM:en efter varje render med en MutationObserver.
@@ -2080,7 +2080,7 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // Bildstorlek, Radavstånd och Riktning i Ranking, Battle MVP och Top Gifter Podium (2026-10-23).
 // Lägger reglagen i familjernas panelposter och märker widgetens rotnod ytterst i wh-kedjan; en
 // orörd widget får ingen klass och ritas exakt som förut. Laddas även i overlay-laget.
-Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-bildrad.css?v=20261023-1';css.dataset.vyBildrad='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-bildrad.js?v=20261204-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-bildrad.css?v=20261023-1';css.dataset.vyBildrad='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-bildrad.js?v=20261204-13';document.body.append(js)});
 // Sidomenyns grupper, Hitta (Ctrl/Cmd K) och Nytt i VYRA (studio-meny.js, 2026-12-02). Flyttar menyns
 // befintliga knappar in i nya grupper och bevakar sena knappar med en MutationObserver, sa ordningen
 // i svansen spelar ingen roll. Varken skriptet eller stilmallen laddas i overlay-laget.
@@ -2098,3 +2098,8 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // bind() och bevakar #view; beror inte på ordningen mot raderna, som sorteras när de landar.
 // Laddas inte alls i overlay-laget.
 Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let js=document.createElement('script');js.src='vyra-installningar.js?v=20261203-1';document.body.append(js)});
+// Rutan passar innehållet (widget-lada.js, 2026-12-03): Last-X, Battle MVP, Top Gifter Podium,
+// Fan/Gifter Level Up och Guardian får roten krympt till det som syns, och sparade layouter flyttas
+// en gång så att innehållet står kvar. Lägger om rutan när render() returnerar och bevakar duken
+// med en MutationObserver, så ordningen mot familjernas renderare spelar ingen roll. Laddas även i overlay-läget: där ska samma ruta ritas.
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widget-lada.js?v=20261203-1';document.body.append(js)});
