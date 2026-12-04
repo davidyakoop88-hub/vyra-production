@@ -80,16 +80,33 @@ const HJALP = () => {
       pw: +((document.querySelector('#propWidth') || {}).value), ph: +((document.querySelector('#propHeight') || {}).value) };
   };
   // Hur långt synligt innehåll (inte handtag) sticker ut ur roten, per sida.
-  window.__utanfor = id => {
+  // synligt: bara det som ritar något — bild, yta, kantlinje som sin ruta, text som sin text (inte
+  // sitt block). Podiets omslag (.pgw/.pod) och rubrikens block är genomskinliga och står i designens
+  // fulla bredd; sedan rutan passar innehållet (widget-lada.js, 2026-12-03) är de bredare än roten
+  // utan att något syns utanför den.
+  const ritar = (c, cs) => /^(IMG|VIDEO|CANVAS|svg)$/.test(c.tagName) || (cs.backgroundImage && cs.backgroundImage !== 'none')
+    || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) || ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none');
+  const rutor = (c, cs, synligt) => {
+    if (!synligt) return [c.getBoundingClientRect()];
+    const ut = ritar(c, cs) ? [c.getBoundingClientRect()] : [];
+    for (const n of c.childNodes) {
+      if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n); ut.push(rg.getBoundingClientRect());
+    }
+    return ut;
+  };
+  window.__utanfor = (id, { synligt = false } = {}) => {
     const el = window.__nod(id), r = el.getBoundingClientRect();
     const u = { o: 0, u: 0, v: 0, h: 0 };
     for (const c of el.querySelectorAll('*')) {
       if (c.closest('.vyra-handle,.resize-handle')) continue;
       const cs = getComputedStyle(c);
       if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
-      const b = c.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
-      u.o = Math.max(u.o, r.top - b.top); u.u = Math.max(u.u, b.bottom - r.bottom);
-      u.v = Math.max(u.v, r.left - b.left); u.h = Math.max(u.h, b.right - r.right);
+      for (const b of rutor(c, cs, synligt)) {
+        if (b.width < 2 || b.height < 2) continue;
+        u.o = Math.max(u.o, r.top - b.top); u.u = Math.max(u.u, b.bottom - r.bottom);
+        u.v = Math.max(u.v, r.left - b.left); u.h = Math.max(u.h, b.right - r.right);
+      }
     }
     return u;
   };
@@ -464,7 +481,7 @@ test('Pro-podiet och Streak Pro ritar inom sin rot', { skip, timeout: 180000 }, 
   try {
     for (const k of ['catalog:pgpodium:frostfire-crown', 'catalog:pgpodium:obsidian-dragon', 'catalog:pgpodium:none',
       'catalog:pgstreak:frost-wings', 'catalog:pgstreak:emerald-wings']) {
-      const u = await page.evaluate(async k => { const id = await window.__lagg(k, { x: 20, y: 20 }); await new Promise(r => setTimeout(r, 400)); return window.__utanfor(id); }, k);
+      const u = await page.evaluate(async k => { const id = await window.__lagg(k, { x: 20, y: 20 }); await new Promise(r => setTimeout(r, 400)); return window.__utanfor(id, { synligt: true }); }, k);
       for (const s of ['o', 'u', 'v', 'h']) if (u[s] > 2) fel.push(`${k}: ${s} ${u[s].toFixed(1)} px utanför`);
     }
   } finally { await page.close() }

@@ -9,8 +9,8 @@
 .mvp-celebration .mvc-portrait{position:absolute;left:calc(var(--mvc-photo-left,29%) + var(--mvc-photo-width,42%)/2);top:calc(var(--mvc-photo-top,24%) + var(--mvc-photo-height,42%)/2);width:min(var(--mvc-photo-width,42%),var(--mvc-photo-height,42%));height:auto;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:2;background:radial-gradient(circle,#292236,#0b0912)}
 .mvp-celebration .mvc-portrait img{width:100%;height:100%;object-fit:cover;display:block}
 .mvp-celebration .mvc-copy{position:absolute;left:12%;right:12%;top:var(--mvc-copy-y,86%);z-index:5;text-align:center;color:var(--mvc-b);text-shadow:0 2px 5px #000,0 0 12px #000}
-.mvp-celebration .mvc-copy small{display:block;font:700 clamp(10px,5cqw,26px)/1.2 Georgia,serif;letter-spacing:.3em;padding-left:.3em}
-.mvp-celebration .mvc-copy h2{font:600 clamp(12px,6cqw,30px)/1.2 Georgia,serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3% 0 0;color:#fff}
+.mvp-celebration .mvc-copy small{display:block;font:700 clamp(10px,5cqw,26px)/1.2 var(--natt-font,system-ui,sans-serif);letter-spacing:.3em;padding-left:.3em}
+.mvp-celebration .mvc-copy h2{font:600 clamp(12px,6cqw,30px)/1.2 var(--natt-font,system-ui,sans-serif);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3% 0 0;color:#fff}
 .mvp-celebration .mvc-charge{position:absolute;inset:16%;border-radius:50%;opacity:0;z-index:1;pointer-events:none;background:radial-gradient(circle,transparent 48%,var(--mvc-a) 49%,transparent 51%);box-shadow:0 0 28px color-mix(in srgb,var(--mvc-a),transparent 65%)}
 .mvp-celebration .mvc-charge:before,.mvp-celebration .mvc-charge:after{content:'';position:absolute;inset:-12%;border-radius:50%;border:1px solid var(--mvc-a);opacity:.5}
 .mvp-celebration .mvc-charge:after{inset:9%;border-color:var(--mvc-b)}
@@ -247,17 +247,17 @@ html.overlay-output .battle-mvp.mvp-celebration:not(.mvp-active),
 .mvc-portal .mvc-copy h2{font-family:ui-monospace,Consolas,monospace;font-weight:650;font-size:clamp(13px,5.8cqw,25px);letter-spacing:0;margin-top:5px;color:#efffff}
 .mvc-portal .mvc-stage{margin-bottom:5%}
 .mvc-rosegold .mvc-copy{top:84.5%;left:9%;right:9%}
-.mvc-rosegold .mvc-copy small{font:700 clamp(19px,8cqw,32px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:.08em;padding:0 .4em 3px;color:#ffdacb;border-bottom:1px solid #dbab9477;text-shadow:0 2px 3px #200d08,0 0 8px #100604}
-.mvc-rosegold .mvc-copy h2{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:500;margin-top:5px;color:#fff1eb}
+.mvc-rosegold .mvc-copy small{font:700 clamp(19px,8cqw,32px)/1.05 var(--natt-font,system-ui,sans-serif);letter-spacing:.08em;padding:0 .4em 3px;color:#ffdacb;border-bottom:1px solid #dbab9477;text-shadow:0 2px 3px #200d08,0 0 8px #100604}
+.mvc-rosegold .mvc-copy h2{font-family:var(--natt-font,system-ui,sans-serif);font-style:normal;font-weight:500;margin-top:5px;color:#fff1eb}
 .mvc-rosegold .mvc-stage{margin-bottom:5%}
 .mvc-pearl .mvc-copy{top:84%;left:10%;right:10%}
 .mvc-pearl .mvc-copy small{font:750 clamp(18px,7.2cqw,29px)/1.1 system-ui,sans-serif;letter-spacing:.12em;padding:2px .65em;color:#fff3ef;border:1px solid #f3d8e459;border-radius:999px;background:linear-gradient(135deg,#eac9de22,#241524bb);text-shadow:0 1px 3px #110816}
 .mvc-pearl .mvc-copy h2{font-family:system-ui,sans-serif;font-weight:500;letter-spacing:.04em;margin-top:5px;color:#fff8f6}
 .mvc-pearl .mvc-stage{margin-bottom:5%}
 .mvc-moon .mvc-copy{top:84.5%}
-.mvc-moon .mvc-copy small{font:600 clamp(19px,7.8cqw,31px)/1.1 Georgia,serif;letter-spacing:.13em;padding:0 .28em 0 .85em;color:#e7deff;text-shadow:0 1px 4px #0b0618,0 0 8px #0b0618}
+.mvc-moon .mvc-copy small{font:600 clamp(19px,7.8cqw,31px)/1.1 var(--natt-font,system-ui,sans-serif);letter-spacing:.13em;padding:0 .28em 0 .85em;color:#e7deff;text-shadow:0 1px 4px #0b0618,0 0 8px #0b0618}
 .mvc-moon .mvc-copy small::before{content:"";position:absolute;left:.12em;top:50%;width:.42em;height:.42em;border-radius:50%;box-shadow:-.13em .035em 0 .015em #d4c3ff;transform:translateY(-55%) rotate(-18deg)}
-.mvc-moon .mvc-copy h2{font-family:Georgia,serif;font-weight:500;letter-spacing:.045em;margin-top:6px;color:#f8f4ff}
+.mvc-moon .mvc-copy h2{font-family:var(--natt-font,system-ui,sans-serif);font-weight:500;letter-spacing:.045em;margin-top:6px;color:#f8f4ff}
 .mvc-moon .mvc-stage{margin-bottom:5%}
 
 /* BASIC uses compact typography rather than adding presentation panels. */
@@ -268,45 +268,45 @@ html.overlay-output .battle-mvp.mvp-celebration:not(.mvp-active),
 .battle-mvp.mvp-motion .mvpf-plate{gap:1px}
 .battle-mvp.mvp-motion .mvpf-plate small{line-height:1.05;letter-spacing:.06em;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0;text-shadow:0 1px 2px #000,0 0 4px #000}
 .battle-mvp.mvp-motion .mvpf-row strong{line-height:1.1;font-weight:650;color:#fff;text-shadow:0 1px 3px #000}
-/* Gold Crown: bold award lettering. Royal Ribbon: engraved serif. */
+/* Gold Crown: bold award lettering. Royal Ribbon: spaced capitals in the site typeface. */
 .mvp-motion[data-mvp-motion="gold-crown"] .mvpf-plate small{font-family:system-ui,sans-serif;font-weight:900;color:#ffe49b;letter-spacing:.09em}
 .mvp-motion[data-mvp-motion="gold-crown"] .mvpf-row strong{font-family:system-ui,sans-serif;font-weight:750}
-.mvp-motion[data-mvp-motion="royal-ribbon"] .mvpf-plate small{font-family:Georgia,serif;font-weight:700;color:#ffe4af;letter-spacing:.15em}
-.mvp-motion[data-mvp-motion="royal-ribbon"] .mvpf-row strong{font-family:Georgia,serif;font-weight:600;font-style:italic}
+.mvp-motion[data-mvp-motion="royal-ribbon"] .mvpf-plate small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:700;color:#ffe4af;letter-spacing:.15em}
+.mvp-motion[data-mvp-motion="royal-ribbon"] .mvpf-row strong{font-family:var(--natt-font,system-ui,sans-serif);font-weight:600;font-style:normal}
 /* Laurel Star: ceremony; Dark Wings: cool condensed uppercase title. */
-.mvp-motion[data-mvp-motion="laurel-star"] .mvpf-plate small{font-family:Georgia,serif;font-weight:700;color:#ffedbe;letter-spacing:.23em}
+.mvp-motion[data-mvp-motion="laurel-star"] .mvpf-plate small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:700;color:#ffedbe;letter-spacing:.23em}
 .mvp-motion[data-mvp-motion="laurel-star"] .mvpf-row strong{font-family:system-ui,sans-serif;letter-spacing:.035em;font-weight:500}
 .mvp-motion[data-mvp-motion="dark-wings"] .mvpf-plate small{font-family:"Arial Narrow",system-ui,sans-serif;font-weight:900;color:#e0e8f4;letter-spacing:.11em}
 .mvp-motion[data-mvp-motion="dark-wings"] .mvpf-row strong{font-family:system-ui,sans-serif;font-weight:550;letter-spacing:.06em}
-/* Dragon: forward italic; Helm: brass navigator; Shadow: sharp gold accent. */
-.mvp-motion[data-mvp-motion="dragon-fire"] .mvpf-plate small{font-family:system-ui,sans-serif;font-weight:950;font-style:italic;color:#ffcfaa;letter-spacing:.015em}
+/* Dragon: forward plate (upright, David 2026-12-04); Helm: brass navigator; Shadow: sharp gold accent. */
+.mvp-motion[data-mvp-motion="dragon-fire"] .mvpf-plate small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:950;font-style:normal;color:#ffcfaa;letter-spacing:.015em}
 .mvp-motion[data-mvp-motion="dragon-fire"] .mvpf-row strong{font-family:system-ui,sans-serif;font-weight:750}
-.mvp-motion[data-mvp-motion="nautical-helm"] .mvpf-plate small{font-family:Georgia,serif;font-weight:700;color:#ffe2b3;letter-spacing:.2em}
+.mvp-motion[data-mvp-motion="nautical-helm"] .mvpf-plate small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:700;color:#ffe2b3;letter-spacing:.2em}
 .mvp-motion[data-mvp-motion="nautical-helm"] .mvpf-row strong{font-family:ui-monospace,Consolas,monospace;font-weight:500;letter-spacing:-.025em}
 .mvp-motion[data-mvp-motion="shadow-star"] .mvpf-plate small{font-family:ui-monospace,Consolas,monospace;font-weight:900;color:#ffdd8f;letter-spacing:.18em}
 .mvp-motion[data-mvp-motion="shadow-star"] .mvpf-row strong{font-family:system-ui,sans-serif;font-weight:650;letter-spacing:.02em}
 /* Seven classic emblems: individual tone without extra boxes. */
-.mvp-motion[data-mvp-motion="inferno"] .mvp-copy small{font-family:system-ui,sans-serif;font-weight:950;font-style:italic;color:#ffce9b;border-bottom:2px solid #ff8b1666;padding-bottom:2px;letter-spacing:.015em}
+.mvp-motion[data-mvp-motion="inferno"] .mvp-copy small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:950;font-style:normal;color:#ffce9b;border-bottom:2px solid #ff8b1666;padding-bottom:2px;letter-spacing:.015em}
 .mvp-motion[data-mvp-motion="inferno"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:800}
-.mvp-motion[data-mvp-motion="royal"] .mvp-copy small{font-family:Georgia,serif;font-weight:700;color:#ffe5a3;letter-spacing:.19em}
-.mvp-motion[data-mvp-motion="royal"] .mvp-copy h2{font-family:Georgia,serif;font-weight:600;font-style:italic}
+.mvp-motion[data-mvp-motion="royal"] .mvp-copy small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:700;color:#ffe5a3;letter-spacing:.19em}
+.mvp-motion[data-mvp-motion="royal"] .mvp-copy h2{font-family:var(--natt-font,system-ui,sans-serif);font-weight:600;font-style:normal}
 .mvp-motion[data-mvp-motion="ice"] .mvp-copy small{font-family:system-ui,sans-serif;font-weight:600;color:#d7f6ff;letter-spacing:.22em;border-bottom:1px solid #b5ebff88;padding-bottom:2px}
 .mvp-motion[data-mvp-motion="ice"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:500;letter-spacing:.02em}
 .mvp-motion[data-mvp-motion="cyber"] .mvp-copy small{font-family:ui-monospace,Consolas,monospace;font-weight:850;color:#efccff;border-inline:2px solid #cb46ff;padding-inline:.24em;letter-spacing:.02em}
 .mvp-motion[data-mvp-motion="cyber"] .mvp-copy h2{font-family:ui-monospace,Consolas,monospace;font-weight:600;letter-spacing:-.04em}
-.mvp-motion[data-mvp-motion="storm"] .mvp-copy small{font-family:system-ui,sans-serif;font-weight:900;font-style:italic;color:#dce0ff;letter-spacing:.06em;text-shadow:1px 1px 0 #39429c,0 1px 3px #000}
+.mvp-motion[data-mvp-motion="storm"] .mvp-copy small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:900;font-style:normal;color:#dce0ff;letter-spacing:.06em;text-shadow:1px 1px 0 #39429c,0 1px 3px #000}
 .mvp-motion[data-mvp-motion="storm"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:750;letter-spacing:-.025em}
 .mvp-motion[data-mvp-motion="aurora"] .mvp-copy small{font-family:system-ui,sans-serif;font-weight:550;color:#c4fff1;letter-spacing:.24em}
 .mvp-motion[data-mvp-motion="aurora"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:450;letter-spacing:.035em}
-.mvp-motion[data-mvp-motion="samurai"] .mvp-copy small{font-family:Georgia,serif;font-weight:800;color:#ffc1cb;border-left:3px solid #ff3355;padding-left:.3em;letter-spacing:.06em}
-.mvp-motion[data-mvp-motion="samurai"] .mvp-copy h2{font-family:Georgia,serif;font-weight:650;letter-spacing:0}
+.mvp-motion[data-mvp-motion="samurai"] .mvp-copy small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:800;color:#ffc1cb;border-left:3px solid #ff3355;padding-left:.3em;letter-spacing:.06em}
+.mvp-motion[data-mvp-motion="samurai"] .mvp-copy h2{font-family:var(--natt-font,system-ui,sans-serif);font-weight:650;letter-spacing:0}
 /* Three premium BASIC plates retain their original plate geometry. */
-.mvp-motion[data-mvp-motion="royal-purple"] .mvp-copy small{font-family:Georgia,serif;font-weight:750;background:none;-webkit-background-clip:initial;background-clip:initial;color:#ffe6ac;letter-spacing:.16em}
+.mvp-motion[data-mvp-motion="royal-purple"] .mvp-copy small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:750;background:none;-webkit-background-clip:initial;background-clip:initial;color:#ffe6ac;letter-spacing:.16em}
 .mvp-motion[data-mvp-motion="royal-purple"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:750;letter-spacing:.01em}
 .mvp-motion[data-mvp-motion="neon-cyber"] .mvp-copy small{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:#b2ffff;letter-spacing:.1em;border-bottom:1px solid #3ff5ff77;padding-bottom:3px}
 .mvp-motion[data-mvp-motion="neon-cyber"] .mvp-copy h2{font-family:ui-monospace,Consolas,monospace;font-weight:650;letter-spacing:-.025em;text-shadow:0 1px 4px #000}
 .mvp-motion[data-mvp-motion="diamond-elite"] .mvp-copy small{font-family:system-ui,sans-serif;font-weight:500;color:#f0f4fa;letter-spacing:.25em}
-.mvp-motion[data-mvp-motion="diamond-elite"] .mvp-copy h2{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:.01em}
+.mvp-motion[data-mvp-motion="diamond-elite"] .mvp-copy h2{font-family:var(--natt-font,system-ui,sans-serif);font-weight:400;font-style:normal;letter-spacing:.01em}
 
 /* Readable luminous MVP: crisp light core, dark edge, a small themed halo.
    No flashes; no new panel; label visibility and saved frame sizes remain intact. */
