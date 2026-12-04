@@ -102,7 +102,7 @@
     if (niva <= 0) return 'Energin är slut';
     if (niva >= 100) return 'Full energi!';
     const r = regler(w), delar = [];
-    if (r.likes) delar.push('likes'); if (r.gavor) delar.push('gåvor'); if (r.delning) delar.push('delningar');
+    if (r.likes) delar.push('hjärtan'); if (r.gavor) delar.push('gåvor'); if (r.delning) delar.push('delningar');
     if (r.foljare) delar.push('följare'); if (r.chatt) delar.push('chatt');
     if (!delar.length) return 'Inga händelser fyller på';
     const text = delar.length === 1 ? delar[0] : delar.slice(0, -1).join(', ') + ' och ' + delar[delar.length - 1];
@@ -148,7 +148,11 @@
   });
 
   // ---------- panelen ----------
-  const tal = (id, etikett, v, min, max, steg = 1, hjalp = '') => `<label>${esc(etikett)}<input id="${id}" type="number" min="${min}" max="${max}" step="${steg}" value="${v}"></label>${hjalp ? `<small>${esc(hjalp)}</small>` : ''}`;
+  // Fält med decimaler (steg under 1) är textfält med decimalkomma: ett number-fält visar webbläsarens
+  // eget format, och i en engelsk Chrome/OBS blev "0,5" till "0.5". Läses tillbaka med talUr().
+  const tal = (id, etikett, v, min, max, steg = 1, hjalp = '') => `<label>${esc(etikett)}${steg < 1
+    ? `<input id="${id}" type="text" inputmode="decimal" data-min="${min}" data-max="${max}" value="${String(v).replace('.', ',')}">`
+    : `<input id="${id}" type="number" min="${min}" max="${max}" step="${steg}" value="${v}">`}</label>${hjalp ? `<small>${esc(hjalp)}</small>` : ''}`;
   const oldProps = props;
   props = function () {
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
@@ -161,7 +165,7 @@
       + `<div class="em-farger">${FARGER.map(([c, n]) => `<button type="button" data-em-farg="${c}" title="${esc(n)}" aria-pressed="${c.toLowerCase() === f.toLowerCase()}" style="background:${c}"></button>`).join('')}</div>`
       + `<label>Egen färg<input id="emFarg" type="color" value="${f}"></label></div>`
       + `<div class="property-group"><h4>VAD FYLLER PÅ?</h4>`
-      + tal('emLikes', 'Poäng per 10 likes', r.likes, 0, 20, 0.5)
+      + tal('emLikes', 'Poäng per 10 hjärtan', r.likes, 0, 20, 0.5)
       + tal('emGavor', 'Poäng per diamant', r.gavor, 0, 10, 0.1, 'En gåva ger högst ' + MAX_PER_GAVA + ' poäng.')
       + tal('emDelning', 'Poäng per delning', r.delning, 0, 50)
       + tal('emFoljare', 'Poäng per ny följare', r.foljare, 0, 50)
@@ -216,7 +220,7 @@
     document.querySelectorAll('[data-em-farg]').forEach(b => { b.onclick = () => satta('emFarg', farg(b.dataset.emFarg)); });
     [['#emLikes', 'emLikes', 0, 20, 1], ['#emGavor', 'emGavor', 0, 10, 0.5], ['#emDelning', 'emDelning', 0, 50, 5], ['#emFoljare', 'emFoljare', 0, 50, 5],
       ['#emChatt', 'emChatt', 0, 20, 0], ['#emChattPaus', 'emChattPaus', 0, 600, 10], ['#emTomning', 'emTomning', 0, 100, 6], ['#emStart', 'emStart', 0, 100, 50]]
-      .forEach(([sel, falt, min, max, std]) => { const f = q(sel); if (f) f.onchange = e => satta(falt, klamp(+e.target.value, min, max, std), false); });
+      .forEach(([sel, falt, min, max, std]) => { const f = q(sel); if (f) f.onchange = e => satta(falt, klamp(+String(e.target.value).replace(',', '.'), min, max, std), false); });
     if ((el = q('#emNollstall'))) el.onclick = () => satt(w, regler(w).start);
     document.querySelectorAll('[data-em-test]').forEach(b => {
       b.onclick = () => { const v = b.dataset.emTest; if (v === 'tom') satt(w, 0); else if (v === 'full') satt(w, 100); else andra(w, Number(v)); };

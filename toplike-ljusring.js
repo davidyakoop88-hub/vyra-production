@@ -86,7 +86,7 @@
       'vrid-ring', 'levande-' + levande, w.showDataName === false ? 'utan-namn' : '', w.showProfile === false ? 'utan-bild' : '',
       w.showDataValue === false ? 'utan-varde' : '', w.showRank === false ? 'utan-plats' : '', 'form-' + form, 'fyr-' + fyr, falt(w, 'tlnPlatta') === true ? 'platta' : ''].filter(Boolean).join(' ');
     const rubrik = w.showTitle === false ? '' : (() => {
-      const ord = esc(String(w.templateTitle || 'TOP LIKE').trim() || 'TOP LIKE').split(/\s+/), sista = ord.pop();
+      const ord = esc(String(w.templateTitle || 'FLEST HJÄRTAN').trim() || 'FLEST HJÄRTAN').split(/\s+/), sista = ord.pop();
       return `<div class="tl-rubrik">${ord.length ? ord.join(' ') + ' ' : ''}<span>${sista}</span></div>`;
     })();
     let data = '', syns = '';
@@ -340,7 +340,7 @@
     // först i panelen efter att widgeten lagts till. Pall behåller den ursprungliga nyckeln, så att
     // sparade länkar och referensbilden gäller; övriga lägen bär läget som nyckelns andra led.
     g.innerHTML = '<h5>Neonramar</h5>' + Object.keys(LAGEN).map(l => '<button type="button" data-tln-skapa="' + l + '" data-catalog-key="' + nyckelFor(l) + '">'
-      + '<i class="rk6-kort-ikon">❤</i><span><b>Top Like</b><small>Neonramar · ' + esc(LAGEN[l]) + '</small></span></button>').join('');
+      + '<i class="rk6-kort-ikon">❤</i><span><b>Flest hjärtan</b><small>Neonramar · ' + esc(LAGEN[l]) + '</small></span></button>').join('');
     sec.append(g);
     g.querySelectorAll('[data-tln-skapa]').forEach(b => {
       const l = b.dataset.tlnSkapa;

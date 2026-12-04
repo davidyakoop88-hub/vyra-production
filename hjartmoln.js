@@ -57,9 +57,9 @@
 
   // Läget avgör vilka händelser som startar effekten. Slagen är overlay-aktivering.js slag().
   const LAGEN = [
-    ['likes', 'När tittarna tappar (likes)', ['like']],
+    ['likes', 'När tittarna tappar (hjärtan)', ['like']],
     ['gavor', 'När någon skickar en gåva', ['gift']],
-    ['likes-gavor', 'Vid likes och gåvor', ['like', 'gift']],
+    ['likes-gavor', 'Vid hjärtan och gåvor', ['like', 'gift']],
     ['foljare', 'När någon börjar följa', ['follow']],
     ['alltid', 'Hela tiden (loopar)', []]
   ];
@@ -268,12 +268,12 @@
     if (!w || w.type !== TYP) return oldProps();
     const v = variant(w), l = lage(w);
     const galleri = VARIANTER.filter(x => x[4]), fler = VARIANTER.filter(x => !x[4]);
-    return `<h3>HJÄRTAN & MOLN</h3><div class="template-badge">TRANSPARENT EFFEKT · LIVE</div><div hidden><input id="pt" value="Hjärtan & moln"><input id="pv" value=""></div>`
+    return `<h3>Hjärtan & moln</h3><div class="template-badge">TRANSPARENT EFFEKT · LIVE</div><div hidden><input id="pt" value="Hjärtan & moln"><input id="pv" value=""></div>`
       + `<div class="property-group hm-panel"><h4>EFFEKT</h4><img class="hm-panelbild" src="${esc(affischUrl(w))}" alt="">`
       + `<label>Effekt<select id="hmVariant"><optgroup label="Galleriet">${optioner(galleri, v.id)}</optgroup><optgroup label="Fler varianter">${optioner(fler, v.id)}</optgroup></select></label>`
       + `<small>${esc(v.text)}.</small></div>`
       + `<div class="property-group"><h4>NÄR SKA DEN SPELAS?</h4><label>Starta<select id="hmLage">${optioner(LAGEN, l.id)}</select></label>`
-      + (l.slag.includes('like') ? `<label>Minsta antal likes per paket<input id="hmMinLikes" type="number" min="1" max="1000" value="${klamp(w.hmMinLikes, 1, 1000, 1)}"></label>` : '')
+      + (l.slag.includes('like') ? `<label>Minsta antal hjärtan per paket<input id="hmMinLikes" type="number" min="1" max="1000" value="${klamp(w.hmMinLikes, 1, 1000, 1)}"></label>` : '')
       + (l.id === 'alltid' ? '<small>Effekten syns i OBS hela tiden och loopar utan skarv.</small>'
         : `<label>Fortsätt i sekunder efter senaste händelsen<input id="hmHall" type="number" min="2" max="60" value="${hall(w)}"></label><small>Varje ny händelse förlänger effekten. När det blir tyst tonas den bort.</small>`)
       + `</div>`

@@ -81,10 +81,10 @@ test('Top Streak visar exakt en Clean Flip, Design 1–3 bredvid, och renderar C
     };
   });
   await page.close();
-  assert.equal(result.heading, 'VYRA TOP STREAK');
+  assert.equal(result.heading, 'VYRA TOPPCOMBO');
   assert.deepEqual(result.designKort, ['catalog:topstreak:design:1', 'catalog:topstreak:design:2', 'catalog:topstreak:design:3']);
   assert.equal(result.buttonCount, 1);
-  assert.equal(result.buttonName, 'Clean Flip');
+  assert.equal(result.buttonName, 'Vändkort');
   assert.equal(result.oldStyles, 0, 'en avvecklad design ar tillbaka i katalogen');
   assert.equal(result.approved, true, JSON.stringify(result));
   assert.equal(result.gamlaKlasser, false, 'en dod generation ritar igen');

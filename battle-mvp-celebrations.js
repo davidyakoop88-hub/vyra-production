@@ -88,7 +88,7 @@
       const art='assets/mvp-celebrations/'+(design.asset||'lion-clash.png');
       const dur=finite(w.mvpDuration||design.duration||10,design.duration||10,2,15);
       return `<div class="widget battle-mvp mvp-celebration mvc-lion-clash${selected===w.id?' selected':''}" data-id="${safe.text(w.id)}" data-mvp-lion="1" style="left:${finite(w.x,0,-10000,10000)}px;top:${finite(w.y,0,-10000,10000)}px;width:${finite(w.width||320,320,100,2000)}px;zoom:${finite(w.widgetScale||1,1,.1,5)};--lion-dur:${dur}s">`
-        + `<div class="lion" role="img" aria-label="Lion Clash MVP"><div class="lion-body">`
+        + `<div class="lion" role="img" aria-label="Lejonstriden MVP"><div class="lion-body">`
         + `<img class="lion-photo" src="${safe.url((typeof window.vyraReservbild === 'function' ? window.vyraReservbild : v => v)(w.profileImage),'assets/images/test-profile.svg')}" alt="">`
         + `<img class="lion-art" src="${art}" alt="">`
         + `<span class="eye eye-blue"></span><span class="eye eye-orange"></span>`
@@ -134,13 +134,13 @@
     if(!w||w.type!=='templateBattleMvp')return html;
     if(designs[w.mvpStyle]?.raster){
       html=html.replace(/<label>Rubrik<input id="mvpLabel"[^>]*><\/label>/,'<small>MVP är en fast del av guldbandet.</small>')
-        .replace(/<small>I en battle med medvärdar[\s\S]*?<\/small>/,'<small>Visar battle-systemets MVP. I lagmatcher kan vinnaren tillhöra en medvärd.</small>')
+        .replace(/<small>I en match med medvärdar[\s\S]*?<\/small>/,'<small>Visar matchens MVP från TikTok. I lagmatcher kan vinnaren tillhöra en medvärd.</small>')
         .replace(/<div class="color-grid"><label>Färg 1<input id="mvpColor"[\s\S]*?<\/div>/,'')
         .replace(/<div class="switch-row one"><label><input id="bkInherit"[\s\S]*?<\/div>/,'<small>Guldramens färger är fasta.</small>')
         .replace(/<label><input id="mvpShowLabelMain"[^>]*> MVP<\/label>/,'')
         .replace(/<label><input id="mvpShowCoins"[^>]*> Coins<\/label>/,'')
-        .replace(/<label>Coin-symbol<input[^>]*><\/label>/,'')
-        .replace(/<label>Coins<input[^>]*><\/label>/,'')
+        .replace(/<label>Myntsymbol<input[^>]*><\/label>/,'')
+        .replace(/<label>Mynt<input[^>]*><\/label>/,'')
         .replace('id="mvpDuration" type="range"','id="mvpDuration" type="range" step="0.1"');
     }
     if(Object.prototype.hasOwnProperty.call(designs,w.mvpStyle)&&!designs[w.mvpStyle].raster){
@@ -179,7 +179,7 @@
     const basic=document.querySelector('[data-battle-mvp]');
     if(basic){
       const title=basic.querySelector('h4');
-      if(title)title.textContent='BATTLE MVP · '+basic.querySelectorAll('button[data-mvp-style],button[data-mvp-frame]').length+' DESIGNER';
+      if(title)title.textContent='MATCHENS MVP · '+basic.querySelectorAll('button[data-mvp-style],button[data-mvp-frame]').length+' DESIGNER';
     }
   }
   const oldBind=bind;
@@ -218,7 +218,7 @@
     const sektion=document.createElement('section');
     sektion.dataset.battleMvpFirande='1';
     sektion.className=syskon.className;          // samma utseende som grannen
-    sektion.innerHTML='<h4>BATTLE MVP · FIRANDE · '+Object.keys(designs).length+' KOREOGRAFIER</h4>'+
+    sektion.innerHTML='<h4>MATCHENS MVP · FIRANDE · '+Object.keys(designs).length+' KOREOGRAFIER</h4>'+
       '<div class="mvp-style-grid"></div>';
     syskon.insertAdjacentElement('afterend',sektion);
     const grid=sektion.querySelector('.mvp-style-grid');

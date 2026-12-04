@@ -30,17 +30,17 @@
   // ikonen stå (live-leaderboard.js:s regel för Top Coins v2).
 
   const DESIGNS = Object.freeze({
-    voltage: Object.freeze({ label: 'Voltage', riktning: 'lista',
+    voltage: Object.freeze({ label: 'Spänning', riktning: 'lista',
       tiers: ['#FFD700', '#00f2ff', '#ff5e00', '#b24bf3', '#00ff88'].map(c => [c, c]) }),
-    'basic-v2': Object.freeze({ label: 'Basic v2', riktning: 'lista', tiers: [['#ffd97a', '#d4af37']] }),
-    'prism-vertical': Object.freeze({ label: 'Prism (vertikal)', riktning: 'lista',
+    'basic-v2': Object.freeze({ label: 'Enkel', riktning: 'lista', tiers: [['#ffd97a', '#d4af37']] }),
+    'prism-vertical': Object.freeze({ label: 'Prisma (stående)', riktning: 'lista',
       tiers: [['#ffa23c', '#ffe36a'], ['#3cbfff', '#ff7a3c'], ['#ff3ca0', '#3cffb0'], ['#8a5cff', '#3cffb0'],
         ['#c8ff3c', '#ffe36a'], ['#3cd9ff', '#ff7a3c'], ['#3c7bff', '#3cffe0'], ['#ff5c3c', '#8a3cff']] }),
-    'prism-horizontal': Object.freeze({ label: 'Prism (horisontal)', riktning: 'podium',
+    'prism-horizontal': Object.freeze({ label: 'Prisma (liggande)', riktning: 'podium',
       tiers: [['#ffa23c', '#ffe36a'], ['#3cbfff', '#ff7a3c'], ['#ff3ca0', '#3cffb0'], ['#8a5cff', '#3cffb0'], ['#c8ff3c', '#ffe36a']] }),
-    celestial: Object.freeze({ label: 'Celestial', riktning: 'rad',
+    celestial: Object.freeze({ label: 'Himmelsk', riktning: 'rad',
       tiers: [['#ffd54a', '#b98fff'], ['#6fb7ff', '#ffd54a'], ['#b98fff', '#6fb7ff'], ['#ffd54a', '#6fb7ff'], ['#6fb7ff', '#b98fff']] }),
-    'royal-rose': Object.freeze({ label: 'Royal Rose', riktning: 'rad',
+    'royal-rose': Object.freeze({ label: 'Kunglig ros', riktning: 'rad',
       tiers: [['#ffd54a', '#6fae6f'], ['#e8b7c4', '#ffd54a'], ['#6fae6f', '#e8b7c4'], ['#ffd54a', '#e8b7c4'], ['#6fae6f', '#ffd54a']] }),
     // GULD · SILVER · BRONS (design nr 4, byggd och provad i OBS av David 2026-10-24). Metallen följer
     // placeringen: [metall, ljus kant]. Plats 4 och nedåt får samma neutrala metall — tio rader, så
@@ -272,7 +272,7 @@
     // den uttryckligen slagits på — utan showTitle ser listan ut exakt som förut.
     if (!rubrik && w.type !== 'templateTopLike' && w.showTitle === true) {
       const fl = (w.titleOffsetX || w.titleOffsetY) ? ` style="transform:translate(${Number(w.titleOffsetX) || 0}px,${Number(w.titleOffsetY) || 0}px)"` : '';
-      rubrik = `<h3${fl}>${esc(w.templateTitle || (w.type === 'templateTopCoins' ? 'TOP COINS' : 'TOP POINTS'))}</h3>`;
+      rubrik = `<h3${fl}>${esc(w.templateTitle || (w.type === 'templateTopCoins' ? 'FLEST MYNT' : 'FLEST POÄNG'))}</h3>`;
     }
     open = open.replace(/class="([^"]*)"/, (_, cls) => {
       // Familjernas egna design-/skinnklasser bär var sin hög !important-regler
@@ -347,11 +347,11 @@
   }
 
   // ---- Katalogen: en grupp per design, med Top Like / Top Coins / Top Points under ----
-  const GRUPP_RUBRIK = 'RANKING · SAMMA DESIGN FÖR TOP LIKE, TOP COINS OCH TOP POINTS';
+  const GRUPP_RUBRIK = 'TOPPLISTA · SAMMA DESIGN FÖR FLEST HJÄRTAN, FLEST MYNT OCH FLEST POÄNG';
   const FAMILJ_KNAPPAR = [
-    ['templateTopLike', 'Top Like', id => 'catalog:toplike:' + id],
-    ['templateTopCoins', 'Top Coins', id => 'catalog:ranking:templateTopCoins:' + id],
-    ['templateTopPoints', 'Top Points', id => 'catalog:ranking:templateTopPoints:' + id]
+    ['templateTopLike', 'Flest hjärtan', id => 'catalog:toplike:' + id],
+    ['templateTopCoins', 'Flest mynt', id => 'catalog:ranking:templateTopCoins:' + id],
+    ['templateTopPoints', 'Flest poäng', id => 'catalog:ranking:templateTopPoints:' + id]
   ];
 
   function skapa(typ, id) {

@@ -131,7 +131,7 @@ test('katalognyckeln ger november-fyrverkeriet, och Supernova ar orord', () => {
   const nov = V.create('catalog:giftfireworks:november');
   assert.equal(nov.type, 'templateGiftFireworks');
   assert.equal(nov.fwTheme, 'november');
-  assert.equal(nov.title, 'Gift Fireworks · November');
+  assert.equal(nov.title, 'Gåvofyrverkeri · November');
   assert.equal(nov.width, 360);
   // Inga falt som den inbaddade sidan inte laser: de hade blivit reglage utan verkan.
   for (const falt of ['fwColor', 'fwColor2', 'fwFont', 'fwTextColor', 'fwNovember']) assert.equal(falt in nov, false, falt + ' ska inte finnas');

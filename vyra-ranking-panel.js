@@ -58,14 +58,14 @@
 
   const TYPER = ['templateTopLike', 'templateTopCoins', 'templateTopPoints'];
   const IDS = ['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose', 'metall'];
-  const NAMN = { voltage: 'Voltage', 'basic-v2': 'Basic v2', 'prism-vertical': 'Prism vertikal',
-    'prism-horizontal': 'Prism horisontal', celestial: 'Celestial', 'royal-rose': 'Royal Rose', metall: 'Guld · Silver · Brons' };
-  const FORM = { voltage: 'lista', 'basic-v2': 'lista', 'prism-vertical': 'lista', 'prism-horizontal': 'podium',
+  const NAMN = { voltage: 'Spänning', 'basic-v2': 'Enkel', 'prism-vertical': 'Prisma stående',
+    'prism-horizontal': 'Prisma liggande', celestial: 'Himmelsk', 'royal-rose': 'Kunglig ros', metall: 'Guld · Silver · Brons' };
+  const FORM = { voltage: 'lista', 'basic-v2': 'lista', 'prism-vertical': 'lista', 'prism-horizontal': 'pall',
     celestial: 'rad', 'royal-rose': 'rad', metall: 'lista' };
   // Samma pension som ranking-sixpack.js PENSION.
   const PENSION = { 'clean-bar': 'voltage', 'soft-stack': 'voltage', 'side-rank': 'voltage', 'mini-podium': 'prism-horizontal',
     clean: 'voltage', neon: 'voltage', center: 'prism-horizontal', podium: 'prism-horizontal' };
-  const RUBRIK = { templateTopLike: 'Top Like', templateTopCoins: 'Top Coins', templateTopPoints: 'Top Points' };
+  const RUBRIK = { templateTopLike: 'Flest hjärtan', templateTopCoins: 'Flest mynt', templateTopPoints: 'Flest poäng' };
   const KATALOG = { templateTopLike: id => 'catalog:toplike:' + id,
     templateTopCoins: id => 'catalog:ranking:templateTopCoins:' + id, templateTopPoints: id => 'catalog:ranking:templateTopPoints:' + id };
 
@@ -90,9 +90,9 @@
   const cykel = w => !!(w && w.rankingCycle);
 
   const LIVE = {
-    templateTopLike: 'Listan kommer från TikTok: namn, profilbild och likes för dem som gett mest. Rangordna efter och Period styr vilken lista som visas.',
-    templateTopCoins: 'Listan kommer från TikTok: namn, profilbild och coins för dem som gett mest. Rangordna efter och Period styr vilken lista som visas.',
-    templateTopPoints: 'Listan kommer från sändningen: namn och poäng ur dina Actions & Events (eller likes/coins, efter Rangordna efter).',
+    templateTopLike: 'Listan kommer från TikTok: namn, profilbild och hjärtan för dem som gett mest. Rangordna efter och Period styr vilken lista som visas.',
+    templateTopCoins: 'Listan kommer från TikTok: namn, profilbild och mynt för dem som gett mest. Rangordna efter och Period styr vilken lista som visas.',
+    templateTopPoints: 'Listan kommer från sändningen: namn och poäng ur dina Actions & Events (eller hjärtan/mynt, efter Rangordna efter).',
   };
 
   // Kontrollernas id per typ. Top Like har redan Rubrik, Antal och Visa-rutorna (media.js
@@ -145,8 +145,8 @@
       // 6 · Animation. Listväxlingen (förr bara i Top Like) finns nu i alla tre typerna.
       { sektion: 6, typ: 'std-entre' },
       { sektion: 6, typ: 'kryss', falt: 'rankingCycle', etikett: 'Växla mellan listor', legacyId: '#rankingCycle' },
-      { sektion: 6, typ: 'kryss', falt: 'cycleLikes', etikett: 'Lista: likes', legacyId: '#cycleLikes', om: cykel },
-      { sektion: 6, typ: 'kryss', falt: 'cycleCoins', etikett: 'Lista: coins', legacyId: '#cycleCoins', om: cykel },
+      { sektion: 6, typ: 'kryss', falt: 'cycleLikes', etikett: 'Lista: hjärtan', legacyId: '#cycleLikes', om: cykel },
+      { sektion: 6, typ: 'kryss', falt: 'cycleCoins', etikett: 'Lista: mynt', legacyId: '#cycleCoins', om: cykel },
       { sektion: 6, typ: 'kryss', falt: 'cyclePoints', etikett: 'Lista: poäng', legacyId: '#cyclePoints', om: cykel },
       { sektion: 6, typ: 'tal', falt: 'cycleSeconds', etikett: 'Tid per lista', enhet: 's', legacyId: '#cycleSeconds', om: cykel },
       // 7 · Återställ utseende
@@ -206,7 +206,7 @@
   function tillaggHtml(w, html) {
     const tc = w.type === 'templateTopCoins', tl = w.type === 'templateTopLike';
     const n = antalFor(w);
-    const titel = w.templateTitle || (tc ? 'TOP COINS' : 'TOP POINTS');
+    const titel = w.templateTitle || (tc ? 'FLEST MYNT' : 'FLEST POÄNG');
     const delar = [];
     if (!tl) {
       delar.push(`<label>Rubrik<input id="rkRubrik" value="${esc(titel)}"></label>`,
@@ -222,8 +222,8 @@
       `<label><span>Accentfärg</span><input id="rkAccent" type="color" value="${esc(accentFor(w))}"></label>`);
     if (!/id="rankingCycle"/.test(html)) {
       delar.push(kryss('rankingCycle', !!w.rankingCycle, 'Växla mellan listor'),
-        kryss('cycleLikes', w.cycleLikes !== false, 'Lista: likes'),
-        kryss('cycleCoins', w.cycleCoins !== false, 'Lista: coins'),
+        kryss('cycleLikes', w.cycleLikes !== false, 'Lista: hjärtan'),
+        kryss('cycleCoins', w.cycleCoins !== false, 'Lista: mynt'),
         kryss('cyclePoints', w.cyclePoints !== false, 'Lista: poäng'),
         `<label class="range-label">Tid per lista <b>${w.cycleSeconds || 4} s</b><input id="cycleSeconds" type="range" min="2" max="15" value="${w.cycleSeconds || 4}"></label>`);
     }

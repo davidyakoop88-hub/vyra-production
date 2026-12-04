@@ -67,7 +67,7 @@ test('nolltraff doljer VIDEO FX-paketen och visar Inga widgets hittades med Rens
   const page = await overlayKatalog();
   try {
     const fore = await page.evaluate(matKatalog);
-    assert.ok(fore.namn.some(n => /Pink Princess/.test(n)), 'provet mater inget: Pink Princess-paketet finns inte i katalogen');
+    assert.ok(fore.namn.some(n => /Rosa prinsessa/.test(n)), 'provet mater inget: Rosa prinsessa-paketet finns inte i katalogen');
     assert.equal(fore.tom, null, 'nolltraffslaget syns utan sokning');
 
     await sok(page, 'xyz-granskning-ingen');
@@ -93,11 +93,11 @@ test('sokningen traffar paketen som vilket kort som helst', { skip, timeout: 120
   const page = await overlayKatalog();
   try {
     // Koi Pearl Lagoon och Masquerade Ball ar avvecklade (slutgranskning B-001/B-002): de finns inte i
-    // katalogen alls, sa sokningen provas pa Pink Princess.
-    await sok(page, 'pink princess');
+    // katalogen alls, sa sokningen provas pa Rosa prinsessa (Pink Princess fore 2026-12-04).
+    await sok(page, 'rosa prinsessa');
     const m = await page.evaluate(matKatalog);
-    assert.ok(m.namn.some(n => /Pink Princess/.test(n)), 'Pink Princess hittas inte');
-    assert.ok(!m.namn.some(n => /Koi Pearl|Masquerade|Cloud Fox|Royal Ruby/.test(n)), 'orelaterade paket star kvar: ' + m.namn.join(', '));
+    assert.ok(m.namn.some(n => /Rosa prinsessa/.test(n)), 'Rosa prinsessa hittas inte');
+    assert.ok(!m.namn.some(n => /Koilagunen|Maskeradbalen|Molnräven|Kunglig rubin/.test(n)), 'orelaterade paket star kvar: ' + m.namn.join(', '));
     assert.equal(m.tom, null);
   } finally { await page.close(); }
 });
@@ -107,7 +107,7 @@ test('sokningen traffar paketen som vilket kort som helst', { skip, timeout: 120
 test('en undergrupp utan traffar doljs med sin rubrik', { skip, timeout: 120000 }, async () => {
   const page = await overlayKatalog();
   try {
-    await sok(page, 'voltage');
+    await sok(page, 'spänning');
     const m = await page.evaluate(() => {
       const syns = el => el.getClientRects().length > 0;
       const grupper = [...document.querySelectorAll('.overlay-widget-gallery .widget-catalog section > *')]
@@ -118,7 +118,7 @@ test('en undergrupp utan traffar doljs med sin rubrik', { skip, timeout: 120000 
           .map(g => (g.querySelector('h5,h4')?.textContent || g.className).trim()),
       };
     });
-    assert.ok(m.grupper > 0, 'provet mater inget: ingen grupp matchade "voltage"');
+    assert.ok(m.grupper > 0, 'provet mater inget: ingen grupp matchade "spänning"');
     assert.deepEqual(m.tomma, [], 'grupprubriker utan traffar star kvar');
   } finally { await page.close(); }
 });

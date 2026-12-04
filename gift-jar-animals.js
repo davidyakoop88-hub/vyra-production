@@ -2,11 +2,11 @@
    Counts and gifts remain owned by media.js; no duplicate live event subscription. */
 (()=>{'use strict';
 const models=[
-['lion','Royal Lion','Guld / kunglig puls','#f4c971',.517,.347,.772,.31,.73,'Guldljuset växer från glaset och öppnar sig i en kunglig ljuskrona.'],
-['dragon','Ember Dragon','Koppar / glödvirvel','#ff9c58',.505,.203,.768,.34,.70,'Två glödande spiraler stiger längs burken och möts över draken.'],
-['phoenix','Phoenix Rise','Roséguld / stigande gnistor','#ffc4a1',.51,.385,.755,.33,.70,'Gnistor lyfter i två vingar och faller långsamt som ett varmt guldregn.'],
-['panther','Midnight Panther','Platina / smaragd','#a0f2d1',.49,.345,.79,.30,.69,'Precisa ljusspår sveper över glaset, följt av ett stilla smaragdskimmer.'],
-['peacock','Sapphire Peacock','Safir / juvelskimmer','#8fdded',.52,.38,.79,.31,.73,'Ljuset öppnar en solfjäder av safir och guld, en stråle i taget.']
+['lion','Kungligt lejon','Guld / kunglig puls','#f4c971',.517,.347,.772,.31,.73,'Guldljuset växer från glaset och öppnar sig i en kunglig ljuskrona.'],
+['dragon','Glöddraken','Koppar / glödvirvel','#ff9c58',.505,.203,.768,.34,.70,'Två glödande spiraler stiger längs burken och möts över draken.'],
+['phoenix','Stigande fenix','Roséguld / stigande gnistor','#ffc4a1',.51,.385,.755,.33,.70,'Gnistor lyfter i två vingar och faller långsamt som ett varmt guldregn.'],
+['panther','Midnattspantern','Platina / smaragd','#a0f2d1',.49,.345,.79,.30,.69,'Precisa ljusspår sveper över glaset, följt av ett stilla smaragdskimmer.'],
+['peacock','Safirpåfågeln','Safir / juvelskimmer','#8fdded',.52,.38,.79,.31,.73,'Ljuset öppnar en solfjäder av safir och guld, en stråle i taget.']
 ];
 
 const legacy={crystal:'lion',royal:'lion',neon:'peacock',fire:'dragon',ice:'panther',heart:'phoenix',galaxy:'peacock'};
@@ -60,7 +60,7 @@ ctx.save();ctx.globalCompositeOperation='lighter';for(let i=particles.length-1;i
  return handle;
 }
 
-const oldWh=wh;wh=function(w){if(w.type!=='templateGiftJar')return oldWh(w);return '<div class="widget gift-jar-widget animal-gift-jar'+(selected===w.id?' selected':'')+'" data-id="'+VyraSafe.text(w.id)+'" data-model="'+resolve(w.jarModel)+'" style="left:'+(+w.x||0)+'px;top:'+(+w.y||0)+'px;width:'+(+w.width||250)+'px;zoom:'+(+w.widgetScale||1)+'"><canvas width="800" height="1000" aria-label="Gift Jar"></canvas>'+(selected===w.id?'<span class="resize-handle">↘</span>':'')+'</div>'};
+const oldWh=wh;wh=function(w){if(w.type!=='templateGiftJar')return oldWh(w);return '<div class="widget gift-jar-widget animal-gift-jar'+(selected===w.id?' selected':'')+'" data-id="'+VyraSafe.text(w.id)+'" data-model="'+resolve(w.jarModel)+'" style="left:'+(+w.x||0)+'px;top:'+(+w.y||0)+'px;width:'+(+w.width||250)+'px;zoom:'+(+w.widgetScale||1)+'"><canvas width="800" height="1000" aria-label="Gåvoburk"></canvas>'+(selected===w.id?'<span class="resize-handle">↘</span>':'')+'</div>'};
 const oldProps=props;props=function(){let html=oldProps(),w=liveWidget(selected);if(w?.type!=='templateGiftJar')return html;return html.replace(/(data-jar-modeller>)\d+/,'$1'+models.length).replace(/<div class="switch-row one"><label><input id="jarShowCounter"[\s\S]*?<\/div>/,'').replace(/<div class="property-group"><h4>FÄRGER<\/h4>[\s\S]*?<h4>TEST OCH RESET<\/h4>/,'<div class="property-group"><h4>TEST OCH RESET</h4>')};
 const oldBind=bind;bind=function(){oldBind();document.querySelectorAll('.animal-gift-jar canvas').forEach(cv=>{if(cv.dataset.mounted)return;const w=typeof state!=='undefined'&&state.widgets.find(w=>String(w.id)===cv.parentElement.dataset.id);if(w?.hidden)return;cv.dataset.mounted='1';if(!w||cv.closest('.widget-catalog,.catalog-preview,.widget-thumb')){window.VyraGiftJarTextures.load(cv.parentElement.dataset.model).then(im=>{if(cv.isConnected)cv.getContext('2d')?.drawImage(im,0,0,800,1000)}).catch(()=>{});return}mount(cv,w)});const w=liveWidget(selected);if(w?.type==='templateGiftJar'){const sel=document.querySelector('#jarModel');if(sel)sel.value=resolve(w.jarModel)}};
 function still(cv,w){if(!cv)return Promise.resolve();return window.VyraGiftJarTextures.load(resolve(w.jarModel)).then(im=>{const ctx=cv.getContext('2d');if(ctx){ctx.clearRect(0,0,800,1000);ctx.drawImage(im,0,0,800,1000)}}).catch(()=>{})}

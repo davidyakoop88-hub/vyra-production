@@ -49,9 +49,9 @@
   const BAKGRUNDSFALT = ['hideBackground', 'bgColor', 'bgStrength', 'bgRadius', 'bgPadding'];
   const ENTREFALT = ['entranceAnimation', 'entranceDuration'];
 
-  const FAN = { hero: 'Hero Card', stack: 'Original Fan Stack', heartbeat: 'Heartbeat Side', badgereveal: 'Fan Badge Reveal',
-    loyalty: 'Loyalty Ring', hearts: 'Rising Hearts', ribbon: 'Welcome Ribbon', duo: 'Community Duo',
-    ascend: 'Ascend', heartreveal: 'Heart Reveal', heartgift: 'Hjärtats gåva', goldenstage: 'Golden Stage', heartlift: 'Heart Lift', luminous: 'Luminous' };
+  const FAN = { hero: 'Hjältekort', stack: 'Fanstapel', heartbeat: 'Hjärtslag', badgereveal: 'Fanmärket',
+    loyalty: 'Lojalitetsring', hearts: 'Stigande hjärtan', ribbon: 'Välkomstband', duo: 'Fanduo',
+    ascend: 'Uppstigning', heartreveal: 'Hjärtat öppnas', heartgift: 'Hjärtats gåva', goldenstage: 'Guldscenen', heartlift: 'Hjärtlyft', luminous: 'Lysande' };
   // Hjärtmodellerna (fan-hjarta.js) är färdiga scener med eget guldhjärta och egna färger: tema,
   // färger, typsnitt, rubrik, nivåtext, meddelande, profilram, bakgrund och entré verkar inte där och
   // visas därför inte (BARA KONTROLLER SOM GÖR NÅGOT, ovan).
@@ -124,7 +124,7 @@
       typ: 'templateFanLevel',
       modell: fanModell,
       galler: [modell],
-      rubrik: () => 'Fan Level Up',
+      rubrik: () => 'Ny fannivå',
       marke: () => FAN[modell] + ' · nivåhöjning',
       katalognyckel: () => 'catalog:fanlevel:layout:' + modell,
       test: 'fanlevel',
@@ -143,7 +143,7 @@
       typ: 'templateFanLevel',
       modell: fanModell,
       galler: [modell],
-      rubrik: () => 'Fan Level Up',
+      rubrik: () => 'Ny fannivå',
       marke: () => FAN[modell] + ' · nivåhöjning',
       katalognyckel: () => 'catalog:fanlevel:layout:' + modell,
       test: 'fanlevel',
@@ -197,7 +197,7 @@
       typ: 'templateGifterLevel',
       modell: gifterModell,
       galler: [modell],
-      rubrik: () => 'Gifter Level Up',
+      rubrik: () => 'Ny gåvonivå',
       marke: () => GIFTER[modell] + ' · gåvonivå',
       katalognyckel: () => 'catalog:gifterlevel:' + modell,
       test: 'gifterlevel',
@@ -212,7 +212,7 @@
   // En post för alla tre teman: panelen är densamma, temat är ett val i Utseende.
   const foljare = {
     typ: 'templateFollowerAlert',
-    rubrik: () => 'Follower Spotlight',
+    rubrik: () => 'Ny följare',
     marke: w => (FOLJARE[w && w.followTheme] || 'Guld') + ' · ny följare',
     katalognyckel: w => 'catalog:followeralert:' + (FOLJARE[w && w.followTheme] ? w.followTheme : 'gold'),
     test: 'follower',
@@ -250,7 +250,7 @@
       typ: 'templateGuardianEmblem',
       modell: geModell,
       galler: guld ? ['classic'] : ['sapphire', 'emerald'],
-      rubrik: () => 'Guardian Emblem',
+      rubrik: () => 'Guardian-emblem',
       marke: w => guld ? 'Guld · ' + GE_STEG[geSteg(w)] : GE_MODELL[geModell(w)],
       katalognyckel: w => guld ? 'catalog:guardianemblem:' + geSteg(w) : 'catalog:guardianemblem:model:' + geModell(w),
       test: 'guardian',

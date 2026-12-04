@@ -77,7 +77,7 @@ test('rankingkortens förhandsbilder täcker sin bildyta', { skip, timeout: 2400
     // Miniatyrerna ritas lat när de närmar sig vyn: rulla rankingsektionen förbi.
     await page.evaluate(async () => {
       const sektion = [...document.querySelectorAll('.widget-catalog section')]
-        .find(s => /RANKING · SAMMA/.test(s.textContent));
+        .find(s => /TOPPLISTA · SAMMA/.test(s.textContent));
       const topp = sektion.getBoundingClientRect().top + scrollY, h = sektion.offsetHeight;
       for (let y = topp - 200; y < topp + h; y += 300) { scrollTo(0, y); await new Promise(r => setTimeout(r, 150)); }
       await new Promise(r => setTimeout(r, 1500));

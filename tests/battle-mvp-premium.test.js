@@ -60,7 +60,7 @@ for (const style of PREMIUM) {
 
 test('rubriken raknar ratt antal designer', () => {
   // 7 gamla + 7 ramade + 3 nya. Rubriken sa "7 DESIGNER" trots att rutnatet redan hade 14 knappar.
-  const heading = MEDIA.match(/<h4>BATTLE MVP · (\d+) DESIGNER<\/h4>/);
+  const heading = MEDIA.match(/<h4>MATCHENS MVP · (\d+) DESIGNER<\/h4>/);
   assert.ok(heading, 'hittade ingen rubrik');
   assert.equal(heading[1], '17', `rubriken sager ${heading[1]}`);
 });

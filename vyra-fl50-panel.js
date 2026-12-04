@@ -40,8 +40,8 @@
   // ---- 1. Registerposten (spec 5.9) ---------------------------------------------------------------
   R.definiera({
     typ: 'templateFanLevel50',
-    rubrik: () => 'Fan Level 50',
-    marke: w => 'Milstolpe · ' + (DESIGNNAMN[w.fanl50Design] || DESIGNNAMN.royal),
+    rubrik: () => 'Fannivå 50',
+    marke: w => (DESIGNNAMN[w.fanl50Design] || DESIGNNAMN.royal) + ' · milstolpe',
     katalognyckel: () => 'catalog:fanlevel50:royal',
     test: 'fan50',
     kontroller: [
@@ -49,7 +49,7 @@
       { sektion: 2, typ: 'val', falt: 'fanl50Source', etikett: 'Källa', legacyId: '#fl50Source' },
       // Inmatningen (Hämta från TikTok, Lägg till namn), statusraden och en rad per deltagare (namn och Ta bort).
       { sektion: 2, typ: 'knapp', id: 'fl50Deltagare', etikett: 'Deltagare', legacyId: '#fl50Deltagare' },
-      { sektion: 2, kalla: 'live', typ: 'text', etikett: 'Fans som når Fan Level 50 i sändningen läggs till av sig själva, med namn och profilbild från TikTok.' },
+      { sektion: 2, kalla: 'live', typ: 'text', etikett: 'Fans som når Fannivå 50 i sändningen läggs till av sig själva, med namn och profilbild från TikTok.' },
       // 3 · Storlek och placering. Renderaren sätter z-index, så Lager verkar. Höjden följer bredden (kortets format).
       { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] },
       // 4 · Text: namnet på kortet.

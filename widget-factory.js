@@ -96,17 +96,17 @@
     'spellayout.tema': {
       'fortnite': { label: 'Battle Royale', lista: 136, gifter: 110, mal: 432 },
       'call-of-duty': { label: 'Militär', lista: 119, gifter: 96, mal: 432 },
-      'cyber-cherry': { label: 'Cyber Cherry', lista: 182, gifter: 122, mal: 432 },
-      'emerald-queen': { label: 'Emerald Queen', lista: 187, gifter: 107, mal: 432 },
+      'cyber-cherry': { label: 'Cyberkörsbär', lista: 182, gifter: 122, mal: 432 },
+      'emerald-queen': { label: 'Smaragddrottning', lista: 187, gifter: 107, mal: 432 },
       'gta-v': { label: 'Storstad', lista: 145, gifter: 116, mal: 432 },
-      'ice-pearl': { label: 'Ice Pearl', lista: 134, gifter: 120, mal: 203 },
+      'ice-pearl': { label: 'Ispärla', lista: 134, gifter: 120, mal: 203 },
       'minecraft': { label: 'Pixelvärld', lista: 119, gifter: 99, mal: 203 },
-      'moonlight-silver': { label: 'Moonlight Silver', lista: 179, gifter: 117, mal: 301 },
-      'peach-bloom': { label: 'Peach Bloom', lista: 137, gifter: 121, mal: 181 },
-      'rose-gold': { label: 'Rose Gold', lista: 145, gifter: 123, mal: 211 },
-      'ruby-eclipse': { label: 'Ruby Eclipse', lista: 188, gifter: 108, mal: 432 },
+      'moonlight-silver': { label: 'Månsilver', lista: 179, gifter: 117, mal: 301 },
+      'peach-bloom': { label: 'Persikoblom', lista: 137, gifter: 121, mal: 181 },
+      'rose-gold': { label: 'Roséguld', lista: 145, gifter: 123, mal: 211 },
+      'ruby-eclipse': { label: 'Rubinförmörkelse', lista: 188, gifter: 108, mal: 432 },
       'sakura': { label: 'Sakura', lista: 124, gifter: 136, mal: 259 },
-      'solar-butterfly': { label: 'Solar Butterfly', lista: 152, gifter: 114, mal: 381 }
+      'solar-butterfly': { label: 'Solfjäril', lista: 152, gifter: 114, mal: 381 }
     },
     // ETT KORT PER MODELL (Davids beslut 2026-10-11). Fem samlingskort bar sina modeller som ett val
     // inuti Anpassa (Top Streak Flip 12, Top Gifter Podium 12 HD-ramar + kodad ram, Goal Pro 8,
@@ -119,22 +119,22 @@
     // Crystal, Inferno, Emerald Grove, Neon Circuit, Violet Orchid) togs bort. En sparad widget med
     // någon av dem ritas som Royal Amethyst: playground-widgets.js faller tillbaka på första modellen.
     'pgstreak.model': {
-      'royal-wings': { label: 'Royal Amethyst' }, 'frost-wings': { label: 'Frost Sapphire' },
-      'emerald-wings': { label: 'Emerald Leaf' }, 'neon-wings': { label: 'Neon Crystal' },
-      'rose-wings': { label: 'Rose Pearl' }
+      'royal-wings': { label: 'Kunglig ametist' }, 'frost-wings': { label: 'Frostsafir' },
+      'emerald-wings': { label: 'Smaragdlöv' }, 'neon-wings': { label: 'Neonkristall' },
+      'rose-wings': { label: 'Rosenpärla' }
     },
     'pgpodium.frame': {
       none: { label: 'Kodad ram' },
-      'royal-phoenix': { label: 'Royal Phoenix' }, 'obsidian-dragon': { label: 'Obsidian Dragon' },
-      'gilded-lion': { label: 'Gilded Lion' }, 'frostfire-crown': { label: 'Frostfire Crown' },
-      'diamond-halo': { label: 'Diamond Halo' }, 'midnight-butterfly': { label: 'Midnight Butterfly' },
-      'thunder-warden': { label: 'Thunder Warden' }, 'stellar-emperor': { label: 'Stellar Emperor' },
-      'ocean-oracle': { label: 'Ocean Oracle' }, 'moonlit-sakura': { label: 'Moonlit Sakura' },
-      'celestial-serpent': { label: 'Celestial Serpent' }, 'neon-valkyrie': { label: 'Neon Valkyrie' }
+      'royal-phoenix': { label: 'Kunglig fenix' }, 'obsidian-dragon': { label: 'Obsidiandrake' },
+      'gilded-lion': { label: 'Förgyllt lejon' }, 'frostfire-crown': { label: 'Frosteldskrona' },
+      'diamond-halo': { label: 'Diamantgloria' }, 'midnight-butterfly': { label: 'Midnattsfjäril' },
+      'thunder-warden': { label: 'Åskväktaren' }, 'stellar-emperor': { label: 'Stjärnkejsaren' },
+      'ocean-oracle': { label: 'Havsoraklet' }, 'moonlit-sakura': { label: 'Sakura i månsken' },
+      'celestial-serpent': { label: 'Himmelsk orm' }, 'neon-valkyrie': { label: 'Neonvalkyria' }
     },
     'pggoal.design': {
-      '1': { label: 'Rak bar' }, '2': { label: 'Pill' }, '3': { label: 'Ring' }, '4': { label: 'Mätare' },
-      '5': { label: 'Steg' }, '6': { label: 'Bara siffra' }, '7': { label: 'Stående' }, '8': { label: 'Smal med pil' }, '9': { label: 'Stående pill' }
+      '1': { label: 'Rak stapel' }, '2': { label: 'Kapsel' }, '3': { label: 'Ring' }, '4': { label: 'Mätare' },
+      '5': { label: 'Steg' }, '6': { label: 'Bara siffra' }, '7': { label: 'Stående' }, '8': { label: 'Smal med pil' }, '9': { label: 'Stående kapsel' }
     },
     'likefountain.palette': {
       portal: { label: 'Rosa & lila' }, rainbow: { label: 'Regnbåge' }, neon: { label: 'Neon' },
@@ -148,7 +148,7 @@
       split: { label: 'Tvåtonat hjärta' }, chrome: { label: 'Kromhjärta' }
     },
     'followeralert.theme': {
-      gold: { label: 'Gold', color: '#ffd35d' }, ocean: { label: 'Ocean', color: '#4fc3ff' }, blush: { label: 'Blush', color: '#ff6f9c' }
+      gold: { label: 'Guld', color: '#ffd35d' }, ocean: { label: 'Hav', color: '#4fc3ff' }, blush: { label: 'Rodnad', color: '#ff6f9c' }
     },
     // Short colour tables, verbatim from the catalog they came from.
     // Premiumdesignerna ar en EGEN familj, inte fler rader i topgift.theme ovan: de delar bara
@@ -157,10 +157,10 @@
     // namnet finns.
     // De tre sista katalogsektionerna. Etiketterna ar desamma som knapparna visar, sa tabellen
     // bar nagot mer an att namnet finns - en okand variant kastar med giltiga alternativ i texten.
-    'lastx.design': { card: 'Card', stack: 'Stack', skew: 'Skew', badge: 'Badge',
-      royal: 'Royal Coronation', crownBanner: 'Crown Banner', royalAmethyst: 'Royal Amethyst',
-      iceKing: 'Ice King', neonCyber: 'Neon Cyber', dragonFlame: 'Dragon Flame',
-      angelGold: 'Angel Gold' },
+    'lastx.design': { card: 'Kort', stack: 'Stapel', skew: 'Snett', badge: 'Bricka',
+      royal: 'Kröningen', crownBanner: 'Kronbanderoll', royalAmethyst: 'Kunglig ametist',
+      iceKing: 'Iskungen', neonCyber: 'Neoncyber', dragonFlame: 'Drakflamma',
+      angelGold: 'Ängelguld' },
     'custom.kind': { text: 'templateCustomText', image: 'templateCustomImage',
       video: 'templateCustomVideo' },
     'giftfireworks.motion': { magnetic: 'Magnetic Return', spiral: 'Spiral Recall',
@@ -182,7 +182,7 @@
     //
     // `royal` far ALDRIG tas bort utan att defaulten i premium-final.js (`w.theme||'royal'`) andras
     // i samma andetag — prov P3 i tests/topgift-pension.test.js vaktar det.
-    'topgift.premium': { neon: 'Top Gift · Design 1', royal: 'Top Gift · Design 2', fokus: 'Top Gift · Design 3' },
+    'topgift.premium': { neon: 'Toppgåva · Design 1', royal: 'Toppgåva · Design 2', fokus: 'Toppgåva · Design 3' },
     'topstreak.theme': {"inferno":"#ff671f","neon":"#cf45ff","ice":"#65ddff","royal":"#ffc13b","sakura-rail":"#ff8fc7","cyber-grid":"#3ddcff","storm":"#8fa6ff"},
     // Samma skal som topgift.premium: eget bord, egna defaults. Har bar tabellen accentfargen,
     // som skiljer sig per design.
@@ -190,12 +190,12 @@
       thread: '#e7bc63', chrono: '#9db7d0', chain: '#d2d5da', thermo: '#ff8a36' },
     // Top Streak · Design 1–3 (topstreak-designer.js, David 2026-10-17). Bredden är designens egen.
     'topstreak.design': {
-      1: { label: 'Top Streak · Design 1', width: 210, accent: '#ff4fa3' },
-      2: { label: 'Top Streak · Design 2', width: 276, accent: '#d9a441' },
-      3: { label: 'Top Streak · Design 3', width: 236, accent: '#19d3ff' }
+      1: { label: 'Toppcombo · Design 1', width: 210, accent: '#ff4fa3' },
+      2: { label: 'Toppcombo · Design 2', width: 276, accent: '#d9a441' },
+      3: { label: 'Toppcombo · Design 3', width: 236, accent: '#19d3ff' }
     },
     'topstreak.width': {neon:235,'sakura-rail':235,'cyber-grid':330,storm:310},
-    'ranking.kind': {templateTopCoins:{title:'TOP COINS',icon:'●',label:'Top Coins'},templateTopPoints:{title:'TOP POINTS',icon:'◆',label:'Top Points'}},
+    'ranking.kind': {templateTopCoins:{title:'FLEST MYNT',icon:'●',label:'Flest mynt'},templateTopPoints:{title:'FLEST POÄNG',icon:'◆',label:'Flest poäng'}},
     'heartgoal.theme': {classic:['#ff447d','#ffffff'],dark:['#ff4a1c','#ffe4d9'],emerald:['#37ed8a','#d8ffe9'],galaxy:['#a764ff','#efddff'],golden:['#ffbd2e','#fff1bb'],ice:['#42d8ff','#dff9ff'],neon:['#ff3bc8','#ffffff'],ocean:['#14c8b4','#d6fff9'],sakura:['#ff78b7','#fff0f7'],frost:['#8fd4ff','#eaf8ff'],midnight:['#2f6bff','#dbe5ff'],citrus:['#b8e62e','#f6ffd9']},
     'fanlevel.theme': {gold:['#ff8a20','#ffd36b'],neon:['#ff3ac8','#a74cff'],ice:['#29cfff','#b9f5ff'],emerald:['#35e783','#baffd4'],fire:['#ff3c24','#ffb52d'],sakura:['#ff6fa8','#ffd9e8'],storm:['#6d7bff','#d6dbff'],royal:['#c79bff','#f0e2ff']},
     // The eight layouts from the Fan Level reference board. Theme remains an editor choice;
@@ -205,7 +205,7 @@
     // registret, vilket gjorde att katalogen inte kunde skapa den och provet inte kunde mata den.
     // De sex sista är hjärtmodellerna (fan-hjarta.js, David 2026-11-05): fristående scener med eget
     // guldhjärta som flyger till nivåsiffran. Deras förvalda visningstid står i FAN_HJARTA_VISNING.
-    'fanlevel.layout': {hero:'Hero Card',stack:'Original Fan Stack',heartbeat:'Heartbeat Side',badgereveal:'Fan Badge Reveal',loyalty:'Loyalty Ring',hearts:'Rising Hearts',ribbon:'Welcome Ribbon',duo:'Community Duo',ascend:'Ascend',heartreveal:'Heart Reveal',heartgift:'Hjärtats gåva',goldenstage:'Golden Stage',heartlift:'Heart Lift',luminous:'Luminous'},
+    'fanlevel.layout': {hero:'Hjältekort',stack:'Fanstapel',heartbeat:'Hjärtslag',badgereveal:'Fanmärket',loyalty:'Lojalitetsring',hearts:'Stigande hjärtan',ribbon:'Välkomstband',duo:'Fanduo',ascend:'Uppstigning',heartreveal:'Hjärtat öppnas',heartgift:'Hjärtats gåva',goldenstage:'Guldscenen',heartlift:'Hjärtlyft',luminous:'Lysande'},
     // Fan Level 50 — en milstolpe-tavla. Varje design ar en fardig kort-mall (bakgrundsbild) vars
     // niva ar inbrand; bara fans som natt den nivan visas. Fler mallar (level 40, 100) blir fler
     // rader har. Geometrin (foto/namn/lag) bor i fan-level-50.css, en mall = en uppsattning matt.
@@ -217,30 +217,30 @@
     'guardianemblem.matt': GE_MATT,
     'guardianemblem.step': {1:'Ram',2:'Hjort',3:'Krona',4:'Kungakrona'},
     'guardianemblem.model': {classic:'Guld',sapphire:'Blå kristall',emerald:'Grön aura'},
-    'battlemvp.celebration': {'gold-ribbon':{photo:{left:24,top:28.8,width:53.3,height:53.3},label:'Guldkrona',accent:'#eec875',asset:'gold-ribbon.png',width:280,duration:10,raster:true},'lion-clash':{photo:{left:29.7,top:31.5,width:40.6,height:40.6},label:'Lion Clash',accent:'#eec875',asset:'lion-clash.png',width:320,duration:10,bespoke:'lion-clash'},
-'ram-royal':{label:'Royal',accent:'#ffd76a',asset:'ram/royal-a.webp',width:400,duration:10,bespoke:'rambild',modell:'royal',ramar:{a:'Lejon',b:'Krona',c:'Två lejon',d:'Spira'}},
+    'battlemvp.celebration': {'gold-ribbon':{photo:{left:24,top:28.8,width:53.3,height:53.3},label:'Guldkrona',accent:'#eec875',asset:'gold-ribbon.png',width:280,duration:10,raster:true},'lion-clash':{photo:{left:29.7,top:31.5,width:40.6,height:40.6},label:'Lejonstriden',accent:'#eec875',asset:'lion-clash.png',width:320,duration:10,bespoke:'lion-clash'},
+'ram-royal':{label:'Kunglig',accent:'#ffd76a',asset:'ram/royal-a.webp',width:400,duration:10,bespoke:'rambild',modell:'royal',ramar:{a:'Lejon',b:'Krona',c:'Två lejon',d:'Spira'}},
 'ram-inferno':{label:'Inferno',accent:'#ff8a3c',asset:'ram/inferno-a.webp',width:400,duration:10,bespoke:'rambild',modell:'inferno',ramar:{a:'Fenix',b:'Drake',c:'Horn',d:'Eldsvärd'}},
-'ram-ice':{label:'Ice',accent:'#8fd8ff',asset:'ram/ice-a.webp',width:400,duration:10,bespoke:'rambild',modell:'ice',ramar:{a:'Snöuggla',b:'Isdrake',c:'Snöflinga',d:'Issvärd'}},
+'ram-ice':{label:'Is',accent:'#8fd8ff',asset:'ram/ice-a.webp',width:400,duration:10,bespoke:'rambild',modell:'ice',ramar:{a:'Snöuggla',b:'Isdrake',c:'Snöflinga',d:'Issvärd'}},
 'ram-cyber':{label:'Cyber',accent:'#5cf0ff',asset:'ram/cyber-a.webp',width:400,duration:10,bespoke:'rambild',modell:'cyber',ramar:{a:'Neonvingar',b:'Panter',c:'Sexkant',d:'Ljusspår'}},
 'ram-storm':{label:'Storm',accent:'#6fb6ff',asset:'ram/storm-a.webp',width:400,duration:10,bespoke:'rambild',modell:'storm',ramar:{a:'Örn',b:'Varg',c:'Sköld',d:'Hammare'}},
 'ram-aurora':{label:'Aurora',accent:'#6ff0d0',asset:'ram/aurora-a.webp',width:400,duration:10,bespoke:'rambild',modell:'aurora',ramar:{a:'Fenix',b:'Hjort',c:'Måne',d:'Kristallvinge'}},
-'ram-samurai':{label:'Samurai',accent:'#ff6a4d',asset:'ram/samurai-a.webp',width:400,duration:10,bespoke:'rambild',modell:'samurai',ramar:{a:'Hjälm',b:'Drake',c:'Svärd',d:'Katana'}},coronation:{photo:{left:24.085,top:28.305,width:51.83,height:47.05},label:'Kröningen',accent:'#f5ce70'},wings:{photo:{left:21.93,top:20.815,width:56.14,height:54.23},label:'Vingar',accent:'#cbb4ff'},portal:{photo:{left:24.32,top:20.5,width:51.36,height:49.6},label:'Energiportalen',accent:'#67eff0'},rosegold:{photo:{left:12.44,top:10.29,width:74.16,height:67.94},label:'Roséguld',accent:'#efb6ae'},pearl:{photo:{left:17.705,top:14.75,width:64.59,height:61.4},label:'Pärlvingar',accent:'#f2dcdb'},moon:{photo:{left:16.905,top:13.395,width:72.57,height:65.39},label:'Lavendelmåne',accent:'#c4b4ff'}},
+'ram-samurai':{label:'Samuraj',accent:'#ff6a4d',asset:'ram/samurai-a.webp',width:400,duration:10,bespoke:'rambild',modell:'samurai',ramar:{a:'Hjälm',b:'Drake',c:'Svärd',d:'Katana'}},coronation:{photo:{left:24.085,top:28.305,width:51.83,height:47.05},label:'Kröningen',accent:'#f5ce70'},wings:{photo:{left:21.93,top:20.815,width:56.14,height:54.23},label:'Vingar',accent:'#cbb4ff'},portal:{photo:{left:24.32,top:20.5,width:51.36,height:49.6},label:'Energiportalen',accent:'#67eff0'},rosegold:{photo:{left:12.44,top:10.29,width:74.16,height:67.94},label:'Roséguld',accent:'#efb6ae'},pearl:{photo:{left:17.705,top:14.75,width:64.59,height:61.4},label:'Pärlvingar',accent:'#f2dcdb'},moon:{photo:{left:16.905,top:13.395,width:72.57,height:65.39},label:'Lavendelmåne',accent:'#c4b4ff'}},
     'battlemvp.style': {inferno:'#ff8b16',royal:'#ff8b16',ice:'#52d9ff',cyber:'#cb46ff',storm:'#6d7bff',aurora:'#4fd8c4',samurai:'#ff3355','royal-purple':'#f5cf6b','neon-cyber':'#3ff5ff','diamond-elite':'#e8edf3'},
     'glovesnipe.pack': {koiPearl:['Tjej','#3ecdd6','#e8c37a','ice','koi'],masquerade:['Tjej','#7a1128','#d4af37','fire','masquerade'],pinkPrincess:['Tjej','#ff4fd8','#ffd1f3','neon','luxury'],royalRuby:['Tjej','#c1122f','#f5c96b','fire','luxury'],cloudFox:['Tjej','#f5b942','#7fd8ff','impact','luxury'],neonMiami:['Tjej','#ff3fb4','#3ff4ff','neon','luxury','helbild'],samuraiStorm:['Tjej','#d0102a','#ff9fc0','fire','luxury','helbild'],streetArt:['Tjej','#ff2fb4','#ffd23f','neon','luxury','helbild'],iceFrost:['Tjej','#3fc8ff','#e8f8ff','ice','luxury','helbild'],jungleSpirit:['Tjej','#2fbf5a','#ffc94a','impact','luxury','helbild'],goldenHoliday:['Tjej','#d4202c','#ffd36a','fire','luxury','helbild']},
-    'glovesnipe.detail': {koiPearl:['Koi Pearl Lagoon','🐟','KOI STRIKE'],masquerade:['Masquerade Ball','🎭','MASKED STRIKE'],pinkPrincess:['Pink Princess','💎','PRINCESS STRIKE'],royalRuby:['Royal Ruby','👑','ROYAL STRIKE'],cloudFox:['Cloud Fox','🦊','FOX STRIKE'],neonMiami:['Neon Miami','🌴','MIAMI STRIKE'],samuraiStorm:['Samurai Storm','🌸','SAMURAI STRIKE'],streetArt:['Street Art','🎨','GRAFFITI STRIKE'],iceFrost:['Ice Frost','❄️','FROST STRIKE'],jungleSpirit:['Jungle Spirit','🐯','JUNGLE ROAR'],goldenHoliday:['Golden Holiday','🎁','GIFT BLAST']},
+    'glovesnipe.detail': {koiPearl:['Koilagunen','🐟','KOI-ATTACK'],masquerade:['Maskeradbalen','🎭','MASKERAD ATTACK'],pinkPrincess:['Rosa prinsessa','💎','PRINSESSATTACK'],royalRuby:['Kunglig rubin','👑','KUNGLIG ATTACK'],cloudFox:['Molnräven','🦊','RÄVATTACK'],neonMiami:['Neon Miami','🌴','MIAMI-ATTACK'],samuraiStorm:['Samurajstorm','🌸','SAMURAJATTACK'],streetArt:['Gatukonst','🎨','GRAFFITIATTACK'],iceFrost:['Isfrost','❄️','FROSTATTACK'],jungleSpirit:['Djungelanden','🐯','DJUNGELVRÅL'],goldenHoliday:['Gyllene helg','🎁','GÅVOSMÄLL']},
     // Gift Jar. Till skillnad fran temaregistren ovan bar varje modell bade farg OCH symbol:
     // burken ritas ur dem — accent ar glaset, light ar innehallet, symbol ar markningen.
     'giftjar.model': {
-      lion:{label:'Royal Lion',accent:'#f4c971',light:'#fff0a8',symbol:'♛'},
-      dragon:{label:'Ember Dragon',accent:'#ff9c58',light:'#ffd896',symbol:'◆'},
-      phoenix:{label:'Phoenix Rise',accent:'#ffc4a1',light:'#ffe1ba',symbol:'✦'},
-      panther:{label:'Midnight Panther',accent:'#a0f2d1',light:'#dcfbff',symbol:'◆'},
-      peacock:{label:'Sapphire Peacock',accent:'#8fdded',light:'#f4cb7e',symbol:'✦'}
+      lion:{label:'Kungligt lejon',accent:'#f4c971',light:'#fff0a8',symbol:'♛'},
+      dragon:{label:'Glöddraken',accent:'#ff9c58',light:'#ffd896',symbol:'◆'},
+      phoenix:{label:'Stigande fenix',accent:'#ffc4a1',light:'#ffe1ba',symbol:'✦'},
+      panther:{label:'Midnattspantern',accent:'#a0f2d1',light:'#dcfbff',symbol:'◆'},
+      peacock:{label:'Safirpåfågeln',accent:'#8fdded',light:'#f4cb7e',symbol:'✦'}
     },
     // The frame tables. media.js reads these back through VyraWidgets.variants() for rendering —
     // they are geometry as much as colour, and one copy is the whole point.
-    'topstreak.frame': {'amethyst-heart':{label:'Amethyst Heart',accent:'#c07bff',aspect:0.9143,circle:{left:28.9,top:27.65,width:42.19,height:36.38},plate:{left:16.57,top:70.15,width:66.58,height:16.58}},'crystal-spire':{label:'Crystal Spire',accent:'#b083ff',aspect:0.7871,circle:{left:28.13,top:32.66,width:43.43,height:33.73},plate:{left:12.81,top:72.71,width:77.11,height:14.87}},'gold-wings':{label:'Golden Wings',accent:'#ffc13b',aspect:0.8717,circle:{left:28.85,top:27.29,width:42.3,height:35.73},plate:{left:16.66,top:70.03,width:66.97,height:15.86}},'rose-heart':{label:'Rose Heart',accent:'#ff8fc8',aspect:0.8947,circle:{left:30.68,top:22.04,width:39.81,height:39.33},plate:{left:23.29,top:70.2,width:53.12,height:15.92}},'luna-stars':{label:'Luna Stars',accent:'#ffd57f',aspect:0.7673,circle:{left:25.27,top:25.97,width:50.13,height:36.54},plate:{left:19.89,top:68.68,width:61.88,height:14.82}},'crystal-tiara':{label:'Crystal Tiara',accent:'#b083ff',aspect:0.899,circle:{left:29.56,top:27.64,width:41.18,height:37.99},plate:{left:20.32,top:71.36,width:59.07,height:14.8}},'violet-wings':{label:'Violet Wings',accent:'#a866ff',aspect:0.9644,circle:{left:29.18,top:24.79,width:41.93,height:38.37},plate:{left:15.87,top:67.95,width:68.25,height:17.26}},'star-crown':{label:'Star Crown',accent:'#e8c25a',aspect:0.8042,circle:{left:26.18,top:26.88,width:47.31,height:38.05},plate:{left:15.7,top:70.49,width:71.57,height:15.11}}},
-    'battlemvp.frame': {'gold-crown':{label:'Gold Crown',accent:'#ffc13b',aspect:0.8906,circle:{left:23.98,top:22.92,width:53.8,height:47.92},plate:{left:20.44,top:80.83,width:60.58,height:13.33}},'royal-ribbon':{label:'Royal Ribbon',accent:'#e8c25a',aspect:0.8125,circle:{left:18.74,top:23.04,width:62.51,height:50.79},plate:{left:15.16,top:80.52,width:70.0,height:12.92}},'laurel-star':{label:'Laurel Star',accent:'#ffd166',aspect:0.8229,circle:{left:17.63,top:20.24,width:63.47,height:52.23},plate:{left:13.29,top:83.1,width:73.42,height:12.71}},'dark-wings':{label:'Dark Wings',accent:'#c9d2e0',aspect:0.9728,circle:{left:21.97,top:22.46,width:55.51,height:54.0},plate:{left:17.21,top:81.66,width:66.15,height:14.13}},'dragon-fire':{label:'Dragon Fire',accent:'#ff5230',aspect:0.8639,circle:{left:16.19,top:15.56,width:65.79,height:56.84},plate:{left:13.48,top:78.66,width:73.94,height:15.71}},'nautical-helm':{label:'Nautical Helm',accent:'#d9a05b',aspect:0.8717,circle:{left:20.01,top:16.92,width:59.68,height:52.02},plate:{left:16.76,top:80.37,width:66.79,height:14.66}},'shadow-star':{label:'Shadow Star',accent:'#e8b64d',aspect:0.9124,circle:{left:19.96,top:12.56,width:60.38,height:55.1},plate:{left:15.7,top:80.56,width:68.61,height:11.75}}}
+    'topstreak.frame': {'amethyst-heart':{label:'Ametisthjärta',accent:'#c07bff',aspect:0.9143,circle:{left:28.9,top:27.65,width:42.19,height:36.38},plate:{left:16.57,top:70.15,width:66.58,height:16.58}},'crystal-spire':{label:'Kristallspira',accent:'#b083ff',aspect:0.7871,circle:{left:28.13,top:32.66,width:43.43,height:33.73},plate:{left:12.81,top:72.71,width:77.11,height:14.87}},'gold-wings':{label:'Guldvingar',accent:'#ffc13b',aspect:0.8717,circle:{left:28.85,top:27.29,width:42.3,height:35.73},plate:{left:16.66,top:70.03,width:66.97,height:15.86}},'rose-heart':{label:'Roshjärta',accent:'#ff8fc8',aspect:0.8947,circle:{left:30.68,top:22.04,width:39.81,height:39.33},plate:{left:23.29,top:70.2,width:53.12,height:15.92}},'luna-stars':{label:'Månstjärnor',accent:'#ffd57f',aspect:0.7673,circle:{left:25.27,top:25.97,width:50.13,height:36.54},plate:{left:19.89,top:68.68,width:61.88,height:14.82}},'crystal-tiara':{label:'Kristalltiara',accent:'#b083ff',aspect:0.899,circle:{left:29.56,top:27.64,width:41.18,height:37.99},plate:{left:20.32,top:71.36,width:59.07,height:14.8}},'violet-wings':{label:'Violetta vingar',accent:'#a866ff',aspect:0.9644,circle:{left:29.18,top:24.79,width:41.93,height:38.37},plate:{left:15.87,top:67.95,width:68.25,height:17.26}},'star-crown':{label:'Stjärnkrona',accent:'#e8c25a',aspect:0.8042,circle:{left:26.18,top:26.88,width:47.31,height:38.05},plate:{left:15.7,top:70.49,width:71.57,height:15.11}}},
+    'battlemvp.frame': {'gold-crown':{label:'Guldkronan',accent:'#ffc13b',aspect:0.8906,circle:{left:23.98,top:22.92,width:53.8,height:47.92},plate:{left:20.44,top:80.83,width:60.58,height:13.33}},'royal-ribbon':{label:'Kungligt band',accent:'#e8c25a',aspect:0.8125,circle:{left:18.74,top:23.04,width:62.51,height:50.79},plate:{left:15.16,top:80.52,width:70.0,height:12.92}},'laurel-star':{label:'Lagerstjärna',accent:'#ffd166',aspect:0.8229,circle:{left:17.63,top:20.24,width:63.47,height:52.23},plate:{left:13.29,top:83.1,width:73.42,height:12.71}},'dark-wings':{label:'Mörka vingar',accent:'#c9d2e0',aspect:0.9728,circle:{left:21.97,top:22.46,width:55.51,height:54.0},plate:{left:17.21,top:81.66,width:66.15,height:14.13}},'dragon-fire':{label:'Drakeld',accent:'#ff5230',aspect:0.8639,circle:{left:16.19,top:15.56,width:65.79,height:56.84},plate:{left:13.48,top:78.66,width:73.94,height:15.71}},'nautical-helm':{label:'Skeppsratten',accent:'#d9a05b',aspect:0.8717,circle:{left:20.01,top:16.92,width:59.68,height:52.02},plate:{left:16.76,top:80.37,width:66.79,height:14.66}},'shadow-star':{label:'Skuggstjärna',accent:'#e8b64d',aspect:0.9124,circle:{left:19.96,top:12.56,width:60.38,height:55.1},plate:{left:15.7,top:80.56,width:68.61,height:11.75}}}
   };
 
   // Tables are the production source; nothing registers them from outside, so create() works the
@@ -310,16 +310,16 @@
     kameraram: { type: 'templateSpelram', x: 0, y: 0, width: 432, layer: 2, title: 'Kameraram' },
     spelram:   { type: 'templateSpelram', x: 0, y: 236, width: 432, layer: 2, title: 'Spelram' },
     lista:     { type: 'templateTopLike', x: 10, y: 16, width: 136, layer: 6, title: 'Topplista',
-                 templateTitle: 'TOP LIKES', likeCount: 5, useLiveData: true, rankingCycle: true,
+                 templateTitle: 'FLEST HJÄRTAN', likeCount: 5, useLiveData: true, rankingCycle: true,
                  cycleLikes: true, cycleCoins: true, cyclePoints: true, cycleSeconds: 6 },
-    gifter:    { type: 'templateTopGift', x: 312, y: 34, width: 110, layer: 6, title: 'Top Gifter',
-                 templateTitle: 'TOP GIFTER', theme: 'royal', dataName: '@StreamQueen', dataValue: '44 999' },
+    gifter:    { type: 'templateTopGift', x: 312, y: 34, width: 110, layer: 6, title: 'Toppgivare',
+                 templateTitle: 'TOPPGIVARE', theme: 'royal', dataName: '@StreamQueen', dataValue: '44 999' },
     mal:       { type: 'templateSocialGoal', x: 0, y: 214, width: 432, layer: 6, title: 'Följarmål',
                  goalKind: 'follows', goalTitle: 'FÖLJARE', goalCurrent: 0, goalTarget: 1000 },
-    kampanj4:  { type: 'templateGiftCampaign', x: 36, y: 492, width: 360, layer: 6, title: 'Gift Campaign',
-                 templateTitle: 'GIFT CAMPAIGN', giftCount: 4 },
-    kampanj6:  { type: 'templateGiftCampaign', x: 16, y: 496, width: 400, layer: 6, title: 'Gift Campaign',
-                 templateTitle: 'GIFT CAMPAIGN', giftCount: 6 }
+    kampanj4:  { type: 'templateGiftCampaign', x: 36, y: 492, width: 360, layer: 6, title: 'Gåvokampanj',
+                 templateTitle: 'GÅVOKAMPANJ', giftCount: 4 },
+    kampanj6:  { type: 'templateGiftCampaign', x: 16, y: 496, width: 400, layer: 6, title: 'Gåvokampanj',
+                 templateTitle: 'GÅVOKAMPANJ', giftCount: 6 }
   };
 
   const BUILD = {
@@ -336,7 +336,7 @@
     },
 
     'topgift': () => ({
-      type: 'templateTopGift', x: 70, y: 180, width: 280, title: 'VYRA Top Gift', value: '',
+      type: 'templateTopGift', x: 70, y: 180, width: 280, title: 'VYRA Toppgåva', value: '',
       dataName: '@StreamQueen', dataValue: '44 999', accent: '#ff9d28', dataColor: '#ffffff',
       valueColor: '#ff9d28', dataSize: 18, showDataValue: true
     }),
@@ -349,7 +349,7 @@
       // forhandsbilden och den fristaende lanken samma matt.
       type: 'templateLastX', x: ['crownBanner','royalAmethyst','iceKing','neonCyber','dragonFlame','angelGold'].includes(v.design) ? 16 : 0, y: 80,
       width: ['crownBanner','royalAmethyst','iceKing','neonCyber','dragonFlame','angelGold'].includes(v.design) ? 400 : 432,
-      title: 'Last-X Alerts',
+      title: 'Senaste händelsen',
       lastXType: 'all', lastXDesign: v.design, lastXEntrance: 'slide-left', followDuration: 5
     }),
     // Text har egen bredd och en starttext; bild och video delar allt utom hojden. Formen ar
@@ -366,7 +366,7 @@
     'giftfireworks.motion': v => ({
       // y 950 lag helt nedanfor 768-duken och x 80 + 360 gick 8 px forbi hogerkanten (F02). Samma
       // start som temanycklarna nedan: centrerad, 36 px pa var sida.
-      type: 'templateGiftFireworks', x: 36, y: 120, width: 360, title: 'Gift Fireworks',
+      type: 'templateGiftFireworks', x: 36, y: 120, width: 360, title: 'Gåvofyrverkeri',
       fwMotion: v.motion, fwMin: 1, fwSpeed: 0.6, fwDuration: 5, fwGiftSize: 110,
       fwExplosion: 100, fwDensity: 70, fwColor: '#ff4fa3', fwColor2: '#ffd45b', fwSound: true
     }),
@@ -375,7 +375,7 @@
     // (samma 6:5 som motorn ritar i), centrerad med 36 px på var sida - en bra START; sedan
     // 2026-09-26 får användaren göra den större och dra den delvis utanför.
     'giftfireworks.theme': v => ({
-      type: 'templateGiftFireworks', x: 36, y: 120, width: 360, title: 'Gift Fireworks · '+v.label,
+      type: 'templateGiftFireworks', x: 36, y: 120, width: 360, title: 'Gåvofyrverkeri · '+v.label,
       fwTheme: v.theme, fwMotion: v.motion, fwMin: 1, fwSpeed: 0.6, fwDuration: 5, fwGiftSize: 110,
       fwExplosion: 100, fwDensity: 70, fwColor: v.primary, fwColor2: v.secondary, fwSound: true,
       ...(v.theme==='supernova'?{fwNovaStyle:'classic'}:{})
@@ -386,24 +386,24 @@
     // tabellen 'giftfireworks.theme': de sex där är duksteman med gemensam panel och gemensam motor.
     // Stående ruta 360 x 640 som animationen; y 64 centrerar den i 768-duken.
     'giftfireworks.november': () => ({
-      type: 'templateGiftFireworks', x: 36, y: 64, width: 360, title: 'Gift Fireworks · November',
+      type: 'templateGiftFireworks', x: 36, y: 64, width: 360, title: 'Gåvofyrverkeri · November',
       fwTheme: 'november', fwNovaStyle: 'classic', fwMin: 1, fwSound: true
     }),
     // Gift Bubbles - systerwidget. En design; storleken foljer combo + gbSize-valjaren.
     'giftbubbles': () => ({
-      type: 'templateGiftBubbles', x: 36, y: 120, width: 320, title: 'Gift Bubbles',
+      type: 'templateGiftBubbles', x: 36, y: 120, width: 320, title: 'Gåvobubblor',
       gbSize: 'm', gbMin: 1, gbGiftIn: true, gbHearts: true, gbShowCombo: true, gbDuration: 5
     }),
     // Playground-widgetar (2026-10): Top Gifter Podium, Top Streak Flip och Goal Pro. Egen renderare i
     // playground-widgets.js; designval och färger ligger i pg-objektet och fylls från standardvärdena där.
     // Med modell i nyckeln forvaljs den i pg (samma falt som Anpassa skriver); utan modell ar
     // widgeten exakt den gamla — pg tomt, titeln utan tillagg.
-    'pgpodium': v => ({ type: 'templatePgPodium', x: 26, y: 90, width: 380, title: v.frame ? 'Top Gifter Podium · ' + v.frame.label : 'Top Gifter Podium', pg: v.frame ? { frameImg: v.frameId } : {} }),
-    'pgstreak': v => ({ type: 'templatePgStreak', x: 66, y: 90, width: 300, title: v.model ? 'Top Streak Flip · ' + v.model.label : 'Top Streak Flip', pg: v.model ? { x: { model: v.modelId } } : {} }),
-    'pggoal': v => ({ type: 'templatePgGoal', x: 26, y: 90, width: 380, title: v.design ? 'Goal Pro · ' + v.design.label : 'Goal Pro', pg: v.design ? { x: { design: v.designId } } : {} }),
+    'pgpodium': v => ({ type: 'templatePgPodium', x: 26, y: 90, width: 380, title: v.frame ? 'Givarpallen · ' + v.frame.label : 'Givarpallen', pg: v.frame ? { frameImg: v.frameId } : {} }),
+    'pgstreak': v => ({ type: 'templatePgStreak', x: 66, y: 90, width: 300, title: v.model ? 'Toppcombo · vändkort · ' + v.model.label : 'Toppcombo · vändkort', pg: v.model ? { x: { model: v.modelId } } : {} }),
+    'pggoal': v => ({ type: 'templatePgGoal', x: 26, y: 90, width: 380, title: v.design ? 'Mål Pro · ' + v.design.label : 'Mål Pro', pg: v.design ? { x: { design: v.designId } } : {} }),
     // Heart Fireworks - modell 2. Skotten formar hjartan; guldskott vid hogre combo.
     'heartfireworks': () => ({
-      type: 'templateHeartFireworks', x: 36, y: 120, width: 320, title: 'Heart Fireworks',
+      type: 'templateHeartFireworks', x: 36, y: 120, width: 320, title: 'Hjärtfyrverkeri',
       hfMin: 1, hfGold: true, hfShowCombo: true, hfDuration: 6
     }),
     // Boxgame-klocka (boxgame-klocka.js): rondtimer, 5 minuter, står still tills streamern startar.
@@ -458,7 +458,7 @@
       emStart: 50, emLikes: 1, emGavor: 0.5, emDelning: 5, emFoljare: 5, emChatt: 0, emChattPaus: 10, emTomning: 6
     }),
     'viewershowcase': v => ({
-      type: 'templateViewerShowcase', x: 66, y: 110, width: 300, title: 'Viewer Showcase · ' + v.label,
+      type: 'templateViewerShowcase', x: 66, y: 110, width: 300, title: 'Tittarfokus · ' + v.label,
       vsDesign: v.design, vsRubrik: 'VÄLKOMMEN', vsMeddelande: 'Kul att du är här!', vsSek: 8
     }),
     // Hjärtan & moln (hjartmoln.js): en transparent 9:16-effekt över hela duken (432 × 768) som
@@ -470,7 +470,7 @@
     }),
     // Social-alert (social-alert.js): växlar mellan streamerns sociala konton. Två designer.
     'socialalert': v => ({
-      type: 'templateSocialAlert', x: 40, y: 80, width: 260, title: 'Social-alert',
+      type: 'templateSocialAlert', x: 40, y: 80, width: 260, title: 'Sociala konton',
       saDesign: v.design, saSekunder: 5, saRotera: true, saStart: 0, saIndex: 0,
       saKonton: [
         { id: 'k1', plattform: 'Instagram', namn: '@dittnamn', lank: '', aktiv: true },
@@ -479,8 +479,8 @@
       ]
     }),
     'topgift.premium': v => ({
-      type: 'templateTopGift', theme: v.theme, x: 70, y: 140, width: 340, title: 'Top Gifter',
-      templateTitle: 'TOP GIFTER', dataName: '@StreamQueen', dataValue: '44 999',
+      type: 'templateTopGift', theme: v.theme, x: 70, y: 140, width: 340, title: 'Toppgivare',
+      templateTitle: 'TOPPGIVARE', dataName: '@StreamQueen', dataValue: '44 999',
       accent: '#d9a441', giftSize: 110, dataSize: 20, topGiftFlipSpeed: 1, topGiftGlow: 55,
       // Design 3 (fokus) är ljusblått glas. Färg 2 har inget fält här: standardvärdet ligger i
       // topgift-designer.js, så att royal och neon sparas exakt som knappen byggde dem förut.
@@ -491,31 +491,31 @@
     }),
     'topstreak.premium': v => ({
       type: 'templateTopStreak', streakTheme: v.theme, x: 65, y: 170, width: 520,
-      title: 'Top Streak', templateTitle: 'TOP STREAK', dataName: '@StreamQueen', dataValue: 18,
+      title: 'Toppcombo', templateTitle: 'TOPPCOMBO', dataName: '@StreamQueen', dataValue: 18,
       accent: v.accent, giftSize: 64, streakSpeed: 1, streakGlow: 50
     }),
 
     'topstreak': () => ({
-      type: 'templateTopStreak', x: 76, y: 180, width: 280, title: 'Top Streak',
-      templateTitle: 'TOP STREAK', dataName: '@StreamQueen', dataValue: 18, accent: '#22d3ee',
+      type: 'templateTopStreak', x: 76, y: 180, width: 280, title: 'Toppcombo',
+      templateTitle: 'TOPPCOMBO', dataName: '@StreamQueen', dataValue: 18, accent: '#22d3ee',
       dataColor: '#fff', giftSize: 110, streakSpeed: 1, streakGlow: 45
     }),
     'topstreak.theme': v => ({
       type: 'templateTopStreak', streakTheme: v.theme, x: 65, y: 220, width: v.width,
-      title: 'Top Streak', templateTitle: 'TOP STREAK', dataName: '@StreamQueen', dataValue: 18,
+      title: 'Toppcombo', templateTitle: 'TOPPCOMBO', dataName: '@StreamQueen', dataValue: 18,
       accent: v.accent, dataColor: '#fff'
     }),
     // Samma grund som Clean Flip (createCleanStreak i approved-rankings.js): demonamnet MAYA, streak 18,
     // ingen bakgrund. streakDesign väljer renderaren; Design 3 börjar i stilen Is.
     'topstreak.design': v => ({
       type: 'templateTopStreak', streakTheme: 'approved-clean', streakFrame: null, streakDesign: v.n,
-      x: 76, y: 180, width: v.design.width, title: v.design.label, templateTitle: 'TOP STREAK',
+      x: 76, y: 180, width: v.design.width, title: v.design.label, templateTitle: 'TOPPCOMBO',
       dataName: 'MAYA', dataValue: 18, showBackground: false, accent: v.design.accent,
       ...(v.n === 1 ? { streakFlipSeconds: 7 } : {}), ...(v.n === 3 ? { streakStil: 'is', accent2: '#1f6bff' } : {})
     }),
     'topstreak.frame': v => ({
       type: 'templateTopStreak', streakFrame: v.frame, x: 65, y: 180, width: 300,
-      title: 'Top Streak', templateTitle: 'TOP STREAK', dataName: '@StreamQueen', dataValue: 18,
+      title: 'Toppcombo', templateTitle: 'TOPPCOMBO', dataName: '@StreamQueen', dataValue: 18,
       accent: v.accent, dataColor: '#fff'
     }),
 
@@ -525,8 +525,8 @@
     'toplike.theme': v => {
       if (TOPLIKE_PENSION[v.theme]) v = { ...v, theme: TOPLIKE_PENSION[v.theme] };
       const w = {
-        type: 'templateTopLike', x: 70, y: 100, width: 220, title: 'Top Likes',
-        templateTitle: 'TOP LIKES', likeCount: 5, likeTheme: v.theme, likePosition: 'left',
+        type: 'templateTopLike', x: 70, y: 100, width: 220, title: 'Flest hjärtan',
+        templateTitle: 'FLEST HJÄRTAN', likeCount: 5, likeTheme: v.theme, likePosition: 'left',
         accent: '#ff4da6'
       };
       // DE FYRA GODKANDA SKINNEN (approved-rankings.js) LASER `skin`, INTE likeTheme. Uppmatt
@@ -541,7 +541,7 @@
       }
       if (RAD_DESIGNER.has(v.theme)) w.x = RAD_X;
       // NEONRAMAR (toplike-ljusring.js): det David valde på lekplatsen 2026-11-10. Rubriken syns, topp 3 på pall.
-      if (v.theme === 'ljusring') Object.assign(w, { showTitle: true, templateTitle: 'TOP LIKE', likeCount: 3, profileFrame: 'none', x: 40, width: 350,
+      if (v.theme === 'ljusring') Object.assign(w, { showTitle: true, templateTitle: 'FLEST HJÄRTAN', likeCount: 3, profileFrame: 'none', x: 40, width: 350,
         tlnLage: NEONRAM_LAGEN.has(v.lage) ? v.lage : 'pall', tlnRam: 'bla', tlnForm: 'rund', tlnLevande: 'ljus', tlnGlans: 'glans', tlnNamnstil: 'skugga' });
       if (v.theme === 'ljusring' && NEONRAM_SIDA[v.lage]) Object.assign(w, NEONRAM_SIDA[v.lage]);
       return w;
@@ -573,8 +573,8 @@
     },
 
     'heartgoal.theme': v => ({
-      type: 'templateHeartGoal', x: 80, y: 120, width: 310, title: 'Heart Me Goal',
-      templateTitle: 'HEART ME GOAL', heartCurrent: 0, heartTarget: 50, heartTheme: v.theme,
+      type: 'templateHeartGoal', x: 80, y: 120, width: 310, title: 'Heart Me-mål',
+      templateTitle: 'HEART ME-MÅL', heartCurrent: 0, heartTarget: 50, heartTheme: v.theme,
       heartColor: v.color, heartTextColor: '#ffffff', heartNumberColor: v.color
     }),
     // De nio goal-motion-designerna (#525) far samma matt har som katalogknappen i goal-motion.js
@@ -590,16 +590,16 @@
       // bred av 313 (följar-/diamanttornen 186/192), så vid 130 såg det bredast ut av de tre. Samma
       // tal som DESIGNS i goal-motion.js, så katalogknapp och fabrik ger samma widget.
       ...(v.model === 'heart-tower' ? { width: 100 } : {}),
-      title: ({likes:'Like Goal',diamonds:'Diamond Goal'})[v.kind] || 'Follower Goal',
-      goalTitle: ({likes:'LIKE GOAL',diamonds:'DIAMOND GOAL'})[v.kind] || 'FOLLOWER GOAL',
+      title: ({likes:'Hjärtmål',diamonds:'Diamantmål'})[v.kind] || 'Följarmål',
+      goalTitle: ({likes:'HJÄRTMÅL',diamonds:'DIAMANTMÅL'})[v.kind] || 'FÖLJARMÅL',
       goalCurrent: 0, goalTarget: 1000, goalModel: v.model, goalOrientation: v.orientation,
       goalColor: ({1:'#ff4f9f',2:'#ff82c8',3:'#49c8ff',4:'#4d8dff','pulse-rail':'#b629ff','pulse-tower':'#b629ff','prism-core':'#38d9ff','prism-spine':'#38d9ff','signal-ribbon':'#ff3d91','heart-column':'#ff3d91'})[v.model] || '#b629ff',
       goalColor2: ({1:'#ffb1dc',2:'#9d4dff',3:'#d9f6ff',4:'#67dcff','pulse-rail':'#20d9ff','pulse-tower':'#20d9ff','prism-core':'#8768ff','prism-spine':'#8768ff','signal-ribbon':'#ff765e','heart-column':'#ff765e'})[v.model] || '#20d9ff'
     }),
 
     'fanlevel.theme': v => ({
-      type: 'templateFanLevel', x: 100, y: 80, width: 260, title: 'Fan Level Up',
-      fanHeadline: 'LEVEL UP', fanLevelLabel: 'FAN LEVEL', fanLevel: 12, fanName: 'HeartRiser',
+      type: 'templateFanLevel', x: 100, y: 80, width: 260, title: 'Ny fannivå',
+      fanHeadline: 'NY NIVÅ', fanLevelLabel: 'FANNIVÅ', fanLevel: 12, fanName: 'HeartRiser',
       fanMessage: 'Fan level up!', fanTheme: v.theme, fanColor: v.color, fanLight: v.light,
       // Lådan står absolut på x/y. Utan markeringen mäter guardian-emblem-models.js (migreraPlats)
       // om en sparad heartbeat låg i flödet (före 2026-10-20) och flyttar x/y dit den syntes.
@@ -608,7 +608,7 @@
     'fanlevel.layout': v => ({
       type: 'templateFanLevel', x: 100, y: 80, width: FAN_HJARTA_VISNING[v.layout] ? 300 : v.layout === 'heartbeat' || v.layout === 'duo' ? 300 : 260,
       ...(FAN_HJARTA_VISNING[v.layout] ? { fanDuration: FAN_HJARTA_VISNING[v.layout] } : {}),
-      title: 'Fan Level Up', fanHeadline: 'FAN LEVEL UP', fanLevelLabel: 'LV.', fanLevel: 12,
+      title: 'Ny fannivå', fanHeadline: 'NY FANNIVÅ', fanLevelLabel: 'LV.', fanLevel: 12,
       fanName: 'HeartRiser', fanMessage: 'TROGEN SUPPORTER', fanTheme: 'gold',
       fanColor: '#ff8a20', fanLight: '#ffd36b', fanLayout: v.layout,
       levelPlacering: 'absolut'
@@ -617,8 +617,8 @@
     // fan-level-50-session.js; fanl50Manual ar den handtaggade listan som SPARAS. fanl50Source
     // 'both' = auto (live) + manuellt. Team ar ett konfigfalt (TikTok skickar inget lagnamn).
     'fanlevel50.design': v => ({
-      type: 'templateFanLevel50', x: 100, y: 80, width: 300, title: 'Fan Level 50',
-      fanl50Design: v.design, fanl50Team: 'FANCLUB', fanl50Mode: 'band',
+      type: 'templateFanLevel50', x: 100, y: 80, width: 300, title: 'Fannivå 50',
+      fanl50Design: v.design, fanl50Team: 'FANKLUBB', fanl50Mode: 'band',
       fanl50Interval: 6, fanl50Source: 'both', fanl50Manual: []
     }),
     // Guardian Emblem. Bredden ar 400 i VARJE steg — det ar familjens format, inte en installning
@@ -630,7 +630,7 @@
       // arver lage och matt harifran.
       type: 'templateGuardianEmblem', x: (432 - GE_MATT[v.step][0]) / 2, y: 80,
       width: GE_MATT[v.step][0], height: GE_MATT[v.step][1],
-      title: 'Guardian Emblem', guardianStep: Number(v.step),
+      title: 'Guardian-emblem', guardianStep: Number(v.step),
       // 'auto' som default: en streamer som inte rort valet ska fa sitt eget sprak, inte vart.
       guardianLang: 'auto', guardianShowUsername: true, guardianCustomText: '',
       guardianUsername: '@Guardian',
@@ -640,11 +640,11 @@
     }),
     'guardianemblem.model': v => Object.assign(BUILD['guardianemblem.step']({step:4}), {
       guardianModel: v.model,
-      title: v.model === 'classic' ? 'Guardian Emblem' : 'Guardian · ' + TABLES['guardianemblem.model'][v.model]
+      title: v.model === 'classic' ? 'Guardian-emblem' : 'Guardian · ' + TABLES['guardianemblem.model'][v.model]
     }),
     'gifterlevel.layout': v => ({
-      type: 'templateGifterLevel', x: 100, y: 70, width: 270, title: 'Gifter Level Up',
-      gifterHeadline: 'LEVEL UP', gifterLabel: 'GIFTER LEVEL', gifterLevel: 15,
+      type: 'templateGifterLevel', x: 100, y: 70, width: 270, title: 'Ny gåvonivå',
+      gifterHeadline: 'NY NIVÅ', gifterLabel: 'GÅVONIVÅ', gifterLevel: 15,
       gifterName: 'ThunderGifter', gifterMessage: 'NY NIVÅ UPPLÅST', gifterLayout: v.layout,
       gifterColor: '#9965ff', gifterLight: '#e2d6ff',
       // Se fanlevel.theme: orbitlevel låg i flödet före 2026-10-20.
@@ -653,7 +653,7 @@
     // Med tema i nyckeln satts followTheme + temats farg (samma som panelens temaval skriver).
     // Basnyckeln ger exakt det gamla objektet, utan followTheme — snapshotprovet jamfor det.
     'followeralert': v => Object.assign({
-      type: 'templateFollowerAlert', x: 100, y: 80, width: 300, title: v.theme ? 'New Follower Alert · ' + v.theme.label : 'New Follower Alert',
+      type: 'templateFollowerAlert', x: 100, y: 80, width: 300, title: v.theme ? 'Ny följare · ' + v.theme.label : 'Ny följare',
       followLabel: 'NY FÖLJARE', followName: 'Aurora Vale', followMessage: 'TAR SCENEN',
       followColor: v.theme ? v.theme.color : '#ffd35d', followDuration: 6
     }, v.theme ? { followTheme: v.themeId } : {}),
@@ -677,7 +677,7 @@
     // aldre har ingen entre alls och behaller sin 7-sekundersvisning oforandrad.
     'battlemvp.style': v => ({
       type: 'templateBattleMvp', x: 100, y: 90,
-      width: PREMIUM_MVP_STYLES.has(v.style) ? 300 : 240, title: 'Battle MVP',
+      width: PREMIUM_MVP_STYLES.has(v.style) ? 300 : 240, title: 'Matchens MVP',
       mvpLabel: 'MVP', mvpName: 'TestAlpha', mvpScore: 1500, mvpStyle: v.style,
       // NAMNET PA, som for ramarna. Fram till 2026-09-03 stod det `false` har, och de tio
       // stilmodellerna visade darfor bara ordet MVP — aldrig vem som faktiskt vann. Skillnaden
@@ -699,7 +699,7 @@
       ...(v.bespoke === 'rambild' ? { mvpRam: 'a' } : {})
     }),
     'battlemvp.frame': v => ({
-      type: 'templateBattleMvp', mvpFrame: v.frame, x: 100, y: 90, width: 300, title: 'Battle MVP',
+      type: 'templateBattleMvp', mvpFrame: v.frame, x: 100, y: 90, width: 300, title: 'Matchens MVP',
       mvpLabel: 'MVP', mvpName: 'TestAlpha', mvpScore: 1500, mvpLabelSize: 18, mvpNameSize: 14,
       mvpShowLabel: true, mvpShowName: true, mvpShowCoins: false,
       mvpColor: v.accent, mvpColor2: '#ffe239', mvpDuration: 10
@@ -724,12 +724,12 @@
     // PORTALEN: 360 bred ger 640 hög (designens 9:16), och x/y lägger hela fontänen på duken.
     'likefountain.portal': v => ({
       type: 'templateLikeFountain', fountainDesign: 'portal', x: 36, y: 64, width: 360,
-      title: v.hjarta ? 'Like Fountain · ' + v.hjarta.label : v.palette ? 'Like Fountain · Portal · ' + v.palette.label : 'Like Fountain · Portal',
+      title: v.hjarta ? 'Hjärtfontän · ' + v.hjarta.label : v.palette ? 'Hjärtfontän · Portal · ' + v.palette.label : 'Hjärtfontän · Portal',
       fountainPalette: v.paletteId || 'portal', fountainPerLike: 6,
       fountainAvatarHearts: true, fountainPopEvery: 0, fountainHeartStyle: v.hjartaId || 'glass'
     }),
     'likefountain': () => ({
-      type: 'templateLikeFountain', x: 6, y: 150, width: 420, title: 'Like Fountain',
+      type: 'templateLikeFountain', x: 6, y: 150, width: 420, title: 'Hjärtfontän',
       fountainCount: 18, fountainSize: 32, fountainSpeed: 6, fountainHeight: 600,
       fountainColor: '#ff3c88', fountainColor2: '#b94cff'
     }),
@@ -740,8 +740,8 @@
     'giftcampaign.theme': v => GCM_BREDD[v.theme] ? ({
       type: 'templateGiftCampaign',
       x: Math.round((432 - GCM_BREDD[v.theme][v.orientation]) / 2), y: 110,
-      width: GCM_BREDD[v.theme][v.orientation], title: 'Gift Campaign',
-      templateTitle: 'GIFT CAMPAIGN', campaignSubtitle: '',
+      width: GCM_BREDD[v.theme][v.orientation], title: 'Gåvokampanj',
+      templateTitle: 'GÅVOKAMPANJ', campaignSubtitle: '',
       campaignTheme: v.theme, campaignOrientation: v.orientation,
       giftCount: v.theme === 'guldrad' || v.theme === 'neonrad' ? 5 : 6, accent: '#e8c17d'
     }) : ({
@@ -750,9 +750,9 @@
       // behaller 430 och centreras. Staende ar oforandrade.
       type: 'templateGiftCampaign',
       x: v.orientation === 'portrait' ? 70 : ['gold','platinum','emerald'].includes(v.theme) ? 0 : 1, y: 110,
-      width: ['gold','platinum','emerald'].includes(v.theme) ? (v.orientation === 'portrait' ? 245 : 432) : (v.orientation === 'portrait' ? 260 : 430), title: 'Gift Campaign',
-      templateTitle: 'GIFT CAMPAIGN',
-      campaignSubtitle: ['gold','platinum','emerald'].includes(v.theme) ? 'Hjälp oss nå kvällens mål' : v.theme === 'crystal-garden' ? 'GROW THE CRYSTAL GARDEN' : 'PUSH THE EVENT',
+      width: ['gold','platinum','emerald'].includes(v.theme) ? (v.orientation === 'portrait' ? 245 : 432) : (v.orientation === 'portrait' ? 260 : 430), title: 'Gåvokampanj',
+      templateTitle: 'GÅVOKAMPANJ',
+      campaignSubtitle: ['gold','platinum','emerald'].includes(v.theme) ? 'Hjälp oss nå kvällens mål' : v.theme === 'crystal-garden' ? 'LÅT KRISTALLTRÄDGÅRDEN VÄXA' : 'HJÄLP OSS I MÅL',
       ...(['gold','platinum','emerald'].includes(v.theme) ? { campaignMotion: 'lift', campaignDirection: -1, campaignSound: false, campaignVolume: 30 } : {}),
       campaignTheme: v.theme,
       campaignOrientation: v.orientation,
@@ -762,7 +762,7 @@
     // media.js, aldrig pa widgetobjektet. Skrevs det hit hamnade varje gava i den sparade
     // layouten — se docs/tech-debt.md punkt 3, skulden som inte ska aterskapas.
     'giftjar.model': v => ({
-      type: 'templateGiftJar', x: 90, y: 150, width: 250, title: v.label ? 'Gift Jar · ' + v.label : 'Gift Jar',  // B-034: mallnamnet bär modellen
+      type: 'templateGiftJar', x: 90, y: 150, width: 250, title: v.label ? 'Gåvoburk · ' + v.label : 'Gåvoburk',  // B-034: mallnamnet bär modellen
       jarModel: v.model, jarAccent: v.accent, jarLight: v.light, jarSymbol: v.symbol,
       jarCount: 0, jarCapacity: 50, jarShowCounter: false, jarAutoResetMs: 0
     })
@@ -798,7 +798,7 @@
     },
     'topstreak': parts => {
       if (!parts.length) return ['topstreak', {}];
-      if (parts[0] === 'design') return ['topstreak.design', { n: Number(parts[1]), design: pick('topstreak.design', parts[1], 'Top Streak-design') }];
+      if (parts[0] === 'design') return ['topstreak.design', { n: Number(parts[1]), design: pick('topstreak.design', parts[1], 'Toppcombo-design') }];
       if (parts[0] === 'frame') return ['topstreak.frame', { frame: parts[1], accent: pick('topstreak.frame', parts[1], 'streakram').accent }];
       if (parts[0] === 'premium') return ['topstreak.premium', { theme: parts[1], accent: pick('topstreak.premium', parts[1], 'premiumdesign') }];
       return ['topstreak.theme', { theme: parts[0], accent: pick('topstreak.theme', parts[0], 'streaktema'), width: table('topstreak.width')[parts[0]] || 310 }];
@@ -838,7 +838,7 @@
     },
     'fanlevel50': parts => {
       if (!parts[0]) throw new Error('catalog:fanlevel50 kräver en design');
-      pick('fanlevel50.design', parts[0], 'Fan Level 50-design');
+      pick('fanlevel50.design', parts[0], 'Fannivå 50-design');
       return ['fanlevel50.design', { design: parts[0] }];
     },
     'guardianemblem': parts => {
@@ -854,7 +854,7 @@
       if (!parts[0]) throw new Error('catalog:gifterlevel kräver en layout');
       return ['gifterlevel.layout', { layout: parts[0] }];
     },
-    'followeralert': parts => parts[0] ? ['followeralert', { themeId: parts[0], theme: pick('followeralert.theme', parts[0], 'tema för Follower Spotlight') }] : ['followeralert', {}],
+    'followeralert': parts => parts[0] ? ['followeralert', { themeId: parts[0], theme: pick('followeralert.theme', parts[0], 'tema för Ny följare') }] : ['followeralert', {}],
     'giftbubbles': () => ['giftbubbles', {}],
     'heartfireworks': () => ['heartfireworks', {}],
     'boxgame': () => ['boxgame', {}],
@@ -869,7 +869,7 @@
         throw new Error('Okänd chattavatar "' + parts[1] + '" — finns: 1 (utan suffix), 2 och 3');
       }
       if (parts[0] === 'quiz') {
-        const namn = { fragerad: 'Frågerad', spelkort: 'Spelkort', quizshow: 'Quiz Show' };
+        const namn = { fragerad: 'Frågerad', spelkort: 'Spelkort', quizshow: 'Frågesport' };
         if (!namn[parts[1]]) throw new Error('Okänd design för Quiz "' + parts[1] + '" — giltiga: fragerad, spelkort, quizshow');
         return ['quiz', { design: parts[1], label: namn[parts[1]] }];
       }
@@ -880,8 +880,8 @@
         return ['energi', { modell: parts[1], label: namn[parts[1]] }];
       }
       if (parts[0] === 'showcase') {
-        const namn = { takeover: 'Name Takeover', halo: 'Halo Reveal', spotlight: 'Spotlight Slide' };
-        if (!namn[parts[1]]) throw new Error('Okänd design för Viewer Showcase "' + parts[1] + '" — giltiga: takeover, halo, spotlight');
+        const namn = { takeover: 'Stort namn', halo: 'Ljusgloria', spotlight: 'Strålkastare' };
+        if (!namn[parts[1]]) throw new Error('Okänd design för Tittarfokus "' + parts[1] + '" — giltiga: takeover, halo, spotlight');
         return ['viewershowcase', { design: parts[1], label: namn[parts[1]] }];
       }
       if (parts[0] !== 'bertil') throw new Error('Okänt paket: ' + parts[0]);
@@ -895,23 +895,23 @@
     },
     'socialalert': parts => {
       const design = parts[0] || 'kapsel';
-      if (design !== 'glans' && design !== 'kapsel') throw new Error('Okänd design för Social-alert "' + design + '" — giltiga: glans, kapsel');
+      if (design !== 'glans' && design !== 'kapsel') throw new Error('Okänd design för Sociala konton "' + design + '" — giltiga: glans, kapsel');
       return ['socialalert', { design }];
     },
-    'pgpodium': parts => parts[0] ? ['pgpodium', { frameId: parts[0], frame: pick('pgpodium.frame', parts[0], 'HD-ram för Top Gifter Podium') }] : ['pgpodium', {}],
-    'pgstreak': parts => parts[0] ? ['pgstreak', { modelId: parts[0], model: pick('pgstreak.model', parts[0], 'modell för Top Streak Flip') }] : ['pgstreak', {}],
-    'pggoal': parts => parts[0] ? ['pggoal', { designId: parts[0], design: pick('pggoal.design', parts[0], 'design för Goal Pro') }] : ['pggoal', {}],
+    'pgpodium': parts => parts[0] ? ['pgpodium', { frameId: parts[0], frame: pick('pgpodium.frame', parts[0], 'HD-ram för Givarpallen') }] : ['pgpodium', {}],
+    'pgstreak': parts => parts[0] ? ['pgstreak', { modelId: parts[0], model: pick('pgstreak.model', parts[0], 'modell för Toppcombo · vändkort') }] : ['pgstreak', {}],
+    'pggoal': parts => parts[0] ? ['pggoal', { designId: parts[0], design: pick('pggoal.design', parts[0], 'design för Mål Pro') }] : ['pggoal', {}],
     'glovesnipe': parts => {
       // catalog:glovesnipe:<pack>:<kind>[:<multiplier>] — the labels, icon and name are derived from
       // kind and multiplier exactly as addBoostPack() derived them.
       const pack = parts[0], kind = parts[1] || 'boost', multiplier = Number(parts[2] || 2);
       const p = pick('glovesnipe.pack', pack, 'boostpaket');
       const d = pick('glovesnipe.detail', pack, 'boostpaket');
-      const labels = { boost: multiplier === 3 ? 'TRIPLE BOOST' : 'BATTLE BOOST', glove: 'GLOVE POWER', tap: 'TAP TAP', snipe: 'SNIPE ATTACK', pack: 'HELA PAKETET' };
+      const labels = { boost: multiplier === 3 ? 'TRIPLE BOOST' : 'MATCHBOOST', glove: 'GLOVE POWER', tap: 'TAP TAP', snipe: 'SNIPE ATTACK', pack: 'HELA PAKETET' };
       if (!(kind in labels)) throw new Error('Okänd battle-typ "' + kind + '" — giltiga: ' + Object.keys(labels).join(', '));
       const icons = { boost: d[1], glove: '🥊', tap: '👆', snipe: '🎯', pack: d[1] };
       return ['glovesnipe.pack', {
-        title: kind === 'pack' ? d[0] + ' · Video FX' : d[0] + ' ' + labels[kind], pack, kind, icon: icons[kind], multiplier,
+        title: kind === 'pack' ? d[0] + ' · Videoeffekter' : d[0] + ' ' + labels[kind], pack, kind, icon: icons[kind], multiplier,
         label: labels[kind],
         name: kind === 'tap' ? 'KEEP TAPPING' : kind === 'snipe' ? 'FINAL SNIPE' : kind === 'glove' ? 'POWER GLOVE' : d[2],
         style: p[3], color: p[1], color2: p[2], helbild: p[5] === 'helbild'
@@ -927,8 +927,8 @@
     // `catalog:likefountain:portal:modell:<id>` är ett kort per hjärtmodell (2026-11-30); `:portal:<palett>` finns kvar
     // för sparade layouter och kartan från oktober.
     'likefountain': parts => parts[0] !== 'portal' ? ['likefountain', {}]
-      : parts[1] === 'modell' ? ['likefountain.portal', { hjartaId: parts[2], hjarta: pick('likefountain.hjarta', parts[2], 'hjärtmodell för Like Fountain') }]
-      : ['likefountain.portal', parts[1] ? { paletteId: parts[1], palette: pick('likefountain.palette', parts[1], 'palett för Like Fountain · Portal') } : {}],
+      : parts[1] === 'modell' ? ['likefountain.portal', { hjartaId: parts[2], hjarta: pick('likefountain.hjarta', parts[2], 'hjärtmodell för Hjärtfontän') }]
+      : ['likefountain.portal', parts[1] ? { paletteId: parts[1], palette: pick('likefountain.palette', parts[1], 'palett för Hjärtfontän · Portal') } : {}],
     // catalog:latonskningar:youtube och catalog:latonskningar:spotify — källan är nyckelns enda led.
     'latonskningar': parts => {
       if (parts[0] !== 'youtube' && parts[0] !== 'spotify') throw new Error(`Okänd källa för låtönskningar: ${parts[0]}`);
@@ -940,7 +940,7 @@
       return ['skattkista', { design: parts[0] }];
     },
     'lastx': parts => {
-      pick('lastx.design', parts[0], 'Last-X-design');
+      pick('lastx.design', parts[0], 'Senaste händelsen-design');
       return ['lastx.design', { design: parts[0] }];
     },
     'custom': parts => ['custom.kind', { kind: parts[0], type: pick('custom.kind', parts[0], 'innehållstyp') }],

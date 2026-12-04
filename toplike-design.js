@@ -9,12 +9,12 @@
     // integrerade som rena CSS-skinn ovanpå SAMMA .toplike-row-skelett som ovanstående fyra — se
     // ranking-sixpack.css. Bara Top Like bär klassen (skinn-stämpeln, se toplike-studio.js), Top
     // Coins/Top Points får motsvarande design via SIN EGEN DESIGNS-tabell (topcoins-v2.js/toppoints-v2.js).
-    Object.freeze(['voltage', 'VYRA Voltage']),
-    Object.freeze(['basic-v2', 'VYRA Basic v2']),
-    Object.freeze(['prism-vertical', 'VYRA Prism (vertikal)']),
-    Object.freeze(['prism-horizontal', 'VYRA Prism (horisontal)']),
-    Object.freeze(['celestial', 'VYRA Celestial']),
-    Object.freeze(['royal-rose', 'VYRA Royal Rose']),
+    Object.freeze(['voltage', 'VYRA Spänning']),
+    Object.freeze(['basic-v2', 'VYRA Enkel']),
+    Object.freeze(['prism-vertical', 'VYRA Prisma (stående)']),
+    Object.freeze(['prism-horizontal', 'VYRA Prisma (liggande)']),
+    Object.freeze(['celestial', 'VYRA Himmelsk']),
+    Object.freeze(['royal-rose', 'VYRA Kunglig ros']),
     Object.freeze(['metall', 'VYRA Guld · Silver · Brons']),
     Object.freeze(['ljusring', 'VYRA Neonramar'])
   ]);
@@ -35,13 +35,13 @@
     // ranking-sixpack.css runt fotot i stället, precis som prototyperna. En vald Avatar Frame
     // skulle annars konkurrera med samma cirkel.
     voltage: Object.freeze({
-      id: 'voltage', name: 'VYRA Voltage', layout: 'clean', frame: 'none', count: 5
+      id: 'voltage', name: 'VYRA Spänning', layout: 'clean', frame: 'none', count: 5
     }),
     'basic-v2': Object.freeze({
-      id: 'basic-v2', name: 'VYRA Basic v2', layout: 'clean', frame: 'none', count: 5
+      id: 'basic-v2', name: 'VYRA Enkel', layout: 'clean', frame: 'none', count: 5
     }),
     'prism-vertical': Object.freeze({
-      id: 'prism-vertical', name: 'VYRA Prism (vertikal)', layout: 'clean', frame: 'none', count: 5
+      id: 'prism-vertical', name: 'VYRA Prisma (stående)', layout: 'clean', frame: 'none', count: 5
     }),
     // layout:'clean' (INTE 'center') for dessa tre, med flit — .like-center bar sedan tidigare
     // Mini Podiums (0,4,0)-block (toplike-studio.css:393: .like-center.like-center, absolut
@@ -52,13 +52,13 @@
     // kommentaren i toplike-studio.css:71), sa ranking-sixpack.css:s egna radregler ager hela
     // layouten oemotsagda, precis som for voltage/basic-v2/prism-vertikal ovan.
     'prism-horizontal': Object.freeze({
-      id: 'prism-horizontal', name: 'VYRA Prism (horisontal)', layout: 'clean', frame: 'none', count: 5
+      id: 'prism-horizontal', name: 'VYRA Prisma (liggande)', layout: 'clean', frame: 'none', count: 5
     }),
     celestial: Object.freeze({
-      id: 'celestial', name: 'VYRA Celestial', layout: 'clean', frame: 'none', count: 5
+      id: 'celestial', name: 'VYRA Himmelsk', layout: 'clean', frame: 'none', count: 5
     }),
     'royal-rose': Object.freeze({
-      id: 'royal-rose', name: 'VYRA Royal Rose', layout: 'clean', frame: 'none', count: 5
+      id: 'royal-rose', name: 'VYRA Kunglig ros', layout: 'clean', frame: 'none', count: 5
     }),
     metall: Object.freeze({
       id: 'metall', name: 'VYRA Guld · Silver · Brons', layout: 'clean', frame: 'none', count: 5

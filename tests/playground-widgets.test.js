@@ -53,7 +53,7 @@ test('alla assets modulen pekar på finns på disk', () => {
   forbered(h);
   const pg = h.window.VYRA_PG;
   assert.equal(pg.frames.length, 12, 'podiet ska ha 12 HD-ramar');
-  assert.equal(pg.streak.length, 5, 'Top Streak ska ha 5 modeller (7 togs bort 2026-10-17)');
+  assert.equal(pg.streak.length, 5, 'Toppcombo ska ha 5 modeller (7 togs bort 2026-10-17)');
   const filer = [...Object.values(pg.img), ...Object.values(pg.gift), ...pg.streak.map(m => m.file)];
   assert.ok(filer.length > 80);
   for (const f of filer) assert.ok(fs.existsSync(path.join(ROOT, f)), 'saknas: ' + f);
@@ -86,9 +86,9 @@ test('skalet ritas per widget och monteras av scan()', () => {
 
 test('layernamnet i lagerpanelen är widgetens namn', () => {
   const h = boot();
-  assert.equal(h.window.liveLayerName({ type: 'templatePgPodium' }), 'Top Gifter Podium');
-  assert.equal(h.window.liveLayerName({ type: 'templatePgStreak' }), 'Top Streak Flip');
-  assert.equal(h.window.liveLayerName({ type: 'templatePgGoal' }), 'Goal Pro');
+  assert.equal(h.window.liveLayerName({ type: 'templatePgPodium' }), 'Givarpallen');
+  assert.equal(h.window.liveLayerName({ type: 'templatePgStreak' }), 'Toppcombo · vändkort');
+  assert.equal(h.window.liveLayerName({ type: 'templatePgGoal' }), 'Mål Pro');
 });
 
 // ---------------------------------------------------------------- liveväg genom routeLiveBattleEvent
@@ -165,7 +165,7 @@ test('panelen har färgpalett och position, men ingen testrad — på svenska', 
   const h = boot(['templatePgStreak']);
   h.run(`selected='pg0'`);
   const html = h.window.props();
-  assert.ok(html.includes('TOP STREAK FLIP'));
+  assert.ok(html.includes('TOPPCOMBO · VÄNDKORT'));
   assert.ok((html.match(/data-pgsw=/g) || []).length === 24, 'paletten ska ha 24 färgpar');
   assert.ok(html.includes('id="propX"') && html.includes('id="del"'));
   assert.ok(html.includes('Flippa mellan profil och gåva'));
@@ -176,10 +176,10 @@ test('panelen har färgpalett och position, men ingen testrad — på svenska', 
   assert.match(html, /<div class="pg-farger" id="pgFarger"><span class="pg-pal-rubrik">Färgpalett<\/span>.*id="pgg_accent"[^>]*><\/label><\/div>/);
   assert.ok(!html.includes('id="pgg_accent2"'), 'Färg 2 når ingenting i streaken och visas inte');
   assert.match(html, /Glöd <b data-pgv="pgg_glow" data-pgu="×">0\.8 ×<\/b>/);
-  assert.match(html, /Flip-tid <b data-pgv="pgx_flipt" data-pgu="s">3\.5 s<\/b>/);
+  assert.match(html, /Vändtid <b data-pgv="pgx_flipt" data-pgu="s">3\.5 s<\/b>/);
   // 2026-10-17: samma ordning som playgroundens panel — STIL, widgetens egna fält, POSITION.
   const rubriker = [...html.matchAll(/<h4>([^<]+)<\/h4>/g)].map(m => m[1]);
-  assert.deepEqual(rubriker, ['STIL', 'TOP STREAK FLIP', 'POSITION & STORLEK']);
+  assert.deepEqual(rubriker, ['STIL', 'TOPPCOMBO · VÄNDKORT', 'POSITION & STORLEK']);
   let pos = -1;
   for (const ord of ['Entré / utgång', 'Ramlager på avatar', 'Namneffekt', 'Färgpalett', 'Färg 1', 'Textfärg', 'Typsnitt', 'Storlek', 'Rörelsehastighet', 'Glöd', 'Rundning', 'Position']) {
     const n = html.indexOf('>' + ord, pos + 1); assert.ok(n > pos, ord + ' saknas eller står fel'); pos = n;
@@ -274,7 +274,7 @@ test('sandlådan spelar på klonen och lämnar sändningens session orörd', () 
   assert.equal(pod.querySelector('.pcol.r1 .nm').textContent, 'Leo', 'klonens podium visar testgivaren');
   assert.equal(pod.dataset.pgm, '1', 'scan() får aldrig montera klonen');
   assert.equal(tryck(h), fore, 'sändningens S, STATE och instansregister är oförändrade');
-  assert.equal(host(h, 'goal').querySelector('.gv6 .big').textContent, malFore, 'den riktiga Goal Pro står kvar');
+  assert.equal(host(h, 'goal').querySelector('.gv6 .big').textContent, malFore, 'den riktiga Mål Pro står kvar');
   assert.equal(host(h, 'podium').querySelector('.pcol.r1 .nm').textContent, 'riktig', 'det riktiga podiet visar bara den riktiga givaren');
   mal.destroy(); podium.destroy(); st.destroy();
   assert.equal(tryck(h), fore, 'destroy() rör inte heller sändningen');

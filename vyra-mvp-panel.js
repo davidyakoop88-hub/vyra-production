@@ -56,7 +56,7 @@
   const BAKGRUNDSFALT = ['hideBackground', 'bgColor', 'bgStrength', 'bgRadius', 'bgPadding'];
   const PARTIKELFALT = ['mvpFxIntensity', 'mvpFxSpeed', 'mvpFxSize', 'mvpFxDepth', 'mvpFxHole', 'mvpFxTint'];
 
-  const KLASSISKA = { inferno: 'Inferno', royal: 'Royal', cyber: 'Cyber', storm: 'Storm', aurora: 'Aurora', samurai: 'Samurai' };
+  const KLASSISKA = { inferno: 'Inferno', royal: 'Kunglig', cyber: 'Cyber', storm: 'Storm', aurora: 'Aurora', samurai: 'Samuraj' };
   const RAMAR = ['royal-ribbon', 'laurel-star', 'dark-wings', 'dragon-fire', 'nautical-helm', 'shadow-star'];
   const FIRANDEN = ['gold-ribbon', 'lion-clash', 'coronation', 'wings', 'portal', 'rosegold', 'pearl', 'moon',
     // Rambilderna (2026-11-11): sju modeller med fyra malade ramar var, se RAMMATT i battle-mvp-celebrations.js.
@@ -98,15 +98,15 @@
   const position = { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] };
   const aterstall = { sektion: 7, typ: 'std-aterstall' };
   const live = text => ({ sektion: 2, kalla: 'live', typ: 'text', etikett: text });
-  const LIVE_POANG = 'Hämtas från TikTok när en battle avgörs: MVP:ns namn, poäng och profilbild. I lagmatcher kan MVP:n vara en medvärds tittare.';
-  const LIVE_NAMN = 'Hämtas från TikTok när en battle avgörs: MVP:ns namn och profilbild. I lagmatcher kan MVP:n vara en medvärds tittare.';
+  const LIVE_POANG = 'Hämtas från TikTok när en match avgörs: MVP:ns namn, poäng och profilbild. I lagmatcher kan MVP:n vara en medvärds tittare.';
+  const LIVE_NAMN = 'Hämtas från TikTok när en match avgörs: MVP:ns namn och profilbild. I lagmatcher kan MVP:n vara en medvärds tittare.';
 
   function post(nyckel, rubrikNamn, grupp, katalognyckel, kontroller, arv, utseende) {
     return {
       typ: 'templateBattleMvp',
       modell,
       galler: [nyckel],
-      rubrik: () => 'Battle MVP',
+      rubrik: () => 'Matchens MVP',
       marke: () => rubrikNamn + ' · ' + grupp,
       katalognyckel: () => katalognyckel,
       test: 'mvp',
@@ -219,7 +219,7 @@
     const m = modell(w);
     if (m === 'firande:gold-ribbon') return 'Guldbandet är en fast bild: färgerna och ordet MVP går inte att ändra.';
     if (m.startsWith('firande:ram-')) return 'Ramen är en fast bild med fyra varianter att välja mellan. Färgschemat påverkar den inte.';
-    if (m === 'firande:lion-clash') return 'Lion Clash är en fast bild utan rubrik: bara namnet och profilbilden byts.';
+    if (m === 'firande:lion-clash') return 'Lejonstriden är en fast bild utan rubrik: bara namnet och profilbilden byts.';
     if (m.startsWith('ram:')) return 'Ramen är en fast bild och påverkas inte av färgschemat. Poängen visas inte i ramarna.';
     if (m.startsWith('firande:')) return 'Motivet är en fast bild och påverkas inte av färgschemat. Poängen visas inte i firandena.';
     return '';

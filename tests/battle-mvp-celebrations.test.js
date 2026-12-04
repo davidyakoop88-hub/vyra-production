@@ -188,7 +188,7 @@ test('retired Gold Crown is absent from new choices but saved layouts still rend
   h.window.eval("view='editor'; selected='saved-gold-crown'; render(); bind()");
   assert.equal(h.document.querySelector('[data-mvp-frame="gold-crown"]'),null);
   assert.equal(h.document.querySelector('[data-catalog-key="catalog:battlemvp:frame:gold-crown"]'),null);
-  assert.equal(h.document.querySelector('[data-battle-mvp] h4').textContent,'BATTLE MVP · 12 DESIGNER');
+  assert.equal(h.document.querySelector('[data-battle-mvp] h4').textContent,'MATCHENS MVP · 12 DESIGNER');
   assert.equal(h.document.querySelectorAll('[data-battle-mvp] [data-mvp-frame]').length,6);
   // An older frame selector must not reintroduce the retired choice on the next bind.
   const picker=h.document.createElement('select');picker.id='mvpFrame';
@@ -199,7 +199,7 @@ test('retired Gold Crown is absent from new choices but saved layouts still rend
   assert.equal(picker.querySelector('[value="royal-ribbon"]'),null);
   const box=h.paint([w]).querySelector('.mvp-framed');
   assert.ok(box);assert.match(box.querySelector('.mvpf-art').src,/gold-crown.png$/);
-  assert.equal(factory.variants('battlemvp.frame')['gold-crown'].label,'Gold Crown');
+  assert.equal(factory.variants('battlemvp.frame')['gold-crown'].label,'Guldkronan');
 });
 
 
@@ -208,7 +208,7 @@ test('four retired styles are not selectable while existing saved designs remain
   const h=createDom();h.load('overlay-sanitize.js');h.load('battle-mvp-celebrations.js');
   h.window.eval("view='editor'; render(); bind()");
   assert.equal(h.document.querySelectorAll('[data-battle-mvp] [data-mvp-style]').length,6);
-  assert.equal(h.document.querySelector('[data-battle-mvp] h4').textContent,'BATTLE MVP · 12 DESIGNER');
+  assert.equal(h.document.querySelector('[data-battle-mvp] h4').textContent,'MATCHENS MVP · 12 DESIGNER');
   for(const key of styles){
     assert.equal(h.document.querySelector('[data-mvp-style="'+key+'"]'),null);
     assert.equal(h.document.querySelector('[data-catalog-key="catalog:battlemvp:'+key+'"]'),null);

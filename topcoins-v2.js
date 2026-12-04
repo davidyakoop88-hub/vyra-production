@@ -2,17 +2,17 @@
   'use strict';
 
   const DESIGNS = Object.freeze({
-    halo: { label: 'Halo', accent: '#ffc94d', width: 230 },
-    'signal-orbit': { label: 'Signal Orbit', accent: '#45e7ff', width: 230 },
+    halo: { label: 'Gloria', accent: '#ffc94d', width: 230 },
+    'signal-orbit': { label: 'Signalring', accent: '#45e7ff', width: 230 },
     // Ranking-sixpack (2026-09-24): sex fristående prototyper som David godkände som Claude
     // Artifacts, integrerade i Top Coins EGEN designtabell — inte via skin-klassen, som bara Top
     // Like bär (se skinn-bara-top-like.test.js). Visuellt i ranking-sixpack.css.
-    voltage: { label: 'Voltage', accent: '#ffd700', width: 230 },
-    'basic-v2': { label: 'Basic v2', accent: '#ffd97a', width: 230 },
-    'prism-vertical': { label: 'Prism', accent: '#ffb703', width: 230 },
-    'prism-horizontal': { label: 'Prism horisontal', accent: '#ffb703', width: 230 },
-    celestial: { label: 'Celestial', accent: '#ffd54a', width: 230 },
-    'royal-rose': { label: 'Royal Rose', accent: '#ffd54a', width: 230 },
+    voltage: { label: 'Spänning', accent: '#ffd700', width: 230 },
+    'basic-v2': { label: 'Enkel', accent: '#ffd97a', width: 230 },
+    'prism-vertical': { label: 'Prisma', accent: '#ffb703', width: 230 },
+    'prism-horizontal': { label: 'Prisma liggande', accent: '#ffb703', width: 230 },
+    celestial: { label: 'Himmelsk', accent: '#ffd54a', width: 230 },
+    'royal-rose': { label: 'Kunglig ros', accent: '#ffd54a', width: 230 },
     metall: { label: 'Guld · Silver · Brons', accent: '#f5c34f', width: 250 }
   });
   const SIXPACK = new Set(['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose', 'metall']);
@@ -96,7 +96,7 @@
     const design = designId(w), meta = DESIGNS[design];
     const designChoice = Object.entries(DESIGNS).map(([id, m]) =>
       `<button type="button" data-tc-design="${id}" class="${design === id ? 'active' : ''}">${m.label}</button>`).join('');
-    return `<h3>TOP COINS · ${meta.label.toUpperCase()}</h3><div class="template-badge">EN LEDARE · UTAN PLACERINGSTAL</div><div hidden><input id="pt" value="${text(w.title, 'Top Coins')}"><input id="pv" value="${text(w.dataValue, '44999')}"></div><div class="property-group"><h4>INNEHÅLL</h4><label>Namn<input id="tcName" value="${text(w.dataName, 'MAYA')}"></label><label>Coins<input id="tcValue" type="number" min="0" value="${Number(w.dataValue) || 44999}"></label><label>Profilbild<input id="tcAvatar" value="${avatar(w)}"></label></div><div class="property-group"><h4>DESIGN</h4><div class="topcoins-design-choice">${designChoice}</div><label>Accent<input id="tcAccent" type="color" value="${w.accent || meta.accent}"></label><div class="switch-row one"><label><input id="tcMotion" type="checkbox" ${w.topCoinsMotion === false ? '' : 'checked'}> Rörelse</label><label><input id="tcBackground" type="checkbox" ${w.showBackground === true ? 'checked' : ''}> Bakgrund</label></div></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" min="150" max="500" value="${w.width || meta.width}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
+    return `<h3>FLEST MYNT · ${meta.label.toUpperCase()}</h3><div class="template-badge">EN LEDARE · UTAN PLACERINGSTAL</div><div hidden><input id="pt" value="${text(w.title, 'Flest mynt')}"><input id="pv" value="${text(w.dataValue, '44999')}"></div><div class="property-group"><h4>INNEHÅLL</h4><label>Namn<input id="tcName" value="${text(w.dataName, 'MAYA')}"></label><label>Mynt<input id="tcValue" type="number" min="0" value="${Number(w.dataValue) || 44999}"></label><label>Profilbild<input id="tcAvatar" value="${avatar(w)}"></label></div><div class="property-group"><h4>DESIGN</h4><div class="topcoins-design-choice">${designChoice}</div><label>Accent<input id="tcAccent" type="color" value="${w.accent || meta.accent}"></label><div class="switch-row one"><label><input id="tcMotion" type="checkbox" ${w.topCoinsMotion === false ? '' : 'checked'}> Rörelse</label><label><input id="tcBackground" type="checkbox" ${w.showBackground === true ? 'checked' : ''}> Bakgrund</label></div></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" min="150" max="500" value="${w.width || meta.width}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   };
 
   function createTopCoins(design) {
@@ -110,16 +110,16 @@
     });
     state.widgets.push(created);
     selected = created.id;
-    save(); render(); toast('Top Coins · ' + meta.label + ' skapad');
+    save(); render(); toast('Flest mynt · ' + meta.label + ' skapad');
   }
 
   // De sex ranking-sixpack-designerna listas i ranking-sixpack.js:s grupperade katalog (en grupp per
   // design, med Top Like / Top Coins / Top Points under), inte har.
   const KATALOG = Object.entries(DESIGNS).filter(([id]) => !SIXPACK.has(id));
   // I katalogen heter de Top Gift · Design 3 och 4 (David 2026-10-17: alla heter Top Gift).
-  const KATALOGNAMN = { 'signal-orbit': 'Top Gift · Design 4' };
+  const KATALOGNAMN = { 'signal-orbit': 'Toppgåva · Design 4' };
   // Bara de som har ett Top Gift-namn hamnar i Top Gift-sektionen (Halo ersattes av Design 3, temat fokus).
-  const knappar = () => KATALOG.filter(([id]) => KATALOGNAMN[id]).map(([id, meta]) => `<button type="button" data-topcoins-create="${id}" data-catalog-key="catalog:ranking:templateTopCoins:${id}"><i class="tc-mynt">${mynt()}</i><span><b>${KATALOGNAMN[id] || 'Top Coins · ' + meta.label}</b><small>En ledare · transparent · utan placeringstal</small></span></button>`).join('');
+  const knappar = () => KATALOG.filter(([id]) => KATALOGNAMN[id]).map(([id, meta]) => `<button type="button" data-topcoins-create="${id}" data-catalog-key="catalog:ranking:templateTopCoins:${id}"><i class="tc-mynt">${mynt()}</i><span><b>${KATALOGNAMN[id] || 'Flest mynt · ' + meta.label}</b><small>En ledare · transparent · utan placeringstal</small></span></button>`).join('');
   function refreshCatalog() {
     const catalog = document.querySelector('.widget-catalog');
     if (!catalog) return;
@@ -128,7 +128,7 @@
     // katalogen"). Finns Top Gifter-sektionen (premium-final.js) läggs korten i dess rutnät och den
     // egna sektionen tas bort. Byggs Top Gifter-sektionen först senare flyttas korten dit vid nästa
     // bind; tills dess står de i sin egna sektion som förut, så de syns alltid.
-    const giftRubrik = [...catalog.querySelectorAll('section.prototype-section > h4')].find(h => /TOP GIFT\b/i.test(h.textContent || ''));
+    const giftRubrik = [...catalog.querySelectorAll('section.prototype-section > h4')].find(h => /TOPPGÅVA\b/i.test(h.textContent || ''));
     const giftGrid = giftRubrik && giftRubrik.nextElementSibling && giftRubrik.nextElementSibling.classList.contains('template-style-grid') ? giftRubrik.nextElementSibling : null;
     if (giftGrid) {
       catalog.querySelectorAll('section[data-topcoins-v2]').forEach(el => el.remove());
@@ -152,7 +152,7 @@
     const section = document.createElement('section');
     section.dataset.topcoinsV2 = '1';
     section.className = 'toplike-template-section topcoins-v2-catalog';
-    section.innerHTML = `<h4>TOP COINS · ${KATALOG.length} DESIGNER</h4>` + knappar();
+    section.innerHTML = `<h4>FLEST MYNT · ${KATALOG.length} DESIGNER</h4>` + knappar();
     catalog.prepend(section);
     section.querySelectorAll('[data-topcoins-create]').forEach(button => {
       button.onclick = () => createTopCoins(button.dataset.topcoinsCreate);

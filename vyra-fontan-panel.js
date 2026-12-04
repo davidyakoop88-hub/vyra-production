@@ -57,7 +57,7 @@
     typ: 'templateLikeFountain',
     modell: w => (arPortal(w) ? 'portal' : 'klassisk'),
     galler: ['klassisk'],
-    rubrik: () => 'Like Fountain',
+    rubrik: () => 'Hjärtfontän',
     marke: () => 'Fontän · klassisk',
     katalognyckel: () => 'catalog:likefountain',
     test: 'fontan',
@@ -65,11 +65,11 @@
     utanText: true,
     kontroller: [
       // 2 · Innehåll: vilka likes som syns och hur mycket.
-      { sektion: 2, typ: 'tal', falt: 'fountainMinLikes', etikett: 'Minsta like-värde (likes)', legacyId: '#fountainMinLikes' },
+      { sektion: 2, typ: 'tal', falt: 'fountainMinLikes', etikett: 'Minsta antal (hjärtan)', legacyId: '#fountainMinLikes' },
       { sektion: 2, typ: 'tal', falt: 'fountainCount', etikett: 'Max antal hjärtan', enhet: 'st', legacyId: '#fountainCount' },
       { sektion: 2, typ: 'tal', falt: 'fountainMaxAvatars', etikett: 'Max profilbilder samtidigt', enhet: 'st', legacyId: '#fountainMaxAvatars' },
-      { sektion: 2, typ: 'tal', falt: 'fountainStarLikes', etikett: 'Stjärnläge från (likes)', legacyId: '#fountainStarLikes' },
-      live('Hämtas från sändningen: likes, tittarens namn och profilbild. Varje like-paket släpper hjärtan.'),
+      { sektion: 2, typ: 'tal', falt: 'fountainStarLikes', etikett: 'Stjärnläge från (hjärtan)', legacyId: '#fountainStarLikes' },
+      live('Hämtas från sändningen: hjärtan, tittarens namn och profilbild. Varje tryck släpper hjärtan.'),
       // 3 · Storlek och placering. Orienteringen byter bredd (liggande/stående) och hör därför hit.
       position,
       { sektion: 3, typ: 'val', falt: 'fountainOrientation', etikett: 'Orientering', legacyId: '#fountainOrientation' },
@@ -106,7 +106,7 @@
     typ: 'templateLikeFountain',
     modell: w => (arPortal(w) ? 'portal' : 'klassisk'),
     galler: ['portal'],
-    rubrik: () => 'Like Fountain · Portal',
+    rubrik: () => 'Hjärtfontän · Portal',
     marke: w => 'Fontän · Portal · ' + (PALETTNAMN[w.fountainPalette] || PALETTNAMN.portal),
     // Katalogen har ett kort per hjärtmodell sedan 2026-11-30, så widgeten pekar på sin modells kort.
     katalognyckel: w => 'catalog:likefountain:portal:modell:' + (['glass', 'neon', 'comic', 'split', 'chrome'].includes(w.fountainHeartStyle) ? w.fountainHeartStyle : 'glass'),
@@ -114,9 +114,9 @@
     ersatter: ['#lfpTest', '#lfpTestPop'],
     utanText: true,
     kontroller: [
-      { sektion: 2, typ: 'tal', falt: 'fountainPerLike', etikett: 'Hjärtan per like-paket', enhet: 'st', legacyId: '#lfpPer' },
+      { sektion: 2, typ: 'tal', falt: 'fountainPerLike', etikett: 'Hjärtan per paket', enhet: 'st', legacyId: '#lfpPer' },
       { sektion: 2, typ: 'kryss', falt: 'fountainAvatarHearts', etikett: 'Profilbild stiger med', legacyId: '#lfpBubblor' },
-      live('Hämtas från sändningen: likes, tittarens namn och profilbild. Hjärtan stiger ur portalen när tittarna tappar.'),
+      live('Hämtas från sändningen: hjärtan, tittarens namn och profilbild. Hjärtan stiger ur portalen när tittarna tappar.'),
       position,
       { sektion: 5, typ: 'val', falt: 'fountainHeartStyle', etikett: 'Hjärtmodell', legacyId: '#lfpModell' },
       { sektion: 5, typ: 'val', falt: 'fountainPalette', etikett: 'Färgpalett', legacyId: '#lfpPalett' },
@@ -135,7 +135,7 @@
   };
   R.definiera({
     typ: 'templateGiftJar',
-    rubrik: () => 'Gift Jar',
+    rubrik: () => 'Gåvoburk',
     marke: w => { const n = burkNamn(w); return n ? 'Gåvoburk · ' + n : 'Gåvoburk'; },
     katalognyckel: w => 'catalog:giftjar:' + (window.VyraAnimalGiftJars ? window.VyraAnimalGiftJars.resolve(w.jarModel) : (w.jarModel || 'lion')),
     test: 'burk',

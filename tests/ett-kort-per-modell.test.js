@@ -34,17 +34,17 @@ test('Top Streak Flip: modellnyckeln forvaljer modellen, basnyckeln ar oforandra
   const w = W.create('catalog:pgstreak:frost-wings');
   assert.equal(w.type, 'templatePgStreak');
   lika(w.pg, { x: { model: 'frost-wings' } }, 'modellen ska ligga i pg.x.model, dar Anpassa skriver den');
-  assert.equal(w.title, 'Top Streak Flip · Frost Sapphire');
+  assert.equal(w.title, 'Toppcombo · vändkort · Frostsafir');
   const bas = W.create('catalog:pgstreak');
   lika(bas.pg, {}, 'basnyckeln ska ge samma tomma pg som forut');
-  assert.equal(bas.title, 'Top Streak Flip');
+  assert.equal(bas.title, 'Toppcombo · vändkort');
   assert.throws(() => W.create('catalog:pgstreak:finns-inte'), /Okänd modell/);
 });
 
 test('Top Gifter Podium: en nyckel per HD-ram plus den kodade ramen', () => {
   const W = fabrik();
   lika(W.create('catalog:pgpodium:royal-phoenix').pg, { frameImg: 'royal-phoenix' });
-  assert.equal(W.create('catalog:pgpodium:royal-phoenix').title, 'Top Gifter Podium · Royal Phoenix');
+  assert.equal(W.create('catalog:pgpodium:royal-phoenix').title, 'Givarpallen · Kunglig fenix');
   lika(W.create('catalog:pgpodium:none').pg, { frameImg: 'none' }, 'den kodade ramen ar ocksa ett kort');
   lika(W.create('catalog:pgpodium').pg, {});
   assert.throws(() => W.create('catalog:pgpodium:guldram'), /Okänd HD-ram/);
@@ -53,7 +53,7 @@ test('Top Gifter Podium: en nyckel per HD-ram plus den kodade ramen', () => {
 test('Goal Pro: en nyckel per design, skinnen stannar som val inuti', () => {
   const W = fabrik();
   lika(W.create('catalog:pggoal:3').pg, { x: { design: '3' } });
-  assert.equal(W.create('catalog:pggoal:3').title, 'Goal Pro · Ring');
+  assert.equal(W.create('catalog:pggoal:3').title, 'Mål Pro · Ring');
   lika(W.create('catalog:pggoal').pg, {});
   assert.throws(() => W.create('catalog:pggoal:all'), /Okänd design/, '"Alla (jamfor)" ar ett provlage, inte ett kort');
 });
@@ -63,7 +63,7 @@ test('Like Fountain · Portal: en nyckel per palett, basnyckeln ger portalpalett
   const w = W.create('catalog:likefountain:portal:fire');
   assert.equal(w.fountainDesign, 'portal');
   assert.equal(w.fountainPalette, 'fire');
-  assert.equal(w.title, 'Like Fountain · Portal · Eld');  // svenska palettnamn (slutgranskning N-AB-005)
+  assert.equal(w.title, 'Hjärtfontän · Portal · Eld');  // svenska palettnamn (slutgranskning N-AB-005)
   assert.equal(W.create('catalog:likefountain:portal').fountainPalette, 'portal');
   assert.equal(W.create('catalog:likefountain').fountainDesign, undefined, 'den klassiska fontanen rors inte');
   assert.throws(() => W.create('catalog:likefountain:portal:custom'), /Okänd palett/, 'egna farger ar inget kort');
@@ -78,7 +78,7 @@ test('Like Fountain · Portal: en nyckel per hjärtmodell, med modellens namn oc
     assert.equal(w.fountainDesign, 'portal');
     assert.equal(w.fountainHeartStyle, m);
     assert.equal(w.fountainPalette, 'portal');
-    assert.equal(w.title, 'Like Fountain · ' + n);
+    assert.equal(w.title, 'Hjärtfontän · ' + n);
   }
   assert.throws(() => W.create('catalog:likefountain:portal:modell:okand'), /Okänd hjärtmodell/);
 });
@@ -95,7 +95,7 @@ test('Follower Spotlight: en nyckel per tema med temats farg; basnyckeln bar ing
   const w = W.create('catalog:followeralert:ocean');
   assert.equal(w.followTheme, 'ocean');
   assert.equal(w.followColor, '#4fc3ff', 'temats farg ska folja med, som panelens temaval');
-  assert.equal(w.title, 'New Follower Alert · Ocean');
+  assert.equal(w.title, 'Ny följare · Hav');
   const bas = W.create('catalog:followeralert');
   assert.equal('followTheme' in bas, false, 'basnyckeln ska ge exakt det gamla objektet (snapshotprovet)');
   assert.equal(bas.followColor, '#ffd35d');

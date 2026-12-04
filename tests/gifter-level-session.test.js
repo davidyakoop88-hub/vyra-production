@@ -249,7 +249,7 @@ test('rubriken sager GIFTER LEVEL UP', () => {
   const w = gifterWidget('g2');
   const h = createDom({ state: { widgets: [w], projectName: 'g' } });
   h.load('overlay-sanitize.js');
-  assert.match(h.paint([w]).querySelector('h2').textContent, /GIFTER LEVEL UP/i);
+  assert.match(h.paint([w]).querySelector('h2').textContent, /NY GÅVONIVÅ/i);
 });
 
 test('transformationssekvensen har tre faser och ryms i kortaste visningstiden', () => {

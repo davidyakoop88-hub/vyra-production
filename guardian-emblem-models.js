@@ -67,7 +67,7 @@
     }
     const section = document.querySelector('[data-guardian-emblem]');
     if (!section) return;
-    section.querySelector('h4').textContent = 'GUARDIAN EMBLEM';
+    section.querySelector('h4').textContent = 'GUARDIAN-EMBLEM';
     const namn = VyraWidgets.variants('guardianemblem.model');
     Object.entries(MODELLER).forEach(([key,geo]) => {
       if (section.querySelector(`[data-ge-model="${key}"]`)) return;

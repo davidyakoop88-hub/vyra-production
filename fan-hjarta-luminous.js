@@ -27,7 +27,7 @@
   // Sju ljusspår efter hjärtat i soloshowen (prototypens heart-trace): fördröjning och styrka per index i CSS.
   const spar = Array.from({ length: 7 }, (_, i) => `<i class="flu-spar" style="--flu-i:${i}"></i>`).join('');
   M.registrera('luminous', {
-    namn: 'Luminous',
+    namn: 'Lysande',
     visning: 11,              // landar 7,7 s, nivåglittret klart 9,25 s — firandet får stå en stund
     langd: 9250,              // sista ändliga rörelsen (glittret vid nivåraden); glöden andas till uttoningen
     bredd: 300,
@@ -50,7 +50,7 @@
       + spar
       + '<div class="flu-glimt"></div>'
       + `<div class="flu-namn fhm-namn" data-fhm="namn">${d.namn}</div>`
-      + `<div class="flu-niva"><span class="flu-etikett">LEVEL UP</span><span class="flu-siffra" data-fhm="niva">${d.niva}</span>`
+      + `<div class="flu-niva"><span class="flu-etikett">NY NIVÅ</span><span class="flu-siffra" data-fhm="niva">${d.niva}</span>`
       + `<img class="fhm-markhjarta flu-mark" src="${d.hjarta}" alt=""></div>`
       + '<div class="flu-overlamning"></div>'
       + `<img class="fhm-hjarta flu-intro" src="${d.hjarta}" alt="">`

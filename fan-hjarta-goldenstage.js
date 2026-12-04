@@ -25,7 +25,7 @@
   const M = window.VyraFanHjarta;
   if (!M) return;
   M.registrera('goldenstage', {
-    namn: 'Golden Stage',
+    namn: 'Guldscenen',
     visning: 7,               // tidslinjen är klar 5,3 s; samma tal som FAN_HJARTA_VISNING i fabriken
     langd: 5300,              // sista skuren av guldkonfetti; hjärtat har landat 4,6 s
     bredd: 300,
@@ -41,7 +41,7 @@
       + `<img class="fhm-hjarta fgs-intro" src="${d.hjarta}" alt="">`
       + '<div class="fgs-flare"></div>'
       + `<div class="fgs-namn fhm-namn" data-fhm="namn">${d.namn}</div>`
-      + '<div class="fgs-niva"><div class="fgs-ny"><span class="fgs-etikett">LEVEL UP</span>'
+      + '<div class="fgs-niva"><div class="fgs-ny"><span class="fgs-etikett">NY NIVÅ</span>'
       + `<span class="fgs-siffra" data-fhm="niva">${d.niva}</span><img class="fhm-markhjarta fgs-mark" src="${d.hjarta}" alt=""></div></div>`,
   });
 })();

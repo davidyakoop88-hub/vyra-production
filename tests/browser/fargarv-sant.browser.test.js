@@ -248,7 +248,7 @@ for (const nyckel of ['catalog:guardianemblem:3', 'catalog:guardianemblem:model:
 for (const [nyckel, rad] of [
   ['catalog:battlemvp:frame:royal-ribbon', 'Ramen är en fast bild och påverkas inte av färgschemat. Poängen visas inte i ramarna.'],
   ['catalog:battlemvp:celebration:coronation', 'Motivet är en fast bild och påverkas inte av färgschemat. Poängen visas inte i firandena.'],
-  ['catalog:battlemvp:celebration:lion-clash', 'Lion Clash är en fast bild utan rubrik: bara namnet och profilbilden byts.'],
+  ['catalog:battlemvp:celebration:lion-clash', 'Lejonstriden är en fast bild utan rubrik: bara namnet och profilbilden byts.'],
   ['catalog:battlemvp:celebration:gold-ribbon', 'Guldbandet är en fast bild: färgerna och ordet MVP går inte att ändra.'],
 ]) {
   test(`fargarv-sant: Battle MVP (${nyckel.split(':').slice(2).join(':')}) erbjuder inget arv`, { skip, timeout: 120000 }, async () => {

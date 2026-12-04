@@ -346,7 +346,7 @@
       var s = installning(w), k = kalla(w);
       var sek = function (rubrik, h) { return typeof pgSection === 'function' ? pgSection(rubrik, h, true) : '<div class="property-group"><h4>' + rubrik + '</h4>' + h + '</div>'; };
       var spotifyInfo = k === 'spotify'
-        ? '<small id="latKallaInfo" class="pr-info"><span id="latSpotifyStatus">Låtarna läggs i din Spotify-kö från studion. Studion måste vara öppen, Spotify anslutet (Extras → Spotify) och Premium krävs.</span></small>'
+        ? '<small id="latKallaInfo" class="pr-info"><span id="latSpotifyStatus">Låtarna läggs i din Spotify-kö från studion. Studion måste vara öppen, Spotify anslutet (Spotify i sidomenyn) och Spotify Premium krävs.</span></small>'
         : '<small id="latKallaInfo" class="pr-info">Låten spelas i OBS-overlayn och syns i widgeten. Sökningen kräver att YouTube är kopplat på servern.</small>';
       return '<h3>LÅTÖNSKNINGAR</h3><div class="template-badge">LIVE · TITTARNA ÖNSKAR I CHATTEN</div>'
         + '<div hidden><input id="pt" value="' + saker(w.title || '') + '"><input id="pv" value=""></div>'

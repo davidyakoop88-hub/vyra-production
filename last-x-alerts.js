@@ -20,10 +20,10 @@
       message: e => e.__test ? undefined : `SKICKADE ${giftLine(e)}`
     },
     liker: {
-      label: 'SENASTE LIKER', catalogLabel: 'Senaste liker', typNamn: 'Like', events: ['like', 'likes'], multiAccent: '#ff58d6',
+      label: 'SENASTE HJÄRTGIVARE', catalogLabel: 'Senaste hjärtgivare', typNamn: 'Hjärtan', events: ['like', 'likes'], multiAccent: '#ff58d6',
       themes: { neon: '#ff58d6', blue: '#4fc3ff', lime: '#a3e635' },
-      defaultName: 'Mia', defaultMsg: 'SKICKADE 1 000 LIKES',
-      message: e => e.__test ? undefined : `SKICKADE ${Math.max(1, Math.round(Number(e.count ?? e.likes) || 1)).toLocaleString('sv-SE')} LIKES`
+      defaultName: 'Mia', defaultMsg: 'SKICKADE 1 000 HJÄRTAN',
+      message: e => e.__test ? undefined : `SKICKADE ${Math.max(1, Math.round(Number(e.count ?? e.likes) || 1)).toLocaleString('sv-SE')} HJÄRTAN`
     },
     sharer: {
       label: 'SENASTE DELARE', catalogLabel: 'Senaste delare', typNamn: 'Delning', events: ['share'], multiAccent: '#2dd4bf',
@@ -49,9 +49,9 @@
   };
   const TYPE_KEYS = Object.keys(TYPES);
   const DESIGNS = {
-    card: 'Card', stack: 'Stack', skew: 'Skew', badge: 'Badge', royal: 'Royal Coronation',
-    crownBanner: 'Crown Banner', royalAmethyst: 'Royal Amethyst', iceKing: 'Ice King',
-    neonCyber: 'Neon Cyber', dragonFlame: 'Dragon Flame', angelGold: 'Angel Gold'
+    card: 'Kort', stack: 'Stapel', skew: 'Snett', badge: 'Bricka', royal: 'Kröningen',
+    crownBanner: 'Kronbanderoll', royalAmethyst: 'Kunglig ametist', iceKing: 'Iskungen',
+    neonCyber: 'Neoncyber', dragonFlame: 'Drakflamma', angelGold: 'Ängelguld'
   };
   // Vad designen inte visar (last-x-alerts.css: royal och banderollerna döljer meddelandet). Panelen
   // säger det i stället för att erbjuda fält som inte syns. Royal visar namnet sedan 2026-10-23.
@@ -230,13 +230,13 @@
       const legacy = LEGACY_TYPE[w.type], cfg = TYPES[legacy];
       return `<h3>${cfg.catalogLabel.toUpperCase()} (ÄLDRE VERSION)</h3>
         <div class="template-badge">PREMIUM</div>
-        <p style="padding:0 2px;font-size:12px;color:#b9a6dd;line-height:1.5">Den här widgeten använder den gamla designen. Ta bort den och lägg till <b>Last-X Alerts</b> från katalogen för att få de fem nya designerna (Card, Stack, Skew, Badge, Royal Coronation).</p>
+        <p style="padding:0 2px;font-size:12px;color:#b9a6dd;line-height:1.5">Den här widgeten använder den gamla designen. Ta bort den och lägg till <b>Senaste händelsen</b> från katalogen för att få de fem nya designerna (Card, Stack, Skew, Badge, Kröningen).</p>
         <div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width || 500}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div>
         <button class="delete" id="del">Ta bort</button>`;
     }
     const active = activeKeysFor(w), typeKey = active[0], multi = active.length > 1;
     const themeKeys = Object.keys(TYPES[typeKey].themes);
-    return `<h3>LAST-X ALERTS</h3><div class="template-badge">PREMIUM</div>
+    return `<h3>SENASTE HÄNDELSEN</h3><div class="template-badge">PREMIUM</div>
       <div class="property-group"><h4>VILKA SKA VISAS</h4>
         <p class="last-x-type-hint">Kryssa av dem du inte vill ha med — widgeten cyklar bara mellan de kvarvarande, i en delad scen om fler än en är kvar.</p>
         <div class="last-x-type-checks">
@@ -566,12 +566,12 @@
       const section = document.createElement('section');
       section.dataset.lastX = '1'; section.className = 'last-x-template-section';
       const lastXCards = [
-        ['card', 'Card'], ['stack', 'Stack'], ['skew', 'Skew'], ['badge', 'Badge'], ['royal', 'Royal Coronation'],
-        ['crownBanner', 'Crown Banner'], ['royalAmethyst', 'Royal Amethyst'], ['iceKing', 'Ice King'],
-        ['neonCyber', 'Neon Cyber'], ['dragonFlame', 'Dragon Flame'], ['angelGold', 'Angel Gold']
+        ['card', 'Kort'], ['stack', 'Stapel'], ['skew', 'Snett'], ['badge', 'Bricka'], ['royal', 'Kröningen'],
+        ['crownBanner', 'Kronbanderoll'], ['royalAmethyst', 'Kunglig ametist'], ['iceKing', 'Iskungen'],
+        ['neonCyber', 'Neoncyber'], ['dragonFlame', 'Drakflamma'], ['angelGold', 'Ängelguld']
       ];
-      section.innerHTML = '<h4>LAST-X ALERTS · VARJE DESIGN SEPARAT</h4>' + lastXCards.map(([d, label]) =>
-        `<button data-last-x-add="${d}"><i>✦</i><span><b>Last-X · ${label}</b><small>Gåvogivare · Liker · Delare · Prenumerant · Följare</small></span></button>`
+      section.innerHTML = '<h4>SENASTE HÄNDELSEN · VARJE DESIGN SEPARAT</h4>' + lastXCards.map(([d, label]) =>
+        `<button data-last-x-add="${d}"><i>✦</i><span><b>Senaste händelsen · ${label}</b><small>Gåvogivare · Hjärtgivare · Delare · Prenumerant · Följare</small></span></button>`
       ).join('');
       catalog.prepend(section);
       // Nyckeln pa knappen ar det som gor designen matbar, forhandsvisningsbar och aterskapbar.
@@ -584,7 +584,7 @@
         b.onclick = () => {
           const created = VyraWidgets.create(catalogKey);
           state.widgets.push(created);
-          selected = created.id; save(); render(); toast('Last-X · ' + label + ' skapad');
+          selected = created.id; save(); render(); toast('Senaste händelsen · ' + label + ' skapad');
         };
       });
     }

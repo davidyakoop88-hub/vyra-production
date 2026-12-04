@@ -28,7 +28,7 @@
   'use strict';
   if (root.VyraKampanjModeller) return;
 
-  var MODELLER = { fokus: 'Fokus', classic: 'Classic', flode: 'Gåvoflöde' };
+  var MODELLER = { fokus: 'Fokus', classic: 'Klassisk', flode: 'Gåvoflöde' };
   // Designens egna mått (bredd × höjd i px) — prototypernas widgetstorlek.
   var DESIGN = {
     'fokus:landscape': [270, 180], 'fokus:portrait': [172, 263],
@@ -330,7 +330,7 @@
     var sektion = root.document.querySelector('[data-campaign-template]');
     if (!sektion || sektion.querySelector('[data-gcm-katalog]')) return;
     var rubrik = root.document.createElement('h4');
-    rubrik.textContent = 'GIFT CAMPAIGN · EN GÅVA I FOKUS';
+    rubrik.textContent = 'GÅVOKAMPANJ · EN GÅVA I FOKUS';
     rubrik.dataset.gcmKatalog = '1';
     sektion.appendChild(rubrik);
     Object.keys(MODELLER).forEach(function (m) {

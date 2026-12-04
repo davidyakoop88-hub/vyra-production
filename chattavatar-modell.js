@@ -39,7 +39,7 @@
     'välkommen': { klipp: 'wave',   etikett: 'Medlemshälsning', text: null, auto: true },
     // Viloläget (David 2026-11-08: "den ska dansa då och då, be folk tapa på skärmen — nu om ingen
     // skriver något står den still"). Vinkar med tap-hjärtat och en text streamern kan ändra.
-    'uppmaning': { klipp: 'wave',   etikett: 'Be om tap',       text: 'Tappa på skärmen! ♡', auto: true, tap: true }
+    'uppmaning': { klipp: 'wave',   etikett: 'Be om tryck',     text: 'Tappa på skärmen! ♡', auto: true, tap: true }
   });
   // VILOLÄGET: vad avataren gör när inget har spelats på en stund. lage 'bada' växlar dans och
   // uppmaning (dans 1, tap, dans 2, tap, dans 3, tap ...), 'dans' bara danser, 'tap' bara

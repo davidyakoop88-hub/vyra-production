@@ -104,7 +104,7 @@ test('catalog:battlemvp:frame:gold-crown visar MVP och namn, men ingen giftdata'
 });
 
 test('äldre BATTLE MVP-state visas som MVP utan migration', () => {
-  assert.match(MEDIA, /trim\(\)\.toUpperCase\(\)==='BATTLE MVP'\?'MVP':label/);
+  assert.match(MEDIA, /let u=label\.trim\(\)\.toUpperCase\(\);return u==='MATCHENS MVP'\|\|u==='BATTLE MVP'\?'MVP':label/);
 });
 
 // EN ENDA FORM FOR HELA FILEN — och det ar den vakten som gor de tre andringarna provbara ihop.

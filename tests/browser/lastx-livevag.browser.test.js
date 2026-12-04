@@ -125,7 +125,7 @@ for (const forst of [false, true]) {
       l = await lage(page);
       assert.equal(l['lx-c'].aktiv, true, 'C tändes av liken');
       assert.equal(l['lx-c'].namn, 'Mia');
-      assert.equal(l['lx-c'].meddelande, 'SKICKADE 20 LIKES');
+      assert.equal(l['lx-c'].meddelande, 'SKICKADE 20 HJÄRTAN');
 
       // Visningstiden: B (5 s) har gått ut efter ~6,5 s, A (10 s) visar fortfarande.
       await page.waitForTimeout(6300);

@@ -32,35 +32,35 @@
   // existed on disk but were never registered here, so they were unreachable from any picker).
   const FRAMES = {
     boys: [
-      ['ocean-oracle','Ocean Oracle','ocean-oracle','png'],['neon-valkyrie','Neon Valkyrie','neon-valkyrie','png'],
-      ['moonlit-sakura','Moonlit Sakura','moonlit-sakura','png'],['celestial-serpent','Celestial Serpent','celestial-serpent','png'],
-      ['stellar-emperor','Stellar Emperor','stellar-emperor','png'],['opal-dream','Opal Dream','opal-dream','png'],
-      ['thunder-warden','Thunder Warden','thunder-warden','png'],['velvet-nocturne','Velvet Nocturne','velvet-nocturne','png'],
-      ['bronze','Bronze','bronze','svg'],['cyber-blue','Cyber Blue','cyber-blue','png'],
-      ['emerald','Emerald','emerald','png'],['flame','Flame','flame','svg'],
-      ['galaxy','Galaxy','galaxy','png'],['golden-king','Golden King','golden-king','png'],
-      ['heroic','Heroic','heroic','svg'],['ice-crystal','Ice Crystal','ice-crystal','png'],
-      ['infinity','Infinity','infinity','svg'],['lightning','Lightning','lightning','svg'],
-      ['minimal-glow','Minimal Glow','minimal-glow','png'],['neon-blue','Neon Blue','neon-blue','svg'],
-      ['neon-green','Neon Green','neon-green','svg'],['neon-purple','Neon Purple','neon-purple','png'],
-      ['predator','Predator','predator','svg'],['samurai','Samurai','samurai','png'],
-      ['sapphire-nocturne','Sapphire Nocturne','sapphire-nocturne','png'],['viking','Viking','viking','svg']
+      ['ocean-oracle','Havsoraklet','ocean-oracle','png'],['neon-valkyrie','Neonvalkyria','neon-valkyrie','png'],
+      ['moonlit-sakura','Sakura i månsken','moonlit-sakura','png'],['celestial-serpent','Himmelsk orm','celestial-serpent','png'],
+      ['stellar-emperor','Stjärnkejsaren','stellar-emperor','png'],['opal-dream','Opaldröm','opal-dream','png'],
+      ['thunder-warden','Åskväktaren','thunder-warden','png'],['velvet-nocturne','Sammetsnatt','velvet-nocturne','png'],
+      ['bronze','Brons','bronze','svg'],['cyber-blue','Cyberblå','cyber-blue','png'],
+      ['emerald','Smaragd','emerald','png'],['flame','Flamma','flame','svg'],
+      ['galaxy','Galaxy','galaxy','png'],['golden-king','Guldkungen','golden-king','png'],
+      ['heroic','Hjältemod','heroic','svg'],['ice-crystal','Iskristall','ice-crystal','png'],
+      ['infinity','Oändlighet','infinity','svg'],['lightning','Blixt','lightning','svg'],
+      ['minimal-glow','Mjukt sken','minimal-glow','png'],['neon-blue','Neonblå','neon-blue','svg'],
+      ['neon-green','Neongrön','neon-green','svg'],['neon-purple','Neonlila','neon-purple','png'],
+      ['predator','Rovdjur','predator','svg'],['samurai','Samuraj','samurai','png'],
+      ['sapphire-nocturne','Safirnatt','sapphire-nocturne','png'],['viking','Viking','viking','svg']
     ],
     girls: [
-      ['gilded-lion','Gilded Lion','gilded-lion','png'],['amethyst-oracle','Amethyst Oracle','amethyst-oracle','png'],
-      ['frostfire-crown','Frostfire Crown','frostfire-crown','png'],['quantum-lotus','Quantum Lotus','quantum-lotus','png'],
-      ['crimson-dynasty','Crimson Dynasty','crimson-dynasty','png'],['pearl-tempest','Pearl Tempest','pearl-tempest','png'],
-      ['cosmic-tiger','Cosmic Tiger','cosmic-tiger','png'],['enchanted-ivy','Enchanted Ivy','enchanted-ivy','png'],
-      ['arctic-couture','Arctic Couture','arctic-couture','png'],['aurora-diamond','Aurora Diamond','aurora-diamond','png'],
-      ['butterfly','Butterfly','butterfly','svg'],['champagne-crown','Champagne Crown','champagne-crown','png'],
-      ['emerald-elan','Emerald Élan','emerald-elan','png'],['fairy','Fairy','fairy','svg'],
-      ['flower','Flower','flower','svg'],['midnight-amethyst','Midnight Amethyst','midnight-amethyst','png'],
-      ['neon-pink','Neon Pink','neon-pink','svg'],['pearl-lumiere','Pearl Lumière','pearl-lumiere','png'],
-      ['pink-angel','Pink Angel','pink-angel','png'],['princess','Princess','princess','svg'],
-      ['rose-atelier','Rose Atelier','rose-atelier','png'],['ruby-velvet','Ruby Velvet','ruby-velvet','png'],
-      ['silver','Silver','silver','svg'],['sparkle','Sparkle','sparkle','svg'],
-      ['starry','Starry','starry','svg'],['unicorn','Unicorn','unicorn','svg'],
-      ['wings','Wings','wings','svg']
+      ['gilded-lion','Förgyllt lejon','gilded-lion','png'],['amethyst-oracle','Ametistoraklet','amethyst-oracle','png'],
+      ['frostfire-crown','Frosteldskrona','frostfire-crown','png'],['quantum-lotus','Kvantlotus','quantum-lotus','png'],
+      ['crimson-dynasty','Karmosindynastin','crimson-dynasty','png'],['pearl-tempest','Pärlstorm','pearl-tempest','png'],
+      ['cosmic-tiger','Kosmisk tiger','cosmic-tiger','png'],['enchanted-ivy','Förtrollad murgröna','enchanted-ivy','png'],
+      ['arctic-couture','Arktisk elegans','arctic-couture','png'],['aurora-diamond','Norrskensdiamant','aurora-diamond','png'],
+      ['butterfly','Fjäril','butterfly','svg'],['champagne-crown','Champagnekrona','champagne-crown','png'],
+      ['emerald-elan','Smaragdglans','emerald-elan','png'],['fairy','Fe','fairy','svg'],
+      ['flower','Blomma','flower','svg'],['midnight-amethyst','Midnattsametist','midnight-amethyst','png'],
+      ['neon-pink','Neonrosa','neon-pink','svg'],['pearl-lumiere','Pärlljus','pearl-lumiere','png'],
+      ['pink-angel','Rosa ängel','pink-angel','png'],['princess','Prinsessa','princess','svg'],
+      ['rose-atelier','Rosateljén','rose-atelier','png'],['ruby-velvet','Rubinsammet','ruby-velvet','png'],
+      ['silver','Silver','silver','svg'],['sparkle','Gnistra','sparkle','svg'],
+      ['starry','Stjärnklar','starry','svg'],['unicorn','Enhörning','unicorn','svg'],
+      ['wings','Vingar','wings','svg']
     ]
   };
   const FRAME_FILES = {}; // id -> "file.ext", built once from FRAMES so wh() can look up the real filename
@@ -313,10 +313,10 @@
 
     const liveMetric = w.liveMetric || (w.type === 'templateTopCoins' ? 'coins' : 'likes');
     const dateRange = w.dateRange || 'stream';
-    const DATE_RANGES = [['stream', 'Denna stream'], ['today', 'Idag'], ['week', 'Denna vecka'], ['month', 'Denna månad'], ['year', 'Detta år'], ['all', 'All tid']];
+    const DATE_RANGES = [['stream', 'Den här sändningen'], ['today', 'Idag'], ['week', 'Denna vecka'], ['month', 'Denna månad'], ['year', 'Detta år'], ['all', 'Totalt']];
     out = out.replace(
       '<div class="property-group"><h4>DESIGN',
-      `<div class="property-group"><h4>LIVE-DATA</h4><label><input id="wsLiveData" type="checkbox" ${w.useLiveData === false ? '' : 'checked'}> Visa riktig aktivitet (inte demo-namn)</label><label>Rangordna efter<select id="wsLiveMetric" ${w.useLiveData === false ? 'disabled' : ''}><option value="likes"${liveMetric === 'likes' ? ' selected' : ''}>Likes</option><option value="coins"${liveMetric === 'coins' ? ' selected' : ''}>Coins från gåvor</option><option value="points"${liveMetric === 'points' ? ' selected' : ''}>Poäng (Actions & Events)</option></select></label><label>Period<select id="wsDateRange" ${w.useLiveData === false ? 'disabled' : ''}>${DATE_RANGES.map(([id, name]) => `<option value="${id}"${dateRange === id ? ' selected' : ''}>${name}</option>`).join('')}</select></label></div><div class="property-group"><h4>DESIGN`
+      `<div class="property-group"><h4>LIVE-DATA</h4><label><input id="wsLiveData" type="checkbox" ${w.useLiveData === false ? '' : 'checked'}> Visa riktig aktivitet (inte exempelnamn)</label><label>Rangordna efter<select id="wsLiveMetric" ${w.useLiveData === false ? 'disabled' : ''}><option value="likes"${liveMetric === 'likes' ? ' selected' : ''}>Hjärtan</option><option value="coins"${liveMetric === 'coins' ? ' selected' : ''}>Mynt från gåvor</option><option value="points"${liveMetric === 'points' ? ' selected' : ''}>Poäng (Actions & Events)</option></select></label><label>Period<select id="wsDateRange" ${w.useLiveData === false ? 'disabled' : ''}>${DATE_RANGES.map(([id, name]) => `<option value="${id}"${dateRange === id ? ' selected' : ''}>${name}</option>`).join('')}</select></label></div><div class="property-group"><h4>DESIGN`
     );
 
     const skin = SKIN_IDS.has(w.skin) ? w.skin : 'clean-bar';

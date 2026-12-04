@@ -607,7 +607,7 @@
         // en gång till när den somnat, så att duken töms och förhandsbilden kommer tillbaka.
         var vilar = !t.aktiv && !t.ritad; t.ritad = t.aktiv;
         if (cv && !(w.hidden && iOverlay()) && !vilar) rita(w, t, cv, nu);
-      } catch (e) { if (!t.loggat) { t.loggat = true; try { console.warn('[vyra] Like Fountain Portal: bildrutan kastade', e); } catch (x) {} } }
+      } catch (e) { if (!t.loggat) { t.loggat = true; try { console.warn('[vyra] Hjärtfontän Portal: bildrutan kastade', e); } catch (x) {} } }
       if (t.aktiv) nagot = true;
     });
     if (nagot) requestAnimationFrame(tick); else gar = false;
@@ -669,11 +669,11 @@
       var pal = w.fountainPalette || 'portal', per = w.fountainPerLike || 6, stil = modell(w);
       var sektion = function (rubrik, html) { return typeof pgSection === 'function' ? pgSection(rubrik, html, true) : '<div class="property-group"><h4>' + rubrik + '</h4>' + html + '</div>'; };
       var innehall = '<label>Färgpalett<select id="lfpPalett">' + Object.keys(PALETTNAMN).map(function (k) { return '<option value="' + k + '"' + (k === pal ? ' selected' : '') + '>' + PALETTNAMN[k] + '</option>'; }).join('') + '</select></label>'
-        + '<label class="range-label">Hjärtan per like-paket (max) <b>' + per + '</b><input id="lfpPer" type="range" min="1" max="15" value="' + per + '"></label>'
+        + '<label class="range-label">Hjärtan per paket (max) <b>' + per + '</b><input id="lfpPer" type="range" min="1" max="15" value="' + per + '"></label>'
         + '<label class="switch-row">Tittarens profilbild stiger med<input id="lfpBubblor" type="checkbox"' + (w.fountainAvatarHearts === false ? '' : ' checked') + '><i></i></label>'
         + '<label>Hjärtmodell<select id="lfpModell">' + Object.keys(MODELLER).map(function (k) { return '<option value="' + k + '"' + (k === stil ? ' selected' : '') + '>' + MODELLER[k] + '</option>'; }).join('') + '</select></label>'
         + '<div class="switch-row"><button id="lfpTest" type="button">♥ Testa (15 likes)</button></div>';
-      return '<h3>LIKE FOUNTAIN · PORTAL</h3><div class="template-badge">LIVE · STIGER NÄR TITTARNA TAPPAR</div><div hidden><input id="pt" value="' + saker(w.title || '') + '"><input id="pv" value=""></div>'
+      return '<h3>HJÄRTFONTÄN · PORTAL</h3><div class="template-badge">LIVE · STIGER NÄR TITTARNA TAPPAR</div><div hidden><input id="pt" value="' + saker(w.title || '') + '"><input id="pv" value=""></div>'
         + sektion('INNEHÅLL', innehall)
         + '<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="' + (w.x || 0) + '"></label><label>Y<input id="propY" type="number" value="' + (w.y || 0) + '"></label><label>Bredd<input id="propWidth" type="number" value="' + (w.width || 360) + '"></label><label>Lager<input id="propLayer" type="number" value="' + (w.layer || 1) + '"></label></div></div><button class="delete" id="del">Ta bort</button>';
     };
@@ -714,7 +714,7 @@
       var knapp = document.createElement('button');
       knapp.type = 'button'; knapp.dataset.catalogKey = key;
       knapp.innerHTML = '<i>♥</i><span><b></b><small>Stiger när tittarna tappar · live</small></span>';
-      knapp.querySelector('b').textContent = 'Like Fountain · ' + MODELLER[m];
+      knapp.querySelector('b').textContent = 'Hjärtfontän · ' + MODELLER[m];
       knapp.onclick = function () {
         var w = root.VyraWidgets.create(key);
         state.widgets.push(w); selected = w.id; if (typeof save === 'function') save(); if (typeof render === 'function') render();

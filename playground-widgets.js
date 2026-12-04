@@ -141,8 +141,8 @@ const TESTAVATAR="assets/images/test-profile.svg"; // samma reservavatar som res
 const PG_OVERLAY=new URLSearchParams(location.search).has("overlay");
 const DEMO_PODIUM=[["Lina",{coins:1200,img:""}],["Jokero",{coins:800,img:""}],["Nova",{coins:450,img:""}]];
 const DEMO_STREAK={user:"Lina",gift:{id:"rose",n:"Rose",e:"🌹",c:1,img:""},n:12,img:""};
-W.podium={name:"Top Gifter-podium",title:true,
-  defaults:{accent:"#ffd24a",accent2:"#ff4fa3",title:"TOP GIFTERS"},schema:[],
+W.podium={name:"Toppgivare-podium",title:true,
+  defaults:{accent:"#ffd24a",accent2:"#ff4fa3",title:"TOPPGIVARE"},schema:[],
   create(root,O,ctx){
     const SS=(ctx&&ctx.S)||S;   // sandlådans session i ▶ Testa widget, annars sändningens
     root.innerHTML='<div class="pod"><div class="pod-title"></div><div class="pod-cols"></div></div>';
@@ -177,18 +177,18 @@ W.podium={name:"Top Gifter-podium",title:true,
 
 const STREAK_MODELS=PGD.streak;
 const STREAK_MAP=Object.fromEntries(STREAK_MODELS.map(m=>[m.id,m]));
-W.streak={name:"Top Streak",title:false,
+W.streak={name:"Toppcombo",title:false,
   defaults:{accent:"#ffc83d",accent2:"#ff8a1f"},schema:[
     {k:"model",l:"Modell",t:"select",o:STREAK_MODELS.map(m=>[m.id,m.name]),d:"royal-wings"},
     {k:"mcol",l:"Färger",t:"select",o:[["1","Från modellen"],["0","Egna (Färg 1 och 2)"]],d:"1"},
-    {k:"gap",l:"Streak bryts efter",u:"s",t:"range",min:3,max:20,step:1,d:8},
-    {k:"minn",l:"Visa från streak",u:"st",t:"range",min:1,max:10,step:1,d:2},
+    {k:"gap",l:"Combo bryts efter",u:"s",t:"range",min:3,max:20,step:1,d:8},
+    {k:"minn",l:"Visa från combo",u:"st",t:"range",min:1,max:10,step:1,d:2},
     {k:"showname",l:"Visa namn",t:"select",o:[["1","Ja"],["0","Nej"]],d:"1"},
     {k:"flip",l:"Flippa mellan profil och gåva",t:"select",o:[["1","Ja"],["0","Nej"]],d:"1"},
-    {k:"flipt",l:"Flip-tid",u:"s",t:"range",min:2,max:10,step:.5,d:3.5}],
+    {k:"flipt",l:"Vändtid",u:"s",t:"range",min:2,max:10,step:.5,d:3.5}],
   create(root,O){
     const FL='<svg viewBox="0 0 24 24"><path d="M13.5 2s.6 3.2-1.3 5.5C10.4 9.6 8 11 8 14.500A5.500 5.500 0 0 0 13.500 20c3 0 5.500-2.300 5.500-5.600 0-2.200-1-3.800-2-5 0 0-.5 1.700-1.700 2.500.3-3-.8-6.400-1.800-9.900z"/></svg>';
-    root.innerHTML='<div class="stk stk-empty"><div class="stk-stage"><div class="stk-av"><div class="fl"><div class="fa"></div><div class="fb"><span class="ge2"></span></div></div></div><div class="stk-gift"><span class="ge"></span></div><img class="stk-frame" alt=""></div><div class="stk-info"><div class="stk-nm"></div><div class="stk-pill">'+FL+'<small>STREAK</small><b>0</b></div></div></div>';
+    root.innerHTML='<div class="stk stk-empty"><div class="stk-stage"><div class="stk-av"><div class="fl"><div class="fa"></div><div class="fb"><span class="ge2"></span></div></div></div><div class="stk-gift"><span class="ge"></span></div><img class="stk-frame" alt=""></div><div class="stk-info"><div class="stk-nm"></div><div class="stk-pill">'+FL+'<small>COMBO</small><b>0</b></div></div></div>';
     const el=$(".stk",root),av=$(".stk-av",root),fl=$(".fl",root),fa=$(".fa",root),ge2=$(".ge2",root),gf=$(".stk-gift",root),ge=$(".ge",gf),img=$(".stk-frame",root),nm=$(".stk-nm",root),cnt=$(".stk-pill b",root);
     const S=760,st=O().st,live=st.live||(st.live={}),top=st.top||(st.top={user:null,gift:null,n:0,img:''});let shown=top.n,raf=0,flipT=0,side=0;
     function model(){return STREAK_MAP[O().x.model]||STREAK_MODELS[0]}
@@ -247,14 +247,14 @@ W.streak={name:"Top Streak",title:false,
 
 
 const GMET={
-  coins:{l:"GIFT-MÅL",i:"💰",d:2000,n:"Gåvor (coins)",f:e=>e.type==="gift"?e.gift.c*e.count:0},
+  coins:{l:"GÅVOMÅL",i:"💰",d:2000,n:"Gåvor (mynt)",f:e=>e.type==="gift"?e.gift.c*e.count:0},
   gifts:{l:"GÅVOR",i:"🎁",d:50,n:"Antal gåvor",f:e=>e.type==="gift"?e.count:0},
-  likes:{l:"TAP-MÅL",i:"❤️",d:1000,n:"Likes (tryck)",f:e=>e.type==="likes"?e.count:0},
+  likes:{l:"HJÄRTMÅL",i:"❤️",d:1000,n:"Hjärtan (tryck)",f:e=>e.type==="likes"?e.count:0},
   // antal: bara sandlådans exempelhändelser bär det (många följare i en händelse, så att ▶ Testa widget
   // når 60 % utan tusentals händelser). conv() sätter det aldrig, så en riktig händelse räknas som 1.
-  follows:{l:"FÖLJ-MÅL",i:"➕",d:50,n:"Följare",f:e=>e.type==="follow"?(e.antal||1):0},
-  shares:{l:"DELA-MÅL",i:"🔁",d:25,n:"Delningar",f:e=>e.type==="share"?(e.antal||1):0},
-  comments:{l:"KOMMENTAR-MÅL",i:"💬",d:50,n:"Kommentarer",f:e=>e.type==="comment"?(e.antal||1):0}};
+  follows:{l:"FÖLJARMÅL",i:"➕",d:50,n:"Följare",f:e=>e.type==="follow"?(e.antal||1):0},
+  shares:{l:"DELNINGSMÅL",i:"🔁",d:25,n:"Delningar",f:e=>e.type==="share"?(e.antal||1):0},
+  comments:{l:"KOMMENTARSMÅL",i:"💬",d:50,n:"Kommentarer",f:e=>e.type==="comment"?(e.antal||1):0}};
 const GMETOPT=Object.keys(GMET).map(k=>[k,GMET[k].n]);
 W.goalvar={name:"Mål-varianter",
   defaults:{accent:"#3dffb0",accent2:"#2d8cff"},schema:[
@@ -268,20 +268,20 @@ W.goalvar={name:"Mål-varianter",
     const barTicks="";
     const NOTK=true;
     root.innerHTML=`<div class="gv">
-      <div class="gvc"><div class="gvcap">1 · Rak bar</div><div class="gv1"><div class="s3t s1h"><span class="s3i"></span><span class="s3l">GIFT-MÅL</span><span class="s5r"><b class="pc"></b><small>av <span class="t"></span></small></span></div><div class="s6row s1row"><div class="gv1b"><i class="f f1 nof"></i></div><canvas></canvas><i class="s6head"></i><div class="s5mark s6mark"><b class="mk">0</b><i class="s5tri"></i></div></div></div></div>
-      <div class="gvc"><div class="gvcap">2 · Pill</div><div class="gv2w"><div class="s3t s1h"><span class="s3i"></span><span class="s3l">GIFT-MÅL</span><span class="s5r"><b class="pc"></b><small>av <span class="t"></span></small></span></div><div class="s6row s2row"><div class="gv2"><i class="f f2 nof"></i><span class="v"></span></div><canvas></canvas><i class="s6head"></i><div class="s5mark s6mark"><b class="pc">0%</b><i class="s5tri"></i></div></div></div></div>
-      <div class="gvc"><div class="gvcap">3 · Ring</div><div class="gv3w"><div class="s3t"><span class="s3i"></span><span class="s3l">GIFT-MÅL</span></div><div class="gv3"><svg viewBox="0 0 200 200"><defs><linearGradient id="gv3g" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient></defs><circle class="tr" cx="100" cy="100" r="${R}" fill="none" stroke-width="16"/><circle class="pg" cx="100" cy="100" r="${R}" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>${ringTicks}</svg><canvas width="600" height="600"></canvas><i class="s3head"></i><b class="s3mark mk">0</b><div class="mid"><b class="pc"></b><small>av <span class="t"></span></small></div></div></div></div>
-      <div class="gvc"><div class="gvcap">4 · Mätare</div><div class="gv4w"><div class="s3t"><span class="s3i"></span><span class="s3l">GIFT-MÅL</span></div><div class="gv4"><svg viewBox="0 0 200 118"><defs><linearGradient id="gv4g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient></defs><path class="tr" d="M20 100 A${R} ${R} 0 0 1 180 100" fill="none" stroke-width="16" stroke-linecap="round"/><path class="pg" d="M20 100 A${R} ${R} 0 0 1 180 100" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="${G}" stroke-dashoffset="${G}"/>${gaugeTicks}</svg><canvas width="840" height="500"></canvas><i class="s4head"></i><b class="s4mark mk">0</b><div class="mid"><b class="pc"></b><small>av <span class="t"></span></small></div></div></div></div>
-      <div class="gvc"><div class="gvcap">5 · Steg</div><div class="gv5"><div class="s3t s5h"><span class="s3i"></span><span class="s3l">GIFT-MÅL</span><span class="s5r"><b class="pc"></b><small>av <span class="t"></span></small></span></div><div class="s5row"><div class="seg">${Array.from({length:10},(_,i)=>`<i style="--c:color-mix(in srgb,var(--a) ${Math.round(100-i/9*100)}%,var(--b) ${Math.round(i/9*100)}%)"><u></u></i>`).join("")}</div><canvas></canvas><div class="s5mark"><b class="mk">0</b><i class="s5tri"></i></div></div></div></div>
-      <div class="gvc"><div class="gvcap">6 · Bara siffra</div><div class="gv6"><div class="s3t s6t"><span class="s3i"></span><span class="s3l">GIFT-MÅL</span></div><b class="big n"></b><small>av <span class="t"></span></small><div class="s6row"><div class="gv6b"><i class="f6"></i></div><canvas></canvas><i class="s6head"></i><div class="s5mark s6mark"><b class="pc">0%</b><i class="s5tri"></i></div></div></div></div>
+      <div class="gvc"><div class="gvcap">1 · Rak stapel</div><div class="gv1"><div class="s3t s1h"><span class="s3i"></span><span class="s3l">GÅVOMÅL</span><span class="s5r"><b class="pc"></b><small>av <span class="t"></span></small></span></div><div class="s6row s1row"><div class="gv1b"><i class="f f1 nof"></i></div><canvas></canvas><i class="s6head"></i><div class="s5mark s6mark"><b class="mk">0</b><i class="s5tri"></i></div></div></div></div>
+      <div class="gvc"><div class="gvcap">2 · Pill</div><div class="gv2w"><div class="s3t s1h"><span class="s3i"></span><span class="s3l">GÅVOMÅL</span><span class="s5r"><b class="pc"></b><small>av <span class="t"></span></small></span></div><div class="s6row s2row"><div class="gv2"><i class="f f2 nof"></i><span class="v"></span></div><canvas></canvas><i class="s6head"></i><div class="s5mark s6mark"><b class="pc">0%</b><i class="s5tri"></i></div></div></div></div>
+      <div class="gvc"><div class="gvcap">3 · Ring</div><div class="gv3w"><div class="s3t"><span class="s3i"></span><span class="s3l">GÅVOMÅL</span></div><div class="gv3"><svg viewBox="0 0 200 200"><defs><linearGradient id="gv3g" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient></defs><circle class="tr" cx="100" cy="100" r="${R}" fill="none" stroke-width="16"/><circle class="pg" cx="100" cy="100" r="${R}" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>${ringTicks}</svg><canvas width="600" height="600"></canvas><i class="s3head"></i><b class="s3mark mk">0</b><div class="mid"><b class="pc"></b><small>av <span class="t"></span></small></div></div></div></div>
+      <div class="gvc"><div class="gvcap">4 · Mätare</div><div class="gv4w"><div class="s3t"><span class="s3i"></span><span class="s3l">GÅVOMÅL</span></div><div class="gv4"><svg viewBox="0 0 200 118"><defs><linearGradient id="gv4g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient></defs><path class="tr" d="M20 100 A${R} ${R} 0 0 1 180 100" fill="none" stroke-width="16" stroke-linecap="round"/><path class="pg" d="M20 100 A${R} ${R} 0 0 1 180 100" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="${G}" stroke-dashoffset="${G}"/>${gaugeTicks}</svg><canvas width="840" height="500"></canvas><i class="s4head"></i><b class="s4mark mk">0</b><div class="mid"><b class="pc"></b><small>av <span class="t"></span></small></div></div></div></div>
+      <div class="gvc"><div class="gvcap">5 · Steg</div><div class="gv5"><div class="s3t s5h"><span class="s3i"></span><span class="s3l">GÅVOMÅL</span><span class="s5r"><b class="pc"></b><small>av <span class="t"></span></small></span></div><div class="s5row"><div class="seg">${Array.from({length:10},(_,i)=>`<i style="--c:color-mix(in srgb,var(--a) ${Math.round(100-i/9*100)}%,var(--b) ${Math.round(i/9*100)}%)"><u></u></i>`).join("")}</div><canvas></canvas><div class="s5mark"><b class="mk">0</b><i class="s5tri"></i></div></div></div></div>
+      <div class="gvc"><div class="gvcap">6 · Bara siffra</div><div class="gv6"><div class="s3t s6t"><span class="s3i"></span><span class="s3l">GÅVOMÅL</span></div><b class="big n"></b><small>av <span class="t"></span></small><div class="s6row"><div class="gv6b"><i class="f6"></i></div><canvas></canvas><i class="s6head"></i><div class="s5mark s6mark"><b class="pc">0%</b><i class="s5tri"></i></div></div></div></div>
       <!-- 7 och 9 var EN ruta med två staplar och siffran emellan — prototypens jämförelseläge.
            Davids ord 2026-10-11 ("gaol pro är två i ett? stående"): en modell per kort. -->
-      <div class="gvc"><div class="gvcap">7 · Stående</div><div class="gv7w"><div class="s3t"><span class="s3i"></span><span class="s3l">GIFT-MÅL</span></div><div class="gv7">
+      <div class="gvc"><div class="gvcap">7 · Stående</div><div class="gv7w"><div class="s3t"><span class="s3i"></span><span class="s3l">GÅVOMÅL</span></div><div class="gv7">
         <div class="vbar"><i class="fv"><i class="s9b" style="width:6px;height:6px;left:25%;animation-duration:4.0s;animation-delay:0.2s"></i><i class="s9b" style="width:8px;height:8px;left:18%;animation-duration:4.0s;animation-delay:0.2s"></i><i class="s9b" style="width:8px;height:8px;left:33%;animation-duration:3.1s;animation-delay:1.7s"></i><i class="s9b" style="width:4px;height:4px;left:36%;animation-duration:3.2s;animation-delay:1.7s"></i><i class="s9b" style="width:8px;height:8px;left:21%;animation-duration:5.5s;animation-delay:2.5s"></i><i class="s9b" style="width:8px;height:8px;left:13%;animation-duration:4.5s;animation-delay:1.6s"></i><i class="s9b" style="width:5px;height:5px;left:11%;animation-duration:4.4s;animation-delay:0.5s"></i><i class="s9b" style="width:7px;height:7px;left:24%;animation-duration:4.4s;animation-delay:2.3s"></i><i class="s9b" style="width:8px;height:8px;left:29%;animation-duration:3.3s;animation-delay:2.3s"></i><i class="s9b" style="width:5px;height:5px;left:53%;animation-duration:3.3s;animation-delay:2.8s"></i><i class="s9b" style="width:8px;height:8px;left:13%;animation-duration:4.6s;animation-delay:2.0s"></i></i>${vticks}</div>
         <div class="vinfo"><b class="big n"></b><small>av <span class="t"></span></small></div>
       </div></div></div>
-      <div class="gvc"><div class="gvcap">8 · Smal med pil</div><div class="gv9"><div class="s9t"><span class="s9i"></span><span class="s9l">GIFT-MÅL</span></div><div class="s9w"><div class="vbar s9bar"><i class="fv"><i class="s9b" style="width:5px;height:5px;left:2px;animation-duration:3.2s;animation-delay:0.0s"></i><i class="s9b" style="width:7px;height:7px;left:7px;animation-duration:4.1s;animation-delay:0.9s"></i><i class="s9b" style="width:4px;height:4px;left:5px;animation-duration:2.8s;animation-delay:1.7s"></i><i class="s9b" style="width:6px;height:6px;left:3px;animation-duration:3.7s;animation-delay:2.4s"></i><i class="s9b" style="width:5px;height:5px;left:8px;animation-duration:4.6s;animation-delay:0.4s"></i><i class="s9b" style="width:8px;height:8px;left:4px;animation-duration:5.2s;animation-delay:3.1s"></i><i class="s9b" style="width:4px;height:4px;left:9px;animation-duration:3.0s;animation-delay:2.0s"></i><i class="s9b" style="width:6px;height:6px;left:6px;animation-duration:3.9s;animation-delay:1.2s"></i><i class="s9b" style="width:5px;height:5px;left:3px;animation-duration:4.4s;animation-delay:3.6s"></i><i class="s9b" style="width:7px;height:7px;left:8px;animation-duration:3.4s;animation-delay:0.6s"></i><i class="s9b" style="width:4px;height:4px;left:4px;animation-duration:2.6s;animation-delay:2.8s"></i><i class="s9b" style="width:6px;height:6px;left:2px;animation-duration:4.8s;animation-delay:1.5s"></i></i></div><div class="s9mark"><svg viewBox="0 0 20 30"><path d="M19 2 L2 15 L19 28 Z" fill="var(--a)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg><b class="mk">0</b></div></div><div class="s9n"><b class="pc"></b><small>av <span class="t"></span></small></div></div></div>
-      <div class="gvc"><div class="gvcap">9 · Stående pill</div><div class="gv7w"><div class="s3t"><span class="s3i"></span><span class="s3l">GIFT-MÅL</span></div><div class="gv7">
+      <div class="gvc"><div class="gvcap">8 · Smal med pil</div><div class="gv9"><div class="s9t"><span class="s9i"></span><span class="s9l">GÅVOMÅL</span></div><div class="s9w"><div class="vbar s9bar"><i class="fv"><i class="s9b" style="width:5px;height:5px;left:2px;animation-duration:3.2s;animation-delay:0.0s"></i><i class="s9b" style="width:7px;height:7px;left:7px;animation-duration:4.1s;animation-delay:0.9s"></i><i class="s9b" style="width:4px;height:4px;left:5px;animation-duration:2.8s;animation-delay:1.7s"></i><i class="s9b" style="width:6px;height:6px;left:3px;animation-duration:3.7s;animation-delay:2.4s"></i><i class="s9b" style="width:5px;height:5px;left:8px;animation-duration:4.6s;animation-delay:0.4s"></i><i class="s9b" style="width:8px;height:8px;left:4px;animation-duration:5.2s;animation-delay:3.1s"></i><i class="s9b" style="width:4px;height:4px;left:9px;animation-duration:3.0s;animation-delay:2.0s"></i><i class="s9b" style="width:6px;height:6px;left:6px;animation-duration:3.9s;animation-delay:1.2s"></i><i class="s9b" style="width:5px;height:5px;left:3px;animation-duration:4.4s;animation-delay:3.6s"></i><i class="s9b" style="width:7px;height:7px;left:8px;animation-duration:3.4s;animation-delay:0.6s"></i><i class="s9b" style="width:4px;height:4px;left:4px;animation-duration:2.6s;animation-delay:2.8s"></i><i class="s9b" style="width:6px;height:6px;left:2px;animation-duration:4.8s;animation-delay:1.5s"></i></i></div><div class="s9mark"><svg viewBox="0 0 20 30"><path d="M19 2 L2 15 L19 28 Z" fill="var(--a)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg><b class="mk">0</b></div></div><div class="s9n"><b class="pc"></b><small>av <span class="t"></span></small></div></div></div>
+      <div class="gvc"><div class="gvcap">9 · Stående kapsel</div><div class="gv7w"><div class="s3t"><span class="s3i"></span><span class="s3l">GÅVOMÅL</span></div><div class="gv7">
         <div class="vpill"><i class="fv"><i class="s9b" style="width:8px;height:8px;left:60%;animation-duration:5.0s;animation-delay:1.9s"></i><i class="s9b" style="width:7px;height:7px;left:52%;animation-duration:3.8s;animation-delay:3.2s"></i><i class="s9b" style="width:9px;height:9px;left:37%;animation-duration:3.2s;animation-delay:1.2s"></i><i class="s9b" style="width:7px;height:7px;left:49%;animation-duration:4.9s;animation-delay:1.2s"></i><i class="s9b" style="width:4px;height:4px;left:21%;animation-duration:4.3s;animation-delay:0.7s"></i><i class="s9b" style="width:6px;height:6px;left:25%;animation-duration:5.4s;animation-delay:1.7s"></i><i class="s9b" style="width:9px;height:9px;left:15%;animation-duration:5.0s;animation-delay:2.3s"></i><i class="s9b" style="width:6px;height:6px;left:49%;animation-duration:4.8s;animation-delay:2.4s"></i><i class="s9b" style="width:8px;height:8px;left:64%;animation-duration:3.2s;animation-delay:0.4s"></i><i class="s9b" style="width:6px;height:6px;left:66%;animation-duration:4.8s;animation-delay:0.3s"></i><i class="s9b" style="width:9px;height:9px;left:45%;animation-duration:4.7s;animation-delay:4.0s"></i></i><span class="pc"></span></div>
         <div class="vinfo"><b class="big n"></b><small>av <span class="t"></span></small></div>
       </div></div></div>
@@ -515,15 +515,15 @@ W.goalvar={name:"Mål-varianter",
   }};
 
 Object.assign(W.goal,{name:"Mål / progress",title:true,
-  defaults:{accent:"#3dffb0",accent2:"#2d8cff",title:"GIFT-MÅL"},schema:[
-    {k:"design",l:"Design",t:"select",o:[["1","Rak bar"],["2","Pill"],["3","Ring"],["4","Mätare"],["5","Steg"],["6","Bara siffra"],["7","Stående"],["8","Smal med pil"],["9","Stående pill"],["all","Alla (jämför)"]],d:"1"},
+  defaults:{accent:"#3dffb0",accent2:"#2d8cff",title:"GÅVOMÅL"},schema:[
+    {k:"design",l:"Design",t:"select",o:[["1","Rak stapel"],["2","Kapsel"],["3","Ring"],["4","Mätare"],["5","Steg"],["6","Bara siffra"],["7","Stående"],["8","Smal med pil"],["9","Stående kapsel"],["all","Alla (jämför)"]],d:"1"},
     {k:"metric",l:"Mäter",t:"select",o:GMETOPT,d:"coins"},
     {k:"target",l:"Mål",t:"range",min:5,max:20000,step:5,d:2000},
     {k:"last",l:"Visa senaste bidrag",t:"select",o:[["1","Ja"],["0","Nej"]],d:"0"},
     {k:"pace",l:"Visa takt och tid kvar",t:"select",o:[["1","Ja"],["0","Nej"]],d:"0"},
     {k:"toasts",l:"Milstolpe-meddelanden",t:"select",o:[["1","På"],["0","Av"]],d:"1"},
     {k:"cap",l:"Visa designnamn",t:"select",o:[["0","Nej"],["1","Ja"]],d:"0"},
-    {k:"skin",l:"Stilskinn",t:"select",o:[["std","Standard"],["glass","Glas"],["neon","Neon"],["parallel","Parallellogram"],["pixel","Pixel"],["hud","HUD (gaming)"]],d:"std"},
+    {k:"skin",l:"Stilskinn",t:"select",o:[["std","Standard"],["glass","Glas"],["neon","Neon"],["parallel","Parallellogram"],["pixel","Pixel"],["hud","HUD (spel)"]],d:"std"},
     {k:"badge",l:"Procentbricka",t:"select",o:[["0","Av"],["1","På"]],d:"0"}],
   create(root,O,ctx){
     const inst=W.goalvar.create(root,O,ctx);
@@ -558,15 +558,15 @@ const PALETTE=[
   ["Mint","#3dffb0","#2d8cff"],["Rosa/guld","#ff4fa3","#ffd24a"],["Eld","#ff3b3b","#ff9a3d"],["Lila/is","#a855ff","#3dd5ff"],
   ["Guld","#ffd24a","#ff7a18"],["Cyan","#00e5ff","#7c4dff"],["Lime","#7cff4f","#1fd1a8"],["Vit","#ffffff","#9aa4b2"],
   ["Karmosin","#ff2d55","#ff7a9a"],["Himmel","#4fb3ff","#2d4bff"],["Magenta","#ff3df0","#7a3dff"],["Smaragd","#22d17a","#d6ff4a"],
-  ["Solnedgång","#ff6b3d","#ff2d95"],["Hav","#19d3ff","#1f6bff"],["Skog","#3fbf5a","#0f7a4a"],["Candy","#ff8ad8","#8ad8ff"],
+  ["Solnedgång","#ff6b3d","#ff2d95"],["Hav","#19d3ff","#1f6bff"],["Skog","#3fbf5a","#0f7a4a"],["Godis","#ff8ad8","#8ad8ff"],
   ["Kunglig","#ffc83d","#9a4dff"],["Neongul","#f5ff3d","#3dff8a"],["Rosé","#ffb3c7","#ffd9a8"],["Kol","#cfd6e6","#5a6478"],
   ["Lava","#ff5a1f","#ffd23d"],["Orkidé","#d28cff","#ff8ad0"],["Is","#bff0ff","#6fb8ff"],["Blod","#c3122b","#ff4d4d"]];
 
 const GLOBAL=[
   {k:"frameImg",l:"Bildram (HD)",t:"select",o:[["none","Ingen (kodad ram)"]].concat(ALLF.map(f=>[f.id,(f.vy?"VYRA · ":"")+f.name]))},
   {k:"enter",l:"Entré / utgång",t:"select",o:[["zoom","Zooma in med studs"],["drop","Falla in"],["bounce","Studsa in"],["rise","Stiga upp"],["glass","Glas"],["neon","Neon-flimmer"],["none","Ingen"]]},
-  {k:"frame",l:"Ramlager på avatar",t:"select",o:[["halo","Halo + ripple"],["flame","Flamma"],["bolt","Blixt"],["glint","Guld + glimt"],["ripple","Ripple"],["comet","Komet"],["petals","Kronblad"],["none","Ingen"]]},
-  {k:"namefx",l:"Namneffekt",t:"select",o:[["none","Ingen"],["shimmer","Shimmer"],["aurora","Aurora"],["flicker","Flimmer"]]},
+  {k:"frame",l:"Ramlager på avatar",t:"select",o:[["halo","Gloria + krusning"],["flame","Flamma"],["bolt","Blixt"],["glint","Guld + glimt"],["ripple","Krusning"],["comet","Komet"],["petals","Kronblad"],["none","Ingen"]]},
+  {k:"namefx",l:"Namneffekt",t:"select",o:[["none","Ingen"],["shimmer","Skimmer"],["aurora","Aurora"],["flicker","Flimmer"]]},
   {k:"accent",l:"Färg 1",t:"color"},{k:"accent2",l:"Färg 2",t:"color"},{k:"text",l:"Textfärg",t:"color"},
   {k:"font",l:"Typsnitt",t:"select",o:[["'Segoe UI',system-ui,sans-serif","Segoe UI"],["Impact,'Arial Narrow Bold',sans-serif","Impact"],["Georgia,serif","Georgia (serif)"],["'Trebuchet MS',sans-serif","Trebuchet"],["'Courier New',monospace","Mono"]]},
   {k:"scale",l:"Storlek",t:"range",min:.5,max:1.8,step:.05},
@@ -583,7 +583,7 @@ const defaultsFor=id=>{const w=W[id],o=Object.assign({},BASE,w.defaults,{x:{}});
 
 
 /* =====================================================================
-   VYRA-adapter: kopplar de portade widgetarna (podiet, Top Streak, Goal Pro)
+   VYRA-adapter: kopplar de portade widgetarna (podiet, Toppcombo, Mål Pro)
    till VYRA:s widgetsystem (wh / props / bind / routeLiveBattleEvent).
    Samma recept som gift-bubbles.js: wrap av wh/props/bind, katalogsektion med
    data-catalog-key, livevägen via routeLiveBattleEvent, teardown på vyra-session-ended.
@@ -591,7 +591,7 @@ const defaultsFor=id=>{const w=W[id],o=Object.assign({},BASE,w.defaults,{x:{}});
 const TYPES = { podium: 'templatePgPodium', streak: 'templatePgStreak', goal: 'templatePgGoal' };
 const KINDS = { templatePgPodium: 'podium', templatePgStreak: 'streak', templatePgGoal: 'goal' };
 const KEYS = { podium: 'catalog:pgpodium', streak: 'catalog:pgstreak', goal: 'catalog:pggoal' };
-const TITEL = { podium: 'Top Gifter Podium', streak: 'Top Streak Flip', goal: 'Goal Pro' };
+const TITEL = { podium: 'Givarpallen', streak: 'Toppcombo · vändkort', goal: 'Mål Pro' };
 const BESKR = {
   podium: 'Pallplats med HD-ram, krona och siffermedaljer',
   streak: 'Profilbild som flippar till gåvan',
@@ -873,7 +873,7 @@ const placeringAv = w => { const v = w.pg && w.pg.placering; return v && Math.ab
 // Färg 2 visas inte i Top Streak Flip: ingen stilregel för streaken läser --b (mätt utan verkan, PR 11).
 const GLOBAL_PG = k => GLOBAL.filter(f => !(f.k === 'frameImg' && k !== 'podium') && !(f.k === 'accent2' && k === 'streak') && f.k !== 'pos' && f.k !== 'scale');
 // Målets enhet följer Mäter (spec 5.5: "Mål (enhet efter Mäter: coins/likes/följare)").
-const MALENHET = { coins: 'coins', gifts: 'gåvor', likes: 'likes', follows: 'följare', shares: 'delningar', comments: 'kommentarer' };
+const MALENHET = { coins: 'mynt', gifts: 'gåvor', likes: 'hjärtan', follows: 'följare', shares: 'delningar', comments: 'kommentarer' };
 function schemaOf(k, o) {
   const sch = W[k].schema || [];
   if (k !== 'goal') return sch;
@@ -948,11 +948,11 @@ function placeCatalog(cat) {
         s = document.createElement('section');
         s.dataset.pgpodiumKatalog = '1';
         s.className = 'pgpodium-katalog';
-        s.innerHTML = '<h4>TOP GIFTERS PODIUM · VARJE RAM SEPARAT</h4><div class="template-style-grid"></div>';
+        s.innerHTML = '<h4>GIVARPALLEN · VARJE RAM SEPARAT</h4><div class="template-style-grid"></div>';
         cat.prepend(s);
       }
       // Top Gifter-sektionen kan byggas efter podiet; flytta in podiet direkt efter den när den finns.
-      const topGift = [...cat.querySelectorAll('section.prototype-section')].find(x => /TOP GIFT\b/i.test(x.querySelector('h4')?.textContent || ''));
+      const topGift = [...cat.querySelectorAll('section.prototype-section')].find(x => /TOPPGÅVA\b/i.test(x.querySelector('h4')?.textContent || ''));
       if (topGift && topGift.nextElementSibling !== s) topGift.after(s);
       return s;
     },

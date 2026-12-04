@@ -7,8 +7,8 @@ const css = fs.readFileSync('topcoins-v2.css', 'utf8');
 const html = fs.readFileSync('studio.html', 'utf8');
 
 test('Top Coins ships only the approved Halo and Signal Orbit designs', () => {
-  assert.match(js, /halo:\s*\{\s*label: 'Halo'/);
-  assert.match(js, /'signal-orbit':\s*\{\s*label: 'Signal Orbit'/);
+  assert.match(js, /halo:\s*\{\s*label: 'Gloria'/);
+  assert.match(js, /'signal-orbit':\s*\{\s*label: 'Signalring'/);
   assert.match(js, /querySelectorAll\('\[data-ranking="templateTopCoins"\]'\).*\.remove\(\)/);
   assert.match(js, /data-catalog-key="catalog:ranking:templateTopCoins:\$\{id\}"/);
 });

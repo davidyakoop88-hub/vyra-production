@@ -60,7 +60,7 @@
   };
 
   const live = { sektion: 2, kalla: 'live', typ: 'text',
-    etikett: 'Hämtas från sändningen: namn, profilbild, gåva och streak för den dyraste combon hittills.' };
+    etikett: 'Hämtas från sändningen: namn, profilbild, gåva och antal för den största combon hittills.' };
   const position = { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] };
   const aterstall = { sektion: 7, typ: 'std-aterstall' };
   const ersatter = ['#approvedStreakProfile', '#approvedStreakGift'];
@@ -70,8 +70,8 @@
     typ: 'templateTopStreak',
     modell: streakModell,
     galler: ['clean'],
-    rubrik: () => 'Top Streak',
-    marke: () => 'Clean Flip · gåva ↔ profil',
+    rubrik: () => 'Toppcombo',
+    marke: () => 'Vändkort · gåva ↔ profil',
     katalognyckel: () => 'catalog:topstreak',
     test: 'topstreak',
     ersatter,
@@ -123,7 +123,7 @@
       typ: 'templateTopStreak',
       modell: streakModell,
       galler: [String(d)],
-      rubrik: () => 'Top Streak',
+      rubrik: () => 'Toppcombo',
       marke: () => DESIGNNAMN[d],
       katalognyckel: () => 'catalog:topstreak:design:' + d,
       test: 'topstreak',

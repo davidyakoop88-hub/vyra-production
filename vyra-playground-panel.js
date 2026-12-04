@@ -89,7 +89,7 @@
   // ---- 1a. Top Gifter Podium (spec 5.3) --------------------------------------------------------
   R.definiera({
     typ: 'templatePgPodium',
-    rubrik: () => 'Top Gifter Podium',
+    rubrik: () => 'Givarpallen',
     marke: w => marke('Pallplats', modellnamn('podium', podiumModell(w))),
     katalognyckel: w => 'catalog:pgpodium:' + podiumModell(w),
     test: 'pg',
@@ -98,7 +98,7 @@
     kontroller: [
       // 2 · Innehåll
       { sektion: 2, typ: 'text', falt: 'pg.title', etikett: 'Rubrik', legacyId: '#pgg_title' },
-      live('Hämtas från sändningen: namn, profilbild och coins för de tre största givarna.'),
+      live('Hämtas från sändningen: namn, profilbild och mynt för de tre största givarna.'),
       // 3 · Storlek och placering
       position,
       // 4 · Text
@@ -125,7 +125,7 @@
   const flipPa = w => pgx(w).flip !== '0';
   R.definiera({
     typ: 'templatePgStreak',
-    rubrik: () => 'Top Streak Flip',
+    rubrik: () => 'Toppcombo · vändkort',
     marke: w => marke('Flip', modellnamn('streak', streakModell(w))),
     katalognyckel: w => 'catalog:pgstreak:' + streakModell(w),
     test: 'pg',
@@ -135,10 +135,10 @@
     kontroller: [
       // 2 · Innehåll: vem som visas och när.
       { sektion: 2, typ: 'val', falt: 'pg.x.showname', etikett: 'Visa namn', legacyId: '#pgx_showname' },
-      { sektion: 2, typ: 'tal', falt: 'pg.x.minn', etikett: 'Visa från streak', enhet: 'st', legacyId: '#pgx_minn' },
-      { sektion: 2, typ: 'tal', falt: 'pg.x.gap', etikett: 'Streak bryts efter', enhet: 's', legacyId: '#pgx_gap' },
+      { sektion: 2, typ: 'tal', falt: 'pg.x.minn', etikett: 'Visa från combo', enhet: 'st', legacyId: '#pgx_minn' },
+      { sektion: 2, typ: 'tal', falt: 'pg.x.gap', etikett: 'Combo bryts efter', enhet: 's', legacyId: '#pgx_gap' },
       { sektion: 2, typ: 'val', falt: 'pg.x.flip', etikett: 'Flippa mellan profil och gåva', legacyId: '#pgx_flip' },
-      { sektion: 2, typ: 'tal', falt: 'pg.x.flipt', etikett: 'Flip-tid', enhet: 's', legacyId: '#pgx_flipt',
+      { sektion: 2, typ: 'tal', falt: 'pg.x.flipt', etikett: 'Vändtid', enhet: 's', legacyId: '#pgx_flipt',
         beror: { falt: 'pg', villkor: (_, w) => flipPa(w), text: 'Aktiv när Flippa mellan profil och gåva är Ja.' } },
       live('Hämtas från sändningen: namn, profilbild, gåva och streak för den längsta combon.'),
       // 3 · Storlek och placering
@@ -163,7 +163,7 @@
   // ---- 1c. Goal Pro (spec 5.5) -----------------------------------------------------------------
   R.definiera({
     typ: 'templatePgGoal',
-    rubrik: () => 'Goal Pro',
+    rubrik: () => 'Mål Pro',
     marke: w => marke('Mål', modellnamn('goal', malDesign(w))),
     katalognyckel: w => 'catalog:pggoal:' + malDesign(w),
     test: 'pg',

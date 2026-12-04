@@ -55,12 +55,12 @@
   // läser registret utan webbläsare). goal-motion.js modelFor() har samma regel: en okänd modell ritas
   // som sortens cirkel.
   const MAL = {
-    'crown-orbit': ['followers', 'circle', 'Crown Orbit'], 'crown-rail': ['followers', 'landscape', 'Crown Rail'], 'crown-tower': ['followers', 'portrait', 'Crown Tower'],
-    'heart-orbit': ['likes', 'circle', 'Heart Orbit'], 'heart-rail': ['likes', 'landscape', 'Heart Rail'], 'heart-tower': ['likes', 'portrait', 'Heart Tower'],
-    'diamond-orbit': ['diamonds', 'circle', 'Diamond Orbit'], 'diamond-rail': ['diamonds', 'landscape', 'Diamond Rail'], 'diamond-tower': ['diamonds', 'portrait', 'Diamond Tower'],
+    'crown-orbit': ['followers', 'circle', 'Kronring'], 'crown-rail': ['followers', 'landscape', 'Kronskena'], 'crown-tower': ['followers', 'portrait', 'Krontorn'],
+    'heart-orbit': ['likes', 'circle', 'Hjärtring'], 'heart-rail': ['likes', 'landscape', 'Hjärtskena'], 'heart-tower': ['likes', 'portrait', 'Hjärttorn'],
+    'diamond-orbit': ['diamonds', 'circle', 'Diamantring'], 'diamond-rail': ['diamonds', 'landscape', 'Diamantskena'], 'diamond-tower': ['diamonds', 'portrait', 'Diamanttorn'],
   };
   const MAL_STANDARD = { followers: 'crown-orbit', likes: 'heart-orbit', diamonds: 'diamond-orbit' };
-  const MAL_RUBRIK = { followers: 'Follower Goal', likes: 'Like Goal', diamonds: 'Diamond Goal' };
+  const MAL_RUBRIK = { followers: 'Följarmål', likes: 'Hjärtmål', diamonds: 'Diamantmål' };
   const FORMAT = { circle: 'cirkel', landscape: 'liggande', portrait: 'stående' };
   const malModell = w => (w && MAL[w.goalModel] ? w.goalModel : MAL_STANDARD[w && w.goalKind] || 'crown-orbit');
 
@@ -115,7 +115,7 @@
       typ: 'templateHeartGoal',
       modell: hjartModell,
       galler: [tema],
-      rubrik: () => 'Heart Me Goal',
+      rubrik: () => 'Heart Me-mål',
       marke: () => 'Tema ' + HJARTTEMA[tema],
       katalognyckel: () => 'catalog:heartgoal:' + tema,
       test: 'heartgoal',
@@ -154,10 +154,10 @@
 
   // ---- 1c. Gift Campaign ---------------------------------------------------------------------------
   // Samma temaregel som gift-campaign-aura.js theme(): de äldre temana ritas som en av de tre.
-  const KAMPANJTEMA = { gold: 'Guldslöja', platinum: 'Platinum Light', emerald: 'Emerald Mist' };
+  const KAMPANJTEMA = { gold: 'Guldslöja', platinum: 'Platinaljus', emerald: 'Smaragddimma' };
   const KAMPANJ_ALIAS = { glass: 'platinum', minimal: 'platinum', aurora: 'emerald', 'crystal-garden': 'emerald' };
   // Fokus, Classic och Gåvoflöde (gift-campaign-modeller.js, 2026-11-06) har egna poster längre ned.
-  const KAMPANJMODELLER = { fokus: 'Fokus', classic: 'Classic', flode: 'Gåvoflöde', karusell: 'Gåvokarusell', guldrad: 'Guldrad', neonrad: 'Neonraden' };
+  const KAMPANJMODELLER = { fokus: 'Fokus', classic: 'Klassisk', flode: 'Gåvoflöde', karusell: 'Gåvokarusell', guldrad: 'Guldrad', neonrad: 'Neonraden' };
   const kampanjTema = w => { const t = w && w.campaignTheme; return KAMPANJTEMA[t] || KAMPANJMODELLER[t] ? t : KAMPANJ_ALIAS[t] || 'gold'; };
   const orientering = w => (w && w.campaignOrientation === 'portrait' ? 'portrait' : 'landscape');
   const kampanjModell = w => kampanjTema(w) + ':' + orientering(w);
@@ -180,7 +180,7 @@
       typ: 'templateGiftCampaign',
       modell: kampanjModell,
       galler: [tema + ':' + orient],
-      rubrik: () => 'Gift Campaign',
+      rubrik: () => 'Gåvokampanj',
       marke: () => KAMPANJTEMA[tema] + ' · ' + (orient === 'portrait' ? 'stående' : 'liggande'),
       katalognyckel: () => `catalog:giftcampaign:${tema}:${orient}`,
       test: 'kampanj',
@@ -221,7 +221,7 @@
       typ: 'templateGiftCampaign',
       modell: kampanjModell,
       galler: [m + ':' + orient],
-      rubrik: () => 'Gift Campaign',
+      rubrik: () => 'Gåvokampanj',
       marke: () => KAMPANJMODELLER[m] + ' · ' + (orient === 'portrait' ? 'stående' : 'liggande'),
       katalognyckel: () => `catalog:giftcampaign:${m}:${orient}`,
       test: 'kampanj',

@@ -39,11 +39,11 @@
   if (!R || typeof R.definiera !== 'function') return;
 
   const TYPER = ['gifter', 'liker', 'sharer', 'subscriber', 'follower'];
-  const TYPNAMN = { gifter: 'Gåva', liker: 'Like', sharer: 'Delning', subscriber: 'Prenumeration', follower: 'Följare' };
+  const TYPNAMN = { gifter: 'Gåva', liker: 'Hjärtan', sharer: 'Delning', subscriber: 'Prenumeration', follower: 'Följare' };
   const DESIGNNAMN = {
-    card: 'Card', stack: 'Stack', skew: 'Skew', badge: 'Badge', royal: 'Royal Coronation',
-    crownBanner: 'Crown Banner', royalAmethyst: 'Royal Amethyst', iceKing: 'Ice King',
-    neonCyber: 'Neon Cyber', dragonFlame: 'Dragon Flame', angelGold: 'Angel Gold',
+    card: 'Kort', stack: 'Stapel', skew: 'Snett', badge: 'Bricka', royal: 'Kröningen',
+    crownBanner: 'Kronbanderoll', royalAmethyst: 'Kunglig ametist', iceKing: 'Iskungen',
+    neonCyber: 'Neoncyber', dragonFlame: 'Drakflamma', angelGold: 'Ängelguld',
   };
   const PLATTOR = ['card', 'stack', 'skew', 'badge'];
   const BANDEROLLER = ['crownBanner', 'royalAmethyst', 'iceKing', 'neonCyber', 'dragonFlame', 'angelGold'];
@@ -127,7 +127,7 @@
       typ: 'templateLastX',
       modell,
       galler: [design],
-      rubrik: () => 'Last-X',
+      rubrik: () => 'Senaste händelsen',
       marke: () => DESIGNNAMN[design] + ' · senaste händelsen',
       katalognyckel: () => 'catalog:lastx:' + design,
       test: 'lastx',

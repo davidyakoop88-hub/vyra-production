@@ -64,13 +64,13 @@
     return {
       tid: tidText(s),
       status: s === 0 ? 'KNOCKOUT' : s <= 10 && l.kor ? 'Referee counting…' : l.kor ? (s <= 20 ? 'Slutspurten är igång' : 'Ronden pågår') : l.kvarMs < l.helRond ? 'Pausad' : 'Redo för nästa rond',
-      motto: skarp ? 'FINAL SECONDS' : s === 0 ? 'TIME IS UP' : 'FIGHT FOR EVERY SECOND',
+      motto: skarp ? 'SISTA SEKUNDERNA' : s === 0 ? 'TIDEN ÄR UTE' : 'KÄMPA FÖR VARJE SEKUND',
       lage: l.kor ? 'LIVE' : s === 0 ? 'FINISHED' : 'STANDBY'
     };
   }
   function klockHtml(w) {
     const l = lage(w, nu()), x = texter(l, sekunder(l));
-    return `<section class="bgx-klocka"><div class="bgx-topp"><span class="bgx-lampa"></span>BOXGAME<span class="bgx-rond">ROUND • ${String(klamp(w.boxRond, 1, 99, 1)).padStart(2, '0')}</span></div>`
+    return `<section class="bgx-klocka"><div class="bgx-topp"><span class="bgx-lampa"></span>BOXGAME<span class="bgx-rond">ROND • ${String(klamp(w.boxRond, 1, 99, 1)).padStart(2, '0')}</span></div>`
       + `<div class="bgx-tid" role="timer" aria-label="Tid kvar">${esc(x.tid)}</div><div class="bgx-domare"></div><div class="bgx-status">${esc(x.status)}</div>`
       + `<div class="bgx-spar"><div></div></div><div class="bgx-botten"><span class="bgx-motto">${esc(x.motto)}</span><span class="bgx-lage">${esc(x.lage)}</span></div></section>`;
   }
@@ -109,7 +109,7 @@
       minne.alert = alertNyckel;
       const lager = rot.querySelector('.bgx-alertlager');
       if (lager) lager.innerHTML = alertNyckel === 'slut'
-        ? '<div class="bgx-slutalert"><span class="bgx-kicker">ROUND OVER</span><strong>TIME’S<br>UP!</strong></div>'
+        ? '<div class="bgx-slutalert"><span class="bgx-kicker">RONDEN ÄR SLUT</span><strong>TIDEN<br>ÄR UTE!</strong></div>'
         : alertNyckel ? `<div class="bgx-nedalert"><span class="bgx-kicker">FINAL COUNTDOWN</span><strong>${s}</strong><span class="bgx-rad">MAKE IT COUNT</span></div>`
         : (!OVERLAY && rot.classList.contains('bgx-bara-alert') ? '<div class="bgx-vila">Alerten visas under sista 10 sekunderna</div>' : '');
     }
@@ -239,7 +239,7 @@
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
     if (!w || w.type !== TYP) return oldProps();
     const l = lage(w), igang = l.kor;
-    return `<h3>BOXGAME-KLOCKA</h3><div class="template-badge">RONDTIMER · ALERT · UPPLÄSNING 10→1</div><div hidden><input id="pt" value="Boxgame-klocka"><input id="pv" value=""></div>`
+    return `<h3>BOXGAME-KLOCKA</h3><div class="template-badge">RONDTIMER · SIGNAL · UPPLÄSNING 10→1</div><div hidden><input id="pt" value="Boxgame-klocka"><input id="pv" value=""></div>`
       + `<div class="property-group bgx-panel"><h4>RONDEN</h4><div class="bgx-paneltid" id="bgxPanelTid">${tidText(sekunder(l))}</div>`
       + `<div class="bgx-knappar"><button type="button" id="bgxStart" class="bgx-primar">${knappText(w)}</button><button type="button" id="bgxNollstall">Återställ</button></div>`
       + `<label>Rondlängd (minuter)<input id="bgxMinuter" type="number" min="1" max="120" value="${minuter(w)}"${igang ? ' disabled' : ''}></label>`
@@ -264,7 +264,7 @@
     sek.innerHTML = '<h4>BOXGAME</h4>';
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.bgxSkapa = '1'; b.dataset.catalogKey = 'catalog:boxgame';
-    b.innerHTML = `<i class="vyra-pro-icon">◷</i><span><b>Boxgame-klocka</b><small>Rondtimer · 10→1-alert · sifferutrop</small></span>`;
+    b.innerHTML = `<i class="vyra-pro-icon">◷</i><span><b>Boxgame-klocka</b><small>Rondtimer · 10→1-signal · sifferutrop</small></span>`;
     b.onclick = () => {
       if (!window.VyraWidgets || typeof state === 'undefined') return;
       const w = window.VyraWidgets.create('catalog:boxgame');

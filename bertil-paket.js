@@ -298,7 +298,7 @@
     document.body.append(modal);
     const sektion = modal.querySelector('section');
     const rita = lista => {
-      sektion.innerHTML = lista.slice(0, 200).map((g, i) => `<button type="button" data-i="${i}">${g.image ? `<img loading="lazy" src="${esc(sakerBild(g.image))}">` : '<i>🎁</i>'}<span>${esc(g.name)}</span><small>${g.coins ? g.coins + ' coins' : 'okänt värde'}</small></button>`).join('');
+      sektion.innerHTML = lista.slice(0, 200).map((g, i) => `<button type="button" data-i="${i}">${g.image ? `<img loading="lazy" src="${esc(sakerBild(g.image))}">` : '<i>🎁</i>'}<span>${esc(g.name)}</span><small>${g.coins ? g.coins + ' mynt' : 'okänt värde'}</small></button>`).join('');
       sektion.querySelectorAll('button').forEach(b => b.onclick = () => {
         const g = lista[+b.dataset.i];
         sattVal(w, kind, { name: String(g.name), giftId: String(g.giftId || ''), image: String(g.image || '') });

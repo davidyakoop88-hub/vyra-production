@@ -19,14 +19,19 @@ function ladda(sparat) {
 test('familjenamnet är rubriken utan räknare och utan versaler', () => {
   const { api } = ladda();
   const f = api.familjenamn;
-  assert.equal(f('FOLLOWER, LIKE & DIAMOND GOALS · 18 RÖRLIGA DESIGNER'), 'Follower, Like & Diamond Goals');
-  assert.equal(f('RANKING · SAMMA DESIGN FÖR TOP LIKE, TOP COINS OCH TOP POINTS'), 'Ranking');
-  assert.equal(f('BATTLE MVP · FIRANDE · 2 KOREOGRAFIER'), 'Battle MVP · Firande');
-  assert.equal(f('Battle-paket · VIDEO FX · 3 paket'), 'Battle-paket · VIDEO FX');
-  assert.equal(f('VYRA TOP STREAK'), 'Top Streak');
-  assert.equal(f('TOP GIFTERS PODIUM · VARJE RAM SEPARAT'), 'Top Gifters Podium');
+  // 2026-12-04: rubrikerna är svenska, och familjenamnet skrivs som svenska: stor bokstav bara först
+  // i varje led, förkortningar och TikToks egna namn (Heart Me) orörda.
+  assert.equal(f('FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 18 RÖRLIGA DESIGNER'), 'Följar-, hjärt- och diamantmål');
+  assert.equal(f('TOPPLISTA · SAMMA DESIGN FÖR FLEST HJÄRTAN, FLEST MYNT OCH FLEST POÄNG'), 'Topplista');
+  assert.equal(f('MATCHENS MVP · FIRANDE · 2 KOREOGRAFIER'), 'Matchens MVP · Firande');
+  assert.equal(f('Matchpaket · videoeffekter · 3 paket'), 'Matchpaket · videoeffekter');
+  assert.equal(f('VYRA TOPPCOMBO'), 'Toppcombo');
+  assert.equal(f('GIVARPALLEN · VARJE RAM SEPARAT'), 'Givarpallen');
+  assert.equal(f('NY FANNIVÅ · 14 MODELLER'), 'Ny fannivå');
+  assert.equal(f('HEART ME-MÅL · VARJE TEMA SEPARAT'), 'Heart Me-mål');
+  assert.equal(f('GUARDIAN-EMBLEM'), 'Guardian-emblem');
   assert.equal(f('SKATTKISTA · LIVE'), 'Skattkista');
-  assert.equal(f('HJÄRTAN & MOLN'), 'Hjärtan & Moln');
+  assert.equal(f('HJÄRTAN & MOLN'), 'Hjärtan & moln');
 });
 
 test('galleriet är förvalt, och valet Lista sparas per webbläsare', () => {

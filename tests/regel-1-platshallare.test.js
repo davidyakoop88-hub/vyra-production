@@ -38,7 +38,7 @@ test('fabrikens platshållare döljs i overlay, men inte i editorn', () => {
   // En FAKTISKT tom widget döljs i overlay oavsett sändning — det är den gamla regeln, orörd.
   assert.match(rigg({ sandning: false }).eval('wh')({ id: 'g3', type: 'templateTopGift' }), /display:none!important/);
   const streak = { id: 's1', type: 'templateTopStreak', dataName: '@StreamQueen', dataValue: 18 };
-  assert.match(rigg().eval('wh')(streak), /display:none!important/, 'Top Streak bär samma platshållare');
+  assert.match(rigg().eval('wh')(streak), /display:none!important/, 'Toppcombo bär samma platshållare');
 });
 
 test('en riktig tittare med samma mönster i namnet döljs inte', () => {
@@ -52,10 +52,10 @@ test('en riktig tittare med samma mönster i namnet döljs inte', () => {
 test('cachebustarna höjdes med filerna', () => {
   const html = las('studio.html'), media = las('media.js');
   assert.match(html, /vyra-tom-widget\.js\?v=20261021-1/);
-  assert.match(html, /media\.js\?v=20261203-3/);  // 20261011-6: busten foljde med nasta andring i samma fil
+  assert.match(html, /media\.js\?v=20261204-1/);  // 20261011-6: busten foljde med nasta andring i samma fil
   assert.match(media, /live-leaderboard\.js\?v=20261202-1/);
-  assert.match(media, /playground-widgets\.js\?v=20261022-2/);
-  assert.match(media, /fan-level-50\.js\?v=20261020-23/);  // 20261019-1: ▶ Testa widget och deltagarlistan (PR 14); 20261018-1: slideshowen laser studions state
+  assert.match(media, /playground-widgets\.js\?v=20261204-1/);
+  assert.match(media, /fan-level-50\.js\?v=20261204-1/);  // 20261019-1: ▶ Testa widget och deltagarlistan (PR 14); 20261018-1: slideshowen laser studions state
 });
 
 test('raderna i topplistan döljs med !important, inte med en vanlig inline-stil', () => {

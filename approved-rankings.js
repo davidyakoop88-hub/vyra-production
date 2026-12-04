@@ -13,12 +13,12 @@
     'soft-stack': 'VYRA Soft Stack',
     'mini-podium': 'VYRA Mini Podium',
     'side-rank': 'VYRA Side Rank',
-    voltage: 'VYRA Voltage',
-    'basic-v2': 'VYRA Basic v2',
-    'prism-vertical': 'VYRA Prism (vertikal)',
-    'prism-horizontal': 'VYRA Prism (horisontal)',
-    celestial: 'VYRA Celestial',
-    'royal-rose': 'VYRA Royal Rose',
+    voltage: 'VYRA Spänning',
+    'basic-v2': 'VYRA Enkel',
+    'prism-vertical': 'VYRA Prisma (stående)',
+    'prism-horizontal': 'VYRA Prisma (liggande)',
+    celestial: 'VYRA Himmelsk',
+    'royal-rose': 'VYRA Kunglig ros',
     metall: 'VYRA Guld · Silver · Brons',
     ljusring: 'VYRA Neonramar'
   });
@@ -90,7 +90,7 @@
   }
 
   function approvedStreakProps(w) {
-    return `<h3>VYRA TOP STREAK</h3><div class="template-badge">CLEAN FLIP · VAR 8:E SEKUND</div><div hidden><input id="pt" value="${VyraSafe.text(w.title,'Top Streak')}"><input id="pv" value=""></div><div class="property-group"><h4>INNEHÅLL</h4><label>Namn<input id="approvedStreakName" value="${VyraSafe.text(w.dataName,'MAYA')}"></label><label>Streak<input id="approvedStreakValue" type="number" min="1" value="${Number(w.dataValue)||18}"></label><label>Profilbild<input id="approvedStreakProfile" value="${VyraSafe.url(w.profileImage,'assets/images/test-profile.svg')}"></label><label>Gåvobild<input id="approvedStreakGift" value="${VyraSafe.url(w.giftImage,'assets/gifts/events/0001_Rose.png')}"></label></div><div class="property-group"><h4>DESIGN</h4><label>Accent<input id="approvedStreakAccent" type="color" value="${w.accent||'#ffc94d'}"></label><label class="range-label">Flippar var <b>${Math.max(4,Number(w.streakFlipSeconds)||8)} sek</b><input id="approvedStreakSeconds" type="range" min="4" max="20" value="${Math.max(4,Number(w.streakFlipSeconds)||8)}"></label><small>Flippen fortsätter under hela LIVE-sändningen.</small></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x||0}"></label><label>Y<input id="propY" type="number" value="${w.y||0}"></label><label>Bredd<input id="propWidth" type="number" min="150" max="500" value="${w.width||220}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
+    return `<h3>VYRA TOPPCOMBO</h3><div class="template-badge">CLEAN FLIP · VAR 8:E SEKUND</div><div hidden><input id="pt" value="${VyraSafe.text(w.title,'Toppcombo')}"><input id="pv" value=""></div><div class="property-group"><h4>INNEHÅLL</h4><label>Namn<input id="approvedStreakName" value="${VyraSafe.text(w.dataName,'MAYA')}"></label><label>Combo<input id="approvedStreakValue" type="number" min="1" value="${Number(w.dataValue)||18}"></label><label>Profilbild<input id="approvedStreakProfile" value="${VyraSafe.url(w.profileImage,'assets/images/test-profile.svg')}"></label><label>Gåvobild<input id="approvedStreakGift" value="${VyraSafe.url(w.giftImage,'assets/gifts/events/0001_Rose.png')}"></label></div><div class="property-group"><h4>DESIGN</h4><label>Accent<input id="approvedStreakAccent" type="color" value="${w.accent||'#ffc94d'}"></label><label class="range-label">Flippar var <b>${Math.max(4,Number(w.streakFlipSeconds)||8)} sek</b><input id="approvedStreakSeconds" type="range" min="4" max="20" value="${Math.max(4,Number(w.streakFlipSeconds)||8)}"></label><small>Flippen fortsätter under hela LIVE-sändningen.</small></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x||0}"></label><label>Y<input id="propY" type="number" value="${w.y||0}"></label><label>Bredd<input id="propWidth" type="number" min="150" max="500" value="${w.width||220}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   }
 
   // Katalogkortets Clean Flip: fabrikens widget med de här värdena ovanpå. Exporteras (cleanGrund) så att
@@ -104,7 +104,7 @@
     const w = VyraWidgets.create('catalog:topstreak');
     Object.assign(w, CLEAN_GRUND);
     state.widgets = state.widgets.filter(item => VyraWidgets.isStandalone(item) || item.type !== 'templateTopStreak');
-    state.widgets.push(w); selected = w.id; save(); render(); toast('Top Streak · Clean Flip skapad');
+    state.widgets.push(w); selected = w.id; save(); render(); toast('Toppcombo · Vändkort skapad');
   }
 
   // TOP STREAK · DESIGN 1–3 (David 2026-10-17, topstreak-designer.js). Samma regel som Clean Flip: en
@@ -162,8 +162,8 @@
     const section = document.createElement('section');
     section.dataset.approvedStreak = '1';
     section.className = 'streak-template-section approved-streak-catalog';
-    section.innerHTML = '<h4>VYRA TOP STREAK</h4><button type="button" data-approved-streak-create data-catalog-key="catalog:topstreak"><i>V</i><span><b>Clean Flip</b><small>Gåva ↔ profil · transparent · var 8:e sekund</small></span></button>'
-      + STREAK_DESIGNER.map(([n, text]) => `<button type="button" data-approved-streak-create data-catalog-key="catalog:topstreak:design:${n}"><i>${n}</i><span><b>Top Streak · Design ${n}</b><small>${text}</small></span></button>`).join('');
+    section.innerHTML = '<h4>VYRA TOPPCOMBO</h4><button type="button" data-approved-streak-create data-catalog-key="catalog:topstreak"><i>V</i><span><b>Vändkort</b><small>Gåva ↔ profil · transparent · var 8:e sekund</small></span></button>'
+      + STREAK_DESIGNER.map(([n, text]) => `<button type="button" data-approved-streak-create data-catalog-key="catalog:topstreak:design:${n}"><i>${n}</i><span><b>Toppcombo · Design ${n}</b><small>${text}</small></span></button>`).join('');
     catalog.prepend(section);
     section.querySelector('[data-catalog-key="catalog:topstreak"]').onclick = createCleanStreak;
     section.querySelectorAll('[data-catalog-key^="catalog:topstreak:design:"]').forEach(b => { b.onclick = () => createStreakDesign(b.dataset.catalogKey); });

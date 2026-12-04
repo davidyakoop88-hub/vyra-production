@@ -43,7 +43,7 @@ test('katalognyckeln :pack ger en widget i dukens bredd', () => {
   assert.equal(p.width, 432, 'lika bred som duken (432 = editorns 9:16-duk)');
   // 16:9 i 432 bredd = 243 px hög; hela filmen ska rymmas på duken (768).
   assert.ok(p.y + 243 <= 768, `filmen slutar vid ${p.y + 243}, under dukens nederkant 768`);
-  assert.ok(p.title.includes('Pink Princess'), p.title);
+  assert.ok(p.title.includes('Rosa prinsessa'), p.title);
   // Gamla per-klipp-nycklar lever kvar så sparade layouter fortsätter fungera.
   const gammal = w.VyraWidgets.create('catalog:glovesnipe:pinkPrincess:snipe:2');
   assert.equal(gammal.battleEventKind, 'snipe');
@@ -229,7 +229,7 @@ test('Samurai Storm är ett helbildspaket med alla fem klippen', () => {
   const p = w.VyraWidgets.create('catalog:glovesnipe:samuraiStorm:pack:2');
   assert.equal(p.boostPack, 'samuraiStorm');
   assert.equal(p.y, 0, 'helbildspaketet börjar i dukens överkant');
-  assert.ok(p.title.includes('Samurai Storm'), p.title);
+  assert.ok(p.title.includes('Samurajstorm'), p.title);
   st.widgets.push(p);
   const nod = h.paint(st.widgets).querySelector(`.battle-pack-full[data-id="${p.id}"]`);
   assert.ok(nod.classList.contains('battle-pack-helbild'), 'helbildsklassen saknas');
@@ -247,7 +247,7 @@ test('Street Art är ett helbildspaket med alla fem klippen', () => {
   const p = w.VyraWidgets.create('catalog:glovesnipe:streetArt:pack:2');
   assert.equal(p.boostPack, 'streetArt');
   assert.equal(p.y, 0, 'helbildspaketet börjar i dukens överkant');
-  assert.ok(p.title.includes('Street Art'), p.title);
+  assert.ok(p.title.includes('Gatukonst'), p.title);
   st.widgets.push(p);
   const nod = h.paint(st.widgets).querySelector(`.battle-pack-full[data-id="${p.id}"]`);
   assert.ok(nod.classList.contains('battle-pack-helbild'), 'helbildsklassen saknas');
@@ -265,7 +265,7 @@ test('Ice Frost är ett helbildspaket med alla fem klippen', () => {
   const p = w.VyraWidgets.create('catalog:glovesnipe:iceFrost:pack:2');
   assert.equal(p.boostPack, 'iceFrost');
   assert.equal(p.y, 0, 'helbildspaketet börjar i dukens överkant');
-  assert.ok(p.title.includes('Ice Frost'), p.title);
+  assert.ok(p.title.includes('Isfrost'), p.title);
   st.widgets.push(p);
   const nod = h.paint(st.widgets).querySelector(`.battle-pack-full[data-id="${p.id}"]`);
   assert.ok(nod.classList.contains('battle-pack-helbild'), 'helbildsklassen saknas');
@@ -282,7 +282,7 @@ test('Jungle Spirit är ett helbildspaket med alla fem klippen', () => {
   const p = w.VyraWidgets.create('catalog:glovesnipe:jungleSpirit:pack:2');
   assert.equal(p.boostPack, 'jungleSpirit');
   assert.equal(p.y, 0, 'helbildspaketet börjar i dukens överkant');
-  assert.ok(p.title.includes('Jungle Spirit'), p.title);
+  assert.ok(p.title.includes('Djungelanden'), p.title);
   st.widgets.push(p);
   const nod = h.paint(st.widgets).querySelector(`.battle-pack-full[data-id="${p.id}"]`);
   assert.ok(nod.classList.contains('battle-pack-helbild'), 'helbildsklassen saknas');
@@ -299,7 +299,7 @@ test('Golden Holiday är ett helbildspaket med alla fem klippen', () => {
   const p = w.VyraWidgets.create('catalog:glovesnipe:goldenHoliday:pack:2');
   assert.equal(p.boostPack, 'goldenHoliday');
   assert.equal(p.y, 0, 'helbildspaketet börjar i dukens överkant');
-  assert.ok(p.title.includes('Golden Holiday'), p.title);
+  assert.ok(p.title.includes('Gyllene helg'), p.title);
   st.widgets.push(p);
   const nod = h.paint(st.widgets).querySelector(`.battle-pack-full[data-id="${p.id}"]`);
   assert.ok(nod.classList.contains('battle-pack-helbild'), 'helbildsklassen saknas');

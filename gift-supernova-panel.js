@@ -20,11 +20,11 @@ const color=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f;
 const PALETT=[["Mint","#3dffb0","#2d8cff"],["Rosa/guld","#ff4fa3","#ffd24a"],["Eld","#ff3b3b","#ff9a3d"],["Lila/is","#a855ff","#3dd5ff"],
  ["Guld","#ffd24a","#ff7a18"],["Cyan","#00e5ff","#7c4dff"],["Lime","#7cff4f","#1fd1a8"],["Vit","#ffffff","#9aa4b2"],
  ["Karmosin","#ff2d55","#ff7a9a"],["Himmel","#4fb3ff","#2d4bff"],["Magenta","#ff3df0","#7a3dff"],["Smaragd","#22d17a","#d6ff4a"],
- ["Solnedgång","#ff6b3d","#ff2d95"],["Hav","#19d3ff","#1f6bff"],["Skog","#3fbf5a","#0f7a4a"],["Candy","#ff8ad8","#8ad8ff"],
+ ["Solnedgång","#ff6b3d","#ff2d95"],["Hav","#19d3ff","#1f6bff"],["Skog","#3fbf5a","#0f7a4a"],["Godis","#ff8ad8","#8ad8ff"],
  ["Kunglig","#ffc83d","#9a4dff"],["Neongul","#f5ff3d","#3dff8a"],["Rosé","#ffb3c7","#ffd9a8"],["Kol","#cfd6e6","#5a6478"],
  ["Lava","#ff5a1f","#ffd23d"],["Orkidé","#d28cff","#ff8ad0"],["Is","#bff0ff","#6fb8ff"],["Blod","#c3122b","#ff4d4d"]];
 const ENTRE=[['zoom','Zooma in med studs'],['drop','Falla in'],['bounce','Studsa in'],['rise','Stiga upp'],['glass','Glas'],['neon','Neon-flimmer'],['none','Ingen']];
-const NAMNFX=[['none','Ingen effekt'],['shimmer','Shimmer'],['aurora','Aurora'],['flicker','Flimmer'],['hide','Dölj namnet']];
+const NAMNFX=[['none','Ingen effekt'],['shimmer','Skimmer'],['aurora','Aurora'],['flicker','Flimmer'],['hide','Dölj namnet']];
 const TYPSNITT=[["'Segoe UI',system-ui,sans-serif",'Segoe UI'],["Impact,'Arial Narrow Bold',sans-serif",'Impact'],['Georgia,serif','Georgia (serif)'],["'Trebuchet MS',sans-serif",'Trebuchet'],["Consolas,'Courier New',monospace",'Mono']];
 const POS=[['','Egen placering'],['top','Överst'],['mid','Mitten'],['bottom','Nederst']];
 // Duken är 432×768 i Mobil och 768×432 i Dator (layout-format.js).
@@ -40,8 +40,8 @@ const REGLAGE={
  fwPlaySpeed:['Rörelsehastighet',.4,2.5,.1,1,v=>v.toFixed(1)+' ×'],
  fwGlow:['Glöd',0,1.5,.05,.8,v=>v.toFixed(2)+' ×'],
  fwRadius:['Rundning',0,50,1,50,v=>Math.round(v)+' px'],
- fwFinal:['Final vid',100,10000,100,1000,v=>Math.round(v)+' coins'],
- fwMin:['Minsta gåva',1,500,1,1,v=>Math.round(v)+' coins'],
+ fwFinal:['Final vid',100,10000,100,1000,v=>Math.round(v)+' mynt'],
+ fwMin:['Minsta gåva',1,500,1,1,v=>Math.round(v)+' mynt'],
  // Standard 1 sedan 2026-10-18 (användarens beslut: ett fyrverkeri i taget). Samma tal som fwFiler i gift-fireworks.js.
  fwLanes:['Samtidiga fyrverkerier',1,5,1,1,v=>Math.round(v)+' st']};
 // RUNDNING 0 (PR 12): `Number(v)||standard` gjorde 0 till standardvärdet, så Rundning 0 sparades som 50
@@ -56,7 +56,7 @@ props=function(){
  const w=liveWidget(selected);if(!isCanvas(w))return previousProps();
  const theme=themes[w.fwTheme],safe=VyraSafe.text,p=color(w.fwColor,theme.primary),s=color(w.fwColor2,theme.secondary);
  const sw=PALETT.map(([n,a,b])=>`<button type="button" class="fw-sw${p.toLowerCase()===a&&s.toLowerCase()===b?' on':''}" data-fwsw="${a}|${b}" title="${n}" aria-label="Färgpalett ${n}" style="background:linear-gradient(135deg,${a},${b})"></button>`).join('');
- return `<h3>GIFT FIREWORKS</h3><div class="template-badge">GÅVOR · TRANSPARENT</div><div hidden><input id="pt" value="${safe(w.title||'Gift Fireworks')}"><input id="pv" value=""></div>
+ return `<h3>GÅVOFYRVERKERI</h3><div class="template-badge">GÅVOR · TRANSPARENT</div><div hidden><input id="pt" value="${safe(w.title||'Gåvofyrverkeri')}"><input id="pv" value=""></div>
  <div class="property-group"><h4>RÖRELSE</h4><button id="testFw" type="button">▶ Testa fyrverkeriet</button><label>Antal testgåvor<input id="fwCombo" type="number" min="1" max="100" value="${Number(w.fwCombo)||1}"></label><small>1 gåva: en uppskjutning. 10: rytmiskt firande. 100: finalen.</small></div>
  <div class="property-group"><h4>STIL</h4>
   <label>Entré / utgång<select id="fwEnter">${opt(ENTRE,w.fwEnter||'zoom')}</select></label>

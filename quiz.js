@@ -19,7 +19,7 @@
 
   const TYP = 'templateQuiz';
   const OVERLAY = (() => { try { return document.documentElement.classList.contains('overlay-output') || new URLSearchParams(location.search).has('overlay'); } catch (_) { return false; } })();
-  const DESIGNER = [['fragerad', 'Frågerad', 'Smal rad med turkos kant'], ['spelkort', 'Spelkort', 'Ljust kort som en spelbiljett'], ['quizshow', 'Quiz Show', 'Blå tv-studio med runda svar']];
+  const DESIGNER = [['fragerad', 'Frågerad', 'Smal rad med turkos kant'], ['spelkort', 'Spelkort', 'Ljust kort som en spelbiljett'], ['quizshow', 'Frågesport', 'Blå tv-studio med runda svar']];
   const DESIGN = Object.fromEntries(DESIGNER.map(d => [d[0], d]));
   const FARSKT_MS = 15000, LAGRING = 'vyra-quiz-', BOKSTAVER = ['A', 'B', 'C'];
   // NÖDPAKET: prototypens tre startpaket, med källorna ordagrant. Resten av innehållet ligger i spelinnehall.js.

@@ -47,14 +47,18 @@
 
   // "FOLLOWER, LIKE & DIAMOND GOALS · 18 RÖRLIGA DESIGNER" → "Follower, Like & Diamond Goals".
   const SVANS = /^(\d+\s.*|VARJE .* SEPARAT|DESIGNVAL|LIVE|MILSTOLPE|SAMMA DESIGN.*|LJUS OCH RÖRELSE|EN GÅVA I FOKUS)$/i;
-  const VERSALER = new Set(['MVP', 'FX', 'TTS', 'OBS']);
+  const VERSALER = new Set(['MVP', 'FX', 'TTS', 'OBS', 'LIVE', 'VYRA']);
+  const EGENNAMN = [[/\bheart me\b/gi, 'Heart Me'], [/\bguardian/gi, 'Guardian'], [/\bboxgame/gi, 'Boxgame']];
   function familjenamn(rubrik) {
     const delar = String(rubrik || '').split(' · ').map(s => s.trim()).filter(Boolean);
     while (delar.length > 1 && SVANS.test(delar[delar.length - 1])) delar.pop();
     let namn = delar.join(' · ').replace(/^VYRA\s+/i, '');
     if (namn === namn.toUpperCase()) {
-      namn = namn.toLowerCase().replace(/(^|[\s\-·&,])([a-zåäö])/g, (m, f, b) => f + b.toUpperCase())
+      // Svensk skrivning (2026-12-04): stor bokstav bara först i varje led ("NY FANNIVÅ" → "Ny fannivå"),
+      // inte i varje ord. Förkortningar och TikToks egna namn (gåvan Heart Me) behåller sin form.
+      namn = namn.toLowerCase().replace(/(^|·\s*)([a-zåäö])/g, (m, f, b) => f + b.toUpperCase())
         .replace(/[A-Za-zÅÄÖåäö]+/g, o => VERSALER.has(o.toUpperCase()) ? o.toUpperCase() : o);
+      for (const [fel, ratt] of EGENNAMN) namn = namn.replace(fel, ratt);
     }
     return namn || 'Widgets';
   }

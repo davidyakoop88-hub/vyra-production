@@ -184,7 +184,7 @@
       + `<label>Plattform<select data-sa-falt="plattform">${Object.keys(PLATTFORMAR).map(p => `<option${plattform(k.plattform) === p ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`
       + `<label>Användarnamn<input data-sa-falt="namn" maxlength="45" value="${esc(k.namn)}"></label>`
       + `<label>Länk <small>(valfri)</small><input data-sa-falt="lank" type="url" placeholder="https://…" value="${esc(k.lank)}"></label></div>`;
-    return `<h3>SOCIAL-ALERT</h3><div class="template-badge">SOCIALA KONTON · AUTOMATISK VÄXLING</div><div hidden><input id="pt" value="Social-alert"><input id="pv" value=""></div>`
+    return `<h3>SOCIALA KONTON</h3><div class="template-badge">SOCIALA KONTON · AUTOMATISK VÄXLING</div><div hidden><input id="pt" value="Sociala konton"><input id="pv" value=""></div>`
       + `<div class="property-group"><h4>DESIGN</h4><label>Design<select id="saDesign"><option value="glans"${design(w) === 'glans' ? ' selected' : ''}>1 – Glanskort (original)</option><option value="kapsel"${design(w) === 'kapsel' ? ' selected' : ''}>2 – Ikon som öppnas</option></select></label></div>`
       + `<div class="property-group"><h4>VÄXLING</h4><div class="sa-status" id="saStatus"></div>`
       + `<div class="sa-knappar"><button type="button" id="saVaxla">${roterar ? 'Pausa växling' : 'Starta växling'}</button><button type="button" id="saNasta">Nästa konto →</button></div>`
@@ -201,17 +201,17 @@
     if (!cat || cat.querySelector('[data-sa-skapa]')) return;
     const sek = document.createElement('section');
     sek.className = 'sa-katalog';
-    sek.innerHTML = '<h4>SOCIAL-ALERT</h4>';
+    sek.innerHTML = '<h4>SOCIALA KONTON</h4>';
     [['glans', '1 · Glanskort', 'Kompakt glanskort · växlar mellan dina konton'], ['kapsel', '2 · Ikon som öppnas', 'Ikonen öppnas till en kapsel på 1,6 s']].forEach(([d, namn, text]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.saSkapa = d; b.dataset.catalogKey = 'catalog:socialalert:' + d;
-      b.innerHTML = `<i class="vyra-pro-icon">↻</i><span><b>Social-alert · ${namn}</b><small>${text}</small></span>`;
+      b.innerHTML = `<i class="vyra-pro-icon">↻</i><span><b>Sociala konton · ${namn}</b><small>${text}</small></span>`;
       b.onclick = () => {
         if (!window.VyraWidgets || typeof state === 'undefined') return;
         const w = window.VyraWidgets.create('catalog:socialalert:' + d);
         w.saStart = nu();
         state.widgets.push(w); selected = w.id; spara(); rita();
-        if (typeof toast === 'function') toast('Social-alert skapad');
+        if (typeof toast === 'function') toast('Sociala konton skapad');
       };
       sek.append(b);
     });

@@ -21,6 +21,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const VyraWidgets = require(path.join(ROOT, 'widget-factory.js'));
+// 2026-12-04: standardtexterna översattes med flit till svenska; de gamla posterna nedan är historien.
+const { oversattPost } = require('./fixtures/svenska-texter-2026-12-04.js');
 
 // Exakt vad knapparna byggde innan andringen.
 const GAMLA = {
@@ -67,7 +69,7 @@ for (const [theme, label, motion, primary, secondary] of [
   assert.equal(w.fwMotion,motion);
   assert.equal(w.fwColor,primary);
   assert.equal(w.fwColor2,secondary);
-  assert.equal(w.title,'Gift Fireworks · '+label);
+  assert.equal(w.title,'Gåvofyrverkeri · '+label);
   assert.equal(w.createdFrom,key);
   const standalone=VyraWidgets.create(key,{placement:'standalone'});
   assert.equal(VyraWidgets.isStandalone(standalone),true);
@@ -94,10 +96,10 @@ test('varje widget ur fabriken ar identisk med den knappen byggde', () => {
   const avvikande = [];
   for (const [nyckel, forr] of Object.entries(GAMLA)) {
     let fran; try { fran = utanId(VyraWidgets.create(nyckel)) } catch (e) { avvikande.push(nyckel); continue }
-    let gammal = forr;
+    let gammal = oversattPost(forr);
     if (utanforDuken(forr)) {
       if (utanforDuken(fran)) { avvikande.push(nyckel + ' (fortfarande utanfor duken)'); continue }
-      gammal = Object.assign({}, forr, { x: fran.x, y: fran.y, width: fran.width });
+      gammal = Object.assign({}, oversattPost(forr), { x: fran.x, y: fran.y, width: fran.width });
     }
     try { assert.deepEqual(fran, gammal) } catch (e) { avvikande.push(nyckel) }
   }

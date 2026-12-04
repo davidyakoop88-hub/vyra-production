@@ -21,9 +21,9 @@
   const TYP = 'templateViewerShowcase';
   const OVERLAY = (() => { try { return document.documentElement.classList.contains('overlay-output') || new URLSearchParams(location.search).has('overlay'); } catch (_) { return false; } })();
   const DESIGNER = [
-    ['takeover', 'Name Takeover', 'Stora bokstäver bredvid den runda profilen'],
-    ['halo', 'Halo Reveal', 'Profilen i ljusets mitt, namnet under'],
-    ['spotlight', 'Spotlight Slide', 'Profilen till höger, texten till vänster']
+    ['takeover', 'Stort namn', 'Stora bokstäver bredvid den runda profilen'],
+    ['halo', 'Ljusgloria', 'Profilen i ljusets mitt, namnet under'],
+    ['spotlight', 'Strålkastare', 'Profilen till höger, texten till vänster']
   ];
   const DESIGN = Object.fromEntries(DESIGNER.map(d => [d[0], { id: d[0], namn: d[1], text: d[2] }]));
   const RUBRIKER = ['VÄLKOMMEN', 'TACK FÖR STÖDET', 'KVÄLLENS GÄST', 'VECKANS TITTARE'];
@@ -198,7 +198,7 @@
     if (!w || w.type !== TYP) return oldProps();
     const d = DESIGN[design(w)], s = SPEL.get(String(w.id));
     const ko = s ? s.ko.length : 0;
-    return `<h3>VIEWER SHOWCASE</h3><div class="template-badge">LYFT FRAM EN TITTARE · LIVE</div><div hidden><input id="pt" value="Viewer Showcase"><input id="pv" value=""></div>`
+    return `<h3>TITTARFOKUS</h3><div class="template-badge">LYFT FRAM EN TITTARE · LIVE</div><div hidden><input id="pt" value="Tittarfokus"><input id="pv" value=""></div>`
       + `<div class="property-group"><h4>VISA EN TITTARE</h4><small>Tittare som nyss varit aktiva i liven. Välj en, eller skriv ett namn.</small>`
       + `<div class="vs-tittare">${tittareHtml()}</div>`
       + `<label>Namn<input id="vsNamn" maxlength="40" placeholder="Tittarens namn"></label>`
@@ -218,7 +218,7 @@
     if (!cat || cat.querySelector('[data-vs-skapa]')) return;
     const sek = document.createElement('section');
     sek.className = 'vs-katalog';
-    sek.innerHTML = '<h4>VIEWER SHOWCASE</h4>';
+    sek.innerHTML = '<h4>TITTARFOKUS</h4>';
     DESIGNER.forEach(([id, namn, text]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.vsSkapa = id; b.dataset.catalogKey = 'catalog:vyrapaket:showcase:' + id;
@@ -229,7 +229,7 @@
         const w = window.VyraWidgets.create('catalog:vyrapaket:showcase:' + id);
         state.widgets.push(w); selected = w.id;
         if (typeof save === 'function') save(); ritaOm();
-        if (typeof toast === 'function') toast('Viewer Showcase · ' + namn + ' tillagd');
+        if (typeof toast === 'function') toast('Tittarfokus · ' + namn + ' tillagd');
       };
       sek.append(b);
     });

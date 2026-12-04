@@ -13,7 +13,7 @@
   const M = window.VyraFanHjarta;
   if (!M) return;
   M.registrera('ascend', {
-    namn: 'Ascend',
+    namn: 'Uppstigning',
     visning: 7,               // prototypens uttoning började vid 7 s
     langd: 4200,              // sista rörelsen (glansen över porträttet) är klar
     bredd: 300,
@@ -29,7 +29,7 @@
       + '<div class="fa-flare"></div>'
       + `<div class="fa-namn fhm-namn" data-fhm="namn">${d.namn}</div>`
       + `<div class="fa-niva"><div class="fa-gammal">LV. <span data-fhm="fran">${d.fran}</span></div>`
-      + `<div class="fa-ny"><span class="fa-etikett">LEVEL UP</span><span class="fa-siffra" data-fhm="niva">${d.niva}</span><img class="fhm-markhjarta fa-mark" src="${d.hjarta}" alt=""></div></div>`
+      + `<div class="fa-ny"><span class="fa-etikett">NY NIVÅ</span><span class="fa-siffra" data-fhm="niva">${d.niva}</span><img class="fhm-markhjarta fa-mark" src="${d.hjarta}" alt=""></div></div>`
       + '<div class="fa-mark-golv"></div>',
   });
 })();

@@ -59,7 +59,7 @@ function valjarnycklar() {
 }
 // Rubriken "FAN LEVEL UP · 8 MODELLER".
 function rubrikantal() {
-  const rad = MEDIA.match(/FAN LEVEL UP · (\d+) MODELLER/);
+  const rad = MEDIA.match(/NY FANNIVÅ · (\d+) MODELLER/);
   assert.ok(rad, 'hittade inte katalogrubrikens antal i media.js');
   return Number(rad[1]);
 }

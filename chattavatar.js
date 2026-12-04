@@ -381,16 +381,16 @@
       + `<label><input id="caTacka" type="checkbox"${tacka(w) ? ' checked' : ''}> Tacka nya följare (högst var 10:e sekund)</label>`
       + `<small>Samma person hälsas högst en gång per tio minuter. Hälsningar tar aldrig mer än två platser i kön.</small></div>`
       + `<div class="property-group"><h4>NÄR INGEN SKRIVER</h4><label>Avataren<select id="caVila">`
-      + [['bada', 'Dansar och ber om tap, varannan gång'], ['dans', 'Dansar'], ['tap', 'Ber tittarna tappa på skärmen'], ['av', 'Står still']]
+      + [['bada', 'Dansar och ber om tryck, varannan gång'], ['dans', 'Dansar'], ['tap', 'Ber tittarna tappa på skärmen'], ['av', 'Står still']]
         .map(([v, n]) => `<option value="${v}"${vilaLage(w) === v ? ' selected' : ''}>${n}</option>`).join('')
       + `</select></label><label>Hur ofta<select id="caVilaSek">`
       + M.VILA_SEK.map(s => `<option value="${s}"${vilaSek(w) === s ? ' selected' : ''}>Efter ${s} s utan kommandon</option>`).join('')
-      + `</select></label><label>Text när den ber om tap<input id="caVilaText" maxlength="${M.VILA_MAX_TEXT}" value="${esc(vilaText(w))}" placeholder="${esc(M.KOMMANDON.uppmaning.text)}"></label>`
+      + `</select></label><label>Text när den ber om tryck<input id="caVilaText" maxlength="${M.VILA_MAX_TEXT}" value="${esc(vilaText(w))}" placeholder="${esc(M.KOMMANDON.uppmaning.text)}"></label>`
       + `<small>Bara i OBS. Ett kommando från chatten går alltid före och skjuter upp nästa.</small></div>`
       + `<div class="property-group ca-panel"><h4>TESTA</h4><small>Spelas bara här i studion, aldrig i OBS.</small>`
       + `<div class="ca-knappar">${TESTER.filter(([, , kl]) => !kl || harKlipp(modell(w), kl)).map(([c, n]) => `<button type="button" data-ca-testa="${esc(c)}">${esc(n)}</button>`).join('')}</div>`
       + `<label>Eget meddelande<input id="caText" maxlength="${M.MAX_TEXT}" placeholder="Skriv ett meddelande"></label>`
-      + `<div class="ca-knappar"><button type="button" id="caUppmaning">▶ Be om tap</button><button type="button" id="caSag">▶ Säg</button><button type="button" id="caStopp">■ Stopp</button></div></div>`
+      + `<div class="ca-knappar"><button type="button" id="caUppmaning">▶ Be om tryck</button><button type="button" id="caSag">▶ Säg</button><button type="button" id="caStopp">■ Stopp</button></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><button type="button" id="caStorlek">Samma storlek som paketet</button><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width || STANDARD_B}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   };
 

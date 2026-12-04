@@ -60,7 +60,7 @@
       kampanj6: { bild:  [1100,  176],  hal:  [[2.0,  12.5,  12.67,  75.0],  [18.67,  12.5,  12.67,  75.0],  [35.33,  12.5,  12.67,  75.0],  [52.0,  12.5,  12.67,  75.0],  [68.67,  12.5,  12.67,  75.0],  [85.33,  12.5,  12.67,  75.0]] }
     }),
     'cyber-cherry': Object.freeze({
-      label: 'Cyber Cherry', ljus: '#f6a1bd', accent: '#ffd23f', text: '#ffffff',
+      label: 'Cyberkörsbär', ljus: '#f6a1bd', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  595],  hal:  [2.67,  4.85,  94.67,  90.91] },
       spelram: { bild:  [1080,  600],  hal:  [2.0,  4.19,  96.0,  92.22] },
       bakgrund: { bild:  [941,  1672] },
@@ -71,7 +71,7 @@
       kampanj6: { bild:  [1100,  172],  hal:  [[1.67,  10.64,  12.33,  76.6],  [18.33,  10.64,  12.67,  76.6],  [35.33,  10.64,  12.33,  76.6],  [52.0,  10.64,  12.33,  76.6],  [69.0,  10.64,  12.33,  76.6],  [85.67,  10.64,  12.33,  76.6]] }
     }),
     'emerald-queen': Object.freeze({
-      label: 'Emerald Queen', ljus: '#80dba6', accent: '#ffd23f', text: '#ffffff',
+      label: 'Smaragddrottning', ljus: '#80dba6', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  604],  hal:  [2.67,  5.36,  94.67,  89.88] },
       spelram: { bild:  [1080,  614],  hal:  [2.67,  5.26,  95.0,  87.72] },
       bakgrund: { bild:  [941,  1672] },
@@ -93,7 +93,7 @@
       kampanj6: { bild:  [1100,  189],  hal:  [[2.33,  19.23,  12.33,  69.23],  [19.0,  19.23,  12.33,  69.23],  [35.33,  19.23,  12.67,  69.23],  [52.0,  19.23,  12.67,  69.23],  [68.67,  19.23,  12.67,  69.23],  [85.67,  19.23,  12.33,  69.23]] }
     }),
     'ice-pearl': Object.freeze({
-      label: 'Ice Pearl', ljus: '#96e2f6', accent: '#ffd23f', text: '#ffffff',
+      label: 'Ispärla', ljus: '#96e2f6', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  609],  hal:  [4.33,  8.88,  91.33,  85.8] },
       spelram: { bild:  [1080,  607],  hal:  [4.67,  8.88,  90.67,  81.07] },
       bakgrund: { bild:  [941,  1672] },
@@ -115,7 +115,7 @@
       kampanj6: { bild:  [1100,  169],  hal:  [[2.67,  17.39,  10.67,  63.04],  [19.67,  17.39,  10.33,  63.04],  [36.33,  17.39,  10.67,  63.04],  [53.0,  17.39,  10.67,  63.04],  [70.0,  17.39,  10.33,  63.04],  [86.67,  17.39,  10.67,  63.04]] }
     }),
     'moonlight-silver': Object.freeze({
-      label: 'Moonlight Silver', ljus: '#e0d1c5', accent: '#ffd23f', text: '#ffffff',
+      label: 'Månsilver', ljus: '#e0d1c5', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  603],  hal:  [3.0,  6.55,  94.0,  87.5] },
       spelram: { bild:  [1080,  604],  hal:  [2.33,  5.36,  95.33,  89.88] },
       bakgrund: { bild:  [941,  1672] },
@@ -126,7 +126,7 @@
       kampanj6: { bild:  [1100,  177],  hal:  [[2.0,  16.67,  11.67,  68.75],  [19.0,  16.67,  11.67,  68.75],  [35.67,  16.67,  12.0,  70.83],  [52.67,  14.58,  11.67,  70.83],  [69.33,  14.58,  12.0,  70.83],  [86.33,  16.67,  11.67,  68.75]] }
     }),
     'peach-bloom': Object.freeze({
-      label: 'Peach Bloom', ljus: '#f7d2a4', accent: '#ffd23f', text: '#ffffff',
+      label: 'Persikoblom', ljus: '#f7d2a4', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  601],  hal:  [4.0,  7.19,  92.0,  86.23] },
       spelram: { bild:  [1080,  603],  hal:  [5.0,  9.52,  90.0,  83.93] },
       bakgrund: { bild:  [941,  1672] },
@@ -137,7 +137,7 @@
       kampanj6: { bild:  [1100,  192],  hal:  [[1.33,  11.54,  13.33,  73.08],  [18.0,  11.54,  13.33,  73.08],  [35.0,  11.54,  13.0,  73.08],  [51.67,  11.54,  13.33,  73.08],  [68.33,  11.54,  13.33,  73.08],  [85.33,  11.54,  13.0,  73.08]] }
     }),
     'rose-gold': Object.freeze({
-      label: 'Rose Gold', ljus: '#fdc6a4', accent: '#ffd23f', text: '#ffffff',
+      label: 'Roséguld', ljus: '#fdc6a4', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  601],  hal:  [5.67,  4.19,  88.67,  88.62] },
       spelram: { bild:  [1080,  604],  hal:  [6.33,  6.55,  87.33,  85.12] },
       bakgrund: { bild:  [941,  1672] },
@@ -148,7 +148,7 @@
       kampanj6: { bild:  [1100,  177],  hal:  [[1.67,  10.42,  13.67,  79.17],  [18.0,  10.42,  14.0,  79.17],  [34.67,  10.42,  13.67,  79.17],  [51.33,  10.42,  13.67,  79.17],  [68.0,  10.42,  13.67,  79.17],  [84.33,  10.42,  14.0,  79.17]] }
     }),
     'ruby-eclipse': Object.freeze({
-      label: 'Ruby Eclipse', ljus: '#f47d66', accent: '#ffd23f', text: '#ffffff',
+      label: 'Rubinförmörkelse', ljus: '#f47d66', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  607],  hal:  [3.67,  7.1,  92.67,  86.98] },
       spelram: { bild:  [1080,  610],  hal:  [3.0,  5.92,  94.0,  86.39] },
       bakgrund: { bild:  [941,  1672] },
@@ -170,7 +170,7 @@
       kampanj6: { bild:  [1100,  187],  hal:  [[1.67,  11.76,  13.67,  76.47],  [18.33,  11.76,  13.67,  76.47],  [35.0,  11.76,  13.67,  76.47],  [51.67,  11.76,  13.67,  76.47],  [68.67,  11.76,  13.33,  76.47],  [85.0,  11.76,  13.67,  76.47]] }
     }),
     'solar-butterfly': Object.freeze({
-      label: 'Solar Butterfly', ljus: '#edd8ad', accent: '#ffd23f', text: '#ffffff',
+      label: 'Solfjäril', ljus: '#edd8ad', accent: '#ffd23f', text: '#ffffff',
       kameraram: { bild:  [1080,  614],  hal:  [1.67,  4.68,  96.67,  90.06] },
       spelram: { bild:  [1080,  594],  hal:  [2.67,  5.45,  94.67,  89.7] },
       bakgrund: { bild:  [941,  1672] },
@@ -260,7 +260,7 @@
 
   // ---- topplistan ---------------------------------------------------------------------------------
   const IKON = { templateTopLike: '♥', templateTopCoins: '●', templateTopPoints: '◆' };
-  const RUBRIK = { templateTopLike: 'TOP LIKES', templateTopCoins: 'TOP COINS', templateTopPoints: 'TOP POINTS' };
+  const RUBRIK = { templateTopLike: 'FLEST HJÄRTAN', templateTopCoins: 'FLEST MYNT', templateTopPoints: 'FLEST POÄNG' };
   function lista(w, t) {
     const g = t.lista, src = mapp(w.spelTema) + 'likes-lista.webp';
     const demo = typeof topLikePeople !== 'undefined' && Array.isArray(topLikePeople) ? topLikePeople : [];
@@ -313,7 +313,7 @@
       + konst(src, g.bild)
       // Rubriken bara där konsten har ett fält för den — åtta av temana har ingen övre platta, och
       // text utanför en ram är inte tillåten.
-      + (g.rubrik ? `<div class="spel-gifter-rubrik" style="${pct(g.rubrik)};font-size:${Math.min(7.4, cqw(g.bild, g.rubrik[3], .55))}cqw">${esc(w.templateTitle || 'TOP GIFTER')}</div>` : '')
+      + (g.rubrik ? `<div class="spel-gifter-rubrik" style="${pct(g.rubrik)};font-size:${Math.min(7.4, cqw(g.bild, g.rubrik[3], .55))}cqw">${esc(w.templateTitle || 'TOPPGIVARE')}</div>` : '')
       + `<div class="spel-flip" style="${pct(g.foto)}">`
       + `<div class="vyra-profile-face"><img src="${esc(sakerUrl((typeof window.vyraReservbild === 'function' ? window.vyraReservbild : v => v)(w.profileImage), 'assets/images/test-profile.svg'))}" alt=""></div>`
       + `<div class="vyra-gift-face"><img src="${esc(sakerUrl((typeof window.vyraReservbild === 'function' ? window.vyraReservbild : v => v)(w.giftImage), 'assets/gifts/events/0001_Rose.png'))}" alt=""></div></div>`
@@ -468,7 +468,7 @@
   };
 
   const INNEHALL = ['Kameraram och spelram', 'Bakgrund med plats för kamera och spel', 'Topplista: likes → coins → poäng',
-    'Top Gifter', 'Följarmål', 'Gift Campaign med 6 gåvor', 'Rörligt ljus runt ramarna'];
+    'Toppgivare', 'Följarmål', 'Gåvokampanj med 6 gåvor', 'Rörligt ljus runt ramarna'];
 
   function sida() {
     const knapp = document.querySelector('[data-extra="gaming"]');
@@ -547,11 +547,15 @@
   // skapas ("Fortnite · Topplista"), så redan lagda delar döps om här när de ritas. Bara prefixet
   // byts, och bara när det är exakt det gamla namnet — en titel streamern skrivit själv rörs inte.
   // Ändringen sparas med nästa vanliga save(); vi tvingar ingen sparning eller molnsynk.
-  const GAMLA_NAMN = Object.freeze({ 'fortnite': 'Fortnite', 'call-of-duty': 'Call of Duty', 'gta-v': 'GTA V', 'minecraft': 'Minecraft' });
+  // 2026-12-04: de engelska temanamnen fick svenska namn (Cyber Cherry -> Cyberkörsbär …) och döps om
+  // på samma sätt — samma regel: bara exakt det gamla namnet följt av " · ".
+  const GAMLA_NAMN = Object.freeze({ 'fortnite': 'Fortnite', 'call-of-duty': 'Call of Duty', 'gta-v': 'GTA V', 'minecraft': 'Minecraft',
+    'cyber-cherry': 'Cyberkörsbär', 'emerald-queen': 'Smaragddrottning', 'ice-pearl': 'Ispärla', 'moonlight-silver': 'Månsilver',
+    'peach-bloom': 'Persikoblom', 'rose-gold': 'Roséguld', 'ruby-eclipse': 'Rubinförmörkelse', 'solar-butterfly': 'Solfjäril' });
   function dopOm(w) {
     if (!w || !w.spelTema || typeof w.title !== 'string') return;
     const gammalt = GAMLA_NAMN[w.spelTema], tema = TEMAN[w.spelTema];
-    if (!gammalt || !tema || !w.title.startsWith(gammalt + ' · ')) return;
+    if (!gammalt || !tema || gammalt === tema.label || !w.title.startsWith(gammalt + ' · ')) return;
     w.title = tema.label + w.title.slice(gammalt.length);
   }
 

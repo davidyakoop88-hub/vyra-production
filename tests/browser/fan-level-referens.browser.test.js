@@ -111,7 +111,7 @@ for (const layout of LAYOUTER) {
     assert.ok(!m.fel, m.fel);
     assert.ok(m.rubrik, 'rubrikelementet <h2> saknas');
     assert.ok(m.rubrik.synlig, `rubriken ar osynlig (opacity ${m.rubrik.opacity})`);
-    assert.match(m.rubrik.text.toUpperCase(), /FAN LEVEL UP/,
+    assert.match(m.rubrik.text.toUpperCase(), /NY FANNIVÅ/,
       `rubriken sager "${m.rubrik.text}"`);
   });
 
@@ -202,7 +202,7 @@ test('hearts: de tre hjartana glodar, tonar och ar olika stora', { skip }, async
 test('ribbon: banderollen visar FAN LEVEL med nivan', { skip }, async () => {
   const m = await mat('ribbon');
   assert.ok(m.banderoll && m.banderoll.synlig, 'banderollen syns inte');
-  assert.match(m.banderoll.text.replace(/\s+/g, ' '), /FAN LEVEL ?\d+/i,
+  assert.match(m.banderoll.text.replace(/\s+/g, ' '), /FANNIVÅ ?\d+/i,
     `banderollen sager "${m.banderoll.text}"`);
 });
 

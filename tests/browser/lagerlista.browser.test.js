@@ -102,7 +102,7 @@ test('raderna: rubrik, namn, underrad, inga gamla knappar och ingen "Visa alla"'
     assert.equal(ut.rubrik, 'Lager 6 widgetar · 1 dold');
     // Översta lagret först: den dolda (sist skapad, högst lager) står överst.
     assert.deepEqual(ut.rader.map(r => r.id), ids.slice().reverse());
-    assert.deepEqual(ut.rader.map(r => r.namn), ['Guardian · Grön aura', 'Fan Level 50', 'Top Gift 2', 'Top Likes', 'Top Gift', 'Gift Campaign']);
+    assert.deepEqual(ut.rader.map(r => r.namn), ['Guardian · Grön aura', 'Fannivå 50', 'Toppgåva 2', 'Flest hjärtan', 'Toppgåva', 'Gåvokampanj']);
     assert.deepEqual(ut.rader[0].under, ['Dold för publiken']);
     assert.ok(ut.rader.slice(1).every(r => r.under.length === 0), 'synliga rader ska inte ha någon underrad');
     assert.deepEqual(ut.rader[1].knappar, ['lagerrad-val', 'lagerrad-las', 'lagerrad-oga', 'lagerrad-mer']);
@@ -134,7 +134,7 @@ test('Ta bort sätter avsiktsflaggan, och Ångra återställer genom vyra-histor
     }));
     assert.equal(efter.flagga, true, 'Ta bort måste sätta __vyraUserRemovedWidget, annars 409 från krympvakten');
     assert.equal(efter.tom, undefined, 'listan är inte tom');
-    assert.equal(efter.rad, 'Top Likes togs bort Ångra');
+    assert.equal(efter.rad, 'Flest hjärtan togs bort Ångra');
     assert.equal(efter.dialog, false, 'ingen fråga före borttagningen');
     assert.ok(efter.v > v0, 'borttagningen ska ha blivit en post i historiken');
 
@@ -242,7 +242,7 @@ test('sökfältet finns först vid fler än 8 widgetar och filtrerar raderna', {
     await page.fill('.lagerlista-sok', 'fan');
     // Mät det som syns (en låda med höjd), inte attributet: en display-regel kan slå ut hidden.
     const synliga = await page.evaluate(() => [...document.querySelectorAll('.lagerlista-rader .lagerrad')].filter(r => r.getBoundingClientRect().height > 0).map(r => r.querySelector('b').textContent));
-    assert.deepEqual(synliga, ['Fan Level 50']);
+    assert.deepEqual(synliga, ['Fannivå 50']);
   } finally { await page.close(); }
 });
 
@@ -441,7 +441,7 @@ test('telefon: "+ Lägg till widget" syns och går att trycka på, rubriken stå
     assert.equal(ark.botten, ark.hojd, 'arket ligger mot skärmens underkant');
     assert.equal(ark.vanster, 0);
     assert.equal(ark.bredd, ark.vb);
-    assert.equal(ark.namn, 'Top Gift');
+    assert.equal(ark.namn, 'Toppgåva');
     await page.mouse.click(10, 10);
     await page.waitForFunction(() => !document.querySelector('.lagerlista-meny'), null, { timeout: 5000 });
 

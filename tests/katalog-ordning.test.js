@@ -183,7 +183,7 @@ test('VIDEO FX-paketen byggs som en enda sektion med ett kort per paket', () => 
   assert.ok(rad, 'videoPackCatalog saknas i media.js');
   assert.equal(rad.split("createElement('section')").length - 1, 1, 'paketen ska dela en sektion');
   assert.ok(rad.includes('packIds.map('), 'ett kort per paket i samma sektion');
-  assert.match(rad, /Battle-paket · VIDEO FX/);
+  assert.match(rad, /Matchpaket · videoeffekter/);
 });
 
 test('laddas via skript-svansen i media.js', () => {
