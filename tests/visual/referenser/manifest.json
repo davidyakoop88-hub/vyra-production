@@ -8,18 +8,18 @@
  "rastrering": "3e0f58bc",
  "antal": 266,
  "senaste": {
-  "motiv": "Gifter Level Ups diamantmärke utan fyrkantig bakgrund (genomskinlig PNG)",
-  "nycklar": 2,
-  "filter": "gifterlevel:number,gifterlevel:profile",
-  "tid": "2026-12-03T10:42:16.191Z"
+  "motiv": "Battle MVP: MVP rak i Inferno, Storm och Dragon Fire",
+  "nycklar": 15,
+  "filter": "battlemvp",
+  "tid": "2026-12-04T08:25:29.176Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
-   "matt": "240x183",
+   "matt": "220x164",
    "fyllnad": 100
   },
   "catalog:battlemvp:cyber": {
-   "matt": "240x125",
+   "matt": "220x105",
    "fyllnad": 100
   },
   "catalog:battlemvp:diamond-elite": {
@@ -59,7 +59,7 @@
    "fyllnad": 100
   },
   "catalog:battlemvp:inferno": {
-   "matt": "240x125",
+   "matt": "206x104",
    "fyllnad": 100
   },
   "catalog:battlemvp:neon-cyber": {
@@ -67,7 +67,7 @@
    "fyllnad": 100
   },
   "catalog:battlemvp:royal": {
-   "matt": "240x165",
+   "matt": "220x153",
    "fyllnad": 100
   },
   "catalog:battlemvp:royal-purple": {
@@ -75,11 +75,11 @@
    "fyllnad": 100
   },
   "catalog:battlemvp:samurai": {
-   "matt": "240x125",
+   "matt": "210x105",
    "fyllnad": 100
   },
   "catalog:battlemvp:storm": {
-   "matt": "240x183",
+   "matt": "220x149",
    "fyllnad": 100
   },
   "catalog:custom:text": {
@@ -87,7 +87,7 @@
    "fyllnad": 100
   },
   "catalog:fanlevel:layout:badgereveal": {
-   "matt": "260x196",
+   "matt": "246x179",
    "fyllnad": 100
   },
   "catalog:fanlevel:layout:duo": {
@@ -99,23 +99,23 @@
    "fyllnad": 100
   },
   "catalog:fanlevel:layout:hearts": {
-   "matt": "260x216",
+   "matt": "246x193",
    "fyllnad": 100
   },
   "catalog:fanlevel:layout:hero": {
-   "matt": "260x299",
+   "matt": "246x283",
    "fyllnad": 100
   },
   "catalog:fanlevel:layout:loyalty": {
-   "matt": "260x168",
+   "matt": "246x159",
    "fyllnad": 100
   },
   "catalog:fanlevel:layout:ribbon": {
-   "matt": "260x191",
+   "matt": "246x174",
    "fyllnad": 100
   },
   "catalog:fanlevel:layout:stack": {
-   "matt": "260x276",
+   "matt": "246x260",
    "fyllnad": 100
   },
   "catalog:followeralert": {
@@ -131,23 +131,23 @@
    "fyllnad": 100
   },
   "catalog:gifterlevel:number": {
-   "matt": "270x477",
+   "matt": "250x459",
    "fyllnad": 100
   },
   "catalog:gifterlevel:orbitlevel": {
-   "matt": "270x416",
+   "matt": "250x410",
    "fyllnad": 100
   },
   "catalog:gifterlevel:profile": {
-   "matt": "270x395",
+   "matt": "250x368",
    "fyllnad": 100
   },
   "catalog:gifterlevel:reveal": {
-   "matt": "270x432",
+   "matt": "250x411",
    "fyllnad": 100
   },
   "catalog:gifterlevel:risingtier": {
-   "matt": "270x445",
+   "matt": "250x414",
    "fyllnad": 100
   },
   "catalog:gifterlevel:sidebadge": {
@@ -155,7 +155,7 @@
    "fyllnad": 100
   },
   "catalog:gifterlevel:stack": {
-   "matt": "270x391",
+   "matt": "250x370",
    "fyllnad": 100
   },
   "catalog:guardianemblem:1": {
@@ -223,7 +223,7 @@
    "fyllnad": 100
   },
   "catalog:lastx:badge": {
-   "matt": "433x341",
+   "matt": "313x317",
    "fyllnad": 100
   },
   "catalog:lastx:card": {
@@ -239,7 +239,7 @@
    "fyllnad": 100
   },
   "catalog:lastx:stack": {
-   "matt": "432x366",
+   "matt": "252x355",
    "fyllnad": 100
   },
   "catalog:topgift:premium:neon": {
@@ -255,11 +255,11 @@
    "fyllnad": 100
   },
   "catalog:guardianemblem:model:emerald": {
-   "matt": "400x570",
+   "matt": "400x471",
    "fyllnad": 100
   },
   "catalog:guardianemblem:model:sapphire": {
-   "matt": "400x570",
+   "matt": "400x471",
    "fyllnad": 100
   },
   "catalog:battlemvp:celebration:coronation": {
@@ -699,55 +699,55 @@
    "fyllnad": 100
   },
   "catalog:pgpodium:celestial-serpent": {
-   "matt": "396x364",
+   "matt": "308x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:diamond-halo": {
-   "matt": "396x364",
+   "matt": "300x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:frostfire-crown": {
-   "matt": "396x364",
+   "matt": "312x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:gilded-lion": {
-   "matt": "396x364",
+   "matt": "310x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:midnight-butterfly": {
-   "matt": "396x364",
+   "matt": "304x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:moonlit-sakura": {
-   "matt": "396x364",
+   "matt": "298x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:neon-valkyrie": {
-   "matt": "396x364",
+   "matt": "322x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:none": {
-   "matt": "396x364",
+   "matt": "396x334",
    "fyllnad": 100
   },
   "catalog:pgpodium:obsidian-dragon": {
-   "matt": "396x364",
+   "matt": "322x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:ocean-oracle": {
-   "matt": "396x364",
+   "matt": "320x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:royal-phoenix": {
-   "matt": "396x364",
+   "matt": "320x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:stellar-emperor": {
-   "matt": "396x364",
+   "matt": "314x286",
    "fyllnad": 100
   },
   "catalog:pgpodium:thunder-warden": {
-   "matt": "396x364",
+   "matt": "310x286",
    "fyllnad": 100
   },
   "catalog:pgstreak:emerald-wings": {

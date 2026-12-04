@@ -627,8 +627,11 @@ test('G-PLATS (sparade emblem): ett emblem som flödet sköt ned står kvar där
   // Det gamla läget återskapas med en stilregel som ger emblemen `position:relative` igen. Först
   // mäts var de syntes då, sedan ritas samma SPARADE layout (utan markeringen guardianPlacering)
   // med dagens CSS. Två emblem och en Fan Level heartbeat i flödet, två emblem med zoom.
+  // En så gammal layout saknar också `lada` (widget-lada.js, 2026-12-03), och den gamla bilden ritas
+  // utan den: rutan var då emblemets hela höjd, och det var den höjden som knuffade nästa låda.
+  // Rutan krymper nu medan innehållet står still, så det som jämförs är innehållet, inte roten.
   const LAYOUT = () => {
-    const mk = (n, id, x, y, extra) => { const w = VyraWidgets.create(n); delete w.guardianPlacering; delete w.levelPlacering; return Object.assign(w, { id, x, y }, extra || {}); };
+    const mk = (n, id, x, y, extra) => { const w = VyraWidgets.create(n); delete w.guardianPlacering; delete w.levelPlacering; delete w.lada; return Object.assign(w, { id, x, y }, extra || {}); };
     return [mk('catalog:fanlevel:layout:heartbeat', 'fan', 20, 30), mk('catalog:guardianemblem:model:sapphire', 'g1', 16, 40),
       mk('catalog:guardianemblem:model:emerald', 'g2', 30, 10, { widgetScale: 0.5 }), mk('catalog:guardianemblem:4', 'g3', 280, 49, { widgetScale: 0.35 })];
   };
@@ -640,8 +643,21 @@ test('G-PLATS (sparade emblem): ett emblem som flödet sköt ned står kvar där
       await page.waitForFunction(() => !!window.VyraGuardianModels && !!window.VyraAlertQueue, null, { timeout: 30000 });
       await page.waitForTimeout(2500);
       await page.evaluate(GP_MATARE);
-      const matt = () => page.evaluate(() => ['g1', 'g2', 'g3'].map(id => window.__gpRekt(`.canvas [data-id="${id}"]`)));
+      // Unionen av lådans synliga delar, i dukens enheter (samma omräkning som __gpRekt).
+      const matt = () => page.evaluate(() => ['g1', 'g2', 'g3'].map(id => {
+        const duk = document.querySelector('.canvas'), c = duk.getBoundingClientRect(), s = c.width / duk.offsetWidth;
+        const el = document.querySelector(`.canvas [data-id="${id}"]:not([data-testspel-klon])`); if (!el) return null;
+        let u = null;
+        for (const n of el.querySelectorAll('*')) {
+          const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const b = n.getBoundingClientRect(); if (b.width < 1 || b.height < 1) continue;
+          u = u ? [Math.min(u[0], b.left), Math.min(u[1], b.top), Math.max(u[2], b.right), Math.max(u[3], b.bottom)] : [b.left, b.top, b.right, b.bottom];
+        }
+        if (!u) return null;
+        return { x: +((u[0] - c.left) / s).toFixed(1), y: +((u[1] - c.top) / s).toFixed(1), w: +((u[2] - u[0]) / s).toFixed(1), h: +((u[3] - u[1]) / s).toFixed(1) };
+      }));
       await page.evaluate(L => {
+        window.__vyraLadaAv = true;                                   // den gamla bilden: utan lådan
         const stil = document.createElement('style'); stil.id = 'gp-gammalt';
         stil.textContent = '.canvas :is(.guardian-emblem,.fan-layout-heartbeat.fan-level-up){position:relative!important}'; document.head.append(stil);
         state.widgets = (new Function('return (' + L + ')()'))(); selected = null; render();
@@ -651,6 +667,7 @@ test('G-PLATS (sparade emblem): ett emblem som flödet sköt ned står kvar där
       assert.ok(gammalt[0].y > 40 + 50, `kontrollmätning (${lage}): Fan Level sköt inte ned emblemet (${JSON.stringify(gammalt[0])})`);
       await page.evaluate(L => {
         document.getElementById('gp-gammalt').remove();
+        window.__vyraLadaAv = false;
         state.widgets = (new Function('return (' + L + ')()'))(); selected = null; render();
       }, LAYOUT.toString());
       await page.waitForTimeout(300);

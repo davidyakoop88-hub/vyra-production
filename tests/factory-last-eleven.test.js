@@ -52,7 +52,10 @@ const GAMLA = {
     fwGiftSize: 110, fwExplosion: 100, fwDensity: 70, fwColor: '#ff4fa3', fwColor2: '#ffd45b', fwSound: true }
 };
 
-const utanId = w => { const k = { ...w }; delete k.id; delete k.createdFrom; return k };
+// lada (2026-12-03, widget-lada.js): en ny widget i de sex familjerna bär flaggan att x/y är rutan
+// runt det som syns. Den fanns inte när knappen byggde widgeten och jämförs därför inte här — den
+// provas i tests/widget-factory.test.js och i tests/browser/widget-lada.browser.test.js.
+const utanId = w => { const k = { ...w }; delete k.id; delete k.createdFrom; delete k.lada; return k };
 
 for (const [theme, label, motion, primary, secondary] of [
   ['royal','Lila & guld','magnetic','#ffd06b','#a764ff'],
