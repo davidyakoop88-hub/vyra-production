@@ -359,7 +359,7 @@
       // marginal (x 11, bredd 410 i 432-duken, F02), 40 hög (handtagens minsta höjd), rubrik och meddelande, Broadcast och Normal.
       { type: v.type, x: v.kind === 'text' ? 11 : 60, y: v.kind === 'text' ? 91 : 120 },
       v.kind === 'text' ? { width: 410, height: 40, textFontSize: 15, textLabel: 'VÄLKOMMEN',
-                            customText: 'Välkommen till liven! 💜 Följ och bli en del av teamet · Tack för alla gåvor! ✨',
+                            customText: 'Välkommen till liven! Följ och bli en del av teamet · Tack för alla gåvor!',
                             textStyle: 'broadcast', textSpeed: 'normal' }
                         : { width: 300, height: v.kind === 'video' ? 450 : 300 }
     ),

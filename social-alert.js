@@ -159,6 +159,16 @@
     }
     spara(); rita();
   }
+  // ▶ Testa widget: bygger om kortet i studionoden så att entrén (glanskortets social-enter eller kapselns
+  // öppning) spelas från början. Ingenting sparas och ingen render(); OBS-länken påverkas inte.
+  function testa(w) {
+    const rot = document.querySelector(`.canvas .vyra-social[data-id="${String(w.id).replace(/["\\]/g, '')}"]`) || document.querySelector(`.vyra-social[data-id="${String(w.id).replace(/["\\]/g, '')}"]`);
+    const vard = rot && rot.querySelector('.sa-vard');
+    if (!vard) return;
+    const l = lage(w);
+    if (rot.__sa) rot.__sa.tills = 0;
+    vard.innerHTML = l.konto ? kortHtml(w, l) : tomtHtml();
+  }
   function andraKonton(w, fn) {
     const efter = ankra(w);
     fn(konton(w));
@@ -180,19 +190,22 @@
     if (!w || w.type !== TYP) return oldProps();
     const roterar = w.saRotera !== false;
     const kontoRad = k => `<div class="sa-konto" data-sa-konto="${esc(k.id)}">`
-      + `<div class="sa-konto-topp"><label><input type="checkbox" data-sa-falt="aktiv"${k.aktiv === false ? '' : ' checked'}> Visa konto</label><button type="button" class="sa-ta-bort" data-sa-ta-bort="${esc(k.id)}" aria-label="Ta bort kontot">Ta bort</button></div>`
+      + `<div class="sa-konto-topp"><label><input type="checkbox" data-sa-falt="aktiv"${k.aktiv === false ? '' : ' checked'}> Visa konto</label><button type="button" class="sa-ta-bort" data-sa-ta-bort="${esc(k.id)}">Ta bort kontot</button></div>`
       + `<label>Plattform<select data-sa-falt="plattform">${Object.keys(PLATTFORMAR).map(p => `<option${plattform(k.plattform) === p ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`
       + `<label>Användarnamn<input data-sa-falt="namn" maxlength="45" value="${esc(k.namn)}"></label>`
       + `<label>Länk <small>(valfri)</small><input data-sa-falt="lank" type="url" placeholder="https://…" value="${esc(k.lank)}"></label></div>`;
     return `<h3>SOCIAL-ALERT</h3><div class="template-badge">SOCIALA KONTON · AUTOMATISK VÄXLING</div><div hidden><input id="pt" value="Social-alert"><input id="pv" value=""></div>`
       + `<div class="property-group"><h4>DESIGN</h4><label>Design<select id="saDesign"><option value="glans"${design(w) === 'glans' ? ' selected' : ''}>1 – Glanskort (original)</option><option value="kapsel"${design(w) === 'kapsel' ? ' selected' : ''}>2 – Ikon som öppnas</option></select></label></div>`
-      + `<div class="property-group"><h4>VÄXLING</h4><div class="sa-status" id="saStatus"></div>`
+      // ▶ Testa widget spelar kortets entré om här i studionoden; state, växlingen och OBS rörs inte.
+      // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna till sina sektioner med id:t.
+      + `<div class="property-group"><h4>TESTA</h4><button type="button" id="saTesta">▶ Testa widget</button><small id="saTestaInfo">Spelar kortets entré här i studion. OBS påverkas inte.</small></div>`
+      + `<div class="property-group"><h4>VÄXLING</h4><div id="saBlockVaxling"><small class="pk-under">Växling</small><div class="sa-status" id="saStatus"></div>`
       + `<div class="sa-knappar"><button type="button" id="saVaxla">${roterar ? 'Pausa växling' : 'Starta växling'}</button><button type="button" id="saNasta">Nästa konto →</button></div>`
       + `<label>Visa varje konto<select id="saSekunder">${SEKUNDER.map(n => `<option value="${n}"${sekunder(w) === n ? ' selected' : ''}>${n} sek</option>`).join('')}</select></label>`
-      + `<small>OBS-länken visar samma konto. Ändringar här syns där efter några sekunder.</small></div>`
-      + `<div class="property-group"><h4>KONTON <span class="sa-antal">${konton(w).length} st</span></h4><small>Markera vilka konton som ska vara med i växlingen.</small>`
+      + `<small>OBS-länken visar samma konto. Ändringar här syns där efter några sekunder.</small></div></div>`
+      + `<div class="property-group"><h4>KONTON <span class="sa-antal">${konton(w).length} st</span></h4><div id="saBlockKonton"><small class="pk-under">Konton · ${konton(w).length} st</small><small>Markera vilka konton som ska vara med i växlingen.</small>`
       + konton(w).map(kontoRad).join('')
-      + `<button type="button" id="saLaggTill">+ Lägg till konto</button></div>`
+      + `<button type="button" id="saLaggTill">+ Lägg till konto</button></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width || 260}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   };
 
@@ -230,6 +243,7 @@
     pa('#saDesign', 'onchange', e => { w.saDesign = e.target.value === 'glans' ? 'glans' : 'kapsel'; spara(); rita(); });
     pa('#saVaxla', 'onclick', () => styr(w, 'vaxla'));
     pa('#saNasta', 'onclick', () => styr(w, 'nasta'));
+    pa('#saTesta', 'onclick', () => testa(w));
     pa('#saSekunder', 'onchange', e => { const efter = ankra(w); w.saSekunder = SEKUNDER.includes(+e.target.value) ? +e.target.value : 5; efter(aktiva(w)); spara(); rita(); });
     pa('#saLaggTill', 'onclick', () => {
       andraKonton(w, lista => lista.push({ id: 'k' + nu().toString(36), plattform: 'Instagram', namn: '@dittnamn', lank: '', aktiv: true }));

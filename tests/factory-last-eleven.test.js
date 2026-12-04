@@ -36,7 +36,7 @@ const GAMLA = {
     lastXType: 'all', lastXDesign: 'royal', lastXEntrance: 'slide-left', followDuration: 5 },
 
   'catalog:custom:text': { type: 'templateCustomText', x: 11, y: 91, width: 410, height: 40, textFontSize: 15,
-    textLabel: 'VÄLKOMMEN', customText: 'Välkommen till liven! 💜 Följ och bli en del av teamet · Tack för alla gåvor! ✨',
+    textLabel: 'VÄLKOMMEN', customText: 'Välkommen till liven! Följ och bli en del av teamet · Tack för alla gåvor!',
     textStyle: 'broadcast', textSpeed: 'normal' },  // textraden, David 2026-11-07
   'catalog:custom:image': { type: 'templateCustomImage', x: 60, y: 120, width: 300, height: 300 },
   'catalog:custom:video': { type: 'templateCustomVideo', x: 60, y: 120, width: 300, height: 450 },

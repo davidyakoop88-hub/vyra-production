@@ -43,6 +43,7 @@
   var nu = function () { try { var n = Number(window.VyraLive && window.VyraLive.serverNu && window.VyraLive.serverNu()); if (n > 0) return n; } catch (e) {} return Date.now(); };
   var kalla = function (w) { return (w && w.latKalla) === 'spotify' ? 'spotify' : 'youtube'; };
   var tal = function (v, min, max, forval) { var n = Number(v); return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : forval; };
+  var FAST_VOLYM = 70;
   var installning = function (w) {
     return {
       kommando: String((w && w.latKommando) || '!play').trim().toLowerCase() || '!play',
@@ -50,7 +51,10 @@
       cooldownMs: tal(w && w.latCooldown, 0, 3600, 60) * 1000,
       maxSek: tal(w && w.latMaxMinuter, 1, 30, 8) * 60,
       visa: tal(w && w.latVisa, 0, 10, 3),
-      volym: tal(w && w.latVolym, 0, 100, 70)
+      // FAST VOLYM (David 2026-12-04: "ta bort volymen"). Reglaget Volym (YouTube) är borta ur panelen och
+      // YouTube-spelaren i overlayn spelar alltid på standardvärdet 70. Ett sparat w.latVolym ligger kvar i
+      // state men läses inte längre; ljudnivån i sändningen ställs i OBS ljudmixer för webbläsarkällan.
+      volym: FAST_VOLYM
     };
   };
   function tid(sek) { sek = Math.max(0, Math.round(sek || 0)); return Math.floor(sek / 60) + ':' + (sek % 60 < 10 ? '0' : '') + (sek % 60); }
@@ -360,9 +364,8 @@
           + '<label>Rubrik<input id="latRubrik" maxlength="24" value="' + saker(w.latRubrik || 'LÅTÖNSKNINGAR') + '"></label>'
           + '<label>Färg<input id="latFarg" type="color" value="' + saker(w.latFarg || '#ff3b7a') + '"></label>'
           + '<label><input id="latVisaKo" type="checkbox"' + (w.latVisaKo === false ? '' : ' checked') + '> Visa kön i widgeten</label>'
-          + '<label class="range-label">Visa låtar i kön <b>' + s.visa + '</b><input id="latVisa" type="range" min="0" max="10" value="' + s.visa + '"></label>'
-          + '<label class="range-label">Volym (YouTube) <b>' + s.volym + '</b><input id="latVolym" type="range" min="0" max="100" value="' + s.volym + '"></label>')
-        + sek('STYR', '<div class="switch-row" id="latStyr"><button id="latHoppa" type="button">⏭ Hoppa över</button><button id="latTom" type="button">Töm kön</button></div>')
+          + '<label class="range-label">Visa låtar i kön <b>' + s.visa + '</b><input id="latVisa" type="range" min="0" max="10" value="' + s.visa + '"></label>')
+        + sek('STYR', '<div class="switch-row" id="latStyr"><button id="latHoppa" type="button">Hoppa över</button><button id="latTom" type="button">Töm kön</button></div>')
         + sek('POSITION & STORLEK', '<div class="property-grid"><label>X<input id="propX" type="number" value="' + (w.x || 0) + '"></label><label>Y<input id="propY" type="number" value="' + (w.y || 0) + '"></label><label>Bredd<input id="propWidth" type="number" value="' + (w.width || 340) + '"></label><label>Lager<input id="propLayer" type="number" value="' + (w.layer || 1) + '"></label></div>')
         + '<button class="delete" id="del">Ta bort</button>';
     };
@@ -396,7 +399,7 @@
     if ((el = q('#latSpotifyDesign'))) el.onchange = function (e) { w.latSpotifyDesign = e.target.value === 'line' ? 'line' : 'card'; spara(); };
     if ((el = q('#latRubrik'))) el.onchange = function (e) { w.latRubrik = String(e.target.value || '').slice(0, 24); spara(); };
     if ((el = q('#latFarg'))) el.onchange = function (e) { w.latFarg = e.target.value; spara(); };
-    [['#latVisa', 'latVisa'], ['#latVolym', 'latVolym']].forEach(function (p) {
+    [['#latVisa', 'latVisa']].forEach(function (p) {
       var f = q(p[0]); if (f) f.oninput = function (e) { w[p[1]] = Number(e.target.value); var b = e.target.parentElement.querySelector('b'); if (b) b.textContent = e.target.value; if (typeof save === 'function') save(); rita(); };
     });
     // ▶ Testa en önskning är borttagen (slutrundan 2026-10-21): den lade en riktig låt i den riktiga kön

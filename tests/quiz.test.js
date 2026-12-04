@@ -503,7 +503,9 @@ test('panelen visar formatet för egna frågor före textrutan, med två exempel
     assert.match(t, /tre olika svar/i);
     assert.match(t, /A, B eller C/);
     assert.match(t, /Egna frågor/);
-    assert.equal(ta.getAttribute('placeholder'), 'Vilken färg har himlen? | Grön | Blå | Röd | B\nHur många ben har en spindel? | 6 | 8 | 10 | B');
+    // Exemplen står en gång, i formatrutan — inte en gång till som platshållare (granskningen 2026-12-04).
+    assert.equal(ta.getAttribute('placeholder'), null);
+    assert.doesNotMatch(b.textContent, /Innehåll \d/, 'innehållsfilens interna version ska inte synas');
     // Instruktionen syns oavsett vilket paket som är valt.
     assert.ok(panel(dom, ny({ qzPaket: 'sport' })).querySelector('.qz-format'));
   } finally { dom.window.close(); }

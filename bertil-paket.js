@@ -265,19 +265,24 @@
   }
   function kastPanel(w, k) {
     const lista = gavor(w)[k], info = M.catalog[k];
-    return `<div class="bp-kast" data-kast="${k}"><b>${esc(info.icon)} ${esc(info.label)}</b>`
+    return `<div class="bp-kast" data-kast="${k}"><b>${esc(info.label)}</b>`
       + `<div class="bp-chips">${lista.map((g, i) => { const b = sakerBild(g.image); return `<span class="bp-chip">${b ? `<img src="${esc(b)}" alt="">` : ''}${esc(g.name)}<button type="button" data-bp-bort="${k}:${i}" title="Ta bort ${esc(g.name)}" aria-label="Ta bort ${esc(g.name)}">✕</button></span>`; }).join('') || '<small>Ingen gåva vald — kastet startar inte.</small>'}</div>`
-      + `<div class="bp-knappar"><button type="button" data-bp-valj="${k}">+ Välj gåva</button><button type="button" data-bp-testa="${k}">▶ Testa</button></div></div>`;
+      + `<div class="bp-knappar"><button type="button" data-bp-valj="${k}">+ Välj gåva</button></div></div>`;
   }
   const oldProps = props;
   props = function () {
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
     if (!w || w.type !== TYP) return oldProps();
     return `<h3>BERTIL PAKET</h3><div class="template-badge">GÅVOSCEN · LIVE</div><div hidden><input id="pt" value="${NAMN}"><input id="pv" value=""></div>`
-      + `<div class="property-group bp-panel"><h4>GÅVOR SOM KASTAR</h4><small>Välj själv vilka gåvor som startar varje kast. Varje skickad gåva ger ett kast, även i en stor combo. Flera gåvor kan dela kast, men en gåva kan bara höra till ett.</small>`
-      + KAST.map(k => kastPanel(w, k)).join('') + `</div>`
-      + `<div class="property-group"><h4>KÖ</h4><label><input id="bpPausad" type="checkbox"${w.bpPausad ? ' checked' : ''}> Pausa kön</label><small>Pågående klipp spelas klart. Väntande kast sparas och fortsätter när du slår av pausen.</small></div>`
-      + `<div class="property-group"><h4>OM KLIPPEN</h4><small>Engelskt tal är AI-genererat från ett godkänt röstprov. Munrörelserna är inte synkade med replikerna. Scenen visar alltid märkningen AI-animerad underhållning.</small></div>`
+      // ▶ Testa widget: ett kast i taget, valt i listan, spelas i DEN HÄR fliken (testa ovan). Ersätter de
+      // fyra små Testa-knapparna per kast (granskningen 2026-12-04). Panelramen (vyra-paket-panel.js) flyttar
+      // blocken och raderna till sina sektioner med id:t.
+      + `<div class="property-group"><h4>TESTA</h4><label>Kast<select id="bpTestKast">${KAST.map(k => `<option value="${k}">${esc(M.catalog[k].label)}</option>`).join('')}</select></label>`
+      + `<button type="button" id="bpTesta" data-bp-testa="">▶ Testa widget</button><small id="bpTestaInfo">Spelas bara här i studion, tyst. OBS påverkas inte.</small></div>`
+      + `<div class="property-group bp-panel"><h4>GÅVOR SOM KASTAR</h4><div id="bpBlockGavor" class="bp-panel"><small>Välj själv vilka gåvor som startar varje kast. Varje skickad gåva ger ett kast, även i en stor combo. Flera gåvor kan dela kast, men en gåva kan bara höra till ett.</small>`
+      + KAST.map(k => kastPanel(w, k)).join('') + `</div></div>`
+      + `<div class="property-group"><h4>KÖ</h4><div id="bpBlockKo"><small class="pk-under">Kö</small><label><input id="bpPausad" type="checkbox"${w.bpPausad ? ' checked' : ''}> Pausa kön</label><small>Pågående klipp spelas klart. Väntande kast sparas och fortsätter när du slår av pausen.</small></div></div>`
+      + `<div class="property-group"><h4>OM KLIPPEN</h4><div id="bpBlockOm"><small class="pk-under">Om klippen</small><small>Engelskt tal är AI-genererat från ett godkänt röstprov. Munrörelserna är inte synkade med replikerna. Scenen visar alltid märkningen AI-animerad underhållning.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><button type="button" id="bpHelskarm">Fyll hela skärmen</button><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width || DUK_B}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   };
 
@@ -293,7 +298,7 @@
     const alla = katalogGavor(), info = M.catalog[kind];
     const modal = document.createElement('div');
     modal.className = 'gift-picker-modal bp-valjare';
-    modal.innerHTML = `<div><header><b>${esc(info.icon)} ${esc(info.label.toUpperCase())} · VÄLJ GÅVA</b><button type="button" class="ae-ik ae-ik--stang" title="Stäng" aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>`
+    modal.innerHTML = `<div><header><b>${esc(info.label.toUpperCase())} · VÄLJ GÅVA</b><button type="button" class="ae-ik ae-ik--stang" title="Stäng" aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>`
       + `<input placeholder="Sök bland ${alla.length} gåvor..."><small class="gp-hint">Samma gåvokatalog som Action & Events. En gåva som redan kastar något annat flyttas hit.</small><section></section></div>`;
     document.body.append(modal);
     const sektion = modal.querySelector('section');
@@ -343,7 +348,7 @@
     if (!w || w.type !== TYP) return;
     const satt = (falt, v, ritaOm = true) => { w[falt] = v; if (typeof save === 'function') save(); if (ritaOm && typeof render === 'function') render(); };
     document.querySelectorAll('[data-bp-valj]').forEach(b => b.onclick = () => oppnaValjare(w, b.dataset.bpValj));
-    document.querySelectorAll('[data-bp-testa]').forEach(b => b.onclick = () => testa(w, b.dataset.bpTesta));
+    document.querySelectorAll('[data-bp-testa]').forEach(b => b.onclick = () => { const val = document.querySelector('.properties #bpTestKast'); testa(w, b.dataset.bpTesta || (val && val.value) || KAST[0]); });
     document.querySelectorAll('[data-bp-bort]').forEach(b => b.onclick = () => {
       const [k, i] = b.dataset.bpBort.split(':'), val = gavor(w);
       if (!val[k]) return;

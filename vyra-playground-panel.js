@@ -72,9 +72,9 @@
   // Paletten och Färg 1/2 i en rad. Raden har sin egen rubrik (Färgpalett), så ramen skriver ingen etikett.
   const farger = om => Object.assign({ sektion: 5, typ: 'farg', falt: 'pg.accent', legacyId: '#pgFarger', arv: 'highlight' }, om ? { om } : {});
   const glod = { sektion: 5, typ: 'tal', falt: 'pg.glow', etikett: 'Glöd', enhet: '×', legacyId: '#pgg_glow' };
-  const rundning = { sektion: 5, typ: 'tal', falt: 'pg.radius', etikett: 'Rundning', enhet: 'px', legacyId: '#pgg_radius' };
+  const rundning = { sektion: 5, typ: 'tal', falt: 'pg.radius', etikett: 'Hörn', enhet: 'px', legacyId: '#pgg_radius' };
   const bakgrund = { sektion: 5, typ: 'std-bakgrund', om: harEgenBakgrund };
-  const entre = { sektion: 6, typ: 'val', falt: 'pg.enter', etikett: 'Entré / utgång', legacyId: '#pgg_enter' };
+  const entre = { sektion: 6, typ: 'val', falt: 'pg.enter', etikett: 'Inträdeseffekt', legacyId: '#pgg_enter' };
   const hastighet = { sektion: 6, typ: 'tal', falt: 'pg.speed', etikett: 'Rörelsehastighet', enhet: '×', legacyId: '#pgg_speed' };
   const aterstall = { sektion: 7, typ: 'std-aterstall' };
   const ARV = ['highlight', 'secondary', 'text', 'fontFamily'];
@@ -107,7 +107,7 @@
       { sektion: 4, typ: 'val', falt: 'pg.namefx', etikett: 'Namneffekt', legacyId: '#pgg_namefx' },
       // 5 · Utseende
       farger(),
-      { sektion: 5, typ: 'val', falt: 'pg.frameImg', etikett: 'Bildram (HD)', legacyId: '#pgg_frameImg' },
+      { sektion: 5, typ: 'val', falt: 'pg.frameImg', etikett: 'Profilram', legacyId: '#pgg_frameImg' },
       { sektion: 5, typ: 'val', falt: 'pg.frame', etikett: 'Ramlager på avatar', legacyId: '#pgg_frame' },
       glod,
       rundning,
@@ -147,7 +147,7 @@
       textfarg,
       typsnitt,
       // 5 · Utseende. Färger från modellen eller egna; arvet ersätter båda.
-      { sektion: 5, typ: 'val', falt: 'pg.x.model', etikett: 'Modell', legacyId: '#pgx_model' },
+      { sektion: 5, typ: 'val', falt: 'pg.x.model', etikett: 'Design', legacyId: '#pgx_model' },
       { sektion: 5, typ: 'val', falt: 'pg.x.mcol', etikett: 'Färger', legacyId: '#pgx_mcol', arv: 'highlight' },
       farger(egnaFarger),
       glod,

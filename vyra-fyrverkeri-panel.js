@@ -67,8 +67,8 @@
     arv: ['highlight', 'secondary', 'fontFamily'],
     kontroller: [
       // 2 · Innehåll: vilket fyrverkeri och vilka gåvor som tänder det.
-      { sektion: 2, typ: 'val', falt: 'fwTheme', etikett: 'Tema', legacyId: '#fwCanvasTheme' },
-      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva', enhet: 'coins', legacyId: '#fwMin' },
+      { sektion: 2, typ: 'val', falt: 'fwTheme', etikett: 'Design', legacyId: '#fwCanvasTheme' },
+      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva (coins)', legacyId: '#fwMin' },
       { sektion: 2, typ: 'tal', falt: 'fwFinal', etikett: 'Final vid', enhet: 'coins', legacyId: '#fwFinal' },
       { sektion: 2, typ: 'tal', falt: 'fwLanes', etikett: 'Samtidiga fyrverkerier', enhet: 'st', legacyId: '#fwLanes' },
       anonyma('#fwExcludeAnon'),
@@ -82,12 +82,12 @@
       { sektion: 4, typ: 'val', falt: 'fwNameFx', etikett: 'Namneffekt', legacyId: '#fwNameFx' },
       // 5 · Utseende. Paletten fyller Färg 1 och 2; raden har sin egen rubrik (Färgpalett).
       { sektion: 5, typ: 'knapp', id: 'fwPalett', legacyId: '#fwFarger', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'fwColor', etikett: 'Färg 1', legacyId: '#fwColor', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'fwColor2', etikett: 'Färg 2', legacyId: '#fwColor2', arv: 'secondary' },
+      { sektion: 5, typ: 'farg', falt: 'fwColor', etikett: 'Accentfärg', legacyId: '#fwColor', arv: 'highlight' },
+      { sektion: 5, typ: 'farg', falt: 'fwColor2', etikett: 'Andra färg', legacyId: '#fwColor2', arv: 'secondary' },
       { sektion: 5, typ: 'tal', falt: 'fwGlow', etikett: 'Glöd', enhet: '×', legacyId: '#fwGlow' },
-      { sektion: 5, typ: 'tal', falt: 'fwRadius', etikett: 'Rundning', enhet: 'px', legacyId: '#fwRadius' },
+      { sektion: 5, typ: 'tal', falt: 'fwRadius', etikett: 'Hörn', enhet: 'px', legacyId: '#fwRadius' },
       // 6 · Animation
-      { sektion: 6, typ: 'val', falt: 'fwEnter', etikett: 'Entré / utgång', legacyId: '#fwEnter' },
+      { sektion: 6, typ: 'val', falt: 'fwEnter', etikett: 'Inträdeseffekt', legacyId: '#fwEnter' },
       { sektion: 6, typ: 'tal', falt: 'fwPlaySpeed', etikett: 'Rörelsehastighet', enhet: '×', legacyId: '#fwPlaySpeed' },
       // Inget Ljud eller Volym: widgetarna är tysta sedan 2026-12-02 (Davids beslut).
       aterstall,
@@ -111,11 +111,11 @@
     ersatter: ['#testFw', '.fw-combo-control', '#fwCombo'],
     utanText: true,
     kontroller: [
-      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva', enhet: 'coins', legacyId: '#fwMin' },
+      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva (coins)', legacyId: '#fwMin' },
       anonyma('#fwExcludeAnon'),
       live('Hämtas från sändningen: gåvan, avsändarens profilbild och antalet i serien. Antalet avgör hur många raketer som skjuts, högst 100.'),
       position,
-      { sektion: 5, typ: 'val', falt: 'fwNovStil', etikett: 'Stil', legacyId: '#fwNovStil' },
+      { sektion: 5, typ: 'val', falt: 'fwNovStil', etikett: 'Design', legacyId: '#fwNovStil' },
       aterstall,
     ],
     utseendeFalt: ['fwNovStil'],

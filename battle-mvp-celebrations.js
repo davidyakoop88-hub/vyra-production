@@ -133,15 +133,15 @@
     let html=oldProps();const w=liveWidget(selected);
     if(!w||w.type!=='templateBattleMvp')return html;
     if(designs[w.mvpStyle]?.raster){
-      html=html.replace(/<label>Rubrik<input id="mvpLabel"[^>]*><\/label>/,'<small>MVP är en fast del av guldbandet.</small>')
+      html=html.replace(/<label>Rubrik<input id="mvpLabel"[^>]*><\/label>/,'<small>MVP är en fast del av designen.</small>')
         .replace(/<small>I en battle med medvärdar[\s\S]*?<\/small>/,'<small>Visar battle-systemets MVP. I lagmatcher kan vinnaren tillhöra en medvärd.</small>')
         .replace(/<div class="color-grid"><label>Färg 1<input id="mvpColor"[\s\S]*?<\/div>/,'')
         .replace(/<div class="switch-row one"><label><input id="bkInherit"[\s\S]*?<\/div>/,'<small>Guldramens färger är fasta.</small>')
         .replace(/<label><input id="mvpShowLabelMain"[^>]*> MVP<\/label>/,'')
         .replace(/<label><input id="mvpShowCoins"[^>]*> Coins<\/label>/,'')
         .replace(/<label>Coin-symbol<input[^>]*><\/label>/,'')
-        .replace(/<label>Coins<input[^>]*><\/label>/,'')
-        .replace('id="mvpDuration" type="range"','id="mvpDuration" type="range" step="0.1"');
+        .replace(/<label>Coins<input[^>]*><\/label>/,'');
+      // Visningstid i hela sekunder, som i alla andra firanden (granskningen 2026-12-04: "10,0 s" mot "10 s").
     }
     if(Object.prototype.hasOwnProperty.call(designs,w.mvpStyle)&&!designs[w.mvpStyle].raster){
       const g=(k,d)=>Number.isFinite(+w[k])?+w[k]:d;

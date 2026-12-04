@@ -76,8 +76,8 @@
       { sektion: 3, typ: 'tal', falt: 'fountainSize', etikett: 'Hjärtstorlek', enhet: 'px', legacyId: '#fountainSize' },
       // 5 · Utseende: färgtemat som en grupp. Färg 1 och 2 gäller paletten Egna färger.
       { sektion: 5, typ: 'val', falt: 'fountainPalette', etikett: 'Färgpalett', legacyId: '#fountainPalette', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Färg 1', legacyId: '#fountainColor', arv: 'highlight', beror: egnaFarger },
-      { sektion: 5, typ: 'farg', falt: 'fountainColor2', etikett: 'Färg 2', legacyId: '#fountainColor2', arv: 'secondary', beror: egnaFarger },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Accentfärg', legacyId: '#fountainColor', arv: 'highlight', beror: egnaFarger },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor2', etikett: 'Andra färg', legacyId: '#fountainColor2', arv: 'secondary', beror: egnaFarger },
       { sektion: 5, typ: 'knapp', id: 'lfTeman', etikett: 'Färgtema', legacyId: '.lf-preset-grid' },
       // 6 · Animation: rörelsen i strömmen och popen vid varje like-paket.
       { sektion: 6, typ: 'knapp', id: 'lfRorelse', etikett: 'Rörelsestil', legacyId: '.lf-motion-grid' },
@@ -121,9 +121,9 @@
       { sektion: 5, typ: 'val', falt: 'fountainHeartStyle', etikett: 'Hjärtmodell', legacyId: '#lfpModell' },
       { sektion: 5, typ: 'val', falt: 'fountainPalette', etikett: 'Färgpalett', legacyId: '#lfpPalett' },
       // Färg 1–3 finns bara i Egna färger (förut gav paletten fasta standardfärger som inte gick att ändra).
-      { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Färg 1', standard: '#ff3c88', arv: 'highlight', om: egna },
-      { sektion: 5, typ: 'farg', falt: 'fountainColor2', etikett: 'Färg 2', standard: '#b94cff', arv: 'secondary', om: egna },
-      { sektion: 5, typ: 'farg', falt: 'fountainColor3', etikett: 'Färg 3', standard: '#ff86bd', om: egna },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Accentfärg', standard: '#ff3c88', arv: 'highlight', om: egna },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor2', etikett: 'Andra färg', standard: '#b94cff', arv: 'secondary', om: egna },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor3', etikett: 'Tredje färg', standard: '#ff86bd', om: egna },
       aterstall,
     ],
     utseendeFalt: ['fountainPalette', 'fountainColor', 'fountainColor2', 'fountainColor3', 'inheritBrandKit'],
@@ -142,7 +142,7 @@
     ersatter: ['#jarDropTest', '#jarReset', '#jarDefaults'],
     utanText: true,
     kontroller: [
-      { sektion: 2, typ: 'val', falt: 'jarModel', etikett: 'Modell', legacyId: '#jarModel' },
+      { sektion: 2, typ: 'val', falt: 'jarModel', etikett: 'Design', legacyId: '#jarModel' },
       { sektion: 2, typ: 'tal', falt: 'jarCapacity', etikett: 'Full vid (st)', legacyId: '#jarCapacity' },
       // Sekunder i panelen, millisekunder i fältet (jarAutoResetMs) — omslaget sist i filen räknar om.
       { sektion: 2, typ: 'tal', falt: 'jarAutoResetMs', etikett: 'Töm automatiskt efter full burk (s)', legacyId: '#jarAutoReset' },

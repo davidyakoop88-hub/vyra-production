@@ -141,19 +141,23 @@
     return m ? m.h : '';
   }
 
+  // Hänglåset är en ritad ikon, inte en emoji (David 2026-12-04: inga emojis som ikoner i panelen).
+  const IKON_LAST = '<svg class="aspect-ikon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  const IKON_OPPEN = '<svg class="aspect-ikon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 5.8-1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
   // Kedjelaset sitter MELLAN W och H, dar det beskriver forhallandet mellan dem — inte efter H,
   // dar det hade lasts som en egenskap hos hojden.
   function markup(w, k) {
     const h = visaHojd(w, k);
     if (k === 'fast') {
       return `<button type="button" data-aspect-lock class="aspect-lock last" aria-pressed="true" disabled title="${LAS_TITEL}">` +
-        `<i>🔗</i>Proportioner låsta</button>` +
+        `${IKON_LAST}Proportioner låsta</button>` +
         `<label data-aspect-source="fast">Höjd<input id="propHeight" type="number" value="${h}" disabled title="${MATT_TITEL}"></label>`;
     }
     const last = w.aspectLocked === true;
     return `<button type="button" data-aspect-lock class="aspect-lock${last ? ' last' : ''}" ` +
       `aria-pressed="${last}" title="${last ? 'Lås upp proportioner' : 'Lås proportioner'}">` +
-      `<i>${last ? '🔗' : '🔓'}</i>${last ? 'Proportioner låsta' : 'Lås proportioner'}</button>` +
+      `${last ? IKON_LAST : IKON_OPPEN}${last ? 'Proportioner låsta' : 'Lås proportioner'}</button>` +
       `<label data-aspect-source="${k}">Höjd<input id="propHeight" type="number" min="40" max="1600" value="${h}"></label>`;
   }
 

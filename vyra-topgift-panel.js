@@ -133,7 +133,7 @@
       { sektion: 2, typ: 'kryss', falt: 'showGift', etikett: 'Visa gåva' },
       { sektion: 2, kalla: 'live', typ: 'text', etikett: 'Hämtas från sändningen: namn, profilbild och coins för den som gett mest.' },
       { sektion: 3, typ: 'std-position' },
-      { sektion: 3, typ: 'kryss', falt: 'rankingMirror', etikett: 'Spegla', legacyId: '#wsMirror' },
+      { sektion: 3, typ: 'kryss', falt: 'rankingMirror', etikett: 'Spegla vågrätt', legacyId: '#wsMirror' },
       { sektion: 4, typ: 'val', falt: 'textFont', etikett: 'Typsnitt', legacyId: '#vtFont', arv: 'fontFamily' },
       { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
       { sektion: 5, typ: 'farg', falt: 'accent', etikett: 'Accentfärg', legacyId: '#tcAccent', arv: 'highlight' },

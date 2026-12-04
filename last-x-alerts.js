@@ -257,7 +257,7 @@
         <label>Färgtema<select id="followTheme">${themeKeys.map(t => `<option value="${t}">${t[0].toUpperCase() + t.slice(1)}</option>`).join('')}</select></label>
       </div>
       <div class="property-group"><h4>ACCENTFÄRG</h4>
-        <label class="last-x-type-check"><input type="checkbox" id="inheritBrandKit"${w.inheritBrandKit ? ' checked' : ''}><span>Ärv globalt färgschema (🎨 Färgschema-knappen ovan)</span></label>
+        <label class="last-x-type-check"><input type="checkbox" id="inheritBrandKit"${w.inheritBrandKit ? ' checked' : ''}><span>Ärv färgschema</span></label>
         <label>Accentfärg (åsidosätter tema)<input id="followColor" type="color" value="${w.followColor || accentFor(Object.assign({}, w, { inheritBrandKit: false }), typeKey)}" ${w.inheritBrandKit ? 'disabled' : ''}></label>
       </div>
       <div class="property-group"><h4>INNEHÅLL (förhandsvisning)</h4>

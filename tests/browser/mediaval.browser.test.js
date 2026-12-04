@@ -199,7 +199,7 @@ test('väljarna byggs i sektion 5 med miniatyr, knappar och reservtext', { skip,
   await miniatyrLaddad('profileImage', 'bild');
 
   const video = await page.evaluate(s => [...document.querySelector(s).querySelectorAll('button')].map(b => b.textContent), nod('provVideo'));
-  assert.deepEqual(video, ['Välj video', 'Ta bort'], 'utan reserv heter knappen Ta bort');
+  assert.deepEqual(video, ['Välj video', 'Ta bort videon'], 'utan reserv säger knappen vad den tar bort');
   assert.deepEqual(await lackor(), []);
 });
 

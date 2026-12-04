@@ -125,7 +125,7 @@ test('Guldkrona has compact timing, raster art and honest fixed-band settings',(
   assert.ok(hints.includes('I lagmatcher kan vinnaren tillhöra en medvärd.'));
   assert.equal(h.document.querySelector('#mvpShowLabelMain'),null);
   assert.equal(h.document.querySelector('#mvpShowCoins'),null);
-  assert.equal(h.document.querySelector('#mvpDuration').step,'0.1');
+  assert.equal(h.document.querySelector('#mvpDuration').step,'');  // 2026-12-04: hela sekunder, som övriga visningstider
   assert.equal(h.document.querySelector('#mvpFxIntensity'),null);
 });
 

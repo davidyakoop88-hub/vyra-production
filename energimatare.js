@@ -158,20 +158,21 @@
       + `<div class="property-group"><h4>MODELL</h4><label>Modell<select id="emModell">${MODELLER.map(x => `<option value="${x[0]}"${x[0] === m ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select></label>`
       + `<label>Riktning<select id="emRiktning"><option value="liggande"${w.emRiktning !== 'staende' ? ' selected' : ''}>Liggande</option><option value="staende"${w.emRiktning === 'staende' ? ' selected' : ''}>Stående (fylls uppåt)</option></select></label>`
       + `<label>Namn<input id="emNamn" maxlength="24" value="${esc(w.emNamn == null ? 'LIVE-ENERGI' : w.emNamn)}"></label>`
-      + `<div class="em-farger">${FARGER.map(([c, n]) => `<button type="button" data-em-farg="${c}" title="${esc(n)}" aria-pressed="${c.toLowerCase() === f.toLowerCase()}" style="background:${c}"></button>`).join('')}</div>`
+      + `<div class="em-farger" id="emFarger">${FARGER.map(([c, n]) => `<button type="button" data-em-farg="${c}" title="${esc(n)}" aria-pressed="${c.toLowerCase() === f.toLowerCase()}" style="background:${c}"></button>`).join('')}</div>`
       + `<label>Egen färg<input id="emFarg" type="color" value="${f}"></label></div>`
-      + `<div class="property-group"><h4>VAD FYLLER PÅ?</h4>`
+      // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna till sina sektioner med id:t; .pk-under syns bara i ramen.
+      + `<div class="property-group"><h4>VAD FYLLER PÅ?</h4><div id="emBlockFyll"><small class="pk-under">Vad fyller på?</small>`
       + tal('emLikes', 'Poäng per 10 likes', r.likes, 0, 20, 0.5)
       + tal('emGavor', 'Poäng per diamant', r.gavor, 0, 10, 0.1, 'En gåva ger högst ' + MAX_PER_GAVA + ' poäng.')
       + tal('emDelning', 'Poäng per delning', r.delning, 0, 50)
       + tal('emFoljare', 'Poäng per ny följare', r.foljare, 0, 50)
       + tal('emChatt', 'Poäng per chattmeddelande', r.chatt, 0, 20, 0.5, '0 = chatten räknas inte.')
       + tal('emChattPaus', 'Spamskydd: sekunder per tittare', r.chattPaus, 0, 600, 1, 'Samma tittare räknas högst en gång under pausen.')
-      + `</div><div class="property-group"><h4>TÖMNING</h4>`
+      + `</div></div><div class="property-group"><h4>TÖMNING</h4><div id="emBlockTomning"><small class="pk-under">Tömning</small>`
       + tal('emTomning', 'Töms med (poäng per minut)', r.tomning, 0, 100, 0.5, '0 = töms aldrig.')
       + tal('emStart', 'Startnivå', r.start, 0, 100)
-      + `<button type="button" id="emNollstall">Börja om från startnivån</button></div>`
-      + `<div class="property-group"><h4>TESTA</h4><button type="button" data-em-test="10">+10</button> <button type="button" data-em-test="-20">−20</button> <button type="button" data-em-test="tom">Tom</button> <button type="button" data-em-test="full">Full</button><small>Bara här i studionfliken. OBS påverkas inte.</small></div>`
+      + `<button type="button" id="emNollstall">Börja om från startnivån</button></div></div>`
+      + `<div class="property-group"><h4>TESTA</h4><div id="emBlockTesta"><small class="pk-under">Testa här i studion</small><div class="em-test"><button type="button" data-em-test="10">+10</button> <button type="button" data-em-test="-20">−20</button> <button type="button" data-em-test="tom">Tom</button> <button type="button" data-em-test="full">Full</button></div><small>Bara här i studionfliken. OBS påverkas inte.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${Number(w.width) || (w.emRiktning === 'staende' ? 108 : 270)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
       + `<button class="delete" id="del">Ta bort</button>`;
   };

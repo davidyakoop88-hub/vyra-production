@@ -184,10 +184,17 @@ for (const m of MODELLER) {
       });
       assert.equal(ruta.finns, true, 'Ärv färgschema finns i sektion 5');
       assert.equal(ruta.pa, false, 'arvet är av från början');
-      const delar = ruta.lista.replace(/^Ärver:\s*/, '').replace(/\.$/, '').split(/,\s*|\s+och\s+/).filter(Boolean);
-      assert.ok(delar.length > 0, 'listan säger vad som ärvs');
-      for (const d of delar) assert.ok(SPAR[d], `okänd del i listan: ${d}`);
-      assert.deepEqual(delar, m.arver, 'Ärver: … listar modellens delar');
+      // Sedan 2026-12-04 säger raden delarna med panelens etiketter (Accentfärg, Andra färg …) och i en fast
+      // ordning (vyra-panelram.js ARV_NAMN). Etiketterna översätts tillbaka till SPAR:s nycklar här.
+      const ETIKETT = { 'accentfärg': 'Accentfärg', 'andra färgen': 'Andra färg', 'textfärg': 'Textfärg', 'bakgrundsfärg': 'Bakgrundsfärg', 'typsnitt': 'Typsnitt' };
+      const TILL_SPAR = Object.fromEntries(Object.entries(ETIKETT).map(([k, v]) => [v, k]));
+      const ORDNING = Object.values(ETIKETT);
+      const etiketter = ruta.lista.replace(/^Ärver:\s*/, '').replace(/\.$/, '').split(/,\s*|\s+och\s+/).filter(Boolean);
+      assert.ok(etiketter.length > 0, 'listan säger vad som ärvs');
+      for (const d of etiketter) assert.ok(TILL_SPAR[d], `okänd del i listan: ${d}`);
+      const vantat = m.arver.map(a => ETIKETT[a] || a).sort((a, b) => ORDNING.indexOf(a) - ORDNING.indexOf(b));
+      assert.deepEqual(etiketter, vantat, 'Ärver: … listar modellens delar');
+      const delar = etiketter.map(d => TILL_SPAR[d]);
 
       const av = await stilar(page, m.pseudo);
       for (const d of delar) assert.equal(syns(av, d), false, `${d} syns redan innan arvet är på — provet säger då ingenting`);
@@ -249,7 +256,7 @@ for (const [nyckel, rad] of [
   ['catalog:battlemvp:frame:royal-ribbon', 'Ramen är en fast bild och påverkas inte av färgschemat. Poängen visas inte i ramarna.'],
   ['catalog:battlemvp:celebration:coronation', 'Motivet är en fast bild och påverkas inte av färgschemat. Poängen visas inte i firandena.'],
   ['catalog:battlemvp:celebration:lion-clash', 'Lion Clash är en fast bild utan rubrik: bara namnet och profilbilden byts.'],
-  ['catalog:battlemvp:celebration:gold-ribbon', 'Guldbandet är en fast bild: färgerna och ordet MVP går inte att ändra.'],
+  ['catalog:battlemvp:celebration:gold-ribbon', 'Designen är en fast bild: färgerna och ordet MVP går inte att ändra.'],
 ]) {
   test(`fargarv-sant: Battle MVP (${nyckel.split(':').slice(2).join(':')}) erbjuder inget arv`, { skip, timeout: 120000 }, async () => {
     const fel = [];
@@ -317,7 +324,7 @@ for (const nyckel of ['catalog:giftfireworks:festival', 'catalog:giftfireworks:s
       await page.evaluate(() => document.querySelector('[data-panelram-sektion="5"]')?.classList.add('open'));
       const ruta = await page.evaluate(() => ({ finns: !!document.querySelector('.properties [data-panelram-sektion="5"] #pr-inheritBrandKit'),
         lista: (document.querySelector('.properties .pr-arv-lista') || {}).textContent || '' }));
-      assert.deepEqual(ruta, { finns: true, lista: 'Ärver: accentfärg, andra färgen och typsnitt.' });
+      assert.deepEqual(ruta, { finns: true, lista: 'Ärver: Accentfärg, Andra färg och Typsnitt.' });
       const motorn = () => page.evaluate(() => {
         const orig = window.VyraFestival.create; let fangad = null;
         window.VyraFestival.create = function (inp) { fangad = inp; return orig.apply(this, arguments); };
@@ -381,7 +388,7 @@ test('fargarv-sant: Like Fountain Portal med Egna färger ärver accentfärg och
     const ruta = await page.evaluate(() => ({ finns: !!document.querySelector('.properties [data-panelram-sektion="5"] #pr-inheritBrandKit'),
       lista: (document.querySelector('.properties .pr-arv-lista') || {}).textContent || '',
       farger: [...document.querySelectorAll('.properties [data-panelram-sektion="5"] input[type=color]')].map(i => i.id) }));
-    assert.deepEqual(ruta, { finns: true, lista: 'Ärver: accentfärg och andra färgen.', farger: ['pr-fountainColor', 'pr-fountainColor2', 'pr-fountainColor3'] });
+    assert.deepEqual(ruta, { finns: true, lista: 'Ärver: Accentfärg och Andra färg.', farger: ['pr-fountainColor', 'pr-fountainColor2', 'pr-fountainColor3'] });
     const stopp = () => page.evaluate(() => [...document.querySelectorAll('.canvas [data-id="arv"] .lfp-still stop')].map(s => String(s.getAttribute('stop-color')).toLowerCase()));
     const av = await stopp();
     assert.ok(!av.includes('#12ab34') && !av.includes('#a1b2c3'), 'inget av schemat syns innan arvet är på');

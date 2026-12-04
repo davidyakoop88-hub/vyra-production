@@ -146,6 +146,9 @@
       // Gåvoflödet (gift-campaign-modeller.js) visar bara bild och räknare, aldrig namnet — där har fältet ingen verkan.
       + (w.campaignTheme === 'flode' ? '' : '<label>Namn<input id="gcGavaNamn" value="' + text(s.name) + '"></label>')
       + '<label>Mål (st)<input id="gcGavaMal" type="number" min="1" value="' + (Math.max(1, Math.round(+s.target || 1))) + '"></label>'
+      // Guldraden: kortets egen text står hos sin gåva (granskningen 2026-12-04), inte som fem fält utanför
+      // flikarna. Samma fält som förut (guldText0–4); tomt fält = gåvans namn (gift-campaign-guldrad.js).
+      + (w.campaignTheme === 'guldrad' && i < 5 ? '<label>Text på kortet<input id="gcGavaText" placeholder="Gåvans namn" value="' + text(w['guldText' + i] == null ? '' : w['guldText' + i]) + '"></label>' : '')
       + '</div>';
   }
 
@@ -204,6 +207,7 @@
     };
     falt('#gcGavaNamn', 'giftName' + i, false);
     falt('#gcGavaMal', 'giftTarget' + i, true);
+    falt('#gcGavaText', 'guldText' + i, false);
 
     // Rullgardinen.
     const knapp = rot.querySelector('.gc-valj'), lista = rot.querySelector('.gc-lista');

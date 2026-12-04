@@ -407,7 +407,9 @@ test('panelen förklarar formatet, och reglerna i texten är de som granskningen
     const exempel = format.querySelector('.oj-exempel').textContent;
     assert.equal(exempel, 'KATT; Ett husdjur som jamar\nREGNBÅGE; Syns när sol och regn möts');
     assert.equal(JSON.stringify(O.granskaEgna(exempel).hoppade), '[]', 'exemplen ska själva vara giltiga');
-    assert.equal(grupp.querySelector('#ojOrd').getAttribute('placeholder').split('\n').length, 2, 'platshållaren visar två rader');
+    // Exemplet står en gång, i rutan ovanför — inte en gång till som platshållare (granskningen 2026-12-04).
+    assert.equal(grupp.querySelector('#ojOrd').getAttribute('placeholder'), null, 'exemplet ska inte upprepas som platshållare');
+    assert.doesNotMatch(grupp.textContent, /Innehåll \d/, 'innehållsfilens interna version ska inte synas');
     // Siffrorna i texten = konstanterna = vad granskningen gör.
     const G = O.GRANSER;
     const m = t.match(/(\d+)–(\d+) bokstäver.*[Hh]ögst (\d+) tecken.*[Hh]ögst (\d+) ord/);

@@ -125,7 +125,7 @@
       { sektion: 2, kalla: 'live', typ: 'text', etikett: LIVE[typ] },
       // 3 · Storlek och placering
       { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] },
-      { sektion: 3, typ: 'kryss', falt: 'rankingMirror', etikett: 'Spegla riktningen', legacyId: '#wsMirror' },
+      { sektion: 3, typ: 'kryss', falt: 'rankingMirror', etikett: 'Spegla vågrätt', legacyId: '#wsMirror' },
       ...(id === 'voltage' || id === 'prism-vertical' ? [{ sektion: 3, typ: 'kryss', falt: 'rk6VardeUnder', etikett: 'Värdet under namnet', standard: id === 'voltage' }] : []),
       { sektion: 3, typ: 'tal', falt: 'titleOffsetX', etikett: 'Rubrik X (px)', legacyId: '#wsTitleOffX', om: visaRubrik },
       { sektion: 3, typ: 'tal', falt: 'titleOffsetY', etikett: 'Rubrik Y (px)', legacyId: '#wsTitleOffY', om: visaRubrik },
@@ -139,7 +139,7 @@
       { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
       // 5 · Utseende
       { sektion: 5, typ: 'farg', falt: 'rankingAccent', etikett: 'Accentfärg', legacyId: '#rkAccent', arv: 'highlight' },
-      { sektion: 5, typ: 'knapp', id: 'profilram', legacyId: '.pro-frame-picker', etikett: 'Avatar-ram' },
+      { sektion: 5, typ: 'knapp', id: 'profilram', legacyId: '.pro-frame-picker', etikett: 'Profilram' },
       { sektion: 5, typ: 'tal', falt: 'opacity', etikett: 'Opacitet', enhet: '%', legacyId: '#wsOpacity' },
       { sektion: 5, typ: 'std-bakgrund', om: harEgenBakgrund },
       // 6 · Animation. Listväxlingen (förr bara i Top Like) finns nu i alla tre typerna.

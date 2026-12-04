@@ -26,7 +26,7 @@ test('panelen har playgroundens ordning och inga döda reglage',()=>{
  const rubriker=[...h.document.querySelectorAll('.property-group h4')].map(x=>x.textContent);
  assert.deepEqual(rubriker,['RÖRELSE','STIL','FYRVERKERI','POSITION & STORLEK']);
  const stil=[...h.document.querySelectorAll('.property-group')][1].textContent;
- let pos=-1;for(const ord of ['Entré / utgång','Namneffekt','Färgpalett','Färg 1','Färg 2','Textfärg','Typsnitt','Storlek','Rörelsehastighet','Glöd','Rundning','Position']){const n=stil.indexOf(ord,pos+1);assert.ok(n>pos,ord+' saknas eller står fel');pos=n}
+ let pos=-1;for(const ord of ['Entré / utgång','Namneffekt','Färgpalett','Accentfärg','Andra färg','Textfärg','Typsnitt','Storlek','Rörelsehastighet','Glöd','Rundning','Position']){const n=stil.indexOf(ord,pos+1);assert.ok(n>pos,ord+' saknas eller står fel');pos=n}
  assert.equal(h.document.querySelectorAll('[data-fwsw]').length,24);
  for(const id of ['fwFrameImg','fwFrameFx','fwDuration','fwSpeed','fwPreset','fwReturn','fwDensity','fwExplosion','fwNovaStyle','fwNovaPalette','fwGiftImage','fwSound','fwVolume'])assert.equal(h.document.getElementById(id),null,id+' ska inte finnas');
  for(const id of ['testFw','fwCombo','fwCanvasTheme','fwFinal','fwMin','fwLanes','fwExcludeAnon','propWidth','del'])assert.ok(h.document.getElementById(id),id);

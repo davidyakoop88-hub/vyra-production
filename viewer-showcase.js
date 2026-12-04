@@ -199,13 +199,15 @@
     const d = DESIGN[design(w)], s = SPEL.get(String(w.id));
     const ko = s ? s.ko.length : 0;
     return `<h3>VIEWER SHOWCASE</h3><div class="template-badge">LYFT FRAM EN TITTARE · LIVE</div><div hidden><input id="pt" value="Viewer Showcase"><input id="pv" value=""></div>`
-      + `<div class="property-group"><h4>VISA EN TITTARE</h4><small>Tittare som nyss varit aktiva i liven. Välj en, eller skriv ett namn.</small>`
+      // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna till sina sektioner med id:t; .pk-under syns bara i ramen.
+      + `<div class="property-group"><h4>TESTA</h4><button type="button" id="vsTesta">▶ Testa widget</button><small id="vsTestaInfo">Spelar firandet med vald tittare, eller ett exempel, här i studion. OBS påverkas inte.</small></div>`
+      + `<div class="property-group"><h4>VISA EN TITTARE</h4><div id="vsBlockVisa"><small>Tittare som nyss varit aktiva i liven. Välj en, eller skriv ett namn.</small>`
       + `<div class="vs-tittare">${tittareHtml()}</div>`
       + `<label>Namn<input id="vsNamn" maxlength="40" placeholder="Tittarens namn"></label>`
-      + `<button type="button" id="vsVisa">▶ Visa i OBS</button> <button type="button" id="vsTesta">Testa här</button> <button type="button" id="vsStopp">■ Stoppa</button>`
-      + `<small id="vsStatus">${ko ? ko + ' i kö' : 'Firandet visas i ' + sek(w) + ' sekunder. Nästa tittare väntar i kö.'}</small></div>`
-      + `<div class="property-group"><h4>DESIGN</h4><label>Komposition<select id="vsDesign">${optioner(DESIGNER, d.id)}</select></label><small>${esc(d.text)}.</small></div>`
-      + `<div class="property-group"><h4>TEXT</h4><label>Rubrik<input id="vsRubrik" maxlength="30" list="vsRubriker" value="${esc(rubrikFor(w))}"></label><datalist id="vsRubriker">${RUBRIKER.map(r => `<option value="${esc(r)}">`).join('')}</datalist>`
+      + `<div class="vs-styr"><button type="button" id="vsVisa">Visa i OBS</button> <button type="button" id="vsStopp">Stoppa</button></div>`
+      + `<small id="vsStatus">${ko ? ko + ' i kö' : 'Firandet visas i ' + sek(w) + ' sekunder. Nästa tittare väntar i kö.'}</small></div></div>`
+      + `<div class="property-group"><h4>DESIGN</h4><div id="vsBlockDesign"><label>Komposition<select id="vsDesign">${optioner(DESIGNER, d.id)}</select></label><small>${esc(d.text)}.</small></div></div>`
+      + `<div class="property-group"><h4>TEXT</h4><label>Rubrik<input id="vsRubrik" maxlength="30" list="vsRubriker" value="${esc(rubrikFor(w))}"><datalist id="vsRubriker">${RUBRIKER.map(r => `<option value="${esc(r)}">`).join('')}</datalist></label>`
       + `<label>Budskap<input id="vsMeddelande" maxlength="100" value="${esc(budskapFor(w))}"></label>`
       + `<label>Visningstid (sekunder)<input id="vsSek" type="number" min="6" max="15" value="${sek(w)}"></label></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${klamp(w.width, 150, 900, BAS_B)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
