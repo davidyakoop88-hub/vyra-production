@@ -312,6 +312,7 @@
         "tests/browser/widget-tystnad.browser.test.js",
         "tests/browser/topgift-lada.browser.test.js",
         "tests/browser/widget-lada.browser.test.js",
+        "tests/browser/battle-mvp-rak.browser.test.js",
         "tests/vyra-cli.test.js",
         "tests/panelregister.test.js",
         "tests/utan-bildvaljare.test.js",
