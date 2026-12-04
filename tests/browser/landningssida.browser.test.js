@@ -248,7 +248,9 @@ test('sidan har tre delar i ratt ordning', { skip, timeout: 60000 }, async () =>
     // valen för vad som startar ett Event (där Stream Deck står), och #kontot — nytt, före priset —
     // vad man ser efter registreringen. Ikonrutan för Stream Deck, den numrerade listan och de två
     // frågorna är borta; frågan om TikTok är en rad under villkoren.
-    assert.deepEqual(m.delar, ['hero', 'gaming', 'kedja', 'logos', 'premium', 'kontot', 'pris', 'mini-sidfot'],
+    // 2026-12-04 (David, avatar-webbpaket): #avatar mellan #gaming och #kedja — avataren i stående
+    // 9:16 med huvudklippet dans 3 + magdans och de separata klippen som knappar.
+    assert.deepEqual(m.delar, ['hero', 'gaming', 'avatar', 'kedja', 'logos', 'premium', 'kontot', 'pris', 'mini-sidfot'],
       `sidans delar i ordning: ${m.delar.join(', ')}`);
   } finally { await context.close() }
 });
