@@ -101,6 +101,12 @@ allt: kontrakt, fuzz, `tests/`, `scripts/test/` och browser-sviten.
 att något är fel. **Tystnad är inte bevis på hängning.** Rör ändringen bara några filer: kör de prov
 som faktiskt täcker dem (`grep -rl <fil> tests/`) i stället för hela sviten.
 
+🪤 **Men ett `--test-name-pattern` som inte träffar något prov i filen HÄNGER för evigt** (0 % CPU):
+node:test kör `before` — som startar webbläsare och server — men aldrig `after`, så processen avslutas
+inte. Det kostade 45 minuter 2026-12-04. `panel-krav` är delad i fyra filer
+(`panel-krav{,-2,-3,-4}.browser.test.js`), så ett mönster för en enstaka modell träffar bara en av dem:
+kör alla fyra med samma mönster, och sätt alltid en hård gräns (`timeout -s KILL 600 node --test …`).
+
 Stycket ovan sa tidigare att sviten tar över en timme och att tyngsta steget var *"Visuell · alla
 katalognycklar mot referens"*. **Bägge var fel.** Uppmätt 2026-09-23 i körning 1bcc763e, hela
 `test-client` 70 min 28 s:
