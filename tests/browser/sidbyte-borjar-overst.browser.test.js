@@ -75,9 +75,12 @@ test('ett render() utan sidbyte flyttar inte scrollen', { skip, timeout: 120000 
       window.scrollTo(0, 600); await sl(150);
       const fore = window.scrollY;
       render(); await sl(300);
-      return { fore, efter: window.scrollY };
+      // Sidan kan bli lagre efter render() (bilder och paneler som laddar klart); da klampar
+      // webblasaren scrollen till nya botten (CI 2026-12-04: 532 -> 490). Ett hopp till toppen ger 0 och faller.
+      const botten = document.documentElement.scrollHeight - window.innerHeight;
+      return { fore, efter: window.scrollY, botten };
     });
     assert.ok(m.fore > 200, 'provet mater inget');
-    assert.equal(m.efter, m.fore, 'ett vanligt render() hoppade till toppen');
+    assert.equal(m.efter, Math.min(m.fore, m.botten), `ett vanligt render() flyttade scrollen (sidans botten ${m.botten})`);
   } finally { await page.close(); }
 });
