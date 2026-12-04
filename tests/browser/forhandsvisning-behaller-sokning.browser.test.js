@@ -72,11 +72,11 @@ async function sokOchForhandsvisa(page, q, kortRegex) {
 test('Förhandsvisa behaller soktext och filter', { skip, timeout: 120000 }, async () => {
   const page = await overlayKatalog();
   try {
-    const { fore, klickad, efter } = await sokOchForhandsvisa(page, 'voltage', /voltage/);
-    assert.ok(fore.namn.length > 0, 'provet mater inget: inget kort matchar "voltage"');
-    assert.ok(klickad, 'hittade inget Förhandsvisa pa ett Voltage-kort');
+    const { fore, klickad, efter } = await sokOchForhandsvisa(page, 'spänning', /spänning/);
+    assert.ok(fore.namn.length > 0, 'provet mater inget: inget kort matchar "spänning"');
+    assert.ok(klickad, 'hittade inget Förhandsvisa pa ett Spänning-kort');
     assert.ok(efter.stage, 'previewytan visades inte');
-    assert.equal(efter.q, 'voltage', 'sokfaltet tomdes av Förhandsvisa');
+    assert.equal(efter.q, 'spänning', 'sokfaltet tomdes av Förhandsvisa');
     assert.deepEqual(efter.namn, fore.namn, 'katalogen visar annat an sokresultatet efter Förhandsvisa');
   } finally { await page.close(); }
 });
@@ -84,9 +84,9 @@ test('Förhandsvisa behaller soktext och filter', { skip, timeout: 120000 }, asy
 test('paketpreview behaller ocksa sokningen', { skip, timeout: 120000 }, async () => {
   const page = await overlayKatalog();
   try {
-    const { fore, klickad, efter } = await sokOchForhandsvisa(page, 'pink princess', /hela paketet/);
-    assert.ok(klickad, 'hittade inget Förhandsvisa pa Pink Princess-paketet (Koi och Masquerade togs ur katalogen i slutgranskningen B-001)');
-    assert.equal(efter.q, 'pink princess', 'sokfaltet tomdes av paketpreview');
+    const { fore, klickad, efter } = await sokOchForhandsvisa(page, 'rosa prinsessa', /hela paketet/);
+    assert.ok(klickad, 'hittade inget Förhandsvisa pa Rosa prinsessa-paketet (Koi och Masquerade togs ur katalogen i slutgranskningen B-001)');
+    assert.equal(efter.q, 'rosa prinsessa', 'sokfaltet tomdes av paketpreview');
     assert.deepEqual(efter.namn, fore.namn);
   } finally { await page.close(); }
 });
@@ -94,7 +94,7 @@ test('paketpreview behaller ocksa sokningen', { skip, timeout: 120000 }, async (
 test('ett byte till Overlay fran en annan vy borjar med tom sokning', { skip, timeout: 120000 }, async () => {
   const page = await overlayKatalog();
   try {
-    await sokOchForhandsvisa(page, 'voltage', /voltage/);
+    await sokOchForhandsvisa(page, 'spänning', /spänning/);
     await page.evaluate(async () => { go('home'); await new Promise(r => setTimeout(r, 200)); go('overlay'); await new Promise(r => setTimeout(r, 400)); });
     // "Hela katalogen" mäts i LISTAN: i galleriet (katalog-scen.js) syns en familj i taget, och
     // då säger antalet synliga kort ingenting om huruvida sökfiltret följde med.

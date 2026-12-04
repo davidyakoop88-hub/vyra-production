@@ -21,6 +21,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const VyraWidgets = require(path.join(ROOT, 'widget-factory.js'));
+// 2026-12-04: standardtexterna översattes med flit till svenska; de gamla posterna nedan är historien.
+const { oversattPost } = require('./fixtures/svenska-texter-2026-12-04.js');
 
 // Tva kvar sedan 2026-09-23 (David: "behall neon, royal o ta bort resten"). Listan star kvar som
 // literal — den ar provets FACIT mot fabriken, och ett facit som laser ur det den provar bevisar
@@ -64,7 +66,7 @@ test('Top Gifter-widgeten ur fabriken ar identisk med den knappen byggde', () =>
   const avvikande = [];
   for (const t of TOPGIFT) {
     const fran = utanId(VyraWidgets.create('catalog:topgift:premium:' + t));
-    const till = gammalTopGift(t);
+    const till = oversattPost(gammalTopGift(t));
     try { assert.deepEqual(fran, till) } catch (e) { avvikande.push(t) }
   }
   assert.deepEqual(avvikande, [],
@@ -76,7 +78,7 @@ test('Top Streak-widgeten ur fabriken ar identisk med den knappen byggde', () =>
   const avvikande = [];
   for (const [t, accent] of Object.entries(STREAK)) {
     const fran = utanId(VyraWidgets.create('catalog:topstreak:premium:' + t));
-    try { assert.deepEqual(fran, gammalStreak(t, accent)) } catch (e) { avvikande.push(t) }
+    try { assert.deepEqual(fran, oversattPost(gammalStreak(t, accent))) } catch (e) { avvikande.push(t) }
   }
   assert.deepEqual(avvikande, [], `dessa skiljer sig: ${avvikande.join(', ')}`);
 });

@@ -221,7 +221,7 @@
         + sek('INNEHÅLL', '<label><input id="skAvsandare" type="checkbox"' + (w.kistaVisaAvsandare === false ? '' : ' checked') + '> Visa avsändaren</label>'
           + '<label>Visas öppen efteråt (s)<input id="skEfter" type="number" min="0" max="60" value="' + (Number.isFinite(Number(w.kistaEfterOppning)) ? Number(w.kistaEfterOppning) : 8) + '"></label>'
           + '<small id="skInfo" class="pr-info">I sändningen syns widgeten bara medan en kista finns. Nedräkningen följer TikToks egen öppningstid.</small>')
-        + sek('TESTA', '<button id="skTesta" class="primary" type="button">▶ Testa kista (30 s)</button>')
+        + sek('TESTA', '<button id="skTesta" class="primary" type="button">▶ Testa widget</button><small id="skTestaInfo" class="pr-info">Spelar en kista med 30 sekunders nedräkning.</small>')
         + sek('POSITION & STORLEK', '<div class="property-grid"><label>X<input id="propX" type="number" value="' + (w.x || 0) + '"></label><label>Y<input id="propY" type="number" value="' + (w.y || 0) + '"></label><label>Bredd<input id="propWidth" type="number" value="' + (w.width || 220) + '"></label><label>Lager<input id="propLayer" type="number" value="' + (w.layer || 1) + '"></label></div>')
         + '<button class="delete" id="del">Ta bort</button>';
     };

@@ -241,10 +241,10 @@
   // samma plats utan att förvrängas). Neon Valkyrie är den som alltid stått där och är standard.
   // Panelens val (vyra-topgift-panel.js, fältet tgdKrona) läser den här listan.
   window.VyraTopGiftKronor = [
-    ['neon-valkyrie', 'Neon Valkyrie'], ['royal-phoenix', 'Royal Phoenix'], ['gilded-lion', 'Gilded Lion'],
-    ['diamond-halo', 'Diamond Halo'], ['obsidian-dragon', 'Obsidian Dragon'], ['frostfire-crown', 'Frostfire'],
-    ['midnight-butterfly', 'Midnight Butterfly'], ['thunder-warden', 'Thunder Warden'], ['stellar-emperor', 'Stellar Emperor'],
-    ['ocean-oracle', 'Ocean Oracle'], ['moonlit-sakura', 'Moonlit Sakura'], ['celestial-serpent', 'Celestial Serpent'],
+    ['neon-valkyrie', 'Neonvalkyria'], ['royal-phoenix', 'Kunglig fenix'], ['gilded-lion', 'Förgyllt lejon'],
+    ['diamond-halo', 'Diamantgloria'], ['obsidian-dragon', 'Obsidiandrake'], ['frostfire-crown', 'Frostfire'],
+    ['midnight-butterfly', 'Midnattsfjäril'], ['thunder-warden', 'Åskväktaren'], ['stellar-emperor', 'Stjärnkejsaren'],
+    ['ocean-oracle', 'Havsoraklet'], ['moonlit-sakura', 'Sakura i månsken'], ['celestial-serpent', 'Himmelsk orm'],
   ];
 
   const forra = vyraTopGift;

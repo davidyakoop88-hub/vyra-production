@@ -72,9 +72,9 @@
   // Paletten och Färg 1/2 i en rad. Raden har sin egen rubrik (Färgpalett), så ramen skriver ingen etikett.
   const farger = om => Object.assign({ sektion: 5, typ: 'farg', falt: 'pg.accent', legacyId: '#pgFarger', arv: 'highlight' }, om ? { om } : {});
   const glod = { sektion: 5, typ: 'tal', falt: 'pg.glow', etikett: 'Glöd', enhet: '×', legacyId: '#pgg_glow' };
-  const rundning = { sektion: 5, typ: 'tal', falt: 'pg.radius', etikett: 'Rundning', enhet: 'px', legacyId: '#pgg_radius' };
+  const rundning = { sektion: 5, typ: 'tal', falt: 'pg.radius', etikett: 'Hörn', enhet: 'px', legacyId: '#pgg_radius' };
   const bakgrund = { sektion: 5, typ: 'std-bakgrund', om: harEgenBakgrund };
-  const entre = { sektion: 6, typ: 'val', falt: 'pg.enter', etikett: 'Entré / utgång', legacyId: '#pgg_enter' };
+  const entre = { sektion: 6, typ: 'val', falt: 'pg.enter', etikett: 'Inträdeseffekt', legacyId: '#pgg_enter' };
   const hastighet = { sektion: 6, typ: 'tal', falt: 'pg.speed', etikett: 'Rörelsehastighet', enhet: '×', legacyId: '#pgg_speed' };
   const aterstall = { sektion: 7, typ: 'std-aterstall' };
   const ARV = ['highlight', 'secondary', 'text', 'fontFamily'];
@@ -89,7 +89,7 @@
   // ---- 1a. Top Gifter Podium (spec 5.3) --------------------------------------------------------
   R.definiera({
     typ: 'templatePgPodium',
-    rubrik: () => 'Top Gifter Podium',
+    rubrik: () => 'Givarpallen',
     marke: w => marke('Pallplats', modellnamn('podium', podiumModell(w))),
     katalognyckel: w => 'catalog:pgpodium:' + podiumModell(w),
     test: 'pg',
@@ -98,7 +98,7 @@
     kontroller: [
       // 2 · Innehåll
       { sektion: 2, typ: 'text', falt: 'pg.title', etikett: 'Rubrik', legacyId: '#pgg_title' },
-      live('Hämtas från sändningen: namn, profilbild och coins för de tre största givarna.'),
+      live('Hämtas från sändningen: namn, profilbild och mynt för de tre största givarna.'),
       // 3 · Storlek och placering
       position,
       // 4 · Text
@@ -107,7 +107,7 @@
       { sektion: 4, typ: 'val', falt: 'pg.namefx', etikett: 'Namneffekt', legacyId: '#pgg_namefx' },
       // 5 · Utseende
       farger(),
-      { sektion: 5, typ: 'val', falt: 'pg.frameImg', etikett: 'Bildram (HD)', legacyId: '#pgg_frameImg' },
+      { sektion: 5, typ: 'val', falt: 'pg.frameImg', etikett: 'Profilram', legacyId: '#pgg_frameImg' },
       { sektion: 5, typ: 'val', falt: 'pg.frame', etikett: 'Ramlager på avatar', legacyId: '#pgg_frame' },
       glod,
       rundning,
@@ -125,7 +125,7 @@
   const flipPa = w => pgx(w).flip !== '0';
   R.definiera({
     typ: 'templatePgStreak',
-    rubrik: () => 'Top Streak Flip',
+    rubrik: () => 'Toppcombo · vändkort',
     marke: w => marke('Flip', modellnamn('streak', streakModell(w))),
     katalognyckel: w => 'catalog:pgstreak:' + streakModell(w),
     test: 'pg',
@@ -135,10 +135,10 @@
     kontroller: [
       // 2 · Innehåll: vem som visas och när.
       { sektion: 2, typ: 'val', falt: 'pg.x.showname', etikett: 'Visa namn', legacyId: '#pgx_showname' },
-      { sektion: 2, typ: 'tal', falt: 'pg.x.minn', etikett: 'Visa från streak', enhet: 'st', legacyId: '#pgx_minn' },
-      { sektion: 2, typ: 'tal', falt: 'pg.x.gap', etikett: 'Streak bryts efter', enhet: 's', legacyId: '#pgx_gap' },
+      { sektion: 2, typ: 'tal', falt: 'pg.x.minn', etikett: 'Visa från combo', enhet: 'st', legacyId: '#pgx_minn' },
+      { sektion: 2, typ: 'tal', falt: 'pg.x.gap', etikett: 'Combo bryts efter', enhet: 's', legacyId: '#pgx_gap' },
       { sektion: 2, typ: 'val', falt: 'pg.x.flip', etikett: 'Flippa mellan profil och gåva', legacyId: '#pgx_flip' },
-      { sektion: 2, typ: 'tal', falt: 'pg.x.flipt', etikett: 'Flip-tid', enhet: 's', legacyId: '#pgx_flipt',
+      { sektion: 2, typ: 'tal', falt: 'pg.x.flipt', etikett: 'Vändtid', enhet: 's', legacyId: '#pgx_flipt',
         beror: { falt: 'pg', villkor: (_, w) => flipPa(w), text: 'Aktiv när Flippa mellan profil och gåva är Ja.' } },
       live('Hämtas från sändningen: namn, profilbild, gåva och streak för den längsta combon.'),
       // 3 · Storlek och placering
@@ -147,7 +147,7 @@
       textfarg,
       typsnitt,
       // 5 · Utseende. Färger från modellen eller egna; arvet ersätter båda.
-      { sektion: 5, typ: 'val', falt: 'pg.x.model', etikett: 'Modell', legacyId: '#pgx_model' },
+      { sektion: 5, typ: 'val', falt: 'pg.x.model', etikett: 'Design', legacyId: '#pgx_model' },
       { sektion: 5, typ: 'val', falt: 'pg.x.mcol', etikett: 'Färger', legacyId: '#pgx_mcol', arv: 'highlight' },
       farger(egnaFarger),
       glod,
@@ -163,7 +163,7 @@
   // ---- 1c. Goal Pro (spec 5.5) -----------------------------------------------------------------
   R.definiera({
     typ: 'templatePgGoal',
-    rubrik: () => 'Goal Pro',
+    rubrik: () => 'Mål Pro',
     marke: w => marke('Mål', modellnamn('goal', malDesign(w))),
     katalognyckel: w => 'catalog:pggoal:' + malDesign(w),
     test: 'pg',

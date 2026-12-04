@@ -56,7 +56,7 @@
   const BAKGRUNDSFALT = ['hideBackground', 'bgColor', 'bgStrength', 'bgRadius', 'bgPadding'];
   const PARTIKELFALT = ['mvpFxIntensity', 'mvpFxSpeed', 'mvpFxSize', 'mvpFxDepth', 'mvpFxHole', 'mvpFxTint'];
 
-  const KLASSISKA = { inferno: 'Inferno', royal: 'Royal', cyber: 'Cyber', storm: 'Storm', aurora: 'Aurora', samurai: 'Samurai' };
+  const KLASSISKA = { inferno: 'Inferno', royal: 'Kunglig', cyber: 'Cyber', storm: 'Storm', aurora: 'Aurora', samurai: 'Samuraj' };
   const RAMAR = ['royal-ribbon', 'laurel-star', 'dark-wings', 'dragon-fire', 'nautical-helm', 'shadow-star'];
   const FIRANDEN = ['gold-ribbon', 'lion-clash', 'coronation', 'wings', 'portal', 'rosegold', 'pearl', 'moon',
     // Rambilderna (2026-11-11): sju modeller med fyra malade ramar var, se RAMMATT i battle-mvp-celebrations.js.
@@ -91,22 +91,22 @@
 
   // Gemensamma rader.
   const typsnitt = arv => Object.assign({ sektion: 4, typ: 'val', falt: 'textFont', etikett: 'Typsnitt', legacyId: '#vtFont' }, arv ? { arv: 'fontFamily' } : {});
-  const stil = { sektion: 5, typ: 'val', falt: 'mvpStyle', etikett: 'Stil', legacyId: '#mvpStyle' };
+  const stil = { sektion: 5, typ: 'val', falt: 'mvpStyle', etikett: 'Design', legacyId: '#mvpStyle' };
   const fastBild = { sektion: 5, typ: 'text', falt: 'prMvpFast', legacyId: '#prMvpFast' };
   const bakgrund = { sektion: 5, typ: 'std-bakgrund', om: harEgenBakgrund };
   const visningstid = { sektion: 6, typ: 'tal', falt: 'mvpDuration', etikett: 'Visningstid', enhet: 's', legacyId: '#mvpDuration' };
   const position = { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] };
   const aterstall = { sektion: 7, typ: 'std-aterstall' };
   const live = text => ({ sektion: 2, kalla: 'live', typ: 'text', etikett: text });
-  const LIVE_POANG = 'Hämtas från TikTok när en battle avgörs: MVP:ns namn, poäng och profilbild. I lagmatcher kan MVP:n vara en medvärds tittare.';
-  const LIVE_NAMN = 'Hämtas från TikTok när en battle avgörs: MVP:ns namn och profilbild. I lagmatcher kan MVP:n vara en medvärds tittare.';
+  const LIVE_POANG = 'Hämtas från TikTok när en match avgörs: MVP:ns namn, poäng och profilbild. I lagmatcher kan MVP:n vara en medvärds tittare.';
+  const LIVE_NAMN = 'Hämtas från TikTok när en match avgörs: MVP:ns namn och profilbild. I lagmatcher kan MVP:n vara en medvärds tittare.';
 
   function post(nyckel, rubrikNamn, grupp, katalognyckel, kontroller, arv, utseende) {
     return {
       typ: 'templateBattleMvp',
       modell,
       galler: [nyckel],
-      rubrik: () => 'Battle MVP',
+      rubrik: () => 'Matchens MVP',
       marke: () => rubrikNamn + ' · ' + grupp,
       katalognyckel: () => katalognyckel,
       test: 'mvp',
@@ -134,8 +134,8 @@
       typsnitt(true),
       { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
       stil,
-      { sektion: 5, typ: 'farg', falt: 'mvpColor', etikett: 'Färg 1', legacyId: '#mvpColor', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'mvpColor2', etikett: 'Färg 2', legacyId: '#mvpColor2', arv: 'secondary' },
+      { sektion: 5, typ: 'farg', falt: 'mvpColor', etikett: 'Accentfärg', legacyId: '#mvpColor', arv: 'highlight' },
+      { sektion: 5, typ: 'farg', falt: 'mvpColor2', etikett: 'Andra färg', legacyId: '#mvpColor2', arv: 'secondary' },
       bakgrund,
       visningstid,
       aterstall,
@@ -217,9 +217,9 @@
 
   function fastText(w) {
     const m = modell(w);
-    if (m === 'firande:gold-ribbon') return 'Guldbandet är en fast bild: färgerna och ordet MVP går inte att ändra.';
+    if (m === 'firande:gold-ribbon') return 'Designen är en fast bild: färgerna och ordet MVP går inte att ändra.';
     if (m.startsWith('firande:ram-')) return 'Ramen är en fast bild med fyra varianter att välja mellan. Färgschemat påverkar den inte.';
-    if (m === 'firande:lion-clash') return 'Lion Clash är en fast bild utan rubrik: bara namnet och profilbilden byts.';
+    if (m === 'firande:lion-clash') return 'Lejonstriden är en fast bild utan rubrik: bara namnet och profilbilden byts.';
     if (m.startsWith('ram:')) return 'Ramen är en fast bild och påverkas inte av färgschemat. Poängen visas inte i ramarna.';
     if (m.startsWith('firande:')) return 'Motivet är en fast bild och påverkas inte av färgschemat. Poängen visas inte i firandena.';
     return '';

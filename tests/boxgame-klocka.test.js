@@ -54,7 +54,7 @@ test('samma fält ger samma sekund: tiden räknas ur ett absolut slut, inte en r
   assert.equal(l(slut + 5000).kvarMs, 0, 'tiden går aldrig under noll');
 });
 
-test('alerten: 10→1 de sista tio sekunderna, TIME’S UP! vid noll, borta efter 3,2 s', () => {
+test('alerten: 10→1 de sista tio sekunderna, TIDEN ÄR UTE! vid noll, borta efter 3,2 s', () => {
   const h = rigg();
   const slut = 1_800_000_000_000;
   const w = { ...h.window.VyraWidgets.create('catalog:boxgame'), id: 'b2', boxKor: true, boxSlut: slut };
@@ -65,9 +65,9 @@ test('alerten: 10→1 de sista tio sekunderna, TIME’S UP! vid noll, borta efte
     assert.ok(rot.classList.contains('bgx-alert-pa'), 'klockan ska tonas bort under alerten');
   }
   const noll = rita(h, w, slut + 100);
-  assert.equal(text(noll, '.bgx-alertlager strong'), 'TIME’SUP!');
-  assert.match(noll.querySelector('.bgx-alertlager').innerHTML, /TIME’S<br>UP!/, 'TIME’S UP! med riktig apostrof');
-  assert.equal(text(rita(h, w, slut + 3300), '.bgx-alertlager'), '', 'TIME’S UP! ska vara borta efter 3,2 s');
+  assert.equal(text(noll, '.bgx-alertlager strong'), 'TIDENÄR UTE!');
+  assert.match(noll.querySelector('.bgx-alertlager').innerHTML, /TIDEN<br>ÄR UTE!/, 'TIDEN ÄR UTE! på två rader');
+  assert.equal(text(rita(h, w, slut + 3300), '.bgx-alertlager'), '', 'TIDEN ÄR UTE! ska vara borta efter 3,2 s');
 });
 
 test('ljudet spelas bara i overlayn — studion är tyst, så det hörs en gång', () => {
@@ -128,7 +128,7 @@ test('en nyss ritad klocka har sina texter innan tickern hunnit — lådan har s
   const rot = host.querySelector('.vyra-boxgame');
   assert.equal(text(rot, '.bgx-tid'), '05:00');
   assert.equal(text(rot, '.bgx-status'), 'Redo för nästa rond');
-  assert.equal(text(rot, '.bgx-motto'), 'FIGHT FOR EVERY SECOND');
+  assert.equal(text(rot, '.bgx-motto'), 'KÄMPA FÖR VARJE SEKUND');
   assert.equal(text(rot, '.bgx-lage'), 'STANDBY');
   const fore = rot.innerHTML;
   B(h).visa(rot, w, Date.now());
@@ -183,7 +183,7 @@ test('uppläsningen är bara 10 … 1 — aldrig 20 … 11 och ingen slutklocka 
   assert.ok(!hamtade.some(u => /slutklocka/.test(u)), 'slutklockan hämtades');
 });
 
-test('panelen: bara Volym, sifferutropet och ▶ Testa sista 10 sekunderna — inget 20 s-val, ingen slutklocka', () => {
+test('panelen: bara Volym, sifferutropet och ▶ Testa widget (sista 10 sekunderna) — inget 20 s-val, ingen slutklocka', () => {
   const h = rigg();
   const w = { ...h.window.VyraWidgets.create('catalog:boxgame'), id: 'bp', boxRostFran: 20, boxKlocka: true };
   sida(h).state.widgets.push(w);
@@ -191,7 +191,9 @@ test('panelen: bara Volym, sifferutropet och ▶ Testa sista 10 sekunderna — i
   const panel = h.window.eval('props()');
   assert.match(panel, /id="bgxVolym"/, 'Volym ska finnas kvar');
   assert.match(panel, /id="bgxRost"/, 'sifferutropet ska finnas kvar');
-  assert.match(panel, /id="bgxProv10"[^>]*>▶ Testa sista 10 sekunderna</, '▶ Testa sista 10 sekunderna ska finnas kvar');
+  // 2026-12-04: knappen heter som i alla paneler; vad den spelar står i raden under.
+  assert.match(panel, /id="bgxProv10"[^>]*>▶ Testa widget</, '▶ Testa widget ska finnas kvar');
+  assert.match(panel, /id="bgxProv10Info"[^>]*>Spelar de sista 10 sekunderna/, 'infon säger att testet spelar de sista 10 sekunderna');
   for (const bort of [/id="bgxProv20"/, /id="bgxRostFran"/, /id="bgxKlocka"/, /Sista 20 sekunderna|sista 20 sekunderna/, /Slutklocka/i])
     assert.doesNotMatch(panel, bort, 'panelen har kvar ' + bort);
 });

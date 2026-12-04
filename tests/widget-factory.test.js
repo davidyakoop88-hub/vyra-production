@@ -15,6 +15,9 @@ const ROOT = path.join(__dirname, '..');
 const VyraWidgets = require(path.join(ROOT, 'widget-factory.js'));
 const { CONTRACT } = require('./fixtures/catalog-variants.js');
 const SNAPSHOT = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/widget-defaults.snapshot.json'), 'utf8'));
+// 2026-12-04: standardtexterna översattes till svenska med flit. Ögonblicksbilden är historien och står
+// kvar; dess textfält översätts här genom samma lista innan jämförelsen (se fixturen).
+const { oversattPost } = require('./fixtures/svenska-texter-2026-12-04.js');
 
 
 const VOLATILE = ['id', 'placement', 'createdFrom'];
@@ -56,7 +59,7 @@ for (const row of CONTRACT) {
     assert.ok(SNAPSHOT[row.key], `snapshot saknar ${row.key}`);
     // Both sides go through the same stripping, so the deliberately changed start values are out of
     // this comparison entirely rather than half-removed. They have their own test below.
-    const expected = stripVolatile(SNAPSHOT[row.key]);
+    const expected = stripVolatile(oversattPost(SNAPSHOT[row.key]));
     const produced = stripVolatile(VyraWidgets.create(row.key, { values: row.values }));
     if (utanforDuken(expected)) {
       assert.equal(utanforDuken(produced), false, `${row.key} skapas fortfarande utanfor duken`);
@@ -142,7 +145,7 @@ test('felstavad variant kastar och faller aldrig tillbaka på en annan design', 
     ['catalog:fanlevel:felstavat', /Okänd fan level-tema/],
     ['catalog:fanlevel:layout:felstavat', /Okänd fan level-modell/],
     ['catalog:fanlevel:layout', /kräver en modell/],
-    ['catalog:fanlevel50:felstavat', /Okänd Fan Level 50-design/],
+    ['catalog:fanlevel50:felstavat', /Okänd Fannivå 50-design/],
     ['catalog:fanlevel50', /kräver en design/],
     ['catalog:battlemvp:felstavat', /Okänd MVP-stil/],
     ['catalog:battlemvp:frame:felstavat', /Okänd MVP-ram/],
@@ -233,7 +236,7 @@ test('denna svit läser varken git eller andra brancher', () => {
   // Checked by what the files require rather than by scanning for words, so the assertion cannot
   // trip over its own forbidden list.
   const ALLOWED = new Set(['node:test', 'node:assert/strict', 'fs', 'path', 'vm',
-    './fixtures/catalog-variants.js']);
+    './fixtures/catalog-variants.js', './fixtures/svenska-texter-2026-12-04.js']);
   const requiresOf = file => [...fs.readFileSync(file, 'utf8').matchAll(/require\(\s*'([^']+)'/g)]
     .map(m => m[1]).filter(m => !m.includes('widget-factory'));
   for (const file of [__filename, path.join(__dirname, 'fixtures/catalog-variants.js')]) {
@@ -276,11 +279,11 @@ test('Social Goal: followers normaliseras till follows', { timeout: 5000 }, () =
   assert.equal(legacy.createdFrom, canonical.createdFrom,
     'aliaset gav en annan createdFrom och därmed en andra standalone-instans');
   assert.equal(legacy.goalKind, canonical.goalKind, 'goalKind normaliserades inte');
-  assert.equal(canonical.goalTitle, 'FOLLOWER GOAL');
+  assert.equal(canonical.goalTitle, 'FÖLJARMÅL');
   // Likes is untouched.
   const likes = VyraWidgets.create('catalog:socialgoal:likes:1:portrait');
   assert.equal(likes.goalKind, 'likes');
-  assert.equal(likes.goalTitle, 'LIKE GOAL');
+  assert.equal(likes.goalTitle, 'HJÄRTMÅL');
   assert.notEqual(likes.createdFrom, canonical.createdFrom);
 });
 

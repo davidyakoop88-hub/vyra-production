@@ -26,12 +26,12 @@ test.after(closeAll);
 test('temat finns i katalogens temalista', () => {
   const line = MEDIA.split('\n').find(l => l.includes('gcThemes='));
   assert.ok(line, 'hittade ingen gcThemes-lista');
-  assert.match(line, /\['crystal-garden','Crystal Garden'\]/,
+  assert.match(line, /\['crystal-garden','Kristallträdgården'\]/,
     'Crystal Garden saknas bland kampanjtemana');
 });
 
 test('temat går att välja i egenskapspanelen', () => {
-  assert.match(MEDIA, /<option value="crystal-garden">Crystal Garden<\/option>/,
+  assert.match(MEDIA, /<option value="crystal-garden">Kristallträdgården<\/option>/,
     'temat går att skapa ur katalogen men inte byta till på en befintlig widget');
 });
 
@@ -47,13 +47,13 @@ for (const orientation of ['landscape', 'portrait']) {
 
 test('Crystal Garden har sin egen undertext', () => {
   const w = VyraWidgets.create('catalog:giftcampaign:crystal-garden:landscape');
-  assert.equal(w.campaignSubtitle, 'GROW THE CRYSTAL GARDEN');
+  assert.equal(w.campaignSubtitle, 'LÅT KRISTALLTRÄDGÅRDEN VÄXA');
 });
 
 test('övriga teman behåller sin undertext', () => {
   for (const t of ['neon', 'royal', 'aurora', 'goldrush']) {
     const w = VyraWidgets.create(`catalog:giftcampaign:${t}:landscape`);
-    assert.equal(w.campaignSubtitle, 'PUSH THE EVENT', `${t} fick fel undertext`);
+    assert.equal(w.campaignSubtitle, 'HJÄLP OSS I MÅL', `${t} fick fel undertext`);
   }
 });
 

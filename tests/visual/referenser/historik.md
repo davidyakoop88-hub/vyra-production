@@ -774,3 +774,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Battle MVP: MVP rak i Inferno, Storm och Dragon Fire
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 15 av 186 (filter: battlemvp) — catalog:battlemvp:aurora, catalog:battlemvp:celebration:gold-ribbon, catalog:battlemvp:celebration:lion-clash, catalog:battlemvp:celebration:ram-aurora, catalog:battlemvp:celebration:ram-cyber, catalog:battlemvp:celebration:ram-ice, catalog:battlemvp:celebration:ram-inferno, catalog:battlemvp:celebration:ram-royal, catalog:battlemvp:celebration:ram-samurai, catalog:battlemvp:celebration:ram-storm, catalog:battlemvp:cyber, catalog:battlemvp:inferno, catalog:battlemvp:royal, catalog:battlemvp:samurai, catalog:battlemvp:storm
+
+## 2026-12-04 — 186 referenser skrivna
+
+- **Motiv:** Widgetar på svenska (namn, designnamn, standardtexter) och Egen text utan emoji
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** alla 186

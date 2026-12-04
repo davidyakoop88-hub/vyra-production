@@ -329,7 +329,7 @@ for (const design of ['card', 'royal']) {
       await layout(page, 'catalog:lastx:' + design);
       await installeraRaknare(page);
       const typ = await page.evaluate(() => { const s = document.querySelector('#pr-testspel-typ'); return s && [...s.options].map(o => o.textContent); });
-      assert.deepEqual(typ, ['Gåva', 'Like', 'Delning', 'Prenumeration', 'Följare'], 'typväljaren i sektion 1');
+      assert.deepEqual(typ, ['Gåva', 'Hjärtan', 'Delning', 'Prenumeration', 'Följare'], 'typväljaren i sektion 1');
       const fore = await bild(page);
 
       // ▶ Gåva
@@ -377,9 +377,9 @@ for (const design of ['card', 'royal']) {
       assert.equal(s3.typ, 'liker');
       await page.waitForTimeout(600);
       const k2 = await lastxKlon(page);
-      assert.equal(k2.rubrik, 'SENASTE LIKER');
+      assert.equal(k2.rubrik, 'SENASTE HJÄRTGIVARE');
       assert.equal(k2.namn, 'Mia');
-      assert.equal(k2.meddelande, 'SKICKADE 50 LIKES');
+      assert.equal(k2.meddelande, 'SKICKADE 50 HJÄRTAN');
 
       // render() mitt i testet tar bort klonen.
       await page.evaluate(() => render());
@@ -1033,7 +1033,7 @@ for (const m of STREAK_ISOLERING) {
       assert.equal(k1.id, 'prov-a__prov');
       assert.equal(k1.namn, 'Alex', 'exempelgivaren står på klonen');
       assert.equal(k1.varde, '1', 'combon börjar på 1');
-      assert.match(k1.em, /×\s?1 STREAK$/, 'prefixet och STREAK står kvar runt talet');
+      assert.match(k1.em, /×\s?1 COMBO$/, 'prefixet och COMBO står kvar runt talet');
       assert.match(k1.gava || '', /7460_Cap\.png$/, 'exempelgåvan');
       assert.match(k1.profil || '', /test-profile\.svg$/, 'exempelprofilen');
       assert.match(k1.klass, /\bhit\b/, 'klonen är armad som vid en riktig combo');

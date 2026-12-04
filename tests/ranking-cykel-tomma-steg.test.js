@@ -69,7 +69,7 @@ test('overlay: ett steg utan data hoppas over', () => {
   // Klockan star pa steg 0. Utan filtret ar steg 0 'likes', som saknar data — precis det valet som
   // gav den tomma mallen i sandning.
   medKlocka(h, STEG_NOLL, kor);
-  assert.equal(rubrik(box), 'TOP POINTS',
+  assert.equal(rubrik(box), 'FLEST POÄNG',
     'cykeln stannade pa en metrik utan data — publiken ser en tom mall');
   assert.deepEqual(namn(box), ['Alfa Ett', 'Beta Tva']);
 });
@@ -79,7 +79,7 @@ test('overlay: nar ingen metrik har data star valet orort', () => {
   // till en no-op — steget ska valjas precis som forut, och tomheten hanteras av vyra-tom-widget.js.
   const { h, box, kor } = rigg({ overlay: true, valda: ['points'] });
   medKlocka(h, STEG_NOLL, kor);
-  assert.equal(rubrik(box), 'TOP POINTS');
+  assert.equal(rubrik(box), 'FLEST POÄNG');
   assert.equal(box.dataset.cycleMode, 'points', 'cykeln slutade rita helt nar ingen metrik hade data');
 });
 
@@ -89,7 +89,7 @@ test('editorn cyklar vidare aven genom steg utan data', () => {
   // som koden anvander, sa provet mater listan och inte tidpunkten.
   const { h, box, kor } = rigg({ overlay: false, valda: ['likes', 'points'], harPoints: true });
   medKlocka(h, STEG_NOLL, kor);
-  assert.equal(rubrik(box), 'TOP LIKES',
+  assert.equal(rubrik(box), 'FLEST HJÄRTAN',
     'editorn hoppade over ett steg utan data — filtret ska bara galla i overlay');
   // Och demoraderna ar kvar dar, som forut: det ar dem streamern designar mot.
   assert.deepEqual(namn(box), ['Alex', 'Mia']);
@@ -100,6 +100,6 @@ test('overlay: forsta gavan far TOP COINS att borja visas', () => {
   // sandning. Med index hade "1" jamforts mot "1" och bytet skett utan koreografi.
   const r = rigg({ overlay: true, valda: ['likes', 'coins'], harLikes: true });
   medKlocka(r.h, SEKUNDER * 1000, r.kor);   // steg 1 utan filter = 'coins', som saknar data
-  assert.equal(rubrik(r.box), 'TOP LIKES', 'utan coins-data finns bara ett steg kvar');
+  assert.equal(rubrik(r.box), 'FLEST HJÄRTAN', 'utan coins-data finns bara ett steg kvar');
   assert.equal(r.box.dataset.tlSteg, 'likes', 'steget ska minnas sin metrik, inte sitt index');
 });

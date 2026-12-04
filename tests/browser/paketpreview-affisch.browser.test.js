@@ -47,13 +47,13 @@ async function overlayKatalog(page) {
 async function forhandsvisaPaket(page) {
   const ok = await page.evaluate(() => {
     const kort = [...document.querySelectorAll('.overlay-widget-gallery .widget-catalog button')]
-      .find(b => !b.closest('.owg-thumb') && /Pink Princess · hela paketet/.test(b.textContent));
+      .find(b => !b.closest('.owg-thumb') && /Rosa prinsessa · hela paketet/.test(b.textContent));
     const p = kort && kort.querySelector('.owg-preview');
     if (!p) return false;
     p.click();
     return true;
   });
-  assert.ok(ok, 'provet mater inget: Pink Princess-paketets Förhandsvisa finns inte');
+  assert.ok(ok, 'provet mater inget: Rosa prinsessa-paketets Förhandsvisa finns inte');
 }
 // Syns NAGOT av paketet i ytan: affischbilden laddad och synlig, eller en video som visar en ruta.
 const matYta = () => {

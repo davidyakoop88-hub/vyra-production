@@ -57,7 +57,7 @@
     typ: 'templateLikeFountain',
     modell: w => (arPortal(w) ? 'portal' : 'klassisk'),
     galler: ['klassisk'],
-    rubrik: () => 'Like Fountain',
+    rubrik: () => 'Hjärtfontän',
     marke: () => 'Fontän · klassisk',
     katalognyckel: () => 'catalog:likefountain',
     test: 'fontan',
@@ -65,19 +65,19 @@
     utanText: true,
     kontroller: [
       // 2 · Innehåll: vilka likes som syns och hur mycket.
-      { sektion: 2, typ: 'tal', falt: 'fountainMinLikes', etikett: 'Minsta like-värde (likes)', legacyId: '#fountainMinLikes' },
+      { sektion: 2, typ: 'tal', falt: 'fountainMinLikes', etikett: 'Minsta antal (hjärtan)', legacyId: '#fountainMinLikes' },
       { sektion: 2, typ: 'tal', falt: 'fountainCount', etikett: 'Max antal hjärtan', enhet: 'st', legacyId: '#fountainCount' },
       { sektion: 2, typ: 'tal', falt: 'fountainMaxAvatars', etikett: 'Max profilbilder samtidigt', enhet: 'st', legacyId: '#fountainMaxAvatars' },
-      { sektion: 2, typ: 'tal', falt: 'fountainStarLikes', etikett: 'Stjärnläge från (likes)', legacyId: '#fountainStarLikes' },
-      live('Hämtas från sändningen: likes, tittarens namn och profilbild. Varje like-paket släpper hjärtan.'),
+      { sektion: 2, typ: 'tal', falt: 'fountainStarLikes', etikett: 'Stjärnläge från (hjärtan)', legacyId: '#fountainStarLikes' },
+      live('Hämtas från sändningen: hjärtan, tittarens namn och profilbild. Varje tryck släpper hjärtan.'),
       // 3 · Storlek och placering. Orienteringen byter bredd (liggande/stående) och hör därför hit.
       position,
       { sektion: 3, typ: 'val', falt: 'fountainOrientation', etikett: 'Orientering', legacyId: '#fountainOrientation' },
       { sektion: 3, typ: 'tal', falt: 'fountainSize', etikett: 'Hjärtstorlek', enhet: 'px', legacyId: '#fountainSize' },
       // 5 · Utseende: färgtemat som en grupp. Färg 1 och 2 gäller paletten Egna färger.
       { sektion: 5, typ: 'val', falt: 'fountainPalette', etikett: 'Färgpalett', legacyId: '#fountainPalette', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Färg 1', legacyId: '#fountainColor', arv: 'highlight', beror: egnaFarger },
-      { sektion: 5, typ: 'farg', falt: 'fountainColor2', etikett: 'Färg 2', legacyId: '#fountainColor2', arv: 'secondary', beror: egnaFarger },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Accentfärg', legacyId: '#fountainColor', arv: 'highlight', beror: egnaFarger },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor2', etikett: 'Andra färg', legacyId: '#fountainColor2', arv: 'secondary', beror: egnaFarger },
       { sektion: 5, typ: 'knapp', id: 'lfTeman', etikett: 'Färgtema', legacyId: '.lf-preset-grid' },
       // 6 · Animation: rörelsen i strömmen och popen vid varje like-paket.
       { sektion: 6, typ: 'knapp', id: 'lfRorelse', etikett: 'Rörelsestil', legacyId: '.lf-motion-grid' },
@@ -106,7 +106,7 @@
     typ: 'templateLikeFountain',
     modell: w => (arPortal(w) ? 'portal' : 'klassisk'),
     galler: ['portal'],
-    rubrik: () => 'Like Fountain · Portal',
+    rubrik: () => 'Hjärtfontän · Portal',
     marke: w => 'Fontän · Portal · ' + (PALETTNAMN[w.fountainPalette] || PALETTNAMN.portal),
     // Katalogen har ett kort per hjärtmodell sedan 2026-11-30, så widgeten pekar på sin modells kort.
     katalognyckel: w => 'catalog:likefountain:portal:modell:' + (['glass', 'neon', 'comic', 'split', 'chrome'].includes(w.fountainHeartStyle) ? w.fountainHeartStyle : 'glass'),
@@ -114,16 +114,16 @@
     ersatter: ['#lfpTest', '#lfpTestPop'],
     utanText: true,
     kontroller: [
-      { sektion: 2, typ: 'tal', falt: 'fountainPerLike', etikett: 'Hjärtan per like-paket', enhet: 'st', legacyId: '#lfpPer' },
+      { sektion: 2, typ: 'tal', falt: 'fountainPerLike', etikett: 'Hjärtan per paket', enhet: 'st', legacyId: '#lfpPer' },
       { sektion: 2, typ: 'kryss', falt: 'fountainAvatarHearts', etikett: 'Profilbild stiger med', legacyId: '#lfpBubblor' },
-      live('Hämtas från sändningen: likes, tittarens namn och profilbild. Hjärtan stiger ur portalen när tittarna tappar.'),
+      live('Hämtas från sändningen: hjärtan, tittarens namn och profilbild. Hjärtan stiger ur portalen när tittarna tappar.'),
       position,
       { sektion: 5, typ: 'val', falt: 'fountainHeartStyle', etikett: 'Hjärtmodell', legacyId: '#lfpModell' },
       { sektion: 5, typ: 'val', falt: 'fountainPalette', etikett: 'Färgpalett', legacyId: '#lfpPalett' },
       // Färg 1–3 finns bara i Egna färger (förut gav paletten fasta standardfärger som inte gick att ändra).
-      { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Färg 1', standard: '#ff3c88', arv: 'highlight', om: egna },
-      { sektion: 5, typ: 'farg', falt: 'fountainColor2', etikett: 'Färg 2', standard: '#b94cff', arv: 'secondary', om: egna },
-      { sektion: 5, typ: 'farg', falt: 'fountainColor3', etikett: 'Färg 3', standard: '#ff86bd', om: egna },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor', etikett: 'Accentfärg', standard: '#ff3c88', arv: 'highlight', om: egna },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor2', etikett: 'Andra färg', standard: '#b94cff', arv: 'secondary', om: egna },
+      { sektion: 5, typ: 'farg', falt: 'fountainColor3', etikett: 'Tredje färg', standard: '#ff86bd', om: egna },
       aterstall,
     ],
     utseendeFalt: ['fountainPalette', 'fountainColor', 'fountainColor2', 'fountainColor3', 'inheritBrandKit'],
@@ -135,14 +135,14 @@
   };
   R.definiera({
     typ: 'templateGiftJar',
-    rubrik: () => 'Gift Jar',
+    rubrik: () => 'Gåvoburk',
     marke: w => { const n = burkNamn(w); return n ? 'Gåvoburk · ' + n : 'Gåvoburk'; },
     katalognyckel: w => 'catalog:giftjar:' + (window.VyraAnimalGiftJars ? window.VyraAnimalGiftJars.resolve(w.jarModel) : (w.jarModel || 'lion')),
     test: 'burk',
     ersatter: ['#jarDropTest', '#jarReset', '#jarDefaults'],
     utanText: true,
     kontroller: [
-      { sektion: 2, typ: 'val', falt: 'jarModel', etikett: 'Modell', legacyId: '#jarModel' },
+      { sektion: 2, typ: 'val', falt: 'jarModel', etikett: 'Design', legacyId: '#jarModel' },
       { sektion: 2, typ: 'tal', falt: 'jarCapacity', etikett: 'Full vid (st)', legacyId: '#jarCapacity' },
       // Sekunder i panelen, millisekunder i fältet (jarAutoResetMs) — omslaget sist i filen räknar om.
       { sektion: 2, typ: 'tal', falt: 'jarAutoResetMs', etikett: 'Töm automatiskt efter full burk (s)', legacyId: '#jarAutoReset' },

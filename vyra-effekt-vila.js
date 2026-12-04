@@ -17,9 +17,9 @@
   if (new URLSearchParams(location.search).has('overlay')) return;
 
   const TYPER = {
-    templateGiftFireworks: 'Gift Fireworks',
-    templateHeartFireworks: 'Heart Fireworks',
-    templateGiftBubbles: 'Gift Bubbles',
+    templateGiftFireworks: 'Gåvofyrverkeri',
+    templateHeartFireworks: 'Hjärtfyrverkeri',
+    templateGiftBubbles: 'Gåvobubblor',
   };
   const STIL = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;'
     + 'pointer-events:none;text-align:center;color:rgba(240,138,255,.72);font:600 12px/1.3 Inter,system-ui,sans-serif;'

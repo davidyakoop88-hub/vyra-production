@@ -175,10 +175,10 @@ test('klassisk: varje tidsstyrd kontroll verkar på riktiga likes', { skip, time
     await page.waitForTimeout(300);
     await like(page, { count: 8, username: 'Sara' });
     await page.waitForTimeout(150);
-    assert.equal((await klassisk(page, 'b')).pop, false, 'under Minsta like-värde: ingen pop');
+    assert.equal((await klassisk(page, 'b')).pop, false, 'under Minsta antal hjärtan: ingen pop');
     await like(page, { count: 14, username: 'Sara' });
     await page.waitForTimeout(150);
-    assert.equal((await klassisk(page, 'b')).pop, true, 'när likes nått Minsta like-värde: pop');
+    assert.equal((await klassisk(page, 'b')).pop, true, 'när likes nått Minsta antal hjärtan: pop');
 
     // Popen: start (klass), partiklarnas antal (per sort), storlek (--size) och hastighet (--d), och längd.
     await andra(page, { fountainMinLikes: 1, fountainPopEntrance: 'fade', fountainParticleCount: 6, fountainParticleSize: 30,
@@ -271,7 +271,7 @@ test('portal: hjärtan per paket och profilbilden verkar på riktiga likes, och 
       window.dispatchEvent(new CustomEvent('vyra-live-event', { detail: { type: 'like', at: Date.now(), count: 12, username: 'Sara', profileImage: 'assets/images/test-profile.svg' } }));
       return window.VyraLikePortal.tillstand('b');
     });
-    assert.equal(k.ko, 2, 'Hjärtan per like-paket 2');
+    assert.equal(k.ko, 2, 'Hjärtan per paket 2');
     await page.waitForTimeout(900);
     assert.equal((await portal(page, 'b')).bubblor, 0, 'Profilbild stiger med av: ingen profilbild');
     assert.equal((await portal(page, 'b')).form, false, 'inget stort hjärta');

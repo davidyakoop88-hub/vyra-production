@@ -56,7 +56,7 @@
   const RIKTNINGAR = Object.freeze({
     lista: [['lodrat', 'Lodrät lista'], ['vagrat', 'Vågrät rad']],
     rad: [['vagrat', 'Vågrät rad'], ['lodrat', 'Lodrät lista']],
-    rkPodium: [['podium', 'Podium (4 · 2 · 1 · 3 · 5)'], ['rad', 'Rad (1 · 2 · 3 · 4 · 5)'], ['lodrat', 'Lodrät lista']],
+    rkPodium: [['podium', 'Pall (4 · 2 · 1 · 3 · 5)'], ['rad', 'Rad (1 · 2 · 3 · 4 · 5)'], ['lodrat', 'Lodrät lista']],
     mvpRad: [['vagrat', 'Bilden bredvid texten'], ['lodrat', 'Bilden ovanför texten']],
     mvpKolumn: [['lodrat', 'Bilden ovanför texten'], ['vagrat', 'Bilden bredvid texten']],
     pallplats: [['2-1-3', 'Klassisk (2 · 1 · 3)'], ['1-2-3', 'Trappa (1 · 2 · 3)'], ['3-1-2', 'Spegelvänd (3 · 1 · 2)']],

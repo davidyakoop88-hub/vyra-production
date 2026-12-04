@@ -48,16 +48,16 @@ const rader = box => [...box.querySelectorAll('.toplike-row')];
 
 for (const [metric, rubrik, ikon, forvantat] of [
   // Svenskt talformat med hårt tusentalsmellanslag (slutgranskning N-AB-007): "1 234", inte "1.2K".
-  ['likes', 'TOP LIKES', '♥', ['1\u00a0234', '1\u00a0111']],
-  ['coins', 'TOP COINS', '●', ['2\u00a0345', '2\u00a0222']],
-  ['points', 'TOP POINTS', '◆', ['3\u00a0456', '3\u00a0333']]
+  ['likes', 'FLEST HJÄRTAN', '♥', ['1\u00a0234', '1\u00a0111']],
+  ['coins', 'FLEST MYNT', '●', ['2\u00a0345', '2\u00a0222']],
+  ['points', 'FLEST POÄNG', '◆', ['3\u00a0456', '3\u00a0333']]
 ]) {
   test(`rankingcykeln ritar ${metric} ur livedatan, inte demodatan`, () => {
     const { box } = rigg(metric);
 
     assert.equal(box.querySelector(':scope>h3').textContent, rubrik,
       'rubriken ska folja steget i cykeln');
-    assert.equal(box.dataset.cycleMode, rubrik.toLowerCase().replace('top ', ''));
+    assert.equal(box.dataset.cycleMode, metric, 'cycleMode är metrikens nyckel, inte den översatta rubriken');
 
     const r = rader(box);
     assert.ok(r.length >= 2, 'riggen behover minst tva rader for att skilja ordningen at');

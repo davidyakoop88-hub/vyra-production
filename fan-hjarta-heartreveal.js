@@ -33,7 +33,7 @@
   if (!M) return;
   const FARGER = ['#ad51ff', '#ffda91', '#ffda91'];   // var tredje i accentlila, som i prototypen
   M.registrera('heartreveal', {
-    namn: 'Heart Reveal',
+    namn: 'Hjärtat öppnas',
     visning: 13,              // = fabrikens FAN_HJARTA_VISNING; prototypens tidigare uttoning låg vid 13 s
     langd: 12500,             // stoftets långsamma drift vilar; nivån och märket är klara vid 5,5 s
     bredd: 300,
@@ -55,7 +55,7 @@
       + '<div class="fhr-flare"></div>'
       + `<img class="fhm-hjarta fhr-intro" src="${d.hjarta}" alt="">`
       + `<div class="fhr-namn fhm-namn" data-fhm="namn">${d.namn}</div>`
-      + '<div class="fhr-niva"><div class="fhr-rad"><span class="fhr-etikett">LEVEL UP</span>'
+      + '<div class="fhr-niva"><div class="fhr-rad"><span class="fhr-etikett">NY NIVÅ</span>'
       + `<span class="fhr-siffra" data-fhm="niva">${d.niva}</span>`
       + `<img class="fhm-markhjarta fhr-mark" src="${d.hjarta}" alt=""></div></div>`,
   });

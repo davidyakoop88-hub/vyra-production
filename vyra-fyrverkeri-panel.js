@@ -57,7 +57,7 @@
     typ: 'templateGiftFireworks',
     modell: w => w.fwTheme,
     galler: DUKTEMAN,
-    rubrik: () => 'Gift Fireworks',
+    rubrik: () => 'Gåvofyrverkeri',
     marke: w => { const n = temanamn(w.fwTheme); return n ? 'Fyrverkeri · ' + n : 'Fyrverkeri'; },
     katalognyckel: w => 'catalog:giftfireworks:' + w.fwTheme,
     test: 'fyrverkeri',
@@ -67,9 +67,9 @@
     arv: ['highlight', 'secondary', 'fontFamily'],
     kontroller: [
       // 2 · Innehåll: vilket fyrverkeri och vilka gåvor som tänder det.
-      { sektion: 2, typ: 'val', falt: 'fwTheme', etikett: 'Tema', legacyId: '#fwCanvasTheme' },
-      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva', enhet: 'coins', legacyId: '#fwMin' },
-      { sektion: 2, typ: 'tal', falt: 'fwFinal', etikett: 'Final vid', enhet: 'coins', legacyId: '#fwFinal' },
+      { sektion: 2, typ: 'val', falt: 'fwTheme', etikett: 'Design', legacyId: '#fwCanvasTheme' },
+      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva (mynt)', legacyId: '#fwMin' },
+      { sektion: 2, typ: 'tal', falt: 'fwFinal', etikett: 'Final vid', enhet: 'mynt', legacyId: '#fwFinal' },
       { sektion: 2, typ: 'tal', falt: 'fwLanes', etikett: 'Samtidiga fyrverkerier', enhet: 'st', legacyId: '#fwLanes' },
       anonyma('#fwExcludeAnon'),
       live('Hämtas från sändningen: gåvan, avsändarens namn och profilbild. Gåvans värde avgör hur stort fyrverkeriet blir.'),
@@ -82,12 +82,12 @@
       { sektion: 4, typ: 'val', falt: 'fwNameFx', etikett: 'Namneffekt', legacyId: '#fwNameFx' },
       // 5 · Utseende. Paletten fyller Färg 1 och 2; raden har sin egen rubrik (Färgpalett).
       { sektion: 5, typ: 'knapp', id: 'fwPalett', legacyId: '#fwFarger', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'fwColor', etikett: 'Färg 1', legacyId: '#fwColor', arv: 'highlight' },
-      { sektion: 5, typ: 'farg', falt: 'fwColor2', etikett: 'Färg 2', legacyId: '#fwColor2', arv: 'secondary' },
+      { sektion: 5, typ: 'farg', falt: 'fwColor', etikett: 'Accentfärg', legacyId: '#fwColor', arv: 'highlight' },
+      { sektion: 5, typ: 'farg', falt: 'fwColor2', etikett: 'Andra färg', legacyId: '#fwColor2', arv: 'secondary' },
       { sektion: 5, typ: 'tal', falt: 'fwGlow', etikett: 'Glöd', enhet: '×', legacyId: '#fwGlow' },
-      { sektion: 5, typ: 'tal', falt: 'fwRadius', etikett: 'Rundning', enhet: 'px', legacyId: '#fwRadius' },
+      { sektion: 5, typ: 'tal', falt: 'fwRadius', etikett: 'Hörn', enhet: 'px', legacyId: '#fwRadius' },
       // 6 · Animation
-      { sektion: 6, typ: 'val', falt: 'fwEnter', etikett: 'Entré / utgång', legacyId: '#fwEnter' },
+      { sektion: 6, typ: 'val', falt: 'fwEnter', etikett: 'Inträdeseffekt', legacyId: '#fwEnter' },
       { sektion: 6, typ: 'tal', falt: 'fwPlaySpeed', etikett: 'Rörelsehastighet', enhet: '×', legacyId: '#fwPlaySpeed' },
       // Inget Ljud eller Volym: widgetarna är tysta sedan 2026-12-02 (Davids beslut).
       aterstall,
@@ -104,18 +104,18 @@
     typ: 'templateGiftFireworks',
     modell: w => w.fwTheme,
     galler: ['november'],
-    rubrik: () => 'Gift Fireworks',
+    rubrik: () => 'Gåvofyrverkeri',
     marke: () => 'Fyrverkeri · November',
     katalognyckel: () => 'catalog:giftfireworks:november',
     test: 'novemberfyr',
     ersatter: ['#testFw', '.fw-combo-control', '#fwCombo'],
     utanText: true,
     kontroller: [
-      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva', enhet: 'coins', legacyId: '#fwMin' },
+      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva (mynt)', legacyId: '#fwMin' },
       anonyma('#fwExcludeAnon'),
       live('Hämtas från sändningen: gåvan, avsändarens profilbild och antalet i serien. Antalet avgör hur många raketer som skjuts, högst 100.'),
       position,
-      { sektion: 5, typ: 'val', falt: 'fwNovStil', etikett: 'Stil', legacyId: '#fwNovStil' },
+      { sektion: 5, typ: 'val', falt: 'fwNovStil', etikett: 'Design', legacyId: '#fwNovStil' },
       aterstall,
     ],
     utseendeFalt: ['fwNovStil'],
@@ -126,14 +126,14 @@
   // mängd och ljud saknas i motorn — ny funktion, inte en del av ombyggnaden.
   R.definiera({
     typ: 'templateHeartFireworks',
-    rubrik: () => 'Heart Fireworks',
+    rubrik: () => 'Hjärtfyrverkeri',
     marke: () => 'Fyrverkeri · hjärtan',
     katalognyckel: () => 'catalog:heartfireworks',
     test: 'hjartfyr',
     ersatter: ['#testHf', '#hfCombo'],
     utanText: true,
     kontroller: [
-      { sektion: 2, typ: 'tal', falt: 'hfMin', etikett: 'Minsta gåvovärde (coins)', legacyId: '#hfMin' },
+      { sektion: 2, typ: 'tal', falt: 'hfMin', etikett: 'Minsta gåvovärde (mynt)', legacyId: '#hfMin' },
       anonyma('#hfExcludeAnon'),
       { sektion: 2, typ: 'kryss', falt: 'hfGold', etikett: 'Guldskott i mitten (från combo ×15)', legacyId: '#hfGold' },
       { sektion: 2, typ: 'kryss', falt: 'hfShowCombo', etikett: 'Combo-räknare (×N)', legacyId: '#hfShowCombo' },
@@ -147,14 +147,14 @@
   // ---- 1c. Gift Bubbles (spec 5.14) --------------------------------------------------------------
   R.definiera({
     typ: 'templateGiftBubbles',
-    rubrik: () => 'Gift Bubbles',
+    rubrik: () => 'Gåvobubblor',
     marke: () => 'Bubblor · gåvor',
     katalognyckel: () => 'catalog:giftbubbles',
     test: 'bubblor',
     ersatter: ['#testGb', '#gbCombo'],
     utanText: true,
     kontroller: [
-      { sektion: 2, typ: 'tal', falt: 'gbMin', etikett: 'Minsta gåvovärde (coins)', legacyId: '#gbMin' },
+      { sektion: 2, typ: 'tal', falt: 'gbMin', etikett: 'Minsta gåvovärde (mynt)', legacyId: '#gbMin' },
       anonyma('#gbExcludeAnon'),
       { sektion: 2, typ: 'kryss', falt: 'gbGiftIn', etikett: 'Gåva i bubblorna', legacyId: '#gbGiftIn' },
       { sektion: 2, typ: 'kryss', falt: 'gbHearts', etikett: 'Hjärtbubblor', legacyId: '#gbHearts' },
@@ -242,7 +242,7 @@
       const H = window.VyraHeartFireworksFx;
       if (typeof window.hfSpelaPa !== 'function' || !H || typeof H.tiderFor !== 'function') throw new Error('heart-fireworks.js saknar hfSpelaPa');
       const motor = window.hfSpelaPa(nod, k, Object.assign(gava(ex), { combo: ex.combo }));
-      if (!motor) throw new Error('klonen saknar Heart Fireworks yta');
+      if (!motor) throw new Error('klonen saknar Hjärtfyrverkeri yta');
       nod.__fyrMotor = motor;
       vidAvbrott(ctl, () => stadaMotor(nod));
       return faser(H.tiderFor(ex.combo, k.hfShowCombo !== false));
@@ -255,7 +255,7 @@
       const G = window.VyraGiftBubblesFx;
       if (typeof window.gbSpelaPa !== 'function' || !G || typeof G.tiderFor !== 'function') throw new Error('gift-bubbles.js saknar gbSpelaPa');
       const motor = window.gbSpelaPa(nod, k, Object.assign(gava(ex), { combo: ex.combo }));
-      if (!motor) throw new Error('klonen saknar Gift Bubbles yta');
+      if (!motor) throw new Error('klonen saknar Gåvobubblor yta');
       nod.__fyrMotor = motor;
       vidAvbrott(ctl, () => stadaMotor(nod));
       return faser(G.tiderFor(ex.combo));

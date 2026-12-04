@@ -129,7 +129,7 @@ test('sökning visar listan, och galleriet kommer tillbaka när sökfältet töm
   const page = await oppna();
   try {
     await page.evaluate(() => window.VyraKatalogScen.vy('galleri'));
-    await page.fill('.overlay-widget-gallery .widget-search', 'heart');
+    await page.fill('.overlay-widget-gallery .widget-search', 'hjärt');
     await page.waitForTimeout(500);
     const s = await lage(page);
     assert.equal(s.pa, false, 'medan man söker ska träffar i flera familjer synas samtidigt');
@@ -159,8 +159,8 @@ test('▶ Testa widget spelar designen på scenen utan att röra layouten', { sk
     await valj('^ORDJAKTEN');
     assert.equal(await page.evaluate(() => document.querySelector('[data-kat-gor="testa"]').hidden), true, 'Ordjakten har ingen testadapter och ska inte visa knappen');
 
-    await valj('^LAST-X');
-    assert.equal(await page.evaluate(() => document.querySelector('[data-kat-gor="testa"]').hidden), false, 'Last-X har en testadapter');
+    await valj('^SENASTE HÄNDELSEN');
+    assert.equal(await page.evaluate(() => document.querySelector('[data-kat-gor="testa"]').hidden), false, 'Senaste händelsen har en testadapter');
     const fore = await bild();
     await page.click('.kat-scen [data-kat-gor="testa"]');
     // Vänta på det som ska mätas i stället för en fast tid: entrén börjar från noll storlek.
@@ -188,7 +188,7 @@ test('▶ Testa widget spelar designen på scenen utan att röra layouten', { sk
     assert.equal(m.knapp, '■ Stoppa test');
 
     // Byter man familj mitt i testet stoppas det, och scenen är ren.
-    await valj('^GIFT JAR');
+    await valj('^GÅVOBURK');
     await page.waitForFunction(() => !window.VyraTestspel.status().aktiv, null, { timeout: 10000, polling: 50 });
     const efter = await page.evaluate(() => ({
       aktiv: window.VyraTestspel.status().aktiv, kvar: document.querySelector('.kat-scen-prov-inre').children.length,
@@ -205,7 +205,7 @@ test('Top Like, Top Coins och Top Points är en design med en växel', { skip, t
   try {
     await page.evaluate(() => window.VyraKatalogScen.vy('galleri'));
     await page.evaluate(() => {
-      [...document.querySelectorAll('.kat-familjer [data-kat-familj]')].find(b => /^RANKING/.test(b.dataset.katFamilj)).click();
+      [...document.querySelectorAll('.kat-familjer [data-kat-familj]')].find(b => /^TOPPLISTA/.test(b.dataset.katFamilj)).click();
       return new Promise(k => setTimeout(k, 400));
     });
     const las = () => page.evaluate(() => {
@@ -221,17 +221,17 @@ test('Top Like, Top Coins och Top Points är en design med en växel', { skip, t
     const start = await las();
     assert.ok(start.alla >= 15, `rankingsektionen byggdes inte (${start.alla} kort)`);
     assert.ok(start.synliga.length < start.alla, 'varianterna ska vara ihopslagna i remsan');
-    assert.deepEqual(start.vaxel, ['Top Like*', 'Top Coins', 'Top Points']);
-    assert.equal(start.namn, 'Voltage', 'en design med varianter heter som designen');
+    assert.deepEqual(start.vaxel, ['Flest hjärtan*', 'Flest mynt', 'Flest poäng']);
+    assert.equal(start.namn, 'Spänning', 'en design med varianter heter som designen');
     assert.ok(start.synliga.every(k => !/templateTop(Coins|Points)/.test(k)), 'från start visar remsan Top Like-varianten');
     assert.match(start.raknare, new RegExp('av ' + start.synliga.length + '$'), 'räknaren räknar designer, inte kort');
     // Neonramarnas lägen har olika undertext och är egna designer, inte varianter.
     assert.equal(start.synliga.filter(k => /^catalog:toplike:ljusring/.test(k)).length, 5);
 
-    await page.locator('.kat-scen-varianter button', { hasText: 'Top Coins' }).click();
+    await page.locator('.kat-scen-varianter button', { hasText: 'Flest mynt' }).click();
     await page.waitForFunction(() => window.VyraKatalogScen.vald().kort === 'catalog:ranking:templateTopCoins:voltage', null, { timeout: 5000 });
     const coins = await las();
-    assert.deepEqual(coins.vaxel, ['Top Like', 'Top Coins*', 'Top Points']);
+    assert.deepEqual(coins.vaxel, ['Flest hjärtan', 'Flest mynt*', 'Flest poäng']);
     assert.equal(coins.synliga.length, start.synliga.length, 'växeln byter variant, inte antal designer');
     assert.equal(coins.alla, start.alla, 'inga kort försvinner ur katalogen');
 
@@ -292,7 +292,7 @@ test('Quiz, Hjärtan & moln, Energimätare och Viewer Showcase spelar på scenen
     await stoppa();
 
     // Viewer Showcase spelar sitt firande med exempelnamnet.
-    await spela('^VIEWER SHOWCASE', 'showcase');
+    await spela('^TITTARFOKUS', 'showcase');
     assert.equal(await page.evaluate(() => document.querySelector('.kat-scen-prov-inre').firstElementChild.classList.contains('vs-spelar')), true);
     assert.equal(await page.textContent(klon('.vs-namn')), 'Alex');
     await stoppa();
@@ -323,7 +323,7 @@ test('Neonramar: ramen väljs på scenen och följer med till layouten och teste
   try {
     await page.evaluate(() => window.VyraKatalogScen.vy('galleri'));
     await page.evaluate(() => {
-      [...document.querySelectorAll('.kat-familjer [data-kat-familj]')].find(b => /^RANKING/.test(b.dataset.katFamilj)).click();
+      [...document.querySelectorAll('.kat-familjer [data-kat-familj]')].find(b => /^TOPPLISTA/.test(b.dataset.katFamilj)).click();
       return new Promise(k => setTimeout(k, 400));
     });
     const las = () => page.evaluate(() => {

@@ -21,6 +21,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const VyraWidgets = require(path.join(ROOT, 'widget-factory.js'));
+// 2026-12-04: standardtexterna översattes med flit till svenska; de gamla posterna nedan är historien.
+const { oversattPost } = require('./fixtures/svenska-texter-2026-12-04.js');
 
 // Exakt vad knapparna byggde innan andringen.
 const GAMLA = {
@@ -36,7 +38,7 @@ const GAMLA = {
     lastXType: 'all', lastXDesign: 'royal', lastXEntrance: 'slide-left', followDuration: 5 },
 
   'catalog:custom:text': { type: 'templateCustomText', x: 11, y: 91, width: 410, height: 40, textFontSize: 15,
-    textLabel: 'VÄLKOMMEN', customText: 'Välkommen till liven! 💜 Följ och bli en del av teamet · Tack för alla gåvor! ✨',
+    textLabel: 'VÄLKOMMEN', customText: 'Välkommen till liven! Följ och bli en del av teamet · Tack för alla gåvor!',
     textStyle: 'broadcast', textSpeed: 'normal' },  // textraden, David 2026-11-07
   'catalog:custom:image': { type: 'templateCustomImage', x: 60, y: 120, width: 300, height: 300 },
   'catalog:custom:video': { type: 'templateCustomVideo', x: 60, y: 120, width: 300, height: 450 },
@@ -70,7 +72,7 @@ for (const [theme, label, motion, primary, secondary] of [
   assert.equal(w.fwMotion,motion);
   assert.equal(w.fwColor,primary);
   assert.equal(w.fwColor2,secondary);
-  assert.equal(w.title,'Gift Fireworks · '+label);
+  assert.equal(w.title,'Gåvofyrverkeri · '+label);
   assert.equal(w.createdFrom,key);
   const standalone=VyraWidgets.create(key,{placement:'standalone'});
   assert.equal(VyraWidgets.isStandalone(standalone),true);
@@ -97,10 +99,10 @@ test('varje widget ur fabriken ar identisk med den knappen byggde', () => {
   const avvikande = [];
   for (const [nyckel, forr] of Object.entries(GAMLA)) {
     let fran; try { fran = utanId(VyraWidgets.create(nyckel)) } catch (e) { avvikande.push(nyckel); continue }
-    let gammal = forr;
+    let gammal = oversattPost(forr);
     if (utanforDuken(forr)) {
       if (utanforDuken(fran)) { avvikande.push(nyckel + ' (fortfarande utanfor duken)'); continue }
-      gammal = Object.assign({}, forr, { x: fran.x, y: fran.y, width: fran.width });
+      gammal = Object.assign({}, oversattPost(forr), { x: fran.x, y: fran.y, width: fran.width });
     }
     try { assert.deepEqual(fran, gammal) } catch (e) { avvikande.push(nyckel) }
   }

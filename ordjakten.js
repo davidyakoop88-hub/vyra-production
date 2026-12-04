@@ -284,37 +284,39 @@
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
     if (!w || w.type !== TYP) return oldProps();
     const g = granskaEgna(w.ojOrd), egna = g.ord.length, baraEgna = !!w.ojBaraEgna;
-    const innehall = INNEHALLSVERSION ? 'Innehåll ' + esc(INNEHALLSVERSION) + '.' : 'Innehållsfilen saknas — bara de första orden finns.';
+    // Innehållsfilens version är intern och visas inte (granskningen 2026-12-04); bara att filen saknas sägs.
+    const innehall = INNEHALLSVERSION ? '' : 'Innehållsfilen saknas — bara de första orden finns.';
     // Vad panelen säger om orden följer vad widgeten faktiskt använder (granskningen 2026-12-01).
     const ordrad = baraEgna && egna ? `${egna} egna ord. Bara dina egna ord används.`
-      : baraEgna ? `<b class="oj-varning">Inga giltiga egna ord — de inbyggda orden används tills du lägger till egna.</b> ${ORD.length} inbyggda svenska ord. ${innehall}`
-      : `${egna ? egna + ' egna ord.' : 'Inga egna ord ännu.'} ${ORD.length} inbyggda svenska ord finns också. ${innehall}`;
+      : baraEgna ? `<b class="oj-varning">Inga giltiga egna ord — de inbyggda orden används tills du lägger till egna.</b> ${ORD.length} inbyggda svenska ord.${innehall ? ' ' + innehall : ''}`
+      : `${egna ? egna + ' egna ord.' : 'Inga egna ord ännu.'} ${ORD.length} inbyggda svenska ord finns också.${innehall ? ' ' + innehall : ''}`;
     const VISA = 5, h = g.hoppade;
     const hoppade = !h.length ? '' : `<small class="oj-hoppade">${h.length === 1 ? '1 rad hoppades' : h.length + ' rader hoppades'} över: `
       + h.slice(0, VISA).map(x => `rad ${x.rad} (${esc(x.skal)})`).join(', ') + (h.length > VISA ? ` och ${h.length - VISA} till` : '')
       + `. Se reglerna ovanför rutan.</small>`;
     return `<h3>ORDJAKTEN</h3><div class="template-badge">CHATTEN GISSAR · LIVE</div><div hidden><input id="pt" value="Ordjakten"><input id="pv" value=""></div>`
       // SÅ FUNKAR DET (David 2026-11-12): överst i panelen, så att den som just lagt widgeten i layouten ser hur den används.
-      + `<div class="property-group oj-hjalp"><h4>SÅ FUNKAR DET</h4><ol>`
+      // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna till sina sektioner med id:t; .pk-under syns bara i ramen.
+      + `<div class="property-group oj-hjalp"><h4>SÅ FUNKAR DET</h4><div id="ojBlockHjalp" class="oj-hjalp"><small class="pk-under">Så funkar det</small><ol>`
       + `<li>Ställ widgeten där den syns i bilden. Den startar direkt med första ordet.</li>`
       + `<li>Tittarna skriver hela ordet i chatten. Bara ordet – inga emojis eller utropstecken efter.</li>`
       + `<li>Först med rätt svar får poängen. Vinnaren och topplistan visas i widgeten. Ett löst ord kommer inte igen – nästa ord är alltid nytt, och först när alla är lösta börjar listan om.</li>`
       + `<li>Du och dina moderatorer skriver !nästa för nytt ord och !lösning för att visa ordet utan poäng.</li>`
       + `<li>Poängen ligger kvar mellan sändningar. Börja om här nedanför nollställer förhandsvisningen i studion – poängen i OBS ligger kvar.</li>`
-      + `</ol></div>`
+      + `</ol></div></div>`
       // FORMATET (David 2026-12-01): förklaringen står före rutan, och siffrorna kommer ur samma konstanter som granskaEgna.
-      + `<div class="property-group"><h4>ORDEN</h4><div class="oj-format"><p>Ett ord per rad: <b>ORD; ledtråd</b></p>`
+      + `<div class="property-group"><h4>ORDEN</h4><div id="ojBlockOrd"><small class="pk-under">Orden</small><div class="oj-format"><p>Ett ord per rad: <b>ORD; ledtråd</b></p>`
       + `<pre class="oj-exempel">KATT; Ett husdjur som jamar\nREGNBÅGE; Syns när sol och regn möts</pre>`
       + `<small>Ordet är ${MIN_ORDLANGD}–${MAX_ORDLANGD} bokstäver (åäö går bra), utan mellanslag, siffror eller bindestreck. Ledtråden är frivillig, högst ${MAX_LEDTRAD} tecken (längre kortas) och får inte innehålla ordet. NÄSTA och LÖSNING går inte att använda eftersom de är kommandon. Högst ${MAX_ORD} ord.</small></div>`
-      + `<label>Egna ord<textarea id="ojOrd" rows="5" placeholder="KATT; Ett husdjur som jamar&#10;REGNBÅGE; Syns när sol och regn möts">${esc(w.ojOrd || '')}</textarea></label>`
+      + `<label>Egna ord<textarea id="ojOrd" rows="5">${esc(w.ojOrd || '')}</textarea></label>`
       + hoppade + `<small>${ordrad}</small>`
-      + `<label><input id="ojBaraEgna" type="checkbox"${w.ojBaraEgna ? ' checked' : ''}> Använd bara mina egna ord</label></div>`
-      + `<div class="property-group"><h4>REGLER</h4><label>Poäng för rätt svar<input id="ojPoang" type="number" min="1" max="1000" value="${klamp(w.ojPoang, 1, 1000, 100)}"></label>`
+      + `<label><input id="ojBaraEgna" type="checkbox"${w.ojBaraEgna ? ' checked' : ''}> Använd bara mina egna ord</label></div></div>`
+      + `<div class="property-group"><h4>REGLER</h4><div id="ojBlockRegler"><small class="pk-under">Regler</small><label>Poäng för rätt svar<input id="ojPoang" type="number" min="1" max="1000" value="${klamp(w.ojPoang, 1, 1000, 100)}"></label>`
       + `<label>Paus före nästa ord (sekunder)<input id="ojPaus" type="number" min="2" max="60" value="${klamp(w.ojPaus, 2, 60, 8)}"></label>`
       + `<label>Visa topplista (antal)<input id="ojTopp" type="number" min="0" max="5" value="${klamp(w.ojTopp, 0, 5, 3)}"></label>`
-      + `<small>Inga gåvokrav, inga priser.</small></div>`
+      + `<small>Inga gåvokrav, inga priser.</small></div></div>`
       + `<div class="property-group"><h4>TEXT</h4><label>Rubrik<input id="ojRubrik" maxlength="24" value="${esc(w.ojRubrik == null ? 'ORDJAKTEN' : w.ojRubrik)}"></label></div>`
-      + `<div class="property-group"><h4>TESTA</h4><button type="button" id="ojTestaRatt">Låt en testtittare svara rätt</button> <button type="button" id="ojNasta">Nästa ord</button> <button type="button" id="ojLosning">Visa lösning</button> <button type="button" id="ojNoll">Börja om</button><small>Bara här i studion. OBS styrs av chatten.</small></div>`
+      + `<div class="property-group"><h4>TESTA</h4><div id="ojBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="ojTestaRatt">Låt en testtittare svara rätt</button> <button type="button" id="ojNasta">Nästa ord</button> <button type="button" id="ojLosning">Visa lösning</button> <button type="button" id="ojNoll">Börja om</button><small>Bara här i studion. OBS styrs av chatten.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${klamp(w.width, 160, 900, 300)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
       + `<button class="delete" id="del">Ta bort</button>`;
   };

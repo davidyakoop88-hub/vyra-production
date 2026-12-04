@@ -57,7 +57,7 @@ test('OBS-widgetens standardmeddelanden ar svenska och desamma som studions', ()
   }
   assert.equal(obs.gifter.message(GAVA), 'SKICKADE ROSE ×3');
   assert.equal(obs.gifter.lines(GAVA).value, '15 DIAMANTER');
-  assert.equal(obs.liker.message(LIKE), 'SKICKADE 20 LIKES');
+  assert.equal(obs.liker.message(LIKE), 'SKICKADE 20 HJÄRTAN');
   assert.match(obs.gifter.message({ type: 'gift', count: 1 }), /^SKICKADE GÅVA ×1$/, 'reservnamnet for en gava utan namn');
 });
 

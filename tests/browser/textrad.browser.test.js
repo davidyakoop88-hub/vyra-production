@@ -13,7 +13,7 @@ const path = require('path'), http = require('http'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..'), { startaWebblasare, hoppaOver } = require('../helpers/webblasare.js');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 const TOKEN = 'provtoken-textrad';
-const MEDDELANDE = 'Välkommen till liven! 💜 Följ och bli en del av teamet · Tack för alla gåvor! ✨';
+const MEDDELANDE = 'Välkommen till liven! Följ och bli en del av teamet · Tack för alla gåvor!';
 const BAS = { type: 'templateCustomText', x: 11, width: 410, height: 40, textFontSize: 15, textLabel: 'VÄLKOMMEN', customText: MEDDELANDE, textSpeed: 'normal' };
 const GAMMAL = { id: 'gammal', type: 'templateCustomText', x: 6, y: 400, width: 420, height: 90, customText: 'Gammal <b>sparad</b> & "text"', textScrollSpeed: 8, textFontSize: 32, textColor: '#ffd45b' };
 const OVERLAY = [

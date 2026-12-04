@@ -138,7 +138,7 @@ test('demon tänder en widget per händelse och rör varken kundens lagring elle
     // SAMMA SIFFROR VARJE GÅNG (elfte varvet: Gifter visade 25 → 26 i en körning och 24 → 25 i en
     // annan). Samma steg en gång till ger samma nivåer.
     for (const [widget, handelser, sel, , vantat] of [['gifter', [['gifter', { namn: 'leo', niva: 25 }]], '.gifter-level-up', null, /24\s*→\s*25/],
-      ['fan', [['fan', { namn: 'mira', niva: 12 }]], '.fan-level-up', null, /LEVEL UP\s*12/]]) {
+      ['fan', [['fan', { namn: 'mira', niva: 12 }]], '.fan-level-up', null, /NY NIVÅ\s*12/]]) {
       id++;
       await page.evaluate(([widget, handelser, id]) => document.getElementById('demo').contentWindow.postMessage({ vyraDemo: 'live', id, widget, handelser }, location.origin), [widget, handelser, id]);
       await page.waitForFunction(id => window.__svar.includes(id), id, { timeout: 8000, polling: 50 });

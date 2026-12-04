@@ -24,10 +24,10 @@ test('fabriken bygger Design 1–3 med streakDesign och Clean Flips grund', () =
     const w = VyraWidgets.create('catalog:topstreak:design:' + n);
     assert.equal(w.type, 'templateTopStreak');
     assert.equal(w.streakDesign, n);
-    assert.equal(w.title, 'Top Streak · Design ' + n);
+    assert.equal(w.title, 'Toppcombo · Design ' + n);
     assert.equal(w.streakTheme, 'approved-clean');
   }
-  assert.throws(() => VyraWidgets.create('catalog:topstreak:design:4'), /Top Streak-design/);
+  assert.throws(() => VyraWidgets.create('catalog:topstreak:design:4'), /Toppcombo-design/);
 });
 
 test('markupen bär livekrokarna, och talet ligger i ett eget <b>', () => {
@@ -40,11 +40,11 @@ test('markupen bär livekrokarna, och talet ligger i ett eget <b>', () => {
     assert.match(html, /<div class="streak-profile-face"><img src="p\.png"/);
     assert.match(html, /<div class="streak-gift-face"><img src="g\.png"/);
     assert.match(html, /<div class="approved-streak-copy"><strong>Kimmie<\/strong>/);
-    assert.match(html, /×<b>7<\/b> <small>STREAK<\/small>/);
+    assert.match(html, /×<b>7<\/b> <small>COMBO<\/small>/);
     // Ingen Top Gift-klass: Top Gifts live- och nollkrokar får aldrig träffa en streakwidget.
     assert.doesNotMatch(html, /vyra-topgift|topgift-copy|vyra-gift-face/);
   }
-  assert.equal(D.har({ type: 'templateTopStreak' }), false, 'Clean Flip (utan design) ritas som förut');
+  assert.equal(D.har({ type: 'templateTopStreak' }), false, 'Vändkort (utan design) ritas som förut');
 });
 
 test('Gift-redigerarens kryssrutor blir klasser på roten', () => {

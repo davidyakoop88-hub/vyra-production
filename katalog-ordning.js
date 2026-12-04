@@ -51,13 +51,13 @@
   // Grupperna i flikordning. En sektion hamnar i den FÖRSTA gruppen vars mönster matchar rubriken,
   // så "FOLLOWER, LIKE & DIAMOND GOALS" blir Mål och inte Notiser (alerts). Det som inte matchar blir Övrigt.
   const GRUPPER = [
-    { id: 'toplike', namn: 'Top Like', re: /RANKING|TOP LIKE|TOP COINS|TOP POINTS/ },
-    { id: 'topgifter', namn: 'Top Gifter', re: /TOP GIFT/ },
-    { id: 'topstreak', namn: 'Top Streak', re: /STREAK/ },
-    { id: 'mal', namn: 'Mål', re: /GOAL|GIFT JAR|GIFT CAMPAIGN|MÅL/ },
-    { id: 'alerts', namn: 'Notiser', re: /ALERT|LEVEL|GUARDIAN|FOLLOWER/ },
-    { id: 'battle', namn: 'Battle', re: /BATTLE|BOXGAME|VIDEO FX/ },
-    { id: 'effekter', namn: 'Effekter', re: /FIREWORKS|BUBBLES|HJÄRTAN|FOUNTAIN|MOLN/ },
+    { id: 'toplike', namn: 'Topplistor', re: /RANKING|TOPPLISTA|FLEST HJÄRTAN|FLEST MYNT|FLEST POÄNG/ },
+    { id: 'topgifter', namn: 'Toppgivare', re: /TOP GIFT|TOPPGÅVA|GIVARPALLEN/ },
+    { id: 'topstreak', namn: 'Toppcombo', re: /TOPPCOMBO|STREAK/ },
+    { id: 'mal', namn: 'Mål', re: /GOAL|GIFT JAR|GIFT CAMPAIGN|GÅVOBURK|GÅVOKAMPANJ|MÅL/ },
+    { id: 'alerts', namn: 'Notiser', re: /ALERT|LEVEL|NIVÅ|GUARDIAN|FOLLOWER|FÖLJARE|SENASTE HÄNDELSEN|SOCIALA KONTON/ },
+    { id: 'battle', namn: 'Match', re: /BATTLE|MATCH|BOXGAME|VIDEOEFFEKTER/ },
+    { id: 'effekter', namn: 'Effekter', re: /FIREWORKS|FYRVERKERI|BUBBLES|BUBBLOR|HJÄRTAN|FOUNTAIN|FONTÄN|MOLN/ },
     { id: 'ovrigt', namn: 'Övrigt', re: null }
   ];
   const NYCKEL = 'vyra-katalog-flik';

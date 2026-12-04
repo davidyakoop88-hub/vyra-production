@@ -35,17 +35,17 @@
   const R = window.VyraPanelregister;
   if (!R || typeof R.definiera !== 'function') return;
 
-  const DETALJ = { koiPearl: 'Koi Pearl Lagoon', masquerade: 'Masquerade Ball', pinkPrincess: 'Pink Princess', royalRuby: 'Royal Ruby', cloudFox: 'Cloud Fox', neonMiami: 'Neon Miami', samuraiStorm: 'Samurai Storm', streetArt: 'Street Art', iceFrost: 'Ice Frost', jungleSpirit: 'Jungle Spirit', goldenHoliday: 'Golden Holiday' };
+  const DETALJ = { koiPearl: 'Koilagunen', masquerade: 'Maskeradbalen', pinkPrincess: 'Rosa prinsessa', royalRuby: 'Kunglig rubin', cloudFox: 'Molnräven', neonMiami: 'Neon Miami', samuraiStorm: 'Samurajstorm', streetArt: 'Gatukonst', iceFrost: 'Isfrost', jungleSpirit: 'Djungelanden', goldenHoliday: 'Gyllene helg' };
   const modell = w => (w && w.battleEventKind === 'pack' ? String(w.boostPack || '') : 'klassisk');
-  const LIVE_WEBM = 'Klippet väljs av battlen: Tap Tap när matchen börjar, X2 eller X3 när en boost startar, Glove när 30 s återstår av boosten (inte första bonustiden), Snipe när 30 s återstår av matchen och Glove igen när 20 s återstår.';
-  const LIVE_MP4 = 'Klippet väljs av battlen: Tap Tap när matchen börjar, X2 eller X3 när en boost startar (inte första bonustiden), Glove när 30 s återstår av boosten och när 20 s återstår av matchen. Paketet har inget Snipe-klipp.';
+  const LIVE_WEBM = 'Klippet väljs av matchen: Tap Tap när matchen börjar, X2 eller X3 när en boost startar, Glove när 30 s återstår av boosten (inte första bonustiden), Snipe när 30 s återstår av matchen och Glove igen när 20 s återstår.';
+  const LIVE_MP4 = 'Klippet väljs av matchen: Tap Tap när matchen börjar, X2 eller X3 när en boost startar (inte första bonustiden), Glove när 30 s återstår av boosten och när 20 s återstår av matchen. Paketet har inget Snipe-klipp.';
 
   const post = (galler, test, live) => R.definiera({
     typ: 'templateGloveSnipe',
     modell,
     galler,
-    rubrik: w => DETALJ[w.boostPack] || 'Video FX',
-    marke: w => 'Video FX · ' + (DETALJ[w.boostPack] || 'hela paketet'),
+    rubrik: w => DETALJ[w.boostPack] || 'Videoeffekter',
+    marke: w => 'Videoeffekter · ' + (DETALJ[w.boostPack] || 'hela paketet'),
     katalognyckel: w => 'catalog:glovesnipe:' + w.boostPack + ':pack:2',
     test,
     ersatter: ['[data-paket-test]', '.paket-testknappar'],

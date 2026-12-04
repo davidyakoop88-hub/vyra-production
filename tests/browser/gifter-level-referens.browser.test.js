@@ -122,7 +122,7 @@ for (const layout of MODELLER) {
     const m = await mat(layout);
     assert.ok(!m.fel, m.fel);
     assert.ok(m.rubrik && m.rubrik.synlig, 'rubriken syns inte');
-    assert.match(m.rubrik.text.toUpperCase(), /LEVEL UP/, `rubriken sager "${m.rubrik.text}"`);
+    assert.match(m.rubrik.text.toUpperCase(), /NY NIVÅ/, `rubriken sager "${m.rubrik.text}"`);
   });
 
   test(`${layout}: anvandarnamnet bar snabel-a`, { skip }, async () => {

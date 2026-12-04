@@ -183,14 +183,14 @@
       ? manual.map((m, i) => `<div class="fl50-chip fl50-rad" data-fl50-rad="${i}"><span class="fl50-rad-bild" data-fl50-bild="${i}"><img src="${safe.url(m.avatar, FALLBACK)}" alt=""></span><input class="fl50-rad-namn" data-fl50-namn="${i}" id="fl50Namn${i}" value="${safe.text(m.name, 'FAN')}" aria-label="Namn på deltagare ${i + 1}" spellcheck="false"><button type="button" class="fl50-chip-x vw-ik vw-ik--radera vw-ik--trang" id="fl50Del${i}" data-fl50-del="${i}" title="Ta bort" aria-label="Ta bort ${safe.text(m.name, 'FAN')}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5h16M9.5 6.5V4.5h5v2M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('')
       : '<small class="fl50-chips-tom">Inga deltagare i listan än. Skriv ett namn ovan.</small>';
     const opt = (val, cur, label) => `<option value="${val}"${cur === val ? ' selected' : ''}>${label}</option>`;
-    return `<h3>FAN LEVEL 50</h3><div class="template-badge">MILSTOLPE · LIVE + MANUELL</div>
-      <div hidden><input id="pt" value="${safe.text(w.title, 'Fan Level 50')}"><input id="pv" value=""></div>
+    return `<h3>FANNIVÅ 50</h3><div class="template-badge">MILSTOLPE · LIVE + MANUELL</div>
+      <div hidden><input id="pt" value="${safe.text(w.title, 'Fannivå 50')}"><input id="pv" value=""></div>
       <div class="property-group"><h4>VISNING</h4>
         <label>Design<select id="fl50Design">${opt(ALLA, w.fanl50Design, 'Alla designer (växlar)')}${Object.entries(DESIGNS).map(([k, label]) => opt(k, w.fanl50Design, label)).join('')}</select></label>
-        <label>Läge<select id="fl50Mode">${opt('slideshow', w.fanl50Mode || 'slideshow', 'Slideshow')}${opt('band', w.fanl50Mode, 'Rullande band')}</select></label>
+        <label>Läge<select id="fl50Mode">${opt('slideshow', w.fanl50Mode || 'slideshow', 'Bildspel')}${opt('band', w.fanl50Mode, 'Rullande band')}</select></label>
         <label class="range-label">Bytestid <b>${interval} s</b><input id="fl50Interval" type="range" min="2" max="20" value="${interval}"></label>
         <label>Källa<select id="fl50Source">${opt('both', w.fanl50Source || 'both', 'Live och deltagarlistan')}${opt('auto', w.fanl50Source, 'Bara live')}${opt('manual', w.fanl50Source, 'Bara deltagarlistan')}</select></label>
-        <label>Lagnamn (#)<input id="fl50Team" value="${safe.text(w.fanl50Team, 'FANCLUB')}"></label>
+        <label>Lagnamn (#)<input id="fl50Team" value="${safe.text(w.fanl50Team, 'FANKLUBB')}"></label>
       </div>
       <div class="property-group"><h4>LÄGG TILL ANVÄNDARE <span class="fl50-count">${manual.length}</span></h4>
         <div class="fl50-deltagare" id="fl50Deltagare">
@@ -315,12 +315,12 @@
     // Ett kort for alla designer (David 2026-10-16). Fabriken bygger fortfarande en widget per mall
     // (sparade layouter bar sina nycklar); det nya kortet startar i 'alla' och designen valjs sedan
     // i inspektorn.
-    section.innerHTML = '<h4>FAN LEVEL 50 · MILSTOLPE</h4>' +
-      `<button data-fl50-design="${ALLA}" data-catalog-key="catalog:fanlevel50:royal"><i>♛</i><span><b>Fan Level 50</b><small>${Object.values(DESIGNS).join(' · ')} · välj en eller alla</small></span></button>`;
+    section.innerHTML = '<h4>FANNIVÅ 50 · MILSTOLPE</h4>' +
+      `<button data-fl50-design="${ALLA}" data-catalog-key="catalog:fanlevel50:royal"><i>♛</i><span><b>Fannivå 50</b><small>${Object.values(DESIGNS).join(' · ')} · välj en eller alla</small></span></button>`;
     catalog.prepend(section);
     section.querySelectorAll('button').forEach(b => {
       const key = b.dataset.catalogKey;
-      b.onclick = () => { const created = VyraWidgets.create(key); created.fanl50Design = ALLA; state.widgets.push(created); selected = created.id; save(); render(); toast('Fan Level 50 skapad'); };
+      b.onclick = () => { const created = VyraWidgets.create(key); created.fanl50Design = ALLA; state.widgets.push(created); selected = created.id; save(); render(); toast('Fannivå 50 skapad'); };
     });
   };
 

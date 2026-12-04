@@ -39,11 +39,11 @@
   if (!R || typeof R.definiera !== 'function') return;
 
   const TYPER = ['gifter', 'liker', 'sharer', 'subscriber', 'follower'];
-  const TYPNAMN = { gifter: 'Gåva', liker: 'Like', sharer: 'Delning', subscriber: 'Prenumeration', follower: 'Följare' };
+  const TYPNAMN = { gifter: 'Gåva', liker: 'Hjärtan', sharer: 'Delning', subscriber: 'Prenumeration', follower: 'Följare' };
   const DESIGNNAMN = {
-    card: 'Card', stack: 'Stack', skew: 'Skew', badge: 'Badge', royal: 'Royal Coronation',
-    crownBanner: 'Crown Banner', royalAmethyst: 'Royal Amethyst', iceKing: 'Ice King',
-    neonCyber: 'Neon Cyber', dragonFlame: 'Dragon Flame', angelGold: 'Angel Gold',
+    card: 'Kort', stack: 'Stapel', skew: 'Snett', badge: 'Bricka', royal: 'Kröningen',
+    crownBanner: 'Kronbanderoll', royalAmethyst: 'Kunglig ametist', iceKing: 'Iskungen',
+    neonCyber: 'Neoncyber', dragonFlame: 'Drakflamma', angelGold: 'Ängelguld',
   };
   const PLATTOR = ['card', 'stack', 'skew', 'badge'];
   const BANDEROLLER = ['crownBanner', 'royalAmethyst', 'iceKing', 'neonCyber', 'dragonFlame', 'angelGold'];
@@ -90,7 +90,7 @@
       ...perTyp,
       ...(visarMeddelande ? [{ sektion: 2, typ: 'text', falt: 'lastXMeddelandeTips', legacyId: '#lastXMeddelandeTips' }] : []),
       // Reglage 3–30 s i hela sekunder (last-x-alerts.js durationOf); de gamla valen 5/10/15 betyder samma tid.
-      { sektion: 2, typ: 'tal', falt: 'followDuration', etikett: 'Visningstid', enhet: 's', min: 3, max: 30, steg: 1, legacyId: '#followDuration' },
+      { sektion: 6, typ: 'tal', falt: 'followDuration', etikett: 'Visningstid', enhet: 's', min: 3, max: 30, steg: 1, legacyId: '#followDuration' },
       { sektion: 2, typ: 'kryss', falt: 'lastXPersistent', legacyId: '#lastXPersistent' },
       { sektion: 2, kalla: 'live', typ: 'text', etikett: live },
       // 3 · Storlek och placering
@@ -127,7 +127,7 @@
       typ: 'templateLastX',
       modell,
       galler: [design],
-      rubrik: () => 'Last-X',
+      rubrik: () => 'Senaste händelsen',
       marke: () => DESIGNNAMN[design] + ' · senaste händelsen',
       katalognyckel: () => 'catalog:lastx:' + design,
       test: 'lastx',

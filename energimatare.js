@@ -102,7 +102,7 @@
     if (niva <= 0) return 'Energin är slut';
     if (niva >= 100) return 'Full energi!';
     const r = regler(w), delar = [];
-    if (r.likes) delar.push('likes'); if (r.gavor) delar.push('gåvor'); if (r.delning) delar.push('delningar');
+    if (r.likes) delar.push('hjärtan'); if (r.gavor) delar.push('gåvor'); if (r.delning) delar.push('delningar');
     if (r.foljare) delar.push('följare'); if (r.chatt) delar.push('chatt');
     if (!delar.length) return 'Inga händelser fyller på';
     const text = delar.length === 1 ? delar[0] : delar.slice(0, -1).join(', ') + ' och ' + delar[delar.length - 1];
@@ -148,7 +148,11 @@
   });
 
   // ---------- panelen ----------
-  const tal = (id, etikett, v, min, max, steg = 1, hjalp = '') => `<label>${esc(etikett)}<input id="${id}" type="number" min="${min}" max="${max}" step="${steg}" value="${v}"></label>${hjalp ? `<small>${esc(hjalp)}</small>` : ''}`;
+  // Fält med decimaler (steg under 1) är textfält med decimalkomma: ett number-fält visar webbläsarens
+  // eget format, och i en engelsk Chrome/OBS blev "0,5" till "0.5". Läses tillbaka med talUr().
+  const tal = (id, etikett, v, min, max, steg = 1, hjalp = '') => `<label>${esc(etikett)}${steg < 1
+    ? `<input id="${id}" type="text" inputmode="decimal" data-min="${min}" data-max="${max}" value="${String(v).replace('.', ',')}">`
+    : `<input id="${id}" type="number" min="${min}" max="${max}" step="${steg}" value="${v}">`}</label>${hjalp ? `<small>${esc(hjalp)}</small>` : ''}`;
   const oldProps = props;
   props = function () {
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
@@ -158,20 +162,21 @@
       + `<div class="property-group"><h4>MODELL</h4><label>Modell<select id="emModell">${MODELLER.map(x => `<option value="${x[0]}"${x[0] === m ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select></label>`
       + `<label>Riktning<select id="emRiktning"><option value="liggande"${w.emRiktning !== 'staende' ? ' selected' : ''}>Liggande</option><option value="staende"${w.emRiktning === 'staende' ? ' selected' : ''}>Stående (fylls uppåt)</option></select></label>`
       + `<label>Namn<input id="emNamn" maxlength="24" value="${esc(w.emNamn == null ? 'LIVE-ENERGI' : w.emNamn)}"></label>`
-      + `<div class="em-farger">${FARGER.map(([c, n]) => `<button type="button" data-em-farg="${c}" title="${esc(n)}" aria-pressed="${c.toLowerCase() === f.toLowerCase()}" style="background:${c}"></button>`).join('')}</div>`
+      + `<div class="em-farger" id="emFarger">${FARGER.map(([c, n]) => `<button type="button" data-em-farg="${c}" title="${esc(n)}" aria-pressed="${c.toLowerCase() === f.toLowerCase()}" style="background:${c}"></button>`).join('')}</div>`
       + `<label>Egen färg<input id="emFarg" type="color" value="${f}"></label></div>`
-      + `<div class="property-group"><h4>VAD FYLLER PÅ?</h4>`
-      + tal('emLikes', 'Poäng per 10 likes', r.likes, 0, 20, 0.5)
+      // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna till sina sektioner med id:t; .pk-under syns bara i ramen.
+      + `<div class="property-group"><h4>VAD FYLLER PÅ?</h4><div id="emBlockFyll"><small class="pk-under">Vad fyller på?</small>`
+      + tal('emLikes', 'Poäng per 10 hjärtan', r.likes, 0, 20, 0.5)
       + tal('emGavor', 'Poäng per diamant', r.gavor, 0, 10, 0.1, 'En gåva ger högst ' + MAX_PER_GAVA + ' poäng.')
       + tal('emDelning', 'Poäng per delning', r.delning, 0, 50)
       + tal('emFoljare', 'Poäng per ny följare', r.foljare, 0, 50)
       + tal('emChatt', 'Poäng per chattmeddelande', r.chatt, 0, 20, 0.5, '0 = chatten räknas inte.')
       + tal('emChattPaus', 'Spamskydd: sekunder per tittare', r.chattPaus, 0, 600, 1, 'Samma tittare räknas högst en gång under pausen.')
-      + `</div><div class="property-group"><h4>TÖMNING</h4>`
+      + `</div></div><div class="property-group"><h4>TÖMNING</h4><div id="emBlockTomning"><small class="pk-under">Tömning</small>`
       + tal('emTomning', 'Töms med (poäng per minut)', r.tomning, 0, 100, 0.5, '0 = töms aldrig.')
       + tal('emStart', 'Startnivå', r.start, 0, 100)
-      + `<button type="button" id="emNollstall">Börja om från startnivån</button></div>`
-      + `<div class="property-group"><h4>TESTA</h4><button type="button" data-em-test="10">+10</button> <button type="button" data-em-test="-20">−20</button> <button type="button" data-em-test="tom">Tom</button> <button type="button" data-em-test="full">Full</button><small>Bara här i studionfliken. OBS påverkas inte.</small></div>`
+      + `<button type="button" id="emNollstall">Börja om från startnivån</button></div></div>`
+      + `<div class="property-group"><h4>TESTA</h4><div id="emBlockTesta"><small class="pk-under">Testa här i studion</small><div class="em-test"><button type="button" data-em-test="10">+10</button> <button type="button" data-em-test="-20">−20</button> <button type="button" data-em-test="tom">Tom</button> <button type="button" data-em-test="full">Full</button></div><small>Bara här i studionfliken. OBS påverkas inte.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${Number(w.width) || (w.emRiktning === 'staende' ? 108 : 270)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
       + `<button class="delete" id="del">Ta bort</button>`;
   };
@@ -216,7 +221,7 @@
     document.querySelectorAll('[data-em-farg]').forEach(b => { b.onclick = () => satta('emFarg', farg(b.dataset.emFarg)); });
     [['#emLikes', 'emLikes', 0, 20, 1], ['#emGavor', 'emGavor', 0, 10, 0.5], ['#emDelning', 'emDelning', 0, 50, 5], ['#emFoljare', 'emFoljare', 0, 50, 5],
       ['#emChatt', 'emChatt', 0, 20, 0], ['#emChattPaus', 'emChattPaus', 0, 600, 10], ['#emTomning', 'emTomning', 0, 100, 6], ['#emStart', 'emStart', 0, 100, 50]]
-      .forEach(([sel, falt, min, max, std]) => { const f = q(sel); if (f) f.onchange = e => satta(falt, klamp(+e.target.value, min, max, std), false); });
+      .forEach(([sel, falt, min, max, std]) => { const f = q(sel); if (f) f.onchange = e => satta(falt, klamp(+String(e.target.value).replace(',', '.'), min, max, std), false); });
     if ((el = q('#emNollstall'))) el.onclick = () => satt(w, regler(w).start);
     document.querySelectorAll('[data-em-test]').forEach(b => {
       b.onclick = () => { const v = b.dataset.emTest; if (v === 'tom') satt(w, 0); else if (v === 'full') satt(w, 100); else andra(w, Number(v)); };

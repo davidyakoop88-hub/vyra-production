@@ -392,10 +392,10 @@
       lines:e=>{const d=nOf(e.diamonds,e.coins,e.value);return d?{value:`${d.toLocaleString('sv-SE')} DIAMANTER`,detail:giftLine(e)}:{value:giftLine(e),detail:''}}
     },
     liker:{
-      label:'SENASTE LIKER',events:['like','likes'],multiAccent:'#ff58d6',
+      label:'SENASTE HJÄRTGIVARE',events:['like','likes'],multiAccent:'#ff58d6',
       themes:{neon:'#ff58d6',blue:'#4fc3ff',lime:'#a3e635'},
-      message:e=>`SKICKADE ${(nOf(e.count,e.likes)||1).toLocaleString('sv-SE')} LIKES`,
-      lines:e=>({value:`${(nOf(e.count,e.likes)||1).toLocaleString('sv-SE')} LIKES`,detail:''})
+      message:e=>`SKICKADE ${(nOf(e.count,e.likes)||1).toLocaleString('sv-SE')} HJÄRTAN`,
+      lines:e=>({value:`${(nOf(e.count,e.likes)||1).toLocaleString('sv-SE')} HJÄRTAN`,detail:''})
     },
     sharer:{
       label:'SENASTE DELARE',events:['share'],multiAccent:'#2dd4bf',

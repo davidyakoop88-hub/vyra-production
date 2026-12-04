@@ -63,14 +63,14 @@
     const namn = `<strong>${o.name}</strong>`;
     if (d === 1) return rot(w, d, o,
       `<div class="tsd1-cirkel"><div class="tsd1-flip"><div class="streak-profile-face"><img src="${o.profile}" alt=""><i class="tsd-ljus"></i></div>${gava(o)}</div></div>`
-      + `<div class="approved-streak-copy">${namn}<em${o.vila || ''}>🔥 ×<b>${o.value}</b> <small>STREAK</small></em></div>`);
+      + `<div class="approved-streak-copy">${namn}<em${o.vila || ''}>🔥 ×<b>${o.value}</b> <small>COMBO</small></em></div>`);
     if (d === 2) return rot(w, d, o,
       `<div class="rad"><div class="pw">${profil(o)}<i class="glans"></i></div>${gava(o)}</div>`
-      + `<div class="approved-streak-copy">${namn}<span class="linje"></span><em${o.vila || ''}>×<b>${o.value}</b> <small>STREAK</small></em></div>`);
+      + `<div class="approved-streak-copy">${namn}<span class="linje"></span><em${o.vila || ''}>×<b>${o.value}</b> <small>COMBO</small></em></div>`);
     return rot(w, d, o,
       `<div class="ruta"><div class="bubblor">${BUBBLOR}</div>${gava(o)}<div class="stank"><i></i><i></i><i></i><i></i></div><span class="landring"></span>`
       + `<div class="bw">${profil(o)}<i></i><i></i></div></div>`
-      + `<div class="approved-streak-copy">${namn}<em${o.vila || ''}>🔥 ×<b>${o.value}</b> <small>STREAK</small></em></div>`);
+      + `<div class="approved-streak-copy">${namn}<em${o.vila || ''}>🔥 ×<b>${o.value}</b> <small>COMBO</small></em></div>`);
   }
 
   // PANELEN. Samma innehåll som Clean Flip (namn, streak, bilder) och det designen faktiskt använder.
@@ -89,10 +89,10 @@
     rad.push(`<label class="range-label">Text <b>${Number(w.dataSize) || 20}px</b><input id="tsdText" type="range" min="12" max="40" value="${Number(w.dataSize) || 20}"></label>`);
     rad.push(`<label class="range-label">Ljus <b>${w.streakGlow ?? 55}%</b><input id="tsdLjus" type="range" min="0" max="100" value="${w.streakGlow ?? 55}"></label>`);
     if (d === 1) rad.push(`<label class="range-label">Vänder var <b>${Math.max(4, Number(w.streakFlipSeconds) || 7)} sek</b><input id="tsdFlip" type="range" min="4" max="20" value="${Math.max(4, Number(w.streakFlipSeconds) || 7)}"></label>`);
-    return `<h3>VYRA TOP STREAK</h3><div class="template-badge">DESIGN ${d}</div>`
-      + `<div hidden><input id="pt" value="${txt(w.title, 'Top Streak')}"><input id="pv" value=""></div>`
+    return `<h3>VYRA TOPPCOMBO</h3><div class="template-badge">DESIGN ${d}</div>`
+      + `<div hidden><input id="pt" value="${txt(w.title, 'Toppcombo')}"><input id="pv" value=""></div>`
       + `<div class="property-group"><h4>INNEHÅLL</h4><label>Namn${v('approvedStreakName', txt(w.dataName, 'MAYA'))}</label>`
-      + `<label>Streak<input id="approvedStreakValue" type="number" min="1" value="${Number(w.dataValue) || 18}"></label>`
+      + `<label>Combo<input id="approvedStreakValue" type="number" min="1" value="${Number(w.dataValue) || 18}"></label>`
       + `<label>Profilbild${v('approvedStreakProfile', SAFE ? SAFE.url(w.profileImage, 'assets/images/test-profile.svg') : (w.profileImage || ''))}</label>`
       + `<label>Gåvobild${v('approvedStreakGift', SAFE ? SAFE.url(w.giftImage, 'assets/gifts/events/0001_Rose.png') : (w.giftImage || ''))}</label></div>`
       + `<div class="property-group"><h4>DESIGN</h4>${rad.join('')}</div>`

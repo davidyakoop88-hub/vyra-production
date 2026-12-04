@@ -23,12 +23,12 @@
     // Ranking-sixpack (2026-09-24): sex fristående prototyper David godkände som Claude Artifacts,
     // integrerade i Top Points EGEN designtabell (inte via skin-klassen — se skinn-bara-top-like.test.js).
     // Skelettet (tp-chip/tp-portratt/tp-copy/em) är oförändrat, se rad() nedan. Visuellt i ranking-sixpack.css.
-    voltage: Object.freeze({ label: 'Voltage', etikett: 'Stil 5 · Voltage', accent: '#ffd700', width: 300 }),
-    'basic-v2': Object.freeze({ label: 'Basic v2', etikett: 'Stil 6 · Basic v2', accent: '#ffd97a', width: 260 }),
-    'prism-vertical': Object.freeze({ label: 'Prism', etikett: 'Stil 7 · Prism', accent: '#ffb703', width: 260 }),
-    'prism-horizontal': Object.freeze({ label: 'Prism horisontal', etikett: 'Stil 8 · Prism horisontal', accent: '#ffb703', width: 340 }),
-    celestial: Object.freeze({ label: 'Celestial', etikett: 'Stil 9 · Celestial', accent: '#ffd54a', width: 340 }),
-    'royal-rose': Object.freeze({ label: 'Royal Rose', etikett: 'Stil 10 · Royal Rose', accent: '#ffd54a', width: 340 }),
+    voltage: Object.freeze({ label: 'Spänning', etikett: 'Stil 5 · Voltage', accent: '#ffd700', width: 300 }),
+    'basic-v2': Object.freeze({ label: 'Enkel', etikett: 'Stil 6 · Enkel', accent: '#ffd97a', width: 260 }),
+    'prism-vertical': Object.freeze({ label: 'Prisma', etikett: 'Stil 7 · Prism', accent: '#ffb703', width: 260 }),
+    'prism-horizontal': Object.freeze({ label: 'Prisma liggande', etikett: 'Stil 8 · Prisma liggande', accent: '#ffb703', width: 340 }),
+    celestial: Object.freeze({ label: 'Himmelsk', etikett: 'Stil 9 · Celestial', accent: '#ffd54a', width: 340 }),
+    'royal-rose': Object.freeze({ label: 'Kunglig ros', etikett: 'Stil 10 · Kunglig ros', accent: '#ffd54a', width: 340 }),
     metall: Object.freeze({ label: 'Guld · Silver · Brons', etikett: 'Stil 11 · Guld · Silver · Brons', accent: '#f5c34f', width: 250 })
   });
   const SIXPACK = new Set(['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose', 'metall']);
@@ -143,9 +143,9 @@
     const design = DESIGNS[ritad] ? ritad : designId(w), meta = DESIGNS[design];
     const val = Object.entries(DESIGNS).filter(([id]) => !PENSIONERADE.has(id)).map(([id, m]) =>
       `<button type="button" data-tp-design="${id}" class="${design === id ? 'active' : ''}">${m.label}</button>`).join('');
-    return `<h3>TOP POINTS · ${meta.label.toUpperCase()}</h3>`
+    return `<h3>FLEST POÄNG · ${meta.label.toUpperCase()}</h3>`
       + `<div class="template-badge">${meta.etikett.toUpperCase()}</div>`
-      + `<div hidden><input id="pt" value="${safeText(w.title, 'Top Points')}"><input id="pv" value="${safeText(w.dataValue, '1500')}"></div>`
+      + `<div hidden><input id="pt" value="${safeText(w.title, 'Flest poäng')}"><input id="pv" value="${safeText(w.dataValue, '1500')}"></div>`
       + `<div class="property-group"><h4>INNEHÅLL</h4>`
       + `<label>Namn<input id="tpName" value="${safeText(w.dataName, 'MAYA')}"></label>`
       + `<label>Poäng<input id="tpValue" type="number" min="0" value="${Number(w.dataValue) || 1500}"></label>`
@@ -175,7 +175,7 @@
     });
     state.widgets.push(created);
     selected = created.id;
-    save(); render(); toast('Top Points · ' + meta.label + ' skapad');
+    save(); render(); toast('Flest poäng · ' + meta.label + ' skapad');
   }
 
   // Katalogen far EN uppsattning knappar, inte tva. media.js bygger fyra generiska
@@ -196,10 +196,10 @@
     const section = document.createElement('section');
     section.dataset.toppointsV2 = '1';
     section.className = 'toplike-template-section toppoints-v2-catalog';
-    section.innerHTML = `<h4>TOP POINTS · ${KATALOG.length} SEPARATA DESIGNER</h4>`
+    section.innerHTML = `<h4>FLEST POÄNG · ${KATALOG.length} SEPARATA DESIGNER</h4>`
       + KATALOG.map(([id, meta]) =>
         `<button type="button" data-toppoints-create="${id}" data-catalog-key="catalog:ranking:templateTopPoints:${id}">`
-        + `<i>${IKON}</i><span><b>Top Points · ${meta.etikett}</b><small>1–10 profiler · transparent</small></span></button>`).join('');
+        + `<i>${IKON}</i><span><b>Flest poäng · ${meta.etikett}</b><small>1–10 profiler · transparent</small></span></button>`).join('');
     catalog.prepend(section);
     section.querySelectorAll('[data-toppoints-create]').forEach(button => {
       button.onclick = () => createTopPoints(button.dataset.toppointsCreate);

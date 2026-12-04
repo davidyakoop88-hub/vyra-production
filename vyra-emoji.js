@@ -129,7 +129,9 @@
       const knapp = document.createElement('button');
       knapp.type = 'button';
       knapp.className = 'vyra-emoji-knapp';
-      knapp.textContent = '☺';
+      // Ritad ikon, inte tecknet ☺ (David 2026-12-04: inga emojis som ikoner i panelen).
+      knapp.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5.9" cy="6.6" r=".9" fill="currentColor"/><circle cx="10.1" cy="6.6" r=".9" fill="currentColor"/><path d="M5.2 9.4a3.2 3.2 0 0 0 5.6 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+      knapp.setAttribute('aria-label', 'Lägg till emoji');
       knapp.title = 'Lägg till emoji. Windows-tangenten och punkt öppnar systemets egen väljare.';
       knapp.onclick = e => { e.preventDefault(); e.stopPropagation(); oppna(knapp, falt) };
       rad.append(knapp);

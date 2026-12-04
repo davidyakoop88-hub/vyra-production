@@ -36,7 +36,7 @@
   // laddas både i studion och i overlayn. Den här filen laddas bara i studion — och före renderaren —
   // så alternativen läses först när panelen byggs.
   const kronval = { sektion: 5, typ: 'val', falt: 'tgdKrona', etikett: 'Krona', om: w => w.showTitle !== false,
-    get alternativ() { return window.VyraTopGiftKronor || [['neon-valkyrie', 'Neon Valkyrie']]; } };
+    get alternativ() { return window.VyraTopGiftKronor || [['neon-valkyrie', 'Neonvalkyria']]; } };
 
   // VIDEONS FORM: hur rekordgåvans egen animation visas (topgift-video.js, window.VyraTopGiftVideo).
   // Som kronan laddas renderaren efter den här filen, så alternativen läses när panelen byggs.
@@ -95,7 +95,7 @@
       typ: 'templateTopGift',
       modell: tgModell,
       galler: [tema],
-      rubrik: () => 'Top Gift',
+      rubrik: () => 'Toppgåva',
       marke: () => NAMN[tema] + ' · största gåvan',
       katalognyckel: () => 'catalog:topgift:premium:' + tema,
       test: 'topgift',
@@ -122,8 +122,8 @@
     typ: 'templateTopCoins',
     modell: orbitModell,
     galler: ['signal-orbit'],
-    rubrik: () => 'Top Gift',
-    marke: () => 'Design 4 · flest coins',
+    rubrik: () => 'Toppgåva',
+    marke: () => 'Design 4 · flest mynt',
     katalognyckel: () => 'catalog:ranking:templateTopCoins:signal-orbit',
     test: 'topgift',
     // Top Likes flikrad (Content/Design/Animation) och sökvägsfältet för profilbilden.
@@ -131,9 +131,9 @@
     arv: ['highlight', 'text', 'fontFamily'],
     kontroller: [
       { sektion: 2, typ: 'kryss', falt: 'showGift', etikett: 'Visa gåva' },
-      { sektion: 2, kalla: 'live', typ: 'text', etikett: 'Hämtas från sändningen: namn, profilbild och coins för den som gett mest.' },
+      { sektion: 2, kalla: 'live', typ: 'text', etikett: 'Hämtas från sändningen: namn, profilbild och mynt för den som gett mest.' },
       { sektion: 3, typ: 'std-position' },
-      { sektion: 3, typ: 'kryss', falt: 'rankingMirror', etikett: 'Spegla', legacyId: '#wsMirror' },
+      { sektion: 3, typ: 'kryss', falt: 'rankingMirror', etikett: 'Spegla vågrätt', legacyId: '#wsMirror' },
       { sektion: 4, typ: 'val', falt: 'textFont', etikett: 'Typsnitt', legacyId: '#vtFont', arv: 'fontFamily' },
       { sektion: 4, typ: 'std-text', utan: ['vtFont'] },
       { sektion: 5, typ: 'farg', falt: 'accent', etikett: 'Accentfärg', legacyId: '#tcAccent', arv: 'highlight' },
@@ -185,7 +185,7 @@
 
   T.registrera('topgift', {
     utanEntre: w => !harEntre(w),
-    typer: [['rose', 'Rose · 1 coins'], ['lion', 'Lion · 29 999 coins']],
+    typer: [['rose', 'Rose · 1 mynt'], ['lion', 'Lion · 29 999 mynt']],
     typEtikett: 'Gåva',
     spela(nod, k, ex, ctl) {
       // Klonen ska inte armas av autoStartAllFlips (media.js) — dess VyraFlip-register hör till sändningen.

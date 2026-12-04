@@ -91,14 +91,11 @@ const FAN_EFFEKT = ['hero', 'heartbeat', 'hearts', 'ribbon'], GIFTER_EFFEKT = ['
 const ALERT_MODELLER = [
   ...['hero', 'stack', 'heartbeat', 'badgereveal', 'loyalty', 'hearts', 'ribbon', 'duo'].map(l => ALERT('Fan Level Up · ' + l,
     'catalog:fanlevel:layout:' + l, FAN_EFFEKT.includes(l), { utseende: 'fanColor', innehall: 'fanName' }, { tidsstyrt: NIVA_TIDSSTYRT('fan') })),
-  // Hjärtmodellerna (fan-hjarta.js) har en egen post utan utseendefält — inget att återställa. Effekten
-  // mäts på Ascend; de sex delar post.
+  // Hjärtmodellerna (fan-hjarta.js) har en egen post. Effekten mäts på Ascend; de sex delar post. Sedan
+  // 2026-12-04 har de Text, bakgrund, entré och Återställ utseende (uppmätt: de når namnet och nivån);
+  // tema, färger, rubrik och profilram verkar fortfarande inte i de färdiga scenerna och visas inte.
   ...['ascend', 'heartreveal', 'heartgift', 'goldenstage', 'heartlift', 'luminous'].map(l => ALERT('Fan Level Up · ' + l,
-    'catalog:fanlevel:layout:' + l, l === 'ascend', null, { tidsstyrt: NIVA_TIDSSTYRT('fan'),
-    // Elva kontroller med flit: tema, färger, typsnitt, rubrik, profilram, bakgrund och entré verkar
-    // inte i de färdiga scenerna och visas inte (vyra-alert-panel.js, fanHjarta). Samma slags golv som
-    // Heart Fireworks och Fan Level 50.
-    minKontroller: 10 })),
+    'catalog:fanlevel:layout:' + l, l === 'ascend', { utseende: 'textOutlineColor', innehall: 'fanName' }, { tidsstyrt: NIVA_TIDSSTYRT('fan') })),
   ...['profile', 'number', 'stack', 'sidebadge', 'reveal', 'orbitlevel', 'risingtier', 'flip', 'duo'].map(l => ALERT('Gifter Level Up · ' + l,
     'catalog:gifterlevel:' + l, GIFTER_EFFEKT.includes(l), { utseende: 'gifterColor', innehall: 'gifterName' }, { tidsstyrt: NIVA_TIDSSTYRT('gifter') })),
   ...['gold', 'ocean', 'blush'].map(t => ALERT('Follower Spotlight · ' + t, 'catalog:followeralert:' + t, t === 'gold',
@@ -273,7 +270,8 @@ const GLOVE_MODELLER = ['koiPearl', 'masquerade', 'pinkPrincess', 'royalRuby', '
 // EGEN TEXT (vyra-egen-panel.js, PR 16). Widgeten har ingen händelse att spela, så posten har inget test och panelen
 // ingen sektion 1 — provet kräver det (utanTest). Skuggfärgen mäts med en skugga (FORUTS).
 const EGEN_MODELLER = [
-  { namn: 'Egen text', nyckel: 'catalog:custom:text', utanTest: true, aterstall: { utseende: 'textColor', innehall: 'customText' } },
+  // Egen text har ▶ Testa widget sedan 2026-12-04 (samma adapter som Egen bild och Egen video).
+  { namn: 'Egen text', nyckel: 'catalog:custom:text', aterstall: { utseende: 'textColor', innehall: 'customText' } },
 ];
 const MODELLER = [
   ...EGEN_MODELLER,
@@ -298,7 +296,7 @@ const LACKA = /assets\/|\.png|\.svg|URL/;
 // Final vid, och Minsta gåvovärde i Heart Fireworks och Gift Bubbles (talfält: "(mynt)" i etiketten).
 // likes: klassiska fontänens Minsta like-värde och Stjärnläge och Portalens Stort hjärta var (talfält: "(likes)" i
 // etiketten); st: Gift Jars Full vid.
-const ENHET = /(px|%|ms|×|°|s|st|coins)\s*$/;
+const ENHET = /(px|%|ms|×|°|s|st|coins|mynt)\s*$/;
 // Nivåerna (exempelnivå, minsta nivå och videons nivå, Fan och Gifter) är rena antal, liksom Battle MVP:s
 // exempelpoäng (coins) och målens antal (Mål, Startvärde och kampanjens mål per gåva — följare, likes, gåvor), och
 // Top Streaks exempelstreak (antalet gåvor i combon).
@@ -514,7 +512,7 @@ for (const m of MINA) {
       for (const t of s.tal) {
         if (RENA_ANTAL.test(t.etikett)) continue;
         if (t.typ === 'range') assert.ok(t.b && ENHET.test(t.b), `${t.etikett || t.id}: reglaget saknar enhet i <b> (${t.b})`);
-        else assert.ok(/\((px|%|ms|°|s|st|coins|likes)\)/.test(t.etikett), `${t.etikett || t.id}: talfältet saknar enhet i etiketten`);
+        else assert.ok(/\((px|%|ms|°|s|st|coins|mynt|likes|hjärtan)\)/.test(t.etikett), `${t.etikett || t.id}: talfältet saknar enhet i etiketten`);
       }
 
       if (m.effekt === false) { assert.deepEqual(fel, [], 'inga sidfel'); return; }
@@ -591,7 +589,13 @@ for (const m of MINA) {
       }
       assert.deepEqual(utan, [], 'kontroller utan synlig verkan');
       assert.deepEqual(onodiga, [], 'undantagna som tidsstyrda men syns ändå direkt — ta bort undantaget');
-      for (const id of Object.keys(tidsstyrt)) assert.ok(kontroller.some(c => c.id === id), `undantaget ${id} finns inte i panelen`);
+      // Sedan 2026-12-04 är videoraderna per nivå (#prNivavideo) dolda tills "Spela en egen video" är ikryssad;
+      // en kontroll där räknas som funnen om den står i panelen bakom just den raden.
+      const dolda = await page.evaluate(ids => ids.filter(id => {
+        const e = document.querySelector('.properties #' + id);
+        return !!(e && e.closest('#prNivavideo[hidden]'));
+      }), Object.keys(tidsstyrt));
+      for (const id of Object.keys(tidsstyrt)) assert.ok(kontroller.some(c => c.id === id) || dolda.includes(id), `undantaget ${id} finns inte i panelen`);
 
       // Återställ utseende: utseendet tillbaka, innehåll och placering kvar.
       await aterstall(page, orig);
@@ -706,7 +710,7 @@ testOvrig('Battle MVP: ramarna finns i Stil-listan och går att välja fram och 
     const ram = await lage();
     assert.equal(ram.frame, 'dark-wings', 'ramvalet sätter mvpFrame');
     assert.equal(ram.varde, 'ram:dark-wings', 'listan visar ramen');
-    assert.equal(ram.marke, 'Dark Wings · ram', 'ramens panel');
+    assert.equal(ram.marke, 'Mörka vingar · ram', 'ramens panel');
     assert.ok(await page.$('.canvas [data-id="krav"].mvp-framed'), 'widgeten ritas som ram');
     await page.evaluate(() => document.querySelector('[data-panelram-sektion="5"]')?.classList.add('open'));
     await page.selectOption('.properties #mvpStyle', 'cyber');

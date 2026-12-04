@@ -32,7 +32,7 @@
     [154, -13], [-62, 92]]
     .map(([x, y], i) => `<i style="--dx:${x}px;--dy:${y}px;--d:${(i % 4) * 25}ms;--snurr:${i * 39}deg"></i>`).join('');
   M.registrera('heartlift', {
-    namn: 'Heart Lift',
+    namn: 'Hjärtlyft',
     visning: 7,               // fabrikens FAN_HJARTA_VISNING; prototypen tonade ut först vid 13 s
     langd: 6600,              // ramens enda andetag (3,4 s + 3,2 s) är klart
     bredd: 300,
@@ -54,7 +54,7 @@
       + `<img class="fhm-hjarta fhl-intro" src="${d.hjarta}" alt="">`
       + `<div class="fhl-namn fhm-namn" data-fhm="namn">${d.namn}</div>`
       + '<div class="fhl-niva"><div class="fhl-rad">'
-      + '<span class="fhl-etikett">LEVEL UP</span>'
+      + '<span class="fhl-etikett">NY NIVÅ</span>'
       + `<span class="fhl-siffra" data-fhm="niva">${d.niva}</span>`
       + `<img class="fhm-markhjarta fhl-mark" src="${d.hjarta}" alt=""></div></div>`,
   });

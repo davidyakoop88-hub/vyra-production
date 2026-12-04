@@ -78,7 +78,7 @@
   function mallData(w, data) {
     return {
       namn: esc(data.namn), niva: data.niva, fran: data.fran, bild: esc(data.bild), hjarta: HJARTA,
-      rubrik: esc(w.fanHeadline && w.fanHeadline !== 'FAN LEVEL UP' ? w.fanHeadline : ''),
+      rubrik: esc(w.fanHeadline && w.fanHeadline !== 'NY FANNIVÅ' && w.fanHeadline !== 'FAN LEVEL UP' ? w.fanHeadline : ''),
       meddelande: esc(w.fanMessage && w.fanMessage !== 'TROGEN SUPPORTER' ? w.fanMessage : ''),
     };
   }

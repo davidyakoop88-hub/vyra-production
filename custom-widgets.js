@@ -36,7 +36,7 @@ function cwResolveUrl(meta){if(!meta?.id)return null;if(cwUrlCache[meta.id])retu
 
    TEXTEN ÄR TEXT. Allt användaren skriver escapas (&<>"'), även i panelens textruta. Typsnittet
    rensas till ett säkert teckenurval och får emoji-typsnitt som reserv. */
-const VTR_STILAR={broadcast:'Broadcast',guld:'Guldglas',minimal:'Minimal'};
+const VTR_STILAR={broadcast:'Nyhetsremsa',guld:'Guldglas',minimal:'Minimal'};
 const VTR_FART={lugn:44/11,normal:65/11,snabb:90/11};
 const VTR_PLATS={top:76/640,middle:160/640};
 const vtrEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

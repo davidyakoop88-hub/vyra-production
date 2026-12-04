@@ -42,7 +42,7 @@
       + `<div class="fhg-laddning"></div><div class="fhg-satelliter">${satelliter}</div><div class="fhg-gnista"></div>`
       + `<img class="fhm-hjarta fhg-intro" src="${d.hjarta}" alt="">`
       + `<div class="fhg-namn fhm-namn" data-fhm="namn">${d.namn}</div>`
-      + '<div class="fhg-niva"><div class="fhg-rad"><span class="fhg-etikett">LEVEL UP</span>'
+      + '<div class="fhg-niva"><div class="fhg-rad"><span class="fhg-etikett">NY NIVÅ</span>'
       + `<span class="fhg-siffra" data-fhm="niva">${d.niva}</span><img class="fhm-markhjarta fhg-mark" src="${d.hjarta}" alt=""></div></div>`,
   });
 })();

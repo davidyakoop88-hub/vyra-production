@@ -26,7 +26,7 @@
     teknik: { namn: 'Teknik', n: 14, band: [0.673, 0.899], farg: '#4f8bff' },
     flammor: { namn: 'Flammor', n: 15, band: [0.56, 0.903], farg: '#6a6bff' },
     banor: { namn: 'Banor', n: 16, band: [0.573, 0.899], farg: '#ff8a2a' },
-    equalizer: { namn: 'Equalizer', n: 17, band: [0.548, 0.839], farg: '#4fd8ff' },
+    equalizer: { namn: 'Ljudstaplar', n: 17, band: [0.548, 0.839], farg: '#4fd8ff' },
     spiral: { namn: 'Spiral', n: 18, band: [0.573, 0.879], farg: '#5a7bff' },
     // Enkla ramar ritade i kod (Davids bilder hade bakgrund och gick inte att klippa ut).
     formorkelse: { namn: 'Förmörkelse', kod: true, band: [0.80, 0.84], farg: '#ff4fc8' },
@@ -43,6 +43,8 @@
     orbitron: ['Orbitron', "'Orbitron', sans-serif", 'Orbitron:wght@800;900'], russo: ['Russo One', "'Russo One', sans-serif", 'Russo+One'],
     poppins: ['Poppins', "'Poppins', sans-serif", 'Poppins:wght@800;900'], monoton: ['Monoton', "'Monoton', sans-serif", 'Monoton'] };
   const IKONER = ['❤', '👍', '🔥', '⭐', ''];
+  // Panelen visar ikonens namn, inte tecknet (David 2026-12-04: ingen emoji i panelen). Värdet är tecknet, som förut.
+  const IKONNAMN = { '❤': 'Hjärta', '👍': 'Tumme upp', '🔥': 'Eld', '⭐': 'Stjärna' };
 
   // Standardvärden = det David valde på lekplatsen. Ett fält som aldrig satts ger standardvärdet.
   const STANDARD = Object.freeze({ tlnLage: 'pall', tlnRam: 'bla', tlnForm: 'rund', tlnFyr: 'neon', tlnLevande: 'ljus', tlnGlans: 'glans',
@@ -60,7 +62,7 @@
       typ: 'templateTopLike',
       modell: w => w && w.type === 'templateTopLike' && w.skin === SKIN ? SKIN : null,
       galler: [SKIN],
-      rubrik: () => 'Top Like',
+      rubrik: () => 'Flest hjärtan',
       marke: () => 'Neonramar',
       katalognyckel: () => 'catalog:toplike:' + SKIN,
       test: 'ranking',
@@ -69,7 +71,7 @@
       kontroller: [
         { sektion: 2, typ: 'text', falt: 'templateTitle', etikett: 'Rubrik', legacyId: '#likeTitle' },
         { sektion: 2, typ: 'kryss', falt: 'showTitle', etikett: 'Visa rubrik', legacyId: '#likeShowTitle' },
-        { sektion: 2, typ: 'tal', falt: 'likeCount', etikett: 'Antal personer (högst 5)', enhet: 'st', legacyId: '#likeCount' },
+        { sektion: 2, typ: 'tal', falt: 'likeCount', etikett: 'Antal personer', enhet: 'st', legacyId: '#likeCount' },
         { sektion: 2, typ: 'kryss', falt: 'showDataName', etikett: 'Visa namn', legacyId: '#likeShowName' },
         { sektion: 2, typ: 'kryss', falt: 'showProfile', etikett: 'Visa profilbilder', legacyId: '#likeShowAvatar' },
         { sektion: 2, typ: 'kryss', falt: 'showRank', etikett: 'Visa placeringar', legacyId: '#rkVisaPlats' },
@@ -77,7 +79,7 @@
         { sektion: 2, typ: 'kryss', falt: 'useLiveData', etikett: 'Visa riktig aktivitet', legacyId: '#wsLiveData', om: w => w.useLiveData === false },
         { sektion: 2, typ: 'val', falt: 'liveMetric', etikett: 'Rangordna efter', legacyId: '#wsLiveMetric' },
         { sektion: 2, typ: 'val', falt: 'dateRange', etikett: 'Period', legacyId: '#wsDateRange' },
-        { sektion: 2, kalla: 'live', typ: 'text', etikett: 'Listan kommer från TikTok: namn, profilbild och likes för dem som gett mest.' },
+        { sektion: 2, kalla: 'live', typ: 'text', etikett: 'Listan kommer från TikTok: namn, profilbild och hjärtan för dem som gett mest.' },
         { sektion: 3, typ: 'val', falt: 'tlnLage', etikett: 'Läge', alternativ: alt(LAGEN) },
         { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] },
         { sektion: 3, typ: 'kryss', falt: 'tlnTextVaxer', etikett: 'Texten krymper mindre än ramarna', standard: true },
@@ -86,7 +88,7 @@
         { sektion: 4, typ: 'tal', falt: 'tlnTextStorlek', etikett: 'Textstorlek', min: 60, max: 160, steg: 5, enhet: '%', standard: 100 },
         { sektion: 4, typ: 'farg', falt: 'tlnNamnFarg', etikett: 'Namnets färg', standard: '#ffffff', arv: 'text' },
         { sektion: 4, typ: 'farg', falt: 'tlnAntalFarg', etikett: 'Antalets färg (tomt = ramens färg)', arv: 'highlight' },
-        { sektion: 4, typ: 'val', falt: 'tlnIkon', etikett: 'Ikon efter antalet', alternativ: IKONER.map(i => [i, i || 'Ingen']) },
+        { sektion: 4, typ: 'val', falt: 'tlnIkon', etikett: 'Ikon efter antalet', alternativ: IKONER.map(i => [i, IKONNAMN[i] || 'Ingen']) },
         { sektion: 4, typ: 'kryss', falt: 'tlnPlatta', etikett: 'Mörk platta bakom texten' },
         { sektion: 5, typ: 'val', falt: 'tlnRam', etikett: 'Ram', alternativ: alt(RAMAR) },
         { sektion: 5, typ: 'val', falt: 'tlnForm', etikett: 'Bildens form', alternativ: [['rund', 'Rund (ramarna)'], ['fyrkant', 'Fyrkant']] },

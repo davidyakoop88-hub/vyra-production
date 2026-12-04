@@ -60,7 +60,7 @@
   };
 
   const live = { sektion: 2, kalla: 'live', typ: 'text',
-    etikett: 'Hämtas från sändningen: namn, profilbild, gåva och streak för den dyraste combon hittills.' };
+    etikett: 'Hämtas från sändningen: namn, profilbild, gåva och antal för den största combon hittills.' };
   const position = { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] };
   const aterstall = { sektion: 7, typ: 'std-aterstall' };
   const ersatter = ['#approvedStreakProfile', '#approvedStreakGift'];
@@ -70,8 +70,8 @@
     typ: 'templateTopStreak',
     modell: streakModell,
     galler: ['clean'],
-    rubrik: () => 'Top Streak',
-    marke: () => 'Clean Flip · gåva ↔ profil',
+    rubrik: () => 'Toppcombo',
+    marke: () => 'Vändkort · gåva ↔ profil',
     katalognyckel: () => 'catalog:topstreak',
     test: 'topstreak',
     ersatter,
@@ -110,9 +110,9 @@
       { sektion: 4, typ: 'val', falt: 'fontStyle', etikett: 'Textstil', legacyId: '#universalFontStyle' },
       { sektion: 4, typ: 'std-text', utan: ['vtScale'] },
       // 5 · Utseende. Stilen i Design 3 fyller Färg 1 och Färg 2, och ärvs därför med dem.
-      ...(d === 3 ? [{ sektion: 5, typ: 'val', falt: 'streakStil', etikett: 'Stil', legacyId: '#tsdStil', arv: 'highlight' }] : []),
-      { sektion: 5, typ: 'farg', falt: 'accent', etikett: 'Färg 1', legacyId: '#tsdFarg', arv: 'highlight' },
-      ...(d === 1 ? [] : [{ sektion: 5, typ: 'farg', falt: 'accent2', etikett: 'Färg 2', legacyId: '#tsdFarg2', arv: 'secondary' }]),
+      ...(d === 3 ? [{ sektion: 5, typ: 'val', falt: 'streakStil', etikett: 'Design', legacyId: '#tsdStil', arv: 'highlight' }] : []),
+      { sektion: 5, typ: 'farg', falt: 'accent', etikett: 'Accentfärg', legacyId: '#tsdFarg', arv: 'highlight' },
+      ...(d === 1 ? [] : [{ sektion: 5, typ: 'farg', falt: 'accent2', etikett: 'Andra färg', legacyId: '#tsdFarg2', arv: 'secondary' }]),
       { sektion: 5, typ: 'tal', falt: 'streakGlow', etikett: 'Ljus', enhet: '%', legacyId: '#tsdLjus' },
       { sektion: 5, typ: 'std-bakgrund' },
       // 6 · Animation: bara Design 1 vänder.
@@ -123,7 +123,7 @@
       typ: 'templateTopStreak',
       modell: streakModell,
       galler: [String(d)],
-      rubrik: () => 'Top Streak',
+      rubrik: () => 'Toppcombo',
       marke: () => DESIGNNAMN[d],
       katalognyckel: () => 'catalog:topstreak:design:' + d,
       test: 'topstreak',
