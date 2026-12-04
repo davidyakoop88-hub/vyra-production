@@ -697,3 +697,9 @@ body.natt-startsida .slut-oberoende a{color:var(--natt-text)}
    (340 × 699 px oskalad), så att knappar och steg står där de stod med zoom. */
 body.natt-startsida .hero-mobil{zoom:1;transform:scale(var(--tsk,1));transform-origin:0 0;
   margin:0 calc(340px * (var(--tsk,1) - 1)) calc(699px * (var(--tsk,1) - 1)) 0}
+
+/* AVATAREN (2026-12-04): hela 9:16-bilden syns, aldrig beskuren — händer, hår och skor ska med.
+ Bredden begränsas också av skärmhöjden så att rutan ryms på en gång på telefon och dator. */
+body.natt-startsida .natt-avatar-skarm{position:relative;width:min(100%,calc(78svh * 9 / 16));aspect-ratio:9/16;border-radius:var(--natt-radie-scen,34px);overflow:hidden;background:#afafaf;margin:0 auto}
+body.natt-startsida .natt-avatar-skarm video{display:block;width:100%;height:100%;object-fit:contain;background:#afafaf}
+body.natt-startsida .natt-avatar-bild figcaption span{display:block}
