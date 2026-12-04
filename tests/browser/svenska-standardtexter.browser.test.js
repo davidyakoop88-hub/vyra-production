@@ -72,7 +72,8 @@ function kontrollera(r, lage) {
     ['sv-toplike', 'Flest hjärtan', 'FLEST HJÄRTAN', null, 1],
     ['sv-kampanj', 'Gåvokampanj', 'GÅVOKAMPANJ', 'HJÄLP OSS I MÅL', 1],
     ['sv-fan', 'Ny fannivå', 'NY NIVÅ', 'FANNIVÅ', 1],
-    ['sv-egen', 'Top Likes ikväll', 'TOP LIKES!', null, 1],
+    // Egen text: inget byttes, alltså ingen flagga — en ritning utan byte ändrar inte widgeten.
+    ['sv-egen', 'Top Likes ikväll', 'TOP LIKES!', null, undefined],
     ['sv-spel', 'Cyberkörsbär · Toppgivare', 'TOPPGIVARE', null, 1],
   ], lage);
 }
