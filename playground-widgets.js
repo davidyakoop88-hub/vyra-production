@@ -249,7 +249,7 @@ W.streak={name:"Toppcombo",title:false,
 const GMET={
   coins:{l:"GÅVOMÅL",i:"💰",d:2000,n:"Gåvor (mynt)",f:e=>e.type==="gift"?e.gift.c*e.count:0},
   gifts:{l:"GÅVOR",i:"🎁",d:50,n:"Antal gåvor",f:e=>e.type==="gift"?e.count:0},
-  likes:{l:"HJÄRTMÅL",i:"❤️",d:1000,n:"Hjärtan (tryck)",f:e=>e.type==="likes"?e.count:0},
+  likes:{l:"LIKEMÅL",i:"❤️",d:1000,n:"Hjärtan (tryck)",f:e=>e.type==="likes"?e.count:0},
   // antal: bara sandlådans exempelhändelser bär det (många följare i en händelse, så att ▶ Testa widget
   // når 60 % utan tusentals händelser). conv() sätter det aldrig, så en riktig händelse räknas som 1.
   follows:{l:"FÖLJARMÅL",i:"➕",d:50,n:"Följare",f:e=>e.type==="follow"?(e.antal||1):0},
@@ -547,7 +547,7 @@ Object.assign(W.goal,{name:"Mål / progress",title:true,
         const cp=c.querySelector(".gvcap");if(cp)cp.style.display=(x.cap==="1"||x.design==="all")?"":"none";
       });
       const gm=GMET[x.metric]||GMET.coins,ttl0=O().title;
-      const ttl=(!ttl0||Object.keys(GMET).some(k=>GMET[k].l===ttl0))?gm.l:ttl0;root.querySelectorAll(".gv1t span,.gv5t span,.s9l,.s3l").forEach(e=>e.textContent=ttl);root.querySelectorAll(".s9i,.s3i").forEach(e=>e.textContent=gm.i);
+      const ttl=(!ttl0||ttl0==="HJÄRTMÅL"||Object.keys(GMET).some(k=>GMET[k].l===ttl0))?gm.l:ttl0;root.querySelectorAll(".gv1t span,.gv5t span,.s9l,.s3l").forEach(e=>e.textContent=ttl);root.querySelectorAll(".s9i,.s3i").forEach(e=>e.textContent=gm.i);
       const tt=root.querySelector(".gvtoast");if(tt)tt.style.display=x.toasts==="1"?"":"none";
       const gv=root.querySelector(".gv");gv.dataset.skin=x.skin||"std";
       cards.slice(0,-1).forEach(c=>{let b=c.querySelector(".gvbadge");
