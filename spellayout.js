@@ -548,10 +548,12 @@
   // byts, och bara när det är exakt det gamla namnet — en titel streamern skrivit själv rörs inte.
   // Ändringen sparas med nästa vanliga save(); vi tvingar ingen sparning eller molnsynk.
   // 2026-12-04: de engelska temanamnen fick svenska namn (Cyber Cherry -> Cyberkörsbär …) och döps om
-  // på samma sätt — samma regel: bara exakt det gamla namnet följt av " · ".
+  // på samma sätt — samma regel: bara exakt det gamla namnet följt av " · ". Värdena här är de GAMLA
+  // engelska namnen: översättningen 2026-12-04 skrev först om dem också, så att gammalt === nytt och
+  // ingenting döptes om (tests/svenska-standardtexter.test.js vaktar det).
   const GAMLA_NAMN = Object.freeze({ 'fortnite': 'Fortnite', 'call-of-duty': 'Call of Duty', 'gta-v': 'GTA V', 'minecraft': 'Minecraft',
-    'cyber-cherry': 'Cyberkörsbär', 'emerald-queen': 'Smaragddrottning', 'ice-pearl': 'Ispärla', 'moonlight-silver': 'Månsilver',
-    'peach-bloom': 'Persikoblom', 'rose-gold': 'Roséguld', 'ruby-eclipse': 'Rubinförmörkelse', 'solar-butterfly': 'Solfjäril' });
+    'cyber-cherry': 'Cyber Cherry', 'emerald-queen': 'Emerald Queen', 'ice-pearl': 'Ice Pearl', 'moonlight-silver': 'Moonlight Silver',
+    'peach-bloom': 'Peach Bloom', 'rose-gold': 'Rose Gold', 'ruby-eclipse': 'Ruby Eclipse', 'solar-butterfly': 'Solar Butterfly' });
   function dopOm(w) {
     if (!w || !w.spelTema || typeof w.title !== 'string') return;
     const gammalt = GAMLA_NAMN[w.spelTema], tema = TEMAN[w.spelTema];
