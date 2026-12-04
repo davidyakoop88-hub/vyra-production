@@ -11,9 +11,11 @@
  * själv är aldrig exakt lika och rörs inte. Id, katalognycklar, variant-id, w.group, fältnamn och
  * händelsekontraktet rörs inte heller — bara de textfält som står i tabellen.
  *
- * EN GÅNG: varje widget av en typ i tabellen får `svDop: 1` när den setts, oavsett om något byttes.
- * Döper streamern tillbaka till "Top Likes" efteråt står det kvar. En ny widget ur katalogen får
- * flaggan när den ritas första gången, och dess text är redan svensk.
+ * EN GÅNG: en widget som faktiskt döptes om får `svDop: 1`; döper streamern tillbaka till "Top Likes"
+ * efteråt står det kvar. En widget där inget behövde bytas flaggas INTE vid ritning — en ritning får
+ * aldrig ändra state (testspel-isolering.browser.test). Den minns i stället i en WeakSet för sessionen,
+ * och skriver streamern senare själv in en gammal standardtext i den flaggas den just då, så att
+ * texten står kvar även efter nästa laddning.
  *
  * SPELLAYOUTEN: delarna heter "<tema> · Top Gifter". Temaprefixet döps om av spellayout.js dopOm
  * (samma regel, bara exakt det gamla namnet), så dopOm körs först och här byts bara suffixet när
@@ -201,6 +203,7 @@
   // Spellayoutens delar: suffixet efter temanamnet.
   const SPELDEL = { templateTopGift: ['Top Gifter', 'Toppgivare'], templateGiftCampaign: ['Gift Campaign', 'Gåvokampanj'] };
 
+  const SEDDA = new WeakSet();
   const KARTA = {};
   for (const typ of Object.keys(TABELL)) {
     KARTA[typ] = {};
@@ -214,6 +217,15 @@
     const falten = KARTA[w.type];
     if (!falten) return false;
     if (w.spelTema && !(spel && typeof spel.dopOm === 'function' && spel.teman)) return false;
+    if (SEDDA.has(w)) {
+      // Redan sedd och inte omdöpt: en gammal standardtext nu har streamern skrivit in själv.
+      for (const falt of Object.keys(falten)) {
+        const v = w[falt];
+        if (typeof v === 'string' && falten[falt].has(v)) { w.svDop = 1; break; }
+      }
+      return false;
+    }
+    SEDDA.add(w);
     let andrat = false;
     if (w.spelTema) {
       const fore = w.title;
@@ -226,7 +238,7 @@
       const v = w[falt];
       if (typeof v === 'string' && falten[falt].has(v)) { w[falt] = falten[falt].get(v); andrat = true; }
     }
-    w.svDop = 1;
+    if (andrat) w.svDop = 1;
     return andrat;
   }
 

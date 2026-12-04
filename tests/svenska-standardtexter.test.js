@@ -36,13 +36,15 @@ test('a: en sparad widget med gamla standardtexter får exakt fabrikens nya text
     if (!gammal || !TABELL[gammal.type]) continue;
     const ny = VyraWidgets.create(row.key, { values: row.values });
     const w = kopia(gammal);
-    if (dop(w, spel)) bytte++;
+    const andrat = dop(w, spel);
+    if (andrat) bytte++;
     provade++;
     for (const f of textfalt(w.type)) {
       if (typeof gammal[f] !== 'string') continue;
       assert.equal(w[f], ny[f], `${row.key}: ${f} "${gammal[f]}" blev "${w[f]}", fabriken skapar "${ny[f]}"`);
     }
-    assert.equal(w.svDop, 1, `${row.key} flaggades inte`);
+    // Flaggan sätts bara när något döptes om: en ritning utan byte får aldrig ändra state.
+    assert.equal(w.svDop, andrat ? 1 : undefined, `${row.key}: svDop ska följa om något byttes`);
   }
   assert.ok(provade >= 40, `för få poster provades (${provade})`);
   assert.ok(bytte >= 30, `för få poster döptes om (${bytte})`);
@@ -106,6 +108,16 @@ test('b: text användaren själv skrivit rörs aldrig', () => {
 });
 
 test('c: en gång — idempotent, och den som döper tillbaka får behålla sin text', () => {
+  // En ny (redan svensk) widget som streamern själv döper till en gammal standardtext rörs inte heller,
+  // och flaggas då så att texten står kvar efter nästa laddning.
+  const ny = { type: 'templateTopLike', title: 'Flest hjärtan', templateTitle: 'FLEST HJÄRTAN' };
+  assert.equal(dopAlla([ny]), false);
+  assert.equal('svDop' in ny, false, 'en ritning utan byte ska inte ändra widgeten');
+  ny.title = 'Top Likes';
+  assert.equal(dopAlla([ny]), false);
+  assert.equal(ny.title, 'Top Likes');
+  assert.equal(ny.svDop, 1);
+
   const lista = [{ type: 'templateTopLike', title: 'Top Likes', templateTitle: 'TOP LIKES' },
     { type: 'templateBattleMvp', title: 'Battle MVP' }];
   assert.equal(dopAlla(lista), true);
