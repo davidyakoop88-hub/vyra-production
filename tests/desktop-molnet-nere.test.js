@@ -60,11 +60,17 @@ test('appen försöker igen i stället för att ge upp för alltid', () => {
 });
 
 test('splashen får inte bli kvar för evigt när laddningen misslyckas', () => {
-  // ready-to-show stänger splashen i dagens kod, men den händelsen är inte garanterad när
-  // laddningen faller. Utan en egen väg ut kan splashen bli kvar över ett svart huvudfönster.
+  // Huvudfönstret visas först när Studion är ritad (startruta-tills-redo i main.js, 2026-12-03),
+  // och det händer aldrig när molnet inte svarar. Utan en egen väg ut blir splashen kvar för evigt.
+  // Felgrenen går ut via visaFonster(), som både visar fönstret och stänger splashen.
   const b = blocket();
-  assert.match(b, /splash/,
+  assert.match(b, /splash|visaFonster\(/,
     'felgrenen rör aldrig splashen — den kan bli kvar ovanpå ett tomt fönster');
+  if (!/splash/.test(b)) {
+    const visa = MAIN.slice(MAIN.indexOf('const visaFonster='), MAIN.indexOf('const nodfallTimer='));
+    assert.match(visa, /splash\.destroy\(\)/, 'visaFonster() stänger inte splashen');
+    assert.match(visa, /main\.show\(\)/, 'visaFonster() visar inte huvudfönstret');
+  }
 });
 
 test('kontrollmätning: laddningen av molnet är fortfarande det som startar appen', () => {
