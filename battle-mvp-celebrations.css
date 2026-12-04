@@ -278,15 +278,15 @@ html.overlay-output .battle-mvp.mvp-celebration:not(.mvp-active),
 .mvp-motion[data-mvp-motion="laurel-star"] .mvpf-row strong{font-family:system-ui,sans-serif;letter-spacing:.035em;font-weight:500}
 .mvp-motion[data-mvp-motion="dark-wings"] .mvpf-plate small{font-family:"Arial Narrow",system-ui,sans-serif;font-weight:900;color:#e0e8f4;letter-spacing:.11em}
 .mvp-motion[data-mvp-motion="dark-wings"] .mvpf-row strong{font-family:system-ui,sans-serif;font-weight:550;letter-spacing:.06em}
-/* Dragon: forward italic; Helm: brass navigator; Shadow: sharp gold accent. */
-.mvp-motion[data-mvp-motion="dragon-fire"] .mvpf-plate small{font-family:system-ui,sans-serif;font-weight:950;font-style:italic;color:#ffcfaa;letter-spacing:.015em}
+/* Dragon: forward plate (upright, David 2026-12-04); Helm: brass navigator; Shadow: sharp gold accent. */
+.mvp-motion[data-mvp-motion="dragon-fire"] .mvpf-plate small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:950;font-style:normal;color:#ffcfaa;letter-spacing:.015em}
 .mvp-motion[data-mvp-motion="dragon-fire"] .mvpf-row strong{font-family:system-ui,sans-serif;font-weight:750}
 .mvp-motion[data-mvp-motion="nautical-helm"] .mvpf-plate small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:700;color:#ffe2b3;letter-spacing:.2em}
 .mvp-motion[data-mvp-motion="nautical-helm"] .mvpf-row strong{font-family:ui-monospace,Consolas,monospace;font-weight:500;letter-spacing:-.025em}
 .mvp-motion[data-mvp-motion="shadow-star"] .mvpf-plate small{font-family:ui-monospace,Consolas,monospace;font-weight:900;color:#ffdd8f;letter-spacing:.18em}
 .mvp-motion[data-mvp-motion="shadow-star"] .mvpf-row strong{font-family:system-ui,sans-serif;font-weight:650;letter-spacing:.02em}
 /* Seven classic emblems: individual tone without extra boxes. */
-.mvp-motion[data-mvp-motion="inferno"] .mvp-copy small{font-family:system-ui,sans-serif;font-weight:950;font-style:italic;color:#ffce9b;border-bottom:2px solid #ff8b1666;padding-bottom:2px;letter-spacing:.015em}
+.mvp-motion[data-mvp-motion="inferno"] .mvp-copy small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:950;font-style:normal;color:#ffce9b;border-bottom:2px solid #ff8b1666;padding-bottom:2px;letter-spacing:.015em}
 .mvp-motion[data-mvp-motion="inferno"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:800}
 .mvp-motion[data-mvp-motion="royal"] .mvp-copy small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:700;color:#ffe5a3;letter-spacing:.19em}
 .mvp-motion[data-mvp-motion="royal"] .mvp-copy h2{font-family:var(--natt-font,system-ui,sans-serif);font-weight:600;font-style:normal}
@@ -294,7 +294,7 @@ html.overlay-output .battle-mvp.mvp-celebration:not(.mvp-active),
 .mvp-motion[data-mvp-motion="ice"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:500;letter-spacing:.02em}
 .mvp-motion[data-mvp-motion="cyber"] .mvp-copy small{font-family:ui-monospace,Consolas,monospace;font-weight:850;color:#efccff;border-inline:2px solid #cb46ff;padding-inline:.24em;letter-spacing:.02em}
 .mvp-motion[data-mvp-motion="cyber"] .mvp-copy h2{font-family:ui-monospace,Consolas,monospace;font-weight:600;letter-spacing:-.04em}
-.mvp-motion[data-mvp-motion="storm"] .mvp-copy small{font-family:system-ui,sans-serif;font-weight:900;font-style:italic;color:#dce0ff;letter-spacing:.06em;text-shadow:1px 1px 0 #39429c,0 1px 3px #000}
+.mvp-motion[data-mvp-motion="storm"] .mvp-copy small{font-family:var(--natt-font,system-ui,sans-serif);font-weight:900;font-style:normal;color:#dce0ff;letter-spacing:.06em;text-shadow:1px 1px 0 #39429c,0 1px 3px #000}
 .mvp-motion[data-mvp-motion="storm"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:750;letter-spacing:-.025em}
 .mvp-motion[data-mvp-motion="aurora"] .mvp-copy small{font-family:system-ui,sans-serif;font-weight:550;color:#c4fff1;letter-spacing:.24em}
 .mvp-motion[data-mvp-motion="aurora"] .mvp-copy h2{font-family:system-ui,sans-serif;font-weight:450;letter-spacing:.035em}
