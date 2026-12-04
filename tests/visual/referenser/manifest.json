@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 266,
  "senaste": {
-  "motiv": "Rutan krymper till innehallet (widget-lada.js): Last-X, Battle MVP, podiet, Fan/Gifter Level, Guardian",
-  "nycklar": 65,
-  "filter": "lastx,battlemvp,pgpodium,fanlevel,gifterlevel,guardianemblem",
-  "tid": "2026-12-03T23:06:46.824Z"
+  "motiv": "Battle MVP: MVP rak i Inferno, Storm och Dragon Fire",
+  "nycklar": 15,
+  "filter": "battlemvp",
+  "tid": "2026-12-04T08:25:29.176Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
