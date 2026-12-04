@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 266,
  "senaste": {
-  "motiv": "Battle MVP: MVP rak i Inferno, Storm och Dragon Fire",
-  "nycklar": 15,
-  "filter": "battlemvp",
-  "tid": "2026-12-04T08:25:29.176Z"
+  "motiv": "Widgetar på svenska (namn, designnamn, standardtexter) och Egen text utan emoji",
+  "nycklar": 186,
+  "filter": null,
+  "tid": "2026-12-04T15:10:47.042Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -975,7 +975,7 @@
    "fyllnad": 100
   },
   "catalog:toplike:ljusring:hoger": {
-   "matt": "248x276",
+   "matt": "263x276",
    "fyllnad": 100
   },
   "catalog:toplike:ljusring:liggande": {
@@ -983,11 +983,11 @@
    "fyllnad": 100
   },
   "catalog:toplike:ljusring:staende": {
-   "matt": "155x422",
+   "matt": "263x422",
    "fyllnad": 100
   },
   "catalog:toplike:ljusring:vanster": {
-   "matt": "248x276",
+   "matt": "263x276",
    "fyllnad": 100
   },
   "catalog:battlemvp:celebration:ram-aurora": {
