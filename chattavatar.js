@@ -50,7 +50,12 @@
     // magenta och friläggs till VP9 med alfa i samma 360 x 530 och fotlinje som nr 2. Klippen är ~8 s
     // (widgeten följer videons längd). Fira-klippet saknas än: filen är tills vidare en kopia av
     // vinkningen och byts mot det riktiga klippet utan kodändring.
-    nr3: Object.freeze({ namn: 'Avatar 3 · flanell', kort: 'Chattavatar 3 · flanell', nyckel: 'catalog:vyrapaket:chattavatar:3', mapp: 'assets/chattavatar/nr3/' })
+    nr3: Object.freeze({ namn: 'Avatar 3 · flanell', kort: 'Chattavatar 3 · flanell', nyckel: 'catalog:vyrapaket:chattavatar:3', mapp: 'assets/chattavatar/nr3/' }),
+    // Nr 4 (2026-12-04): avataren från hemsidan (svart klänning), animerad i Google Flow (Veo 3.1 Lite)
+    // från samma magenta-stillbild som nr 3. Davids krav: samma avatarmått som de andra och allt syns
+    // från händerna till fötterna. Varje klipp är mätt bildruta för bildruta: samma fotlinje (473) och
+    // höjd som nr 3, ingen bildruta når kanten. Klipp som inte klarade det gjordes om, inget skalades.
+    nr4: Object.freeze({ namn: 'Avatar 4 · svart klänning', kort: 'Chattavatar 4 · svart klänning', nyckel: 'catalog:vyrapaket:chattavatar:4', mapp: 'assets/chattavatar/nr4/' })
   });
   const STANDARD_MODELL = 'nr1';
   const modell = w => (w && Object.prototype.hasOwnProperty.call(MODELLER, w.caModell) ? w.caModell : STANDARD_MODELL);
