@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 266,
+ "antal": 267,
  "senaste": {
-  "motiv": "Chattavatar 4 (#886) saknade referens; likemålen heter nu LIKEMÅL (#887)",
-  "nycklar": 6,
-  "filter": "chattavatar,socialgoal:likes",
-  "tid": "2026-12-05T00:05:55.017Z"
+  "motiv": "Chattavatar 4 (#886) saknade referensbild",
+  "nycklar": 4,
+  "filter": "chattavatar",
+  "tid": "2026-12-05T00:18:02.968Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1076,6 +1076,10 @@
   },
   "catalog:likefountain:portal:modell:split": {
    "matt": "360x640",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:chattavatar:4": {
+   "matt": "72x130",
    "fyllnad": 100
   }
  }
