@@ -430,13 +430,14 @@
     // inte ligger. Moderatorstyrd från början; hälsning och tack är påslagna.
     // Varje avatar är en EGEN widget i katalogen (David 2026-11-08: "jag vill varje avatar ska vara för
     // sig själv") — catalog:vyrapaket:chattavatar är avatar 1, …:chattavatar:2 avatar 2 (helkropp),
-    // …:chattavatar:3 avatar 3 (flanell). Avataren bärs av caModell (chattavatar.js MODELLER) och väljs
+    // …:chattavatar:3 avatar 3 (flanell), …:chattavatar:4 avatar 4 (svart klänning). Avataren bärs av caModell (chattavatar.js MODELLER) och väljs
     // inte i panelen.
     'chattavatar': v => ({
       type: 'templateChatAvatar', x: 350, y: 400, width: 72, title: 'Chattavatar',
       caPublik: 'mod', caHalsa: true, caTacka: true,
       ...(v && v.modell === 'nr2' ? { title: 'Chattavatar 2 · helkropp', caModell: 'nr2' } : {}),
-      ...(v && v.modell === 'nr3' ? { title: 'Chattavatar 3 · flanell', caModell: 'nr3' } : {})
+      ...(v && v.modell === 'nr3' ? { title: 'Chattavatar 3 · flanell', caModell: 'nr3' } : {}),
+      ...(v && v.modell === 'nr4' ? { title: 'Chattavatar 4 · svart klänning', caModell: 'nr4' } : {})
     }),
     // Viewer Showcase (viewer-showcase.js, David 2026-11-07): streamern eller en moderator väljer en tittare
     // som lyfts fram i 8 sekunder. 300 bred, centrerad i den 432 breda duken, i övre tredjedelen.
@@ -591,7 +592,7 @@
       // tal som DESIGNS i goal-motion.js, så katalogknapp och fabrik ger samma widget.
       ...(v.model === 'heart-tower' ? { width: 100 } : {}),
       title: ({likes:'Hjärtmål',diamonds:'Diamantmål'})[v.kind] || 'Följarmål',
-      goalTitle: ({likes:'HJÄRTMÅL',diamonds:'DIAMANTMÅL'})[v.kind] || 'FÖLJARMÅL',
+      goalTitle: ({likes:'LIKEMÅL',diamonds:'DIAMANTMÅL'})[v.kind] || 'FÖLJARMÅL',
       goalCurrent: 0, goalTarget: 1000, goalModel: v.model, goalOrientation: v.orientation,
       goalColor: ({1:'#ff4f9f',2:'#ff82c8',3:'#49c8ff',4:'#4d8dff','pulse-rail':'#b629ff','pulse-tower':'#b629ff','prism-core':'#38d9ff','prism-spine':'#38d9ff','signal-ribbon':'#ff3d91','heart-column':'#ff3d91'})[v.model] || '#b629ff',
       goalColor2: ({1:'#ffb1dc',2:'#9d4dff',3:'#d9f6ff',4:'#67dcff','pulse-rail':'#20d9ff','pulse-tower':'#20d9ff','prism-core':'#8768ff','prism-spine':'#8768ff','signal-ribbon':'#ff765e','heart-column':'#ff765e'})[v.model] || '#20d9ff'
@@ -866,7 +867,8 @@
         if (parts[1] === undefined) return ['chattavatar', {}];
         if (parts[1] === '2') return ['chattavatar', { modell: 'nr2' }];
         if (parts[1] === '3') return ['chattavatar', { modell: 'nr3' }];
-        throw new Error('Okänd chattavatar "' + parts[1] + '" — finns: 1 (utan suffix), 2 och 3');
+        if (parts[1] === '4') return ['chattavatar', { modell: 'nr4' }];
+        throw new Error('Okänd chattavatar "' + parts[1] + '" — finns: 1 (utan suffix), 2, 3 och 4');
       }
       if (parts[0] === 'quiz') {
         const namn = { fragerad: 'Frågerad', spelkort: 'Spelkort', quizshow: 'Frågesport' };

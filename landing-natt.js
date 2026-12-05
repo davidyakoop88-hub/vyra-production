@@ -19,6 +19,27 @@
     });
   }
 
+  // AVATAREN (David 2026-12-04, avatar-webbpaket): huvudklippet är dans 3 + magdans, de andra spelas
+  // var för sig och fogas aldrig ihop. Ljudet är av tills besökaren slår på det; byte av klipp
+  // behåller det besökaren valt. Hela 9:16-rutan syns (object-fit: contain i landing-natt.css).
+  var video = document.querySelector('[data-avatar-video]');
+  var avNamn = document.querySelector('[data-avatar-namn]');
+  var klipp = document.querySelectorAll('[data-avatar-klipp]');
+  if (video && klipp.length) {
+    klipp.forEach(function (k) {
+      k.addEventListener('click', function () {
+        klipp.forEach(function (x) { x.setAttribute('aria-pressed', String(x === k)); });
+        var tyst = video.muted;
+        video.src = k.getAttribute('data-avatar-klipp');
+        video.muted = tyst;
+        video.setAttribute('aria-label', 'Avataren: ' + k.textContent);
+        if (avNamn) avNamn.textContent = k.textContent;
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      });
+    });
+  }
+
   // MENYN PÅ TELEFON (David 2026-12-03). På dator står länkarna i sidhuvudet; på telefon ryms de
   // inte bredvid loggan och Logga in, så en knapp fäller ut samma länkar (och SV | EN) under
   // sidhuvudet. Ett tryck på en länk, Esc eller ett tryck utanför stänger menyn. Inloggningen rörs inte.

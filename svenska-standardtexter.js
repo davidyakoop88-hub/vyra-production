@@ -156,7 +156,7 @@
       title: [['Social-alert', 'Sociala konton']],
     },
     templateSocialGoal: {
-      goalTitle: [['DIAMOND GOAL', 'DIAMANTMÅL'], ['FOLLOWER GOAL', 'FÖLJARMÅL'], ['LIKE GOAL', 'HJÄRTMÅL']],
+      goalTitle: [['DIAMOND GOAL', 'DIAMANTMÅL'], ['FOLLOWER GOAL', 'FÖLJARMÅL'], ['LIKE GOAL', 'LIKEMÅL']],
       title: [['Diamond Goal', 'Diamantmål'], ['Follower Goal', 'Följarmål'], ['Like Goal', 'Hjärtmål']],
     },
     templateTopCoins: {

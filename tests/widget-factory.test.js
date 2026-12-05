@@ -283,7 +283,7 @@ test('Social Goal: followers normaliseras till follows', { timeout: 5000 }, () =
   // Likes is untouched.
   const likes = VyraWidgets.create('catalog:socialgoal:likes:1:portrait');
   assert.equal(likes.goalKind, 'likes');
-  assert.equal(likes.goalTitle, 'HJÄRTMÅL');
+  assert.equal(likes.goalTitle, 'LIKEMÅL');
   assert.notEqual(likes.createdFrom, canonical.createdFrom);
 });
 
