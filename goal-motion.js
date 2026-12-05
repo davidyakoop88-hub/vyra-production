@@ -16,7 +16,7 @@ const DESIGNS={
  'diamond-tower':{name:'Diamanttorn',kind:'diamonds',orientation:'portrait',art:'vertical-diamond.png',width:130,x:151,y:30}
 };
 const defaults={followers:'crown-orbit',likes:'heart-orbit',diamonds:'diamond-orbit'};
-const labels={followers:'FÖLJARMÅL',likes:'HJÄRTMÅL',diamonds:'DIAMANTMÅL'};
+const labels={followers:'FÖLJARMÅL',likes:'LIKEMÅL',diamonds:'DIAMANTMÅL'};
 const SORTER={followers:'Följare',likes:'Hjärtan',diamonds:'Diamanter'};
 const modelFor=w=>DESIGNS[w.goalModel]||DESIGNS[defaults[w.goalKind]||'crown-orbit'];
 const fmt=n=>Number(n||0).toLocaleString('sv-SE');
