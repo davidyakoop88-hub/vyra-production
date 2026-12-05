@@ -249,7 +249,7 @@ W.streak={name:"Toppcombo",title:false,
 const GMET={
   coins:{l:"GÅVOMÅL",i:"💰",d:2000,n:"Gåvor (mynt)",f:e=>e.type==="gift"?e.gift.c*e.count:0},
   gifts:{l:"GÅVOR",i:"🎁",d:50,n:"Antal gåvor",f:e=>e.type==="gift"?e.count:0},
-  likes:{l:"HJÄRTMÅL",i:"❤️",d:1000,n:"Hjärtan (tryck)",f:e=>e.type==="likes"?e.count:0},
+  likes:{l:"LIKEMÅL",i:"❤️",d:1000,n:"Hjärtan (tryck)",f:e=>e.type==="likes"?e.count:0},
   // antal: bara sandlådans exempelhändelser bär det (många följare i en händelse, så att ▶ Testa widget
   // når 60 % utan tusentals händelser). conv() sätter det aldrig, så en riktig händelse räknas som 1.
   follows:{l:"FÖLJARMÅL",i:"➕",d:50,n:"Följare",f:e=>e.type==="follow"?(e.antal||1):0},
@@ -259,7 +259,7 @@ const GMETOPT=Object.keys(GMET).map(k=>[k,GMET[k].n]);
 W.goalvar={name:"Mål-varianter",
   defaults:{accent:"#3dffb0",accent2:"#2d8cff"},schema:[
     {k:"metric",l:"Mäter",t:"select",o:GMETOPT,d:"coins"},
-    {k:"target",l:"Mål",t:"range",min:5,max:20000,step:5,d:2000}],
+    {k:"target",l:"Mål",t:"range",min:5,max:500000,step:5,d:2000}],
   create(root,O){
     const R=80,C=2*Math.PI*R,G=Math.PI*R,MS=[.25,.5,.75];
     const ringTicks="";
@@ -307,7 +307,7 @@ W.goalvar={name:"Mål-varianter",
       fr.col.style.setProperty("--deg",deg+"deg");
       const a=deg*Math.PI/180;fr.head.style.left=(50+r*100*Math.sin(a))+"%";fr.head.style.top=(50-r*100*Math.cos(a))+"%";fr.head.style.opacity=p>0&&p<1?1:0;
     }
-    const tgt=()=>{const b=O().x.target*Math.pow(1.25,level-1),st=b<200?5:50;return Math.round(b/st)*st||st};
+    const tgt=()=>{const x=O().x,b=x.after==="add"?x.target*level:x.target*Math.pow(1.25,level-1),st=b<200?5:50;return Math.round(b/st)*st||st};
     const q=sel=>root.querySelectorAll(sel);
     function paintText(){
       const T=tgt(),sv=Math.min(Math.round(shown),T),pc=Math.round(Math.min(1,shown/T)*100)+"%";
@@ -320,7 +320,10 @@ W.goalvar={name:"Mål-varianter",
     // når fram, och nollställningen hoppar staplar och text samtidigt (övergångarna av under ett ögonblick).
     let firaNar=false;
     function fira(){firaNar=false;box.classList.add("done");confetti();
-      setTimeout(()=>{box.classList.add("nollst");box.classList.remove("done","near","full");level++;st.level=level;val=0;st.val=0;shown=0;busy=false;lastP=0;refresh();paintText();void box.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.remove("nollst")))},2300/O().speed)}
+      setTimeout(()=>{
+        // "Höj målet": värdet står kvar och målet växer med målvärdet; en stor gåva kan passera flera mål.
+        if(O().x.after==="add"){box.classList.remove("done","near","full");level++;st.level=level;busy=false;refresh();paintText();if(val>=tgt()){busy=true;firaNar=true;if(!raf)fira()}return}
+        box.classList.add("nollst");box.classList.remove("done","near","full");level++;st.level=level;val=0;st.val=0;shown=0;busy=false;lastP=0;refresh();paintText();void box.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.remove("nollst")))},2300/O().speed)}
     function loop(){shown+=(val-shown)*.14;if(Math.abs(val-shown)<.6)shown=val;paintText();raf=shown===val?0:requestAnimationFrame(loop);if(!raf&&firaNar)fira()}
     function refresh(){
       const T=tgt(),p=Math.min(1,val/T);
@@ -518,7 +521,10 @@ Object.assign(W.goal,{name:"Mål / progress",title:true,
   defaults:{accent:"#3dffb0",accent2:"#2d8cff",title:"GÅVOMÅL"},schema:[
     {k:"design",l:"Design",t:"select",o:[["1","Rak stapel"],["2","Kapsel"],["3","Ring"],["4","Mätare"],["5","Steg"],["6","Bara siffra"],["7","Stående"],["8","Smal med pil"],["9","Stående kapsel"],["all","Alla (jämför)"]],d:"1"},
     {k:"metric",l:"Mäter",t:"select",o:GMETOPT,d:"coins"},
-    {k:"target",l:"Mål",t:"range",min:5,max:20000,step:5,d:2000},
+    {k:"target",l:"Mål",t:"range",min:5,max:500000,step:5,d:2000},
+    // David 2026-12-04: "om den når målet höjer automatiskt med 20000". Med "Höj målet" räknas värdet vidare
+    // och målet växer med målvärdet varje gång det nås (20 000 → 40 000 → 60 000).
+    {k:"after",l:"När målet nås",t:"select",o:[["reset","Börja om (nästa mål +25 %)"],["add","Räkna vidare och höj målet med målvärdet"]],d:"reset"},
     {k:"last",l:"Visa senaste bidrag",t:"select",o:[["1","På"],["0","Av"]],d:"0"},
     {k:"pace",l:"Visa takt och tid kvar",t:"select",o:[["1","På"],["0","Av"]],d:"0"},
     {k:"toasts",l:"Milstolpe-meddelanden",t:"select",o:[["1","På"],["0","Av"]],d:"1"},
@@ -541,7 +547,7 @@ Object.assign(W.goal,{name:"Mål / progress",title:true,
         const cp=c.querySelector(".gvcap");if(cp)cp.style.display=(x.cap==="1"||x.design==="all")?"":"none";
       });
       const gm=GMET[x.metric]||GMET.coins,ttl0=O().title;
-      const ttl=(!ttl0||Object.keys(GMET).some(k=>GMET[k].l===ttl0))?gm.l:ttl0;root.querySelectorAll(".gv1t span,.gv5t span,.s9l,.s3l").forEach(e=>e.textContent=ttl);root.querySelectorAll(".s9i,.s3i").forEach(e=>e.textContent=gm.i);
+      const ttl=(!ttl0||ttl0==="HJÄRTMÅL"||Object.keys(GMET).some(k=>GMET[k].l===ttl0))?gm.l:ttl0;root.querySelectorAll(".gv1t span,.gv5t span,.s9l,.s3l").forEach(e=>e.textContent=ttl);root.querySelectorAll(".s9i,.s3i").forEach(e=>e.textContent=gm.i);
       const tt=root.querySelector(".gvtoast");if(tt)tt.style.display=x.toasts==="1"?"":"none";
       const gv=root.querySelector(".gv");gv.dataset.skin=x.skin||"std";
       cards.slice(0,-1).forEach(c=>{let b=c.querySelector(".gvbadge");

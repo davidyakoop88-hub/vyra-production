@@ -19,7 +19,7 @@ const SVENSKA = [
   ['Gift Fireworks', 'Gåvofyrverkeri'], ['Heart Fireworks', 'Hjärtfyrverkeri'], ['Gift Bubbles', 'Gåvobubblor'],
   ['Like Fountain', 'Hjärtfontän'], ['New Follower Alert', 'Ny följare'],
   ['Heart Me Goal', 'Heart Me-mål'], ['HEART ME GOAL', 'HEART ME-MÅL'],
-  ['Follower Goal', 'Följarmål'], ['FOLLOWER GOAL', 'FÖLJARMÅL'], ['Like Goal', 'Hjärtmål'], ['LIKE GOAL', 'HJÄRTMÅL'],
+  ['Follower Goal', 'Följarmål'], ['FOLLOWER GOAL', 'FÖLJARMÅL'], ['Like Goal', 'Hjärtmål'], ['LIKE GOAL', 'LIKEMÅL'],
   ['Goal Pro', 'Mål Pro'], ['Quiz Show', 'Frågesport'], ['Social-alert', 'Sociala konton'],
   ['Viewer Showcase', 'Tittarfokus'], ['Halo Reveal', 'Ljusgloria'], ['Name Takeover', 'Stort namn'], ['Spotlight Slide', 'Strålkastare'],
   ['Koi Pearl Lagoon', 'Koilagunen'], ['KOI STRIKE', 'KOI-ATTACK'], ['PUSH THE EVENT', 'HJÄLP OSS I MÅL'], ['FANCLUB', 'FANKLUBB'],

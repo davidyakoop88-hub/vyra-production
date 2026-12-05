@@ -1759,6 +1759,7 @@
     'FÖLJARMÅL': 'FOLLOWER GOAL',
     'Hjärtmål': 'Like Goal',
     'HJÄRTMÅL': 'LIKE GOAL',
+    'LIKEMÅL': 'LIKE GOAL',
     'Diamantmål': 'Diamond Goal',
     'DIAMANTMÅL': 'DIAMOND GOAL',
     'Följar-, hjärt- och diamantmål': 'Follower, Like & Diamond Goals',
