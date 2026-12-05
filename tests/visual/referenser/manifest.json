@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 266,
  "senaste": {
-  "motiv": "Widgetar på svenska (namn, designnamn, standardtexter) och Egen text utan emoji",
-  "nycklar": 186,
-  "filter": null,
-  "tid": "2026-12-04T15:10:47.042Z"
+  "motiv": "Chattavatar 4 (#886) saknade referens; likemålen heter nu LIKEMÅL (#887)",
+  "nycklar": 6,
+  "filter": "chattavatar,socialgoal:likes",
+  "tid": "2026-12-05T00:05:55.017Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {

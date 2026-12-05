@@ -780,3 +780,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Widgetar på svenska (namn, designnamn, standardtexter) och Egen text utan emoji
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** alla 186
+
+## 2026-12-05 — 6 referenser skrivna
+
+- **Motiv:** Chattavatar 4 (#886) saknade referens; likemålen heter nu LIKEMÅL (#887)
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 6 av 186 (filter: chattavatar,socialgoal:likes) — catalog:socialgoal:likes:heart-orbit:circle, catalog:socialgoal:likes:heart-rail:landscape, catalog:socialgoal:likes:heart-tower:portrait, catalog:vyrapaket:chattavatar, catalog:vyrapaket:chattavatar:2, catalog:vyrapaket:chattavatar:3
