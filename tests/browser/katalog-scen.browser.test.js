@@ -345,9 +345,11 @@ test('Neonramar: ramen väljs på scenen och följer med till layouten och teste
       kort.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
     await page.locator('.widget-catalog [data-tln-skapa="liggande"]').click();
-    await page.waitForFunction(() => !document.querySelector('.kat-scen-val').hidden, null, { timeout: 5000 });
+    // 15 s, inte 5: på en belastad CI-löpare tog valraden och scenens tumnagel över 5 s att rita
+    // (2026-12-03 och igen 2026-12-04, #884). Lokalt tar båda under en sekund.
+    await page.waitForFunction(() => !document.querySelector('.kat-scen-val').hidden, null, { timeout: 15000 });
     // Scenens tumnagel ritas efter valraden; på en långsam CI-löpare var ringen ännu inte där (2026-12-03).
-    await page.waitForFunction(() => { const t = document.querySelector('.kat-scen-kort .owg-thumb'); return !!(t && (t.shadowRoot || t).querySelector('.tl-ram-ring')?.getAttribute('src')); }, null, { timeout: 5000 });
+    await page.waitForFunction(() => { const t = document.querySelector('.kat-scen-kort .owg-thumb'); return !!(t && (t.shadowRoot || t).querySelector('.tl-ram-ring')?.getAttribute('src')); }, null, { timeout: 15000 });
     const start = await las();
     assert.deepEqual(start.vaxel, ['Rund*', 'Fyrkant']);
     assert.equal(start.antal, 21, 'alla 21 ramarna ska gå att välja');

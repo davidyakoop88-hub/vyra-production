@@ -292,5 +292,6 @@ test('sparade delar med gamla temanamn döps om, egna titlar rörs inte', { skip
   });
   await page.close();
   assert.deepEqual(fel, []);
-  assert.deepEqual(m, ['Battle Royale · Topplista', 'Pixelvärld · Top Gifter', 'Storstad · Följarmål', 'Min egen spelram', 'Sakura · Topplista']);
+  // 2026-12-04: "Top Gifter" var standardtexten före #883 och döps nu också om (svenska-standardtexter.js).
+  assert.deepEqual(m, ['Battle Royale · Topplista', 'Pixelvärld · Toppgivare', 'Storstad · Följarmål', 'Min egen spelram', 'Sakura · Topplista']);
 });

@@ -2103,3 +2103,7 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // en gång så att innehållet står kvar. Lägger om rutan när render() returnerar och bevakar duken
 // med en MutationObserver, så ordningen mot familjernas renderare spelar ingen roll. Laddas även i overlay-läget: där ska samma ruta ritas.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widget-lada.js?v=20261203-1';document.body.append(js)});
+// Sparade layouter får de svenska standardtexterna (svenska-standardtexter.js, 2026-12-04): ett
+// textfält som är exakt den engelska text fabriken skrev före #883 byts en gång per widget (svDop).
+// Lindar render(), så ordningen mot renderarna spelar ingen roll. Laddas även i overlay-läget.
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='svenska-standardtexter.js?v=20261204-1';document.body.append(js)});
