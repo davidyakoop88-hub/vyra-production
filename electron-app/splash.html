@@ -27,19 +27,43 @@
   }
   .name { font: 800 26px Manrope, -apple-system, sans-serif; letter-spacing: .01em; }
   .tag { margin-top: 3px; font-size: 12px; color: #a99cc9; letter-spacing: .04em; }
+  /* Neonskylt "Welcome to VYRA LIVE": ren CSS, ingen bild- eller videofil, så starten blir inte långsammare. */
   .art {
-    flex: 1; margin: 22px 0; border-radius: 10px;
-    background: linear-gradient(160deg, #150b22, #0a0610);
-    border: 1px solid #2c1d3e;
-    display: flex; align-items: center; justify-content: center;
+    flex: 1; margin: 22px 0; border-radius: 10px; border: 1px solid #2c1d3e;
     position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: radial-gradient(ellipse at 50% 45%, #2a0f3a 0%, #0a0610 70%), #0a0610;
   }
   .art::before {
-    content: ''; position: absolute; inset: 0;
-    background: radial-gradient(circle at 30% 20%, #8b3dff29, transparent 55%),
-                radial-gradient(circle at 75% 75%, #ff3ec81f, transparent 50%);
+    content: ''; position: absolute; inset: 0; opacity: .22;
+    background:
+      linear-gradient(#000 2px, transparent 2px) 0 0 / 100% 22px,
+      linear-gradient(90deg, #000 2px, transparent 2px) 0 0 / 52px 44px,
+      linear-gradient(90deg, #000 2px, transparent 2px) 26px 22px / 52px 44px;
+    -webkit-mask: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 80%);
   }
-  .art span { position: relative; font-size: 13px; color: #7c6f95; letter-spacing: .08em; }
+  .art::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 50% 42%, #d94dff38, transparent 60%);
+    animation: vagg 2.6s 1s forwards;
+  }
+  @keyframes vagg { 0% { opacity: 0 } 20% { opacity: .6 } 24% { opacity: .1 } 30% { opacity: .9 } 100% { opacity: 1 } }
+  .neon { position: relative; z-index: 1; font-family: "Bebas Neue", Oswald, "Arial Narrow", Impact, sans-serif; text-transform: uppercase; line-height: 1; }
+  .welcome {
+    font-size: 50px; letter-spacing: .06em; color: #ffd9ff; -webkit-text-stroke: 1px #ff6bf0;
+    text-shadow: 0 0 4px #fff, 0 0 10px #ff4fe6, 0 0 22px #d94dff, 0 0 42px #b52cff, 0 0 70px #8d24ee;
+    opacity: .08; animation: tand 2.4s .5s forwards, surr 6s 3.2s infinite;
+  }
+  .live {
+    font-size: 22px; letter-spacing: .18em; color: #d8eeff; -webkit-text-stroke: .6px #6fc4ff;
+    text-shadow: 0 0 3px #fff, 0 0 8px #3aa8ff, 0 0 18px #2a7dff, 0 0 34px #1e5bff;
+    opacity: .06; animation: tand 2s 1.4s forwards, surr 7s 4.1s infinite;
+  }
+  .live .vyra { color: #ffe0ff; -webkit-text-stroke: .6px #ff6bf0; text-shadow: 0 0 3px #fff, 0 0 9px #ff4fe6, 0 0 20px #d94dff, 0 0 38px #b52cff; }
+  @keyframes tand { 0% { opacity: .08 } 8% { opacity: 1 } 10% { opacity: .1 } 16% { opacity: .9 } 18% { opacity: .15 } 30% { opacity: 1 } 33% { opacity: .4 } 40%, 100% { opacity: 1 } }
+  @keyframes surr { 0%, 93%, 100% { filter: none } 94% { filter: brightness(.55) } 95% { filter: none } 96.5% { filter: brightness(.7) } }
+  .art .status { position: absolute; z-index: 1; bottom: 9px; font-size: 10px; letter-spacing: .12em; color: #7c6f95; }
+  @media (prefers-reduced-motion: reduce) { .welcome, .live, .art::after { animation: none; opacity: 1 } }
   .foot small { display: block; color: #6b6180; font-size: 10px; line-height: 1.5; }
   .bar { margin-top: 14px; height: 4px; border-radius: 3px; background: #1c1428; overflow: hidden; }
   .bar i {
@@ -61,7 +85,11 @@
       <div class="tag">Desktop App<span id="version"></span></div>
     </div>
   </div>
-  <div class="art"><span>STARTAR OVERLAY-STUDION …</span></div>
+  <div class="art">
+    <div class="neon welcome">Welcome</div>
+    <div class="neon live">to <span class="vyra">VYRA</span> LIVE</div>
+    <span class="status">STARTAR OVERLAY-STUDION …</span>
+  </div>
   <div class="foot">
     <div class="bar"><i></i></div>
     <small>© 2026 VYRA. Körs lokalt på din dator — inte anslutet till TikTok.</small>
