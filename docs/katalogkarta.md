@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `c373c155`
+Commit: `eeaa3c07`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -51,7 +51,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | GUARDIAN-EMBLEM | 2 | 2/2 | 2/2 | 2/2 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | GÅVOKAMPANJ · LJUS OCH RÖRELSE | 9 | 9/9 | 9/9 | 9/9 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | GÅVOKAMPANJ · EN GÅVA I FOKUS | 9 | 9/9 | 9/9 | 9/9 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| HJÄRTFONTÄN | 6 | 6/6 | 6/6 | 6/6 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| HJÄRTFONTÄN | 6 | 6/6 | 6/6 | 6/6 | 2026-12-06 | — |
 | MATCHENS MVP · 6 DESIGNER | 6 | 6/6 | 6/6 | 6/6 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | MATCHENS MVP · FIRANDE · 9 KOREOGRAFIER | 9 | 9/9 | 9/9 | 9/9 | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Matchpaket · videoeffekter · 9 paket | 9 | 9/9 | 0/9 ⚠️ | 9/9 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
@@ -193,13 +193,13 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 |---|---|---|---|---|---|
 | Fokus | `catalog:giftcampaign:fokus:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Fokus | `catalog:giftcampaign:fokus:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Klassisk | `catalog:giftcampaign:classic:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Klassisk | `catalog:giftcampaign:classic:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Gåvoflöde | `catalog:giftcampaign:flode:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Gåvoflöde | `catalog:giftcampaign:flode:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Gåvokarusell | `catalog:giftcampaign:karusell:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Guldrad | `catalog:giftcampaign:guldrad:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Neonraden | `catalog:giftcampaign:neonrad:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Klassisk | `catalog:giftcampaign:classic:landscape` | ✓ | ✓ | 2026-12-06 | — |
+| Klassisk | `catalog:giftcampaign:classic:portrait` | ✓ | ✓ | 2026-12-06 | — |
+| Gåvoflöde | `catalog:giftcampaign:flode:landscape` | ✓ | ✓ | 2026-12-06 | — |
+| Gåvoflöde | `catalog:giftcampaign:flode:portrait` | ✓ | ✓ | 2026-12-06 | — |
+| Gåvokarusell | `catalog:giftcampaign:karusell:landscape` | ✓ | ✓ | 2026-12-06 | — |
+| Guldrad | `catalog:giftcampaign:guldrad:landscape` | ✓ | ✓ | 2026-12-06 | — |
+| Neonraden | `catalog:giftcampaign:neonrad:landscape` | ✓ | ✓ | 2026-12-06 | — |
 
 ### GÅVOKAMPANJ · EN GÅVA I FOKUS
 
@@ -207,24 +207,24 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 |---|---|---|---|---|---|
 | Fokus | `catalog:giftcampaign:fokus:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Fokus | `catalog:giftcampaign:fokus:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Klassisk | `catalog:giftcampaign:classic:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Klassisk | `catalog:giftcampaign:classic:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Gåvoflöde | `catalog:giftcampaign:flode:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Gåvoflöde | `catalog:giftcampaign:flode:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Gåvokarusell | `catalog:giftcampaign:karusell:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Guldrad | `catalog:giftcampaign:guldrad:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Neonraden | `catalog:giftcampaign:neonrad:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Klassisk | `catalog:giftcampaign:classic:landscape` | ✓ | ✓ | 2026-12-06 | — |
+| Klassisk | `catalog:giftcampaign:classic:portrait` | ✓ | ✓ | 2026-12-06 | — |
+| Gåvoflöde | `catalog:giftcampaign:flode:landscape` | ✓ | ✓ | 2026-12-06 | — |
+| Gåvoflöde | `catalog:giftcampaign:flode:portrait` | ✓ | ✓ | 2026-12-06 | — |
+| Gåvokarusell | `catalog:giftcampaign:karusell:landscape` | ✓ | ✓ | 2026-12-06 | — |
+| Guldrad | `catalog:giftcampaign:guldrad:landscape` | ✓ | ✓ | 2026-12-06 | — |
+| Neonraden | `catalog:giftcampaign:neonrad:landscape` | ✓ | ✓ | 2026-12-06 | — |
 
 ### HJÄRTFONTÄN
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Hjärtfontän | `catalog:likefountain` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Hjärtfontän · Glansigt glas | `catalog:likefountain:portal:modell:glass` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Hjärtfontän · Neonkontur | `catalog:likefountain:portal:modell:neon` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Hjärtfontän · Seriehjärta | `catalog:likefountain:portal:modell:comic` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Hjärtfontän · Tvåtonat hjärta | `catalog:likefountain:portal:modell:split` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Hjärtfontän · Kromhjärta | `catalog:likefountain:portal:modell:chrome` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Hjärtfontän | `catalog:likefountain` | ✓ | ✓ | 2026-12-06 | — |
+| Hjärtfontän · Glansigt glas | `catalog:likefountain:portal:modell:glass` | ✓ | ✓ | 2026-12-06 | — |
+| Hjärtfontän · Neonkontur | `catalog:likefountain:portal:modell:neon` | ✓ | ✓ | 2026-12-06 | — |
+| Hjärtfontän · Seriehjärta | `catalog:likefountain:portal:modell:comic` | ✓ | ✓ | 2026-12-06 | — |
+| Hjärtfontän · Tvåtonat hjärta | `catalog:likefountain:portal:modell:split` | ✓ | ✓ | 2026-12-06 | — |
+| Hjärtfontän · Kromhjärta | `catalog:likefountain:portal:modell:chrome` | ✓ | ✓ | 2026-12-06 | — |
 
 ### MATCHENS MVP · 6 DESIGNER
 
