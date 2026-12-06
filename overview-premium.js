@@ -123,16 +123,33 @@ function hemFlode() {
 
 window.hemFlodeHtml = hemFlode;
 
+// NYTT SOM LEVANDE WIDGETAR (David 2026-12-06: "widget där nere ska de inte vara bild, de ska vara
+// fungerande"). Nyheter med `demo` (studio-meny.js NYTT) visas i en ram med demoläget
+// (studio.html?overlay=1&demo=1&nytt=1, vyra-demo.js VISNINGAR): widgeten körs på riktigt och får
+// händelser i en lugn takt. Ramen visar en nyhet i taget; listan bredvid väljer vilken, och utan
+// klick går Hem vidare till nästa nyhet med jämna mellanrum (studio-natt.js). Vilken nyhet som
+// visas står i window.VyraHemNytt, så att en omritning av Hem behåller den.
+const hemNyttDatum = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }).replace('.', '') } catch (_) { return d } };
+window.hemNyttDatum = hemNyttDatum;
+function hemNyttLista() {
+  const nytt = (window.VyraMeny && Array.isArray(window.VyraMeny.NYTT)) ? window.VyraMeny.NYTT : [];
+  return nytt.filter(n => n && n.demo).slice(0, 3);
+}
+window.hemNyttLista = hemNyttLista;
+
 function hemNytt() {
-  const lista = (window.VyraMeny && Array.isArray(window.VyraMeny.NYTT)) ? window.VyraMeny.NYTT.filter(n => n && n.bild).slice(0, 3) : [];
+  const lista = hemNyttLista();
   if (!lista.length) return '';
-  const [forsta, ...resten] = lista;
-  const datum = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }).replace('.', '') } catch (_) { return d } };
+  const val = window.VyraHemNytt = window.VyraHemNytt || { i: 0 };
+  const i = Math.min(Math.max(0, val.i | 0), lista.length - 1);
+  const visad = lista[i];
   return `<section class="hem-nytt" aria-labelledby="hemNyttRubrik">
-    <div class="hem-nytt-bild"><img src="${hemEsc(forsta.bild)}" alt="${hemEsc(forsta.namn)}" loading="lazy" decoding="async"></div>
-    <div class="hem-nytt-text"><span class="hem-etikett">Nytt · ${hemEsc(datum(forsta.datum))}</span><h3 id="hemNyttRubrik">${hemEsc(forsta.namn)}</h3><p>${hemEsc(forsta.text)}</p>
+    <div class="hem-nytt-bild hem-nytt-levande" data-hem-nytt-skarm>
+      <iframe data-hem-nytt-ram data-src="studio.html?overlay=1&amp;demo=1&amp;nytt=1" data-visa="${hemEsc(visad.demo)}" title="Exempel på VYRA:s widgetar" tabindex="-1"></iframe>
+      <span class="hem-nytt-live" aria-hidden="true">LIVE-EXEMPEL</span></div>
+    <div class="hem-nytt-text"><span class="hem-etikett" data-hem-nytt-datum>Nytt · ${hemEsc(hemNyttDatum(visad.datum))}</span><h3 id="hemNyttRubrik" data-hem-nytt-namn>${hemEsc(visad.namn)}</h3><p data-hem-nytt-besk>${hemEsc(visad.text)}</p>
       <button type="button" class="hem-knapp" data-hem-nytt>Läs allt nytt</button></div>
-    <ul class="hem-nytt-fler">${resten.map(n => `<li><img src="${hemEsc(n.bild)}" alt="" loading="lazy" decoding="async"><span><b>${hemEsc(n.namn)}</b><small>${hemEsc(datum(n.datum))}</small></span></li>`).join('')}</ul>
+    <ul class="hem-nytt-fler">${lista.map((n, k) => `<li><button type="button" data-hem-nytt-val="${k}" aria-pressed="${k === i}"><span class="hem-nytt-prick" aria-hidden="true"></span><span><b>${hemEsc(n.namn)}</b><small>${hemEsc(hemNyttDatum(n.datum))}</small></span></button></li>`).join('')}</ul>
   </section>`;
 }
 
