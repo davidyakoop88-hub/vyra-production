@@ -145,7 +145,7 @@ function hemNytt() {
   const visad = lista[i];
   return `<section class="hem-nytt" aria-labelledby="hemNyttRubrik">
     <div class="hem-nytt-bild hem-nytt-levande" data-hem-nytt-skarm>
-      <iframe data-hem-nytt-ram data-src="studio.html?overlay=1&amp;demo=1&amp;nytt=1" data-visa="${hemEsc(visad.demo)}" title="${hemEsc(visad.namn)} i demoläge" tabindex="-1"></iframe>
+      <iframe data-hem-nytt-ram data-src="studio.html?overlay=1&amp;demo=1&amp;nytt=1" data-visa="${hemEsc(visad.demo)}" title="Exempel på VYRA:s widgetar" tabindex="-1"></iframe>
       <span class="hem-nytt-live" aria-hidden="true">LIVE-EXEMPEL</span></div>
     <div class="hem-nytt-text"><span class="hem-etikett" data-hem-nytt-datum>Nytt · ${hemEsc(hemNyttDatum(visad.datum))}</span><h3 id="hemNyttRubrik" data-hem-nytt-namn>${hemEsc(visad.namn)}</h3><p data-hem-nytt-besk>${hemEsc(visad.text)}</p>
       <button type="button" class="hem-knapp" data-hem-nytt>Läs allt nytt</button></div>

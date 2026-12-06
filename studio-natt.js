@@ -287,9 +287,24 @@
     ram.style.height = DUK_H + 'px';
     ram.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) scale(' + s.toFixed(4) + ')';
   }
+  // Ramen laddas först när minst halva rutan syns: en andra demo laddas bara för den som tittar.
+  let nyttSyn = null;
   function nytt() {
     const ram = nyttRam();
     if (!ram || ram.dataset.laddad) return;
+    if (window.IntersectionObserver && !ram.dataset.syns) {
+      if (nyttSyn && nyttSyn.ram === ram) return;
+      if (nyttSyn) nyttSyn.obs.disconnect();
+      const obs = new IntersectionObserver(e => {
+        if (!e.some(x => x.isIntersecting && x.intersectionRatio >= 0.5)) return;
+        obs.disconnect(); nyttSyn = null;
+        ram.dataset.syns = '1';
+        nytt();
+      }, { threshold: [0, 0.5] });
+      obs.observe(ram.parentElement);
+      nyttSyn = { ram, obs };
+      return;
+    }
     if (!FLYTTA) {
       clearTimeout(nyttLaddTimer);
       nyttLaddTimer = setTimeout(() => { if (ram.isConnected) laddaNytt(ram); }, 400);
@@ -316,7 +331,6 @@
     const sek = ram.closest('.hem-nytt');
     nyttVad = n.demo; nyttRuta = HELA_DUKEN;
     skalaNytt();
-    ram.title = n.namn + ' i demoläge';
     if (sek) {
       const satt = (sel, text) => { const el = sek.querySelector(sel); if (el) el.textContent = text; };
       satt('[data-hem-nytt-namn]', n.namn);

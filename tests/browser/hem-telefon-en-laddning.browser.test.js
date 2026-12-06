@@ -42,6 +42,8 @@ test('Hem laddar demotelefonen en gång per besök och hämtar videon högst tv�
   try {
     await page.goto(`${rigg.bas}/studio.html`, { waitUntil: 'load', timeout: 90000 });
     await telefonenLever(page);
+    // Ramen i Nytt laddas först när den syns (studio-natt.js nytt()).
+    await page.evaluate(() => document.querySelector('#view .hem-nytt').scrollIntoView({ block: 'center' }));
     // Startens omritningar är klara efter ett par sekunder; vänta ut dem med marginal.
     await page.waitForTimeout(4000);
     assert.equal(await page.evaluate(() => !!window.VyraNatt), true, 'kontrollmätning: studio-natt.js ska vara laddad');

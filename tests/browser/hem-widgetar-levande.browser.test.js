@@ -53,6 +53,8 @@ test('Hem-telefonen visar widgetarna en i taget, och Nytt kör levande widgetar'
 
     // ---- 2. Nytt: levande widgetar, ingen bild ----
     assert.equal(await page.$$eval('#view .hem-nytt img', l => l.length), 0, 'Nytt ska inte visa bilder');
+    // Ramen laddas först när den syns.
+    await page.evaluate(() => document.querySelector('#view .hem-nytt').scrollIntoView({ block: 'center' }));
     const nyttWidget = () => page.evaluate(() => {
       const f = document.querySelector('#view [data-hem-nytt-ram]');
       const D = f && f.contentWindow && f.contentWindow.VyraDemo;
