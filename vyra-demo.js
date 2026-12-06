@@ -299,12 +299,79 @@
     },
     // Guardian ritar en grå siluett när händelsen saknar bild, medan de andra widgetarna faller
     // tillbaka på avatar 1. I telefonen får elin avatar 1 som alla andra (trettonde varvet).
+    // En ny följare (följarmålet i spellayouten).
+    folj: function (d) { ingest(Object.assign(person(d.namn || 'noah'), { type: 'follow' })); },
     guardian: function (d) { ingest(Object.assign(person(d.namn || 'elin'), { type: 'guardian', profileImage: AVATAR_1 })); }
   };
   function spela(lista) {
     (Array.isArray(lista) ? lista : []).forEach(function (h) {
       if (Array.isArray(h) && SLAG[h[0]]) SLAG[h[0]](h[1] || {});
     });
+  }
+
+  // NYTT PÅ HEM (David 2026-12-06: "widget där nere ska de inte vara bild, de ska vara fungerande").
+  // Studions Hem visade nyheterna (Like Fountain, Gift Campaign, Gaming overlay) som stillbilder. Nu
+  // står nyheten levande i en ram: studio.html?overlay=1&demo=1&nytt=1 börjar tom, och Hem skickar
+  // { vyraDemo: 'visa', vad } för den nyhet som ska synas. Demon bygger nyhetens widgetar ur katalogen
+  // (samma nycklar som studion) och låter händelser droppa in i en lugn takt, genom samma ingest som
+  // telefonens steg. Placeringen är i overlayns koordinater (432 × 768). När widgetarna ritats mäter
+  // demon ytan de tar och skickar den till Hem ({ vyraDemoRuta: [x, y, b, h] }), som zoomar in på den.
+  var VISNINGAR = {
+    likefountain: {
+      // En tittare som trycker många gånger i rad ger fler hjärtan (like-fountain-portal.js hjartanFor).
+      layout: [['nytt', 'catalog:likefountain:portal:modell:neon', { fountainPerLike: 10 }]],
+      takt: 380,
+      h: function (n) { var namn = ['mira', 'sara', 'leo', 'noah', 'elin'][n % 5]; return [['likes', { lista: [[namn, 12 + (n % 5) * 6]] }]]; }
+    },
+    giftcampaign: {
+      layout: [['nytt', 'catalog:giftcampaign:karusell:landscape', { y: 300 }]],
+      takt: 2200,
+      h: function (n) { var g = ['Rose', 'Galaxy', 'Rose', 'Lion'][n % 4]; return [['gava', { namn: ['sara', 'leo', 'mira', 'noah'][n % 4], gava: g, antal: g === 'Rose' ? 5 : 1 }]]; }
+    },
+    gaming: {
+      layout: ['bakgrund', 'kameraram', 'spelram', 'lista', 'gifter', 'mal', 'kampanj4'].map(function (del) {
+        return ['spel-' + del, 'catalog:spellayout:fortnite:' + del, {}];
+      }),
+      takt: 1400,
+      h: function (n) {
+        var namn = ['mira', 'sara', 'leo', 'noah', 'elin'][n % 5];
+        if (n % 3 === 2) return [['gava', { namn: namn, gava: n % 6 === 5 ? 'Galaxy' : 'Rose', antal: 1 + (n % 4) }]];
+        if (n % 3 === 1) return [['folj', { namn: namn }]];
+        return [['likes', { lista: [[namn, 10 + n * 3]] }]];
+      }
+    }
+  };
+  var visaTimer = null, visaVad = null;
+  function visa(vad) {
+    var v = VISNINGAR[vad];
+    clearInterval(visaTimer); visaTimer = null;
+    if (!v) return;
+    visaVad = vad;
+    fokus(null);
+    root.dispatchEvent(new CustomEvent('vyra-session-ended', { detail: { orsak: 'demo' } }));
+    state.widgets = v.layout.map(skapa);
+    if (root.VyraDemo) root.VyraDemo.widgets = state.widgets;
+    root.dispatchEvent(new CustomEvent('vyra-live-session', { detail: { event: 'live:start', at: Date.now() } }));
+    root.render();
+    var n = 0;
+    var droppa = function () { if (visaVad === vad) spela(v.h(n++)); };
+    // Några händelser direkt, så att nyheten inte står tom (overlay-aktivering.js visar en widget först
+    // när den fått sin första händelse), sedan en i taget.
+    root.setTimeout(function () { droppa(); droppa(); droppa(); }, 350);
+    visaTimer = root.setInterval(droppa, v.takt);
+    // Widgetarna syns först efter sin första händelse, och firanden växer en stund; mät två gånger.
+    [900, 2200].forEach(function (ms) { root.setTimeout(function () { if (visaVad === vad) ruta(vad); }, ms); });
+  }
+  function ruta(vad) {
+    var k = root.innerWidth / 432, r = null;
+    root.document.querySelectorAll('.canvas > .widget').forEach(function (el) {
+      if (!syns(el)) return;
+      var b = el.getBoundingClientRect();
+      r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom };
+    });
+    if (!r || !root.parent || root.parent === root) return;
+    var luft = 12;
+    root.parent.postMessage({ vyraDemoRuta: [r.l / k - luft, r.t / k - luft, (r.r - r.l) / k + 2 * luft, (r.b - r.t) / k + 2 * luft].map(Math.round), vad: vad }, root.location.origin);
   }
 
   var HANDELSER = {
@@ -347,7 +414,9 @@
     },
     // Fler händelser i samma steg (likes som räknar upp, en streak som växer).
     handelser: function (d) { spela(d.lista); },
-    fokus: function (d) { fokus(d.widget || null); }
+    fokus: function (d) { fokus(d.widget || null); },
+    // En nyhet på studions Hem (VISNINGAR ovan).
+    visa: function (d) { visa(d.vad); }
   };
 
   // Demons egen stil, bara i den här ramen (overlay=1&demo=1). Den riktiga widgetens utseende i en
@@ -431,7 +500,8 @@
   function starta() {
     root.toast = function () {};
     tyst();
-    var widgets = LAYOUT.map(skapa);
+    // nytt=1: ramen på studions Hem som visar en nyhet. Den börjar tom och får sina widgetar av 'visa'.
+    var widgets = /[?&]nytt=1(&|$)/.test(root.location.search) ? [] : LAYOUT.map(skapa);
     // `state` är studions egen (const i studio.js). I demoläget finns ingen sparad layout att ta
     // hänsyn till — lagringen är tom och i minnet.
     state.widgets = widgets;

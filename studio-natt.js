@@ -91,6 +91,7 @@
     const gammalFlode = vy.querySelector('.hem-rutnat [data-hem-flode]');
     if (gammalFlode && gammalFlode.closest('.hem-panel')) gammalFlode.closest('.hem-panel').remove();
     telefon();
+    nytt();
   }
 
   // EN LADDNING PER BESÖK PÅ HEM (2026-12-03). Studions render() bygger om hela #view, och när
@@ -123,24 +124,29 @@
     if (skarmObs) { skarmObs.disconnect(); skarmObs = null; }
     skarm.remove();
   }
+  // Samma sak för ramen med nyheten i Nytt: den behåller sin sida genom omritningarna.
   function behallTelefonGenomRender() {
     if (!FLYTTA || typeof render !== 'function' || render.vyraNattTelefon) return;
     const tidigare = render;
+    const RAMAR = [['[data-hem-ram]', slappTelefon], ['[data-hem-nytt-ram]', slappNytt]];
     const ny = function () {
-      const ram = document.querySelector('#view [data-hem-ram][data-laddad]');
-      let skarm = ram && ram.parentElement, src = ram && ram.dataset.src;
-      if (skarm) { try { parkera().moveBefore(skarm, null); } catch (_) { skarm = null; } }
+      const parkerade = RAMAR.map(([sel, slapp]) => {
+        const ram = document.querySelector('#view ' + sel + '[data-laddad]');
+        let skarm = ram && ram.parentElement;
+        if (skarm) { try { parkera().moveBefore(skarm, null); } catch (_) { skarm = null; } }
+        return skarm ? { sel, slapp, skarm, src: ram.dataset.src } : null;
+      }).filter(Boolean);
       try { return tidigare.apply(this, arguments); }
       finally {
-        if (skarm) {
-          const plats = document.querySelector('#view [data-hem-ram]:not([data-laddad])');
+        parkerade.forEach(({ sel, slapp, skarm, src }) => {
+          const plats = document.querySelector('#view ' + sel + ':not([data-laddad])');
           const nySkarm = plats && plats.dataset.src === src ? plats.parentElement : null;
           let insatt = false;
           if (nySkarm && nySkarm.parentElement) {
             try { nySkarm.parentElement.moveBefore(skarm, nySkarm); nySkarm.remove(); insatt = true; } catch (_) {}
           }
-          if (!insatt) slappTelefon(skarm);
-        }
+          if (!insatt) slapp(skarm);
+        });
       }
     };
     ny.vyraNattTelefon = true;
@@ -180,37 +186,172 @@
     if (skarmObs) skarmObs.observe(skarm);
     ram.src = ram.dataset.src;
   }
-  // Demon ritar sina widgetar tomma tills något händer. Tre provgåvor när den är redo, så att
-  // exemplet visar vad widgetarna gör — samma demo och samma händelser som startsidans telefon.
-  // De går bara in i iframens minne (demoläget stänger lagring och nätverk).
+  // EN WIDGET I TAGET (David 2026-12-06: "mobilen där uppe ska visa våra widgetar en och en, men nu
+  // visar den bara Top Gift"). Telefonen skickade tre gåvor utan att välja widget, så bara Top Gift
+  // och diamantmålet fick något att visa. Nu går den igenom samma widgetar, i samma ordning och med
+  // samma händelser som startsidans telefon (landing-telefon.js STEG): demon nollställer, låter
+  // stegets händelser gå in och visar BARA den widget som är i fokus (vyra-demo.js `live`).
+  // Händelserna går bara in i iframens minne (demoläget stänger lagring och nätverk).
   //
-  // Telefonens översta rad (@dinkanal, LIVE) som i startsidans telefon (granskningen 2026-12-03,
-  // nionde varvet). Den syns först när demon svarat att den första gåvan är ritad ({ vyraDemoLive }):
-  // telefonen säger aldrig LIVE med en tom overlay.
+  // Telefonens översta rad (@dinkanal, LIVE) syns först när demon svarat att stegets widget syns
+  // ({ vyraDemoLive }): telefonen säger aldrig LIVE med en tom overlay. Varje steg får en rad i
+  // chatten längst ner, som i startsidans telefon (granskningen 2026-12-03, sjätte varvet).
+  // Tiderna låter varje firande och klipp spela klart (samma som startsidans HERO_TIDER).
+  let matchNr = 0;
+  const HEM_STEG = [
+    { widget: 'toplike', tid: 6200, rad: ['mira', 'tryckte 480 likes'],
+      h: () => [['likes', { lista: [['mira', 480], ['sara', 420], ['leo', 380]] }]] },
+    { widget: 'topgift', tid: 7000, rad: ['sara', 'skickade Lion'],
+      h: () => [['gava', { namn: 'sara', gava: 'Lion' }]] },
+    { widget: 'streak', tid: 4800, rad: ['leo', 'skickade Rose ×18'],
+      h: () => [['gava', { namn: 'leo', gava: 'Rose', antal: 6 }]],
+      // Streaken växer medan steget står: 6 → 10 → 14 → 18.
+      sedan: skicka => [10, 14, 18].forEach((x, i) => skicka({ vyraDemo: 'handelser', lista: [['gava', { namn: 'leo', gava: 'Rose', antal: x }]] }, 700 * (i + 1))) },
+    { widget: 'paket', tid: 7000, rad: [null, 'Matchen har börjat'],
+      h: () => [['battle', { status: 'start', id: 'hem-match-' + (++matchNr) }]] },
+    { widget: 'mvp', tid: 7600, rad: ['leo', 'blev matchens MVP'],
+      h: () => { const id = 'hem-match-' + (++matchNr); return [['battle', { status: 'start', id, kvar: 20 }], ['gava', { namn: 'leo', gava: 'Galaxy', antal: 3 }],
+        ['gava', { namn: 'sara', gava: 'Rose', antal: 5 }], ['battle', { status: 'end', id, oss: 3005, dem: 1860 }]]; } },
+    { widget: 'fl50', tid: 5000, rad: ['noah', 'nådde nivå 50 i fanklubben'], h: () => [['fl50', { namn: 'noah' }]] },
+    { widget: 'gifter', tid: 7400, rad: ['leo', 'gick upp en gåvonivå'], h: () => [['gifter', { namn: 'leo', niva: 25 }]] },
+    { widget: 'fan', tid: 7800, rad: ['mira', 'gick upp en fanklubbsnivå'], h: () => [['fan', { namn: 'mira', niva: 12 }]] },
+    { widget: 'guardian', tid: 7400, rad: ['elin', 'kom in som din Beskyddare'], h: () => [['guardian', { namn: 'elin' }]] }
+  ];
+  const HEM_CHATT_MAX = 4;
+  let slingaTimers = [], slingaNr = 0, vantarSvar = null;
+  function stoppaSlinga() { slingaTimers.forEach(clearTimeout); slingaTimers = []; vantarSvar = null; }
+  function chattrad(vem, text) {
+    const ul = document.querySelector('#view [data-hem-chatt]'); if (!ul) return;
+    const li = document.createElement('li');
+    if (vem) { const b = document.createElement('b'); b.textContent = '@' + vem; li.append(b, document.createTextNode(' ')); }
+    li.append(document.createTextNode(text));
+    ul.append(li);
+    while (ul.children.length > HEM_CHATT_MAX) ul.firstElementChild.remove();
+  }
+  function hemSteg(ram, i) {
+    const steg = HEM_STEG[i % HEM_STEG.length];
+    const vid = (ms, f) => slingaTimers.push(setTimeout(() => { if (ram.isConnected) f(); }, ms));
+    const skicka = (m, ms) => vid(ms || 0, () => ram.contentWindow.postMessage(m, location.origin));
+    const id = ++slingaNr;
+    vantarSvar = { id, steg, skicka };
+    skicka({ vyraDemo: 'live', id, widget: steg.widget, handelser: steg.h() });
+    // Lugn rörelse: första widgeten (Top Like) läggs dit en gång och står stilla.
+    if (LUGN) return;
+    vid(steg.tid, () => hemSteg(ram, i + 1));
+  }
+  const LUGN = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   addEventListener('message', e => {
     const ram = document.querySelector('#view [data-hem-ram]');
     if (!ram || e.origin !== location.origin || e.source !== ram.contentWindow || !e.data) return;
     if (e.data.vyraDemoLive) {
       const topp = document.querySelector('#view [data-hem-topp]'); if (topp) topp.hidden = false;
+      const v = vantarSvar;
+      if (v && v.id === e.data.vyraDemoLive) {
+        vantarSvar = null;
+        if (v.steg.rad) chattrad(v.steg.rad[0], v.steg.rad[1]);
+        if (v.steg.sedan) v.steg.sedan(v.skicka);
+      }
       return;
     }
     if (!e.data.vyraDemoRedo) return;
-    // Telefonens nedre del var tom och svart (granskningen 2026-12-03, sjätte varvet). Varje gåva får
-    // en rad i en chatt längst ner, som i startsidans telefon.
-    const chattrad = d => {
-      const ul = document.querySelector('#view [data-hem-chatt]'); if (!ul) return;
-      const li = document.createElement('li'), b = document.createElement('b');
-      b.textContent = '@' + d.namn;
-      li.append(b, document.createTextNode(' skickade ' + d.gava + (d.antal > 1 ? ' ×' + d.antal : '')));
-      ul.append(li);
-    };
-    const skicka = (d, ms) => setTimeout(() => { if (ram.isConnected) { ram.contentWindow.postMessage(Object.assign({ vyraDemo: 'gava' }, d), location.origin); chattrad(d); } }, ms);
-    // Samma tre gåvor som startsidans stillbild: topplistan 29 999 + 3 000 + 1 000 och diamantmålet
-    // (som börjar på 0 i demon) 33 999 — siffrorna går ihop.
-    // Den första gåvan gör telefonen live ('live' i vyra-demo.js: nollställ och gåva i samma steg).
-    setTimeout(() => { if (ram.isConnected) { ram.contentWindow.postMessage({ vyraDemo: 'live', id: 1, gavor: [{ namn: 'sara', gava: 'Lion', antal: 1 }] }, location.origin); chattrad({ namn: 'sara', gava: 'Lion', antal: 1 }); } }, 300);
-    skicka({ namn: 'leo', gava: 'Galaxy', antal: 3 }, 1400);
-    skicka({ namn: 'mira', gava: 'Galaxy', antal: 1 }, 2600);
+    // Demon är redo (första gången, eller efter att ramen laddats om): slingan börjar om från Top Like.
+    stoppaSlinga();
+    hemSteg(ram, 0);
+  });
+
+  // NYTT SOM LEVANDE WIDGETAR (David 2026-12-06: "widget där nere ska de inte vara bild, de ska vara
+  // fungerande"). Ramen i Nytt kör demoläget med nytt=1 (vyra-demo.js VISNINGAR) och visar en nyhet i
+  // taget: Hem säger vilken med { vyraDemo: 'visa', vad }, och demon låter händelser droppa in. Listan
+  // bredvid väljer nyhet; utan klick går Hem vidare var 9:e sekund. EN ram för alla nyheter, laddad en
+  // gång per besök på Hem (som telefonen): att byta nyhet laddar inte om den.
+  //
+  // Duken är 432 × 768 (9:16). Ramen ritas i den storleken och skalas så att ytan nyhetens widgetar tar
+  // fyller rutan: demon mäter ytan och skickar den ({ vyraDemoRuta: [x, y, b, h] }). Tills den kommit
+  // visas hela duken.
+  const NYTT_BYT = 9000, DUK_B = 432, DUK_H = 768;
+  const HELA_DUKEN = [0, 0, 432, 768], NYTT_MAX_ZOOM = 2.2;
+  let nyttObs = null, nyttTimer = 0, nyttLaddTimer = 0, nyttRuta = HELA_DUKEN, nyttVad = null;
+  const nyttRam = () => document.querySelector('#view [data-hem-nytt-ram]');
+  function slappNytt(skarm) {
+    if (nyttObs) { nyttObs.disconnect(); nyttObs = null; }
+    clearInterval(nyttTimer); nyttTimer = 0;
+    skarm.remove();
+  }
+  function skalaNytt() {
+    const ram = nyttRam(), skarm = ram && ram.parentElement;
+    if (!skarm || !skarm.clientWidth) return;
+    const W = skarm.clientWidth, H = skarm.clientHeight, [rx, ry, rb, rh] = nyttRuta;
+    const s = Math.min(NYTT_MAX_ZOOM, W / rb, H / rh);
+    const x = (W - rb * s) / 2 - rx * s, y = (H - rh * s) / 2 - ry * s;
+    ram.style.width = DUK_B + 'px';
+    ram.style.height = DUK_H + 'px';
+    ram.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) scale(' + s.toFixed(4) + ')';
+  }
+  function nytt() {
+    const ram = nyttRam();
+    if (!ram || ram.dataset.laddad) return;
+    if (!FLYTTA) {
+      clearTimeout(nyttLaddTimer);
+      nyttLaddTimer = setTimeout(() => { if (ram.isConnected) laddaNytt(ram); }, 400);
+      return;
+    }
+    laddaNytt(ram);
+  }
+  function laddaNytt(ram) {
+    if (ram.dataset.laddad) return;
+    ram.dataset.laddad = '1';
+    skalaNytt();
+    if (nyttObs) nyttObs.disconnect();
+    nyttObs = window.ResizeObserver ? new ResizeObserver(skalaNytt) : null;
+    if (nyttObs) nyttObs.observe(ram.parentElement);
+    ram.src = ram.dataset.src;
+  }
+  function visaNytt(i) {
+    const lista = typeof window.hemNyttLista === 'function' ? window.hemNyttLista() : [];
+    const ram = nyttRam();
+    if (!lista.length || !ram) return;
+    i = ((i % lista.length) + lista.length) % lista.length;
+    const n = lista[i];
+    window.VyraHemNytt = { i };
+    const sek = ram.closest('.hem-nytt');
+    nyttVad = n.demo; nyttRuta = HELA_DUKEN;
+    skalaNytt();
+    ram.title = n.namn + ' i demoläge';
+    if (sek) {
+      const satt = (sel, text) => { const el = sek.querySelector(sel); if (el) el.textContent = text; };
+      satt('[data-hem-nytt-namn]', n.namn);
+      satt('[data-hem-nytt-besk]', n.text);
+      satt('[data-hem-nytt-datum]', 'Nytt · ' + (window.hemNyttDatum ? window.hemNyttDatum(n.datum) : n.datum));
+      sek.querySelectorAll('[data-hem-nytt-val]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.hemNyttVal === i)));
+    }
+    if (ram.contentWindow) ram.contentWindow.postMessage({ vyraDemo: 'visa', vad: n.demo }, location.origin);
+  }
+  function nyttVidare() {
+    clearInterval(nyttTimer); nyttTimer = 0;
+    if (LUGN) return;
+    nyttTimer = setInterval(() => {
+      if (!nyttRam()) { clearInterval(nyttTimer); nyttTimer = 0; return; }
+      visaNytt(((window.VyraHemNytt && window.VyraHemNytt.i) | 0) + 1);
+    }, NYTT_BYT);
+  }
+  addEventListener('message', e => {
+    const ram = nyttRam();
+    if (!ram || e.origin !== location.origin || e.source !== ram.contentWindow || !e.data) return;
+    const r = e.data.vyraDemoRuta;
+    if (Array.isArray(r) && r.length === 4 && r.every(Number.isFinite) && r[2] > 0 && r[3] > 0) {
+      if (e.data.vad === nyttVad) { nyttRuta = r; skalaNytt(); }
+      return;
+    }
+    if (!e.data.vyraDemoRedo) return;
+    visaNytt((window.VyraHemNytt && window.VyraHemNytt.i) | 0);
+    nyttVidare();
+  });
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('#view [data-hem-nytt-val]') : null;
+    if (!b) return;
+    e.preventDefault();
+    visaNytt(+b.dataset.hemNyttVal);
+    nyttVidare();
   });
 
   function flode() {
@@ -347,6 +488,7 @@
     lagesrad();
     profilbokstav();
     telefon();
+    nytt();
     if (SMAL.matches) { flikrad(); markeraFlik(); }
   }
   function start() {

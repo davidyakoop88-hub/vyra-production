@@ -305,12 +305,19 @@ html:not(.overlay-output) .hem-nytt {
 }
 html:not(.overlay-output) .hem-nytt-bild { border-radius: var(--natt-radie-md); overflow: hidden; aspect-ratio: 4 / 3; background: #120e15; }
 html:not(.overlay-output) .hem-nytt-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Nytt som levande widget (studio-natt.js skalaNytt): duken 432 × 768 skalas in i rutan. */
+html:not(.overlay-output) .hem-nytt-levande { position: relative; aspect-ratio: 4 / 5; background: radial-gradient(ellipse at 50% 40%, var(--natt-yta-3) 0, #120e15 70%); }
+html:not(.overlay-output) .hem-nytt-levande iframe { position: absolute; left: 0; top: 0; width: 432px; height: 768px; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; color-scheme: normal; }
+html:not(.overlay-output) .hem-nytt-live { position: absolute; left: 10px; top: 10px; z-index: 1; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #fff; background: rgba(0, 0, 0, .55); padding: 3px 8px; border-radius: 999px; }
 html:not(.overlay-output) .hem-etikett { font-size: 13px; font-weight: 650; letter-spacing: 0; color: var(--natt-neon-ljus); }
 html:not(.overlay-output) #view .hem-nytt h3 { margin: 8px 0 8px; font-size: 38px; font-weight: 660; line-height: .98; letter-spacing: -.03em; color: var(--natt-text); }
 html:not(.overlay-output) .hem-nytt p { margin: 0 0 18px; color: var(--natt-dov); font-size: 15px; line-height: 1.5; max-width: 420px; }
 html:not(.overlay-output) .hem-nytt-fler { list-style: none; margin: 0; padding: 0 0 0 24px; border-left: 1px solid var(--natt-kant); display: flex; flex-direction: column; gap: 12px; }
-html:not(.overlay-output) .hem-nytt-fler li { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
-html:not(.overlay-output) .hem-nytt-fler img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: #120e15; }
+html:not(.overlay-output) .hem-nytt-fler button { display: grid; grid-template-columns: 14px 1fr; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s ease; }
+html:not(.overlay-output) .hem-nytt-fler button:hover { background: rgba(255, 255, 255, .05); }
+html:not(.overlay-output) .hem-nytt-fler button[aria-pressed="true"] { background: rgba(255, 255, 255, .08); }
+html:not(.overlay-output) .hem-nytt-prick { width: 8px; height: 8px; border-radius: 50%; justify-self: center; background: var(--natt-kant); transition: background .2s ease, box-shadow .2s ease; }
+html:not(.overlay-output) .hem-nytt-fler button[aria-pressed="true"] .hem-nytt-prick { background: var(--natt-neon); box-shadow: 0 0 10px var(--natt-neon); }
 html:not(.overlay-output) .hem-nytt-fler b { display: block; font-weight: 620; font-size: 14.5px; }
 html:not(.overlay-output) .hem-nytt-fler small { font-size: 12.5px; color: var(--natt-svag); }
 

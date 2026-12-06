@@ -86,12 +86,13 @@
   // Nytt i VYRA. Datumen är commitdatumen i git log (verifierade 2026-12-02):
   //   604a82d6 2026-11-30 Like Fountain: fem hjärtmodeller          a93c99fa 2026-11-29 Gift Campaign
   //   550fa172 2026-12-02 TTS Chat: röster för det valda språket    74bd70a3 2026-12-02 Gaming-temana
+  // `demo` är nyhetens levande exempel på Hem (vyra-demo.js VISNINGAR).
   // En ny post får ett nytt id. Siffran räknar poster vars id inte finns i den sparade listan.
   const NYTT = [
     { id: '2026-12-02-tts-sprak', datum: '2026-12-02', namn: 'TTS Chat', text: 'Röstlistan visar bara röster för språket du valt.', mal: { extra: 'ttsChat' }, post: 'ttsChat' },
-    { id: '2026-12-02-gaming-namn', datum: '2026-12-02', namn: 'Gaming overlay', text: 'Ett tema klär hela skärmen: kameraram överst, spelet under och dina widgetar i samma stil.', mal: { extra: 'gaming' }, post: 'gaming', bild: 'assets/spellayout/fortnite/forhandsvisning.webp' },
-    { id: '2026-11-30-likefountain', datum: '2026-11-30', namn: 'Like Fountain', text: 'Fem utseenden, och varje tittare får en egen bana och färg.', post: 'w-likefountain', bild: 'assets/galleri/likefontan-neon.webp' },
-    { id: '2026-11-29-giftcampaign', datum: '2026-11-29', namn: 'Gift Campaign', text: 'Nya utseenden: Gåvokarusell, Guldrad och Neonraden.', post: 'w-giftcampaign', bild: 'assets/giftcampaign/hemsida/fokus.webp' },
+    { id: '2026-12-02-gaming-namn', datum: '2026-12-02', namn: 'Gaming overlay', text: 'Ett tema klär hela skärmen: kameraram överst, spelet under och dina widgetar i samma stil.', mal: { extra: 'gaming' }, post: 'gaming', demo: 'gaming', bild: 'assets/spellayout/fortnite/forhandsvisning.webp' },
+    { id: '2026-11-30-likefountain', datum: '2026-11-30', namn: 'Like Fountain', text: 'Fem utseenden, och varje tittare får en egen bana och färg.', post: 'w-likefountain', demo: 'likefountain', bild: 'assets/galleri/likefontan-neon.webp' },
+    { id: '2026-11-29-giftcampaign', datum: '2026-11-29', namn: 'Gift Campaign', text: 'Nya utseenden: Gåvokarusell, Guldrad och Neonraden.', post: 'w-giftcampaign', demo: 'giftcampaign', bild: 'assets/giftcampaign/hemsida/fokus.webp' },
   ];
   const MANADER = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   const datumText = iso => { const [, m, d] = String(iso).split('-').map(Number); return d + ' ' + (MANADER[m - 1] || ''); };
