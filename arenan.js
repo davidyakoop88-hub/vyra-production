@@ -203,7 +203,7 @@
       k, s, i, steg: nuSteg, frac,
       hjalte: { x: lerp(H.px, H.x), z: lerp(H.pz, H.z), rikt: H.rikt, till: H.till, t: (nuSteg - H.tStart) / M.HZ, start: H.tStart, hp: H.hp, slag: H.slag, slagNr: H.slagNr, mal: H.mal, traffad: (nuSteg - H.traffad) / M.HZ },
       maxHp: k.maxHp,
-      utmanare: k.utmanare.map(u => ({ id: u.id, d: u.k, niva: u.niva, x: lerp(u.px, u.x), z: lerp(u.pz, u.z), rikt: u.rikt, till: u.till, t: (nuSteg - u.tStart) / M.HZ, hp: u.hp, anfall: u.anfall })),
+      utmanare: k.utmanare.map(u => ({ id: u.id, d: u.k, niva: u.niva, x: lerp(u.px, u.x), z: lerp(u.pz, u.z), rikt: u.rikt, till: u.till, t: (nuSteg - u.tStart) / M.HZ, hp: u.hp, anfall: u.anfall, ryckt: (nuSteg - (u.ryckt == null ? -1e9 : u.ryckt)) / M.HZ })),
       fx: k.fx, besegrade: k.besegrade, rekord: k.rekord, omgang: k.omgang, ko: k.ko.length, fall: k.fall,
     };
   }
@@ -303,6 +303,12 @@
     if (u.till === 'ga') return u.anfall ? spring(t, N.fart / 2.4 * 1.3, fas, false) : Object.assign(spring(t, 0.55, fas, true), { hy: 0.88, lean: 0.12 });
     if (u.till === 'laddar') {
       const k = utIn(t / (N.laddning / M.HZ));
+      // Träffad mitt i laddningen (raka slaget eller sparken): ett kort ryck åt slagets håll ovanpå laddningen.
+      if (u.ryckt >= 0 && u.ryckt < 0.3) {
+        const p = utmanarePose(Object.assign({}, u, { till: 'laddar', ryckt: 1e9 }), reakt), r = utmanarePose(Object.assign({}, u, { till: 'traff', t: u.ryckt }), reakt), a = 0.6;
+        for (const n of NYCKLAR) if (r[n] != null) p[n] = (p[n] == null ? POSE0[n] : p[n]) + (r[n] - (p[n] == null ? POSE0[n] : p[n])) * a;
+        return p;
+      }
       if (N.niva >= 3) return Object.assign(vakt(t, fas), { sLx: -0.95 - 1.9 * k, sLz: 0.2 + 0.1 * k, eL: -1.95 + 1.2 * k, sRx: -0.7 - 2.15 * k, sRz: -0.22 - 0.1 * k, eR: -2.15 + 1.4 * k, lean: 0.1 - 0.28 * k, hd: -0.2 * k, hy: 0.9 + 0.03 * k });
       return Object.assign(vakt(t, fas), { sRx: -0.7 - 1.95 * k, sRz: -0.22 - 0.25 * k, eR: -2.15 + 1.2 * k, tw: 0.08 - 0.45 * k, lean: 0.1 - 0.12 * k });
     }
@@ -953,8 +959,11 @@
       for (const u of vy.utmanare) {
         const f = figurFor(u);
         synliga.add(u.id);
-        const kk = 1 - Math.exp(-dt * (u.till === 'aterhamt' || u.till === 'traff' ? 26 : 12));
-        if (u.till === 'traff' && f.sistaTill !== 'traff') {
+        const kk = 1 - Math.exp(-dt * (u.till === 'aterhamt' || u.till === 'traff' || u.ryckt < 0.3 ? 26 : 12));
+        // Ett nytt ryck syns som att tiden sedan rycket börjar om från noll.
+        const nyttRyck = u.ryckt < (f.sistaRyck == null ? 1e9 : f.sistaRyck);
+        f.sistaRyck = u.ryckt;
+        if ((u.till === 'traff' && f.sistaTill !== 'traff') || nyttRyck) {
           // Samma träffhändelse som skadan: slaget hjälten slår just nu avgör hur och åt vilket håll kroppen viker.
           f.reakt = H.till === 'slag' ? (M.SLAG[H.slag] || M.SLAG[0]).namn : 'rak';
           f.reaktX = Math.cos(H.rikt); f.reaktZ = -Math.sin(H.rikt);   // hjältens vänstra sida: dit sparken sveper

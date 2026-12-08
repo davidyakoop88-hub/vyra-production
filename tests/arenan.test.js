@@ -114,6 +114,38 @@ test('garden: ett slag rakt framifrån från en Krigare tas av armarna, en Jätt
   assert.equal(k.hjalte.till, 'vila');
 });
 
+test('en laddande Löpare eller Krigare bryts bara av jabben; raka slaget och sparken tar han emot och slår ändå', () => {
+  // Hjälten slår `namn` i nästa steg mot en utmanare som laddar rakt framför honom.
+  const tal = (niva, namn) => {
+    const k = M.skapaKamp({ fro: 5, maxHp: 20 }), S = M.SLAG.findIndex(s => s.namn === namn), d = M.HJALTE.radie + M.radieAv({ niva }) + 0.3;
+    Object.assign(k.hjalte, { till: 'slag', slag: S, tStart: -M.SLAG[S].traff, rikt: 0 });
+    k.utmanare.push({ id: 1, k: 0, niva, x: 0, z: d, px: 0, pz: d, vx: 0, vz: 0, rikt: Math.PI, hp: 99, till: 'laddar', tStart: -2, klar: 0, anfall: 1, ryckt: -1e9 });
+    k.nastaId = 2;
+    M.stega(k, 1);
+    return k.utmanare[0];
+  };
+  for (const niva of [1, 2]) {
+    assert.equal(tal(niva, 'jabb').till, 'traff', 'jabben bryter laddningen');
+    for (const namn of ['rak', 'spark']) {
+      const u = tal(niva, namn);
+      assert.equal(u.till, 'laddar', namn + ' ska inte bryta en nivå ' + niva + ':s laddning');
+      assert.equal(u.ryckt, 0, 'träffen syns som ett ryck');
+      assert.ok(u.hp < 99, 'träffen tar ändå');
+    }
+  }
+  for (const niva of [3, 4]) assert.equal(tal(niva, 'rak').till, 'traff', 'Jättar och Titaner avbryts som förr');
+  // I en duel mot en Krigare hinner han slå minst en gång (förr: aldrig), och garden tar slaget.
+  let anfall = 0;
+  for (let fro = 1; fro <= 10; fro++) {
+    const k = M.skapaKamp({ fro, maxHp: 20 });
+    M.laggTill(k, { s: 10, k: 0, t: 'u', v: 2, n: 1 });
+    const sett = new Set();
+    for (let s = 1; s < 1500; s++) { M.stega(k, s); for (const f of k.fx) if (f.typ === 'block' && !sett.has(f.s)) { sett.add(f.s); anfall++; } }
+    assert.equal(k.hjalte.hp, 20, 'garden tar Krigarens slag');
+  }
+  assert.ok(anfall >= 10, 'Krigaren ska få slå i varje duel, fick ' + anfall + ' på 10');
+});
+
 test('hjälten faller, ligger fem sekunder, reser sig med fullt liv, och en ny omgång börjar med tom kö', () => {
   const k = M.skapaKamp({ fro: 3, maxHp: 5, hp: 1 });
   M.laggTill(k, { s: 30, k: 0, t: 'u', v: 3, n: 1 });

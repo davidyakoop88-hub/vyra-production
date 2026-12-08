@@ -195,7 +195,7 @@
         const v = Math.PI * 0.18 + slump(k) * Math.PI * 1.64 + Math.PI;
         const r = ARENA_R - 0.6 - 0.38 * N.storlek;
         const x = Math.sin(v) * r, z = Math.cos(v) * r;
-        k.utmanare.push({ id: k.nastaId++, k: q.k, niva: q.niva, x, z, px: x, pz: z, vx: 0, vz: 0, rikt: vinkelTill(x, z, H.x, H.z), hp: N.hp, till: 'in', tStart: s, klar: s + Math.floor(slump(k) * 20), anfall: 0 });
+        k.utmanare.push({ id: k.nastaId++, k: q.k, niva: q.niva, x, z, px: x, pz: z, vx: 0, vz: 0, rikt: vinkelTill(x, z, H.x, H.z), hp: N.hp, till: 'in', tStart: s, klar: s + Math.floor(slump(k) * 20), anfall: 0, ryckt: -1e9 });
         fx(k, 'port', x, z, N.storlek, q.k, q.niva);
         k.nastaSpawn = s + SPAWN_MELLAN;
       }
@@ -309,6 +309,13 @@
         k.besegrade++; k.totalt++;
         if (k.besegrade > k.rekord) k.rekord = k.besegrade;
         fx(k, 'dod', u.x, u.z, NIVAER[u.niva].storlek, u.k, u.niva);
+      } else if (u.till === 'laddar' && S.namn !== 'jabb' && u.niva <= 2) {
+        // En Löpare eller Krigare som laddar tar emot det raka slaget och sparken: han rycker till och knuffas bakåt
+        // men laddar vidare, så att hans slag går (och missar om knuffen förde honom ur räckhåll). Bara jabben, det
+        // snabba slaget, bryter hans laddning. Utan det hinner en ensam utmanare aldrig slå tillbaka. Jättar och
+        // Titaner avbryts som förr: deras slag går igenom garden, och att låta dem ladda vidare fällde hjälten mot
+        // fyra Jättar i 38 kamper av 40 i stället för 3 — en balansändring som inte hör hemma här.
+        u.ryckt = k.steg;
       } else { u.till = 'traff'; u.tStart = k.steg; }
     }
     // Sista utmanaren föll: hjälten firar.
