@@ -227,17 +227,39 @@
       sLx: -0.95 + 0.09 * hand, sLz: 0.2, eL: -1.95 + 0.07 * hand, sRx: -0.7 - 0.08 * hand, sRz: -0.22, eR: -2.15 - 0.06 * hand,
       hLx: -0.32 + 0.04 * vikt, hLz: 0.1, kL: 0.5 + 0.09 * vikt + Math.abs(studs) * 2, hRx: 0.22 + 0.04 * vikt, hRz: -0.1, kR: 0.42 - 0.09 * vikt + Math.abs(studs) * 2 };
   }
-  function spring(t, fart, fas, vaktArmar) {
-    const f = t * fart * 2.4 + fas, s = Math.sin(f);
-    const p = { hy: 0.9 + Math.abs(Math.cos(f)) * 0.05, lean: 0.2, tw: s * 0.12, hd: -0.12, hLx: -0.75 * s, hRx: 0.75 * s, hLz: 0.05, hRz: -0.05, kL: 0.25 + 0.95 * Math.max(0, Math.sin(f + 1.3)), kR: 0.25 + 0.95 * Math.max(0, Math.sin(f + 1.3 + Math.PI)) };
-    if (vaktArmar) Object.assign(p, { sLx: -0.9 + s * 0.15, sLz: 0.2, eL: -1.9, sRx: -0.7 - s * 0.15, sRz: -0.2, eR: -2.1 });
-    else Object.assign(p, { sLx: 0.65 * s - 0.25, sLz: 0.12, eL: -1.35, sRx: -0.65 * s - 0.25, sRz: -0.12, eR: -1.35 });
+  // Gång och löpning efter farten v (m/s). Stegtakten följer farten som hos en människa (1,7 steg/s i lugn gång,
+  // 2,7 i jogg) så att varje steg täcker rätt sträcka: förr gick figuren i halva takten med dubbelt så långa kliv och
+  // ett fast framåtlut på 11°, vilket såg ut som en framåtlutad zombie. Nu är kroppen upprätt i gång och lutar bara
+  // lätt (högst 6°) i full fart; knälyftet och armpendeln växer med farten.
+  function spring(t, v, fas, vaktArmar) {
+    const takt = 1.2 + 0.45 * v, f = t * Math.PI * takt + fas, s = Math.sin(f), jogg = Math.max(0, Math.min(1, (v - 1.2) / 2));
+    const kliv = Math.min(0.72, 0.12 + 0.18 * v), lyft = 0.35 + 0.65 * jogg;
+    const p = { hy: 0.95 - 0.04 * jogg + Math.abs(Math.cos(f)) * (0.012 + 0.03 * jogg), lean: 0.02 + 0.08 * jogg, tw: s * (0.05 + 0.06 * jogg), hd: -0.04 - 0.04 * jogg,
+      hLx: -kliv * s, hRx: kliv * s, hLz: 0.05, hRz: -0.05,
+      kL: 0.1 + 0.15 * jogg + (0.35 + 0.6 * jogg) * lyft * Math.max(0, Math.sin(f + 1.3)), kR: 0.1 + 0.15 * jogg + (0.35 + 0.6 * jogg) * lyft * Math.max(0, Math.sin(f + 1.3 + Math.PI)) };
+    if (vaktArmar) Object.assign(p, { sLx: -0.9 + s * 0.1, sLz: 0.2, eL: -1.9, sRx: -0.7 - s * 0.1, sRz: -0.2, eR: -2.1 });
+    else { const pend = 0.25 + 0.4 * jogg; Object.assign(p, { sLx: pend * s - 0.05 - 0.15 * jogg, sLz: 0.1, eL: -0.35 - 1.0 * jogg, sRx: -pend * s - 0.05 - 0.15 * jogg, sRz: -0.1, eR: -0.35 - 1.0 * jogg }); }
+    return p;
+  }
+  // Lugn: ingen att slåss mot. Armarna hänger med lätt böjda armbågar, vikten vandrar långsamt mellan benen och
+  // bröstet andas. Utan den här stod hjälten med knytnävarna vid hakan även på en tom arena.
+  function lugn(t, fas) {
+    const f = t * 1.3 + fas, vikt = Math.sin(f * 0.5), andas = Math.sin(f * 1.6);
+    return { hy: 0.95 + 0.004 * andas, lean: 0.03 + 0.008 * andas, tw: 0.04 * vikt, sz: 0.02 * vikt, hd: -0.02,
+      sLx: 0.04 + 0.03 * vikt, sLz: 0.1, eL: -0.28 - 0.04 * andas, sRx: 0.02 - 0.03 * vikt, sRz: -0.1, eR: -0.3 - 0.04 * andas,
+      hLx: -0.03 + 0.03 * vikt, hLz: 0.05, kL: 0.07 + 0.05 * Math.max(0, -vikt), hRx: 0.03 - 0.03 * vikt, hRz: -0.05, kR: 0.07 + 0.05 * Math.max(0, vikt) };
+  }
+  // Blandar två poser: w = 0 ger a, w = 1 ger b.
+  function bland(a, b, w) {
+    if (w <= 0) return a; if (w >= 1) return b;
+    const p = {};
+    for (const n of NYCKLAR) { const x = a[n] == null ? POSE0[n] : a[n], y = b[n] == null ? POSE0[n] : b[n]; p[n] = x + (y - x) * w; }
     return p;
   }
   // Korta steg i gard: nära målet springer en kämpe inte, han flyttar fötterna med händerna uppe och vikten låg.
   function smyg(t) {
     const f = t * 11, s = Math.sin(f), l = Math.max(0, Math.sin(f)), r = Math.max(0, -Math.sin(f));
-    return Object.assign(vakt(t, 0, 0.02), { hLx: -0.38 - 0.16 * s, hRx: 0.26 - 0.16 * s, kL: 0.52 + 0.35 * l, kR: 0.44 + 0.35 * r, lean: 0.14, hy: 0.88 + 0.012 * Math.abs(Math.cos(f)) });
+    return Object.assign(vakt(t, 0, 0.02), { hLx: -0.38 - 0.16 * s, hRx: 0.26 - 0.16 * s, kL: 0.52 + 0.35 * l, kR: 0.44 + 0.35 * r, lean: 0.08, hy: 0.89 + 0.012 * Math.abs(Math.cos(f)) });
   }
   // Hjältens jabb och raka slag är riktiga rörelseinspelningar (se blocket nedan), samplade 60 gånger per sekund i spelets
   // tid och redan omsträckta så att inspelningens kontakt ligger på modellens träffsteg.
@@ -253,9 +275,10 @@
     RORELSE_NYCKLAR.forEach((n, k) => { p[n] = r[i][k] + (r[i + 1][k] - r[i][k]) * a; });
     return p;
   }
-  function hjaltePose(h, naraMal) {
+  // gard (0–1): hur nära striden är. Hjälten tar upp händerna först när en utmanare är på väg mot honom.
+  function hjaltePose(h, naraMal, gard) {
     const t = h.t;
-    if (h.till === 'ga') return naraMal ? smyg(t) : spring(t, 1.3, 0, true);
+    if (h.till === 'ga') return naraMal ? smyg(t) : bland(spring(t, M.HJALTE.fart, 0, false), spring(t, M.HJALTE.fart, 0, true), gard);
     if (h.till === 'slag') {
       const S0 = M.SLAG[h.slag] || M.SLAG[0], tr = S0.traff / M.HZ, sl = S0.langd / M.HZ, p = vakt(t, 0);
       if (RORELSER[S0.namn]) {
@@ -295,12 +318,14 @@
       const p = { hy: 0.53 + 0.37 * sta, ly: 0.14 * (1 - upp), rx: 1.42 * (1 - upp), lean: 0.3 * upp * (1 - sta) + 0.1 * sta, tw: 0.08 * sta, sz: 0, hd: -0.06 * sta, sLx: 2.6 * (1 - upp) - 0.95 * sta, sLz: 0.2, eL: -0.4 - 1.55 * sta, sRx: 2.4 * (1 - upp) - 0.7 * sta, sRz: -0.22, eR: -0.5 - 1.65 * sta, hLx: -0.9 * (1 - sta) - 0.32 * sta, hLz: 0.1, kL: 1.7 * (1 - sta) + 0.5 * sta, hRx: -0.2 * (1 - sta) + 0.22 * sta, hRz: -0.1, kR: 1.5 * (1 - sta) + 0.42 * sta };
       return p;
     }
+    if (h.till === 'vila') return bland(lugn(t, 0), vakt(t, 0), gard);
     return vakt(t, 0);
   }
   function utmanarePose(u, reakt) {
     const t = u.t, N = M.NIVAER[u.niva], fas = u.id * 1.7;
     if (u.till === 'in') return Object.assign(vakt(t, fas, 0.05 * (1 - utIn(t / 0.8))), { ly: -2.1 * N.storlek * (1 - utIn(t / (M.IN_STEG / M.HZ))) });
-    if (u.till === 'ga') return u.anfall ? spring(t, N.fart / 2.4 * 1.3, fas, false) : Object.assign(spring(t, 0.55, fas, true), { hy: 0.88, lean: 0.12 });
+    // På väg in mot hjälten: löpning i nivåns fart. Väntar på sin tur: korta sidsteg i gard.
+    if (u.till === 'ga') return u.anfall ? spring(t, N.fart, fas, false) : spring(t, 0.9, fas, true);
     if (u.till === 'laddar') {
       const k = utIn(t / (N.laddning / M.HZ));
       // Träffad mitt i laddningen (raka slaget eller sparken): ett kort ryck åt slagets håll ovanpå laddningen.
@@ -969,7 +994,11 @@
         }
       }
       const k = 1 - Math.exp(-dt * (H.till === 'slag' ? 50 : H.till === 'block' ? 34 : 14));
-      const mal0 = hjaltePose(H, !!mal && Math.hypot(mal.x - hx, mal.z - hz) < 2.4);
+      // Garden kommer upp på en tredjedels sekund när en utmanare som slåss är inom 5 m, och sjunker på en sekund när
+      // arenan är tom igen.
+      const hot5 = vy.utmanare.some(u => iStrid(u) && Math.hypot(u.x - hx, u.z - hz) < 5);
+      hjalte.gard = hot5 ? Math.min(1, (hjalte.gard || 0) + dt / 0.3) : Math.max(0, (hjalte.gard || 0) - dt / 1.0);
+      const mal0 = hjaltePose(H, !!mal && Math.hypot(mal.x - hx, mal.z - hz) < 2.4, ease(hjalte.gard));
       if (lyftF || lyftB) { mal0.kL += 0.55 * lyftF; mal0.hLx -= 0.25 * lyftF; mal0.kR += 0.5 * lyftB; mal0.hRx += 0.15 * lyftB; }
       for (const n of NYCKLAR) { const v = mal0[n] == null ? POSE0[n] : mal0[n]; hjalte.pose[n] += (v - hjalte.pose[n]) * k; }
       hjalte.satt(hjalte.pose);
