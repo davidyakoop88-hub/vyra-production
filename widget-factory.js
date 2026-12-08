@@ -460,6 +460,12 @@
       type: 'templateWordHunt', x: 66, y: 120, width: 300, title: 'Ordjakten',
       ojRubrik: 'ORDJAKTEN', ojOrd: '', ojBaraEgna: false, ojPoang: 100, ojPaus: 8, ojTopp: 3
     }),
+    // Kulrace (kulrace.js, David 2026-12-08): chatten skriver !med och tävlar med sina profilbilder. 300 bred och
+    // 533 hög (banan är 9:16), centrerad i den 432 breda duken med botten ovanför TikToks chattfält.
+    'kulrace': () => ({
+      type: 'templateMarbleRace', x: 66, y: 40, width: 300, title: 'Kulrace',
+      krRubrik: 'KULRACE', krAnmalan: 30, krPaus: 12, krAuto: true, krLikes: true, krGavor: true
+    }),
     'energi': v => ({
       type: 'templateEnergyBar', x: 81, y: 60, width: 270, title: 'Energimätare · ' + v.label,
       emModell: v.modell, emRiktning: 'liggande', emNamn: 'LIVE-ENERGI', emFarg: '#74ddb5',
@@ -883,6 +889,7 @@
         return ['quiz', { design: parts[1], label: namn[parts[1]] }];
       }
       if (parts[0] === 'ordjakten') return ['ordjakten', {}];
+      if (parts[0] === 'kulrace') return ['kulrace', {}];
       if (parts[0] === 'energi') {
         const namn = { vital: 'Vital', arcade: 'Arcade', minimal: 'Minimal' };
         if (!namn[parts[1]]) throw new Error('Okänd modell för Energimätaren "' + parts[1] + '" — giltiga: vital, arcade, minimal');

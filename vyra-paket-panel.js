@@ -139,6 +139,18 @@
     utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Kulrace (kulrace.js) ----------------------------------------------------------------------------
+  R.definiera({
+    typ: 'templateMarbleRace',
+    kontroller: [
+      block(1, 'krBlockTesta'),
+      { sektion: 2, typ: 'text', falt: 'krRubrik', etikett: 'Rubrik', legacyId: '#krRubrik' },
+      block(2, 'krBlockHjalp'), block(2, 'krBlockAnmalan'), block(2, 'krBlockKnuffar'),
+      position, bakgrund, entre, aterstall,
+    ],
+    utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
+  });
+
   // ---- Quiz (quiz.js) ----------------------------------------------------------------------------------
   R.definiera({
     typ: 'templateQuiz',

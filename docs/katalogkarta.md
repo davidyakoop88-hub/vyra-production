@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `3e657d1c`
+Commit: `adb7f39d`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **202** |
-| Sektioner | 32 |
-| Med katalognyckel | 202 / 202 |
-| Med shadow DOM-miniatyr | 164 / 202  ⚠️ |
-| Ritar sin design | 202 / 202 |
+| Kort totalt | **203** |
+| Sektioner | 33 |
+| Med katalognyckel | 203 / 203 |
+| Med shadow DOM-miniatyr | 165 / 203  ⚠️ |
+| Ritar sin design | 203 / 203 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -68,6 +68,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | TITTARFOKUS | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#742](https://github.com/davidyakoop88-hub/vyra-production/pull/742) |
 | ENERGIMÄTARE | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
 | ORDJAKTEN | 1 | 1/1 | 1/1 | 1/1 | 2026-12-04 | [#886](https://github.com/davidyakoop88-hub/vyra-production/pull/886) |
+| KULRACE | 1 | 1/1 | 1/1 | 1/1 | 2026-12-04 | [#886](https://github.com/davidyakoop88-hub/vyra-production/pull/886) |
 | QUIZ | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
 | SOCIALA KONTON | 2 | 2/2 | 2/2 | 2/2 | 2026-10-25 | [#707](https://github.com/davidyakoop88-hub/vyra-production/pull/707) |
 | SKATTKISTA · LIVE | 2 | 2/2 | 2/2 | 2/2 | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
@@ -407,6 +408,12 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
 | Ordjakten | `catalog:vyrapaket:ordjakten` | ✓ | ✓ | 2026-12-04 | [#886](https://github.com/davidyakoop88-hub/vyra-production/pull/886) |
+
+### KULRACE
+
+| Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
+|---|---|---|---|---|---|
+| Kulrace | `catalog:vyrapaket:kulrace` | ✓ | ✓ | 2026-12-04 | [#886](https://github.com/davidyakoop88-hub/vyra-production/pull/886) |
 
 ### QUIZ
 

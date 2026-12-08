@@ -227,6 +227,8 @@
       if (w.type === 'templateWordHunt') return ut;
       // QUIZ (quiz.js): tre fasta designer; rubriken har eget fält.
       if (w.type === 'templateQuiz') return ut;
+      // KULRACE (kulrace.js): allt ritas på en canvas; rubriken har eget fält.
+      if (w.type === 'templateMarbleRace') return ut;
       // GIFT FIREWORKS PÅ DUK (2026-10-17) ritar namnet själv i canvas och har Textfärg och
       // Typsnitt i sin STIL-grupp (gift-supernova-panel.js). DOM-textstilen når inte duken, så
       // TEXT-gruppen vore reglage som inte gör något.
