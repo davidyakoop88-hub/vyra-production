@@ -1997,6 +1997,12 @@ Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-kulrace]')){let css=document.createElement('link');css.rel='stylesheet';css.href='kulrace.css?v=20261208-1';css.dataset.kulrace='1';document.head.append(css)}
   for(const f of ['kulrace-modell.js?v=20261208-2','kulrace.js?v=20261208-2']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
+// Arenan - tittarnas gåvor skickar utmanare mot streamerns hjälte i 3D (arenan.js). Spelmotorn (spelmotor.js) och
+// modellen laddas först; three.js (three-spel.min.js) laddar spelmotorn själv, och bara när en Arena finns på sidan.
+Promise.resolve().then(()=>{
+  if(!document.querySelector('link[data-arenan]')){let css=document.createElement('link');css.rel='stylesheet';css.href='arenan.css?v=20261208-1';css.dataset.arenan='1';document.head.append(css)}
+  for(const f of ['spelmotor.js?v=20261208-1','arenan-modell.js?v=20261208-1','arenan.js?v=20261208-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+});
 // Quiz - chatten svarar A, B eller C, en moderator startar med !quiz (quiz.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-quiz]')){let css=document.createElement('link');css.rel='stylesheet';css.href='quiz.css?v=20261201-1';css.dataset.quiz='1';document.head.append(css)}

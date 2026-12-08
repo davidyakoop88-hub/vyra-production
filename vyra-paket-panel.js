@@ -151,6 +151,18 @@
     utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Arenan (arenan.js) -----------------------------------------------------------------------------
+  R.definiera({
+    typ: 'templateArena',
+    kontroller: [
+      block(1, 'arBlockTesta'),
+      { sektion: 2, typ: 'text', falt: 'arRubrik', etikett: 'Rubrik', legacyId: '#arRubrik' },
+      block(2, 'arBlockHjalp'), block(2, 'arBlockHjalte'), block(2, 'arBlockUtmanare'),
+      position, entre, aterstall,
+    ],
+    utseendeFalt: [...ENTREFALT],
+  });
+
   // ---- Quiz (quiz.js) ----------------------------------------------------------------------------------
   R.definiera({
     typ: 'templateQuiz',

@@ -229,6 +229,8 @@
       if (w.type === 'templateQuiz') return ut;
       // KULRACE (kulrace.js): allt ritas på en canvas; rubriken har eget fält.
       if (w.type === 'templateMarbleRace') return ut;
+      // ARENAN (arenan.js): scenen är WebGL och HUD:en har egen typografi; rubriken har eget fält.
+      if (w.type === 'templateArena') return ut;
       // GIFT FIREWORKS PÅ DUK (2026-10-17) ritar namnet själv i canvas och har Textfärg och
       // Typsnitt i sin STIL-grupp (gift-supernova-panel.js). DOM-textstilen når inte duken, så
       // TEXT-gruppen vore reglage som inte gör något.

@@ -1,0 +1,267 @@
+'use strict';
+// ARENAN (arenan.js + arenan-modell.js + spelmotor.js, David 2026-12-08). Proven vaktar kontraktet:
+//   * gåvans värde per styck avgör utmanaren (Löpare, Krigare, Jätte, Titan) och en gåvoserie ger en utmanare per gåva,
+//   * samma händelser ger samma kamp, hur stegen än delas upp och även när en händelse kommer sent (två OBS-källor
+//     visar samma fall och samma vinnare),
+//   * balansen: några rosor fäller aldrig hjälten, men en riktig våg gör det; den som gav sista slaget vinner,
+//     hjälten reser sig med fullt liv och en ny omgång börjar,
+//   * likes och följ räcker för att vara med (ingen gåva krävs), en delning läker,
+//   * kampen avslutas bara ur tidsstämplar, och liv, omgång och rekord följer med till nästa kamp och över en omladdning,
+//   * bara vyra-live-event räknas, en dold widget ritas aldrig i OBS, och inga ljud eller Math.random finns.
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const { JSDOM } = require('jsdom');
+const ROOT = path.join(__dirname, '..');
+const M = require(path.join(ROOT, 'arenan-modell.js'));
+const F = require(path.join(ROOT, 'widget-factory.js'));
+
+const T0 = 1765000000000;   // fast "servertid", så att proven inte beror på klockan
+let nr = 0;
+const ny = (extra = {}) => Object.assign(F.create('catalog:vyrapaket:arenan'), { id: 'ar-' + (++nr) }, extra);
+const vem = n => ({ userId: 'u' + n, username: 'tittare' + n, nickname: 'Tittare ' + n });
+const gava = (n, at, pris, antal, extra = {}) => Object.assign({ type: 'gift', giftName: 'G', diamonds: pris * antal, count: antal, at }, vem(n), extra);
+
+function sida(url = 'https://vyralive.app/studio.html?overlay=1', lagring) {
+  const dom = new JSDOM('<!doctype html><head></head><body></body>', { url, runScripts: 'dangerously' });
+  const w = dom.window;
+  if (lagring) for (const [k, v] of Object.entries(lagring)) w.localStorage.setItem(k, v);
+  w.eval('var wh=function(){return ""};var render=function(){window.__renders=(window.__renders||0)+1};var props=function(){return ""};var bind=function(){};var selected=null;var view="editor";');
+  w.state = { widgets: [] };
+  w.eval(fs.readFileSync(path.join(ROOT, 'overlay-sanitize.js'), 'utf8'));
+  for (const f of ['spelmotor.js', 'arenan-modell.js', 'arenan.js']) w.eval(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+  return dom;
+}
+// Det som avgör vad tittarna ser: hjälten, utmanarna, räknarna och fallen.
+const ren = x => JSON.parse(JSON.stringify(x));   // arrayer ur en annan jsdom-värld jämförs som data
+const bild = k => JSON.stringify({ h: k.hjalte, u: k.utmanare, b: k.besegrade, r: k.rekord, o: k.omgang, f: k.fallna, ko: k.ko.length, s: k.steg });
+
+// ---------------------------------------------------------------- modellen
+test('nivåerna: Ros = Löpare, Finger Heart = Krigare, Hand Heart = Jätte, Galaxy = Titan, och de blir starkare uppåt', () => {
+  assert.deepEqual([0, 1, 4, 5, 99, 100, 999, 1000, 30000].map(M.nivaFor), [1, 1, 1, 2, 2, 3, 3, 4, 4]);
+  assert.deepEqual(M.NIVAER.slice(1).map(n => n.namn), ['Löpare', 'Krigare', 'Jätte', 'Titan']);
+  for (let n = 2; n <= 4; n++) {
+    assert.ok(M.NIVAER[n].hp > M.NIVAER[n - 1].hp && M.NIVAER[n].storlek > M.NIVAER[n - 1].storlek, 'nivå ' + n);
+    assert.ok(M.NIVAER[n].skada >= M.NIVAER[n - 1].skada && M.NIVAER[n].fart < M.NIVAER[n - 1].fart, 'nivå ' + n);
+  }
+});
+
+const VAG = [
+  { s: 30, k: 0, t: 'u', v: 1, n: 6 }, { s: 75, k: 1, t: 'u', v: 2, n: 5 }, { s: 140, k: 2, t: 'u', v: 3, n: 2 },
+  { s: 200, k: 3, t: 'h', v: 0, n: 1 }, { s: 260, k: 4, t: 'u', v: 4, n: 1 }, { s: 300, k: 1, t: 'u', v: 2, n: 4 },
+];
+test('samma händelser ger exakt samma kamp, hur stegen än delas upp (bildfrekvensen)', () => {
+  const a = M.skapaKamp({ fro: 42 }), b = M.skapaKamp({ fro: 42 });
+  for (const h of VAG) { M.laggTill(a, h); M.laggTill(b, h); }
+  M.stega(a, 1800);
+  for (let s = 7; s <= 1800; s += 7) M.stega(b, s);
+  M.stega(b, 1800);
+  assert.equal(bild(a), bild(b));
+});
+
+test('en händelse som kommer sent spolar tillbaka kampen: resultatet blir som om den funnits från början', () => {
+  const i = M.skapaKamp({ fro: 9 }), sen = M.skapaKamp({ fro: 9 });
+  for (const h of VAG) M.laggTill(i, h);
+  M.stega(i, 1500);
+  for (const h of VAG.slice(0, 3)) M.laggTill(sen, h);
+  M.stega(sen, 400);                                  // händelserna 4–6 hör till steg 200–300, men kommer först nu
+  for (const h of VAG.slice(3)) M.laggTill(sen, h);
+  M.stega(sen, 1500);
+  assert.equal(bild(sen), bild(i));
+});
+
+test('balansen: tio rosor fäller inte hjälten, men en våg med Jättar och en Titan gör det', () => {
+  const lugn = M.skapaKamp({ fro: 1, maxHp: 20 });
+  M.laggTill(lugn, { s: 30, k: 0, t: 'u', v: 1, n: 10 });
+  M.stega(lugn, 60 * M.HZ);
+  assert.equal(lugn.fallna.length, 0, 'tio Löpare fällde hjälten');
+  assert.equal(lugn.besegrade, 10);
+  assert.ok(lugn.hjalte.hp > 10, 'hjälten har ' + lugn.hjalte.hp + ' liv kvar');
+  assert.ok(lugn.vilar > 0, 'arenan blev aldrig lugn');
+
+  const k = M.skapaKamp({ fro: 2, maxHp: 20 });
+  for (const h of VAG) M.laggTill(k, h);
+  M.stega(k, 90 * M.HZ);
+  assert.ok(k.fallna.length >= 1, 'vågen fällde inte hjälten');
+  const f = k.fallna[0];
+  assert.ok(Number.isInteger(f.segrare) && f.segrare >= 0 && f.segrare <= 4, 'vinnaren är en av deltagarna');
+  assert.ok((f.topp.find(x => x[0] === f.segrare) || [0, 0])[1] > 0, 'vinnaren har skadat hjälten');
+  for (let n = 1; n < f.topp.length; n++) assert.ok(f.topp[n - 1][1] >= f.topp[n][1], 'topplistan är sorterad');
+});
+
+test('hjälten faller, ligger fem sekunder, reser sig med fullt liv, och en ny omgång börjar med tom kö', () => {
+  const k = M.skapaKamp({ fro: 3, maxHp: 5, hp: 1 });
+  M.laggTill(k, { s: 30, k: 0, t: 'u', v: 3, n: 1 });
+  M.laggTill(k, { s: 31, k: 1, t: 'u', v: 1, n: 30 });
+  let fallSteg = 0;
+  while (k.steg < 40 * M.HZ && !fallSteg) { M.stega(k, k.steg + 1); if (k.hjalte.till === 'fall') fallSteg = k.steg; }
+  assert.ok(fallSteg, 'hjälten föll aldrig');
+  assert.equal(k.omgang, 2); assert.equal(k.besegrade, 0); assert.equal(k.ko.length, 0, 'kön töms när hjälten faller');
+  assert.equal(k.fallna[0].omgang, 1);
+  M.stega(k, fallSteg + M.FALL_STEG - 2);
+  assert.equal(k.hjalte.till, 'fall', 'hjälten reste sig för tidigt');
+  M.stega(k, fallSteg + M.FALL_STEG + M.RES_STEG + 2);
+  assert.notEqual(k.hjalte.till, 'fall');
+  assert.equal(k.hjalte.hp, k.maxHp, 'hjälten reser sig med fullt liv');
+});
+
+test('köns tak och gåvoseriens tak: en jättelik serie blir högst 60 utmanare, och golvet rymmer högst 16 åt gången', () => {
+  const k = M.skapaKamp({ fro: 4 });
+  M.laggTill(k, { s: 30, k: 0, t: 'u', v: 1, n: 9999 });
+  M.stega(k, 31);
+  assert.equal(k.ko.length + k.utmanare.length, M.MAX_PER_HANDELSE, 'serien blev inte 60 utmanare');
+  let mest = 0;
+  for (let s = 31; s < 40 * M.HZ; s++) { M.stega(k, s); mest = Math.max(mest, k.utmanare.filter(u => u.till !== 'bort' && u.till !== 'dod').length); }
+  assert.ok(mest <= M.MAX_LEVANDE, 'på golvet samtidigt: ' + mest);
+  assert.ok(mest >= 10, 'golvet fylldes aldrig: ' + mest);
+});
+
+test('ingen Math.random och inga ljud i spelet; bara vyra-live-event räknas', () => {
+  for (const f of ['arenan-modell.js', 'arenan.js', 'spelmotor.js']) {
+    const kod = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\/.*$/gm, '');
+    assert.ok(!/Math\.random/.test(kod), f + ' använder Math.random');
+    assert.ok(!/\bnew Audio\b|AudioContext|\.play\(/.test(kod), f + ' spelar ljud');
+  }
+  const kod = fs.readFileSync(path.join(ROOT, 'arenan.js'), 'utf8').replace(/\/\/.*$/gm, '');
+  assert.ok(/addEventListener\('vyra-live-event'/.test(kod));
+  assert.ok(!/routeLiveBattleEvent|triggerGiftFireworks/.test(kod), 'Arenan får inte lyssna på båda vägarna');
+});
+
+// ---------------------------------------------------------------- widgeten
+test('fabriken: Arenan i stående 9:16, med liv, likes, följ och delning påslagna', () => {
+  const w = F.create('catalog:vyrapaket:arenan');
+  assert.equal(w.type, 'templateArena');
+  assert.equal(w.width, 360);
+  assert.equal(w.arLiv, 20); assert.equal(w.arLikes, 100);
+  assert.notEqual(w.arFolj, false); assert.notEqual(w.arDela, false);
+});
+
+test('tolkningen: en gåvoserie ger en utmanare per gåva, värdet per styck avgör sorten', () => {
+  const win = sida().window, A = win.VyraArenan, w = ny();
+  assert.equal(A.hantera(w, gava(1, T0, 5, 3), T0), 'utmanare');            // 3 Finger Heart = 15 diamanter
+  assert.equal(A.hantera(w, gava(2, T0 + 100, 1000, 1), T0 + 100), 'utmanare');
+  assert.equal(A.hantera(w, gava(3, T0 + 200, 1, 500), T0 + 200), 'utmanare');
+  const h = A.lage(w).handelser;
+  assert.deepEqual(ren(h.map(x => [x.t, x.v, x.n])), [['u', 2, 3], ['u', 4, 1], ['u', 1, M.MAX_PER_HANDELSE]]);
+  assert.equal(A.lage(w).deltagare.length, 3);
+  // Samma tittare igen är samma deltagare.
+  A.hantera(w, gava(1, T0 + 300, 1, 1), T0 + 300);
+  assert.equal(A.lage(w).deltagare.length, 3);
+  assert.equal(A.hantera(w, Object.assign({ type: 'chat', comment: 'hej', at: T0 }, vem(9)), T0), null, 'chatten skickar ingen');
+});
+
+test('likes och följ räcker för att vara med: var hundrade like och varje följ skickar en Löpare, en delning läker', () => {
+  const win = sida().window, A = win.VyraArenan, w = ny();
+  assert.equal(A.hantera(w, Object.assign({ type: 'like', count: 60, at: T0 }, vem(1)), T0), 'like');
+  assert.equal(A.lage(w).handelser.length, 0);
+  assert.equal(A.hantera(w, Object.assign({ type: 'like', count: 55, at: T0 + 50 }, vem(2)), T0 + 50), 'utmanare');
+  assert.equal(A.lage(w).likeRest, 15);
+  assert.equal(A.hantera(w, Object.assign({ type: 'follow', at: T0 + 80 }, vem(3)), T0 + 80), 'utmanare');
+  assert.equal(A.hantera(w, Object.assign({ type: 'share', at: T0 + 90 }, vem(4)), T0 + 90), 'lak');
+  assert.deepEqual(ren(A.lage(w).handelser.map(x => [x.t, x.v, x.n])), [['u', 1, 1], ['u', 1, 1], ['h', 0, 1]]);
+  // Avstängt i panelen: ingenting.
+  const av = ny({ arLikes: 0, arFolj: false, arDela: false });
+  assert.equal(A.hantera(av, Object.assign({ type: 'like', count: 500, at: T0 }, vem(1)), T0), null);
+  assert.equal(A.hantera(av, Object.assign({ type: 'follow', at: T0 }, vem(1)), T0), null);
+  assert.equal(A.hantera(av, Object.assign({ type: 'share', at: T0 }, vem(1)), T0), null);
+});
+
+test('två OBS-källor med samma händelser visar samma kamp, även när den ena får en gåva sent', () => {
+  const a = sida().window, b = sida().window, wa = ny(), wb = Object.assign({}, wa);
+  const strom = [gava(1, T0, 1, 5), gava(2, T0 + 900, 5, 4), gava(3, T0 + 2600, 100, 2), gava(4, T0 + 4000, 1000, 1), gava(5, T0 + 5200, 5, 3)];
+  for (const e of strom) a.VyraArenan.hantera(wa, e, e.at);
+  // Källa B ligger efter: den sista gåvan kommer först när B redan ritat en bit förbi den.
+  for (const e of strom.slice(0, 4)) b.VyraArenan.hantera(wb, e, e.at);
+  b.VyraArenan.vyFor(wb, T0 + 9000);
+  b.VyraArenan.hantera(wb, strom[4], T0 + 9000);
+  for (const t of [T0 + 10000, T0 + 16000, T0 + 22000]) {
+    const va = a.VyraArenan.vyFor(wa, t), vb = b.VyraArenan.vyFor(wb, t);
+    assert.ok(va.k && vb.k, 'kampen slutade för tidigt');
+    assert.equal(bild(va.k), bild(vb.k), 'skiljer vid ' + (t - T0) + ' ms');
+  }
+});
+
+test('kampen avslutas ur tidsstämplar och liv, omgång och rekord följer med till nästa kamp', () => {
+  const win = sida().window, A = win.VyraArenan, w = ny();
+  A.hantera(w, gava(1, T0, 1, 3), T0);
+  let v = A.vyFor(w, T0 + 9000);
+  assert.ok(v.k && v.k.vilar > 0, 'arenan blev inte lugn');
+  const hp = v.k.hjalte.hp, besegrade = v.k.besegrade;
+  assert.equal(besegrade, 3);
+  // Lugn i två sekunder + 15 s där en sen händelse ännu kan höra till kampen → den arkiveras.
+  const slut = A.lage(w).t0 + (v.k.vilar + M.VILA_STEG) * M.STEG_MS;
+  assert.ok(A.vyFor(w, slut + 14000).k, 'kampen avslutades innan en sen händelse hunnit fram');
+  v = A.vyFor(w, slut + 15500);
+  assert.equal(v.k, null);
+  assert.equal(A.lage(w).t0, 0);
+  assert.deepEqual(ren([A.lage(w).start.hp, A.lage(w).start.besegrade, A.lage(w).start.omgang]), [hp, 3, 1]);
+  // Nästa gåva börjar en ny kamp på sin egen tidsstämpel, med samma räknare.
+  A.hantera(w, gava(2, T0 + 60000, 5, 1), T0 + 60000);
+  assert.equal(A.lage(w).t0, T0 + 60000);
+  v = A.vyFor(w, T0 + 61000);
+  assert.equal(v.besegrade, 3); assert.equal(v.k.hjalte.hp, hp);
+});
+
+test('läget överlever en omladdning: samma kamp ritas efter att sidan laddats om', () => {
+  const win = sida().window, w = ny();
+  win.state.widgets.push(w);
+  for (const e of [gava(1, T0, 1, 4), gava(2, T0 + 700, 5, 2), Object.assign({ type: 'share', at: T0 + 900 }, vem(3))]) win.VyraArenan.hantera(w, e, e.at);
+  const fore = win.VyraArenan.vyFor(w, T0 + 8000);
+  const lagring = { ['vyra-arenan-' + w.id]: win.localStorage.getItem('vyra-arenan-' + w.id) };
+  assert.ok(lagring['vyra-arenan-' + w.id], 'inget sparades');
+  const om = sida(undefined, lagring).window;
+  const efter = om.VyraArenan.vyFor(w, T0 + 8000);
+  assert.equal(bild(efter.k), bild(fore.k));
+  assert.equal(efter.s.deltagare.length, 3);
+});
+
+test('testet i studion sparas aldrig', () => {
+  const win = sida('https://vyralive.app/studio.html').window, w = ny();
+  win.state.widgets.push(w);
+  win.VyraArenan.testa(w);
+  assert.equal(win.VyraArenan.lage(w).test, true);
+  win.VyraArenan.hantera(w, Object.assign(gava(1, Date.now(), 1, 1), { userId: 'test-1' }), Date.now());
+  assert.equal(win.localStorage.getItem('vyra-arenan-' + w.id), null);
+  win.VyraArenan.nollstall(w);
+});
+
+test('vyra-live-event räknas en gång; gamla händelser (historik vid omladdning) räknas inte', () => {
+  const win = sida().window, w = ny();
+  win.state.widgets.push(w);
+  const nu = Date.now();
+  win.dispatchEvent(new win.CustomEvent('vyra-live-event', { detail: gava(1, nu, 5, 2) }));
+  win.dispatchEvent(new win.CustomEvent('vyra-live-event', { detail: gava(2, nu - 60000, 5, 2) }));
+  assert.deepEqual(ren(win.VyraArenan.lage(w).handelser.map(x => [x.v, x.n])), [[2, 2]]);
+  // En dold widget tar inte emot något.
+  const dold = ny({ hidden: true });
+  win.state.widgets.push(dold);
+  win.dispatchEvent(new win.CustomEvent('vyra-live-event', { detail: gava(3, nu, 1, 1) }));
+  assert.equal(win.VyraArenan.lage(dold).handelser.length, 0);
+});
+
+test('renderaren: en låda i 9:16 för scenen; en dold widget ritas aldrig i OBS och får ingen scen', () => {
+  const win = sida().window, w = ny({ width: 360 }), dold = ny({ hidden: true });
+  const html = win.wh(w);
+  assert.match(html, /class="widget vyra-arenan/);
+  assert.match(html, /width:360px;height:640px/);
+  assert.match(html, new RegExp(`class="vs-vard" data-vs="${w.id}"`));
+  assert.ok(win.VyraSpelmotor._scener.has(String(w.id)), 'ingen scen för den synliga');
+  assert.equal(win.wh(dold), '');
+  assert.ok(!win.VyraSpelmotor._scener.has(String(dold.id)), 'den dolda fick en scen');
+  // Stillbilden för pixelvakten: affischen i stället för WebGL.
+  win.VyraArenan.stilla();
+  assert.match(win.wh(w), /assets\/arenan\/affisch\.webp/);
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets/arenan/affisch.webp')), 'affischen saknas');
+});
+
+test('tolka i spelmotorn: en gåvoserie, likes, följ, delning och chatt', () => {
+  const win = sida().window, S = win.VyraSpelmotor;
+  const g = S.tolka(gava(1, T0, 5, 3));
+  assert.deepEqual([g.typ, g.antal, g.styckVarde], ['gava', 3, 5]);
+  assert.deepEqual(ren(g.nyck), ['id:u1', 'u:tittare1']);
+  assert.equal(S.tolka({ type: 'like', count: 7 }).antal, 7);
+  assert.equal(S.tolka({ type: 'follow' }).typ, 'folj');
+  assert.equal(S.tolka({ type: 'share' }).typ, 'dela');
+  assert.equal(S.tolka({ type: 'chat', comment: ' hej ' }).text, 'hej');
+  assert.equal(S.tolka({ type: 'okand' }), null);
+  assert.equal(S.sakerBild('javascript:alert(1)'), '');
+});

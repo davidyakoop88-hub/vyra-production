@@ -508,6 +508,20 @@ REGI['catalog:vyrapaket:kulrace'] = {
   },
 };
 
+// ARENAN (arenan.js). Scenen är WebGL i rörelse, och WebGL ritar inte pixelidentiskt på två maskiner. Regin använder
+// widgetens egen krok: VyraArenan.stilla() byter scenen mot en färdigritad bild av arenan mitt i en omgång.
+REGI['catalog:vyrapaket:arenan'] = {
+  fas: 'affisch', ms: 0,
+  varfor: 'WebGL i rörelse; stillbilden assets/arenan/affisch.webp är deterministisk',
+  regi: () => {
+    const A = window.VyraArenan;
+    if (!A) return { fel: 'arenan.js laddades inte' };
+    const n = A.stilla();
+    if (!n) return { fel: 'ingen .vyra-arenan renderades' };
+    return { lador: n, affischer: document.querySelectorAll('.vyra-arenan img.ar-affisch').length };
+  },
+};
+
 // DESIGNER SOM MED FLIT INTE KRYMPER LIKFORMIGT, och panelvalet som stänger av det. Storleksproven
 // (design-vid-storlek, storlek-matning) mäter kompositionen med valet AV, så att resten av designen
 // fortfarande måste följa skalan. Att valet PÅ faktiskt växer texten vaktas i designens eget prov.

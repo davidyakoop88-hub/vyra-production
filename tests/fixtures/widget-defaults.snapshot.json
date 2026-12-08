@@ -1006,6 +1006,21 @@
     "krGavor": true,
     "createdFrom": "catalog:vyrapaket:kulrace"
   },
+  "catalog:vyrapaket:arenan": {
+    "type": "templateArena",
+    "x": 36,
+    "y": 40,
+    "width": 360,
+    "title": "Arenan",
+    "arRubrik": "ARENAN",
+    "arHjalte": "Hjälten",
+    "arLiv": 20,
+    "arLikes": 100,
+    "arFolj": true,
+    "arDela": true,
+    "arTavla": true,
+    "createdFrom": "catalog:vyrapaket:arenan"
+  },
   "catalog:vyrapaket:quiz:fragerad": {
     "type": "templateQuiz",
     "x": 66,

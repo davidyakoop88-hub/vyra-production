@@ -1,0 +1,72 @@
+/* ARENAN (arenan.js, David 2026-12-08). Scenen ritas i WebGL; HUD, namnskyltar och kort ligger i DOM ovanpå, så att
+   texten blir skarp och profilbilderna inte behöver gå genom WebGL. Allt mäts i --ar-s (lådans bredd / 360), så att
+   widgeten ser likadan ut i alla storlekar. Stilen: tunna linjer, dämpad palett, spärrade versaler i normal vikt. */
+.vyra-arenan{position:absolute;color:#eef1f7;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.widget.vyra-arenan{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.vyra-arenan .vs-vard{position:absolute;inset:0;overflow:hidden;border-radius:calc(18px * var(--ar-s,1));background:#05070d}
+.vyra-arenan .ar-affisch{display:block;width:100%;height:100%;object-fit:cover}
+.ar-scen{position:absolute;inset:0;--ar-s:1;font-size:calc(12px * var(--ar-s));letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+.ar-scen .ar-duk{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease}
+.ar-scen.ar-klar .ar-duk{opacity:1}
+.ar-scen .ar-laddar{position:absolute;left:0;right:0;top:48%;text-align:center;font-size:1em;letter-spacing:.2em;text-transform:uppercase;color:rgba(238,241,247,.5);transition:opacity .4s}
+.ar-scen.ar-klar .ar-laddar{opacity:0}
+.ar-hud,.ar-namnlager{position:absolute;inset:0;pointer-events:none}
+.ar-hud{display:flex;flex-direction:column;justify-content:space-between}
+/* Ett mörkt dis upptill och nedtill, så att text alltid går att läsa mot scenen. */
+.ar-hud::before,.ar-hud::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
+.ar-hud::before{top:0;height:30%;background:linear-gradient(#05070de6,#05070d00)}
+.ar-hud::after{bottom:0;height:24%;background:linear-gradient(#05070d00,#05070df0)}
+.ar-topp,.ar-tavla{position:relative;z-index:1;padding:calc(16px * var(--ar-s)) calc(18px * var(--ar-s)) 0}
+.ar-rad1,.ar-rad2{display:flex;align-items:baseline;justify-content:space-between;gap:.6em}
+.ar-rubrik{font-size:1.5em;font-weight:300;letter-spacing:.42em;text-transform:uppercase;color:#f4f1ea}
+.ar-omgang{font-size:.78em;letter-spacing:.24em;text-transform:uppercase;color:rgba(238,241,247,.55)}
+.ar-rad2{margin-top:.9em}
+.ar-hnamn{font-size:1em;font-weight:500;color:#f2d39a;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-hp{font-size:.85em;font-variant-numeric:tabular-nums;color:rgba(238,241,247,.7)}
+/* Livet: hårfina segment i guld. */
+.ar-liv{display:flex;gap:calc(2px * var(--ar-s));margin-top:.45em;height:calc(3px * var(--ar-s))}
+.ar-liv i{flex:1;background:rgba(238,241,247,.13);border-radius:1px;transition:background .35s}
+.ar-liv i.pa{background:linear-gradient(90deg,#c9a463,#f2d39a);box-shadow:0 0 calc(5px * var(--ar-s)) rgba(242,211,154,.45)}
+.ar-stat{margin-top:.65em;font-size:.78em;letter-spacing:.08em;color:rgba(238,241,247,.6);white-space:pre}
+.ar-utrop{margin-top:.8em;font-size:.88em;color:rgba(238,241,247,.8);opacity:0;transform:translateY(-4px);transition:opacity .35s,transform .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-utrop.syns{opacity:1;transform:none}
+.ar-utrop b{font-weight:600;color:#fff}
+.ar-mitt{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:0 calc(22px * var(--ar-s))}
+/* Korten i mitten: mörkt glas, en tunn kant, inget mer. */
+.ar-kort{width:100%;max-width:calc(280px * var(--ar-s));padding:1.4em 1.3em 1.2em;text-align:center;background:rgba(7,9,15,.78);border:1px solid rgba(238,241,247,.14);border-radius:calc(14px * var(--ar-s));backdrop-filter:blur(6px);animation:ar-in .6s cubic-bezier(.2,.7,.2,1) both}
+.ar-kort.ut{animation:ar-ut .9s ease both}
+.ar-kort small{display:block;font-size:.72em;letter-spacing:.28em;text-transform:uppercase;color:rgba(238,241,247,.55)}
+.ar-kort strong{display:block;margin-top:.5em;font-size:1.45em;font-weight:500;letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-kort p{margin:.35em 0 0;font-size:.88em;color:rgba(238,241,247,.65)}
+.ar-fall{border-color:var(--ar-a);border-color:color-mix(in srgb,var(--ar-a) 45%,transparent)}
+.ar-medalj{display:block;width:calc(64px * var(--ar-s));height:calc(64px * var(--ar-s));margin:1em auto 0;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--ar-a),0 0 0 calc(4px * var(--ar-s)) rgba(7,9,15,.9),0 0 0 calc(5px * var(--ar-s)) rgba(238,241,247,.12)}
+.ar-medalj.ar-initial{display:flex;align-items:center;justify-content:center;font-size:1.8em;font-weight:300;color:#fff;background:#11141d}
+.ar-sammanfatt{margin-top:.9em;padding-top:.8em;border-top:1px solid rgba(238,241,247,.1);font-size:.8em;letter-spacing:.06em;color:rgba(238,241,247,.7)}
+.ar-kort ol{list-style:none;margin:.7em 0 0;padding:0;font-size:.82em;text-align:left}
+.ar-kort li{display:flex;gap:.7em;padding:.18em 0;color:rgba(238,241,247,.85);white-space:nowrap;overflow:hidden}
+.ar-kort li span{width:1em;color:rgba(238,241,247,.4);font-variant-numeric:tabular-nums}
+.ar-kort li em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;color:rgba(238,241,247,.55)}
+.ar-kort .ar-skada{margin-top:.9em;font-size:.62em}
+.ar-vantar{margin-top:30%;background:rgba(7,9,15,.55)}
+@keyframes ar-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ar-ut{to{opacity:0;transform:translateY(-6px)}}
+/* Tavlan: vilken gåva som ger vilken utmanare. */
+.ar-tavla{padding:0 calc(14px * var(--ar-s)) calc(14px * var(--ar-s))}
+.ar-nivaer{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(6px * var(--ar-s))}
+.ar-niva{display:flex;flex-direction:column;align-items:center;padding:.55em .2em .5em;border-top:1px solid var(--ar-a);background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,0))}
+.ar-niva img{width:calc(26px * var(--ar-s));height:calc(26px * var(--ar-s));object-fit:contain}
+.ar-niva b{margin-top:.35em;font-size:.76em;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#f4f1ea}
+.ar-niva span{margin-top:.15em;font-size:.68em;color:rgba(238,241,247,.55);white-space:nowrap}
+.ar-regel{margin-top:.75em;text-align:center;font-size:.7em;letter-spacing:.04em;color:rgba(238,241,247,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Namnskyltar: liten rund profilbild och namnet, en tunn linje i utmanarens färg. */
+.ar-skylt{position:absolute;left:0;top:0;display:flex;align-items:center;gap:calc(5px * var(--ar-s));max-width:calc(130px * var(--ar-s));padding:calc(2px * var(--ar-s)) calc(8px * var(--ar-s)) calc(2px * var(--ar-s)) calc(2px * var(--ar-s));font-size:.78em;color:#f4f1ea;background:rgba(7,9,15,.72);border:1px solid var(--ar-a);border-color:color-mix(in srgb,var(--ar-a) 55%,transparent);border-radius:999px;white-space:nowrap;will-change:transform,opacity;transition:opacity .25s}
+.ar-skylt span{overflow:hidden;text-overflow:ellipsis}
+.ar-pb{flex:none;width:calc(16px * var(--ar-s));height:calc(16px * var(--ar-s));border-radius:50%;object-fit:cover;background:#11141d}
+.ar-pb.ar-initial{display:inline-flex;align-items:center;justify-content:center;font-size:.7em;color:#fff}
+/* SÅ FUNKAR DET i egenskapspanelen: samma storlek och färg som Kulraces hjälp. */
+.properties .ar-hjalp ol{margin:0;padding:0 0 0 18px;list-style:decimal outside;display:flex;flex-direction:column;gap:6px;font-size:9px;line-height:1.45;color:#aeb2bd}
+.properties .ar-hjalp ol li{padding:0;margin:0;overflow-wrap:anywhere}
+.properties .ar-hjalp b{color:#fff;font-weight:700}
+html:not(.overlay-output) .editor-shell .properties .ar-hjalp ol{font-size:12.5px;color:var(--ed-text-2,#cabede)}
+html:not(.overlay-output) .editor-shell .properties .ar-hjalp b{color:var(--ed-text,#f7f2ff)}
+.properties #arBlockTesta small:not(.pk-under){display:block;margin-top:6px}

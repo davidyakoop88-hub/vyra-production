@@ -1,0 +1,912 @@
+// arenan.js — ARENAN (David 2026-12-08): det första spelet på VYRA:s spelmotor (spelmotor.js). En egen widgettyp,
+// templateArena. Streamerns hjälte står i en rund arena i 3D, och tittarnas gåvor skickar in utmanare: en per gåva i
+// serien, och gåvans värde avgör vilken sort (Löpare, Krigare, Jätte, Titan). Var hundrade like (inställbart) och
+// varje nytt följ skickar in en Löpare, och en delning läker hjälten. Hjälten slåss av sig själv. Faller hjälten är
+// det den som gav sista slaget som vinner omgången, och hjälten reser sig efter fem sekunder. Inga priser.
+//
+// REGLERNA LIGGER I arenan-modell.js (utan DOM, provas med node:test). Den här filen håller läget per widget, tar emot
+// livehändelserna, ritar arenan i 3D med three.js och bygger HUD, panel och katalogkort.
+//
+// ATT DELTA KOSTAR INGET. Likes och följ räcker för att skicka in en utmanare, och ingen gåva krävs för att vara med
+// (ett gåvokrav kan bryta mot reglerna för LIVE Streaming, se quiz.js). Inga ljud (Davids regel 2026-12-02).
+//
+// SAMMA KAMP I VARJE OBS-KÄLLA. En kamp börjar på den första händelsens tidsstämpel (servertid) och slutar när arenan
+// varit tom och lugn i två sekunder. Händelserna läggs på steget de hör till, och modellen stegas med fast tidssteg och
+// fröad slump. Två källor som får samma ström visar alltså samma kamp, samma fall och samma vinnare. Hjältens liv,
+// omgången och rekordet följer med till nästa kamp. Läget överlever en omladdning (localStorage).
+//
+// SCENEN ÄR BESTÄNDIG. Studion bygger om DOM:en vid varje render; spelmotorn flyttar in samma duk, samma WebGL och
+// samma HUD i widgetens nya låda (se spelmotor.js), så att en omritning aldrig startar om spelet eller tappar en bildruta.
+(function () {
+  'use strict';
+  if (typeof wh !== 'function' || window.VyraArenan) return;
+  const M = window.VyraArenanModell, S = window.VyraSpelmotor;
+  if (!M || !S) { console.error('arenan-modell.js eller spelmotor.js saknas — Arenan kan inte ritas'); return; }
+
+  const TYP = 'templateArena', LAGRING = 'vyra-arenan-', OVERLAY = S.OVERLAY;
+  const BAS_B = 360, FORHALLANDE = 16 / 9, MAX_DELTAGARE = 500, MAX_HANDELSER = 20000;
+  const esc = S.esc;
+  const klamp = (v, min, max, f) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
+  const inst = w => ({
+    rubrik: String(w && w.arRubrik != null ? w.arRubrik : 'ARENAN').slice(0, 20),
+    hjalte: String(w && w.arHjalte != null ? w.arHjalte : 'Hjälten').slice(0, 24) || 'Hjälten',
+    liv: Math.round(klamp(w && w.arLiv, 5, 60, 20)),
+    likes: Math.round(klamp(w && w.arLikes, 0, 1000, 100)),
+    folj: !(w && w.arFolj === false),
+    dela: !(w && w.arDela === false),
+    tavla: !(w && w.arTavla === false),
+  });
+  // Utmanarnas färger: dämpade, en accent per nivå (silverblå, kricka, ametist, glöd).
+  const FARG = [null, '#9db8d8', '#6cc6b6', '#ae94dc', '#e0805f'];
+  const GAVOBILD = [null, 'assets/gifts/events/0001_Rose.png', 'assets/gifts/events/7312_Finger_Heart.png', 'assets/gifts/events/7490_Hand_Heart.png', 'assets/gifts/events/7973_Galaxy.png'];
+  const tusen = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+  // ---------- läget per widget ----------
+  // { t0, start: { hp, maxHp, besegrade, rekord, omgang }, deltagare: [{ id, nyck, namn, bild }], handelser: [...],
+  //   likeRest, senaste: { namn, bild, niva, omgang } | null, totalt, test }
+  const LAGE = new Map(), KAMP = new Map();
+  const widgetar = () => { try { return (typeof state !== 'undefined' && state && Array.isArray(state.widgets)) ? state.widgets.filter(w => w && w.type === TYP) : []; } catch (_) { return []; } };
+  const hitta = id => widgetar().find(w => String(w.id) === String(id)) || null;
+  const tomt = () => ({ t0: 0, start: null, deltagare: [], handelser: [], likeRest: 0, senaste: null, totalt: 0, test: false });
+  const giltigDeltagare = d => d && typeof d.id === 'string' && Array.isArray(d.nyck)
+    ? { id: d.id.slice(0, 70), nyck: d.nyck.filter(x => typeof x === 'string').slice(0, 2), namn: String(d.namn || 'Tittare').slice(0, 24), bild: S.sakerBild(d.bild) } : null;
+  const giltigStart = st => st && Number.isFinite(st.hp) ? {
+    hp: Math.max(1, Math.floor(st.hp)), maxHp: Math.max(1, Math.floor(Number(st.maxHp) || st.hp)),
+    besegrade: Math.max(0, Math.floor(Number(st.besegrade) || 0)), rekord: Math.max(0, Math.floor(Number(st.rekord) || 0)), omgang: Math.max(1, Math.floor(Number(st.omgang) || 1)),
+  } : null;
+  function lage(w) {
+    const id = String(w.id);
+    let s = LAGE.get(id);
+    if (!s) {
+      s = tomt();
+      try {
+        const sp = JSON.parse(localStorage.getItem(LAGRING + id) || 'null');
+        if (sp && typeof sp === 'object') {
+          s.start = giltigStart(sp.start);
+          s.senaste = sp.senaste && typeof sp.senaste.namn === 'string' ? { namn: sp.senaste.namn.slice(0, 24), bild: S.sakerBild(sp.senaste.bild), niva: Math.round(klamp(sp.senaste.niva, 1, 4, 1)), omgang: Math.round(klamp(sp.senaste.omgang, 1, 1e6, 1)) } : null;
+          s.totalt = Math.max(0, Math.floor(Number(sp.totalt) || 0));
+          s.likeRest = Math.max(0, Math.floor(Number(sp.likeRest) || 0));
+          if (Number.isFinite(sp.t0) && sp.t0 > 0 && s.start) {
+            s.t0 = sp.t0;
+            s.deltagare = (Array.isArray(sp.deltagare) ? sp.deltagare : []).map(giltigDeltagare).filter(Boolean).slice(0, MAX_DELTAGARE);
+            s.handelser = (Array.isArray(sp.handelser) ? sp.handelser : []).filter(h => h && Number.isInteger(h.s) && Number.isInteger(h.k) && h.k < s.deltagare.length).slice(0, MAX_HANDELSER);
+          }
+        }
+      } catch (_) {}
+      LAGE.set(id, s);
+    }
+    return s;
+  }
+  let sparTimer = 0;
+  const sparaKo = new Set();
+  function spara(w, direkt) {
+    const s = LAGE.get(String(w.id));
+    if (!s || s.test) return;
+    sparaKo.add(String(w.id));
+    const gor = () => {
+      sparTimer = 0;
+      for (const id of sparaKo) {
+        const l = LAGE.get(id);
+        if (!l || l.test) continue;
+        try { localStorage.setItem(LAGRING + id, JSON.stringify({ t0: l.t0, start: l.start, deltagare: l.deltagare, handelser: l.handelser, likeRest: l.likeRest, senaste: l.senaste, totalt: l.totalt })); } catch (_) {}
+      }
+      sparaKo.clear();
+    };
+    if (direkt) { clearTimeout(sparTimer); gor(); } else if (!sparTimer) sparTimer = setTimeout(gor, 1000);
+  }
+  // Kampen byggs ur läget och hålls i minnet; nya händelser läggs till med laggTill (spolar tillbaka om de kommer sent).
+  function kamp(w, s) {
+    const id = String(w.id);
+    let k = KAMP.get(id);
+    if (!k || k.__t0 !== s.t0) {
+      const st = s.start || { hp: inst(w).liv, maxHp: inst(w).liv, besegrade: 0, rekord: 0, omgang: 1 };
+      k = M.skapaKamp({ fro: M.fro('arenan#' + s.t0), maxHp: st.maxHp, hp: st.hp, besegrade: st.besegrade, rekord: st.rekord, omgang: st.omgang });
+      for (const h of s.handelser) M.laggTill(k, h);
+      k.__t0 = s.t0;
+      KAMP.set(id, k);
+    }
+    return k;
+  }
+  const slutAt = (s, k) => k.vilar ? s.t0 + (k.vilar + M.VILA_STEG) * M.STEG_MS : Infinity;
+  // Kampen är slut: hjältens liv, omgången och rekordet följer med till nästa kamp.
+  function arkivera(w, s, k) {
+    const H = k.hjalte;
+    s.start = { hp: H.hp, maxHp: k.maxHp, besegrade: k.besegrade, rekord: k.rekord, omgang: k.omgang };
+    const f = k.fallna[k.fallna.length - 1], d = f && s.deltagare[f.segrare];
+    if (d) s.senaste = { namn: d.namn, bild: d.bild, niva: f.niva, omgang: f.omgang };
+    s.totalt += k.totalt;
+    s.t0 = 0; s.deltagare = []; s.handelser = [];
+    KAMP.delete(String(w.id));
+    if (s.test) { s.test = false; LAGE.delete(String(w.id)); return; }   // efter ett test i studion: tillbaka till det sparade
+    spara(w);
+  }
+  // Tidslinjen framåt, bara ur tidsstämplar. En kamp som varit lugn i två sekunder avslutas först när ingen sen händelse
+  // längre kan höra till den (FARSKT_MS), så att alla källor avslutar den på samma ställe.
+  function framat(w, s, nu) {
+    if (!s.t0) return null;
+    const k = kamp(w, s);
+    M.stega(k, Math.floor((nu - s.t0) / M.STEG_MS));
+    if (nu >= slutAt(s, k) + S.FARSKT_MS) { arkivera(w, s, k); return null; }
+    return k;
+  }
+  const hittaDeltagare = (s, nyck) => s.deltagare.findIndex(d => d.nyck.some(n => nyck.includes(n)));
+
+  // En livehändelse mot en widget, bedömd på sin egen tidsstämpel. Returnerar vad som hände (för proven och testet).
+  function hantera(w, e, nu) {
+    const t = S.tolka(e);
+    if (!t || t.typ === 'chatt') return null;
+    const i = inst(w), s = lage(w), at = t.at || nu || S.serverNu();
+    let h;
+    if (t.typ === 'gava') h = { t: 'u', v: M.nivaFor(t.styckVarde), n: Math.min(M.MAX_PER_HANDELSE, t.antal) };
+    else if (t.typ === 'folj') { if (!i.folj) return null; h = { t: 'u', v: 1, n: 1 }; }
+    else if (t.typ === 'dela') { if (!i.dela) return null; h = { t: 'h', v: 0, n: 1 }; }
+    else if (t.typ === 'like') {
+      if (!i.likes) return null;
+      // Var i:e like i strömmen skickar en Löpare, och den som likar när gränsen passeras skickar den.
+      s.likeRest += t.antal;
+      const n = Math.floor(s.likeRest / i.likes);
+      s.likeRest %= i.likes;
+      if (!n) { spara(w); return 'like'; }
+      h = { t: 'u', v: 1, n: Math.min(M.MAX_PER_HANDELSE, n) };
+    } else return null;
+    if (!t.nyck.length) return null;
+    // Hör händelsen till kampen som pågår, eller är den slut sedan länge nog?
+    if (s.t0) {
+      const k = kamp(w, s);
+      M.stega(k, Math.max(k.steg, Math.floor((at - s.t0) / M.STEG_MS)));
+      if (at >= slutAt(s, k)) arkivera(w, s, k);
+    }
+    if (!s.t0) {
+      s.t0 = at;
+      const st = s.start || { hp: i.liv, besegrade: 0, rekord: 0, omgang: 1 };
+      s.start = { hp: Math.min(i.liv, st.hp >= (st.maxHp || i.liv) ? i.liv : st.hp), maxHp: i.liv, besegrade: st.besegrade, rekord: st.rekord, omgang: st.omgang };
+      s.deltagare = []; s.handelser = [];
+      KAMP.delete(String(w.id));
+    }
+    let idx = hittaDeltagare(s, t.nyck);
+    if (idx < 0) {
+      if (s.deltagare.length >= MAX_DELTAGARE) return null;
+      idx = s.deltagare.push({ id: t.nyck[0], nyck: t.nyck.slice(0, 2), namn: t.namn, bild: t.bild }) - 1;
+    } else if (t.bild && !s.deltagare[idx].bild) s.deltagare[idx].bild = t.bild;
+    if (s.handelser.length >= MAX_HANDELSER) return null;
+    const ut = Object.assign({ s: M.stegFor(s.t0, at), k: idx }, h);
+    if (!M.laggTill(kamp(w, s), ut)) return null;
+    s.handelser.push(ut);
+    spara(w, true);
+    return h.t === 'h' ? 'lak' : 'utmanare';
+  }
+
+  // Vad ska ritas just nu? Hjälten, utmanarna (med tid i sitt tillstånd), effekterna och HUD:ens siffror.
+  function vyFor(w, nu) {
+    const s = lage(w), i = inst(w), k = framat(w, s, nu);
+    if (!k) {
+      const st = s.start || { hp: i.liv, maxHp: i.liv, besegrade: 0, rekord: 0, omgang: 1 };
+      const tid = (nu % 1e7) / 1000;
+      return { k: null, s, i, steg: 0, frac: 0, hjalte: { x: 0, z: 0, rikt: 0, till: 'vila', t: tid, hp: Math.min(st.hp, st.maxHp || i.liv), traffad: 1e9 }, maxHp: st.maxHp || i.liv, utmanare: [], fx: [], besegrade: st.besegrade, rekord: st.rekord, omgang: st.omgang, ko: 0, fall: null };
+    }
+    const exakt = (nu - s.t0) / M.STEG_MS, frac = Math.max(0, Math.min(1, exakt - Math.floor(exakt))), nuSteg = k.steg - 1 + frac;
+    const lerp = (a, b) => a + (b - a) * frac;
+    const H = k.hjalte;
+    return {
+      k, s, i, steg: nuSteg, frac,
+      hjalte: { x: lerp(H.px, H.x), z: lerp(H.pz, H.z), rikt: H.rikt, till: H.till, t: (nuSteg - H.tStart) / M.HZ, hp: H.hp, slag: H.slag, traffad: (nuSteg - H.traffad) / M.HZ },
+      maxHp: k.maxHp,
+      utmanare: k.utmanare.map(u => ({ id: u.id, d: u.k, niva: u.niva, x: lerp(u.px, u.x), z: lerp(u.pz, u.z), rikt: u.rikt, till: u.till, t: (nuSteg - u.tStart) / M.HZ, hp: u.hp, anfall: u.anfall })),
+      fx: k.fx, besegrade: k.besegrade, rekord: k.rekord, omgang: k.omgang, ko: k.ko.length, fall: k.fall,
+    };
+  }
+
+  // ======================================================================================== 3D
+  // Leder: höft → rygg → bröst → nacke → huvud; bröst → axel → armbåge → hand; höft → lår → knä → fot. Figuren står
+  // med fötterna i origo och tittar längs +z. En pose är vinklar i radianer (x framåt/bakåt, z ut från kroppen).
+  const POSE0 = { hy: 0.95, ly: 0, rx: 0, lean: 0, tw: 0, sz: 0, hd: 0, sLx: 0, sLz: 0.12, eL: -0.2, sRx: 0, sRz: -0.12, eR: -0.2, hLx: 0, hLz: 0.04, kL: 0.05, hRx: 0, hRz: -0.04, kR: 0.05 };
+  const NYCKLAR = Object.keys(POSE0);
+  const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  const utIn = x => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+  // Ett slags kurva: upp till 1 vid `traff`, kvar en stund, sedan tillbaka till 0 vid `slut` (sekunder).
+  const kurva = (t, traff, slut) => t < traff ? utIn(t / traff) : t < traff + 0.06 ? 1 : 1 - ease((t - traff - 0.06) / Math.max(0.05, slut - traff - 0.06));
+  function vakt(t, fas, djup) {
+    const b = Math.sin(t * 3.1 + fas) * 0.018;
+    return { hy: 0.9 + b - (djup || 0), lean: 0.1, tw: 0.08, hd: -0.06, sLx: -0.95, sLz: 0.2, eL: -1.95, sRx: -0.7, sRz: -0.22, eR: -2.15, hLx: -0.32, hLz: 0.1, kL: 0.5, hRx: 0.22, hRz: -0.1, kR: 0.42 };
+  }
+  function spring(t, fart, fas, vaktArmar) {
+    const f = t * fart * 2.4 + fas, s = Math.sin(f);
+    const p = { hy: 0.9 + Math.abs(Math.cos(f)) * 0.05, lean: 0.2, tw: s * 0.12, hd: -0.12, hLx: -0.75 * s, hRx: 0.75 * s, hLz: 0.05, hRz: -0.05, kL: 0.25 + 0.95 * Math.max(0, Math.sin(f + 1.3)), kR: 0.25 + 0.95 * Math.max(0, Math.sin(f + 1.3 + Math.PI)) };
+    if (vaktArmar) Object.assign(p, { sLx: -0.9 + s * 0.15, sLz: 0.2, eL: -1.9, sRx: -0.7 - s * 0.15, sRz: -0.2, eR: -2.1 });
+    else Object.assign(p, { sLx: 0.65 * s - 0.25, sLz: 0.12, eL: -1.35, sRx: -0.65 * s - 0.25, sRz: -0.12, eR: -1.35 });
+    return p;
+  }
+  function hjaltePose(h) {
+    const t = h.t;
+    if (h.till === 'ga') return spring(t, 1.3, 0, true);
+    if (h.till === 'slag') {
+      const S0 = M.SLAG[h.slag] || M.SLAG[0], tr = S0.traff / M.HZ, sl = S0.langd / M.HZ, k = kurva(t, tr, sl), p = vakt(t, 0);
+      if (S0.namn === 'jabb') return Object.assign(p, { sLx: -0.95 - 0.62 * k, eL: -1.95 + 1.85 * k, sLz: 0.2 - 0.12 * k, tw: 0.08 - 0.42 * k, lean: 0.1 + 0.1 * k });
+      if (S0.namn === 'rak') return Object.assign(p, { sRx: -0.7 - 0.92 * k, eR: -2.15 + 2.05 * k, sRz: -0.22 + 0.14 * k, tw: 0.08 + 0.62 * k, lean: 0.1 + 0.16 * k, hRx: 0.22 + 0.2 * k, kR: 0.42 - 0.2 * k });
+      return Object.assign(p, { hRx: 0.22 - 1.85 * k, kR: 0.42 + (k < 0.6 ? 0.9 : 0.9 - (k - 0.6) * 2.1), hRz: -0.1 - 0.35 * k, lean: 0.1 - 0.42 * k, tw: 0.08 + 0.55 * k, sLx: -0.95 + 0.5 * k, sLz: 0.2 + 0.55 * k, sRx: -0.7 + 0.75 * k, sRz: -0.22 - 0.5 * k, hy: 0.9 + 0.04 * k, kL: 0.5 - 0.15 * k });
+    }
+    if (h.till === 'knuffad') { const k = 1 - ease(t / 0.45); return Object.assign(vakt(t, 0), { lean: 0.1 - 0.55 * k, hd: 0.3 * k, sLx: -0.95 + 0.9 * k, sLz: 0.2 + 0.8 * k, sRx: -0.7 + 0.8 * k, sRz: -0.22 - 0.8 * k, eL: -1.95 + 1.3 * k, eR: -2.15 + 1.4 * k }); }
+    if (h.till === 'seger') { const k = utIn(t / 0.35), b = Math.sin(t * 5) * 0.03 * k; return Object.assign(vakt(t, 0), { hy: 0.94 + b, lean: -0.06 * k, hd: -0.22 * k, sRx: -0.7 - 2.25 * k, sRz: -0.22 + 0.1 * k, eR: -2.15 + 1.75 * k, sLx: -0.95 + 0.85 * k, eL: -1.95 + 1.6 * k, sLz: 0.2, hLx: -0.32 + 0.2 * k, kL: 0.5 - 0.35 * k, hRx: 0.22 - 0.12 * k, kR: 0.42 - 0.3 * k }); }
+    if (h.till === 'fall') {
+      const kna = utIn(t / 0.5), ner = ease((t - 0.45) / 0.65);
+      return { hy: 0.95 - 0.42 * kna, ly: 0.14 * ner, rx: 1.42 * ner, lean: 0.45 * kna - 0.2 * ner, tw: 0, sz: 0.1 * ner, hd: 0.35 * kna - 0.4 * ner, sLx: -0.3 * kna + 2.6 * ner, sLz: 0.3 + 0.4 * ner, eL: -0.4, sRx: -0.3 * kna + 2.4 * ner, sRz: -0.3 - 0.4 * ner, eR: -0.5, hLx: -0.9 * kna + 0.8 * ner, hLz: 0.1, kL: 1.7 * kna - 1.4 * ner, hRx: -0.2 * kna + 0.2 * ner, hRz: -0.1, kR: 1.5 * kna - 1.3 * ner };
+    }
+    if (h.till === 'res') {
+      const upp = ease(t / 0.75), sta = ease((t - 0.7) / 0.7);
+      const p = { hy: 0.53 + 0.37 * sta, ly: 0.14 * (1 - upp), rx: 1.42 * (1 - upp), lean: 0.3 * upp * (1 - sta) + 0.1 * sta, tw: 0.08 * sta, sz: 0, hd: -0.06 * sta, sLx: 2.6 * (1 - upp) - 0.95 * sta, sLz: 0.2, eL: -0.4 - 1.55 * sta, sRx: 2.4 * (1 - upp) - 0.7 * sta, sRz: -0.22, eR: -0.5 - 1.65 * sta, hLx: -0.9 * (1 - sta) - 0.32 * sta, hLz: 0.1, kL: 1.7 * (1 - sta) + 0.5 * sta, hRx: -0.2 * (1 - sta) + 0.22 * sta, hRz: -0.1, kR: 1.5 * (1 - sta) + 0.42 * sta };
+      return p;
+    }
+    return vakt(t, 0);
+  }
+  function utmanarePose(u) {
+    const t = u.t, N = M.NIVAER[u.niva], fas = u.id * 1.7;
+    if (u.till === 'in') return Object.assign(vakt(t, fas, 0.05 * (1 - utIn(t / 0.8))), { ly: -2.1 * N.storlek * (1 - utIn(t / (M.IN_STEG / M.HZ))) });
+    if (u.till === 'ga') return u.anfall ? spring(t, N.fart / 2.4 * 1.3, fas, false) : Object.assign(spring(t, 0.55, fas, true), { hy: 0.88, lean: 0.12 });
+    if (u.till === 'laddar') {
+      const k = utIn(t / (N.laddning / M.HZ));
+      if (N.niva >= 3) return Object.assign(vakt(t, fas), { sLx: -0.95 - 1.9 * k, sLz: 0.2 + 0.1 * k, eL: -1.95 + 1.2 * k, sRx: -0.7 - 2.15 * k, sRz: -0.22 - 0.1 * k, eR: -2.15 + 1.4 * k, lean: 0.1 - 0.28 * k, hd: -0.2 * k, hy: 0.9 + 0.03 * k });
+      return Object.assign(vakt(t, fas), { sRx: -0.7 - 1.95 * k, sRz: -0.22 - 0.25 * k, eR: -2.15 + 1.2 * k, tw: 0.08 - 0.45 * k, lean: 0.1 - 0.12 * k });
+    }
+    if (u.till === 'aterhamt') {
+      const sla = 1 - ease(t / 0.42), slag = utIn(t / 0.1);
+      if (N.niva >= 3) return Object.assign(vakt(t, fas), { sLx: -0.95 - 1.9 * (1 - slag) + 0.55 * slag * sla, sRx: -0.7 - 2.15 * (1 - slag) + 0.45 * slag * sla, eL: -0.75 * sla - 1.95 * (1 - sla), eR: -0.75 * sla - 2.15 * (1 - sla), lean: 0.1 + 0.5 * sla * slag, hy: 0.9 - 0.12 * sla * slag, kL: 0.5 + 0.4 * sla, kR: 0.42 + 0.4 * sla });
+      return Object.assign(vakt(t, fas), { sRx: -0.7 - 1.95 * (1 - slag) - 0.9 * slag * sla, eR: -0.95 * (1 - slag) - 0.1 * slag * sla - 2.15 * (1 - sla) * slag, tw: 0.08 + 0.5 * sla * slag, lean: 0.1 + 0.3 * sla * slag });
+    }
+    if (u.till === 'traff') { const k = 1 - ease(t / 0.27); return Object.assign(vakt(t, fas), { lean: 0.1 - 0.5 * k, hd: 0.45 * k, sLz: 0.2 + 0.6 * k, sRz: -0.22 - 0.6 * k, eL: -1.95 + 1.2 * k, eR: -2.15 + 1.3 * k, hy: 0.9 - 0.05 * k }); }
+    if (u.till === 'dod') {
+      const slag = utIn(t / 0.25), ner = ease((t - 0.12) / 0.55);
+      return { hy: 0.92 - 0.1 * ner, ly: 0.13 * ner, rx: -1.45 * ner, lean: -0.5 * slag + 0.2 * ner, tw: 0, sz: 0, hd: 0.5 * slag, sLx: -0.4 - 1.4 * ner, sLz: 0.7 + 0.4 * ner, eL: -0.3, sRx: -0.3 - 1.5 * ner, sRz: -0.7 - 0.4 * ner, eR: -0.3, hLx: -0.4 * ner, hLz: 0.12, kL: 0.3, hRx: -0.2 * ner, hRz: -0.12, kR: 0.5 };
+    }
+    if (u.till === 'jubel' || u.till === 'bort') { const k = utIn(t / 0.3), b = Math.sin(t * 7 + fas); return Object.assign(vakt(t, fas), { hy: 0.93 + 0.04 * Math.max(0, b), lean: -0.08, hd: -0.25, sLx: -2.7 * k + 0.25 * b, sLz: 0.3, eL: -0.35, sRx: -2.7 * k - 0.25 * b, sRz: -0.3, eR: -0.35, kL: 0.2, kR: 0.2 }); }
+    return vakt(t, fas);
+  }
+
+  // Ett mjukt runt glödande prickmönster till partiklarna och ljuspelarna.
+  function glodTextur(T) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  }
+  // Golvet: mörk polerad sten med hårfina koncentriska ringar och radiella linjer, som ett urverk sett uppifrån.
+  function golvTextur(T, R, yttre) {
+    const N = 1024, c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d'), m = N / 2, skala = m / yttre;
+    const bg = g.createRadialGradient(m, m, 0, m, m, m);
+    bg.addColorStop(0, '#1a2030'); bg.addColorStop(R / yttre, '#121725'); bg.addColorStop(Math.min(0.99, R / yttre + 0.02), '#0b0e17'); bg.addColorStop(1, '#06080e');
+    g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    g.strokeStyle = 'rgba(200,210,235,0.07)'; g.lineWidth = 1;
+    for (let r = 0.8; r < R; r += 0.8) { g.beginPath(); g.arc(m, m, r * skala, 0, Math.PI * 2); g.stroke(); }
+    g.strokeStyle = 'rgba(200,210,235,0.045)';
+    for (let a = 0; a < 48; a++) { const v = a / 48 * Math.PI * 2; g.beginPath(); g.moveTo(m + Math.cos(v) * 1.6 * skala, m + Math.sin(v) * 1.6 * skala); g.lineTo(m + Math.cos(v) * R * skala, m + Math.sin(v) * R * skala); g.stroke(); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+
+  function bygg3d(V, sc, id) {
+    const T = V.THREE, R = M.ARENA_R;
+    const duk = sc.el.querySelector('.ar-duk');
+    const renderer = new T.WebGLRenderer({ canvas: duk, antialias: false, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(OVERLAY ? 1.25 : 1.5, window.devicePixelRatio || 1));
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+    const scene = new T.Scene();
+    scene.background = new T.Color(0x05070d);
+    scene.fog = new T.Fog(0x05070d, 15, 34);
+    const kamera = new T.PerspectiveCamera(46, 9 / 16, 0.1, 90);
+    const glod = glodTextur(T);
+    const att = [];   // allt som ska frigöras
+    const halla = x => { att.push(x); return x; };
+
+    // Ljus: ett svagt himmelsljus, ett varmt huvudljus med skugga, ett kallt motljus och en ljuskägla över mitten.
+    scene.add(new T.HemisphereLight(0x9aaad0, 0x0b0e16, 0.75));
+    const huvud = new T.DirectionalLight(0xffe7c8, 2.3);
+    huvud.position.set(4.5, 11, 7); huvud.castShadow = true;
+    huvud.shadow.mapSize.set(1024, 1024); huvud.shadow.camera.left = -R - 1; huvud.shadow.camera.right = R + 1; huvud.shadow.camera.top = R + 1; huvud.shadow.camera.bottom = -R - 1;
+    huvud.shadow.camera.near = 2; huvud.shadow.camera.far = 30; huvud.shadow.bias = -0.0006; huvud.shadow.normalBias = 0.02; huvud.shadow.radius = 4;
+    scene.add(huvud);
+    const mot = new T.DirectionalLight(0x6f8fe0, 1.6); mot.position.set(-4, 6, -9); scene.add(mot);
+    const kagla = new T.SpotLight(0xfff0d8, 55, 24, 0.5, 0.85, 1.4); kagla.position.set(0, 10, 1.5); scene.add(kagla); scene.add(kagla.target);
+
+    // Golvet och arenans markeringar.
+    const yttre = R + 7;
+    const golv = new T.Mesh(halla(new T.CircleGeometry(yttre, 128)), halla(new T.MeshStandardMaterial({ map: halla(golvTextur(T, R, yttre)), roughness: 0.38, metalness: 0.55 })));
+    golv.rotation.x = -Math.PI / 2; golv.receiveShadow = true; scene.add(golv);
+    const linje = (r, bredd, farg, opac) => {
+      const m = new T.Mesh(halla(new T.RingGeometry(r - bredd / 2, r + bredd / 2, 160)), halla(new T.MeshBasicMaterial({ color: farg, transparent: true, opacity: opac, depthWrite: false, toneMapped: false })));
+      m.rotation.x = -Math.PI / 2; m.position.y = 0.004; scene.add(m); return m;
+    };
+    linje(R, 0.03, 0xd9e0ef, 0.7); linje(R + 0.22, 0.012, 0xd9e0ef, 0.25); linje(1.6, 0.014, 0xcfae72, 0.45);
+    // Gradmarkeringar runt kanten, var tionde grad, längre var fyrtiofemte.
+    {
+      const pos = [];
+      for (let a = 0; a < 36; a++) { const v = a / 36 * Math.PI * 2, l = a % 9 === 0 ? 0.5 : 0.2; pos.push(Math.sin(v) * (R - l), 0.006, Math.cos(v) * (R - l), Math.sin(v) * (R - 0.04), 0.006, Math.cos(v) * (R - 0.04)); }
+      const geo = halla(new T.BufferGeometry()); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      scene.add(new T.LineSegments(geo, halla(new T.LineBasicMaterial({ color: 0xd9e0ef, transparent: true, opacity: 0.5, toneMapped: false }))));
+    }
+    // Pelare med en liten lampa i toppen, jämnt runt arenan.
+    const pelarGeo = halla(new T.CylinderGeometry(0.035, 0.05, 2.6, 10)), pelarMat = halla(new T.MeshStandardMaterial({ color: 0x1b2130, roughness: 0.3, metalness: 0.85 }));
+    const lampGeo = halla(new T.SphereGeometry(0.06, 12, 8)), lampMat = halla(new T.MeshBasicMaterial({ color: new T.Color(0xe8ecf7).multiplyScalar(1.6), toneMapped: false }));
+    for (let a = 0; a < 16; a++) {
+      const v = (a + 0.5) / 16 * Math.PI * 2, x = Math.sin(v) * (R + 0.9), z = Math.cos(v) * (R + 0.9);
+      const p = new T.Mesh(pelarGeo, pelarMat); p.position.set(x, 1.3, z); p.castShadow = true; scene.add(p);
+      const l = new T.Mesh(lampGeo, lampMat); l.position.set(x, 2.66, z); scene.add(l);
+    }
+    // Långt bort: stilla ljuspunkter i mörkret, som en publik man bara anar.
+    {
+      const pos = [], fa = [];
+      let a = S.fro('arenan-publik');
+      const r = () => { a = (Math.imul(a ^ (a >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return a / 4294967296; };
+      for (let n = 0; n < 220; n++) {
+        const v = r() * Math.PI * 2, d = 13 + r() * 12;
+        pos.push(Math.sin(v) * d, 0.4 + r() * 7, Math.cos(v) * d);
+        const varm = r() < 0.35, l = 0.25 + r() * 0.5;
+        fa.push(varm ? l : l * 0.75, varm ? l * 0.82 : l * 0.85, varm ? l * 0.6 : l);
+      }
+      const geo = halla(new T.BufferGeometry()); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(fa, 3));
+      scene.add(new T.Points(geo, halla(new T.PointsMaterial({ size: 0.22, map: glod, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))));
+    }
+
+    // ---------- figurerna ----------
+    const kapsel = (r, l) => halla(new T.CapsuleGeometry(r, l, 6, 14));
+    const GEO = {
+      brost: kapsel(0.17, 0.26), mage: kapsel(0.13, 0.12), huvud: halla(new T.SphereGeometry(0.125, 24, 18)), hals: kapsel(0.05, 0.06),
+      overarm: kapsel(0.058, 0.22), underarm: kapsel(0.05, 0.22), hand: halla(new T.SphereGeometry(0.058, 14, 10)),
+      lar: kapsel(0.078, 0.32), smalben: kapsel(0.062, 0.32), fot: halla(new T.BoxGeometry(0.1, 0.07, 0.24)),
+      visir: halla(new T.BoxGeometry(0.17, 0.022, 0.03)), band: halla(new T.TorusGeometry(0.15, 0.012, 8, 40)), led: halla(new T.TorusGeometry(0.07, 0.008, 6, 24)),
+      krona: halla(new T.ConeGeometry(0.025, 0.14, 6)),
+    };
+    function figur(o) {
+      const kropp = new T.MeshPhysicalMaterial(o.hjalte
+        ? { color: 0xe8e1d3, roughness: 0.32, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.25, sheen: 0.3 }
+        : { color: 0x161922, roughness: 0.38, metalness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.35 });
+      const accentFarg = new T.Color(o.accent);
+      const accent = new T.MeshBasicMaterial({ color: accentFarg.clone().multiplyScalar(o.hjalte ? 1.25 : 1.9), toneMapped: false });
+      const metall = new T.MeshStandardMaterial({ color: o.hjalte ? 0xc9a463 : 0x2a2f3c, roughness: 0.28, metalness: 1 });
+      const mats = [kropp, accent, metall];
+      const mesh = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; return m; };
+      const grupp = (x, y, z) => { const g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); return g; };
+      const root = grupp(), hoft = grupp(0, 0.95, 0), rygg = grupp(0, 0.04, 0), brost = grupp(0, 0.2, 0), nacke = grupp(0, 0.5, 0), huvud = grupp(0, 0.1, 0);
+      root.add(hoft); hoft.add(rygg); rygg.add(brost); brost.add(nacke); nacke.add(huvud);
+      hoft.add(mesh(GEO.mage, kropp, 0, 0.05, 0));
+      brost.add(mesh(GEO.brost, kropp, 0, 0.18, 0));
+      nacke.add(mesh(GEO.hals, kropp, 0, 0.02, 0));
+      huvud.add(mesh(GEO.huvud, kropp, 0, 0.1, 0));
+      const visir = mesh(GEO.visir, accent, 0, 0.115, 0.112); visir.castShadow = false; huvud.add(visir);
+      const balte = mesh(GEO.band, o.hjalte ? metall : accent, 0, 0.02, 0); balte.rotation.x = Math.PI / 2; balte.scale.set(1, 0.85, 1); balte.castShadow = false; hoft.add(balte);
+      const krage = mesh(GEO.band, metall, 0, 0.36, 0); krage.rotation.x = Math.PI / 2; krage.scale.set(0.62, 0.55, 1); krage.castShadow = false; brost.add(krage);
+      if (o.krona) for (let n = 0; n < 5; n++) { const v = (n - 2) * 0.42, c = mesh(GEO.krona, accent, Math.sin(v) * 0.11, 0.24, Math.cos(v) * 0.11 - 0.01); c.rotation.x = Math.cos(v) * 0.25; c.rotation.z = -Math.sin(v) * 0.25; c.castShadow = false; huvud.add(c); }
+      const arm = sida => {
+        const axel = grupp(sida * 0.235, 0.32, 0), armb = grupp(0, -0.29, 0);
+        axel.add(mesh(GEO.overarm, kropp, 0, -0.145, 0)); axel.add(armb);
+        armb.add(mesh(GEO.underarm, kropp, 0, -0.13, 0)); armb.add(mesh(GEO.hand, o.hjalte ? metall : kropp, 0, -0.29, 0));
+        const ring = mesh(GEO.led, accent, 0, 0, 0); ring.rotation.x = Math.PI / 2; ring.castShadow = false; armb.add(ring);
+        brost.add(axel); return [axel, armb];
+      };
+      const ben = sida => {
+        const lar = grupp(sida * 0.105, -0.02, 0), kna = grupp(0, -0.44, 0), fot = grupp(0, -0.45, 0);
+        lar.add(mesh(GEO.lar, kropp, 0, -0.22, 0)); lar.add(kna);
+        kna.add(mesh(GEO.smalben, kropp, 0, -0.22, 0)); kna.add(fot); fot.add(mesh(GEO.fot, o.hjalte ? metall : kropp, 0, -0.02, 0.05));
+        const ring = mesh(GEO.led, accent, 0, 0, 0); ring.rotation.x = Math.PI / 2; ring.scale.setScalar(1.15); ring.castShadow = false; kna.add(ring);
+        hoft.add(lar); return [lar, kna];
+      };
+      const [sL, eL] = arm(1), [sR, eR] = arm(-1), [hL, kL] = ben(1), [hR, kR] = ben(-1);
+      root.scale.setScalar(o.skala);
+      // Skugga på golvet: en mjuk mörk fläck (huvudljusets skugga ligger ovanpå).
+      const flack = new T.Mesh(GEO.skugga || (GEO.skugga = halla(new T.CircleGeometry(0.42, 32))), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, alphaMap: glod, depthWrite: false }));
+      flack.rotation.x = -Math.PI / 2; flack.position.y = 0.008;
+      mats.push(flack.material);
+      const f = { root, hoft, rygg, nacke, sL, eL, sR, eR, hL, kL, hR, kR, mats, kropp, accent, accentFarg, flack, pose: Object.assign({}, POSE0), opac: 1, ljus: 0 };
+      f.satt = p => {
+        hoft.position.y = p.hy; root.position.y = p.ly; root.rotation.x = p.rx;
+        rygg.rotation.set(p.lean * 0.55, p.tw * 0.5, p.sz); brost.rotation.set(p.lean * 0.45, p.tw * 0.5, 0); nacke.rotation.set(p.hd - p.lean * 0.6, -p.tw * 0.4, 0);
+        sL.rotation.set(p.sLx, 0, p.sLz); eL.rotation.set(p.eL, 0, 0); sR.rotation.set(p.sRx, 0, p.sRz); eR.rotation.set(p.eR, 0, 0);
+        hL.rotation.set(p.hLx, 0, p.hLz); kL.rotation.set(p.kL, 0, 0); hR.rotation.set(p.hRx, 0, p.hRz); kR.rotation.set(p.kR, 0, 0);
+      };
+      f.genomskinlig = a => {
+        if (Math.abs(a - f.opac) < 0.002) return;
+        f.opac = a;
+        for (const m of [kropp, accent, metall]) { m.transparent = a < 0.999; m.opacity = a; m.depthWrite = a > 0.5; }
+        f.flack.material.opacity = 0.38 * a;
+      };
+      f.slapp = () => { for (const m of mats) m.dispose(); };
+      f.satt(f.pose);
+      return f;
+    }
+
+    const hjalte = figur({ hjalte: true, accent: 0xf2d39a, skala: 1.06 });
+    scene.add(hjalte.root); scene.add(hjalte.flack);
+    // Hjältens liv som en tunn guldbåge på golvet runt fötterna. Bågen byggs om bara när livet ändras.
+    const livMat = halla(new T.MeshBasicMaterial({ color: new T.Color(0xe7c27a).multiplyScalar(1.5), transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, side: T.DoubleSide }));
+    const livSpar = new T.Mesh(halla(new T.RingGeometry(0.74, 0.755, 96)), halla(new T.MeshBasicMaterial({ color: 0xd9e0ef, transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false })));
+    livSpar.rotation.x = -Math.PI / 2; scene.add(livSpar);
+    let livBage = null, livAndel = -1;
+    const satLiv = andel => {
+      if (Math.abs(andel - livAndel) < 1e-4) return;
+      livAndel = andel;
+      if (livBage) { scene.remove(livBage); livBage.geometry.dispose(); livBage = null; }
+      if (andel <= 0) return;
+      livBage = new T.Mesh(new T.RingGeometry(0.72, 0.775, 96, 1, Math.PI / 2, Math.PI * 2 * andel), livMat);
+      livBage.rotation.x = -Math.PI / 2; scene.add(livBage);
+    };
+
+    const FIG = new Map();   // utmanarens id → figur
+    const figurFor = u => {
+      let f = FIG.get(u.id);
+      if (!f) {
+        const N = M.NIVAER[u.niva];
+        f = figur({ hjalte: false, accent: FARG[u.niva], skala: N.storlek, krona: u.niva === 4 });
+        f.id = u.id;
+        scene.add(f.root); scene.add(f.flack);
+        FIG.set(u.id, f);
+      }
+      return f;
+    };
+    const slappFigur = f => { scene.remove(f.root); scene.remove(f.flack); f.slapp(); FIG.delete(f.id); };
+
+    // ---------- effekterna ----------
+    // Partiklar: en enda Points med plats för 1 400 gnistor, var och en med färg, storlek och livslängd.
+    const PMAX = 1400, ppos = new Float32Array(PMAX * 3), pfarg = new Float32Array(PMAX * 3), pstor = new Float32Array(PMAX), palfa = new Float32Array(PMAX);
+    const pdata = Array.from({ length: PMAX }, () => ({ liv: 0, max: 1, vx: 0, vy: 0, vz: 0, g: 0, s: 0, r: 1, gr: 1, b: 1 }));
+    const pgeo = halla(new T.BufferGeometry());
+    pgeo.setAttribute('position', new T.BufferAttribute(ppos, 3)); pgeo.setAttribute('farg', new T.BufferAttribute(pfarg, 3));
+    pgeo.setAttribute('stor', new T.BufferAttribute(pstor, 1)); pgeo.setAttribute('alfa', new T.BufferAttribute(palfa, 1));
+    const pmat = halla(new T.ShaderMaterial({
+      uniforms: { karta: { value: glod }, skala: { value: 300 } },
+      vertexShader: 'attribute vec3 farg; attribute float stor; attribute float alfa; varying vec3 vF; varying float vA; uniform float skala; void main(){ vF=farg; vA=alfa; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=stor*skala/-mv.z; gl_Position=projectionMatrix*mv; }',
+      fragmentShader: 'uniform sampler2D karta; varying vec3 vF; varying float vA; void main(){ vec4 t=texture2D(karta, gl_PointCoord); gl_FragColor=vec4(vF*t.rgb*1.6, t.a*vA); }',
+      transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    }));
+    const partiklar = new T.Points(pgeo, pmat); partiklar.frustumCulled = false; scene.add(partiklar);
+    let pNasta = 0;
+    // Damm i luften: långsamma, nästan osynliga korn i ljuskäglan.
+    const DAMM = 90;
+    const gnista = (x, y, z, vx, vy, vz, liv, stor, farg, g) => {
+      const i = pNasta; pNasta = (pNasta + 1) % (PMAX - DAMM);
+      const p = pdata[i];
+      Object.assign(p, { liv, max: liv, vx, vy, vz, g: g == null ? -6 : g, s: stor, r: farg.r, gr: farg.g, b: farg.b });
+      ppos[i * 3] = x; ppos[i * 3 + 1] = y; ppos[i * 3 + 2] = z;
+    };
+    {
+      let a = S.fro('arenan-damm');
+      const r = () => { a = (Math.imul(a ^ (a >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return a / 4294967296; };
+      for (let n = 0; n < DAMM; n++) {
+        const i = PMAX - DAMM + n, v = r() * Math.PI * 2, d = Math.sqrt(r()) * R;
+        Object.assign(pdata[i], { liv: 1e9, max: 1e9, vx: (r() - 0.5) * 0.08, vy: 0.03 + r() * 0.05, vz: (r() - 0.5) * 0.08, g: 0, s: 0.05 + r() * 0.05, r: 0.8, gr: 0.82, b: 0.9, damm: 1 });
+        ppos[i * 3] = Math.sin(v) * d; ppos[i * 3 + 1] = r() * 5; ppos[i * 3 + 2] = Math.cos(v) * d;
+      }
+    }
+    // Ringar och ljuspelare: en liten pool, återanvänds.
+    const ringGeo = halla(new T.RingGeometry(0.9, 1, 96)), pelGeo = halla(new T.CylinderGeometry(1, 1, 1, 40, 1, true));
+    const pelTextur = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0.9)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 128); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return halla(t); })();
+    const FORMER = [];
+    const form = (typ, x, z, farg, varar, stor) => {
+      let f = FORMER.find(q => q.liv <= 0 && q.typ === typ);
+      if (!f) {
+        if (FORMER.length > 40) return;
+        const mat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, side: T.DoubleSide, map: typ === 'pelare' ? pelTextur : null });
+        const m = new T.Mesh(typ === 'pelare' ? pelGeo : ringGeo, mat);
+        if (typ === 'ring') m.rotation.x = -Math.PI / 2;
+        scene.add(m);
+        f = { typ, m, liv: 0 };
+        FORMER.push(f);
+      }
+      f.m.material.color.copy(farg).multiplyScalar(1.4);
+      f.liv = varar; f.max = varar; f.stor = stor; f.m.position.set(x, typ === 'pelare' ? 0 : 0.02, z); f.m.visible = true;
+    };
+    const FX_FARG = { traff: new T.Color(0xfff1d6), traffStor: new T.Color(0xffe2b0), hjalteTraff: new T.Color(0xe87c6a), lak: new T.Color(0xbfe8b6), res: new T.Color(0xf2d39a), fall: new T.Color(0xe7c27a), stot: new T.Color(0xe0805f) };
+    const nivaFarg = FARG.map(f => f && new T.Color(f));
+    let slumpA = 1;
+    const sl = () => { slumpA = (Math.imul(slumpA ^ (slumpA >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return slumpA / 4294967296; };
+    function utlos(e) {
+      slumpA = S.fro(e.s + e.typ + e.x.toFixed(2)) || 1;
+      const x = e.x, z = e.z, f = FX_FARG[e.typ] || nivaFarg[e.v] || FX_FARG.traff;
+      const spray = (n, y, fart, liv, stor, farg, upp, g) => { for (let i = 0; i < n; i++) { const v = sl() * Math.PI * 2, h = sl() * fart; gnista(x, y, z, Math.sin(v) * h, (upp || 0.5) * fart * (0.4 + sl()), Math.cos(v) * h, liv * (0.6 + sl() * 0.6), stor * (0.6 + sl() * 0.8), farg, g); } };
+      if (e.typ === 'traff') { spray(14, 1.15, 3.2, 0.35, 0.16, f); form('ring', x, z, f, 0.3, 0.6); }
+      else if (e.typ === 'traffStor') { spray(26, 0.9, 4.2, 0.45, 0.2, f); form('ring', x, z, f, 0.42, 1.2); }
+      else if (e.typ === 'hjalteTraff') { spray(16 + e.r * 6, 1.1, 2.8, 0.4, 0.16, f); }
+      else if (e.typ === 'dod') { spray(34 + e.r * 18, 0.8 * e.r, 1.6, 1.1, 0.2, f, 1.6, -0.6); form('ring', x, z, f, 0.7, 1.4 * e.r); }
+      else if (e.typ === 'port') { form('pelare', x, z, f, 1.1, 0.55 * e.r); form('ring', x, z, f, 0.9, 1.2 * e.r); spray(18, 0.1, 0.8, 0.9, 0.14, f, 2.4, 0.4); }
+      else if (e.typ === 'stot') { form('ring', x, z, f, 0.8, 3.2); spray(40, 0.1, 4, 0.6, 0.2, f, 0.35, -3); }
+      else if (e.typ === 'lak') { for (let i = 0; i < 24 * Math.max(1, e.r); i++) { const v = sl() * Math.PI * 2, d = 0.3 + sl() * 0.5; gnista(x + Math.sin(v) * d, sl() * 0.4, z + Math.cos(v) * d, 0, 0.9 + sl() * 0.8, 0, 1.2, 0.14, f, 0.2); } form('ring', x, z, f, 0.9, 1.1); }
+      else if (e.typ === 'fall') { form('ring', x, z, f, 1.4, 3.6); spray(40, 0.2, 2.2, 1.2, 0.18, f, 0.6, -1); }
+      else if (e.typ === 'res') { form('pelare', x, z, f, 1.6, 0.8); form('ring', x, z, f, 1.2, 2); spray(50, 0.1, 0.9, 1.5, 0.16, f, 2.6, 0.3); }
+    }
+    const sedda = new Set();
+    const sedda_ordning = [];
+
+    // ---------- efterbehandling: mjuk glöd på det som lyser ----------
+    const mal = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
+    const komp = new V.EffectComposer(renderer, mal);
+    komp.addPass(new V.RenderPass(scene, kamera));
+    const bloom = new V.UnrealBloomPass(new T.Vector2(4, 4), 0.55, 0.55, 0.86);
+    komp.addPass(bloom);
+    komp.addPass(new V.OutputPass());
+
+    let B = 4, Hh = 4;
+    const kamMal = new T.Vector3(0, 0.9, 0), kamPos = new T.Vector3();
+    function storlek(b, h) {
+      B = b; Hh = h;
+      renderer.setSize(b, h, false);
+      komp.setSize(b, h);
+      const pr = renderer.getPixelRatio();
+      bloom.resolution.set(b * pr, h * pr);
+      kamera.aspect = b / h;
+      // Synfältet anpassas så att ungefär åtta meter av arenan syns på bredden, oavsett format.
+      const dist = 13.2, bredd = 8.2;
+      kamera.fov = Math.min(52, Math.max(30, 2 * Math.atan((bredd / 2) / dist / kamera.aspect) * 180 / Math.PI));
+      kamera.updateProjectionMatrix();
+      pmat.uniforms.skala.value = h * pr * 0.5 / Math.tan(kamera.fov * Math.PI / 360);
+    }
+
+    const proj = new T.Vector3();
+    let senasteSteg = -1;
+    function rita(vy, dt, vid) {
+      const tid = (vid % 1e7) / 1000;
+      // Kameran följer hjälten mjukt, med en långsam svajning som håller bilden levande.
+      const hx = vy.hjalte.x, hz = vy.hjalte.z;
+      kamMal.x += (hx * 0.75 - kamMal.x) * Math.min(1, dt * 1.6);
+      kamMal.z += (hz * 0.6 - kamMal.z) * Math.min(1, dt * 1.6);
+      const sv = Math.sin(tid * 0.13) * 0.6;
+      kamPos.set(kamMal.x + sv, 10.2, kamMal.z + 8.4);
+      kamera.position.copy(kamPos); kamera.lookAt(kamMal.x, 0.7, kamMal.z + 0.7);
+      kagla.position.set(hx * 0.6, 10, hz * 0.6 + 1.5); kagla.target.position.set(hx, 0, hz);
+
+      // Hjälten.
+      const k = 1 - Math.exp(-dt * (vy.hjalte.till === 'slag' ? 28 : 14));
+      const mal = hjaltePose(vy.hjalte);
+      for (const n of NYCKLAR) { const v = mal[n] == null ? POSE0[n] : mal[n]; hjalte.pose[n] += (v - hjalte.pose[n]) * k; }
+      hjalte.satt(hjalte.pose);
+      hjalte.root.position.x = hx; hjalte.root.position.z = hz; hjalte.root.rotation.y = vy.hjalte.rikt;
+      hjalte.flack.position.set(hx, 0.008, hz);
+      // Träffad: en kort rodnad i kroppen.
+      const rod = vy.hjalte.traffad >= 0 ? Math.max(0, 1 - vy.hjalte.traffad / 0.25) : 0;
+      hjalte.kropp.emissive.setRGB(0.55 * rod, 0.12 * rod, 0.08 * rod);
+      livSpar.position.set(hx, 0.01, hz);
+      satLiv(vy.hjalte.till === 'fall' ? 0 : Math.max(0, Math.min(1, vy.hjalte.hp / vy.maxHp)));
+      if (livBage) livBage.position.set(hx, 0.012, hz);
+
+      // Utmanarna.
+      const synliga = new Set();
+      for (const u of vy.utmanare) {
+        const f = figurFor(u);
+        synliga.add(u.id);
+        const kk = 1 - Math.exp(-dt * (u.till === 'aterhamt' || u.till === 'traff' ? 26 : 12));
+        const p = utmanarePose(u);
+        for (const n of NYCKLAR) { const v = p[n] == null ? POSE0[n] : p[n]; f.pose[n] += (v - f.pose[n]) * kk; }
+        // Ur golvet: ingen utjämning, figuren ska stiga exakt med porten.
+        if (u.till === 'in') f.pose.ly = p.ly;
+        f.satt(f.pose);
+        f.root.position.x = u.x; f.root.position.z = u.z; f.root.rotation.y = u.rikt;
+        f.flack.position.set(u.x, 0.008, u.z); f.flack.scale.setScalar(M.NIVAER[u.niva].storlek);
+        const a = u.till === 'dod' ? 1 - ease((u.t - 0.75) / 0.7) : u.till === 'bort' ? 1 - ease(u.t / 0.9) : u.till === 'in' ? ease(u.t / 0.35) : 1;
+        f.genomskinlig(a);
+        // Laddar ett slag: accenten glöder upp, och vid döden flammar den en sista gång.
+        const ladd = u.till === 'laddar' ? ease(u.t / (M.NIVAER[u.niva].laddning / M.HZ)) : 0, dod = u.till === 'dod' ? Math.max(0, 1 - u.t / 0.4) : 0;
+        f.accent.color.copy(f.accentFarg).multiplyScalar(1.9 + 2.2 * ladd + 3 * dod);
+      }
+      for (const f of [...FIG.values()]) if (!synliga.has(f.id)) slappFigur(f);
+
+      // Effekterna som hänt sedan förra bildrutan (och inte är äldre än en halv sekund — ingen eftersläpning efter en
+      // omladdning). Varje effekt utlöses en gång, även om kampen spolats tillbaka och räknat om.
+      if (vy.k) {
+        for (const e of vy.fx) {
+          if (e.s > vy.steg || vy.steg - e.s > 15) continue;
+          const nyckel = e.s + '|' + e.typ + '|' + e.x.toFixed(3) + '|' + e.z.toFixed(3);
+          if (sedda.has(nyckel)) continue;
+          sedda.add(nyckel); sedda_ordning.push(nyckel);
+          if (sedda_ordning.length > 300) sedda.delete(sedda_ordning.shift());
+          utlos(e);
+        }
+        senasteSteg = vy.steg;
+      }
+      // Partiklarna.
+      for (let i = 0; i < PMAX; i++) {
+        const p = pdata[i];
+        if (p.liv <= 0) { if (palfa[i]) { palfa[i] = 0; pstor[i] = 0; } continue; }
+        if (p.damm) {
+          ppos[i * 3] += p.vx * dt; ppos[i * 3 + 1] += p.vy * dt; ppos[i * 3 + 2] += p.vz * dt;
+          if (ppos[i * 3 + 1] > 5) ppos[i * 3 + 1] = 0;
+          palfa[i] = 0.35 * Math.min(1, ppos[i * 3 + 1]) * Math.min(1, 5 - ppos[i * 3 + 1]); pstor[i] = p.s;
+          pfarg[i * 3] = p.r; pfarg[i * 3 + 1] = p.gr; pfarg[i * 3 + 2] = p.b;
+          continue;
+        }
+        p.liv -= dt; p.vy += p.g * dt; p.vx *= 0.97; p.vz *= 0.97;
+        ppos[i * 3] += p.vx * dt; ppos[i * 3 + 1] = Math.max(0.02, ppos[i * 3 + 1] + p.vy * dt); ppos[i * 3 + 2] += p.vz * dt;
+        const a = Math.max(0, p.liv / p.max);
+        palfa[i] = a; pstor[i] = p.s * (0.5 + 0.5 * a);
+        pfarg[i * 3] = p.r; pfarg[i * 3 + 1] = p.gr; pfarg[i * 3 + 2] = p.b;
+      }
+      pgeo.attributes.position.needsUpdate = true; pgeo.attributes.farg.needsUpdate = true; pgeo.attributes.stor.needsUpdate = true; pgeo.attributes.alfa.needsUpdate = true;
+      for (const f of FORMER) {
+        if (f.liv <= 0) { f.m.visible = false; continue; }
+        f.liv -= dt;
+        const g = 1 - Math.max(0, f.liv / f.max), a = Math.max(0, f.liv / f.max);
+        if (f.typ === 'ring') { const r = f.stor * (0.2 + 0.8 * utIn(g)); f.m.scale.set(r, r, 1); f.m.material.opacity = a * 0.85; }
+        else { f.m.scale.set(f.stor * (1 - 0.3 * g), 3.6, f.stor * (1 - 0.3 * g)); f.m.position.y = 1.8; f.m.material.opacity = Math.sin(Math.PI * Math.min(1, g * 1.4)) * 0.42; }
+      }
+      komp.render(dt);
+    }
+    // Skärmposition för en punkt i arenan (för namnskyltarna), i lådans pixlar. null bakom kameran.
+    function skarm(x, y, z) {
+      proj.set(x, y, z).project(kamera);
+      if (proj.z > 1) return null;
+      return [(proj.x + 1) / 2 * B, (1 - proj.y) / 2 * Hh];
+    }
+    function slapp() {
+      for (const f of [...FIG.values()]) slappFigur(f);
+      hjalte.slapp();
+      for (const f of FORMER) f.m.material.dispose();
+      for (const x of att) { try { x.dispose(); } catch (_) {} }
+      try { mal.dispose(); komp.dispose && komp.dispose(); } catch (_) {}
+      renderer.dispose();
+      try { renderer.forceContextLoss(); } catch (_) {}
+    }
+    return { rita, storlek, skarm, slapp, renderer, scene, kamera, komp, get senasteSteg() { return senasteSteg; } };
+  }
+
+  // ======================================================================================== HUD
+  function hudHtml() {
+    return '<canvas class="ar-duk"></canvas><div class="ar-namnlager"></div>'
+      + '<div class="ar-hud">'
+      + '<div class="ar-topp"><div class="ar-rad1"><span class="ar-rubrik"></span><span class="ar-omgang"></span></div>'
+      + '<div class="ar-rad2"><span class="ar-hnamn"></span><span class="ar-hp"></span></div><div class="ar-liv"></div>'
+      + '<div class="ar-stat"></div><div class="ar-utrop"></div></div>'
+      + '<div class="ar-mitt"></div>'
+      + '<div class="ar-tavla"><div class="ar-nivaer"></div><div class="ar-regel"></div></div>'
+      + '<div class="ar-laddar">Arenan laddas</div>'
+      + '</div>';
+  }
+  const bildHtml = (bild, namn, klass) => bild
+    ? `<img class="${klass}" src="${esc(bild)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'${klass} ar-initial',textContent:${esc(JSON.stringify(Array.from(String(namn).replace(/^[@_.\s]+/, '') || '?')[0].toLocaleUpperCase('sv-SE')))}}))">`
+    : `<span class="${klass} ar-initial">${esc(Array.from(String(namn).replace(/^[@_.\s]+/, '') || '?')[0].toLocaleUpperCase('sv-SE'))}</span>`;
+  // Sätter bara det som ändrats: HUD:en skrivs i varje bildruta men rör DOM:en sällan.
+  const satt = (el, nyckel, html) => { if (el && el.__v !== nyckel) { el.__v = nyckel; el.innerHTML = html; } };
+  const sattText = (el, text) => { if (el && el.__v !== text) { el.__v = text; el.textContent = text; } };
+  function ritaHud(sc, vy) {
+    const q = c => sc.q[c] || (sc.q[c] = sc.el.querySelector(c));
+    const i = vy.i, d = vy.s.deltagare;
+    sattText(q('.ar-rubrik'), i.rubrik);
+    sattText(q('.ar-omgang'), 'Omgång ' + vy.omgang);
+    sattText(q('.ar-hnamn'), i.hjalte);
+    const hp = vy.hjalte.till === 'fall' ? 0 : vy.hjalte.hp;
+    sattText(q('.ar-hp'), hp + ' / ' + vy.maxHp);
+    const segs = Math.min(60, vy.maxHp);
+    satt(q('.ar-liv'), segs + '|' + hp + '|' + vy.maxHp, Array.from({ length: segs }, (_, n) => `<i${n < Math.ceil(hp / vy.maxHp * segs) ? ' class="pa"' : ''}></i>`).join(''));
+    sattText(q('.ar-stat'), 'Besegrade ' + vy.besegrade + '  ·  Rekord ' + vy.rekord + (vy.ko ? '  ·  ' + vy.ko + ' i kön' : ''));
+    // Utrop: en Jätte eller Titan kliver in.
+    let utrop = '';
+    if (vy.k) for (let n = vy.fx.length - 1; n >= 0; n--) {
+      const e = vy.fx[n];
+      if (e.typ !== 'port' || e.v < 3) continue;
+      if (vy.steg - e.s > 2.6 * M.HZ) break;
+      if (e.s <= vy.steg && d[e.d]) { utrop = `<b>${esc(d[e.d].namn)}</b> skickar en ${M.NIVAER[e.v].namn.toLowerCase()}`; break; }
+    }
+    satt(q('.ar-utrop'), utrop, utrop);
+    q('.ar-utrop').classList.toggle('syns', !!utrop);
+    // Mitten: hjälten föll (vinnaren), hjälten reser sig, eller en inbjudan när arenan väntar.
+    let mitt = '', mittNyckel = '';
+    const H = vy.hjalte;
+    if (vy.fall && (H.till === 'fall' || H.till === 'res') && d[vy.fall.segrare]) {
+      const v = d[vy.fall.segrare], N = M.NIVAER[vy.fall.niva];
+      mittNyckel = 'fall|' + vy.fall.steg + '|' + (H.till === 'res' ? 1 : 0);
+      const topp = vy.fall.topp.filter(x => d[x[0]]).map((x, n) => `<li><span>${n + 1}</span>${esc(d[x[0]].namn)}<em>${x[1]}</em></li>`).join('');
+      mitt = `<div class="ar-kort ar-fall${H.till === 'res' ? ' ut' : ''}" style="--ar-a:${FARG[vy.fall.niva]}"><small>Hjälten föll · omgång ${vy.fall.omgang}</small>`
+        + `${bildHtml(v.bild, v.namn, 'ar-medalj')}<strong>${esc(v.namn)}</strong><p>gav sista slaget som ${N.namn.toLowerCase()}</p>`
+        + `<div class="ar-sammanfatt">${vy.fall.besegrade} besegrade i omgången</div>${topp ? `<small class="ar-skada">mest skada på hjälten</small><ol>${topp}</ol>` : ''}</div>`;
+    } else if (!vy.k && !vy.besegrade && vy.omgang === 1 && !vy.s.senaste) {
+      mittNyckel = 'vantar';
+      mitt = '<div class="ar-kort ar-vantar"><small>Arenan väntar</small><strong>Utmana hjälten</strong><p>Varje gåva skickar in en utmanare</p></div>';
+    }
+    satt(q('.ar-mitt'), mittNyckel, mitt);
+    // Tavlan: vilken gåva som ger vilken utmanare.
+    const tavla = q('.ar-tavla');
+    tavla.style.display = i.tavla ? '' : 'none';
+    if (i.tavla) {
+      satt(q('.ar-nivaer'), 'n', [1, 2, 3, 4].map(n => `<div class="ar-niva" style="--ar-a:${FARG[n]}"><img src="${GAVOBILD[n]}" alt=""><b>${M.NIVAER[n].namn}</b><span>${n === 1 ? 'från 1' : 'från ' + tusen(M.GRANSER[n - 2])}</span></div>`).join(''));
+      const regler = [];
+      if (i.likes) regler.push('var ' + tusen(i.likes) + ':e like');
+      if (i.folj) regler.push('varje nytt följ');
+      const rad = (regler.length ? regler.join(' och ').replace(/^./, c => c.toUpperCase()) + ': en löpare' : '') + (i.dela ? (regler.length ? '  ·  ' : '') + 'En delning: +1 liv' : '');
+      sattText(q('.ar-regel'), rad);
+    }
+    // Namnskyltar över utmanarna.
+    const lager = q('.ar-namnlager');
+    const g = sc.g;
+    const fore = lager.__skyltar || (lager.__skyltar = new Map());
+    const nu = new Set();
+    if (g) for (const u of vy.utmanare) {
+      const del = d[u.d];
+      if (!del || u.till === 'bort') continue;
+      const N = M.NIVAER[u.niva], p = g.skarm(u.x, (u.till === 'in' ? 0 : 1.95) * N.storlek + 0.28, u.z);
+      if (!p) continue;
+      nu.add(u.id);
+      let el = fore.get(u.id);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'ar-skylt';
+        el.style.setProperty('--ar-a', FARG[u.niva]);
+        el.innerHTML = bildHtml(del.bild, del.namn, 'ar-pb') + `<span>${esc(del.namn)}</span>`;
+        lager.append(el); fore.set(u.id, el);
+      }
+      const a = u.till === 'dod' ? Math.max(0, 1 - u.t / 0.6) : u.till === 'in' ? Math.min(1, u.t / 0.4) : u.anfall || u.niva >= 3 ? 1 : 0.62;
+      el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`;
+      el.style.opacity = a.toFixed(2);
+    }
+    for (const [id, el] of fore) if (!nu.has(id)) { el.remove(); fore.delete(id); }
+  }
+
+  // ======================================================================================== scenen i widgeten
+  let STILLA = false;
+  const AFFISCH = 'assets/arenan/affisch.webp';
+  function byggScen(sc, id) {
+    sc.q = {};
+    sc.el.classList.add('ar-scen');
+    sc.el.innerHTML = hudHtml();
+    sc.rita = (nu, dt) => {
+      const w = hitta(id);
+      if (!w || STILLA) return;
+      const vy = vyFor(w, nu);
+      if (sc.g) sc.g.rita(vy, dt || 1 / 60, nu);
+      ritaHud(sc, vy);
+    };
+    sc.storlek = (b, h) => {
+      sc.el.style.setProperty('--ar-s', (b / BAS_B).toFixed(4));
+      if (sc.g) sc.g.storlek(b, h);
+    };
+    sc.slapp = () => { if (sc.g) sc.g.slapp(); sc.g = null; };
+    S.laddaThree().then(V => {
+      if (!SCENER_LEVER(sc)) return;
+      const duk = sc.el.querySelector('.ar-duk');
+      duk.addEventListener('webglcontextlost', e => { e.preventDefault(); if (sc.g) { try { sc.g.slapp(); } catch (_) {} sc.g = null; } }, false);
+      duk.addEventListener('webglcontextrestored', () => { try { sc.g = bygg3d(V, sc, id); if (sc.b) sc.g.storlek(sc.b, sc.h); } catch (err) { console.error('[Arenan]', err); } }, false);
+      sc.g = bygg3d(V, sc, id);
+      if (sc.b) sc.g.storlek(sc.b, sc.h);
+      sc.el.classList.add('ar-klar');
+      S.starta();
+    }).catch(err => {
+      console.error('[Arenan] three.js kunde inte laddas', err);
+      const l = sc.el.querySelector('.ar-laddar'); if (l) l.textContent = 'Arenan kunde inte laddas';
+    });
+  }
+  const SCENER_LEVER = sc => S._scener.get(sc.id) === sc;
+
+  // ---------- render ----------
+  const oldWh = wh;
+  wh = function (w) {
+    if (!w || w.type !== TYP) return oldWh(w);
+    if (OVERLAY && w.hidden) return '';
+    const valt = !OVERLAY && typeof selected !== 'undefined' && selected === w.id;
+    const b = Math.round(klamp(w.width, 200, 1080, BAS_B)), h = Math.round(b * FORHALLANDE);
+    const dold = !!w.hidden;
+    if (!dold && !STILLA) S.scen(w.id, TYP, sc => byggScen(sc, String(w.id)));
+    return `<div class="widget vyra-arenan${valt ? ' selected' : ''}${dold ? ' widget-hidden' : ''}" data-id="${esc(w.id)}" style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;width:${b}px;height:${h}px;z-index:${Number(w.layer) || 1}${dold ? ';display:none' : ''}">`
+      + (dold ? '' : `<div class="vs-vard" data-vs="${esc(w.id)}">${STILLA ? `<img class="ar-affisch" src="${AFFISCH}" alt="Arenan">` : ''}</div>`)
+      + (valt ? '<span class="resize-handle">↘</span>' : '') + '</div>';
+  };
+
+  // ---------- livehändelserna ----------
+  // Bara vyra-live-event: live-client.js skickar också varje händelse genom routeLiveBattleEvent, och lyssnade vi på
+  // båda räknades allt två gånger (PROJECT_STATE, checkpoint 58).
+  window.addEventListener('vyra-live-event', ev => {
+    const e = ev && ev.detail;
+    if (!e || !S.farsk(e)) return;
+    for (const w of widgetar()) if (!w.hidden) { try { hantera(w, e, S.serverNu()); } catch (err) { console.warn('[Arenan]', err); } }
+    S.starta();
+  });
+
+  // ---------- testet i studion ----------
+  const TESTARE = ['Alva', 'Elias', 'Maja', 'Noah', 'Ella', 'Liam', 'Saga', 'Hugo', 'Wilma', 'Leo', 'Freja', 'Oscar'];
+  const TESTER = new Map();
+  function stoppaTest(w) { const t = TESTER.get(String(w.id)); if (t) { t.forEach(clearTimeout); TESTER.delete(String(w.id)); } }
+  // En hel omgång på en halv minut: rosor, några Finger Heart, två Hand Heart, en Galaxy, likes och en delning.
+  function testa(w) {
+    stoppaTest(w);
+    const id = String(w.id), s = lage(w), tider = [];
+    const sparat = { start: s.start, senaste: s.senaste, totalt: s.totalt };
+    LAGE.set(id, Object.assign(tomt(), { test: true, start: sparat.start ? Object.assign({}, sparat.start, { hp: inst(w).liv, maxHp: inst(w).liv }) : null }));
+    KAMP.delete(id);
+    const skicka = (ms, e) => tider.push(setTimeout(() => { try { hantera(w, Object.assign({ at: S.serverNu() }, e), S.serverNu()); } catch (_) {} S.starta(); }, ms));
+    const vem = n => ({ userId: 'test-' + n, username: 'test' + n, nickname: TESTARE[n % TESTARE.length] });
+    const gava = (ms, n, giftName, pris, antal) => skicka(ms, Object.assign({ type: 'gift', giftName, diamonds: pris * antal, count: antal }, vem(n)));
+    gava(200, 0, 'Rose', 1, 1); gava(900, 1, 'Rose', 1, 3); gava(1800, 2, 'Rose', 1, 2);
+    gava(3200, 3, 'Finger Heart', 5, 2); gava(4600, 4, 'Rose', 1, 4);
+    for (let n = 0; n < 10; n++) skicka(2500 + n * 700, Object.assign({ type: 'like', count: 15 }, vem(5 + (n % 3))));
+    gava(7000, 5, 'Finger Heart', 5, 3); gava(9500, 6, 'Hand Heart', 100, 1);
+    skicka(11000, Object.assign({ type: 'share' }, vem(7)));
+    gava(12500, 8, 'Hand Heart', 100, 1); gava(15000, 9, 'Galaxy', 1000, 1); gava(17500, 10, 'Finger Heart', 5, 4);
+    TESTER.set(id, tider);
+    S.starta();
+  }
+  function nollstall(w) {
+    stoppaTest(w);
+    const id = String(w.id);
+    LAGE.set(id, tomt()); KAMP.delete(id);
+    try { localStorage.removeItem(LAGRING + id); } catch (_) {}
+    S.starta();
+  }
+
+  // ---------- panelen ----------
+  const ritaOm = () => { try { if (typeof render === 'function') render(); } catch (_) {} };
+  const oldProps = props;
+  props = function () {
+    const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
+    if (!w || w.type !== TYP) return oldProps();
+    const i = inst(w);
+    const kryss = (id, pa, text) => `<label><input id="${id}" type="checkbox"${pa ? ' checked' : ''}> ${text}</label>`;
+    return `<h3>ARENAN</h3><div class="template-badge">GÅVOR SKICKAR UTMANARE · LIVE</div><div hidden><input id="pt" value="Arenan"><input id="pv" value=""></div>`
+      + `<div class="property-group ar-hjalp"><h4>SÅ FUNKAR DET</h4><div id="arBlockHjalp" class="ar-hjalp"><small class="pk-under">Så funkar det</small><ol>`
+      + `<li>Din hjälte står i arenan och slåss av sig själv.</li>`
+      + `<li>Varje gåva skickar in utmanare, en per gåva i serien. Gåvans värde avgör sorten: <b>Löpare</b> (från 1 diamant), <b>Krigare</b> (från 5), <b>Jätte</b> (från 100) och <b>Titan</b> (från 1 000).</li>`
+      + `<li>Likes och nya följare skickar in en löpare, så alla kan vara med utan att skicka gåvor. En delning ger hjälten ett liv tillbaka.</li>`
+      + `<li>Faller hjälten vinner den som gav sista slaget. Hjälten reser sig efter fem sekunder med fullt liv, och en ny omgång börjar.</li>`
+      + `</ol></div></div>`
+      + `<div class="property-group"><h4>HJÄLTEN</h4><div id="arBlockHjalte"><small class="pk-under">Hjälten</small>`
+      + `<label>Hjältens namn<input id="arHjalte" maxlength="24" value="${esc(i.hjalte)}"></label>`
+      + `<label>Liv (5–60)<input id="arLiv" type="number" min="5" max="60" value="${i.liv}"></label>`
+      + `<small>Fler liv ger längre omgångar. Ändringen gäller från nästa kamp.</small></div></div>`
+      + `<div class="property-group"><h4>UTMANARE</h4><div id="arBlockUtmanare"><small class="pk-under">Utmanare</small>`
+      + `<label>Likes per löpare (0 = av)<input id="arLikes" type="number" min="0" max="1000" step="10" value="${i.likes}"></label>`
+      + kryss('arFolj', i.folj, 'Nya följare skickar en löpare') + kryss('arDela', i.dela, 'En delning ger hjälten +1 liv') + kryss('arTavla', i.tavla, 'Visa vilken gåva som ger vilken utmanare')
+      + `</div></div>`
+      + `<div class="property-group"><h4>TEXT</h4><label>Rubrik<input id="arRubrik" maxlength="20" value="${esc(i.rubrik)}"></label></div>`
+      + `<div class="property-group"><h4>TESTA</h4><div id="arBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="arTesta">▶ Testa en omgång</button> <button type="button" id="arNoll">Nollställ arenan</button><small>Testet skickar rosor, Finger Heart, Hand Heart, en Galaxy, likes och en delning från testtittare. Bara här i studion, och det sparas inte. Nollställ tar bort omgångar och rekord.</small></div></div>`
+      + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${Math.round(klamp(w.width, 200, 1080, BAS_B))}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
+      + `<button class="delete" id="del">Ta bort</button>`;
+  };
+
+  // ---------- katalogen ----------
+  function katalog() {
+    const cat = document.querySelector('.widget-catalog');
+    if (!cat || cat.querySelector('[data-ar-skapa]')) return;
+    const sek = document.createElement('section');
+    sek.className = 'ar-katalog';
+    sek.innerHTML = '<h4>ARENAN</h4>';
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.arSkapa = '1'; b.dataset.catalogKey = 'catalog:vyrapaket:arenan';
+    b.innerHTML = '<span><b>Arenan</b><small>Gåvor skickar utmanare mot din hjälte i 3D</small></span>';
+    b.onclick = () => {
+      if (!window.VyraWidgets || typeof state === 'undefined') return;
+      const w = window.VyraWidgets.create('catalog:vyrapaket:arenan');
+      state.widgets.push(w); selected = w.id;
+      if (typeof save === 'function') save(); ritaOm();
+      if (typeof toast === 'function') toast('Arenan tillagd · se Så funkar det i panelen');
+    };
+    sek.append(b);
+    cat.append(sek);
+  }
+
+  const oldBind = bind;
+  bind = function () {
+    oldBind();
+    if (typeof view === 'undefined' || (view !== 'editor' && view !== 'overlay')) return;
+    katalog();
+    S.koppla();
+    const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
+    if (!w || w.type !== TYP) return;
+    const q = s => document.querySelector(s);
+    const satt_ = (falt, v) => { w[falt] = v; if (typeof save === 'function') save(); ritaOm(); };
+    let el;
+    if ((el = q('#arHjalte'))) el.onchange = e => satt_('arHjalte', String(e.target.value || '').slice(0, 24));
+    if ((el = q('#arLiv'))) el.onchange = e => satt_('arLiv', Math.round(klamp(e.target.value, 5, 60, 20)));
+    if ((el = q('#arLikes'))) el.onchange = e => satt_('arLikes', Math.round(klamp(e.target.value, 0, 1000, 100)));
+    if ((el = q('#arFolj'))) el.onchange = e => satt_('arFolj', !!e.target.checked);
+    if ((el = q('#arDela'))) el.onchange = e => satt_('arDela', !!e.target.checked);
+    if ((el = q('#arTavla'))) el.onchange = e => satt_('arTavla', !!e.target.checked);
+    if ((el = q('#arRubrik'))) el.onchange = e => satt_('arRubrik', String(e.target.value || '').slice(0, 20));
+    if ((el = q('#arTesta'))) el.onclick = () => testa(w);
+    if ((el = q('#arNoll'))) el.onclick = () => nollstall(w);
+  };
+
+  // Stillbild för pixelvakten och katalogen: en färdigritad bild av arenan mitt i en omgång. WebGL ritar inte
+  // pixelidentiskt på två maskiner, så den levande scenen kan inte jämföras med en referens.
+  function stilla() {
+    STILLA = true;
+    for (const w of widgetar()) S.slapp(w.id);
+    ritaOm();
+    return document.querySelectorAll('.vyra-arenan').length;
+  }
+
+  window.VyraArenan = Object.freeze({ typ: TYP, inst, lage, kamp, vyFor, hantera, testa, nollstall, stilla, AFFISCH, _lage: LAGE, _kamp: KAMP });
+})();

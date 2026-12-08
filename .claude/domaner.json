@@ -4,6 +4,7 @@
   "ovagda": [
     "gsap.min.js",
     "pixi.min.js",
+    "three-spel.min.js",
     "package.json",
     "package-lock.json",
     "manifest.json",
@@ -173,6 +174,10 @@
         "kulrace.js",
         "kulrace-modell.js",
         "kulrace.css",
+        "spelmotor.js",
+        "arenan.js",
+        "arenan-modell.js",
+        "arenan.css",
         "spelinnehall.js",
         "quiz.css",
         "ordjakten.css",
@@ -450,6 +455,7 @@
         "tests/ordjakten.test.js",
         "tests/quiz.test.js",
         "tests/kulrace.test.js",
+        "tests/arenan.test.js",
         "tests/spelinnehall.test.js",
         "tests/spelinnehall-forslag.test.js"
       ],
