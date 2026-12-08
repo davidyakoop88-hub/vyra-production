@@ -802,7 +802,8 @@
       else if (e.typ === 'traffStor') { blixt(0.6, 0.09); spray(14, y, 2.6, 0.26, 0.12, f); }
       else if (e.typ === 'block') { gnista(x, 1.4, z, 0, 0, 0, 0.08, 0.38, f, 0); for (let i = 0; i < 8; i++) gnista(x, 1.4, z, (sl() - 0.5) * 2.4, sl() * 1.2, (sl() - 0.5) * 2.4, 0.18, 0.08, f, -4); }
       else if (e.typ === 'hjalteTraff') { spray(8 + e.r * 4, 1.25, 2.2, 0.3, 0.12, f); }
-      else if (e.typ === 'dod') { spray(16 + e.r * 8, 0.8 * e.r, 1.4, 0.9, 0.16, f, 1.6, -0.6); form('ring', x, z, f, 0.55, 0.9 * e.r); }
+      // Döden: ett kort stänk i nivåns färg som faller till golvet (inte ett moln som svävar kvar), och en låg ring.
+      else if (e.typ === 'dod') { spray(8 + e.r * 4, 0.9 * e.r, 1.6, 0.5, 0.11, f, 0.9, -5); form('ring', x, z, f, 0.4, 0.8 * e.r); }
       else if (e.typ === 'port') { form('pelare', x, z, f, 1.1, 0.55 * e.r); form('ring', x, z, f, 0.9, 1.2 * e.r); spray(18, 0.1, 0.8, 0.9, 0.14, f, 2.4, 0.4); }
       else if (e.typ === 'stot') { form('ring', x, z, f, 0.8, 3.2); spray(40, 0.1, 4, 0.6, 0.2, f, 0.35, -3); }
       else if (e.typ === 'lak') { for (let i = 0; i < 24 * Math.max(1, e.r); i++) { const v = sl() * Math.PI * 2, d = 0.3 + sl() * 0.5; gnista(x + Math.sin(v) * d, sl() * 0.4, z + Math.cos(v) * d, 0, 0.9 + sl() * 0.8, 0, 1.2, 0.14, f, 0.2); } form('ring', x, z, f, 0.9, 1.1); }
@@ -825,7 +826,7 @@
     let B = 4, Hh = 4;
     const kamMal = new T.Vector3(0, 0.9, 0), kamPos = new T.Vector3(), tmp = new T.Vector3(), lem = new T.Vector3();
     // Kamerans läge: vridning runt arenan (0 = söderifrån), avstånd, det låsta målet och en kort skakning.
-    const KAM = { yaw: 0, avst: 6.4, lasId: -1, byt: 0, skak: 0, hx: 0, hz: 0, vx: 0, vz: 0 };
+    const KAM = { yaw: 0, avst: 6.4, lasId: -1, byt: 0, skak: 0, hx: 0, hz: 0, vx: 0, vz: 0, hot: 0, hotId: -1 };
     const vinkel = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
     const daempa = (dt, fart) => 1 - Math.exp(-dt * fart);   // samma rörelse vid 30, 60 och 144 bilder per sekund
     function storlek(b, h) {
@@ -873,28 +874,64 @@
       if (dt > 0) { const fk = daempa(dt, 6); KAM.vx += ((hx - KAM.hx) / dt - KAM.vx) * fk; KAM.vz += ((hz - KAM.hz) / dt - KAM.vz) * fk; }
       KAM.hx = hx; KAM.hz = hz;
       const fore = Math.min(1, Math.hypot(KAM.vx, KAM.vz) * 0.3) / (Math.hypot(KAM.vx, KAM.vz) * 0.3 || 1);
-      const ax = (mal ? hx * 0.65 + mal.x * 0.35 : hx) + KAM.vx * 0.3 * fore, az = (mal ? hz * 0.65 + mal.z * 0.35 : hz) + KAM.vz * 0.3 * fore;
-      let narma = 0, sprid = mal ? Math.hypot(mal.x - ax, mal.z - az) + 0.45 * M.NIVAER[mal.niva].storlek : 0.5;
-      sprid = Math.max(sprid, Math.hypot(hx - ax, hz - az) + 0.45);
-      for (const u of vy.utmanare) {
-        if (u === mal || !iStrid(u) || Math.hypot(u.x - hx, u.z - hz) > 3) continue;
-        narma++; sprid = Math.max(sprid, Math.hypot(u.x - ax, u.z - az) + 0.45 * M.NIVAER[u.niva].storlek);
+      // Ett slag på väg mot hjälten: den närmaste utmanaren som laddar intill honom. Kameran vrider sig då ut åt sidan
+      // under laddningen (en Krigare laddar 0,6 s), så att garden syns framifrån-sidan när slaget kommer, och siktar
+      // mitt emellan de två.
+      let hot = null;
+      for (const u of vy.utmanare) if (u.till === 'laddar' && Math.hypot(u.x - hx, u.z - hz) < 2.6 && (!hot || Math.hypot(u.x - hx, u.z - hz) < Math.hypot(hot.x - hx, hot.z - hz))) hot = u;
+      if (hot || H.till === 'block') KAM.hot = Math.min(1, (KAM.hot || 0) + dt / 0.25); else KAM.hot = Math.max(0, (KAM.hot || 0) - dt / 0.6);
+      if (hot) KAM.hotId = hot.id;
+      const hotU = hot || vy.utmanare.find(u => u.id === KAM.hotId && iStrid(u)) || null, hv = hotU ? KAM.hot : 0;
+      // Trängseln: hur många fler än målet som slåss inom 3 m (tre eller fler = full trängsel).
+      const trangsel = Math.min(1, vy.utmanare.filter(u => u !== mal && iStrid(u) && Math.hypot(u.x - hx, u.z - hz) <= 3).length / 3);
+      const andel = 0.35 + 0.15 * hv, sikt = hotU && hv > 0 ? hotU : mal;
+      let ax = (sikt ? hx * (1 - andel) + sikt.x * andel : hx) + KAM.vx * 0.3 * fore, az = (sikt ? hz * (1 - andel) + sikt.z * andel : hz) + KAM.vz * 0.3 * fore;
+      // I trängsel flyttas siktet mot mitten av gruppen runt hjälten (lådan kring alla inom 3 m), så att kameran kan
+      // stå närmare och ändå få med dem på båda sidor.
+      if (trangsel > 0) {
+        let x0 = hx, x1 = hx, z0 = hz, z1 = hz;
+        for (const u of vy.utmanare) if (iStrid(u) && Math.hypot(u.x - hx, u.z - hz) <= 3) { x0 = Math.min(x0, u.x); x1 = Math.max(x1, u.x); z0 = Math.min(z0, u.z); z1 = Math.max(z1, u.z); }
+        const v = trangsel * (1 - 0.5 * hv);
+        ax += ((x0 + x1) / 2 - ax) * v; az += ((z0 + z1) / 2 - az) * v;
       }
-      const trangsel = Math.min(1, narma / 3);
-      // Avståndet: så att spridningen ryms i bredd med marginal för händer och fötter, aldrig närmare än duellens.
-      const tanH = Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect;
-      const avstMal = Math.max(5.0 + 1.8 * trangsel, Math.min(10.5, (sprid + 0.75) / tanH * 0.82));
+      // Avståndet: det kortaste där alla som slåss intill hjälten (inom 3 m) ryms i bild med marginal, räknat i
+      // kamerans egen ram med dess vridning och lutning: varje figur som fötter och huvud, med kroppens bredd åt
+      // sidorna. En figur på kamerans sida om hjälten hamnar annars under bildkanten fast den är nära i meter. Aldrig
+      // närmare än duellens 5 m, aldrig längre än 11 m.
+      const tanH = Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect, tanV = Math.tan(kamera.fov * Math.PI / 360), marg = 0.86;
+      const lut0 = 0.4 + 0.14 * Math.max(0, Math.min(1, (KAM.avst - 5.0) / 5.5)), cl = Math.cos(lut0), slt = Math.sin(lut0);
+      const fx = -Math.sin(KAM.yaw), fz = -Math.cos(KAM.yaw), rx = -fz, rz = fx;   // framåt (bort från kameran) och höger i golvplanet
+      let avstMal = 5.0;
+      const rym = (px, pz, r, hojd) => {
+        const dx = px - ax, dz = pz - az, lat = Math.abs(dx * rx + dz * rz) + r, dep = dx * fx + dz * fz;
+        for (const h of [0.05 - 1.15, hojd - 1.15]) {
+          const yv = Math.abs(h * cl + dep * slt) + 0.1;
+          avstMal = Math.max(avstMal, lat / (tanH * marg) - dep * cl + h * slt, yv / (tanV * marg) - dep * cl + h * slt);
+        }
+      };
+      rym(hx, hz, 0.45, 1.85);
+      for (const u of vy.utmanare) {
+        if (!iStrid(u) || (u !== mal && u !== sikt && Math.hypot(u.x - hx, u.z - hz) > 3)) continue;
+        const st = M.NIVAER[u.niva].storlek;
+        rym(u.x, u.z, 0.45 * st, 1.85 * st);
+      }
+      avstMal = Math.min(11, avstMal);
       KAM.avst += (avstMal - KAM.avst) * daempa(dt, avstMal > KAM.avst ? 4 : 0.7);
       kamMal.x += (ax - kamMal.x) * daempa(dt, 4); kamMal.z += (az - kamMal.z) * daempa(dt, 4);
       // Vridningen: snett bakom hjälten, bort från målet (axeln ± 35°, den sida som ligger närmast), högst 63° från
       // söder. I trängsel en bit tillbaka mot söder.
+      // När ett slag är på väg mot honom vrids kameran ut till nästan rakt från sidan (±85° från axeln), så att
+      // anfallaren och garden syns i profil framifrån i stället för hjältens rygg.
       let yawMal = 0;
-      if (mal) {
-        const axel = Math.atan2(hx - mal.x, hz - mal.z), a1 = vinkel(axel + 0.62), a2 = vinkel(axel - 0.62);
-        yawMal = Math.max(-1.1, Math.min(1.1, Math.abs(vinkel(a1 - KAM.yaw)) < Math.abs(vinkel(a2 - KAM.yaw)) ? a1 : a2));
+      const axelMot = sikt || mal;
+      if (axelMot) {
+        const hvt = hv * (1 - 0.7 * trangsel), ut = 0.62 + (1.48 - 0.62) * hvt, grans = 1.1 + 0.5 * hvt;
+        const axel = Math.atan2(hx - axelMot.x, hz - axelMot.z), a1 = vinkel(axel + ut), a2 = vinkel(axel - ut);
+        yawMal = Math.max(-grans, Math.min(grans, Math.abs(vinkel(a1 - KAM.yaw)) < Math.abs(vinkel(a2 - KAM.yaw)) ? a1 : a2));
       }
-      KAM.yaw += vinkel(yawMal * (1 - 0.6 * trangsel) - KAM.yaw) * daempa(dt, 0.9);
-      const lut = 0.42 + 0.12 * Math.max(0, Math.min(1, (KAM.avst - 5.0) / 4)), titta = 1.15, d = KAM.avst;
+      KAM.yaw += vinkel(yawMal * (1 - 0.6 * trangsel * (1 - hv)) - KAM.yaw) * daempa(dt, 0.9 + 2.6 * hv);
+      // Lutningen: 23° i duellen (5 m), upp mot 31° på 10,5 m där trängseln behöver överblick.
+      const lut = 0.4 + 0.14 * Math.max(0, Math.min(1, (KAM.avst - 5.0) / 5.5)), titta = 1.15, d = KAM.avst;
       kamPos.set(kamMal.x + Math.sin(KAM.yaw) * Math.cos(lut) * d, titta + Math.sin(lut) * d, kamMal.z + Math.cos(KAM.yaw) * Math.cos(lut) * d);
       // En kraftig träff ger en enda kort, liten skakning.
       if (KAM.skak > 0) { const a = 0.03 * Math.pow(KAM.skak / 0.16, 2); kamPos.x += Math.sin(tid * 91) * a; kamPos.y += Math.cos(tid * 77) * a * 0.6; KAM.skak = Math.max(0, KAM.skak - dt); }
