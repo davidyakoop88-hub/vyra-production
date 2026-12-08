@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `b053d1bb`
+Commit: `3e657d1c`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **201** |
+| Kort totalt | **202** |
 | Sektioner | 32 |
-| Med katalognyckel | 201 / 201 |
-| Med shadow DOM-miniatyr | 163 / 201  ⚠️ |
-| Ritar sin design | 201 / 201 |
+| Med katalognyckel | 202 / 202 |
+| Med shadow DOM-miniatyr | 164 / 202  ⚠️ |
+| Ritar sin design | 202 / 202 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -44,7 +44,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | VYRA TOPPCOMBO | 4 | 4/4 | 0/4 ⚠️ | 4/4 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 18 RÖRLIGA DESIGNER | 18 | 18/18 | 9/18 ⚠️ | 18/18 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | FANNIVÅ 50 · MILSTOLPE | 1 | 1/1 | 1/1 | 1/1 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| FYRVERKERI & BUBBLOR · 3 DESIGNER | 3 | 3/3 | 3/3 | 3/3 | 2026-11-12 | [#774](https://github.com/davidyakoop88-hub/vyra-production/pull/774) |
+| FYRVERKERI & BUBBLOR · 4 DESIGNER | 4 | 4/4 | 4/4 | 4/4 | 2026-12-08 | — |
 | EGET INNEHÅLL | 3 | 3/3 | 3/3 | 3/3 | 2026-11-07 | [#739](https://github.com/davidyakoop88-hub/vyra-production/pull/739) |
 | SENASTE HÄNDELSEN · VARJE DESIGN SEPARAT | 11 | 11/11 | 11/11 | 11/11 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | GÅVOBURK · VARJE MODELL SEPARAT | 5 | 5/5 | 5/5 | 5/5 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
@@ -138,12 +138,13 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 |---|---|---|---|---|---|
 | Fannivå 50 | `catalog:fanlevel50:royal` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 
-### FYRVERKERI & BUBBLOR · 3 DESIGNER
+### FYRVERKERI & BUBBLOR · 4 DESIGNER
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Supernova | `catalog:giftfireworks:supernova` | ✓ | ✓ | 2026-11-12 | [#774](https://github.com/davidyakoop88-hub/vyra-production/pull/774) |
-| November | `catalog:giftfireworks:november` | ✓ | ✓ | 2026-11-12 | [#774](https://github.com/davidyakoop88-hub/vyra-production/pull/774) |
+| Supernova | `catalog:giftfireworks:supernova` | ✓ | ✓ | 2026-12-08 | — |
+| November | `catalog:giftfireworks:november` | ✓ | ✓ | 2026-12-08 | — |
+| Gåvoraketer | `catalog:giftfireworks:raketer` | ✓ | ✓ | 2026-12-08 | — |
 | Gåvobubblor | `catalog:giftbubbles` | ✓ | ✓ | 2026-10-20 | [#663](https://github.com/davidyakoop88-hub/vyra-production/pull/663) |
 
 ### EGET INNEHÅLL
