@@ -15,7 +15,9 @@
 // REPET. Knutens läge x går från −1 (lag 1 har dragit den över sin linje) till +1 (lag 2). Ett drag ger knuten en
 // knuff (en impuls i farten v), och farten bromsas sedan av friktion: knuten glider en stund efter varje drag i stället
 // för att hoppa. Ovanpå det ligger en gungning g — en dämpad fjäder som varje drag sätter i svängning — så att knuten
-// kränger och gungar tillbaka. Vinsten avgörs av x, aldrig av gungningen.
+// kränger och gungar tillbaka. Gungningen är det man SER av varje enskilt drag: ett chattdrag ger ett utslag på omkring
+// fyra procent av vägen, en gåva ett ryck på nästan en femtedel, och båda dör ut på under en sekund. Vinsten avgörs av x,
+// aldrig av gungningen, så hur kraftigt det gungar ändrar ingenting i rättvisan.
 //
 // SAMMA RUNDA I VARJE OBS-KÄLLA. Ingen Math.random och inget som beror på bildfrekvensen: repet stegas med ett fast
 // tidssteg, och händelserna sorteras på (steg, tittare, slag) — inte på i vilken ordning de råkade komma fram. Två
@@ -53,8 +55,9 @@
   const LIKE_ANDEL = 0.35;           // en like drar en tredjedel av ett chattdrag
   const GAVA_D = 0.10;               // gåvans ryck, oberoende av lagets storlek
   const FRIKTION = 2.2;              // per sekund: knuten glider ~0,45 s efter ett drag
-  const GUNG_K = 100, GUNG_C = 3.4;  // gungningen: ~1,6 svängningar i sekunden, dör ut på ~1,5 s
-  const GUNG_ANDEL = 0.55;           // hur mycket av ett drag som sätter gungningen i rörelse
+  const GUNG_K = 60, GUNG_C = 4.2;   // gungningen: ~1,2 svängningar i sekunden, halverad på ~0,35 s
+  const GUNG_DRAG = 0.5, GUNG_LIKE = 0.22, GUNG_GAVA = 2.2;   // stöten i gungningen per drag, like och gåva
+  const GUNG_MAX = 0.3;              // taket: många drag åt samma håll får inte kasta knuten hur långt som helst
   const VARNING = 0.72;              // varningszonen börjar 72 % av vägen ut
   const SPJARN = 1.3;                // laget som håller på att förlora drar ×1,3 i varningszonen
   const SLUTSPURT_STEG = 10 * HZ;    // de sista 10 sekunderna
@@ -199,7 +202,8 @@
     const d = dragLangd(k, p.lag, h.t), r = riktning(p.lag);
     // Impulsen ger exakt sträckan d när friktionen bromsat klart: v0 / FRIKTION = d.
     k.v += r * d * FRIKTION;
-    k.gv += r * d * FRIKTION * GUNG_ANDEL;
+    // Gungningen får en fast stöt per slag (inte per lagstorlek): varje drag ska synas lika tydligt.
+    k.gv += r * (h.t === 'g' ? GUNG_GAVA : h.t === 'l' ? GUNG_LIKE : GUNG_DRAG) * (slutspurt(k, k.steg) ? 1.4 : 1);
     p.drag++; k.drag[p.lag]++;
     k.logg.push({ s: k.steg, u: h.u, lag: p.lag, t: h.t, d });
   }
@@ -212,6 +216,7 @@
     // Gungningen: halvimplicit Euler, stabil vid fast tidssteg.
     k.gv += (-GUNG_K * k.g - GUNG_C * k.gv) * DT;
     k.g += k.gv * DT;
+    if (k.g > GUNG_MAX) { k.g = GUNG_MAX; if (k.gv > 0) k.gv = 0; } else if (k.g < -GUNG_MAX) { k.g = -GUNG_MAX; if (k.gv < 0) k.gv = 0; }
     k.steg++;
     if (k.x <= -1) { k.x = -1; avsluta(k, 1, 'kant'); }
     else if (k.x >= 1) { k.x = 1; avsluta(k, 2, 'kant'); }
@@ -237,7 +242,7 @@
   function stegFor(start, at) { return at < start ? 0 : Math.floor((at - start) / STEG_MS) + LATENS_STEG; }
 
   const api = Object.freeze({
-    HZ, DT, STEG_MS, MAX_PER_LAG, D0, LIKE_ANDEL, GAVA_D, FRIKTION, VARNING, SPJARN, SLUTSPURT_STEG, SLUTSPURT_GANGER,
+    HZ, DT, STEG_MS, MAX_PER_LAG, D0, GUNG_DRAG, GUNG_GAVA, GUNG_MAX, LIKE_ANDEL, GAVA_D, FRIKTION, VARNING, SPJARN, SLUTSPURT_STEG, SLUTSPURT_GANGER,
     OAVGJORT, DRAG_VILA, LIKE_VILA, GAVA_VILA, LATENS_STEG, MIN_LANGD, MAX_LANGD, MAX_HANDELSER,
     fro, slump, tolka, valAv, nycklar, chattText, skapaKorning, stega, laggTill, resultat, topp, korHelt, rundFro, stegFor,
     lagFaktor, dragLangd, iFara, slutspurt, jamfor,

@@ -253,7 +253,7 @@ test('fabriken: inom duken, lagen Röda och Blå, likes och gåvor påslagna men
   const w = F.create('catalog:vyrapaket:dragkamp');
   assert.equal(w.type, 'templateTugOfWar');
   assert.ok(w.x >= 0 && w.x + w.width <= 432);
-  assert.ok(w.y + w.width * 760 / 720 <= 768, 'nederkanten hamnar utanför duken');
+  assert.ok(w.y + w.width * 940 / 720 <= 768, 'nederkanten hamnar utanför duken');
   assert.deepEqual([w.dkNamn1, w.dkNamn2, w.dkLangd, w.dkAuto], ['Röda', 'Blå', 60, true]);
 });
 
@@ -477,5 +477,107 @@ test('testrundan i studion: 22 testtittare, båda lagen drar, en gåva per lag, 
     assert.deepEqual([f.k.n[1], f.k.n[2]], [12, 10]);
     assert.ok(f.k.slut, 'testrundan tog inte slut');
     assert.ok(f.k.logg.some(h => h.t === 'g' && h.lag === 1) && f.k.logg.some(h => h.t === 'g' && h.lag === 2));
+  } finally { dom.window.close(); }
+});
+
+// ---------------------------------------------------------------- ritningen: kanten och rörelsen
+test('kanten: ingen figur, inget huvud och ingen repsvans når utanför kortets inre marginal, för varje knutläge −1..1', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp, min = D.KANT + D.SKAK_MAX, max = D.B - D.KANT - D.SKAK_MAX;
+    let prov = 0, varst = [Infinity, -Infinity];
+    const antal = [[0, 0], [1, 1], [3, 3], [1, 3], [3, 1], [2, 50]];
+    // Utanför de tillåtna intervallen med flit: uppställningen ska klämma, inte lita på anroparen.
+    for (let x = -1.2; x <= 1.2001; x += 0.02) for (const g of [-0.5, -0.3, 0, 0.3, 0.5]) for (const [a1, a2] of antal)
+      for (const lut of [-1, -0.3, 0.2, 0.68, 2]) for (const puls of [0, 1.5, 9]) for (const jubel of [0, 1]) for (const svaj of [0, 0.08]) {
+        const u = D.uppstallning({ x, g, antal: [0, a1, a2], lut: [0, lut, lut], puls: [0, puls, puls], jubel: [0, jubel, 1 - jubel], studs: 12, svaj, klocka: x * 7 });
+        for (const lag of [1, 2]) {
+          assert.ok(u.lag[lag].length === Math.max(1, Math.min(3, [0, a1, a2][lag])));
+          for (const f of u.lag[lag]) {
+            const [x0, y0, x1, y1] = f.form.box;
+            prov++; varst = [Math.min(varst[0], x0), Math.max(varst[1], x1)];
+            assert.ok(x0 >= min - 1e-6 && x1 <= max + 1e-6, `lag ${lag} figur ${f.f} utanför i sidled vid x=${x.toFixed(2)} g=${g} lut=${lut} puls=${puls} jubel=${jubel}: ${x0.toFixed(1)}–${x1.toFixed(1)}`);
+            assert.ok(y0 >= D.KANT && y1 <= D.H - D.KANT, `lag ${lag} figur ${f.f} utanför i höjdled: ${y0.toFixed(1)}–${y1.toFixed(1)}`);
+          }
+          assert.ok(u.svans[lag] >= min - 1e-6 && u.svans[lag] <= max + 1e-6, `repsvansen för lag ${lag} utanför vid x=${x.toFixed(2)}`);
+          // Lagen står på var sin sida om knuten: ingen hand på fel sida.
+          for (const f of u.lag[lag]) assert.ok(lag === 1 ? f.hx < u.knutX : f.hx > u.knutX);
+        }
+      }
+    assert.ok(prov > 100000, 'för få lägen provades: ' + prov);
+    assert.ok(varst[0] < min + 40 && varst[1] > max - 40, 'provet når aldrig nära kanten, så det bevisar inget');
+  } finally { dom.window.close(); }
+});
+
+test('rörelsen: varje drag syns — knuten rycker, laget rycker bakåt, och en gåva ger ett stort ryck', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp;
+    const med = [1, 2, 3, 4, 5, 6].map(n => ({ s: 0, t: 'm', u: 'u' + n, lag: n <= 3 ? 1 : 2 }));
+    // Knutens läge på skärmen över 0,6 s efter steg 120, med och utan en enda händelse där.
+    const utslag = (t, u) => {
+      const a = M.skapaKorning({ fro: 7, langd: 60 * HZ, handelser: med }), b = M.skapaKorning({ fro: 7, langd: 60 * HZ, handelser: med.concat([{ s: 120, t, u }]) });
+      let max = 0, puls = 0, ryck = null;
+      for (let s = 120; s <= 156; s++) {
+        M.stega(a, s); M.stega(b, s);
+        max = Math.max(max, Math.abs(D.knutSkarm(b.x, b.g) - D.knutSkarm(a.x, a.g)));
+        const r = D.rorelse(b, s);
+        if (s === 121) { puls = r.puls[t === 'g' && u === 'u5' ? 2 : 1]; ryck = r.ryck; }
+      }
+      return { max, mark: Math.abs(D.kamera(b.x) - D.kamera(a.x)), puls, ryck };
+    };
+    const d = utslag('d', 'u1'), l = utslag('l', 'u2'), g = utslag('g', 'u5');
+    // Ett chattdrag: knuten rycker minst 6 enheter, marken glider, och laget backar SKJUT × puls ≈ 6 enheter.
+    assert.ok(d.max >= 6, 'ett chattdrag rör knuten bara ' + d.max.toFixed(1));
+    assert.ok(d.mark >= 4, 'marken glider bara ' + d.mark.toFixed(1));
+    assert.ok(d.puls >= 0.85, 'laget rycker inte bakåt: puls ' + d.puls.toFixed(2));
+    const forst = D.uppstallning({ x: 0, g: 0, antal: [0, 3, 3], puls: [0, 0, 0] }).lag[1][0].hx;
+    const efter = D.uppstallning({ x: 0, g: 0, antal: [0, 3, 3], puls: [0, d.puls, 0] }).lag[1][0].hx;
+    assert.ok(forst - efter >= 5, 'den främsta dragaren backar bara ' + (forst - efter).toFixed(1));
+    // En like syns men mindre; en gåva är ett riktigt ryck, med ring och skakning (ryck rapporteras).
+    assert.ok(l.max >= 2 && l.max < d.max, `like ${l.max.toFixed(1)} mot drag ${d.max.toFixed(1)}`);
+    assert.ok(g.max >= 25, 'en gåva rör knuten bara ' + g.max.toFixed(1));
+    assert.ok(g.ryck && g.ryck.lag === 2 && g.ryck.u === 'u5');
+    assert.equal(d.ryck, null, 'ett vanligt drag får inte se ut som en gåva');
+  } finally { dom.window.close(); }
+});
+
+test('pausen: ett lagval öppnar nästa anmälan direkt, och förra rundans lag gäller inte', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp, w = ny({ id: 'paus' });
+    dom.window.state.widgets.push(w);
+    D.hantera(w, chatt(1, '1', T0), T0);
+    D.hantera(w, chatt(2, '2', T0 + 10), T0 + 10);
+    const s = D.lage(w), slut = s.t1 + s.langd + 50;
+    assert.equal(D.fas(w, slut).fas, 'avgjort');
+    const paus = slut + D.AVGJORT_MS + D.VINNARE_MS + 500;
+    assert.equal(D.fas(w, paus).fas, 'paus');
+    assert.equal(D.hantera(w, chatt(1, '2', paus), paus), 'med');
+    const f = D.fas(w, paus + 10);
+    assert.equal(f.fas, 'anmalan');
+    assert.equal(s.deltagare.map(d => d.lag).join(), '2', 'tittare 1 bytte lag till nästa runda');
+    // Utan "Tittarna startar själva" händer ingenting i pausen.
+    const w2 = ny({ id: 'paus2', dkAuto: false });
+    dom.window.state.widgets.push(w2);
+    D.hantera(w2, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
+    D.hantera(w2, chatt(1, '1', T0 + 5), T0 + 5);
+    const s2 = D.lage(w2), p2 = s2.t1 + s2.langd + 50 + D.AVGJORT_MS + D.VINNARE_MS + 500;
+    assert.equal(D.fas(w2, p2).fas, 'paus');
+    assert.equal(D.hantera(w2, chatt(3, '1', p2), p2), null);
+  } finally { dom.window.close(); }
+});
+
+test('förhandsbilden i katalogen är ett utsnitt av arenan, inte hela tavlan', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp, w = ny({ id: 'katalogkort' });   // inte i lagret: en förhandsbild
+    const html = dom.window.wh(w);
+    assert.match(html, /dk-utsnitt/);
+    assert.match(html, /data-dk-utsnitt="1"/);
+    const h = Number(/height="(\d+)"/.exec(html)[1]);
+    assert.equal(h, Math.round(360 * D.UTSNITT.h / D.B));
+    dom.window.state.widgets.push(w);
+    assert.doesNotMatch(dom.window.wh(w), /dk-utsnitt/, 'en widget i lagret ritas hel');
   } finally { dom.window.close(); }
 });

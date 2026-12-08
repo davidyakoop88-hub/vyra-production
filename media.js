@@ -2000,8 +2000,8 @@ Promise.resolve().then(()=>{
 // Dragkamp - två lag drar i ett rep, chatten väljer lag med 1 eller 2 och drar med varje rad (dragkamp.js). Modellen
 // (regler och repets rörelse) laddas först.
 Promise.resolve().then(()=>{
-  if(!document.querySelector('link[data-dragkamp]')){let css=document.createElement('link');css.rel='stylesheet';css.href='dragkamp.css?v=20261208-1';css.dataset.dragkamp='1';document.head.append(css)}
-  for(const f of ['dragkamp-modell.js?v=20261208-1','dragkamp.js?v=20261208-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  if(!document.querySelector('link[data-dragkamp]')){let css=document.createElement('link');css.rel='stylesheet';css.href='dragkamp.css?v=20261208-2';css.dataset.dragkamp='1';document.head.append(css)}
+  for(const f of ['dragkamp-modell.js?v=20261208-2','dragkamp.js?v=20261208-2']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 // Quiz - chatten svarar A, B eller C, en moderator startar med !quiz (quiz.js).
 Promise.resolve().then(()=>{
