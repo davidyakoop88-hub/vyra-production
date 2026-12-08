@@ -269,18 +269,29 @@
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
-  // Golvet: mörk polerad sten med hårfina koncentriska ringar och radiella linjer, som ett urverk sett uppifrån.
+  // Dansgolvet: mörkt glas i rutor med smala fogar. Ljuset i plattorna ritas ovanpå (se golvljus i bygg3d).
+  const PLATTA = 0.8;
   function golvTextur(T, R, yttre) {
     const N = 1024, c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext('2d'), m = N / 2, skala = m / yttre;
-    const bg = g.createRadialGradient(m, m, 0, m, m, m);
-    bg.addColorStop(0, '#1a2030'); bg.addColorStop(R / yttre, '#121725'); bg.addColorStop(Math.min(0.99, R / yttre + 0.02), '#0b0e17'); bg.addColorStop(1, '#06080e');
-    g.fillStyle = bg; g.fillRect(0, 0, N, N);
-    g.strokeStyle = 'rgba(200,210,235,0.07)'; g.lineWidth = 1;
-    for (let r = 0.8; r < R; r += 0.8) { g.beginPath(); g.arc(m, m, r * skala, 0, Math.PI * 2); g.stroke(); }
-    g.strokeStyle = 'rgba(200,210,235,0.045)';
-    for (let a = 0; a < 48; a++) { const v = a / 48 * Math.PI * 2; g.beginPath(); g.moveTo(m + Math.cos(v) * 1.6 * skala, m + Math.sin(v) * 1.6 * skala); g.lineTo(m + Math.cos(v) * R * skala, m + Math.sin(v) * R * skala); g.stroke(); }
+    g.fillStyle = '#05070c'; g.fillRect(0, 0, N, N);
+    g.save(); g.beginPath(); g.arc(m, m, R * skala, 0, Math.PI * 2); g.clip();
+    g.fillStyle = '#0d1018'; g.fillRect(0, 0, N, N);
+    g.strokeStyle = 'rgba(0,0,0,0.85)'; g.lineWidth = Math.max(2, 0.05 * skala);
+    for (let v = -Math.ceil(R / PLATTA) * PLATTA; v <= R + 0.01; v += PLATTA) {
+      g.beginPath(); g.moveTo(m + v * skala, 0); g.lineTo(m + v * skala, N); g.stroke();
+      g.beginPath(); g.moveTo(0, m + v * skala); g.lineTo(N, m + v * skala); g.stroke();
+    }
+    g.restore();
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  // Ljuset i en platta: starkast i mitten, mjukt mot kanten, som en lampa under frostat glas.
+  function plattTextur(T) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 40);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0.12)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
 
   function bygg3d(V, sc, id) {
@@ -311,13 +322,49 @@
 
     // Golvet och arenans markeringar.
     const yttre = R + 7;
-    const golv = new T.Mesh(halla(new T.CircleGeometry(yttre, 128)), halla(new T.MeshStandardMaterial({ map: halla(golvTextur(T, R, yttre)), roughness: 0.38, metalness: 0.55 })));
+    const golv = new T.Mesh(halla(new T.CircleGeometry(yttre, 128)), halla(new T.MeshStandardMaterial({ map: halla(golvTextur(T, R, yttre)), roughness: 0.22, metalness: 0.35 })));
     golv.rotation.x = -Math.PI / 2; golv.receiveShadow = true; scene.add(golv);
     const linje = (r, bredd, farg, opac) => {
       const m = new T.Mesh(halla(new T.RingGeometry(r - bredd / 2, r + bredd / 2, 160)), halla(new T.MeshBasicMaterial({ color: farg, transparent: true, opacity: opac, depthWrite: false, toneMapped: false })));
       m.rotation.x = -Math.PI / 2; m.position.y = 0.004; scene.add(m); return m;
     };
-    linje(R, 0.03, 0xd9e0ef, 0.7); linje(R + 0.22, 0.012, 0xd9e0ef, 0.25); linje(1.6, 0.014, 0xcfae72, 0.45);
+    linje(R, 0.03, 0xd9e0ef, 0.7); linje(R + 0.22, 0.012, 0xd9e0ef, 0.25);
+    // Golvljuset: en platta per ruta inom arenan, färgen och styrkan sätts i varje bildruta (golvljus nedan).
+    const PL = [];
+    for (let i = -Math.ceil(R / PLATTA); i < Math.ceil(R / PLATTA); i++) for (let j = -Math.ceil(R / PLATTA); j < Math.ceil(R / PLATTA); j++) {
+      const x = (i + 0.5) * PLATTA, z = (j + 0.5) * PLATTA;
+      if (Math.hypot(x, z) < R - PLATTA * 0.45) PL.push({ x, z, i, j, d: Math.hypot(x, z) });
+    }
+    const plattor = new T.InstancedMesh(halla(new T.PlaneGeometry(PLATTA * 0.9, PLATTA * 0.9)), halla(new T.MeshBasicMaterial({ map: halla(plattTextur(T)), transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })), PL.length);
+    {
+      const m = new T.Matrix4(), q = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0)), en = new T.Vector3(1, 1, 1);
+      PL.forEach((p, n) => { plattor.setMatrixAt(n, m.compose(new T.Vector3(p.x, 0.004, p.z), q, en)); plattor.setColorAt(n, new T.Color(0)); });
+      plattor.frustumCulled = false; scene.add(plattor);
+    }
+    // Fyra dämpade färger: bärnsten, rosé, violett och kricka. Pulserna kommer från träffarna i kampen.
+    const GOLVFARG = ['#d79a4e', '#c45e80', '#7c66d8', '#38a3a0'].map(f => new T.Color(f));
+    const PULSER = [];
+    const plattFarg = new T.Color();
+    function golvljus(tid, hx, hz) {
+      for (let n = PULSER.length - 1; n >= 0; n--) if (tid - PULSER[n].t > 1.6) PULSER.splice(n, 1);
+      const byte = Math.floor(tid / 3.2);
+      PL.forEach((p, n) => {
+        // En långsam våg utåt från mitten, och ett rutmönster som byter färg var tredje sekund.
+        const vag = 0.5 + 0.5 * Math.sin(p.d * 1.05 - tid * 1.9);
+        let styrka = 0.045 + 0.13 * vag * vag;
+        const f = GOLVFARG[(((p.i + p.j) & 1) * 2 + byte + ((p.i * 7 + p.j * 3) & 1)) % 4];
+        plattFarg.copy(f).multiplyScalar(styrka);
+        for (const q of PULSER) {
+          const age = tid - q.t, r = age * q.fart, avst = Math.hypot(p.x - q.x, p.z - q.z);
+          const k = Math.exp(-((avst - r) * (avst - r)) / 0.35) * Math.max(0, 1 - age / 1.6) * q.styrka;
+          if (k > 0.004) plattFarg.r += q.farg.r * k, plattFarg.g += q.farg.g * k, plattFarg.b += q.farg.b * k;
+        }
+        // Plattan under hjälten lyser varmt.
+        if (Math.abs(p.x - hx) < PLATTA * 0.5 && Math.abs(p.z - hz) < PLATTA * 0.5) plattFarg.lerp(new T.Color(0xe7c27a), 0.55).multiplyScalar(1.4);
+        plattor.setColorAt(n, plattFarg);
+      });
+      plattor.instanceColor.needsUpdate = true;
+    }
     // Gradmarkeringar runt kanten, var tionde grad, längre var fyrtiofemte.
     {
       const pos = [];
@@ -349,55 +396,110 @@
     }
 
     // ---------- figurerna ----------
-    const kapsel = (r, l) => halla(new T.CapsuleGeometry(r, l, 6, 14));
-    const GEO = {
-      brost: kapsel(0.17, 0.26), mage: kapsel(0.13, 0.12), huvud: halla(new T.SphereGeometry(0.125, 24, 18)), hals: kapsel(0.05, 0.06),
-      overarm: kapsel(0.058, 0.22), underarm: kapsel(0.05, 0.22), hand: halla(new T.SphereGeometry(0.058, 14, 10)),
-      lar: kapsel(0.078, 0.32), smalben: kapsel(0.062, 0.32), fot: halla(new T.BoxGeometry(0.1, 0.07, 0.24)),
-      visir: halla(new T.BoxGeometry(0.17, 0.022, 0.03)), band: halla(new T.TorusGeometry(0.15, 0.012, 8, 40)), led: halla(new T.TorusGeometry(0.07, 0.008, 6, 24)),
-      krona: halla(new T.ConeGeometry(0.025, 0.14, 6)),
+    // Människor, inte dockor: hud, hår, kläder och skor, byggda på samma leder som poserna styr (höft → rygg → bröst →
+    // nacke → huvud, axel → armbåge, lår → knä). Varje sort har sin egen klädsel och kroppsbyggnad, så att man ser vem
+    // som är vem på håll: Löparen i luvtröja, Krigaren i linne, Jätten i väst med skägg och Titanen i lång rock och krona.
+    const GEO = (() => {
+      const lathe = (pts, seg) => halla(new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), seg || 28));
+      const cyl = (a, b, h) => halla(new T.CylinderGeometry(a, b, h, 18, 1));
+      return {
+        // Överkroppen: midja, bröstkorg och axlar i en enda svarvad form, tillplattad framifrån och bakifrån.
+        torso: lathe([[0.001, -0.24], [0.128, -0.23], [0.134, -0.12], [0.148, 0], [0.172, 0.13], [0.19, 0.25], [0.186, 0.31], [0.15, 0.37], [0.085, 0.41], [0.05, 0.43]]),
+        bal: lathe([[0.001, -0.17], [0.11, -0.16], [0.152, -0.08], [0.16, 0.0], [0.145, 0.07], [0.001, 0.08]]),
+        mage: halla(new T.SphereGeometry(0.16, 22, 16)),
+        hals: cyl(0.048, 0.055, 0.12),
+        huvud: halla(new T.SphereGeometry(0.1, 28, 20)),
+        har: halla(new T.SphereGeometry(0.108, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.56)),
+        skagg: halla(new T.SphereGeometry(0.075, 18, 12, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58)),
+        oga: halla(new T.SphereGeometry(0.0125, 8, 6)),
+        nasa: halla(new T.ConeGeometry(0.014, 0.04, 8)),
+        ora: halla(new T.SphereGeometry(0.022, 10, 8)),
+        luva: halla(new T.TorusGeometry(0.1, 0.04, 10, 24, Math.PI * 1.3)),
+        axel: halla(new T.SphereGeometry(0.062, 16, 12)),
+        overarm: cyl(0.058, 0.047, 0.27), underarm: cyl(0.046, 0.036, 0.25),
+        hand: halla(new T.SphereGeometry(0.052, 16, 12)), armbage: halla(new T.SphereGeometry(0.049, 14, 10)),
+        lar: cyl(0.088, 0.064, 0.44), kna: halla(new T.SphereGeometry(0.064, 14, 10)), smalben: cyl(0.062, 0.045, 0.42),
+        sko: halla(new T.CapsuleGeometry(0.05, 0.13, 6, 12)),
+        rock: halla(new T.CylinderGeometry(0.19, 0.3, 0.62, 28, 1, true)),
+        balte: halla(new T.TorusGeometry(0.148, 0.016, 8, 40)),
+        band: halla(new T.TorusGeometry(0.104, 0.012, 8, 32)),
+        krona: halla(new T.ConeGeometry(0.022, 0.1, 6)),
+        skugga: halla(new T.CircleGeometry(0.42, 32)),
+      };
+    })();
+    // Hudtoner och hårfärger: utmanaren får sin ur sitt id, så att samma utmanare ser likadan ut i alla källor.
+    const HUD = ['#f1c9a8', '#e2b590', '#c99069', '#a8714c', '#7d4d31', '#5b3722'];
+    const HAR = ['#1d1511', '#3a2618', '#5e3c22', '#a57d4a', '#2b2b2e', '#6b2c1c'];
+    const KLADER = {
+      hjalte: { troja: '#ebe3d2', byxor: '#17191f', sko: '#0d0d10', armar: 'lang', har: 1, skuldra: 1.04, arm: 1, ben: 1, hud: 1, harFarg: 0, krage: true },
+      1: { troja: '#3c5576', byxor: '#262a33', sko: '#d9dce3', armar: 'lang', har: 1, luva: true, skuldra: 0.94, arm: 0.92, ben: 0.95 },
+      2: { troja: '#2b766c', byxor: '#3a3326', sko: '#1c1915', armar: 'bar', har: 1, pannband: true, skuldra: 1.12, arm: 1.16, ben: 1.05 },
+      3: { troja: '#4a3866', byxor: '#1f1f27', sko: '#151417', armar: 'bar', har: 0, skagg: true, mage: true, skuldra: 1.22, arm: 1.3, ben: 1.18 },
+      4: { troja: '#2c1813', byxor: '#16110f', sko: '#0e0b0a', armar: 'lang', har: 1, skagg: true, rock: true, krona: true, skuldra: 1.26, arm: 1.22, ben: 1.15 },
     };
     function figur(o) {
-      const kropp = new T.MeshPhysicalMaterial(o.hjalte
-        ? { color: 0xe8e1d3, roughness: 0.32, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.25, sheen: 0.3 }
-        : { color: 0x161922, roughness: 0.38, metalness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.35 });
+      const K = o.hjalte ? KLADER.hjalte : KLADER[o.niva];
+      const slump = S.fro('figur#' + (o.id || 0));
+      const hudFarg = o.hjalte ? HUD[K.hud] : HUD[slump % HUD.length], harFarg = o.hjalte ? HAR[K.harFarg] : HAR[(slump >>> 4) % HAR.length];
+      const std = (farg, r, extra) => new T.MeshStandardMaterial(Object.assign({ color: farg, roughness: r == null ? 0.7 : r, metalness: 0 }, extra));
+      const hud = std(hudFarg, 0.5), har = std(harFarg, 0.85), troja = std(K.troja, o.niva === 3 ? 0.45 : 0.78), byxor = std(K.byxor, 0.85), sko = std(K.sko, 0.4);
+      // Accenten: hjältens guld, och hos utmanarna en smal sak i nivåns färg (bältet, pannbandet) som glöder när de laddar.
       const accentFarg = new T.Color(o.accent);
-      const accent = new T.MeshBasicMaterial({ color: accentFarg.clone().multiplyScalar(o.hjalte ? 1.25 : 1.9), toneMapped: false });
-      const metall = new T.MeshStandardMaterial({ color: o.hjalte ? 0xc9a463 : 0x2a2f3c, roughness: 0.28, metalness: 1 });
-      const mats = [kropp, accent, metall];
-      const mesh = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; return m; };
+      const accent = o.hjalte ? std(0xc9a463, 0.3, { metalness: 1 }) : new T.MeshBasicMaterial({ color: accentFarg.clone().multiplyScalar(1.3), toneMapped: false });
+      const mork = new T.MeshBasicMaterial({ color: 0x111111 });
+      const mats = [hud, har, troja, byxor, sko, accent, mork];
+      const mesh = (geo, mat, x, y, z, skugga) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = skugga !== false; return m; };
       const grupp = (x, y, z) => { const g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); return g; };
-      const root = grupp(), hoft = grupp(0, 0.95, 0), rygg = grupp(0, 0.04, 0), brost = grupp(0, 0.2, 0), nacke = grupp(0, 0.5, 0), huvud = grupp(0, 0.1, 0);
+      const sk = K.skuldra, A = K.arm, B = K.ben;
+      const root = grupp(), hoft = grupp(0, 0.95, 0), rygg = grupp(0, 0.04, 0), brost = grupp(0, 0.2, 0), nacke = grupp(0, 0.41, 0), huvud = grupp(0, 0.07, 0);
       root.add(hoft); hoft.add(rygg); rygg.add(brost); brost.add(nacke); nacke.add(huvud);
-      hoft.add(mesh(GEO.mage, kropp, 0, 0.05, 0));
-      brost.add(mesh(GEO.brost, kropp, 0, 0.18, 0));
-      nacke.add(mesh(GEO.hals, kropp, 0, 0.02, 0));
-      huvud.add(mesh(GEO.huvud, kropp, 0, 0.1, 0));
-      const visir = mesh(GEO.visir, accent, 0, 0.115, 0.112); visir.castShadow = false; huvud.add(visir);
-      const balte = mesh(GEO.band, o.hjalte ? metall : accent, 0, 0.02, 0); balte.rotation.x = Math.PI / 2; balte.scale.set(1, 0.85, 1); balte.castShadow = false; hoft.add(balte);
-      const krage = mesh(GEO.band, metall, 0, 0.36, 0); krage.rotation.x = Math.PI / 2; krage.scale.set(0.62, 0.55, 1); krage.castShadow = false; brost.add(krage);
-      if (o.krona) for (let n = 0; n < 5; n++) { const v = (n - 2) * 0.42, c = mesh(GEO.krona, accent, Math.sin(v) * 0.11, 0.24, Math.cos(v) * 0.11 - 0.01); c.rotation.x = Math.cos(v) * 0.25; c.rotation.z = -Math.sin(v) * 0.25; c.castShadow = false; huvud.add(c); }
+      // Bäcken och överkropp.
+      const bal = mesh(GEO.bal, byxor, 0, 0.02, 0); bal.scale.set(sk * 0.98, 1, 0.72); hoft.add(bal);
+      const torso = mesh(GEO.torso, troja, 0, 0, 0); torso.scale.set(sk, 1, 0.66); brost.add(torso);
+      if (K.mage) { const m = mesh(GEO.mage, troja, 0, -0.1, 0.035); m.scale.set(0.98, 0.82, 0.62); brost.add(m); }
+      const balte = mesh(GEO.balte, accent, 0, 0.07, 0, false); balte.rotation.x = Math.PI / 2; balte.scale.set(sk, 0.72, 1); hoft.add(balte);
+      if (K.rock) { const r = mesh(GEO.rock, troja, 0, -0.3, 0); r.scale.set(sk, 1, 0.78); r.material = troja; hoft.add(r); troja.side = T.DoubleSide; }
+      if (K.krage) { const k = mesh(GEO.band, accent, 0, 0.4, 0, false); k.rotation.x = Math.PI / 2; k.scale.set(0.62, 0.48, 1); brost.add(k); }
+      // Hals och huvud: hår, ögon, näsa och öron, så att huvudet läses som ett ansikte och inte ett klot.
+      nacke.add(mesh(GEO.hals, hud, 0, 0.03, 0));
+      const skalle = mesh(GEO.huvud, hud, 0, 0.1, 0.005); skalle.scale.set(0.95, 1.12, 1.02); huvud.add(skalle);
+      if (K.har) { const h = mesh(GEO.har, har, 0, 0.115, -0.008, false); h.scale.set(0.96, 1.05, 1.04); h.rotation.x = -0.28; huvud.add(h); }
+      for (const s of [1, -1]) {
+        huvud.add(mesh(GEO.oga, mork, s * 0.034, 0.118, 0.093, false));
+        const ora = mesh(GEO.ora, hud, s * 0.094, 0.1, -0.005, false); ora.scale.set(0.5, 1, 0.8); huvud.add(ora);
+      }
+      const nasa = mesh(GEO.nasa, hud, 0, 0.09, 0.106, false); nasa.rotation.x = Math.PI / 2 - 0.25; huvud.add(nasa);
+      if (K.skagg) { const s = mesh(GEO.skagg, har, 0, 0.085, 0.012, false); s.scale.set(1.18, 1.25, 1.2); huvud.add(s); }
+      if (K.pannband) { const p = mesh(GEO.band, accent, 0, 0.145, 0, false); p.rotation.x = Math.PI / 2 - 0.12; p.scale.set(0.98, 1.06, 1); huvud.add(p); }
+      if (K.luva) { const l = mesh(GEO.luva, troja, 0, 0.36, -0.07, false); l.rotation.set(Math.PI * 0.35, 0, Math.PI * 1.35); l.scale.set(1.15, 1, 0.9); brost.add(l); }
+      if (K.krona) for (let n = 0; n < 7; n++) { const v = (n - 3) * 0.36, c = mesh(GEO.krona, accent, Math.sin(v) * 0.1, 0.23, Math.cos(v) * 0.1 - 0.01, false); c.rotation.x = Math.cos(v) * 0.22; c.rotation.z = -Math.sin(v) * 0.22; huvud.add(c); }
+      // Armarna: ärmar eller bar hud, och knutna händer.
       const arm = sida => {
-        const axel = grupp(sida * 0.235, 0.32, 0), armb = grupp(0, -0.29, 0);
-        axel.add(mesh(GEO.overarm, kropp, 0, -0.145, 0)); axel.add(armb);
-        armb.add(mesh(GEO.underarm, kropp, 0, -0.13, 0)); armb.add(mesh(GEO.hand, o.hjalte ? metall : kropp, 0, -0.29, 0));
-        const ring = mesh(GEO.led, accent, 0, 0, 0); ring.rotation.x = Math.PI / 2; ring.castShadow = false; armb.add(ring);
+        const axel = grupp(sida * 0.205 * sk, 0.31, 0), armb = grupp(0, -0.285 * Math.min(1.08, A), 0);
+        const arml = K.armar === 'lang' ? troja : hud;
+        axel.add(mesh(GEO.axel, K.armar === 'bar' ? hud : troja, 0, -0.01, 0));
+        const ov = mesh(GEO.overarm, arml, 0, -0.14, 0); ov.scale.set(A, 1, A); axel.add(ov); axel.add(armb);
+        const un = mesh(GEO.underarm, K.armar === 'lang' ? troja : hud, 0, -0.125, 0); un.scale.set(A, 1, A); armb.add(un);
+        const ab = mesh(GEO.armbage, K.armar === 'lang' ? troja : hud, 0, 0, 0); ab.scale.setScalar(A); armb.add(ab);
+        const hand = mesh(GEO.hand, hud, 0, -0.272, 0.008); hand.scale.set(0.95 * A, 1.1, 0.9 * A); armb.add(hand);
         brost.add(axel); return [axel, armb];
       };
       const ben = sida => {
-        const lar = grupp(sida * 0.105, -0.02, 0), kna = grupp(0, -0.44, 0), fot = grupp(0, -0.45, 0);
-        lar.add(mesh(GEO.lar, kropp, 0, -0.22, 0)); lar.add(kna);
-        kna.add(mesh(GEO.smalben, kropp, 0, -0.22, 0)); kna.add(fot); fot.add(mesh(GEO.fot, o.hjalte ? metall : kropp, 0, -0.02, 0.05));
-        const ring = mesh(GEO.led, accent, 0, 0, 0); ring.rotation.x = Math.PI / 2; ring.scale.setScalar(1.15); ring.castShadow = false; kna.add(ring);
+        const lar = grupp(sida * 0.092 * sk, -0.02, 0), kna = grupp(0, -0.44, 0), fot = grupp(0, -0.45, 0);
+        const l = mesh(GEO.lar, byxor, 0, -0.22, 0); l.scale.set(B, 1, B); lar.add(l); lar.add(kna);
+        kna.add(mesh(GEO.kna, byxor, 0, 0, 0));
+        const s = mesh(GEO.smalben, byxor, 0, -0.215, 0); s.scale.set(B, 1, B); kna.add(s); kna.add(fot);
+        const so = mesh(GEO.sko, sko, 0, -0.01, 0.045); so.rotation.x = Math.PI / 2; so.scale.set(1.05 * B, 1, 0.75); fot.add(so);
         hoft.add(lar); return [lar, kna];
       };
       const [sL, eL] = arm(1), [sR, eR] = arm(-1), [hL, kL] = ben(1), [hR, kR] = ben(-1);
       root.scale.setScalar(o.skala);
+      root.traverse(m => { if (m.isMesh) m.receiveShadow = false; });
       // Skugga på golvet: en mjuk mörk fläck (huvudljusets skugga ligger ovanpå).
-      const flack = new T.Mesh(GEO.skugga || (GEO.skugga = halla(new T.CircleGeometry(0.42, 32))), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, alphaMap: glod, depthWrite: false }));
-      flack.rotation.x = -Math.PI / 2; flack.position.y = 0.008;
+      const flack = new T.Mesh(GEO.skugga, new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, alphaMap: glod, depthWrite: false }));
+      flack.rotation.x = -Math.PI / 2; flack.position.y = 0.012;
       mats.push(flack.material);
-      const f = { root, hoft, rygg, nacke, sL, eL, sR, eR, hL, kL, hR, kR, mats, kropp, accent, accentFarg, flack, pose: Object.assign({}, POSE0), opac: 1, ljus: 0 };
+      const f = { root, hoft, rygg, nacke, sL, eL, sR, eR, hL, kL, hR, kR, mats, kropp: troja, accent, accentFarg, flack, pose: Object.assign({}, POSE0), opac: 1, ljus: 0 };
       f.satt = p => {
         hoft.position.y = p.hy; root.position.y = p.ly; root.rotation.x = p.rx;
         rygg.rotation.set(p.lean * 0.55, p.tw * 0.5, p.sz); brost.rotation.set(p.lean * 0.45, p.tw * 0.5, 0); nacke.rotation.set(p.hd - p.lean * 0.6, -p.tw * 0.4, 0);
@@ -407,15 +509,15 @@
       f.genomskinlig = a => {
         if (Math.abs(a - f.opac) < 0.002) return;
         f.opac = a;
-        for (const m of [kropp, accent, metall]) { m.transparent = a < 0.999; m.opacity = a; m.depthWrite = a > 0.5; }
-        f.flack.material.opacity = 0.38 * a;
+        for (const m of mats) { if (m === flack.material) continue; m.transparent = a < 0.999; m.opacity = a; m.depthWrite = a > 0.5; }
+        f.flack.material.opacity = 0.42 * a;
       };
       f.slapp = () => { for (const m of mats) m.dispose(); };
       f.satt(f.pose);
       return f;
     }
 
-    const hjalte = figur({ hjalte: true, accent: 0xf2d39a, skala: 1.06 });
+    const hjalte = figur({ hjalte: true, accent: 0xf2d39a, skala: 1.0 });
     scene.add(hjalte.root); scene.add(hjalte.flack);
     // Hjältens liv som en tunn guldbåge på golvet runt fötterna. Bågen byggs om bara när livet ändras.
     const livMat = halla(new T.MeshBasicMaterial({ color: new T.Color(0xe7c27a).multiplyScalar(1.5), transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, side: T.DoubleSide }));
@@ -436,7 +538,7 @@
       let f = FIG.get(u.id);
       if (!f) {
         const N = M.NIVAER[u.niva];
-        f = figur({ hjalte: false, accent: FARG[u.niva], skala: N.storlek, krona: u.niva === 4 });
+        f = figur({ hjalte: false, niva: u.niva, id: u.id, accent: FARG[u.niva], skala: N.storlek * 0.92 });
         f.id = u.id;
         scene.add(f.root); scene.add(f.flack);
         FIG.set(u.id, f);
@@ -502,6 +604,8 @@
     function utlos(e) {
       slumpA = S.fro(e.s + e.typ + e.x.toFixed(2)) || 1;
       const x = e.x, z = e.z, f = FX_FARG[e.typ] || nivaFarg[e.v] || FX_FARG.traff;
+      const PULS = { traffStor: [0.5, 5], dod: [0.45, 4], port: [0.35, 3], stot: [0.8, 6], fall: [0.9, 5], res: [0.8, 4], lak: [0.4, 3] }[e.typ];
+      if (PULS && PULSER.length < 24) PULSER.push({ x, z, t: senastTid, farg: f, styrka: PULS[0], fart: PULS[1] });
       const spray = (n, y, fart, liv, stor, farg, upp, g) => { for (let i = 0; i < n; i++) { const v = sl() * Math.PI * 2, h = sl() * fart; gnista(x, y, z, Math.sin(v) * h, (upp || 0.5) * fart * (0.4 + sl()), Math.cos(v) * h, liv * (0.6 + sl() * 0.6), stor * (0.6 + sl() * 0.8), farg, g); } };
       if (e.typ === 'traff') { spray(14, 1.15, 3.2, 0.35, 0.16, f); form('ring', x, z, f, 0.3, 0.6); }
       else if (e.typ === 'traffStor') { spray(26, 0.9, 4.2, 0.45, 0.2, f); form('ring', x, z, f, 0.42, 1.2); }
@@ -541,9 +645,10 @@
     }
 
     const proj = new T.Vector3();
-    let senasteSteg = -1;
+    let senasteSteg = -1, senastTid = 0;
     function rita(vy, dt, vid) {
       const tid = (vid % 1e7) / 1000;
+      senastTid = tid;
       // Kameran följer hjälten mjukt, med en långsam svajning som håller bilden levande.
       const hx = vy.hjalte.x, hz = vy.hjalte.z;
       kamMal.x += (hx * 0.75 - kamMal.x) * Math.min(1, dt * 1.6);
@@ -584,7 +689,7 @@
         f.genomskinlig(a);
         // Laddar ett slag: accenten glöder upp, och vid döden flammar den en sista gång.
         const ladd = u.till === 'laddar' ? ease(u.t / (M.NIVAER[u.niva].laddning / M.HZ)) : 0, dod = u.till === 'dod' ? Math.max(0, 1 - u.t / 0.4) : 0;
-        f.accent.color.copy(f.accentFarg).multiplyScalar(1.9 + 2.2 * ladd + 3 * dod);
+        f.accent.color.copy(f.accentFarg).multiplyScalar(1.05 + 2.4 * ladd + 3 * dod);
       }
       for (const f of [...FIG.values()]) if (!synliga.has(f.id)) slappFigur(f);
 
@@ -626,6 +731,7 @@
         if (f.typ === 'ring') { const r = f.stor * (0.2 + 0.8 * utIn(g)); f.m.scale.set(r, r, 1); f.m.material.opacity = a * 0.85; }
         else { f.m.scale.set(f.stor * (1 - 0.3 * g), 3.6, f.stor * (1 - 0.3 * g)); f.m.position.y = 1.8; f.m.material.opacity = Math.sin(Math.PI * Math.min(1, g * 1.4)) * 0.42; }
       }
+      golvljus(tid, hx, hz);
       komp.render(dt);
     }
     // Skärmposition för en punkt i arenan (för namnskyltarna), i lådans pixlar. null bakom kameran.
@@ -643,7 +749,7 @@
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch (_) {}
     }
-    return { rita, storlek, skarm, slapp, renderer, scene, kamera, komp, get senasteSteg() { return senasteSteg; } };
+    return { rita, storlek, skarm, slapp, renderer, scene, kamera, komp, figur, get senasteSteg() { return senasteSteg; } };
   }
 
   // ======================================================================================== HUD
