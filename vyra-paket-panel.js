@@ -163,6 +163,18 @@
     utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Fiska (fiska.js) ----------------------------------------------------------------------------------
+  R.definiera({
+    typ: 'templateFishing',
+    kontroller: [
+      block(1, 'fsBlockTesta'),
+      { sektion: 2, typ: 'text', falt: 'fsRubrik', etikett: 'Rubrik', legacyId: '#fsRubrik' },
+      block(2, 'fsBlockHjalp'), block(2, 'fsBlockSjo'), block(2, 'fsBlockKast'), block(2, 'fsBlockTur'), block(2, 'fsBlockKvall'),
+      position, bakgrund, entre, aterstall,
+    ],
+    utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
+  });
+
   // ---- Quiz (quiz.js) ----------------------------------------------------------------------------------
   R.definiera({
     typ: 'templateQuiz',

@@ -473,6 +473,13 @@
       dkRubrik: 'DRAGKAMP', dkNamn1: 'Röda', dkNamn2: 'Blå', dkFarg1: '#ff5a4e', dkFarg2: '#3fa7ff',
       dkAnmalan: 20, dkLangd: 60, dkPaus: 12, dkAuto: true, dkLikes: true, dkGavor: true
     }),
+    // Fiska (fiska.js, David 2026-12-08): chatten skriver !fiska och fiskar i en sjö i skymningen. 400 bred och 520 hög,
+    // en pixel i widgeten per pixel i världen, under TikToks övre rad i den 432 breda duken.
+    'fiska': () => ({
+      type: 'templateFishing', x: 16, y: 96, width: 400, title: 'Fiska',
+      fsRubrik: 'FISKA', fsVila: 30, fsNappMin: 4, fsNappMax: 8, fsLikes: true, fsGavor: true, fsOppen: true,
+      fsFro: 'kväll-1', fsNollAt: 0, fsInstAt: 0, fsOppenAt: 0
+    }),
     'energi': v => ({
       type: 'templateEnergyBar', x: 81, y: 60, width: 270, title: 'Energimätare · ' + v.label,
       emModell: v.modell, emRiktning: 'liggande', emNamn: 'LIVE-ENERGI', emFarg: '#74ddb5',
@@ -898,6 +905,7 @@
       if (parts[0] === 'ordjakten') return ['ordjakten', {}];
       if (parts[0] === 'kulrace') return ['kulrace', {}];
       if (parts[0] === 'dragkamp') return ['dragkamp', {}];
+      if (parts[0] === 'fiska') return ['fiska', {}];
       if (parts[0] === 'energi') {
         const namn = { vital: 'Vital', arcade: 'Arcade', minimal: 'Minimal' };
         if (!namn[parts[1]]) throw new Error('Okänd modell för Energimätaren "' + parts[1] + '" — giltiga: vital, arcade, minimal');

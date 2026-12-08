@@ -35,6 +35,7 @@ const CONTRACT = [
   { name: 'Ordjakten', key: 'catalog:vyrapaket:ordjakten' },
   { name: 'Kulrace', key: 'catalog:vyrapaket:kulrace' },
   { name: 'Dragkamp', key: 'catalog:vyrapaket:dragkamp' },
+  { name: 'Fiska', key: 'catalog:vyrapaket:fiska' },
   { name: 'Quiz · Frågerad', key: 'catalog:vyrapaket:quiz:fragerad' },
   { name: 'Quiz · Spelkort', key: 'catalog:vyrapaket:quiz:spelkort' },
   { name: 'Quiz · Quiz Show', key: 'catalog:vyrapaket:quiz:quizshow' },

@@ -522,6 +522,20 @@ REGI['catalog:vyrapaket:dragkamp'] = {
   },
 };
 
+// FISKA (fiska.js). Allt ritas på en canvas där vattnet rör sig, och en sparad kväll ändrar bilden. Regin använder
+// widgetens egen krok: VyraFiska.stilla() ritar förhandsbildens bestämda kväll vid ett bestämt ögonblick, en gång.
+REGI['catalog:vyrapaket:fiska'] = {
+  fas: 'kvall-stillbild', ms: 0,
+  varfor: 'canvas i rörelse; förhandsbildens kväll vid 9,6 s ritad en gång är deterministisk',
+  regi: () => {
+    const F = window.VyraFiska;
+    if (!F) return { fel: 'fiska.js laddades inte' };
+    const n = F.stilla();
+    if (!n) return { fel: 'ingen .vyra-fiska renderades' };
+    return { lador: n, dukar: document.querySelectorAll('.vyra-fiska canvas.fs-duk').length };
+  },
+};
+
 // DESIGNER SOM MED FLIT INTE KRYMPER LIKFORMIGT, och panelvalet som stänger av det. Storleksproven
 // (design-vid-storlek, storlek-matning) mäter kompositionen med valet AV, så att resten av designen
 // fortfarande måste följa skalan. Att valet PÅ faktiskt växer texten vaktas i designens eget prov.
