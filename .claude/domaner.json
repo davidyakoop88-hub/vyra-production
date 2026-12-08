@@ -777,6 +777,7 @@
         "tests/gift-fireworks-panel.test.js",
         "tests/gift-fireworks-sound.test.js",
         "tests/gift-fireworks-personal-rockets.test.js",
+        "tests/gift-fireworks-raketer.test.js",
         "tests/gift-fireworks-concurrency.test.js",
         "tests/gift-fireworks-en-i-taget.test.js",
         "tests/gift-fireworks-niva.test.js",

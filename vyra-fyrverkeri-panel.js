@@ -4,6 +4,7 @@
   //
   // Tre typer, alla gåvoeffekter som ritas på en duk (vfx):
   //   * Gift Fireworks · November (fwTheme 'november') — egen post längre ned, en inbäddad sida i stället för duk,
+  //   * Gåvoraketer (fwTheme 'raketer') — likadan egen post, gåvan blir raketen och sedan profilbild och namn,
   //   * Gift Fireworks (templateGiftFireworks) — sex teman på duk: festival, royal, ice, rose, comet och
   //     supernova (gift-fireworks.js + gift-supernova-panel.js + gift-festival-engine.js). En sparad widget
   //     med ett äldre CSS-tema (inget fwTheme) har ingen post och behåller sin gamla panel,
@@ -121,6 +122,28 @@
     utseendeFalt: ['fwNovStil'],
   });
 
+  // ---- 1a-3. Gåvoraketer (2026-12-08) -------------------------------------------------------------
+  // Gåvan själv är raketen; efter smällen samlas glittret till avsändarens profilbild med namnet under.
+  // Inbäddad sida som November (assets/gift-fireworks-raketer/), så samma regler: inget färgarv, inga
+  // färg-, palett- eller typsnittsreglage, ingen Final — antalet i serien är antalet raketer.
+  R.definiera({
+    typ: 'templateGiftFireworks',
+    modell: w => w.fwTheme,
+    galler: ['raketer'],
+    rubrik: () => 'Gåvofyrverkeri',
+    marke: () => 'Fyrverkeri · Gåvoraketer',
+    katalognyckel: () => 'catalog:giftfireworks:raketer',
+    test: 'raketerfyr',
+    ersatter: ['#testFw', '.fw-combo-control', '#fwCombo'],
+    utanText: true,
+    kontroller: [
+      { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva (mynt)', legacyId: '#fwMin' },
+      anonyma('#fwExcludeAnon'),
+      live('Hämtas från sändningen: gåvan, avsändarens profilbild och namn och antalet i serien. Antalet avgör hur många raketer som skjuts, högst 100.'),
+      position,
+    ],
+  });
+
   // ---- 1b. Heart Fireworks (spec 5.14) -----------------------------------------------------------
   // Ingen Inträdeseffekt: widgeten har ingen (vyra-intro.js lägger ingen grupp på den). Storlek, färger,
   // mängd och ljud saknas i motorn — ny funktion, inte en del av ombyggnaden.
@@ -176,6 +199,8 @@
     if (!(E.har && E.har('fyrverkeri'))) E.definiera('fyrverkeri', (g, typ) => ({ antal: typ === '10' ? 10 : 1, final: typ === 'final' }));
     // November: antalet gåvor i serien är antalet raketer — 1, 10 eller 50 (megakombon).
     if (!(E.har && E.har('novemberfyr'))) E.definiera('novemberfyr', (g, typ) => ({ antal: [1, 10, 50].includes(Number(typ)) ? Number(typ) : 1 }));
+    // Gåvoraketer: en raket per gåva i serien — 1, 10 eller 100.
+    if (!(E.har && E.har('raketerfyr'))) E.definiera('raketerfyr', (g, typ) => ({ antal: [1, 10, 100].includes(Number(typ)) ? Number(typ) : 1 }));
     if (!(E.har && E.har('hjartfyr'))) E.definiera('hjartfyr', (g, typ) => ({ combo: [1, 15, 20].includes(Number(typ)) ? Number(typ) : 1 }));
     if (!(E.har && E.har('bubblor'))) E.definiera('bubblor', () => ({ combo: 10 }));
   }
@@ -226,6 +251,14 @@
   // November: samma uppspelning och samma städning, men ingen Final — styrkan är antalet, inte värdet.
   if (!(T.harAdapter && T.harAdapter('novemberfyr'))) T.registrera('novemberfyr', {
     typer: [['1', '1'], ['10', '10'], ['50', '50']],
+    typEtikett: 'Antal gåvor',
+    spela: spelaFyrverkeri,
+    stoppa(nod, k) { stadaFyrverkeri(nod, k); },
+  });
+
+  // Gåvoraketer: samma uppspelning och städning som November, upp till hela 100.
+  if (!(T.harAdapter && T.harAdapter('raketerfyr'))) T.registrera('raketerfyr', {
+    typer: [['1', '1'], ['10', '10'], ['100', '100']],
     typEtikett: 'Antal gåvor',
     spela: spelaFyrverkeri,
     stoppa(nod, k) { stadaFyrverkeri(nod, k); },
