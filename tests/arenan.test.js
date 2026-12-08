@@ -88,6 +88,32 @@ test('balansen: tio rosor fäller inte hjälten, men en våg med Jättar och en 
   for (let n = 1; n < f.topp.length; n++) assert.ok(f.topp[n - 1][1] >= f.topp[n][1], 'topplistan är sorterad');
 });
 
+test('garden: ett slag rakt framifrån från en Krigare tas av armarna, en Jätte slår igenom, och från sidan går slaget in', () => {
+  // En utmanare som står i räckhåll och slår i nästa steg, med hjälten i vakt vänd åt `rikt`.
+  const slag = (niva, rikt) => {
+    const k = M.skapaKamp({ fro: 5, maxHp: 20 }), N = M.NIVAER[niva], d = M.HJALTE.radie + M.radieAv({ niva }) + N.rack * 0.9;
+    k.hjalte.rikt = rikt;
+    k.utmanare.push({ id: 1, k: 0, niva, x: 0, z: d, px: 0, pz: d, vx: 0, vz: 0, rikt: Math.PI, hp: 99, till: 'laddar', tStart: -N.laddning, klar: 0, anfall: 1 });
+    k.nastaId = 2;
+    M.stega(k, 1);
+    return { hp: k.hjalte.hp, till: k.hjalte.till, fx: k.fx.map(f => f.typ) };
+  };
+  const krigare = slag(2, 0);
+  assert.equal(krigare.hp, 20, 'garden släppte igenom Krigarens slag');
+  assert.equal(krigare.till, 'block');
+  assert.ok(krigare.fx.includes('block'));
+  const jatte = slag(3, 0);
+  assert.equal(jatte.hp, 20 - M.NIVAER[3].skada, 'Jätten ska slå igenom garden');
+  assert.ok(jatte.fx.includes('hjalteTraff'));
+  const sidan = slag(2, Math.PI / 2);
+  assert.equal(sidan.hp, 19, 'ett slag från sidan ska gå in');
+  // Garden släpper efter BLOCK_STEG, och hjälten går tillbaka i vakt.
+  const k = M.skapaKamp({ fro: 5 });
+  k.hjalte.till = 'block'; k.hjalte.tStart = 0;
+  M.stega(k, M.BLOCK_STEG + 1);
+  assert.equal(k.hjalte.till, 'vila');
+});
+
 test('hjälten faller, ligger fem sekunder, reser sig med fullt liv, och en ny omgång börjar med tom kö', () => {
   const k = M.skapaKamp({ fro: 3, maxHp: 5, hp: 1 });
   M.laggTill(k, { s: 30, k: 0, t: 'u', v: 3, n: 1 });
@@ -212,6 +238,25 @@ test('läget överlever en omladdning: samma kamp ritas efter att sidan laddats 
   const efter = om.VyraArenan.vyFor(w, T0 + 8000);
   assert.equal(bild(efter.k), bild(fore.k));
   assert.equal(efter.s.deltagare.length, 3);
+});
+
+test('en kamp som sparats mitt i och laddas ett år senare avslutas direkt, utan att räkna fram året steg för steg', () => {
+  const win = sida().window, w = ny();
+  win.state.widgets.push(w);
+  for (const e of [gava(1, T0, 5, 3), gava(2, T0 + 400, 100, 1)]) win.VyraArenan.hantera(w, e, e.at);
+  win.VyraArenan.vyFor(w, T0 + 3000);   // mitt i striden: utmanare på golvet
+  const nyckel = 'vyra-arenan-' + w.id, lagring = { [nyckel]: win.localStorage.getItem(nyckel) };
+  assert.ok(JSON.parse(lagring[nyckel]).t0 > 0, 'kampen sparades inte som pågående');
+  const om = sida(undefined, lagring).window, A = om.VyraArenan, ett = 365 * 24 * 3600 * 1000;
+  const fore = Date.now();
+  const v = A.vyFor(w, T0 + ett);
+  assert.ok(Date.now() - fore < 3000, 'omladdningen tog ' + (Date.now() - fore) + ' ms');
+  assert.equal(v.k, null, 'kampen avslutades inte');
+  assert.equal(A.lage(w).t0, 0);
+  assert.ok(A.lage(w).start.besegrade >= 4, 'utmanarna räknades inte: ' + A.lage(w).start.besegrade);
+  // En ny gåva ett år senare startar en ny kamp som vanligt.
+  assert.equal(A.hantera(w, gava(3, T0 + ett + 10, 1, 1), T0 + ett + 10), 'utmanare');
+  assert.equal(A.lage(w).t0, T0 + ett + 10);
 });
 
 test('testet i studion sparas aldrig', () => {

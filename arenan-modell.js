@@ -3,7 +3,8 @@
 // SPELET. Streamerns hjälte står i en rund arena. Varje gåva skickar in utmanare, en per gåva i serien, och gåvans
 // värde avgör vilken sorts utmanare: Löpare, Krigare, Jätte eller Titan. Likes (var hundrade, inställbart) och nya
 // följare skickar in en Löpare. En delning läker hjälten ett liv. Hjälten slåss av sig själv. Faller hjälten är det
-// den utmanare som gav sista slaget som vinner omgången; hjälten reser sig efter en stund med fullt liv.
+// den utmanare som gav sista slaget som vinner omgången; hjälten reser sig efter en stund med fullt liv. Står hjälten
+// i vakt och vänd mot anfallaren tar garden en Löpares eller en Krigares slag; Jättar och Titaner slår igenom.
 //
 // API:t (allt är rena funktioner på ett läge som går att klona):
 //   skapaKamp({ fro, hp, maxHp, besegrade, rekord, omgang })   en ny kamp med hjälten i mitten
@@ -31,6 +32,8 @@
   const TRAFF_STEG = 8;              // utmanaren vacklar efter en träff
   const FALL_STEG = 150;             // hjälten ligger i fem sekunder
   const RES_STEG = 45;               // och reser sig på en och en halv
+  const BLOCK_STEG = 9;              // hjälten tar emot ett slag i garden och står kvar med armarna uppe
+  const BLOCK_BAGE = 0.55;           // så rakt framför sig måste anfallaren stå för att garden ska ta slaget
   const JUBEL_STEG = 90;             // utmanarna firar, sedan bleknar de bort
   const SEGER_STEG = 60;             // hjälten firar när arenan är tom
   const VILA_STEG = 60;              // två sekunder tom arena → kampen kan avslutas
@@ -232,6 +235,7 @@
     // Knuffen från en Titan klingar av.
     if (Math.abs(H.vx) + Math.abs(H.vz) > 0.001) { H.x += H.vx * DT; H.z += H.vz * DT; H.vx *= 0.86; H.vz *= 0.86; iArenan(H, HJALTE.radie); }
     if (H.till === 'knuffad') { if (s - H.tStart < 14) return; H.till = 'vila'; H.tStart = s; }
+    if (H.till === 'block') { if (s - H.tStart < BLOCK_STEG) return; H.till = 'vila'; H.tStart = s; }
     // Pågående slag: ta på rätt steg, avsluta när slaget är slut.
     if (H.till === 'slag') {
       const S = SLAG[H.slag], t = s - H.tStart;
@@ -360,6 +364,19 @@
   function slaHjalten(k, u, N) {
     const H = k.hjalte;
     if (H.till === 'fall' || H.till === 'res') return;
+    // Garden: står hjälten vänd mot anfallaren med garden uppe tar armarna en Löpares eller en Krigares slag. En Jätte och en Titan slår igenom garden.
+    const v0 = vinkelTill(H.x, H.z, u.x, u.z);
+    let dv = v0 - H.rikt;
+    while (dv > Math.PI) dv -= 2 * Math.PI;
+    while (dv < -Math.PI) dv += 2 * Math.PI;
+    // Garden är uppe i vakt, på väg fram och i slutet av ett slag när handen redan dragits tillbaka.
+    const garde = H.till === 'vila' || H.till === 'block' || H.till === 'ga'
+      || (H.till === 'slag' && k.steg - H.tStart >= SLAG[H.slag].traff + 4);
+    if (N.niva <= 2 && garde && Math.abs(dv) <= BLOCK_BAGE) {
+      H.till = 'block'; H.tStart = k.steg;
+      fx(k, 'block', H.x + Math.sin(v0) * 0.3, H.z + Math.cos(v0) * 0.3, N.storlek, u.k, u.niva);
+      return;
+    }
     H.hp = Math.max(0, H.hp - N.skada);
     H.traffad = k.steg;
     k.skada[u.k] = (k.skada[u.k] || 0) + N.skada;
@@ -419,7 +436,7 @@
 
   const api = Object.freeze({
     HZ, DT, STEG_MS, LATENS_STEG, ARENA_R, MAX_LEVANDE, MAX_KO, MAX_PER_HANDELSE, IN_STEG, DOD_STEG, TRAFF_STEG, FALL_STEG,
-    RES_STEG, JUBEL_STEG, SEGER_STEG, VILA_STEG, MAX_ANFALL, NIVAER, GRANSER, HJALTE, SLAG,
+    RES_STEG, BLOCK_STEG, BLOCK_BAGE, JUBEL_STEG, SEGER_STEG, VILA_STEG, MAX_ANFALL, NIVAER, GRANSER, HJALTE, SLAG,
     fro, nivaFor, skapaKamp, laggTill, stega, klona, vilarSedan, stegFor, radieAv,
   });
   root.VyraArenanModell = api;

@@ -122,12 +122,23 @@
   }
   // Tidslinjen framåt, bara ur tidsstämplar. En kamp som varit lugn i två sekunder avslutas först när ingen sen händelse
   // längre kan höra till den (FARSKT_MS), så att alla källor avslutar den på samma ställe.
+  // Räknar i bitar och slutar så fort kampen kan avslutas: en kamp som sparats mitt i och laddas långt senare (OBS
+  // stängdes, datorn sov) ska inte räkna fram dagar eller år steg för steg innan den arkiveras.
+  // Avslutas bara när ingen händelse längre ligger framför: annars kan den väcka kampen igen, och då måste alla källor
+  // räkna den.
+  const kanSluta = (s, k, nu) => nu >= slutAt(s, k) + S.FARSKT_MS && !s.handelser.some(h => h.s >= k.steg);
+  function hinnIkapp(w, s, k, mal, nu) {
+    while (k.steg < mal) {
+      M.stega(k, Math.min(mal, k.steg + 600));
+      if (kanSluta(s, k, nu)) { arkivera(w, s, k); return true; }
+    }
+    if (nu >= slutAt(s, k) + S.FARSKT_MS) { arkivera(w, s, k); return true; }
+    return false;
+  }
   function framat(w, s, nu) {
     if (!s.t0) return null;
     const k = kamp(w, s);
-    M.stega(k, Math.floor((nu - s.t0) / M.STEG_MS));
-    if (nu >= slutAt(s, k) + S.FARSKT_MS) { arkivera(w, s, k); return null; }
-    return k;
+    return hinnIkapp(w, s, k, Math.floor((nu - s.t0) / M.STEG_MS), nu) ? null : k;
   }
   const hittaDeltagare = (s, nyck) => s.deltagare.findIndex(d => d.nyck.some(n => nyck.includes(n)));
 
@@ -153,7 +164,8 @@
     // Hör händelsen till kampen som pågår, eller är den slut sedan länge nog?
     if (s.t0) {
       const k = kamp(w, s);
-      M.stega(k, Math.max(k.steg, Math.floor((at - s.t0) / M.STEG_MS)));
+      const mal = Math.max(k.steg, Math.floor((at - s.t0) / M.STEG_MS));
+      while (k.steg < mal && !(at >= slutAt(s, k) && !s.handelser.some(h => h.s >= k.steg))) M.stega(k, Math.min(mal, k.steg + 600));
       if (at >= slutAt(s, k)) arkivera(w, s, k);
     }
     if (!s.t0) {
@@ -189,7 +201,7 @@
     const H = k.hjalte;
     return {
       k, s, i, steg: nuSteg, frac,
-      hjalte: { x: lerp(H.px, H.x), z: lerp(H.pz, H.z), rikt: H.rikt, till: H.till, t: (nuSteg - H.tStart) / M.HZ, hp: H.hp, slag: H.slag, traffad: (nuSteg - H.traffad) / M.HZ },
+      hjalte: { x: lerp(H.px, H.x), z: lerp(H.pz, H.z), rikt: H.rikt, till: H.till, t: (nuSteg - H.tStart) / M.HZ, start: H.tStart, hp: H.hp, slag: H.slag, slagNr: H.slagNr, mal: H.mal, traffad: (nuSteg - H.traffad) / M.HZ },
       maxHp: k.maxHp,
       utmanare: k.utmanare.map(u => ({ id: u.id, d: u.k, niva: u.niva, x: lerp(u.px, u.x), z: lerp(u.pz, u.z), rikt: u.rikt, till: u.till, t: (nuSteg - u.tStart) / M.HZ, hp: u.hp, anfall: u.anfall })),
       fx: k.fx, besegrade: k.besegrade, rekord: k.rekord, omgang: k.omgang, ko: k.ko.length, fall: k.fall,
@@ -198,11 +210,14 @@
 
   // ======================================================================================== 3D
   // Leder: höft → rygg → bröst → nacke → huvud; bröst → axel → armbåge → hand; höft → lår → knä → fot. Figuren står
-  // med fötterna i origo och tittar längs +z. En pose är vinklar i radianer (x framåt/bakåt, z ut från kroppen).
-  const POSE0 = { hy: 0.95, ly: 0, rx: 0, lean: 0, tw: 0, sz: 0, hd: 0, sLx: 0, sLz: 0.12, eL: -0.2, sRx: 0, sRz: -0.12, eR: -0.2, hLx: 0, hLz: 0.04, kL: 0.05, hRx: 0, hRz: -0.04, kR: 0.05 };
+  // med fötterna i origo och tittar längs +z. En pose är vinklar i radianer (x framåt/bakåt, z ut från kroppen); vr vrider
+  // hela kroppen kring höjdaxeln (rundsparkens piruett), och huvudet vrids tillbaka så att blicken stannar på målet.
+  const POSE0 = { hy: 0.95, ly: 0, rx: 0, vr: 0, lean: 0, tw: 0, sz: 0, hd: 0, sLx: 0, sLz: 0.12, eL: -0.2, sRx: 0, sRz: -0.12, eR: -0.2, hLx: 0, hLz: 0.04, kL: 0.05, hRx: 0, hRz: -0.04, kR: 0.05 };
   const NYCKLAR = Object.keys(POSE0);
   const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   const utIn = x => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+  // Mjukt 0 → 1 mellan tiderna a och b (sekunder): en fas i en rörelse.
+  const spann = (t, a, b) => ease((t - a) / Math.max(1e-3, b - a));
   // Ett slags kurva: upp till 1 vid `traff`, kvar en stund, sedan tillbaka till 0 vid `slut` (sekunder).
   const kurva = (t, traff, slut) => t < traff ? utIn(t / traff) : t < traff + 0.06 ? 1 : 1 - ease((t - traff - 0.06) / Math.max(0.05, slut - traff - 0.06));
   function vakt(t, fas, djup) {
@@ -219,14 +234,53 @@
     else Object.assign(p, { sLx: 0.65 * s - 0.25, sLz: 0.12, eL: -1.35, sRx: -0.65 * s - 0.25, sRz: -0.12, eR: -1.35 });
     return p;
   }
-  function hjaltePose(h) {
+  // Korta steg i gard: nära målet springer en kämpe inte, han flyttar fötterna med händerna uppe och vikten låg.
+  function smyg(t) {
+    const f = t * 11, s = Math.sin(f), l = Math.max(0, Math.sin(f)), r = Math.max(0, -Math.sin(f));
+    return Object.assign(vakt(t, 0, 0.02), { hLx: -0.38 - 0.16 * s, hRx: 0.26 - 0.16 * s, kL: 0.52 + 0.35 * l, kR: 0.44 + 0.35 * r, lean: 0.14, hy: 0.88 + 0.012 * Math.abs(Math.cos(f)) });
+  }
+  function hjaltePose(h, naraMal) {
     const t = h.t;
-    if (h.till === 'ga') return spring(t, 1.3, 0, true);
+    if (h.till === 'ga') return naraMal ? smyg(t) : spring(t, 1.3, 0, true);
     if (h.till === 'slag') {
-      const S0 = M.SLAG[h.slag] || M.SLAG[0], tr = S0.traff / M.HZ, sl = S0.langd / M.HZ, k = kurva(t, tr, sl), p = vakt(t, 0);
-      if (S0.namn === 'jabb') return Object.assign(p, { sLx: -0.95 - 0.62 * k, eL: -1.95 + 1.85 * k, sLz: 0.2 - 0.12 * k, tw: 0.08 - 0.42 * k, lean: 0.1 + 0.14 * k, hLx: -0.32 - 0.28 * k, kL: 0.5 - 0.12 * k, hRx: 0.22 + 0.12 * k, hy: 0.9 - 0.03 * k, hd: -0.06 - 0.08 * k });
-      if (S0.namn === 'rak') return Object.assign(p, { sRx: -0.7 - 0.92 * k, eR: -2.15 + 2.05 * k, sRz: -0.22 + 0.14 * k, tw: 0.08 + 0.62 * k, lean: 0.1 + 0.2 * k, hRx: 0.22 + 0.3 * k, kR: 0.42 - 0.25 * k, hLx: -0.32 - 0.18 * k, kL: 0.5 + 0.1 * k, hy: 0.9 - 0.04 * k, sLx: -0.95 + 0.15 * k, eL: -1.95 - 0.1 * k, hd: -0.06 - 0.08 * k });
-      return Object.assign(p, { hRx: 0.22 - 1.85 * k, kR: 0.42 + (k < 0.6 ? 0.9 : 0.9 - (k - 0.6) * 2.1), hRz: -0.1 - 0.35 * k, lean: 0.1 - 0.42 * k, tw: 0.08 + 0.55 * k, sLx: -0.95 + 0.5 * k, sLz: 0.2 + 0.55 * k, sRx: -0.7 + 0.75 * k, sRz: -0.22 - 0.5 * k, hy: 0.9 + 0.04 * k, kL: 0.5 - 0.15 * k });
+      // Varje attack har fyra faser: ansats, kontakt, följd och återgång till gard. Kontakten (tr) är samma steg som
+      // modellen räknar skadan på, så att handen eller foten når fram i samma ögonblick som träffen tas.
+      const S0 = M.SLAG[h.slag] || M.SLAG[0], tr = S0.traff / M.HZ, sl = S0.langd / M.HZ, p = vakt(t, 0);
+      if (S0.namn === 'jabb') {
+        // Jabb, främre handen: en liten viktförskjutning framåt, axeln för fram armen, bakre handen kvar vid hakan och
+        // näven tillbaka direkt efter kontakt.
+        const axel = utIn(t / (tr * 0.8)) * (1 - spann(t, tr + 0.02, tr + 0.16));
+        const arm = spann(t, tr * 0.3, tr) * (1 - spann(t, tr + 0.025, tr + 0.11));
+        const w = utIn(t / tr) * (1 - spann(t, tr + 0.05, sl));
+        return Object.assign(p, { sLx: -0.95 - 0.62 * arm, eL: -1.95 + 1.85 * arm, sLz: 0.2 - 0.14 * arm, tw: 0.08 - 0.36 * axel, vr: -0.08 * axel,
+          lean: 0.1 + 0.12 * w, hy: 0.9 - 0.035 * w, hd: -0.06 - 0.07 * w, hLx: p.hLx - 0.12 * w, kL: p.kL + 0.08 * w, hRx: p.hRx + 0.1 * w, kR: p.kR - 0.1 * w,
+          sRx: -0.8, sRz: -0.26, eR: -2.25 });
+      }
+      if (S0.namn === 'rak') {
+        // Rakt slag, bakre handen: höften börjar vrida, axeln följer, sist sträcks armen. Kroppen fortsätter en aning
+        // efter kontakt innan vikten går tillbaka mellan fötterna.
+        const hoft = utIn(t / (tr * 0.7)), axel = spann(t, tr * 0.15, tr * 0.85), arm = spann(t, tr * 0.45, tr);
+        const ater = spann(t, tr + 0.07, sl), folj = t > tr ? Math.sin(Math.PI * Math.min(1, (t - tr) / 0.1)) : 0, kvar = 1 - ater, a = arm * kvar;
+        return Object.assign(p, { sRx: -0.7 - 0.9 * a, eR: -2.15 + 2.05 * a, sRz: -0.22 + 0.16 * a,
+          tw: 0.08 + (0.3 * hoft + 0.32 * axel) * kvar + 0.08 * folj, vr: 0.16 * hoft * kvar, lean: 0.1 + 0.18 * axel * kvar + 0.05 * folj, hy: 0.9 - 0.045 * axel * kvar,
+          hRx: 0.22 + 0.22 * hoft * kvar, kR: 0.42 - 0.2 * hoft * kvar, hLx: -0.32 - 0.14 * axel * kvar, kL: 0.5 + 0.12 * axel * kvar,
+          sLx: -0.95 + 0.12 * axel * kvar, eL: -2.05, sLz: 0.24, hd: -0.06 - 0.08 * axel * kvar });
+      }
+      // Rundspark med bakre benet: vikten över stödfoten, knät lyfts böjt, höften vrids och stödfoten pivoterar på
+      // plats (vr), benet sträcks i träffen, knät böjs tillbaka och foten sätts ner innan figuren går tillbaka i gard.
+      const vikt = spann(t, 0, 0.08), kam = spann(t, 0.03, 0.15), piv = spann(t, 0.05, tr), ut = spann(t, tr - 0.09, tr);
+      const tillbaka = spann(t, tr + 0.04, tr + 0.13), ner = spann(t, tr + 0.11, tr + 0.21), gard = spann(t, tr + 0.18, sl);
+      const ben = ut * (1 - tillbaka), kn = kam * (1 - ner), w = vikt * (1 - gard);
+      return Object.assign(p, { vr: 1.15 * piv * (1 - gard), tw: 0.08 - 0.32 * piv * (1 - gard), sz: -0.1 * w - 0.42 * ben, lean: 0.1 - 0.22 * ben - 0.05 * kn, hy: 0.9 + 0.03 * w, hd: -0.06 + 0.1 * ben,
+        hRx: 0.22 - 1.4 * kn + 0.95 * ben, hRz: -0.1 - 0.2 * kn - 1.05 * ben, kR: 0.42 + 1.55 * kn - 1.8 * ben,
+        hLx: -0.32 + 0.28 * w, hLz: 0.1 - 0.06 * w, kL: 0.5 - 0.22 * w,
+        sRx: -0.7 + 0.85 * ben, sRz: -0.22 - 0.45 * ben, eR: -2.15 + 1.1 * ben, sLx: -1.0, eL: -2.05, sLz: 0.26 });
+    }
+    if (h.till === 'block') {
+      // Garden tar slaget: underarmarna upp framför ansiktet, hakan ner, och kroppen ger efter en aning bakåt.
+      const k = utIn(t / 0.06) * (1 - spann(t, 0.18, M.BLOCK_STEG / M.HZ)), stot = Math.sin(Math.PI * Math.min(1, t / 0.2));
+      return Object.assign(vakt(t, 0), { sLx: -0.95 - 0.55 * k, eL: -1.95 - 0.4 * k, sLz: 0.2 + 0.12 * k, sRx: -0.7 - 0.75 * k, eR: -2.15 - 0.25 * k, sRz: -0.22 - 0.12 * k,
+        hd: -0.06 - 0.2 * k, lean: 0.1 + 0.12 * k - 0.12 * stot, hy: 0.9 - 0.05 * k, kL: 0.5 + 0.1 * k, kR: 0.42 + 0.12 * k });
     }
     if (h.till === 'knuffad') { const k = 1 - ease(t / 0.45); return Object.assign(vakt(t, 0), { lean: 0.1 - 0.55 * k, hd: 0.3 * k, sLx: -0.95 + 0.9 * k, sLz: 0.2 + 0.8 * k, sRx: -0.7 + 0.8 * k, sRz: -0.22 - 0.8 * k, eL: -1.95 + 1.3 * k, eR: -2.15 + 1.4 * k }); }
     if (h.till === 'seger') { const k = utIn(t / 0.35), b = Math.sin(t * 5) * 0.03 * k; return Object.assign(vakt(t, 0), { hy: 0.94 + b, lean: -0.06 * k, hd: -0.22 * k, sRx: -0.7 - 2.25 * k, sRz: -0.22 + 0.1 * k, eR: -2.15 + 1.75 * k, sLx: -0.95 + 0.85 * k, eL: -1.95 + 1.6 * k, sLz: 0.2, hLx: -0.32 + 0.2 * k, kL: 0.5 - 0.35 * k, hRx: 0.22 - 0.12 * k, kR: 0.42 - 0.3 * k }); }
@@ -241,7 +295,7 @@
     }
     return vakt(t, 0);
   }
-  function utmanarePose(u) {
+  function utmanarePose(u, reakt) {
     const t = u.t, N = M.NIVAER[u.niva], fas = u.id * 1.7;
     if (u.till === 'in') return Object.assign(vakt(t, fas, 0.05 * (1 - utIn(t / 0.8))), { ly: -2.1 * N.storlek * (1 - utIn(t / (M.IN_STEG / M.HZ))) });
     if (u.till === 'ga') return u.anfall ? spring(t, N.fart / 2.4 * 1.3, fas, false) : Object.assign(spring(t, 0.55, fas, true), { hy: 0.88, lean: 0.12 });
@@ -255,7 +309,13 @@
       if (N.niva >= 3) return Object.assign(vakt(t, fas), { sLx: -0.95 - 1.9 * (1 - slag) + 0.55 * slag * sla, sRx: -0.7 - 2.15 * (1 - slag) + 0.45 * slag * sla, eL: -0.75 * sla - 1.95 * (1 - sla), eR: -0.75 * sla - 2.15 * (1 - sla), lean: 0.1 + 0.5 * sla * slag, hy: 0.9 - 0.12 * sla * slag, kL: 0.5 + 0.4 * sla, kR: 0.42 + 0.4 * sla });
       return Object.assign(vakt(t, fas), { sRx: -0.7 - 1.95 * (1 - slag) - 0.9 * slag * sla, eR: -0.95 * (1 - slag) - 0.1 * slag * sla - 2.15 * (1 - sla) * slag, tw: 0.08 + 0.5 * sla * slag, lean: 0.1 + 0.3 * sla * slag });
     }
-    if (u.till === 'traff') { const k = 1 - ease(t / 0.27); return Object.assign(vakt(t, fas), { lean: 0.1 - 0.5 * k, hd: 0.45 * k, sLz: 0.2 + 0.6 * k, sRz: -0.22 - 0.6 * k, eL: -1.95 + 1.2 * k, eR: -2.15 + 1.3 * k, hy: 0.9 - 0.05 * k }); }
+    if (u.till === 'traff') {
+      // Reaktionen börjar i träffens bildruta och går åt samma håll som slaget.
+      const k = (1 - ease(t / 0.3)) * utIn(t / 0.05);
+      if (reakt === 'spark') return Object.assign(vakt(t, fas), { sz: 0.5 * k, tw: -0.35 * k, lean: 0.1 + 0.08 * k, hd: 0.2 * k, hy: 0.9 - 0.05 * k, sLz: 0.2 + 0.7 * k, sRz: -0.22 - 0.3 * k, eL: -1.95 + 1.0 * k, eR: -2.15 + 0.6 * k, kL: 0.5 + 0.2 * k, kR: 0.42 + 0.25 * k });
+      if (reakt === 'jabb') return Object.assign(vakt(t, fas), { hd: 0.55 * k, lean: 0.1 - 0.22 * k, sLz: 0.2 + 0.25 * k, sRz: -0.22 - 0.25 * k, eL: -1.95 + 0.5 * k, eR: -2.15 + 0.5 * k });
+      return Object.assign(vakt(t, fas), { lean: 0.1 - 0.5 * k, hd: 0.45 * k, tw: 0.08 + 0.25 * k, sLz: 0.2 + 0.6 * k, sRz: -0.22 - 0.6 * k, eL: -1.95 + 1.2 * k, eR: -2.15 + 1.3 * k, hy: 0.9 - 0.05 * k });
+    }
     if (u.till === 'dod') {
       const slag = utIn(t / 0.25), ner = ease((t - 0.12) / 0.55);
       return { hy: 0.92 - 0.1 * ner, ly: 0.13 * ner, rx: -1.45 * ner, lean: -0.5 * slag + 0.2 * ner, tw: 0, sz: 0, hd: 0.5 * slag, sLx: -0.4 - 1.4 * ner, sLz: 0.7 + 0.4 * ner, eL: -0.3, sRx: -0.3 - 1.5 * ner, sRz: -0.7 - 0.4 * ner, eR: -0.3, hLx: -0.4 * ner, hLz: 0.12, kL: 0.3, hRx: -0.2 * ner, hRz: -0.12, kR: 0.5 };
@@ -575,7 +635,7 @@
       const flack = new T.Mesh(GEO.skugga, new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, alphaMap: glod, depthWrite: false }));
       flack.rotation.x = -Math.PI / 2; flack.position.y = 0.012;
       mats.push(flack.material);
-      const f = { root, hoft, rygg, brost, nacke, sL, eL, sR, eR, hL, kL, hR, kR, mats, kropp: troja, accent, accentFarg, flack, pose: Object.assign({}, POSE0), opac: 1, ljus: 0, modell: null, kant: null };
+      const f = { root, hoft, rygg, brost, nacke, sL, eL, sR, eR, hL, kL, hR, kR, las: null, lasD: new T.Vector3(), mats, kropp: troja, accent, accentFarg, flack, pose: Object.assign({}, POSE0), opac: 1, ljus: 0, modell: null, kant: null };
       f.nyckel = o.hjalte ? 'hjalte' : String(o.niva);
       const qa = new T.Quaternion(), qb = new T.Quaternion();
       // Modellens ben följer dockans leder: världsvridningen = ledens vridning × benets vilovridning längs lemmen.
@@ -593,7 +653,7 @@
       };
       f.satt = p => {
         hoft.position.y = p.hy; root.position.y = p.ly; root.rotation.x = p.rx;
-        rygg.rotation.set(p.lean * 0.55, p.tw * 0.5, p.sz); brost.rotation.set(p.lean * 0.45, p.tw * 0.5, 0); nacke.rotation.set(p.hd - p.lean * 0.6, -p.tw * 0.4, 0);
+        rygg.rotation.set(p.lean * 0.55, p.tw * 0.5, p.sz); brost.rotation.set(p.lean * 0.45, p.tw * 0.5, 0); nacke.rotation.set(p.hd - p.lean * 0.6, -p.tw * 0.4 - p.vr * 0.75, 0);
         sL.rotation.set(p.sLx, 0, p.sLz); eL.rotation.set(p.eL, 0, 0); sR.rotation.set(p.sRx, 0, p.sRz); eR.rotation.set(p.eR, 0, 0);
         hL.rotation.set(p.hLx, 0, p.hLz); kL.rotation.set(p.kL, 0, 0); hR.rotation.set(p.hRx, 0, p.hRz); kR.rotation.set(p.kR, 0, 0);
         if (f.modell) driv();
@@ -717,26 +777,32 @@
       f.m.material.color.copy(farg).multiplyScalar(1.4);
       f.liv = varar; f.max = varar; f.stor = stor; f.m.position.set(x, typ === 'pelare' ? 0 : 0.02, z); f.m.visible = true;
     };
-    const FX_FARG = { traff: new T.Color(0xfff1d6), traffStor: new T.Color(0xffe2b0), hjalteTraff: new T.Color(0xe87c6a), lak: new T.Color(0xbfe8b6), res: new T.Color(0xf2d39a), fall: new T.Color(0xe7c27a), stot: new T.Color(0xe0805f) };
+    const FX_FARG = { traff: new T.Color(0xfff1d6), traffStor: new T.Color(0xffe2b0), hjalteTraff: new T.Color(0xe87c6a), lak: new T.Color(0xbfe8b6), res: new T.Color(0xf2d39a), fall: new T.Color(0xe7c27a), stot: new T.Color(0xe0805f), block: new T.Color(0xdbe6ff) };
     const nivaFarg = FARG.map(f => f && new T.Color(f));
     let slumpA = 1;
     const sl = () => { slumpA = (Math.imul(slumpA ^ (slumpA >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return slumpA / 4294967296; };
-    function utlos(e) {
+    function utlos(e, punkt) {
       slumpA = S.fro(e.s + e.typ + e.x.toFixed(2)) || 1;
-      const x = e.x, z = e.z, f = FX_FARG[e.typ] || nivaFarg[e.v] || FX_FARG.traff;
-      const PULS = { traffStor: [0.5, 5], dod: [0.45, 4], port: [0.35, 3], stot: [0.8, 6], fall: [0.9, 5], res: [0.8, 4], lak: [0.4, 3] }[e.typ];
+      const x = punkt ? punkt.x : e.x, z = punkt ? punkt.z : e.z, y = punkt ? punkt.y : 1.15, f = FX_FARG[e.typ] || nivaFarg[e.v] || FX_FARG.traff;
+      if ((e.typ === 'traffStor' || e.typ === 'stot' || (e.typ === 'hjalteTraff' && e.r >= 1.38)) && KAM.skak <= 0) KAM.skak = 0.16;
+      const PULS = { traffStor: [0.3, 5], dod: [0.35, 4], port: [0.35, 3], stot: [0.8, 6], fall: [0.9, 5], res: [0.8, 4], lak: [0.4, 3] }[e.typ];
       if (PULS && PULSER.length < 24) PULSER.push({ x, z, t: senastTid, farg: f, styrka: PULS[0], fart: PULS[1] });
       const spray = (n, y, fart, liv, stor, farg, upp, g) => { for (let i = 0; i < n; i++) { const v = sl() * Math.PI * 2, h = sl() * fart; gnista(x, y, z, Math.sin(v) * h, (upp || 0.5) * fart * (0.4 + sl()), Math.cos(v) * h, liv * (0.6 + sl() * 0.6), stor * (0.6 + sl() * 0.8), farg, g); } };
-      if (e.typ === 'traff') { spray(14, 1.15, 3.2, 0.35, 0.16, f); form('ring', x, z, f, 0.3, 0.6); }
-      else if (e.typ === 'traffStor') { spray(26, 0.9, 4.2, 0.45, 0.2, f); form('ring', x, z, f, 0.42, 1.2); }
-      else if (e.typ === 'hjalteTraff') { spray(16 + e.r * 6, 1.1, 2.8, 0.4, 0.16, f); }
-      else if (e.typ === 'dod') { spray(34 + e.r * 18, 0.8 * e.r, 1.6, 1.1, 0.2, f, 1.6, -0.6); form('ring', x, z, f, 0.7, 1.4 * e.r); }
+      // En blixt i kontaktpunkten: en enda kort, stor gnista utan fart.
+      const blixt = (stor, liv) => gnista(x, y, z, 0, 0, 0, liv, stor, f, 0);
+      if (e.typ === 'traff') { blixt(0.42, 0.07); spray(9, y, 2.0, 0.2, 0.1, f); }
+      else if (e.typ === 'traffStor') { blixt(0.6, 0.09); spray(14, y, 2.6, 0.26, 0.12, f); }
+      else if (e.typ === 'block') { gnista(x, 1.4, z, 0, 0, 0, 0.08, 0.38, f, 0); for (let i = 0; i < 8; i++) gnista(x, 1.4, z, (sl() - 0.5) * 2.4, sl() * 1.2, (sl() - 0.5) * 2.4, 0.18, 0.08, f, -4); }
+      else if (e.typ === 'hjalteTraff') { spray(8 + e.r * 4, 1.25, 2.2, 0.3, 0.12, f); }
+      else if (e.typ === 'dod') { spray(16 + e.r * 8, 0.8 * e.r, 1.4, 0.9, 0.16, f, 1.6, -0.6); form('ring', x, z, f, 0.55, 0.9 * e.r); }
       else if (e.typ === 'port') { form('pelare', x, z, f, 1.1, 0.55 * e.r); form('ring', x, z, f, 0.9, 1.2 * e.r); spray(18, 0.1, 0.8, 0.9, 0.14, f, 2.4, 0.4); }
       else if (e.typ === 'stot') { form('ring', x, z, f, 0.8, 3.2); spray(40, 0.1, 4, 0.6, 0.2, f, 0.35, -3); }
       else if (e.typ === 'lak') { for (let i = 0; i < 24 * Math.max(1, e.r); i++) { const v = sl() * Math.PI * 2, d = 0.3 + sl() * 0.5; gnista(x + Math.sin(v) * d, sl() * 0.4, z + Math.cos(v) * d, 0, 0.9 + sl() * 0.8, 0, 1.2, 0.14, f, 0.2); } form('ring', x, z, f, 0.9, 1.1); }
       else if (e.typ === 'fall') { form('ring', x, z, f, 1.4, 3.6); spray(40, 0.2, 2.2, 1.2, 0.18, f, 0.6, -1); }
       else if (e.typ === 'res') { form('pelare', x, z, f, 1.6, 0.8); form('ring', x, z, f, 1.2, 2); spray(50, 0.1, 0.9, 1.5, 0.16, f, 2.6, 0.3); }
     }
+    // Var slagets kontakt sitter: främre handen i jabben, bakre i raka slaget, vristen i sparken.
+    const lemPunkt = namn => (namn === 'jabb' ? hjalte.eL : namn === 'rak' ? hjalte.eR : hjalte.kR).localToWorld(lem.set(0, namn === 'spark' ? -0.47 : -0.3, namn === 'spark' ? 0.05 : 0.01));
     const sedda = new Set();
     const sedda_ordning = [];
 
@@ -749,8 +815,11 @@
     komp.addPass(new V.OutputPass());
 
     let B = 4, Hh = 4;
-    const kamMal = new T.Vector3(0, 0.9, 0), kamPos = new T.Vector3();
-    let kamZoom = 1;
+    const kamMal = new T.Vector3(0, 0.9, 0), kamPos = new T.Vector3(), tmp = new T.Vector3(), lem = new T.Vector3();
+    // Kamerans läge: vridning runt arenan (0 = söderifrån), avstånd, det låsta målet och en kort skakning.
+    const KAM = { yaw: 0, avst: 6.4, lasId: -1, byt: 0, skak: 0, hx: 0, hz: 0, vx: 0, vz: 0 };
+    const vinkel = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+    const daempa = (dt, fart) => 1 - Math.exp(-dt * fart);   // samma rörelse vid 30, 60 och 144 bilder per sekund
     function storlek(b, h) {
       B = b; Hh = h;
       renderer.setSize(b, h, false);
@@ -758,10 +827,9 @@
       const pr = renderer.getPixelRatio();
       bloom.resolution.set(b * pr, h * pr);
       kamera.aspect = b / h;
-      // Synfältet anpassas så att ungefär fem och en halv meter av striden syns på bredden, oavsett format (kameran
-      // backar själv när striden sprids, se rita).
-      const dist = 8.9, bredd = 5.5;
-      kamera.fov = Math.min(52, Math.max(30, 2 * Math.atan((bredd / 2) / dist / kamera.aspect) * 180 / Math.PI));
+      // Fast vertikalt synfält: 48° i stående format, 40° i liggande. Avståndet sätts i rita efter hur mycket som ska
+      // synas i bredd.
+      kamera.fov = kamera.aspect < 1 ? 48 : 40;
       kamera.updateProjectionMatrix();
       pmat.uniforms.skala.value = h * pr * 0.5 / Math.tan(kamera.fov * Math.PI / 360);
     }
@@ -771,24 +839,58 @@
     function rita(vy, dt, vid) {
       const tid = (vid % 1e7) / 1000;
       senastTid = tid;
-      // Kameran står nära och lågt, som i en film, och följer stridens mitt: hjälten och de utmanare som är nära
-      // honom. När striden sprids backar den, när den samlas går den in. Allt mjukt, med en långsam svajning.
-      const hx = vy.hjalte.x, hz = vy.hjalte.z;
-      let cx = hx * 2, cz = hz * 2, vikt = 2;
-      const nara = [];
-      for (const u of vy.utmanare) {
-        if (u.till === 'in' || u.till === 'bort' || u.till === 'dod' || Math.hypot(u.x - hx, u.z - hz) > 3.4) continue;
-        cx += u.x; cz += u.z; vikt++; nara.push(u);
+      // Kameran: en mjuk tredjepersonskamera i duellen. Den siktar 65 % mot hjälten och 35 % mot målet han slåss med,
+      // står lågt (cirka 24° nedåt) snett bakom hjälten så att båda syns, och har hjälten en bit under bildens mitt.
+      // Målet hålls genom hela slagserien. När fler utmanare kommer nära backar den och vrider sig mot översikten,
+      // och går sedan gradvis tillbaka in. Alla rörelser dämpas exponentiellt mot tiden, inte mot bildrutorna.
+      // Sista slaget som fäller den sista utmanaren gör hjälten segrande i samma steg. Rörelsen spelas ändå färdigt
+      // (följd och återgång) innan han firar.
+      let H = vy.hjalte;
+      if (H.till === 'seger' && H.slag >= 0) {
+        const Sx = M.SLAG[H.slag], kvar = (Sx.langd - Sx.traff) / M.HZ;
+        if (H.t < kvar) H = Object.assign({}, H, { till: 'slag', t: H.t + Sx.traff / M.HZ, start: H.start - Sx.traff });
+        else H = Object.assign({}, H, { t: H.t - kvar });
       }
-      cx /= vikt; cz /= vikt;
-      let sprid = Math.hypot(hx - cx, hz - cz);
-      for (const u of nara) sprid = Math.max(sprid, Math.hypot(u.x - cx, u.z - cz) + 0.35 * M.NIVAER[u.niva].storlek);
-      const kd = Math.min(1, dt * 2.2);
-      kamMal.x += (cx - kamMal.x) * kd; kamMal.z += (cz - kamMal.z) * kd;
-      kamZoom += (Math.max(1, Math.min(1.45, 0.86 + sprid * 0.24)) - kamZoom) * Math.min(1, dt * 1.4);
-      const sv = Math.sin(tid * 0.13) * 0.35;
-      kamPos.set(kamMal.x + (0.7 + sv) * kamZoom, 3.5 * kamZoom, kamMal.z + 5.6 * kamZoom);
-      kamera.position.copy(kamPos); kamera.lookAt(kamMal.x, 0.95, kamMal.z);
+      const hx = H.x, hz = H.z;
+      const iStrid = u => u.till !== 'in' && u.till !== 'dod' && u.till !== 'bort' && u.till !== 'jubel';
+      let mal = vy.utmanare.find(u => u.id === KAM.lasId && iStrid(u) && Math.hypot(u.x - hx, u.z - hz) < 4) || null;
+      const modellMal = vy.utmanare.find(u => u.id === H.mal && iStrid(u));
+      if (modellMal && modellMal !== mal) {
+        KAM.byt += dt;
+        const iSerie = H.till === 'slag' || H.slagNr > 0;
+        if (!mal || (!iSerie && KAM.byt > 0.35) || Math.hypot(mal.x - hx, mal.z - hz) > 2.4) { mal = modellMal; KAM.byt = 0; }
+      } else KAM.byt = 0;
+      KAM.lasId = mal ? mal.id : -1;
+      // Hjältens fart (utjämnad): siktet ligger lite före honom när han förflyttar sig, så att kameran inte släpar.
+      if (dt > 0) { const fk = daempa(dt, 6); KAM.vx += ((hx - KAM.hx) / dt - KAM.vx) * fk; KAM.vz += ((hz - KAM.hz) / dt - KAM.vz) * fk; }
+      KAM.hx = hx; KAM.hz = hz;
+      const fore = Math.min(1, Math.hypot(KAM.vx, KAM.vz) * 0.3) / (Math.hypot(KAM.vx, KAM.vz) * 0.3 || 1);
+      const ax = (mal ? hx * 0.65 + mal.x * 0.35 : hx) + KAM.vx * 0.3 * fore, az = (mal ? hz * 0.65 + mal.z * 0.35 : hz) + KAM.vz * 0.3 * fore;
+      let narma = 0, sprid = mal ? Math.hypot(mal.x - ax, mal.z - az) + 0.45 * M.NIVAER[mal.niva].storlek : 0.5;
+      sprid = Math.max(sprid, Math.hypot(hx - ax, hz - az) + 0.45);
+      for (const u of vy.utmanare) {
+        if (u === mal || !iStrid(u) || Math.hypot(u.x - hx, u.z - hz) > 3) continue;
+        narma++; sprid = Math.max(sprid, Math.hypot(u.x - ax, u.z - az) + 0.45 * M.NIVAER[u.niva].storlek);
+      }
+      const trangsel = Math.min(1, narma / 3);
+      // Avståndet: så att spridningen ryms i bredd med marginal för händer och fötter, aldrig närmare än duellens.
+      const tanH = Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect;
+      const avstMal = Math.max(5.0 + 1.8 * trangsel, Math.min(10.5, (sprid + 0.75) / tanH * 0.82));
+      KAM.avst += (avstMal - KAM.avst) * daempa(dt, avstMal > KAM.avst ? 4 : 0.7);
+      kamMal.x += (ax - kamMal.x) * daempa(dt, 4); kamMal.z += (az - kamMal.z) * daempa(dt, 4);
+      // Vridningen: snett bakom hjälten, bort från målet (axeln ± 35°, den sida som ligger närmast), högst 63° från
+      // söder. I trängsel en bit tillbaka mot söder.
+      let yawMal = 0;
+      if (mal) {
+        const axel = Math.atan2(hx - mal.x, hz - mal.z), a1 = vinkel(axel + 0.62), a2 = vinkel(axel - 0.62);
+        yawMal = Math.max(-1.1, Math.min(1.1, Math.abs(vinkel(a1 - KAM.yaw)) < Math.abs(vinkel(a2 - KAM.yaw)) ? a1 : a2));
+      }
+      KAM.yaw += vinkel(yawMal * (1 - 0.6 * trangsel) - KAM.yaw) * daempa(dt, 0.9);
+      const lut = 0.42 + 0.12 * Math.max(0, Math.min(1, (KAM.avst - 5.0) / 4)), titta = 1.15, d = KAM.avst;
+      kamPos.set(kamMal.x + Math.sin(KAM.yaw) * Math.cos(lut) * d, titta + Math.sin(lut) * d, kamMal.z + Math.cos(KAM.yaw) * Math.cos(lut) * d);
+      // En kraftig träff ger en enda kort, liten skakning.
+      if (KAM.skak > 0) { const a = 0.03 * Math.pow(KAM.skak / 0.16, 2); kamPos.x += Math.sin(tid * 91) * a; kamPos.y += Math.cos(tid * 77) * a * 0.6; KAM.skak = Math.max(0, KAM.skak - dt); }
+      kamera.position.copy(kamPos); kamera.lookAt(kamMal.x, titta, kamMal.z);
       // Pelarna mellan kameran och striden tonas bort, så att de aldrig skymmer figurerna.
       for (const p of PELARE) {
         const d = Math.hypot(p.x - kamPos.x, p.z - kamPos.z), a = Math.max(0, Math.min(1, (d - Math.hypot(kamMal.x - kamPos.x, kamMal.z - kamPos.z) * 0.8) / 1.2));
@@ -797,34 +899,49 @@
       }
       kagla.position.set(hx * 0.6, 10, hz * 0.6 + 1.5); kagla.target.position.set(hx, 0, hz);
 
-      // Hjälten.
-      const k = 1 - Math.exp(-dt * (vy.hjalte.till === 'slag' ? 28 : 14));
-      const mal = hjaltePose(vy.hjalte);
-      for (const n of NYCKLAR) { const v = mal[n] == null ? POSE0[n] : mal[n]; hjalte.pose[n] += (v - hjalte.pose[n]) * k; }
-      hjalte.satt(hjalte.pose);
-      // Slagen ska landa: kampen räknar räckvidd mellan kropparnas mitt, så här tar hjälten ett utfallssteg mot den han
-      // slår, lagom långt för att näven (eller foten) ska nå kroppen i träffögonblicket, och glider sedan tillbaka.
-      let ux = 0, uz = 0;
-      if (vy.hjalte.till === 'slag') {
-        const S0 = M.SLAG[vy.hjalte.slag] || M.SLAG[0], vx = Math.sin(vy.hjalte.rikt), vz = Math.cos(vy.hjalte.rikt);
+      // Hjälten. Kampen räknar räckvidd mellan kropparnas mitt, så här tar hjälten ett synligt steg mot den han slår,
+      // lagom långt för att näven (eller foten) ska nå kroppen i kontaktögonblicket, och kliver sedan tillbaka.
+      // Steget bärs av främre foten på vägen in och av bakre foten på vägen ut. I rundsparken glider han in före
+      // sparken och stödfoten står sedan kvar på samma punkt på golvet tills sparkfoten är nere igen.
+      let ux = 0, uz = 0, lyftF = 0, lyftB = 0;
+      const S0 = H.till === 'slag' ? M.SLAG[H.slag] || M.SLAG[0] : null, tr = S0 ? S0.traff / M.HZ : 0, slT = S0 ? S0.langd / M.HZ : 0;
+      if (S0) {
+        const vx = Math.sin(H.rikt), vz = Math.cos(H.rikt);
         let bast = null, bd = 1e9;
         for (const u of vy.utmanare) {
           if (u.till === 'in' || u.till === 'dod' || u.till === 'bort') continue;
-          const dx = u.x - hx, dz = u.z - hz, d = Math.hypot(dx, dz);
-          if (d < 2.6 && dx * vx + dz * vz > d * 0.5 && d < bd) { bd = d; bast = u; }
+          const dx = u.x - hx, dz = u.z - hz, dd = Math.hypot(dx, dz);
+          if (dd < 2.6 && dx * vx + dz * vz > dd * 0.5 && dd < bd) { bd = dd; bast = u; }
         }
         if (bast) {
-          const rack = S0.namn === 'spark' ? 0.9 : 0.64, yta = bd - 0.2 * M.NIVAER[bast.niva].storlek;
-          const steg = Math.max(0, Math.min(0.6, yta - rack)) * kurva(vy.hjalte.t, S0.traff / M.HZ, S0.langd / M.HZ);
-          ux = (bast.x - hx) / bd * steg; uz = (bast.z - hz) / bd * steg;
+          const spark = S0.namn === 'spark', rack = spark ? 0.95 : 0.66, langd = Math.max(0, Math.min(0.55, bd - 0.2 * M.NIVAER[bast.niva].storlek - rack));
+          const t = H.t, sk = spark ? spann(t, 0, 0.08) * (1 - spann(t, tr + 0.2, slT)) : utIn(t / tr) * (1 - spann(t, tr + 0.06, slT));
+          ux = (bast.x - hx) / bd * langd * sk; uz = (bast.z - hz) / bd * langd * sk;
+          if (!spark) {
+            lyftF = Math.sin(Math.PI * Math.min(1, t / tr)) * langd / 0.55;
+            lyftB = t > tr + 0.06 ? Math.sin(Math.PI * spann(t, tr + 0.06, slT)) * langd / 0.55 : 0;
+          }
         }
       }
-      hjalte.root.position.x = hx + ux; hjalte.root.position.z = hz + uz; hjalte.root.rotation.y = vy.hjalte.rikt;
-      hjalte.flack.position.set(hx + ux, 0.008, hz + uz);
+      const k = 1 - Math.exp(-dt * (H.till === 'slag' ? 50 : H.till === 'block' ? 34 : 14));
+      const mal0 = hjaltePose(H, !!mal && Math.hypot(mal.x - hx, mal.z - hz) < 2.4);
+      if (lyftF || lyftB) { mal0.kL += 0.55 * lyftF; mal0.hLx -= 0.25 * lyftF; mal0.kR += 0.5 * lyftB; mal0.hRx += 0.15 * lyftB; }
+      for (const n of NYCKLAR) { const v = mal0[n] == null ? POSE0[n] : mal0[n]; hjalte.pose[n] += (v - hjalte.pose[n]) * k; }
+      hjalte.satt(hjalte.pose);
+      hjalte.root.position.set(hx + ux, hjalte.root.position.y, hz + uz); hjalte.root.rotation.y = H.rikt + hjalte.pose.vr;
+      if (S0 && S0.namn === 'spark' && H.t >= 0.07 && H.t <= tr + 0.2) {
+        hjalte.root.updateMatrixWorld(true);
+        const fot = hjalte.kL.localToWorld(tmp.set(0, -0.45, 0)), nyckel = H.start;
+        if (!hjalte.las || hjalte.las.n !== nyckel) hjalte.las = { n: nyckel, x: fot.x, z: fot.z };
+        hjalte.lasD.set(hjalte.las.x - fot.x, 0, hjalte.las.z - fot.z);
+      } else hjalte.lasD.multiplyScalar(1 - daempa(dt, 14));
+      hjalte.root.position.x += hjalte.lasD.x; hjalte.root.position.z += hjalte.lasD.z;
+      hjalte.flack.position.set(hjalte.root.position.x, 0.008, hjalte.root.position.z);
+      hjalte.root.updateMatrixWorld(true);
       // Träffad: en kort rodnad i kroppen.
-      const rod = vy.hjalte.traffad >= 0 ? Math.max(0, 1 - vy.hjalte.traffad / 0.25) : 0;
+      const rod = vy.hjalte.traffad >= 0 ? Math.max(0, 1 - vy.hjalte.traffad / 0.25) : 0, gard = H.till === 'block' ? Math.max(0, 1 - H.t / 0.18) : 0;
       hjalte.kropp.emissive.setRGB(0.55 * rod, 0.12 * rod, 0.08 * rod);
-      if (hjalte.kant) hjalte.kant.setRGB(0.16 + 0.9 * rod, 0.12 + 0.12 * rod, 0.06 + 0.08 * rod);
+      if (hjalte.kant) hjalte.kant.setRGB(0.16 + 0.9 * rod + 0.5 * gard, 0.12 + 0.12 * rod + 0.6 * gard, 0.06 + 0.08 * rod + 0.8 * gard);
       livSpar.position.set(hx, 0.01, hz);
       satLiv(vy.hjalte.till === 'fall' ? 0 : Math.max(0, Math.min(1, vy.hjalte.hp / vy.maxHp)));
       if (livBage) livBage.position.set(hx, 0.012, hz);
@@ -835,7 +952,13 @@
         const f = figurFor(u);
         synliga.add(u.id);
         const kk = 1 - Math.exp(-dt * (u.till === 'aterhamt' || u.till === 'traff' ? 26 : 12));
-        const p = utmanarePose(u);
+        if (u.till === 'traff' && f.sistaTill !== 'traff') {
+          // Samma träffhändelse som skadan: slaget hjälten slår just nu avgör hur och åt vilket håll kroppen viker.
+          f.reakt = H.till === 'slag' ? (M.SLAG[H.slag] || M.SLAG[0]).namn : 'rak';
+          f.reaktX = Math.cos(H.rikt); f.reaktZ = -Math.sin(H.rikt);   // hjältens vänstra sida: dit sparken sveper
+        }
+        f.sistaTill = u.till;
+        const p = utmanarePose(u, f.reakt);
         for (const n of NYCKLAR) { const v = p[n] == null ? POSE0[n] : p[n]; f.pose[n] += (v - f.pose[n]) * kk; }
         // Ur golvet: ingen utjämning, figuren ska stiga exakt med porten.
         if (u.till === 'in') f.pose.ly = p.ly;
@@ -845,8 +968,9 @@
         let ox = 0, oz = 0;
         if (u.till === 'traff') {
           // Träffad: kroppen viker bakåt, bort från hjälten, och fjädrar tillbaka.
-          const dx = u.x - hx, dz = u.z - hz, d = Math.hypot(dx, dz) || 1, steg = 0.2 * (1 - ease(u.t / 0.3)) * utIn(u.t / 0.05);
-          ox = dx / d * steg; oz = dz / d * steg;
+          const dx = u.x - hx, dz = u.z - hz, d = Math.hypot(dx, dz) || 1, steg = (1 - ease(u.t / 0.3)) * utIn(u.t / 0.05);
+          const bak = f.reakt === 'jabb' ? 0.12 : f.reakt === 'spark' ? 0.18 : 0.24, sida = f.reakt === 'spark' ? 0.22 : 0;
+          ox = (dx / d * bak + (f.reaktX || 0) * sida) * steg; oz = (dz / d * bak + (f.reaktZ || 0) * sida) * steg;
         } else if (u.till === 'aterhamt' || u.till === 'laddar') {
           const N = M.NIVAER[u.niva], dx = hx - u.x, dz = hz - u.z, d = Math.hypot(dx, dz) || 1;
           const steg = u.till === 'laddar' ? -0.12 * N.storlek * utIn(u.t / (N.laddning / M.HZ))
@@ -860,7 +984,8 @@
         // Laddar ett slag: accenten glöder upp, och vid döden flammar den en sista gång.
         const ladd = u.till === 'laddar' ? ease(u.t / (M.NIVAER[u.niva].laddning / M.HZ)) : 0, dod = u.till === 'dod' ? Math.max(0, 1 - u.t / 0.4) : 0;
         f.accent.color.copy(f.accentFarg).multiplyScalar(1.05 + 2.4 * ladd + 3 * dod);
-        if (f.kant) f.kant.copy(f.accentFarg).multiplyScalar(0.3 + 1.6 * ladd + 2.2 * dod);
+        // Förvarningen syns bara på den som faktiskt laddar: kanten tänds upp mot slaget.
+        if (f.kant) f.kant.copy(f.accentFarg).multiplyScalar(0.3 + 2.4 * ladd * ladd + 2.2 * dod);
       }
       for (const f of [...FIG.values()]) if (!synliga.has(f.id)) slappFigur(f);
 
@@ -873,7 +998,7 @@
           if (sedda.has(nyckel)) continue;
           sedda.add(nyckel); sedda_ordning.push(nyckel);
           if (sedda_ordning.length > 300) sedda.delete(sedda_ordning.shift());
-          utlos(e);
+          utlos(e, (e.typ === 'traff' || e.typ === 'traffStor') && S0 ? lemPunkt(S0.namn) : null);
         }
         senasteSteg = vy.steg;
       }
@@ -922,7 +1047,7 @@
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch (_) {}
     }
-    return { rita, storlek, skarm, slapp, renderer, scene, kamera, komp, figur, get senasteSteg() { return senasteSteg; } };
+    return { rita, storlek, skarm, slapp, renderer, scene, kamera, komp, figur, hjalte, lemPunkt, get kam() { return KAM; }, get senasteSteg() { return senasteSteg; } };
   }
 
   // ======================================================================================== HUD
