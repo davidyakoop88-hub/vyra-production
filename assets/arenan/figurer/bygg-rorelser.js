@@ -26,6 +26,13 @@ const VAL = {
   jabb: { fil: '14_01.bvh', kontakt: 41.22, fore: 0.13, efter: 0.12, vakt: ['sRx', 'sRz', 'eR'] },
   rak: { fil: '14_01.bvh', kontakt: 27.7, fore: 0.2, efter: 0.4 },
 };
+// Loopar: ett stycke ur ett klipp som spelas om och om igen. Vakten: försökspersonen i vänstergard mellan två slag,
+// händerna vid ansiktet och fötterna som studsar och flyttar sig lite (hitta-vakt: inget slag, ingen utsträckt hand,
+// vänster fot fram, minst förflyttning). Riktningen mot motståndaren tas från det raka slaget strax före, i samma
+// klipp. De sista `sloj` sekunderna tonas över i början så att loopen saknar skarv.
+const LOOPAR = {
+  vakt: { fil: '14_01.bvh', fran: 28.15, till: 29.17, rikt: { kontakt: 27.7, hand: 'RightHand' }, sloj: 0.25 },
+};
 const HZ_UT = 60;
 const NYCKLAR = ['hy', 'vr', 'lean', 'tw', 'sz', 'hd', 'sLx', 'sLz', 'eL', 'sRx', 'sRz', 'eR', 'hLx', 'hLz', 'kL', 'hRx', 'hRz', 'kR'];
 
@@ -134,12 +141,24 @@ function bygg(namn, val) {
   const SL = M.SLAG.find(s => s.namn === namn), tr = SL.traff / M.HZ, sl = SL.langd / M.HZ;
   const antal = Math.round(sl * HZ_UT) + 1, ut = [];
   let forra = null;
-  // Fothöjden i dockans vakt, så att den lägsta foten står där vaktens gör.
-  const vaktFot = (() => { const p = { vr: 0, hLx: -0.32, hLz: 0.1, kL: 0.5, hRx: 0.22, hRz: -0.1, kR: 0.42 }; return 0.9 + Math.min(fotHojd(p, 'hL'), fotHojd(p, 'hR')); })();
   for (let i = 0; i < antal; i++) {
     const t = i / HZ_UT;
     const tm = t <= tr ? -val.fore + val.fore * (t / tr) : val.efter * ((t - tr) / (sl - tr));
-    const fx = bast * b.dt + tm, f0 = Math.max(0, Math.min(b.rutor.length - 2, Math.floor(fx / b.dt))), a = fx / b.dt - f0;
+    const p = dockpose(b, bast * b.dt + tm, tillDocka, forra);
+    forra = p;
+    ut.push(NYCKLAR.map(n => +p[n].toFixed(3)));
+  }
+  return { traff: Math.round(tr * HZ_UT), rutor: ut, vakt: val.vakt || [], kalla: `${val.fil} ${(bast * b.dt).toFixed(2)} s` };
+}
+
+// Fothöjden i dockans vakt, så att den lägsta foten står där vaktens gör.
+const VAKT_FOT = (() => { const p = { vr: 0, hLx: -0.32, hLz: 0.1, kL: 0.5, hRx: 0.22, hRz: -0.1, kR: 0.42 }; return 0.9 + Math.min(fotHojd(p, 'hL'), fotHojd(p, 'hR')); })();
+
+// En bildruta (tiden fx i klippet, sekunder) som dockans vinklar. `tillDocka` vrider klippets världsram till dockans,
+// `forra` är förra rutans svar (för kontinuitet i vinklar och bålens lösning).
+function dockpose(b, fx, tillDocka, forra) {
+  {
+    const f0 = Math.max(0, Math.min(b.rutor.length - 2, Math.floor(fx / b.dt))), a = fx / b.dt - f0;
     const pa = fk(b, f0), pb = fk(b, f0 + 1), P = {};
     for (const n of Object.keys(pa)) P[n] = tillDocka(pa[n].map((v, k) => v + (pb[n][k] - v) * a));
     const p = {};
@@ -167,20 +186,54 @@ function bygg(namn, val) {
     }
     if (forra) for (const n of ['sLx', 'sRx', 'hLx', 'hRx']) { while (p[n] - forra[n] > Math.PI) p[n] -= 2 * Math.PI; while (p[n] - forra[n] < -Math.PI) p[n] += 2 * Math.PI; }
     // Höjden: den lägsta foten där vaktens fot står.
-    p.hy = vaktFot - Math.min(fotHojd(p, 'hL'), fotHojd(p, 'hR'));
-    forra = p;
-    ut.push(NYCKLAR.map(n => +p[n].toFixed(3)));
+    p.hy = VAKT_FOT - Math.min(fotHojd(p, 'hL'), fotHojd(p, 'hR'));
+    return p;
   }
-  return { traff: Math.round(tr * HZ_UT), rutor: ut, vakt: val.vakt || [], kalla: `${val.fil} ${(bast * b.dt).toFixed(2)} s` };
+}
+
+// Riktningen från bröstet mot handen i ett slags kontakt (finjusterad till rutan där handen är längst ut), i golvplanet.
+function slagRiktning(b, kontakt, hand) {
+  const fK = Math.round(kontakt / b.dt);
+  let bast = fK, bastV = -1e9;
+  for (let f = fK - Math.round(0.1 / b.dt); f <= fK + Math.round(0.1 / b.dt); f++) {
+    const p = fk(b, f), hl = sub(p.LeftUpLeg, p.RightUpLeg), fram = norm([-hl[2], 0, hl[0]]);
+    const v = dot(sub(p[hand], p.Spine1), fram);
+    if (v > bastV) { bastV = v; bast = f; }
+  }
+  const pk = fk(b, bast);
+  return norm([pk[hand][0] - pk.Spine1[0], 0, pk[hand][2] - pk.Spine1[2]]);
+}
+
+function byggLoop(namn, val) {
+  const b = lasBvh(path.join(MAPP, val.fil));
+  const rikt = slagRiktning(b, val.rikt.kontakt, val.rikt.hand), vanster = [rikt[2], 0, -rikt[0]];
+  const tillDocka = v => [dot(v, vanster), v[1], dot(v, rikt)];
+  const lang = val.till - val.fran, D = lang - val.sloj, antal = Math.round(D * HZ_UT);
+  const klipp = [];
+  let forra = null;
+  for (let i = 0; i <= Math.round(lang * HZ_UT); i++) { forra = dockpose(b, val.fran + i / HZ_UT, tillDocka, forra); klipp.push(forra); }
+  const ut = [];
+  for (let i = 0; i < antal; i++) {
+    const t = i / HZ_UT, j = Math.min(klipp.length - 1, i + antal);
+    // Övertoning: i början blandas slutet av stycket in, så att sista rutan följs sömlöst av första.
+    const w = t < val.sloj ? (x => x * x * (3 - 2 * x))(t / val.sloj) : 1;
+    ut.push(NYCKLAR.map(n => +(klipp[j][n] + (klipp[i][n] - klipp[j][n]) * w).toFixed(3)));
+  }
+  return { loop: true, rutor: ut, vakt: [], kalla: `${val.fil} ${val.fran.toFixed(2)}–${val.till.toFixed(2)} s` };
 }
 
 const RORELSER = {};
 for (const [namn, val] of Object.entries(VAL)) { RORELSER[namn] = bygg(namn, val); console.log(namn, RORELSER[namn].kalla, RORELSER[namn].rutor.length, 'rutor, kontakt i ruta', RORELSER[namn].traff); }
+for (const [namn, val] of Object.entries(LOOPAR)) {
+  RORELSER[namn] = byggLoop(namn, val);
+  const r = RORELSER[namn].rutor, med = NYCKLAR.map((n, k) => n + ' ' + (r.reduce((s, x) => s + x[k], 0) / r.length).toFixed(2));
+  console.log(namn, RORELSER[namn].kalla, r.length, 'rutor (loop); medel:', med.join(', '));
+}
 
 const kod = ['  // <rorelser> — genererad av assets/arenan/figurer/bygg-rorelser.js ur CMU:s rörelseinspelningar, ändra inte för hand.',
   `  const RORELSE_NYCKLAR = ${JSON.stringify(NYCKLAR)}, RORELSE_HZ = ${HZ_UT};`,
   '  const RORELSER = {',
-  ...Object.entries(RORELSER).map(([n, r]) => `    ${n}: { kalla: '${r.kalla}', vakt: ${JSON.stringify(r.vakt).replace(/"/g, "'")}, rutor: [${r.rutor.map(x => '[' + x.join(',') + ']').join(',')}] },`),
+  ...Object.entries(RORELSER).map(([n, r]) => `    ${n}: { kalla: '${r.kalla}',${r.loop ? ' loop: true,' : ''} vakt: ${JSON.stringify(r.vakt).replace(/"/g, "'")}, rutor: [${r.rutor.map(x => '[' + x.join(',') + ']').join(',')}] },`),
   '  };',
   '  // </rorelser>'].join('\n');
 if (process.argv.includes('--skriv')) {
