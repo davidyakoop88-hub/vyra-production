@@ -173,6 +173,9 @@
         "kulrace.js",
         "kulrace-modell.js",
         "kulrace.css",
+        "dragkamp.js",
+        "dragkamp-modell.js",
+        "dragkamp.css",
         "spelinnehall.js",
         "quiz.css",
         "ordjakten.css",
@@ -450,6 +453,7 @@
         "tests/ordjakten.test.js",
         "tests/quiz.test.js",
         "tests/kulrace.test.js",
+        "tests/dragkamp.test.js",
         "tests/spelinnehall.test.js",
         "tests/spelinnehall-forslag.test.js"
       ],

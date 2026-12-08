@@ -466,6 +466,13 @@
       type: 'templateMarbleRace', x: 66, y: 40, width: 300, title: 'Kulrace',
       krRubrik: 'KULRACE', krAnmalan: 30, krPaus: 12, krAuto: true, krLikes: true, krGavor: true
     }),
+    // Dragkamp (dragkamp.js, David 2026-12-08): två lag drar i ett rep, chatten väljer lag med 1 eller 2. 400 bred och
+    // 422 hög (tavlan är 720 × 760), centrerad i den 432 breda duken, under TikToks övre rad och ovanför chattfältet.
+    'dragkamp': () => ({
+      type: 'templateTugOfWar', x: 16, y: 110, width: 400, title: 'Dragkamp',
+      dkRubrik: 'DRAGKAMP', dkNamn1: 'Röda', dkNamn2: 'Blå', dkFarg1: '#ff5a4e', dkFarg2: '#3fa7ff',
+      dkAnmalan: 20, dkLangd: 60, dkPaus: 12, dkAuto: true, dkLikes: true, dkGavor: true
+    }),
     'energi': v => ({
       type: 'templateEnergyBar', x: 81, y: 60, width: 270, title: 'Energimätare · ' + v.label,
       emModell: v.modell, emRiktning: 'liggande', emNamn: 'LIVE-ENERGI', emFarg: '#74ddb5',
@@ -890,6 +897,7 @@
       }
       if (parts[0] === 'ordjakten') return ['ordjakten', {}];
       if (parts[0] === 'kulrace') return ['kulrace', {}];
+      if (parts[0] === 'dragkamp') return ['dragkamp', {}];
       if (parts[0] === 'energi') {
         const namn = { vital: 'Vital', arcade: 'Arcade', minimal: 'Minimal' };
         if (!namn[parts[1]]) throw new Error('Okänd modell för Energimätaren "' + parts[1] + '" — giltiga: vital, arcade, minimal');

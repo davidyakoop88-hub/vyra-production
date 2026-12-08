@@ -34,6 +34,7 @@ const CONTRACT = [
   { name: 'Energimätare · Minimal', key: 'catalog:vyrapaket:energi:minimal' },
   { name: 'Ordjakten', key: 'catalog:vyrapaket:ordjakten' },
   { name: 'Kulrace', key: 'catalog:vyrapaket:kulrace' },
+  { name: 'Dragkamp', key: 'catalog:vyrapaket:dragkamp' },
   { name: 'Quiz · Frågerad', key: 'catalog:vyrapaket:quiz:fragerad' },
   { name: 'Quiz · Spelkort', key: 'catalog:vyrapaket:quiz:spelkort' },
   { name: 'Quiz · Quiz Show', key: 'catalog:vyrapaket:quiz:quizshow' },

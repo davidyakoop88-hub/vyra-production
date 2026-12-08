@@ -508,6 +508,20 @@ REGI['catalog:vyrapaket:kulrace'] = {
   },
 };
 
+// DRAGKAMP (dragkamp.js). Allt ritas på en canvas som rör sig, och en sparad runda ändrar bilden. Regin använder
+// widgetens egen krok: VyraDragkamp.stilla() ritar en förbestämd runda i slutspurten, en gång.
+REGI['catalog:vyrapaket:dragkamp'] = {
+  fas: 'runda-stillbild', ms: 0,
+  varfor: 'canvas i rörelse; en förbestämd runda vid 50,8 s ritad en gång är deterministisk',
+  regi: () => {
+    const D = window.VyraDragkamp;
+    if (!D) return { fel: 'dragkamp.js laddades inte' };
+    const n = D.stilla();
+    if (!n) return { fel: 'ingen .vyra-dragkamp renderades' };
+    return { lador: n, dukar: document.querySelectorAll('.vyra-dragkamp canvas.dk-duk').length };
+  },
+};
+
 // DESIGNER SOM MED FLIT INTE KRYMPER LIKFORMIGT, och panelvalet som stänger av det. Storleksproven
 // (design-vid-storlek, storlek-matning) mäter kompositionen med valet AV, så att resten av designen
 // fortfarande måste följa skalan. Att valet PÅ faktiskt växer texten vaktas i designens eget prov.
