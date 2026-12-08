@@ -41,6 +41,21 @@ function fwNovemberTider(w,combo){const n=Math.max(1,combo),sista=(n-1)*FW_NOV.s
  const duration=FW_NOV.start+sista+FW_NOV.raket+stor+FW_OUTRO[fwOutroOf(w)]/1000;
  const release=FW_NOV.start+sista+FW_NOV.raket+FW_NOV.storSyns+FW_NOV.storIn+FW_NOV.storKvar;
  return {duration,release:Math.min(duration,release)}}
+/* GÅVORAKETERNA (fwTheme 'raketer', katalognyckeln catalog:giftfireworks:raketer), Davids design 2026-12-08.
+   Gåvan själv är raketen: den flyger upp med en låga i egen färg, smäller, glittret dras tillbaka och blir
+   avsändarens profilbild med namnet under. En raket per gåva i serien, högst 100. Ritas av en inbäddad sida
+   (assets/gift-fireworks-raketer/) precis som November, så samma regler gäller: egna fasta färger, inget
+   färgschema-arv, styrkan är antalet och inte värdet.
+   TIDERNA följer sidans egna (app.js): raket k skjuts vid k x 0,5 s (AVSTAND), flyger högst 1,35 s, växer
+   0,32 s i toppen (TOPP), glittret är tillbaka 1,65 s efter smällen (SAMLA_TILL) och namnet står 1,25 s
+   och tonar ut på 0,4 s. Uppstarten är sidans laddning plus högst 2,5 s väntan på bilderna — oftast
+   under en sekund, och räkningen tar 0,8 s. Platsen släpps när det sista namnet varit framme i 0,6 s. */
+const fwRaketer=w=>w?.fwTheme==='raketer';
+const fwInbaddad=w=>fwNovember(w)||fwRaketer(w);
+const FW_RAK={start:.8,avstand:.5,flyg:1.35,topp:.32,samla:1.65,kvar:1.25,ut:.4,framme:.6};
+function fwRaketerTider(w,combo){const n=Math.max(1,combo),namn=FW_RAK.start+(n-1)*FW_RAK.avstand+FW_RAK.flyg+FW_RAK.topp+FW_RAK.samla;
+ const duration=namn+FW_RAK.kvar+FW_RAK.ut+FW_OUTRO[fwOutroOf(w)]/1000;
+ return {duration,release:Math.min(duration,namn+FW_RAK.framme)}}
 const fwCanvas=w=>['festival','royal','ice','rose','comet','supernova'].includes(w.fwTheme);
 // Rörelsehastighet (stilpanelen) gör hela programmet kortare/längre; köns bokföring följer med.
 const fwFart=w=>Math.min(2.5,Math.max(.4,Number(w.fwPlaySpeed)||1));
@@ -60,11 +75,11 @@ const fwTempoOf=d=>Math.min(2,Math.max(1,Number(d&&d.__tempo)||1));
    ger 3,09 s av 7. CSS-temana har ingen sol: där är innehållet gåvo-/profilkortet mitt i bild hela
    tiden, så nästa raket skjuts upp så att den landar just när det förra kortet tonar ut
    (duration - flight) — överlappet blir utgången, aldrig två kort ovanpå varandra. */
-function fwSequence(w,combo,tempo=1){const t=Math.min(2,Math.max(1,Number(tempo)||1)),bas=fwLevelOf(combo),level=t===1?bas:{...bas,lead:bas.lead/t,points:bas.points.map(([x,y,d])=>[x,y,d/t])};if(fwNovember(w)){const n=fwNovemberTider(w,combo);return {level,duration:n.duration,release:n.release,impact:1.57,flight:1.57}}if(fwCanvas(w)){const f=fwFart(w)*t,sn=window.VyraSupernova;return{level,duration:sn.duration(combo)/f,release:(sn.toppen?sn.toppen(combo,w.fwTheme):sn.duration(combo))/f,impact:1.6,flight:1.4}}const duration=(fwDurationOf(w)+bas.lead)/t,flight=fwFlightOf(w)/t;return {level,duration,release:Math.max(flight,duration-flight),impact:(fwFlightOf(w)+bas.lead)/t,flight}}
+function fwSequence(w,combo,tempo=1){const t=Math.min(2,Math.max(1,Number(tempo)||1)),bas=fwLevelOf(combo),level=t===1?bas:{...bas,lead:bas.lead/t,points:bas.points.map(([x,y,d])=>[x,y,d/t])};if(fwRaketer(w)){const n=fwRaketerTider(w,combo);return {level,duration:n.duration,release:n.release,impact:FW_RAK.flyg,flight:FW_RAK.flyg}}if(fwNovember(w)){const n=fwNovemberTider(w,combo);return {level,duration:n.duration,release:n.release,impact:1.57,flight:1.57}}if(fwCanvas(w)){const f=fwFart(w)*t,sn=window.VyraSupernova;return{level,duration:sn.duration(combo)/f,release:(sn.toppen?sn.toppen(combo,w.fwTheme):sn.duration(combo))/f,impact:1.6,flight:1.4}}const duration=(fwDurationOf(w)+bas.lead)/t,flight=fwFlightOf(w)/t;return {level,duration,release:Math.max(flight,duration-flight),impact:(fwFlightOf(w)+bas.lead)/t,flight}}
 const FW_THEMES=VyraWidgets.variants('giftfireworks.theme');
 // Entré per fyrverkeri (stilpanelens Entré / utgång); keyframes i gift-fireworks.css.
 const FW_ENTREER={zoom:'fw-en-zoom {t}s cubic-bezier(.2,1.4,.4,1) both',drop:'fw-en-drop {t}s cubic-bezier(.2,1.2,.4,1) both',bounce:'fw-en-bounce {t}s ease-out both',rise:'fw-en-rise {t}s ease-out both',glass:'fw-en-glass {t}s ease-out both',neon:'fw-en-neon {t}s steps(6) both'};
-const fwThemeOf=w=>fwNovember(w)?'november':Object.hasOwn(FW_THEMES,w.fwTheme)?w.fwTheme:({spiral:'comet',bloom:'ice'}[w.fwMotion]||'royal');
+const fwThemeOf=w=>fwRaketer(w)?'raketer':fwNovember(w)?'november':Object.hasOwn(FW_THEMES,w.fwTheme)?w.fwTheme:({spiral:'comet',bloom:'ice'}[w.fwMotion]||'royal');
 const fwPending=[];
 function fwActive(e){return [...e.querySelectorAll(':scope > .fw-event')].filter(n=>Number(n.dataset.expires)>Date.now())}
 /* Fyrverkerier som ännu inte nått sin topp. Det är DE som tar en fil; ett fyrverkeri som passerat
@@ -96,7 +111,7 @@ function fwSchedule(e){
 }
 
 const fwPresets={classic:{fwSpeed:.6,fwDuration:5,fwExplosion:100,fwDensity:70,fwColor:'#ff4fa3',fwColor2:'#ffd45b'},slowmo:{fwSpeed:1.3,fwDuration:8,fwExplosion:130,fwDensity:55,fwColor:'#7fd8ff',fwColor2:'#ffffff'},chaos:{fwSpeed:.25,fwDuration:4,fwExplosion:150,fwDensity:100,fwColor:'#ff2d2d',fwColor2:'#ffe600'}};
-const oldWh=wh;wh=function(w){if(w.type!=='templateGiftFireworks')return oldWh(w);return `<div class="widget templateGiftFireworks${selected===w.id?' selected':''}" data-id="${w.id}" style="left:${w.x}px;top:${w.y}px;width:${w.width||360}px${fwNovember(w)?';height:'+((w.width||360)*640/360)+'px!important':fwCanvas(w)?';height:'+((w.width||540)*800/960)+'px!important':''}"><div class="gift-fireworks-fx" data-fw-theme="${fwThemeOf(w)}" style="--duration:${fwDurationOf(w)}s;--gift:${w.fwGiftSize||110}px"></div><span class="resize-handle">↘</span></div>`};
+const oldWh=wh;wh=function(w){if(w.type!=='templateGiftFireworks')return oldWh(w);return `<div class="widget templateGiftFireworks${selected===w.id?' selected':''}" data-id="${w.id}" style="left:${w.x}px;top:${w.y}px;width:${w.width||360}px${fwInbaddad(w)?';height:'+((w.width||360)*640/360)+'px!important':fwCanvas(w)?';height:'+((w.width||540)*800/960)+'px!important':''}"><div class="gift-fireworks-fx" data-fw-theme="${fwThemeOf(w)}" style="--duration:${fwDurationOf(w)}s;--gift:${w.fwGiftSize||110}px"></div><span class="resize-handle">↘</span></div>`};
 
 const oldProps=props;props=function(){let w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks')return oldProps();let range=(id,label,min,max,val,step=1)=>`<label class="range-label">${label}<b>${val}</b><span class="range-row"><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"><input id="${id}Num" class="range-number" type="number" min="${min}" max="${max}" step="${step}" value="${val}"></span></label>`;return `<h3>GÅVOFYRVERKERI</h3><div class="template-badge">GÅVOR · TRANSPARENT</div><div hidden><input id="pt" value="Gåvofyrverkeri"><input id="pv" value=""></div><div class="property-group"><h4>TRIGGER</h4><label>Minsta gåvovärde (mynt)<input id="fwMin" type="number" min="1" value="${w.fwMin||1}"></label><small>Gåvor under gränsen tänder inget fyrverkeri.</small><label>Stor final från (coins)<input id="fwFinal" type="number" min="1" value="${fwFinalOf(w)}"></label><small>Firandet ligger på en tiondel av detta. Med 1000 blir det firande vid 100 och stor final vid 1000.</small></div><div class="property-group"><h4>ANIMATION</h4><label>Intro<select id="fwIntro"><option value="fade">Tonar in</option><option value="pop">Zoomar in</option><option value="instant">Direkt, ingen intro</option></select></label><label>Outro<select id="fwOutro"><option value="fade">Tonar bort</option><option value="cut">Klipps bort direkt</option></select></label><small>Intron och outron har egna tider och äter inte av visningstiden.</small></div><div class="property-group"><h4>DESIGN · EFFEKT</h4><label>Förinställning<select id="fwPreset"><option value="">Anpassad</option><option value="classic">Klassisk</option><option value="slowmo">Långsam</option><option value="chaos">Intensiv</option></select></label>${range('fwSpeed','Rakettid (s)',.2,1.5,w.fwSpeed||.6,.1)}${range('fwDuration','Grundtid (s)',2,10,w.fwDuration||5)}${range('fwGiftSize','Gåvostorlek (px)',50,320,w.fwGiftSize||110)}${range('fwExplosion','Spridning (%)',40,160,w.fwExplosion||100)}${range('fwDensity','Partikeltäthet (%)',20,100,w.fwDensity||70)}<div class="color-grid"><label>Färg 1<input id="fwColor" type="color" value="${w.fwColor||'#ff4fa3'}" ${w.inheritBrandKit?'disabled':''}></label><label>Färg 2<input id="fwColor2" type="color" value="${w.fwColor2||'#ffd45b'}" ${w.inheritBrandKit?'disabled':''}></label></div>${bkCheckbox(w)}<label><input id="fwExcludeAnon" type="checkbox" ${w.fwExcludeAnon?'checked':''}> Exkludera anonyma tittare</label></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x||0}"></label><label>Y<input id="propY" type="number" value="${w.y||0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width||360}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`};
 const oldBind=bind;bind=function(){oldBind();if(view!=='editor'&&view!=='overlay')return;/* EN gemensam katalogsektion for Gåvofyrverkeri + Hjärtfyrverkeri + Gåvobubblor, markor
@@ -106,7 +121,7 @@ const oldBind=bind;bind=function(){oldBind();if(view!=='editor'&&view!=='overlay
    (Gåvofyrverkeri -> Heart -> Gåvobubblor) blir stabil oavsett laddningsordning. Rubriken raknar
    de faktiska knapparna. Helpern delas via window sa definitionen ar densamma i alla tre filerna. */
 const vyraBurstKatalog=window.vyraBurstKatalog||(window.vyraBurstKatalog=function(cat,grupp,sort,bygg){if(!cat)return null;let sec=cat.querySelector('[data-burst]');if(!sec){sec=document.createElement('section');sec.dataset.burst='1';sec.innerHTML='<h4></h4>';cat.prepend(sec)}if(!sec.querySelector('[data-burst-grupp="'+grupp+'"]'))(bygg()||[]).forEach(b=>{if(!b)return;b.dataset.burstGrupp=grupp;b.dataset.burstSort=String(sort);sec.append(b)});const knappar=[...sec.querySelectorAll(':scope > button')];knappar.map((b,i)=>[b,i]).sort((a,b)=>(+a[0].dataset.burstSort- +b[0].dataset.burstSort)||(a[1]-b[1])).forEach(x=>sec.append(x[0]));const h=sec.querySelector('h4');if(h)h.textContent='FYRVERKERI & BUBBLOR · '+knappar.length+' DESIGNER';return sec});
-let cat=document.querySelector('.widget-catalog');if(cat)vyraBurstKatalog(cat,'fw',1,()=>Object.entries(FW_THEMES).map(([key,theme])=>{const catalogKey='catalog:giftfireworks:'+key;const b=document.createElement('button');b.dataset.fwTheme=key;b.dataset.catalogKey=catalogKey;b.innerHTML=`<i class="vyra-pro-icon">${vyraCatalogIcon('bolt')}</i><span><b>${theme.label}</b><small>Personliga raketer · styrkan följer gåvans värde</small></span>`;b.onclick=()=>{const created=VyraWidgets.create(catalogKey);state.widgets.push(created);selected=created.id;save();render();toast('Gåvofyrverkeri · '+FW_THEMES[theme].label+' skapad')};return b}).concat((()=>{const catalogKey='catalog:giftfireworks:november';const b=document.createElement('button');b.dataset.fwNovember='1';b.dataset.catalogKey=catalogKey;b.innerHTML=`<i class="vyra-pro-icon">${vyraCatalogIcon('bolt')}</i><span><b>November</b><small>En raket per gåva i serien · gåvan stor i mitten</small></span>`;b.onclick=()=>{const created=VyraWidgets.create(catalogKey);state.widgets.push(created);selected=created.id;save();render();toast('Gåvofyrverkeri · November skapad')};return b})()));let w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks')return;let set=(id,key,bool=false)=>{let e=document.querySelector(id);if(e)e.onchange=x=>{w[key]=bool?x.target.checked:(x.target.type==='color'?x.target.value:+x.target.value);save();render()}};[['fwMin','fwMin'],['fwFinal','fwFinal'],['fwSpeed','fwSpeed'],['fwDuration','fwDuration'],['fwGiftSize','fwGiftSize'],['fwExplosion','fwExplosion'],['fwDensity','fwDensity'],['fwColor','fwColor'],['fwColor2','fwColor2']].forEach(x=>set('#'+x[0],x[1]));/* fwStreak ar borttagen. bridge.js:241 slapper bara igenom sista frame:n av en streak, sa varje
+let cat=document.querySelector('.widget-catalog');if(cat)vyraBurstKatalog(cat,'fw',1,()=>Object.entries(FW_THEMES).map(([key,theme])=>{const catalogKey='catalog:giftfireworks:'+key;const b=document.createElement('button');b.dataset.fwTheme=key;b.dataset.catalogKey=catalogKey;b.innerHTML=`<i class="vyra-pro-icon">${vyraCatalogIcon('bolt')}</i><span><b>${theme.label}</b><small>Personliga raketer · styrkan följer gåvans värde</small></span>`;b.onclick=()=>{const created=VyraWidgets.create(catalogKey);state.widgets.push(created);selected=created.id;save();render();toast('Gåvofyrverkeri · '+FW_THEMES[theme].label+' skapad')};return b}).concat((()=>{const catalogKey='catalog:giftfireworks:november';const b=document.createElement('button');b.dataset.fwNovember='1';b.dataset.catalogKey=catalogKey;b.innerHTML=`<i class="vyra-pro-icon">${vyraCatalogIcon('bolt')}</i><span><b>November</b><small>En raket per gåva i serien · gåvan stor i mitten</small></span>`;b.onclick=()=>{const created=VyraWidgets.create(catalogKey);state.widgets.push(created);selected=created.id;save();render();toast('Gåvofyrverkeri · November skapad')};return b})(),(()=>{const catalogKey='catalog:giftfireworks:raketer';const b=document.createElement('button');b.dataset.fwRaketer='1';b.dataset.catalogKey=catalogKey;b.innerHTML=`<i class="vyra-pro-icon">${vyraCatalogIcon('bolt')}</i><span><b>Gåvoraketer</b><small>Gåvan blir raketen · profilbild och namn efter smällen</small></span>`;b.onclick=()=>{const created=VyraWidgets.create(catalogKey);state.widgets.push(created);selected=created.id;save();render();toast('Gåvofyrverkeri · Gåvoraketer skapad')};return b})()));let w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks')return;let set=(id,key,bool=false)=>{let e=document.querySelector(id);if(e)e.onchange=x=>{w[key]=bool?x.target.checked:(x.target.type==='color'?x.target.value:+x.target.value);save();render()}};[['fwMin','fwMin'],['fwFinal','fwFinal'],['fwSpeed','fwSpeed'],['fwDuration','fwDuration'],['fwGiftSize','fwGiftSize'],['fwExplosion','fwExplosion'],['fwDensity','fwDensity'],['fwColor','fwColor'],['fwColor2','fwColor2']].forEach(x=>set('#'+x[0],x[1]));/* fwStreak ar borttagen. bridge.js:241 slapper bara igenom sista frame:n av en streak, sa varje
    gava en widget nagonsin ser AR en avslutad streak - kryssrutan lovade en skillnad som inte
    finns nedstroms. Faltet ligger kvar orort pa redan sparade widgetar och skadar inget. */
 [['fwIntro','fwIntro'],['fwOutro','fwOutro']].forEach(([id,key])=>{const e=document.querySelector('#'+id);if(!e)return;e.value=key==='fwIntro'?fwIntroOf(w):fwOutroOf(w);e.onchange=x=>{w[key]=x.target.value;save();render()}});
@@ -153,6 +168,26 @@ function fwSpela(w,e,combo,gavobild,avatarbild,namn,tempo=1){
  const properties={'--duration':sequence.duration+'s','--fw-flight':sequence.impact+'s','--fw-reveal':(sequence.duration-sequence.impact)+'s','--fw-primary':primary,'--fw-secondary':secondary,'--gift':Math.min(100,Math.max(38,(Number(w.fwGiftSize)||110)*.6))+'px','--blast':String((Number(w.fwExplosion)||100)/100*sequence.level.gain),'--fw-in':FW_INTRO[fwIntroOf(w)]+'ms','--fw-out':FW_OUTRO[fwOutroOf(w)]+'ms','--return-strength':String((w.fwReturn||80)/100)};
  Object.entries(properties).forEach(([key,value])=>{group.style.setProperty(key,value);e.style.setProperty(key,value)});
  e.dataset.fwTheme=theme;e.dataset.fwLevel=sequence.level.name;
+ if(fwRaketer(w)){
+  const frame=document.createElement('iframe');
+  frame.title='Gåvofyrverkeri · Gåvoraketer';
+  // Samma färgschema och genomskinlighet som November-ramen nedan (vit platta i studion annars).
+  frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent;color-scheme:normal';
+  const url=new URL('assets/gift-fireworks-raketer/widget.html',document.baseURI);
+  url.searchParams.set('antal',String(combo));
+  if(namn)url.searchParams.set('namn',String(namn).slice(0,40));
+  for(const [key,value] of [['gava',gavobild||w.fwGiftImage||'assets/gift-fireworks-raketer/0033_Ice_Cream_Cone.png'],['profil',avatarbild]]){
+   if(!value)continue;
+   try{
+    const src=new URL(value,document.baseURI);
+    if(src.protocol==='https:'||src.protocol==='http:')url.searchParams.set(key,src.href);
+   }catch{}
+  }
+  frame.src=url.href;
+  group.style.animation='none';
+  group.append(frame);e.append(group);e.classList.toggle('play',true);
+  return group;
+ }
  if(fwNovember(w)){
   const frame=document.createElement('iframe');
   frame.title='Gåvofyrverkeri · November';
@@ -214,6 +249,11 @@ function fwRenderPreview(e,w){
  if(!e)return;
  /* November: en stilla bild av gåvan i en ljusring. Den inbäddade sidan startas inte i ett katalogkort —
     en miniatyr ska inte ladda en egen sida och spela en animation. */
+ /* Gåvoraketer: glasstruten i en turkos och rosa ljusring, stilla, av samma skäl som November nedan. */
+ if(fwRaketer(w)){const bild=document.createElement('img');e.replaceChildren();e.dataset.fwPreview='1';e.dataset.fwTheme='raketer';
+  e.style.cssText+=';position:relative;width:100%;height:260px;background:radial-gradient(circle at 50% 46%,rgba(47,230,224,.5) 0,rgba(255,47,154,.28) 26%,transparent 52%)';e.style.setProperty('opacity','1','important');
+  bild.src='assets/gift-fireworks-raketer/0033_Ice_Cream_Cone.png';bild.alt='';bild.style.cssText='position:absolute;left:50%;top:46%;width:96px;height:96px;margin:-48px;object-fit:contain';
+  e.append(bild);return}
  if(fwNovember(w)){const bild=document.createElement('img');e.replaceChildren();e.dataset.fwPreview='1';e.dataset.fwTheme='november';
   e.style.cssText+=';position:relative;width:100%;height:260px;background:radial-gradient(circle at 50% 46%,rgba(255,208,107,.55) 0,rgba(167,100,255,.28) 26%,transparent 52%)';e.style.setProperty('opacity','1','important');
   bild.src='assets/gift-fireworks-november/0001_Rose.png';bild.alt='';bild.style.cssText='position:absolute;left:50%;top:46%;width:96px;height:96px;margin:-48px;object-fit:contain';
@@ -347,7 +387,7 @@ const fwTotalOf=d=>{const summa=[d.diamonds,d.coins,d.value].map(Number).find(n=
 const FW_FINAL=1000;
 const fwFinalOf=w=>{const n=Number(w&&w.fwFinal);return Number.isFinite(n)&&n>0?n:FW_FINAL};
 const fwStyrkaOf=(input,w)=>{const d=input&&typeof input==='object'?input:{combo:input};
- if(fwNovember(w))return fwComboOf(d);
+ if(fwInbaddad(w))return fwComboOf(d);
  const varde=fwTotalOf(d);
  if(!Number.isFinite(varde))return fwComboOf(d);
  const final=fwFinalOf(w);
@@ -434,6 +474,19 @@ const novemberFwProps=props;props=function(){const w=liveWidget(selected);if(!w|
 const novemberFwBind=bind;bind=function(){novemberFwBind();const w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks'||!fwNovember(w))return;
  const $=id=>document.getElementById(id),klar=()=>{save();render()};
  const stil=$('fwNovStil');if(stil)stil.onchange=e=>{w.fwNovStil=FW_NOV_STILAR.some(([k])=>k===e.target.value)?e.target.value:'classic';klar()};
+ const min=$('fwMin');if(min)min.onchange=e=>{w.fwMin=Math.max(1,Math.round(Number(e.target.value)||1));klar()};
+ const anon=$('fwExcludeAnon');if(anon)anon.onchange=e=>{w.fwExcludeAnon=e.target.checked;klar()};
+ const combo=$('fwCombo');if(combo)combo.onchange=e=>{w.fwCombo=Math.min(100,Math.max(1,Number(e.target.value)||1));save()}};
+/* GÅVORAKETERNAS PANEL. Samma skäl som November ovan: sidan har egna färger, så bara det som gör något.
+   Lagret ligger efter Novembers och svarar därför före det. */
+const raketerFwProps=props;props=function(){const w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks'||!fwRaketer(w))return raketerFwProps();
+ return `<h3>GÅVOFYRVERKERI</h3><div class="template-badge">GÅVOR · TRANSPARENT</div><div hidden><input id="pt" value="${VyraSafe.text(w.title||'Gåvofyrverkeri')}"><input id="pv" value=""></div>
+ <div class="property-group"><h4>RÖRELSE</h4><button id="testFw" type="button">▶ Testa fyrverkeriet</button><label>Antal testgåvor<input id="fwCombo" type="number" min="1" max="100" value="${Number(w.fwCombo)||1}"></label><small>En gåva ger en raket. En serie ger en raket per gåva, högst 100. Efter smällen visas avsändarens profilbild och namn.</small></div>
+ <div class="property-group"><h4>FYRVERKERI</h4><label>Minsta gåva (coins)<input id="fwMin" type="number" min="1" value="${Number(w.fwMin)||1}"></label>
+  <label><input id="fwExcludeAnon" type="checkbox" ${w.fwExcludeAnon?'checked':''}> Exkludera anonyma tittare</label></div>
+ <div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x)||0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y)||0}"></label><label>Bredd<input id="propWidth" type="number" value="${Number(w.width)||360}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer)||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`};
+const raketerFwBind=bind;bind=function(){raketerFwBind();const w=liveWidget(selected);if(!w||w.type!=='templateGiftFireworks'||!fwRaketer(w))return;
+ const $=id=>document.getElementById(id),klar=()=>{save();render()};
  const min=$('fwMin');if(min)min.onchange=e=>{w.fwMin=Math.max(1,Math.round(Number(e.target.value)||1));klar()};
  const anon=$('fwExcludeAnon');if(anon)anon.onchange=e=>{w.fwExcludeAnon=e.target.checked;klar()};
  const combo=$('fwCombo');if(combo)combo.onchange=e=>{w.fwCombo=Math.min(100,Math.max(1,Number(e.target.value)||1));save()}};

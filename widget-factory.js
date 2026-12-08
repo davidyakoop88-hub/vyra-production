@@ -389,6 +389,13 @@
       type: 'templateGiftFireworks', x: 36, y: 64, width: 360, title: 'Gåvofyrverkeri · November',
       fwTheme: 'november', fwNovaStyle: 'classic', fwMin: 1, fwSound: true
     }),
+    // GÅVORAKETERNA (2026-12-08): gåvan själv är raketen, och efter smällen blir glittret avsändarens
+    // profilbild med namnet under. Inbäddad sida (assets/gift-fireworks-raketer/) som November, och av
+    // samma skäl inte i 'giftfireworks.theme'. Stående ruta 360 x 640 som animationen.
+    'giftfireworks.raketer': () => ({
+      type: 'templateGiftFireworks', x: 36, y: 64, width: 360, title: 'Gåvofyrverkeri · Gåvoraketer',
+      fwTheme: 'raketer', fwMin: 1
+    }),
     // Gift Bubbles - systerwidget. En design; storleken foljer combo + gbSize-valjaren.
     'giftbubbles': () => ({
       type: 'templateGiftBubbles', x: 36, y: 120, width: 320, title: 'Gåvobubblor',
@@ -948,6 +955,7 @@
     'custom': parts => ['custom.kind', { kind: parts[0], type: pick('custom.kind', parts[0], 'innehållstyp') }],
     'giftfireworks': parts => {
       if (parts[0] === 'november') return ['giftfireworks.november', {}];
+      if (parts[0] === 'raketer') return ['giftfireworks.raketer', {}];
       if (Object.hasOwn(TABLES['giftfireworks.theme'], parts[0]))
         return ['giftfireworks.theme', {theme:parts[0], ...pick('giftfireworks.theme', parts[0], 'fyrverkeridesign')}];
       pick('giftfireworks.motion', parts[0], 'fyrverkerirörelse');
