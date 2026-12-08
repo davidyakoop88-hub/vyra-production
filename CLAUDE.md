@@ -47,6 +47,42 @@ får se bilderna innan något kallas klart.
 3. **Kör domänens tester innan något kallas klart.**
 4. **Mät istället för att gissa** när frågan är prestanda — alltid mot en baslinje.
 5. **Uppdatera kartan i samma ändring** när filer tillkommer, flyttas eller försvinner.
+6. **Leverera den bästa versionen, inte en första version.** Se avsnittet nedan.
+
+## Kvalitetskrav: bästa versionen direkt
+
+David vill inte få ett enkelt utkast som han sedan måste be om att få förbättrat. Varje
+leverans — kod, design, prompt eller text — ska vara den bästa du kan göra. "En ändring i
+taget" (punkt 2) betyder *avgränsad*, inte *enkel*: gör en sak, men gör den ordentligt.
+
+Innan du visar något:
+
+1. **Förstå målet.** Vad ska det åstadkomma, för vem, och hur ser riktigt bra ut här? Är
+   kravet oklart på en punkt som ändrar resultatet: fråga. Annars välj det mest genomarbetade
+   rimliga alternativet, inte det minsta som fungerar.
+2. **Väg alternativ.** Tänk igenom minst två angreppssätt och välj det bästa med en mening om
+   varför. Ta inte det första som dyker upp.
+3. **Granska ditt eget resultat hårt** som en kritisk senior granskare skulle, och rätta det
+   som är svagt innan du lämnar över. Fråga dig: vad skulle David peka på först?
+4. **Bevisa att det fungerar** — kör testerna, öppna sidan, titta på skärmdumpen. "Borde
+   fungera" är inte klart.
+
+Per sorts arbete:
+
+- **Kod:** hantera kantfall och fel, inte bara den lyckade vägen. Läs omgivande kod och följ
+  dess mönster. Inga halvfärdiga TODO:s, inga tysta antaganden. Skriv eller uppdatera prov som
+  faller om beteendet går sönder.
+- **Design:** läs `/design` först. Jämför mot en riktig förebild, ta skärmdump på dator och
+  telefon, och gör om det som ser generiskt, tomt eller ojämnt ut. Detaljer räknas: avstånd,
+  typografi, tillstånd (tomt, laddar, fel, hover), animationer.
+- **Prompter** (till agenter, AI-verktyg, video- och bildmodeller): skriv målet, sammanhanget,
+  begränsningarna och hur ett lyckat resultat ser ut. Var konkret — motiv, stil, kamera, ljus,
+  rörelse, längd, vad som ska undvikas. Hellre en exakt prompt än tre vaga försök som kostar
+  krediter.
+- **Text och svar:** svara på det som faktiskt frågades, med siffror och källor där de finns.
+  Säg tydligt när något är osäkert i stället för att gissa.
+
+Säg i överlämningen kort vad du valde bort och varför, och vad som återstår om något gör det.
 
 ## Regler som gäller hela repot
 

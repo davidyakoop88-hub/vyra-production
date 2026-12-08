@@ -992,6 +992,20 @@
     "ojTopp": 3,
     "createdFrom": "catalog:vyrapaket:ordjakten"
   },
+  "catalog:vyrapaket:kulrace": {
+    "type": "templateMarbleRace",
+    "x": 66,
+    "y": 40,
+    "width": 300,
+    "title": "Kulrace",
+    "krRubrik": "KULRACE",
+    "krAnmalan": 30,
+    "krPaus": 12,
+    "krAuto": true,
+    "krLikes": true,
+    "krGavor": true,
+    "createdFrom": "catalog:vyrapaket:kulrace"
+  },
   "catalog:vyrapaket:quiz:fragerad": {
     "type": "templateQuiz",
     "x": 66,

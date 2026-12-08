@@ -170,6 +170,9 @@
         "energimatare.js",
         "ordjakten.js",
         "quiz.js",
+        "kulrace.js",
+        "kulrace-modell.js",
+        "kulrace.css",
         "spelinnehall.js",
         "quiz.css",
         "ordjakten.css",
@@ -446,6 +449,7 @@
         "tests/energimatare.test.js",
         "tests/ordjakten.test.js",
         "tests/quiz.test.js",
+        "tests/kulrace.test.js",
         "tests/spelinnehall.test.js",
         "tests/spelinnehall-forslag.test.js"
       ],

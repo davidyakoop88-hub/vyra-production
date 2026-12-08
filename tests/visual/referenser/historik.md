@@ -792,3 +792,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Chattavatar 4 (#886) saknade referensbild
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 4 av 187 (filter: chattavatar) — catalog:vyrapaket:chattavatar, catalog:vyrapaket:chattavatar:2, catalog:vyrapaket:chattavatar:3, catalog:vyrapaket:chattavatar:4
+
+## 2026-12-08 — 1 referenser skrivna
+
+- **Motiv:** Ny widget Kulrace (catalog:vyrapaket:kulrace) saknar referensbild
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 188 (filter: kulrace) — catalog:vyrapaket:kulrace

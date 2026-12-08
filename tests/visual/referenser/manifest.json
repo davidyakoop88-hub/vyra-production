@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 267,
+ "antal": 268,
  "senaste": {
-  "motiv": "Chattavatar 4 (#886) saknade referensbild",
-  "nycklar": 4,
-  "filter": "chattavatar",
-  "tid": "2026-12-05T00:18:02.968Z"
+  "motiv": "Ny widget Kulrace (catalog:vyrapaket:kulrace) saknar referensbild",
+  "nycklar": 1,
+  "filter": "kulrace",
+  "tid": "2026-12-08T13:22:42.271Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1080,6 +1080,10 @@
   },
   "catalog:vyrapaket:chattavatar:4": {
    "matt": "72x130",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:kulrace": {
+   "matt": "300x533",
    "fyllnad": 100
   }
  }

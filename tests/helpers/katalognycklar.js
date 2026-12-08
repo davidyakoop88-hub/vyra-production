@@ -494,6 +494,20 @@ REGI['catalog:vyrapaket:ordjakten'] = {
   },
 };
 
+// KULRACE (kulrace.js). Allt ritas på en canvas som rör sig, och ett sparat lopp eller en anmälan ändrar bilden.
+// Regin använder widgetens egen krok: VyraKulrace.stilla() ritar sexton kulor mitt i ett förbestämt lopp, en gång.
+REGI['catalog:vyrapaket:kulrace'] = {
+  fas: 'lopp-stillbild', ms: 0,
+  varfor: 'canvas i rörelse; ett förbestämt lopp vid 8,6 s ritat en gång är deterministiskt',
+  regi: () => {
+    const K = window.VyraKulrace;
+    if (!K) return { fel: 'kulrace.js laddades inte' };
+    const n = K.stilla();
+    if (!n) return { fel: 'ingen .vyra-kulrace renderades' };
+    return { lador: n, dukar: document.querySelectorAll('.vyra-kulrace canvas.kr-duk').length };
+  },
+};
+
 // DESIGNER SOM MED FLIT INTE KRYMPER LIKFORMIGT, och panelvalet som stänger av det. Storleksproven
 // (design-vid-storlek, storlek-matning) mäter kompositionen med valet AV, så att resten av designen
 // fortfarande måste följa skalan. Att valet PÅ faktiskt växer texten vaktas i designens eget prov.

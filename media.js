@@ -1991,6 +1991,12 @@ Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-ordjakten]')){let css=document.createElement('link');css.rel='stylesheet';css.href='ordjakten.css?v=20261112-1';css.dataset.ordjakten='1';document.head.append(css)}
   const s=document.createElement('script');s.src='ordjakten.js?v=20261204-11';s.async=false;s.onerror=()=>console.error('Kunde inte ladda ordjakten.js');document.body.append(s);
 });
+// Kulrace - chatten skriver !med och tävlar med profilbilderna nedför en bana (kulrace.js). Modellen (bana, fysik,
+// regler) laddas först.
+Promise.resolve().then(()=>{
+  if(!document.querySelector('link[data-kulrace]')){let css=document.createElement('link');css.rel='stylesheet';css.href='kulrace.css?v=20261208-1';css.dataset.kulrace='1';document.head.append(css)}
+  for(const f of ['kulrace-modell.js?v=20261208-2','kulrace.js?v=20261208-2']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+});
 // Quiz - chatten svarar A, B eller C, en moderator startar med !quiz (quiz.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-quiz]')){let css=document.createElement('link');css.rel='stylesheet';css.href='quiz.css?v=20261201-1';css.dataset.quiz='1';document.head.append(css)}

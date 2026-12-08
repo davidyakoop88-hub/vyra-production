@@ -1,0 +1,408 @@
+// kulrace-modell.js — KULRACETS REGLER OCH FYSIK, utan DOM. Provas i tests/kulrace.test.js.
+//
+// Kulrace (David 2026-12-08): tittarna skriver !med i chatten och får en kula med sin profilbild. Kulorna tävlar
+// nedför en bana; först i mål vinner. Här ligger allt som avgör VAD som händer; kulrace.js avgör HUR det ritas.
+//
+//   BANA                     banans delar i världens koordinater (720 × 1280, samma form som en TikTok-bild).
+//   tolka(e)                 en livehändelse -> { med } | { start } | { like, antal } | { gava } | null.
+//   skapaKorning(lopp)       ett lopp att stega: { fro, antal, handelser } -> körningen.
+//   stega(k, tillSteg)       stegar fysiken fram till ett steg (fast tidssteg 1/120 s).
+//   laggTill(k, h)           en like eller gåva mitt i loppet. Kommer den till ett steg som redan räknats spolas
+//                            körningen tillbaka till närmaste sparpunkt och räknas om.
+//   placeringar(k)           kulornas index i placeringsordning: i mål först (efter målsteg), sedan efter hur långt
+//                            ner på banan de kommit.
+//   korHelt(lopp)            hela loppet till mål, för proven och förhandsbilden.
+//
+// SAMMA LOPP I VARJE OBS-KÄLLA. Ingen Math.random: slumpen fröas ur loppets anmälningar (vem, i vilken ordning, när
+// anmälan öppnade), och fysiken stegas med ett fast tidssteg. Samma anmälningar och samma likes/gåvor på samma steg
+// ger alltså exakt samma lopp och samma vinnare oavsett bildfrekvens — ritningen interpolerar mellan två steg.
+// Händelserna läggs på steget (tidsstämpel − loppets start) + LATENS, så att de nästan alltid kommer fram innan
+// någon källa hunnit räkna förbi steget; kommer en ändå sent spolas den källan tillbaka och räknar om.
+//
+// INGEN KULA FASTNAR. Vakten: en kula som rört sig mindre än VAKT_PX på VAKT_STEG steg (1,5 s) får en knuff uppåt och
+// åt sidan. Har den fått tre knuffar utan att komma längre ner flyttas den till nästa räddningspunkt nedanför sig.
+// Hamnar en kula utanför banan (eller får ett ogiltigt tal) flyttas den också dit. Ett tak (MAX_STEG) avslutar ett lopp
+// som ändå inte gått i mål — provet kräver att taket aldrig behövs.
+//
+// GÅVOR ÄR ALDRIG ETT KRAV. Alla som skriver !med är med. En like ger den som likar en liten fartknuff och en gåva en
+// raketknuff — bara om tittaren redan har en kula i loppet. Se kommentaren i quiz.js om TikToks LIVE-regler.
+(function (root) {
+  'use strict';
+
+  const B = 720, H = 1280;
+  const HZ = 120, DT = 1 / HZ, STEG_MS = 1000 / HZ;
+  const R = 15;                       // kulans radie
+  const T = 5;                        // skenornas halva tjocklek
+  const G = 1200;                     // tyngdkraft, enheter/s²
+  const DRAG = 0.75;                  // luftmotstånd per sekund: ger jämn fart på ramperna
+  const MAXFART = 1250;               // < (R + T) * HZ, så att en kula aldrig tunnlar genom en skena
+  const MAX_KULOR = 50;
+  const GRIND_STEG = 30;              // grinden i startfållan öppnas efter 0,25 s
+  const VAKT_STEG = 180, VAKT_PX = 6; // 1,5 s, 6 enheter
+  const FRAMSTEG_STEG = 10 * HZ;       // andra vakten: ingen framgång nedåt på 10 s (en kula som slås fram och tillbaka)
+  const MAX_STEG = 150 * HZ;          // tak: 150 s
+  const EFTER_VINNARE_STEG = 20 * HZ; // loppet stängs 20 s efter vinnaren; de som är kvar placeras efter hur långt de kommit
+  const LATENS_STEG = 60;             // händelser läggs 0,5 s efter sin tidsstämpel
+  const SPAR_VAR = 120;               // sparpunkt varje sekund
+  const LIKE_KNUFF = 200, LIKE_VILA = 36;       // fartknuff och väntetid (0,3 s) per kula
+  const RAKET_KRAFT = 2600, RAKET_STEG = 66, RAKET_VILA = 360; // raketen: 0,55 s dragkraft, en per 3 s och kula
+
+  // ---------- banan ----------
+  // Hindren i ordning uppifrån och ner. Varje del har ett namn som ritningen och proven använder.
+  const BANA = (() => {
+    const linjer = [];   // [x1, y1, x2, y2, slag]
+    const L = (x1, y1, x2, y2, slag) => linjer.push([x1, y1, x2, y2, slag || 'skena']);
+    // Ramen.
+    L(20, 96, 20, 1252, 'vagg'); L(700, 96, 700, 1252, 'vagg');
+    // 1. Tratten: två väggar ner mot en hals som bara släpper igenom två–tre kulor i bredd.
+    L(26, 216, 312, 372); L(694, 216, 408, 372);
+    // Trattens undersidor: sluter trattkroppen, så att kulor som kvarnen slungar uppåt studsar tillbaka ner i stället
+    // för att fastna i hörnen ovanför studsplattorna.
+    L(312, 372, 40, 440, 'tratt'); L(408, 372, 680, 440, 'tratt');
+    // 2. Första rampen, åt vänster. Slutar före vänsterväggen.
+    L(694, 556, 176, 620);
+    // 3. Delningen: en mittstolpe. Kulor som har fart flyger förbi den in i den snabba schakten till vänster (ett fritt
+    //    fall med en snurrdörr), resten landar i den säkra, långa vägen till höger (två ramper i sicksack).
+    L(118, 660, 118, 884, 'stolpe');
+    L(126, 704, 624, 772);              // säker väg, ramp 1 åt höger
+    L(700, 812, 182, 884);              // säker väg, ramp 2 åt vänster
+    // 4. Hopprampen: samlar båda vägarna och slutar i en uppvikt kant. Kulor med fart flyger in i studsfältet.
+    L(26, 912, 470, 984); L(470, 984, 504, 982);
+    // 5. Upploppet: lång ramp åt vänster mot målet. Under den samlas kulorna som gått i mål.
+    L(700, 1118, 60, 1186);
+    L(26, 1250, 694, 1250, 'golv');
+    const studs = [                      // studsplattor: [x, y, r]
+      [168, 474, 22], [552, 474, 22],    // vid första snurran
+      [380, 790, 16],                    // mitt på den säkra vägens första ramp
+      [520, 1080, 14],                   // i studsfältet, ovanför upploppet
+    ];
+    // Inga piggar över ramperna: en kula som rullar under en pigg kan få en annan kula kilad ovanpå sig (uppmätt).
+    const piggar = [                     // fasta piggar i studsfältet: [x, y, r]
+      [560, 1004, 7], [640, 1004, 7], [600, 1046, 7], [676, 1046, 7], [470, 1030, 7]
+    ];
+    // Snurror: [x, y, halv längd, varvfart rad/s, antal armar, namn]. Kinematiska — de vrids av klockan, aldrig av kulorna.
+    const snurror = [
+      [360, 440, 64, 2.4, 2, 'kvarn'],     // under trattens hals: bryter köer och slungar kulor åt sidorna
+      [70, 806, 30, -1.3, 4, 'snurrdorr'], // i den snabba schakten: släpper igenom eller slår tillbaka
+      [300, 1100, 30, 3.2, 4, 'slutkvarn'] // på upploppet, sista chansen att byta plats
+    ];
+    const grind = [26, 206, 694, 206];
+    const mal = { x: 120, yMin: 1080, yMax: 1250 };     // målet: lodrät linje på upploppet
+    const fallan = { x1: 40, x2: 680, y1: 104, y2: 196 }; // startfållan
+    // Räddningspunkter: fri luft ovanför en del av banan, uppifrån och ner. En kula som fastnat flyttas till den första
+    // punkten nedanför sig.
+    const raddning = [[360, 505], [430, 590], [380, 690], [560, 790], [300, 850], [240, 940], [640, 1060], [420, 1120], [200, 1140]];
+    const delar = [
+      { namn: 'Startfållan', y: 150 }, { namn: 'Tratten', y: 300 }, { namn: 'Kvarnen', y: 440 },
+      { namn: 'Delningen', y: 650 }, { namn: 'Hoppet', y: 950 }, { namn: 'Studsfältet', y: 1040 }, { namn: 'Upploppet', y: 1140 }
+    ];
+    return Object.freeze({ B, H, linjer, studs, piggar, snurror, grind, mal, fallan, raddning, delar });
+  })();
+
+  // ---------- frö och slump (samma som ordjakten.js och quiz.js) ----------
+  function fro(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function slump(f) { let a = f >>> 0; const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r.lage = () => a; r.satt = v => { a = v >>> 0; }; return r; }
+
+  // ---------- chatten ----------
+  const norm = s => String(s == null ? '' : s).normalize('NFC').trim();
+  const typAv = e => String((e && (e.type || e.event)) || '').toLowerCase().replace(/[\s_-]/g, '');
+  // Chattradens text. På chat/chatcommand bär `name` kommentaren (tiktok-bridge/normalizer.js), annars avsändaren.
+  const chattText = e => norm(e.comment != null && e.comment !== '' ? e.comment : e.text != null && e.text !== '' ? e.text : e.name);
+  function tolka(e) {
+    if (!e || typeof e !== 'object') return null;
+    const typ = typAv(e);
+    if (typ === 'chat' || typ === 'chatcommand' || typ === 'comment') {
+      const t = chattText(e).toLocaleLowerCase('sv-SE');
+      if (/^!\s*(med|join)(\s|$)/.test(t)) return { med: true };
+      if (/^!\s*kulrace(\s|$)/.test(t)) return (e.isModerator || e.isHost) ? { start: true } : { med: true };
+      return null;
+    }
+    if (typ === 'like' || typ === 'likes') return { like: true, antal: Math.max(1, Math.min(100, Math.floor(Number(e.count || e.likeCount || 1)) || 1)) };
+    if (typ === 'gift') return { gava: true };
+    return null;
+  }
+  // Tittarens nycklar: userId när det finns, annars handtaget. En like kan sakna userId fast chattraden hade det, så
+  // båda sparas för deltagaren och en händelse matchar på vilken som helst av dem.
+  function nycklar(e) {
+    const ut = [];
+    if (e && e.userId != null && String(e.userId)) ut.push('id:' + String(e.userId).slice(0, 64));
+    const u = e && (e.username || e.uniqueId);
+    if (u) ut.push('u:' + String(u).toLocaleLowerCase('sv-SE').slice(0, 64));
+    return ut;
+  }
+
+  // ---------- startfållan ----------
+  // Fållan har fasta platser: tre rader om arton. Den nedersta raden fylls först, och ordningen inom varje rad blandas
+  // med anmälans frö. En kula behåller alltså sin plats medan fler anmäler sig, och startar loppet där den stod.
+  const PER_RAD = 18, RADER = 3;
+  function startplatser(antal, f) {
+    const r = slump((f ^ 0x9e3779b9) >>> 0), F = BANA.fallan, steg = 2 * R + 3, x0 = (F.x1 + F.x2) / 2 - (PER_RAD * steg) / 2 + steg / 2;
+    const ut = [];
+    for (let rad = 0; rad < RADER && ut.length < antal; rad++) {
+      const kol = Array.from({ length: PER_RAD }, (_, i) => i);
+      for (let i = kol.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [kol[i], kol[j]] = [kol[j], kol[i]]; }
+      for (const c of kol) ut.push([x0 + c * steg + (r() - 0.5) * 2, F.y2 - R - 1 - rad * (2 * R + 2)]);
+    }
+    return ut.slice(0, antal);
+  }
+
+  // ---------- körningen ----------
+  function skapaKorning(lopp) {
+    const antal = Math.max(0, Math.min(MAX_KULOR, Math.floor(Number(lopp && lopp.antal) || 0)));
+    const f = (Number(lopp && lopp.fro) >>> 0) || 1;
+    const platser = startplatser(antal, (Number(lopp && lopp.platsFro) >>> 0) || f);
+    const k = {
+      fro: f, antal, steg: 0, klara: 0, slut: 0, rng: 0,
+      x: new Float64Array(antal), y: new Float64Array(antal), vx: new Float64Array(antal), vy: new Float64Array(antal),
+      vinkel: new Float64Array(antal), klar: new Int32Array(antal), malSteg: new Int32Array(antal),
+      ax: new Float64Array(antal), ay: new Float64Array(antal), as: new Int32Array(antal), knuffar: new Int32Array(antal), knuffY: new Float64Array(antal), bast: new Float64Array(antal), bastSteg: new Int32Array(antal),
+      likeVid: new Int32Array(antal).fill(-1e9), raketVid: new Int32Array(antal).fill(-1e9), raketTill: new Int32Array(antal),
+      studsVid: new Int32Array(BANA.studs.length).fill(-1e9),
+      snurrFas: snurrFaser(f),
+      raknat: { knuffar: 0, raddningar: 0, tak: 0 }, vinnarSteg: 0, stangd: 0, stang: !(lopp && lopp.stang === false),
+      handelser: [], sparpunkter: [],
+    };
+    for (let i = 0; i < antal; i++) { k.x[i] = platser[i][0]; k.y[i] = platser[i][1]; k.ax[i] = k.x[i]; k.ay[i] = k.y[i]; k.knuffY[i] = k.y[i]; k.bast[i] = k.y[i]; }
+    k.rng = slump(f).lage();
+    for (const h of (lopp && lopp.handelser) || []) laggIn(k, h);
+    spara(k);
+    return k;
+  }
+  const FALT = ['x', 'y', 'vx', 'vy', 'vinkel', 'klar', 'malSteg', 'ax', 'ay', 'as', 'knuffar', 'knuffY', 'bast', 'bastSteg', 'likeVid', 'raketVid', 'raketTill', 'studsVid'];
+  function spara(k) {
+    const p = { steg: k.steg, klara: k.klara, slut: k.slut, rng: k.rng, vinnarSteg: k.vinnarSteg, stangd: k.stangd, raknat: Object.assign({}, k.raknat) };
+    for (const n of FALT) p[n] = k[n].slice();
+    k.sparpunkter.push(p);
+  }
+  function aterstall(k, p) {
+    k.steg = p.steg; k.klara = p.klara; k.slut = p.slut; k.rng = p.rng; k.vinnarSteg = p.vinnarSteg; k.stangd = p.stangd; k.raknat = Object.assign({}, p.raknat);
+    for (const n of FALT) k[n].set(p[n]);
+  }
+  // En händelse i körningens lista, sorterad på steg (stabil: lika steg behåller ankomstordningen).
+  function laggIn(k, h) {
+    if (!h || !Number.isInteger(h.k) || h.k < 0 || h.k >= k.antal || !Number.isFinite(h.s)) return false;
+    const s = Math.max(0, Math.floor(h.s)), ny = { s, k: h.k, t: h.t === 'g' ? 'g' : 'l', n: Math.max(1, Math.min(100, Math.floor(h.n) || 1)) };
+    let i = k.handelser.length;
+    while (i > 0 && k.handelser[i - 1].s > s) i--;
+    k.handelser.splice(i, 0, ny);
+    return true;
+  }
+  // En händelse mitt i loppet. Ligger den på ett steg som redan räknats spolas körningen tillbaka.
+  function laggTill(k, h) {
+    if (k.slut && h && h.s > k.slut) return false;
+    if (!laggIn(k, h)) return false;
+    const s = Math.floor(h.s);
+    if (s < k.steg) {
+      let p = null;
+      for (let i = k.sparpunkter.length - 1; i >= 0; i--) if (k.sparpunkter[i].steg <= s) { p = k.sparpunkter[i]; k.sparpunkter.length = i + 1; break; }
+      const mal = k.steg;
+      aterstall(k, p || k.sparpunkter[0]);
+      stega(k, mal);
+    }
+    return true;
+  }
+
+  // ---------- fysiken ----------
+  // Snurrornas vinkel. Varje lopp får egna startvinklar ur sitt frö, annars kom den första kulan ur tratten till
+  // kvarnen i exakt samma läge varje lopp och slungades samma väg (uppmätt: samma vinnartid i nio lopp av tio).
+  function snurrFaser(f) { const r = slump((f ^ 0x5bd1e995) >>> 0); return BANA.snurror.map(() => r() * Math.PI * 2); }
+  function snurrVinkel(sn, steg, fas) { return (fas || 0) + sn[3] * steg * DT; }
+  // Kollision mot en kapsel (sträcka med tjocklek T). vsx/vsy är ytans fart i kontaktpunkten (snurror).
+  function motStracka(k, i, x1, y1, x2, y2, e, vsx, vsy) {
+    const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
+    let u = L > 0 ? ((k.x[i] - x1) * dx + (k.y[i] - y1) * dy) / L : 0;
+    u = u < 0 ? 0 : u > 1 ? 1 : u;
+    const px = x1 + u * dx, py = y1 + u * dy;
+    let nx = k.x[i] - px, ny = k.y[i] - py;
+    const d2 = nx * nx + ny * ny, m = R + T;
+    if (d2 >= m * m) return null;
+    let d = Math.sqrt(d2);
+    if (d < 1e-6) { nx = 0; ny = -1; d = 0; } else { nx /= d; ny /= d; }
+    k.x[i] += nx * (m - d); k.y[i] += ny * (m - d);
+    const rvx = k.vx[i] - vsx, rvy = k.vy[i] - vsy, vn = rvx * nx + rvy * ny;
+    if (vn < 0) {
+      k.vx[i] -= (1 + e) * vn * nx; k.vy[i] -= (1 + e) * vn * ny;
+      // Rullfriktion: en liten del av den tangentiella farten mot ytan försvinner.
+      const tx = rvx - vn * nx, ty = rvy - vn * ny;
+      k.vx[i] -= tx * 0.0008; k.vy[i] -= ty * 0.0008;
+    }
+    return [px, py];
+  }
+  function motCirkel(k, i, cx, cy, cr, kick) {
+    let nx = k.x[i] - cx, ny = k.y[i] - cy;
+    const d2 = nx * nx + ny * ny, m = R + cr;
+    if (d2 >= m * m) return false;
+    let d = Math.sqrt(d2);
+    if (d < 1e-6) { nx = 0; ny = -1; d = 0; } else { nx /= d; ny /= d; }
+    k.x[i] += nx * (m - d); k.y[i] += ny * (m - d);
+    const vn = k.vx[i] * nx + k.vy[i] * ny;
+    if (kick) {
+      // Studsplattan skjuter iväg kulan: minst `kick` ut från plattan, oavsett hur långsamt den kom.
+      const ut = Math.max(vn < 0 ? -vn * 0.85 : vn, kick);
+      k.vx[i] += (ut - vn) * nx; k.vy[i] += (ut - vn) * ny;
+      return true;
+    }
+    if (vn < 0) { k.vx[i] -= 1.3 * vn * nx; k.vy[i] -= 1.3 * vn * ny; }
+    return true;
+  }
+  function raddningFor(y) { for (const p of BANA.raddning) if (p[1] > y + 30) return p; return null; }
+  function radda(k, i, r) {
+    const p = raddningFor(k.y[i]) || [BANA.mal.x - 40, 1150];
+    k.x[i] = p[0] + (r() - 0.5) * 40; k.y[i] = p[1]; k.vx[i] = (r() - 0.5) * 60; k.vy[i] = 0;
+    k.ax[i] = k.x[i]; k.ay[i] = k.y[i]; k.as[i] = k.steg; k.knuffar[i] = 0; k.knuffY[i] = k.y[i];
+    k.bast[i] = framsteg(k, i); k.bastSteg[i] = k.steg;
+    k.raknat.raddningar++;
+  }
+  function iMal(k, i) {
+    k.klar[i] = 1; k.malSteg[i] = k.steg; k.klara++;
+    if (k.klara === 1) k.vinnarSteg = k.steg;
+    if (k.klara >= k.antal) k.slut = k.steg;
+  }
+  // Knuffens riktning: framåt i den riktning kulan rullar, lite nedåt. Banan går i sicksack med nästan vågräta ramper,
+  // så framåt är vågrätt. Längs farten hade varit fel: en kula som studsar uppåt hade knuffats upp i luften.
+  function riktning(k, i) {
+    if (k.vx[i] > 30 || k.vx[i] < -30) { const s = k.vx[i] > 0 ? 1 : -1; return [s * 0.97, 0.243]; }
+    return [0, 1];
+  }
+  function tillampa(k, h) {
+    const i = h.k;
+    if (k.klar[i]) return;
+    const [ux, uy] = riktning(k, i);
+    if (h.t === 'g') {
+      if (k.steg - k.raketVid[i] < RAKET_VILA) return;
+      k.raketVid[i] = k.steg; k.raketTill[i] = k.steg + RAKET_STEG;
+      return;
+    }
+    if (k.steg - k.likeVid[i] < LIKE_VILA) return;
+    k.likeVid[i] = k.steg;
+    const knuff = LIKE_KNUFF + Math.min(10, h.n) * 8;
+    k.vx[i] += ux * knuff; k.vy[i] += uy * knuff;
+  }
+  function ettSteg(k) {
+    const n = k.antal, r = slump(0); r.satt(k.rng);
+    // Händelser på just det här steget.
+    for (const h of k.handelser) { if (h.s > k.steg) break; if (h.s === k.steg) tillampa(k, h); }
+    const grind = k.steg < GRIND_STEG, drag = 1 - DRAG * DT;
+    for (let i = 0; i < n; i++) {
+      if (k.klar[i]) continue;
+      k.vy[i] += G * DT;
+      if (k.raketTill[i] > k.steg) {
+        const [ux, uy] = riktning(k, i);
+        k.vx[i] += ux * RAKET_KRAFT * DT; k.vy[i] += uy * RAKET_KRAFT * DT;
+      }
+      k.vx[i] *= drag; k.vy[i] *= drag;
+      const f2 = k.vx[i] * k.vx[i] + k.vy[i] * k.vy[i];
+      if (f2 > MAXFART * MAXFART) { const s = MAXFART / Math.sqrt(f2); k.vx[i] *= s; k.vy[i] *= s; }
+      k.x[i] += k.vx[i] * DT; k.y[i] += k.vy[i] * DT;
+    }
+    // Två varv kollisioner: banan först, sedan kulorna mot varandra.
+    for (let varv = 0; varv < 2; varv++) {
+      for (let i = 0; i < n; i++) {
+        if (k.klar[i]) continue;
+        for (const l of BANA.linjer) motStracka(k, i, l[0], l[1], l[2], l[3], l[4] === 'vagg' ? 0.2 : 0.25, 0, 0);
+        if (grind) motStracka(k, i, BANA.grind[0], BANA.grind[1], BANA.grind[2], BANA.grind[3], 0.1, 0, 0);
+        for (let s = 0; s < BANA.studs.length; s++) { const b = BANA.studs[s]; if (motCirkel(k, i, b[0], b[1], b[2], 560)) k.studsVid[s] = k.steg; }
+        for (const p of BANA.piggar) motCirkel(k, i, p[0], p[1], p[2], 0);
+        for (const sn of BANA.snurror) {
+          const v = snurrVinkel(sn, k.steg, k.snurrFas[BANA.snurror.indexOf(sn)]);
+          for (let a = 0; a < sn[4] / 2; a++) {
+            const vk = v + a * Math.PI / (sn[4] / 2), c = Math.cos(vk) * sn[2], s = Math.sin(vk) * sn[2];
+            const x1 = sn[0] - c, y1 = sn[1] - s, x2 = sn[0] + c, y2 = sn[1] + s;
+            // Ytans fart i den närmaste punkten: ω × (p − navet).
+            const dx = x2 - x1, dy = y2 - y1;
+            let u = ((k.x[i] - x1) * dx + (k.y[i] - y1) * dy) / (dx * dx + dy * dy);
+            u = u < 0 ? 0 : u > 1 ? 1 : u;
+            const px = x1 + u * dx - sn[0], py = y1 + u * dy - sn[1];
+            motStracka(k, i, x1, y1, x2, y2, 0.45, -sn[3] * py, sn[3] * px);
+          }
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        if (k.klar[i]) continue;
+        for (let j = i + 1; j < n; j++) {
+          if (k.klar[j]) continue;
+          const dx = k.x[j] - k.x[i]; if (dx > 2 * R || dx < -2 * R) continue;
+          const dy = k.y[j] - k.y[i]; if (dy > 2 * R || dy < -2 * R) continue;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= 4 * R * R) continue;
+          let d = Math.sqrt(d2), nx, ny;
+          if (d < 1e-6) { nx = 1; ny = 0; d = 0; } else { nx = dx / d; ny = dy / d; }
+          const o = (2 * R - d) / 2;
+          k.x[i] -= nx * o; k.y[i] -= ny * o; k.x[j] += nx * o; k.y[j] += ny * o;
+          const rv = (k.vx[j] - k.vx[i]) * nx + (k.vy[j] - k.vy[i]) * ny;
+          if (rv < 0) { const jmp = -(1 + 0.25) * rv / 2; k.vx[i] -= jmp * nx; k.vy[i] -= jmp * ny; k.vx[j] += jmp * nx; k.vy[j] += jmp * ny; }
+        }
+      }
+    }
+    // Rullningen (för ritningen), målet, vakten och räddningen.
+    for (let i = 0; i < n; i++) {
+      if (k.klar[i]) continue;
+      k.vinkel[i] += k.vx[i] * DT / R;
+      if (!(Number.isFinite(k.x[i]) && Number.isFinite(k.y[i]) && Number.isFinite(k.vx[i]) && Number.isFinite(k.vy[i]))
+        || k.x[i] < 0 || k.x[i] > B || k.y[i] < 60 && k.steg > GRIND_STEG * 4 || k.y[i] > H) { radda(k, i, r); continue; }
+      if (k.x[i] < BANA.mal.x && k.y[i] > BANA.mal.yMin) { iMal(k, i); continue; }
+      // Andra vakten: en kula som rör sig men aldrig kommer längre (en kvarn som slår den tillbaka gång på gång).
+      const fs = framsteg(k, i);
+      if (fs > k.bast[i] + 20) { k.bast[i] = fs; k.bastSteg[i] = k.steg; }
+      else if (k.steg - k.bastSteg[i] > FRAMSTEG_STEG) { radda(k, i, r); continue; }
+      const dx = k.x[i] - k.ax[i], dy = k.y[i] - k.ay[i];
+      if (dx * dx + dy * dy > VAKT_PX * VAKT_PX) { k.ax[i] = k.x[i]; k.ay[i] = k.y[i]; k.as[i] = k.steg; }
+      else if (k.steg - k.as[i] > VAKT_STEG && k.steg > GRIND_STEG) {
+        if (k.y[i] > k.knuffY[i] + 40) { k.knuffar[i] = 0; k.knuffY[i] = k.y[i]; }
+        k.knuffar[i]++; k.raknat.knuffar++;
+        if (k.knuffar[i] > 3) radda(k, i, r);
+        else { k.vx[i] = (r() < 0.5 ? -1 : 1) * (220 + r() * 160); k.vy[i] = -260 - r() * 160; k.ax[i] = k.x[i]; k.ay[i] = k.y[i]; k.as[i] = k.steg; }
+      }
+    }
+    k.rng = r.lage();
+    k.steg++;
+    // Stängningen: 20 s efter vinnaren placeras de som är kvar efter hur långt de kommit, så att ett lopp med många
+    // kulor inte drar ut. Taket gör samma sak om ingen alls gått i mål — provet kräver att det aldrig händer.
+    const stang = k.stang && k.klara > 0 && k.steg >= k.vinnarSteg + EFTER_VINNARE_STEG;
+    if (!k.slut && (stang || k.steg >= MAX_STEG)) {
+      if (stang) k.stangd = k.steg; else k.raknat.tak++;
+      const kvar = []; for (let i = 0; i < n; i++) if (!k.klar[i]) kvar.push(i);
+      kvar.sort((a, b) => framsteg(k, b) - framsteg(k, a) || a - b).forEach(i => iMal(k, i));
+    }
+    if (k.steg % SPAR_VAR === 0) spara(k);
+  }
+  function stega(k, tillSteg) {
+    const mal = Math.min(Math.floor(tillSteg), MAX_STEG);
+    while (k.steg < mal && !(k.slut && k.steg > k.slut)) ettSteg(k);
+    return k;
+  }
+  // Hur långt ner på banan en kula kommit. Banan går nedåt hela vägen; på upploppet räknas också sträckan mot målet.
+  function framsteg(k, i) {
+    if (k.y[i] > BANA.mal.yMin - 40) return 2000 + (BANA.B - k.x[i]);
+    return k.y[i];
+  }
+  function placeringar(k) {
+    const idx = Array.from({ length: k.antal }, (_, i) => i);
+    return idx.sort((a, b) => {
+      if (k.klar[a] && k.klar[b]) return k.malSteg[a] - k.malSteg[b] || a - b;
+      if (k.klar[a] !== k.klar[b]) return k.klar[b] - k.klar[a];
+      return framsteg(k, b) - framsteg(k, a) || a - b;
+    });
+  }
+  // Målordningen: i mål, i den ordning de kom. Två kulor på samma steg: den som kommit längst förbi linjen först.
+  function malordning(k) { return placeringar(k).filter(i => k.klar[i]); }
+  function korHelt(lopp) {
+    const k = skapaKorning(lopp);
+    stega(k, MAX_STEG);
+    return { korning: k, ordning: malordning(k), slutSteg: k.slut, stangd: k.stangd, knuffar: k.raknat.knuffar, raddningar: k.raknat.raddningar, tak: k.raknat.tak };
+  }
+  // Loppets frö ur anmälningarna: vem (nycklarna), i vilken ordning, och när anmälan öppnade.
+  function loppFro(t0, deltagare) { return fro('kulrace#' + Math.floor(Number(t0) || 0) + '#' + (deltagare || []).map(d => d && d.id).join('|')); }
+  // Fållans frö: bara när anmälan öppnade, så att platserna står still medan fler anmäler sig.
+  function platsFro(t0) { return fro('kulrace-plats#' + Math.floor(Number(t0) || 0)); }
+  // Steget en händelse med tidsstämpeln `at` läggs på, för ett lopp som startade `start`.
+  function stegFor(start, at) { return Math.max(0, Math.floor((at - start) / STEG_MS)) + LATENS_STEG; }
+
+  const api = Object.freeze({
+    BANA, B, H, R, HZ, DT, STEG_MS, MAX_KULOR, MAX_STEG, EFTER_VINNARE_STEG, GRIND_STEG, LATENS_STEG, VAKT_STEG, VAKT_PX, RAKET_STEG,
+    fro, slump, tolka, nycklar, chattText, startplatser, skapaKorning, stega, laggTill, placeringar, malordning, framsteg,
+    korHelt, loppFro, platsFro, stegFor, PER_RAD, RADER, snurrVinkel, snurrFaser,
+  });
+  root.VyraKulraceModell = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
