@@ -311,6 +311,30 @@ test('tolka i spelmotorn: en gåvoserie, likes, följ, delning och chatt', () =>
   assert.equal(S.sakerBild('javascript:alert(1)'), '');
 });
 
+test('hjältens jabb och raka slag är inspelade rörelser: en ruta per 1/60 s över hela slaget, kontakten på modellens träffsteg', () => {
+  const kod = fs.readFileSync(path.join(ROOT, 'arenan.js'), 'utf8');
+  const block = /\/\/ <rorelser>[\s\S]*?\/\/ <\/rorelser>/.exec(kod);
+  assert.ok(block, 'blocket <rorelser> saknas i arenan.js');
+  const R = new Function(block[0] + '\n; return { RORELSE_NYCKLAR, RORELSE_HZ, RORELSER };')();
+  assert.equal(R.RORELSE_HZ, 60);
+  assert.deepEqual(Object.keys(R.RORELSER).sort(), ['jabb', 'rak'], 'rundsparken är handgjord: ingen inspelning av en rundspark finns');
+  for (const S of M.SLAG.filter(s => s.namn !== 'spark')) {
+    const r = R.RORELSER[S.namn];
+    assert.ok(r, S.namn + ' saknar inspelning');
+    assert.equal(r.rutor.length, Math.round(S.langd / M.HZ * 60) + 1, S.namn + ': en ruta per 1/60 s över slagets längd');
+    for (const ruta of r.rutor) {
+      assert.equal(ruta.length, R.RORELSE_NYCKLAR.length);
+      assert.ok(ruta.every(Number.isFinite), S.namn + ': bara ändliga vinklar');
+    }
+    // Ingen led hoppar mer än 0,6 rad mellan två rutor (1/60 s): en vinkel som slår runt ±π skulle synas som ett ryck.
+    for (let i = 1; i < r.rutor.length; i++) for (let k = 0; k < R.RORELSE_NYCKLAR.length; k++) if (!r.vakt.includes(R.RORELSE_NYCKLAR[k]))
+      assert.ok(Math.abs(r.rutor[i][k] - r.rutor[i - 1][k]) < 0.6, `${S.namn}: ${R.RORELSE_NYCKLAR[k]} hoppar i ruta ${i}`);
+    const kontakt = r.rutor[S.traff * 2], N = R.RORELSE_NYCKLAR.indexOf.bind(R.RORELSE_NYCKLAR);
+    if (S.namn === 'jabb') assert.ok(kontakt[N('eL')] > -0.6 && r.vakt.includes('eR'), 'jabben: vänster arm nästan rak i kontakten, bakre handen kvar i garden');
+    if (S.namn === 'rak') assert.ok(kontakt[N('eR')] > -0.6, 'raka slaget: höger arm nästan rak i kontakten');
+  }
+});
+
 test('figurerna: fem MakeHuman-modeller med skelettet som poserna styr, små nog för OBS', () => {
   const kod = fs.readFileSync(path.join(ROOT, 'arenan.js'), 'utf8');
   const fil = JSON.parse(/const MODELLFIL = (\{[^}]*\})/.exec(kod)[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"'));
