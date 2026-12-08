@@ -206,8 +206,11 @@
   // Ett slags kurva: upp till 1 vid `traff`, kvar en stund, sedan tillbaka till 0 vid `slut` (sekunder).
   const kurva = (t, traff, slut) => t < traff ? utIn(t / traff) : t < traff + 0.06 ? 1 : 1 - ease((t - traff - 0.06) / Math.max(0.05, slut - traff - 0.06));
   function vakt(t, fas, djup) {
-    const b = Math.sin(t * 3.1 + fas) * 0.018;
-    return { hy: 0.9 + b - (djup || 0), lean: 0.1, tw: 0.08, hd: -0.06, sLx: -0.95, sLz: 0.2, eL: -1.95, sRx: -0.7, sRz: -0.22, eR: -2.15, hLx: -0.32, hLz: 0.1, kL: 0.5, hRx: 0.22, hRz: -0.1, kR: 0.42 };
+    // En boxares vakt står aldrig still: små studsar på fotbladen, vikten som vandrar mellan benen och händer som rör sig.
+    const f = t * 4.4 + fas, studs = Math.sin(f) * 0.016, vikt = Math.sin(f * 0.5), hand = Math.sin(f * 0.5 + 1.1);
+    return { hy: 0.9 + studs - (djup || 0), lean: 0.1 + 0.025 * Math.sin(f * 0.5 + 0.6), tw: 0.08 + 0.06 * vikt, sz: 0.035 * vikt, hd: -0.06 - 0.02 * vikt,
+      sLx: -0.95 + 0.09 * hand, sLz: 0.2, eL: -1.95 + 0.07 * hand, sRx: -0.7 - 0.08 * hand, sRz: -0.22, eR: -2.15 - 0.06 * hand,
+      hLx: -0.32 + 0.04 * vikt, hLz: 0.1, kL: 0.5 + 0.09 * vikt + Math.abs(studs) * 2, hRx: 0.22 + 0.04 * vikt, hRz: -0.1, kR: 0.42 - 0.09 * vikt + Math.abs(studs) * 2 };
   }
   function spring(t, fart, fas, vaktArmar) {
     const f = t * fart * 2.4 + fas, s = Math.sin(f);
@@ -221,8 +224,8 @@
     if (h.till === 'ga') return spring(t, 1.3, 0, true);
     if (h.till === 'slag') {
       const S0 = M.SLAG[h.slag] || M.SLAG[0], tr = S0.traff / M.HZ, sl = S0.langd / M.HZ, k = kurva(t, tr, sl), p = vakt(t, 0);
-      if (S0.namn === 'jabb') return Object.assign(p, { sLx: -0.95 - 0.62 * k, eL: -1.95 + 1.85 * k, sLz: 0.2 - 0.12 * k, tw: 0.08 - 0.42 * k, lean: 0.1 + 0.1 * k });
-      if (S0.namn === 'rak') return Object.assign(p, { sRx: -0.7 - 0.92 * k, eR: -2.15 + 2.05 * k, sRz: -0.22 + 0.14 * k, tw: 0.08 + 0.62 * k, lean: 0.1 + 0.16 * k, hRx: 0.22 + 0.2 * k, kR: 0.42 - 0.2 * k });
+      if (S0.namn === 'jabb') return Object.assign(p, { sLx: -0.95 - 0.62 * k, eL: -1.95 + 1.85 * k, sLz: 0.2 - 0.12 * k, tw: 0.08 - 0.42 * k, lean: 0.1 + 0.14 * k, hLx: -0.32 - 0.28 * k, kL: 0.5 - 0.12 * k, hRx: 0.22 + 0.12 * k, hy: 0.9 - 0.03 * k, hd: -0.06 - 0.08 * k });
+      if (S0.namn === 'rak') return Object.assign(p, { sRx: -0.7 - 0.92 * k, eR: -2.15 + 2.05 * k, sRz: -0.22 + 0.14 * k, tw: 0.08 + 0.62 * k, lean: 0.1 + 0.2 * k, hRx: 0.22 + 0.3 * k, kR: 0.42 - 0.25 * k, hLx: -0.32 - 0.18 * k, kL: 0.5 + 0.1 * k, hy: 0.9 - 0.04 * k, sLx: -0.95 + 0.15 * k, eL: -1.95 - 0.1 * k, hd: -0.06 - 0.08 * k });
       return Object.assign(p, { hRx: 0.22 - 1.85 * k, kR: 0.42 + (k < 0.6 ? 0.9 : 0.9 - (k - 0.6) * 2.1), hRz: -0.1 - 0.35 * k, lean: 0.1 - 0.42 * k, tw: 0.08 + 0.55 * k, sLx: -0.95 + 0.5 * k, sLz: 0.2 + 0.55 * k, sRx: -0.7 + 0.75 * k, sRz: -0.22 - 0.5 * k, hy: 0.9 + 0.04 * k, kL: 0.5 - 0.15 * k });
     }
     if (h.till === 'knuffad') { const k = 1 - ease(t / 0.45); return Object.assign(vakt(t, 0), { lean: 0.1 - 0.55 * k, hd: 0.3 * k, sLx: -0.95 + 0.9 * k, sLz: 0.2 + 0.8 * k, sRx: -0.7 + 0.8 * k, sRz: -0.22 - 0.8 * k, eL: -1.95 + 1.3 * k, eR: -2.15 + 1.4 * k }); }
@@ -318,11 +321,11 @@
     huvud.shadow.camera.near = 2; huvud.shadow.camera.far = 30; huvud.shadow.bias = -0.0006; huvud.shadow.normalBias = 0.02; huvud.shadow.radius = 4;
     scene.add(huvud);
     const mot = new T.DirectionalLight(0x6f8fe0, 1.6); mot.position.set(-4, 6, -9); scene.add(mot);
-    const kagla = new T.SpotLight(0xfff0d8, 55, 24, 0.5, 0.85, 1.4); kagla.position.set(0, 10, 1.5); scene.add(kagla); scene.add(kagla.target);
+    const kagla = new T.SpotLight(0xfff0d8, 40, 24, 0.5, 0.85, 1.4); kagla.position.set(0, 10, 1.5); scene.add(kagla); scene.add(kagla.target);
 
     // Golvet och arenans markeringar.
     const yttre = R + 7;
-    const golv = new T.Mesh(halla(new T.CircleGeometry(yttre, 128)), halla(new T.MeshStandardMaterial({ map: halla(golvTextur(T, R, yttre)), roughness: 0.22, metalness: 0.35 })));
+    const golv = new T.Mesh(halla(new T.CircleGeometry(yttre, 128)), halla(new T.MeshStandardMaterial({ map: halla(golvTextur(T, R, yttre)), roughness: 0.5, metalness: 0.12 })));
     golv.rotation.x = -Math.PI / 2; golv.receiveShadow = true; scene.add(golv);
     const linje = (r, bredd, farg, opac) => {
       const m = new T.Mesh(halla(new T.RingGeometry(r - bredd / 2, r + bredd / 2, 160)), halla(new T.MeshBasicMaterial({ color: farg, transparent: true, opacity: opac, depthWrite: false, toneMapped: false })));
@@ -344,23 +347,23 @@
     // Fyra dämpade färger: bärnsten, rosé, violett och kricka. Pulserna kommer från träffarna i kampen.
     const GOLVFARG = ['#d79a4e', '#c45e80', '#7c66d8', '#38a3a0'].map(f => new T.Color(f));
     const PULSER = [];
-    const plattFarg = new T.Color();
+    const plattFarg = new T.Color(), VARM = new T.Color(0xe7c27a).multiplyScalar(0.32);
     function golvljus(tid, hx, hz) {
       for (let n = PULSER.length - 1; n >= 0; n--) if (tid - PULSER[n].t > 1.6) PULSER.splice(n, 1);
       const byte = Math.floor(tid / 3.2);
       PL.forEach((p, n) => {
         // En långsam våg utåt från mitten, och ett rutmönster som byter färg var tredje sekund.
         const vag = 0.5 + 0.5 * Math.sin(p.d * 1.05 - tid * 1.9);
-        let styrka = 0.045 + 0.13 * vag * vag;
+        let styrka = 0.03 + 0.085 * vag * vag;
         const f = GOLVFARG[(((p.i + p.j) & 1) * 2 + byte + ((p.i * 7 + p.j * 3) & 1)) % 4];
         plattFarg.copy(f).multiplyScalar(styrka);
         for (const q of PULSER) {
           const age = tid - q.t, r = age * q.fart, avst = Math.hypot(p.x - q.x, p.z - q.z);
-          const k = Math.exp(-((avst - r) * (avst - r)) / 0.35) * Math.max(0, 1 - age / 1.6) * q.styrka;
+          const k = Math.exp(-((avst - r) * (avst - r)) / 0.35) * Math.max(0, 1 - age / 1.6) * q.styrka * 0.6;
           if (k > 0.004) plattFarg.r += q.farg.r * k, plattFarg.g += q.farg.g * k, plattFarg.b += q.farg.b * k;
         }
         // Plattan under hjälten lyser varmt.
-        if (Math.abs(p.x - hx) < PLATTA * 0.5 && Math.abs(p.z - hz) < PLATTA * 0.5) plattFarg.lerp(new T.Color(0xe7c27a), 0.55).multiplyScalar(1.4);
+        if (Math.abs(p.x - hx) < PLATTA * 0.5 && Math.abs(p.z - hz) < PLATTA * 0.5) plattFarg.lerp(VARM, 0.4);
         plattor.setColorAt(n, plattFarg);
       });
       plattor.instanceColor.needsUpdate = true;
@@ -375,10 +378,14 @@
     // Pelare med en liten lampa i toppen, jämnt runt arenan.
     const pelarGeo = halla(new T.CylinderGeometry(0.035, 0.05, 2.6, 10)), pelarMat = halla(new T.MeshStandardMaterial({ color: 0x1b2130, roughness: 0.3, metalness: 0.85 }));
     const lampGeo = halla(new T.SphereGeometry(0.06, 12, 8)), lampMat = halla(new T.MeshBasicMaterial({ color: new T.Color(0xe8ecf7).multiplyScalar(1.6), toneMapped: false }));
+    const PELARE = [];
     for (let a = 0; a < 16; a++) {
       const v = (a + 0.5) / 16 * Math.PI * 2, x = Math.sin(v) * (R + 0.9), z = Math.cos(v) * (R + 0.9);
-      const p = new T.Mesh(pelarGeo, pelarMat); p.position.set(x, 1.3, z); p.castShadow = true; scene.add(p);
-      const l = new T.Mesh(lampGeo, lampMat); l.position.set(x, 2.66, z); scene.add(l);
+      const pm = halla(pelarMat.clone()), lm = halla(lampMat.clone());
+      pm.transparent = lm.transparent = true;
+      const p = new T.Mesh(pelarGeo, pm); p.position.set(x, 1.3, z); p.castShadow = true; scene.add(p);
+      const l = new T.Mesh(lampGeo, lm); l.position.set(x, 2.66, z); scene.add(l);
+      PELARE.push({ x, z, stolpe: p, lampa: l });
     }
     // Långt bort: stilla ljuspunkter i mörkret, som en publik man bara anar.
     {
@@ -396,9 +403,9 @@
     }
 
     // ---------- figurerna ----------
-    // Människor, inte dockor: hud, hår, kläder och skor, byggda på samma leder som poserna styr (höft → rygg → bröst →
-    // nacke → huvud, axel → armbåge, lår → knä). Varje sort har sin egen klädsel och kroppsbyggnad, så att man ser vem
-    // som är vem på håll: Löparen i luvtröja, Krigaren i linne, Jätten i väst med skägg och Titanen i lång rock och krona.
+    // Dockan: lederna som poserna styr (höft → rygg → bröst → nacke → huvud, axel → armbåge, lår → knä). Den ritas bara
+    // tills den riktiga figuren (MakeHuman, se "riktiga människor" nedan) har laddats, eller om den inte går att ladda;
+    // annars står den osynlig kvar och styr figurens skelett. Varje sort har egen klädsel och kroppsbyggnad även här.
     const GEO = (() => {
       const lathe = (pts, seg) => halla(new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), seg || 28));
       const cyl = (a, b, h) => halla(new T.CylinderGeometry(a, b, h, 18, 1));
@@ -437,6 +444,75 @@
       3: { troja: '#4a3866', byxor: '#1f1f27', sko: '#151417', armar: 'bar', har: 0, skagg: true, mage: true, skuldra: 1.22, arm: 1.3, ben: 1.18 },
       4: { troja: '#2c1813', byxor: '#16110f', sko: '#0e0b0a', armar: 'lang', har: 1, skagg: true, rock: true, krona: true, skuldra: 1.26, arm: 1.22, ben: 1.15 },
     };
+    // ---------- riktiga människor ----------
+    // Fem MakeHuman-figurer (CC0-tillgångar, byggda av assets/arenan/figurer/bygg-figurer.py) med skelettet
+    // "game_engine". Dockan nedan finns kvar som osynliga styrleder: varje bildruta vrids modellens ben så att de pekar
+    // som dockans lemmar, så att alla poser (vakt, slag, fall, resning) gäller oförändrade. Tills modellen laddats —
+    // eller om den inte går att ladda — syns dockan själv.
+    const MODELLFIL = { hjalte: 'hjalte', 1: 'lopare', 2: 'krigare', 3: 'jatte', 4: 'titan' };
+    // Modellens ben → dockans led, benet som anger lemmens riktning, och åt vilket håll dockans lem pekar i vila.
+    const UPP = new T.Vector3(0, 1, 0), NER = new T.Vector3(0, -1, 0);
+    const KOPPLING = [
+      ['pelvis', 'hoft', 'spine_01', UPP], ['spine_01', 'rygg', 'spine_02', UPP], ['spine_02', 'brost', 'spine_03', UPP], ['neck_01', 'nacke', 'head', UPP],
+      ['upperarm_l', 'sL', 'lowerarm_l', NER], ['lowerarm_l', 'eL', 'hand_l', NER], ['upperarm_r', 'sR', 'lowerarm_r', NER], ['lowerarm_r', 'eR', 'hand_r', NER],
+      ['thigh_l', 'hL', 'calf_l', NER], ['calf_l', 'kL', 'foot_l', NER], ['thigh_r', 'hR', 'calf_r', NER], ['calf_r', 'kR', 'foot_r', NER],
+    ];
+    const MODELL = {}, vantar = new Set();
+    let stangd = false;
+    const HAR_RE = /eyebrow|eyelash|short0|long0|ponytail|bob0|braid|afro/;
+    // Mallen förbereds en gång: materialen får rätt lägen (glTF-exporten gör allt halvgenomskinligt, vilket sorterar
+    // fel), och för varje styrt ben räknas den vridning ut som lägger lemmen längs dockans vilolem.
+    function forbered(scen) {
+      scen.updateMatrixWorld(true);
+      const ben = {};
+      scen.traverse(o => {
+        if (o.isBone) ben[o.name] = o;
+        if (!o.isMesh) return;
+        for (const m of [].concat(o.material)) {
+          const har = HAR_RE.test(m.name);
+          m.transparent = false; m.depthWrite = true; m.alphaTest = har ? 0.4 : 0.5; m.side = har ? T.DoubleSide : T.FrontSide;
+          m.metalness = 0; m.roughness = /body/.test(m.name) ? 0.58 : har ? 0.75 : 0.86;
+        }
+      });
+      const p = n => ben[n].getWorldPosition(new T.Vector3());
+      const vrid = {};
+      for (const [b, , barn, dir] of KOPPLING) {
+        if (!ben[b] || !ben[barn]) return null;
+        const d = p(barn).sub(p(b)).normalize();
+        vrid[b] = new T.Quaternion().setFromUnitVectors(d, dir).multiply(ben[b].getWorldQuaternion(new T.Quaternion()));
+      }
+      // Skalan: lårens fäste på samma höjd som dockans (0,93 över fötterna), så att alla modeller får dockans mått.
+      const skala = 0.93 / p('thigh_l').y;
+      return { scen, vrid, skala };
+    }
+    const kasta = scen => scen.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry.dispose();
+      for (const m of [].concat(o.material)) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) m[k] && m[k].dispose(); m.dispose(); }
+    });
+    const laddare = new V.GLTFLoader();
+    for (const [nyckel, fil] of Object.entries(MODELLFIL)) {
+      laddare.load('assets/arenan/figurer/' + fil + '.glb?v=1', g => {
+        if (stangd) { kasta(g.scene); return; }
+        const m = forbered(g.scene);
+        if (!m) { console.warn('[arenan] figuren ' + fil + ' saknar ben, dockan står kvar'); kasta(g.scene); return; }
+        MODELL[nyckel] = m;
+        for (const f of [...vantar]) if (f.nyckel === nyckel) { vantar.delete(f); f.kladIn(m); }
+      }, undefined, e => console.warn('[arenan] figuren ' + fil + ' kunde inte laddas, dockan står kvar', e && e.message));
+    }
+    // En kantglöd i figurens egen färg (nivåns färg hos utmanarna, guld hos hjälten): tunn i vila, stark när ett slag
+    // laddas. Den läggs till varje material som ett ljus från kanten, så att kläder och hud behåller sina texturer.
+    const kantMaterial = (m, kant) => {
+      const k = m.clone();
+      k.onBeforeCompile = s => {
+        s.uniforms.kantFarg = kant;
+        s.fragmentShader = 'uniform vec3 kantFarg;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>',
+          '#include <emissivemap_fragment>\n  float kantV = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));\n  totalEmissiveRadiance += kantFarg * (kantV * kantV * kantV);');
+      };
+      k.customProgramCacheKey = () => 'vyra-kant';
+      return k;
+    };
+
     function figur(o) {
       const K = o.hjalte ? KLADER.hjalte : KLADER[o.niva];
       const slump = S.fro('figur#' + (o.id || 0));
@@ -499,21 +575,65 @@
       const flack = new T.Mesh(GEO.skugga, new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, alphaMap: glod, depthWrite: false }));
       flack.rotation.x = -Math.PI / 2; flack.position.y = 0.012;
       mats.push(flack.material);
-      const f = { root, hoft, rygg, nacke, sL, eL, sR, eR, hL, kL, hR, kR, mats, kropp: troja, accent, accentFarg, flack, pose: Object.assign({}, POSE0), opac: 1, ljus: 0 };
+      const f = { root, hoft, rygg, brost, nacke, sL, eL, sR, eR, hL, kL, hR, kR, mats, kropp: troja, accent, accentFarg, flack, pose: Object.assign({}, POSE0), opac: 1, ljus: 0, modell: null, kant: null };
+      f.nyckel = o.hjalte ? 'hjalte' : String(o.niva);
+      const qa = new T.Quaternion(), qb = new T.Quaternion();
+      // Modellens ben följer dockans leder: världsvridningen = ledens vridning × benets vilovridning längs lemmen.
+      const driv = () => {
+        const md = f.modell;
+        md.del.position.y = f.pose.hy - POSE0.hy;
+        root.updateMatrixWorld(true);
+        for (const [b, led] of KOPPLING) {
+          const bn = md.ben[b];
+          f[led].getWorldQuaternion(qa).multiply(md.vrid[b]);
+          bn.parent.getWorldQuaternion(qb);
+          bn.quaternion.copy(qb.invert().multiply(qa));
+          bn.updateMatrixWorld(true);
+        }
+      };
       f.satt = p => {
         hoft.position.y = p.hy; root.position.y = p.ly; root.rotation.x = p.rx;
         rygg.rotation.set(p.lean * 0.55, p.tw * 0.5, p.sz); brost.rotation.set(p.lean * 0.45, p.tw * 0.5, 0); nacke.rotation.set(p.hd - p.lean * 0.6, -p.tw * 0.4, 0);
         sL.rotation.set(p.sLx, 0, p.sLz); eL.rotation.set(p.eL, 0, 0); sR.rotation.set(p.sRx, 0, p.sRz); eR.rotation.set(p.eR, 0, 0);
         hL.rotation.set(p.hLx, 0, p.hLz); kL.rotation.set(p.kL, 0, 0); hR.rotation.set(p.hRx, 0, p.hRz); kR.rotation.set(p.kR, 0, 0);
+        if (f.modell) driv();
+      };
+      f.kladIn = m => {
+        const del = V.klonaSkelett(m.scen), ben = {}, egna = [];
+        f.kant = new T.Color(0, 0, 0);
+        const kant = { value: f.kant };
+        del.traverse(x => {
+          if (x.isBone) ben[x.name] = x;
+          if (!x.isMesh) return;
+          x.material = Array.isArray(x.material) ? x.material.map(mm => kantMaterial(mm, kant)) : kantMaterial(x.material, kant);
+          for (const mm of [].concat(x.material)) { mm.userData.alfa = mm.alphaTest; egna.push(mm); }
+          x.castShadow = true; x.receiveShadow = false; x.frustumCulled = false;
+        });
+        del.scale.setScalar(m.skala);
+        // Knutna nävar: fingrarna böjs in kring sin egen tvärled en gång (poserna styr inte fingrarna).
+        const bojning = new T.Quaternion(), tvar = new T.Vector3(1, 0, 0);
+        for (const [n, b] of Object.entries(ben)) {
+          const fm = /^(index|middle|ring|pinky)_0([123])_/.exec(n), tm = /^thumb_0([23])_/.exec(n);
+          if (fm) b.quaternion.multiply(bojning.setFromAxisAngle(tvar, [1.3, 1.45, 1.1][fm[2] - 1]));
+          else if (tm) b.quaternion.multiply(bojning.setFromAxisAngle(tvar, 0.55));
+        }
+        // Dockan blir osynlig men står kvar som styrleder.
+        root.traverse(x => { if (x.isMesh) x.visible = false; });
+        root.add(del);
+        f.modell = { del, ben, vrid: m.vrid, mats: egna };
+        const a = f.opac; f.opac = -1; f.genomskinlig(a);
+        driv();
       };
       f.genomskinlig = a => {
         if (Math.abs(a - f.opac) < 0.002) return;
         f.opac = a;
         for (const m of mats) { if (m === flack.material) continue; m.transparent = a < 0.999; m.opacity = a; m.depthWrite = a > 0.5; }
+        if (f.modell) for (const m of f.modell.mats) { m.transparent = a < 0.999; m.opacity = a; m.depthWrite = a > 0.5; m.alphaTest = a < 0.999 ? Math.min(m.userData.alfa, 0.05) : m.userData.alfa; }
         f.flack.material.opacity = 0.42 * a;
       };
-      f.slapp = () => { for (const m of mats) m.dispose(); };
+      f.slapp = () => { vantar.delete(f); for (const m of mats) m.dispose(); if (f.modell) for (const m of f.modell.mats) m.dispose(); };
       f.satt(f.pose);
+      if (MODELL[f.nyckel]) f.kladIn(MODELL[f.nyckel]); else vantar.add(f);
       return f;
     }
 
@@ -630,6 +750,7 @@
 
     let B = 4, Hh = 4;
     const kamMal = new T.Vector3(0, 0.9, 0), kamPos = new T.Vector3();
+    let kamZoom = 1;
     function storlek(b, h) {
       B = b; Hh = h;
       renderer.setSize(b, h, false);
@@ -637,8 +758,9 @@
       const pr = renderer.getPixelRatio();
       bloom.resolution.set(b * pr, h * pr);
       kamera.aspect = b / h;
-      // Synfältet anpassas så att ungefär åtta meter av arenan syns på bredden, oavsett format.
-      const dist = 13.2, bredd = 8.2;
+      // Synfältet anpassas så att ungefär fem och en halv meter av striden syns på bredden, oavsett format (kameran
+      // backar själv när striden sprids, se rita).
+      const dist = 8.9, bredd = 5.5;
       kamera.fov = Math.min(52, Math.max(30, 2 * Math.atan((bredd / 2) / dist / kamera.aspect) * 180 / Math.PI));
       kamera.updateProjectionMatrix();
       pmat.uniforms.skala.value = h * pr * 0.5 / Math.tan(kamera.fov * Math.PI / 360);
@@ -649,13 +771,30 @@
     function rita(vy, dt, vid) {
       const tid = (vid % 1e7) / 1000;
       senastTid = tid;
-      // Kameran följer hjälten mjukt, med en långsam svajning som håller bilden levande.
+      // Kameran står nära och lågt, som i en film, och följer stridens mitt: hjälten och de utmanare som är nära
+      // honom. När striden sprids backar den, när den samlas går den in. Allt mjukt, med en långsam svajning.
       const hx = vy.hjalte.x, hz = vy.hjalte.z;
-      kamMal.x += (hx * 0.75 - kamMal.x) * Math.min(1, dt * 1.6);
-      kamMal.z += (hz * 0.6 - kamMal.z) * Math.min(1, dt * 1.6);
-      const sv = Math.sin(tid * 0.13) * 0.6;
-      kamPos.set(kamMal.x + sv, 10.2, kamMal.z + 8.4);
-      kamera.position.copy(kamPos); kamera.lookAt(kamMal.x, 0.7, kamMal.z + 0.7);
+      let cx = hx * 2, cz = hz * 2, vikt = 2;
+      const nara = [];
+      for (const u of vy.utmanare) {
+        if (u.till === 'in' || u.till === 'bort' || u.till === 'dod' || Math.hypot(u.x - hx, u.z - hz) > 3.4) continue;
+        cx += u.x; cz += u.z; vikt++; nara.push(u);
+      }
+      cx /= vikt; cz /= vikt;
+      let sprid = Math.hypot(hx - cx, hz - cz);
+      for (const u of nara) sprid = Math.max(sprid, Math.hypot(u.x - cx, u.z - cz) + 0.35 * M.NIVAER[u.niva].storlek);
+      const kd = Math.min(1, dt * 2.2);
+      kamMal.x += (cx - kamMal.x) * kd; kamMal.z += (cz - kamMal.z) * kd;
+      kamZoom += (Math.max(1, Math.min(1.45, 0.86 + sprid * 0.24)) - kamZoom) * Math.min(1, dt * 1.4);
+      const sv = Math.sin(tid * 0.13) * 0.35;
+      kamPos.set(kamMal.x + (0.7 + sv) * kamZoom, 3.5 * kamZoom, kamMal.z + 5.6 * kamZoom);
+      kamera.position.copy(kamPos); kamera.lookAt(kamMal.x, 0.95, kamMal.z);
+      // Pelarna mellan kameran och striden tonas bort, så att de aldrig skymmer figurerna.
+      for (const p of PELARE) {
+        const d = Math.hypot(p.x - kamPos.x, p.z - kamPos.z), a = Math.max(0, Math.min(1, (d - Math.hypot(kamMal.x - kamPos.x, kamMal.z - kamPos.z) * 0.8) / 1.2));
+        p.stolpe.visible = p.lampa.visible = a > 0.02;
+        p.stolpe.material.opacity = p.lampa.material.opacity = a;
+      }
       kagla.position.set(hx * 0.6, 10, hz * 0.6 + 1.5); kagla.target.position.set(hx, 0, hz);
 
       // Hjälten.
@@ -663,11 +802,29 @@
       const mal = hjaltePose(vy.hjalte);
       for (const n of NYCKLAR) { const v = mal[n] == null ? POSE0[n] : mal[n]; hjalte.pose[n] += (v - hjalte.pose[n]) * k; }
       hjalte.satt(hjalte.pose);
-      hjalte.root.position.x = hx; hjalte.root.position.z = hz; hjalte.root.rotation.y = vy.hjalte.rikt;
-      hjalte.flack.position.set(hx, 0.008, hz);
+      // Slagen ska landa: kampen räknar räckvidd mellan kropparnas mitt, så här tar hjälten ett utfallssteg mot den han
+      // slår, lagom långt för att näven (eller foten) ska nå kroppen i träffögonblicket, och glider sedan tillbaka.
+      let ux = 0, uz = 0;
+      if (vy.hjalte.till === 'slag') {
+        const S0 = M.SLAG[vy.hjalte.slag] || M.SLAG[0], vx = Math.sin(vy.hjalte.rikt), vz = Math.cos(vy.hjalte.rikt);
+        let bast = null, bd = 1e9;
+        for (const u of vy.utmanare) {
+          if (u.till === 'in' || u.till === 'dod' || u.till === 'bort') continue;
+          const dx = u.x - hx, dz = u.z - hz, d = Math.hypot(dx, dz);
+          if (d < 2.6 && dx * vx + dz * vz > d * 0.5 && d < bd) { bd = d; bast = u; }
+        }
+        if (bast) {
+          const rack = S0.namn === 'spark' ? 0.9 : 0.64, yta = bd - 0.2 * M.NIVAER[bast.niva].storlek;
+          const steg = Math.max(0, Math.min(0.6, yta - rack)) * kurva(vy.hjalte.t, S0.traff / M.HZ, S0.langd / M.HZ);
+          ux = (bast.x - hx) / bd * steg; uz = (bast.z - hz) / bd * steg;
+        }
+      }
+      hjalte.root.position.x = hx + ux; hjalte.root.position.z = hz + uz; hjalte.root.rotation.y = vy.hjalte.rikt;
+      hjalte.flack.position.set(hx + ux, 0.008, hz + uz);
       // Träffad: en kort rodnad i kroppen.
       const rod = vy.hjalte.traffad >= 0 ? Math.max(0, 1 - vy.hjalte.traffad / 0.25) : 0;
       hjalte.kropp.emissive.setRGB(0.55 * rod, 0.12 * rod, 0.08 * rod);
+      if (hjalte.kant) hjalte.kant.setRGB(0.16 + 0.9 * rod, 0.12 + 0.12 * rod, 0.06 + 0.08 * rod);
       livSpar.position.set(hx, 0.01, hz);
       satLiv(vy.hjalte.till === 'fall' ? 0 : Math.max(0, Math.min(1, vy.hjalte.hp / vy.maxHp)));
       if (livBage) livBage.position.set(hx, 0.012, hz);
@@ -683,13 +840,27 @@
         // Ur golvet: ingen utjämning, figuren ska stiga exakt med porten.
         if (u.till === 'in') f.pose.ly = p.ly;
         f.satt(f.pose);
-        f.root.position.x = u.x; f.root.position.z = u.z; f.root.rotation.y = u.rikt;
-        f.flack.position.set(u.x, 0.008, u.z); f.flack.scale.setScalar(M.NIVAER[u.niva].storlek);
+        // Samma sak åt andra hållet: när utmanaren laddar backar den en aning, när slaget går tar den steget in mot
+        // hjälten så att slaget når honom.
+        let ox = 0, oz = 0;
+        if (u.till === 'traff') {
+          // Träffad: kroppen viker bakåt, bort från hjälten, och fjädrar tillbaka.
+          const dx = u.x - hx, dz = u.z - hz, d = Math.hypot(dx, dz) || 1, steg = 0.2 * (1 - ease(u.t / 0.3)) * utIn(u.t / 0.05);
+          ox = dx / d * steg; oz = dz / d * steg;
+        } else if (u.till === 'aterhamt' || u.till === 'laddar') {
+          const N = M.NIVAER[u.niva], dx = hx - u.x, dz = hz - u.z, d = Math.hypot(dx, dz) || 1;
+          const steg = u.till === 'laddar' ? -0.12 * N.storlek * utIn(u.t / (N.laddning / M.HZ))
+            : Math.max(0, Math.min(0.8 * N.storlek, d - 0.2 - 0.62 * N.storlek * 0.92)) * utIn(u.t / 0.1) * (1 - ease((u.t - 0.08) / 0.4));
+          ox = dx / d * steg; oz = dz / d * steg;
+        }
+        f.root.position.x = u.x + ox; f.root.position.z = u.z + oz; f.root.rotation.y = u.rikt;
+        f.flack.position.set(u.x + ox, 0.008, u.z + oz); f.flack.scale.setScalar(M.NIVAER[u.niva].storlek);
         const a = u.till === 'dod' ? 1 - ease((u.t - 0.75) / 0.7) : u.till === 'bort' ? 1 - ease(u.t / 0.9) : u.till === 'in' ? ease(u.t / 0.35) : 1;
         f.genomskinlig(a);
         // Laddar ett slag: accenten glöder upp, och vid döden flammar den en sista gång.
         const ladd = u.till === 'laddar' ? ease(u.t / (M.NIVAER[u.niva].laddning / M.HZ)) : 0, dod = u.till === 'dod' ? Math.max(0, 1 - u.t / 0.4) : 0;
         f.accent.color.copy(f.accentFarg).multiplyScalar(1.05 + 2.4 * ladd + 3 * dod);
+        if (f.kant) f.kant.copy(f.accentFarg).multiplyScalar(0.3 + 1.6 * ladd + 2.2 * dod);
       }
       for (const f of [...FIG.values()]) if (!synliga.has(f.id)) slappFigur(f);
 
@@ -713,7 +884,7 @@
         if (p.damm) {
           ppos[i * 3] += p.vx * dt; ppos[i * 3 + 1] += p.vy * dt; ppos[i * 3 + 2] += p.vz * dt;
           if (ppos[i * 3 + 1] > 5) ppos[i * 3 + 1] = 0;
-          palfa[i] = 0.35 * Math.min(1, ppos[i * 3 + 1]) * Math.min(1, 5 - ppos[i * 3 + 1]); pstor[i] = p.s;
+          palfa[i] = 0.16 * Math.min(1, ppos[i * 3 + 1]) * Math.min(1, 5 - ppos[i * 3 + 1]); pstor[i] = p.s * 0.6;
           pfarg[i * 3] = p.r; pfarg[i * 3 + 1] = p.gr; pfarg[i * 3 + 2] = p.b;
           continue;
         }
@@ -729,7 +900,7 @@
         f.liv -= dt;
         const g = 1 - Math.max(0, f.liv / f.max), a = Math.max(0, f.liv / f.max);
         if (f.typ === 'ring') { const r = f.stor * (0.2 + 0.8 * utIn(g)); f.m.scale.set(r, r, 1); f.m.material.opacity = a * 0.85; }
-        else { f.m.scale.set(f.stor * (1 - 0.3 * g), 3.6, f.stor * (1 - 0.3 * g)); f.m.position.y = 1.8; f.m.material.opacity = Math.sin(Math.PI * Math.min(1, g * 1.4)) * 0.42; }
+        else { f.m.scale.set(f.stor * (1 - 0.3 * g), 3.6, f.stor * (1 - 0.3 * g)); f.m.position.y = 1.8; f.m.material.opacity = Math.sin(Math.PI * Math.min(1, g * 1.4)) * 0.24; }
       }
       golvljus(tid, hx, hz);
       komp.render(dt);
@@ -741,6 +912,8 @@
       return [(proj.x + 1) / 2 * B, (1 - proj.y) / 2 * Hh];
     }
     function slapp() {
+      stangd = true;
+      for (const m of Object.values(MODELL)) kasta(m.scen);
       for (const f of [...FIG.values()]) slappFigur(f);
       hjalte.slapp();
       for (const f of FORMER) f.m.material.dispose();

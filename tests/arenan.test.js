@@ -265,3 +265,27 @@ test('tolka i spelmotorn: en gåvoserie, likes, följ, delning och chatt', () =>
   assert.equal(S.tolka({ type: 'okand' }), null);
   assert.equal(S.sakerBild('javascript:alert(1)'), '');
 });
+
+test('figurerna: fem MakeHuman-modeller med skelettet som poserna styr, små nog för OBS', () => {
+  const kod = fs.readFileSync(path.join(ROOT, 'arenan.js'), 'utf8');
+  const fil = JSON.parse(/const MODELLFIL = (\{[^}]*\})/.exec(kod)[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"'));
+  const styrda = [...kod.matchAll(/\['(\w+)', '(?:hoft|rygg|brost|nacke|sL|eL|sR|eR|hL|kL|hR|kR)', '(\w+)'/g)].flatMap(m => [m[1], m[2]]);
+  assert.deepEqual(Object.keys(fil).sort(), ['1', '2', '3', '4', 'hjalte']);
+  assert.equal(styrda.length, 24, 'tolv styrda ben, var och en med sitt riktningsben');
+  let total = 0;
+  for (const namn of Object.values(fil)) {
+    const p = path.join(ROOT, 'assets/arenan/figurer', namn + '.glb');
+    assert.ok(fs.existsSync(p), namn + '.glb saknas');
+    const b = fs.readFileSync(p);
+    total += b.length;
+    assert.equal(b.readUInt32LE(0), 0x46546c67, namn + ' är ingen GLB');
+    assert.ok(b.length < 2 * 1024 * 1024, namn + ' är över 2 MB');
+    const json = JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString('utf8'));
+    const noder = new Set(json.nodes.map(n => n.name));
+    for (const ben of styrda) assert.ok(noder.has(ben), namn + ' saknar benet ' + ben);
+    assert.equal((json.skins || []).length > 0, true, namn + ' saknar skelett');
+    // Hår och ögonfransar behöver alfa: inga texturer får ha blivit JPEG.
+    assert.ok((json.images || []).every(i => i.mimeType === 'image/webp'), namn + ': alla texturer ska vara WEBP');
+  }
+  assert.ok(total < 8 * 1024 * 1024, 'alla figurer tillsammans ska under 8 MB, är ' + total);
+});

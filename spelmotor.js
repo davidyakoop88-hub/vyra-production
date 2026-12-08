@@ -79,7 +79,7 @@
     if (threeLofte) return threeLofte;
     threeLofte = new Promise((klar, fel) => {
       const s = document.createElement('script');
-      s.src = 'three-spel.min.js?v=0.187.0-1';
+      s.src = 'three-spel.min.js?v=0.187.0-2';
       s.async = true;
       s.onload = () => window.VyraThree ? klar(window.VyraThree) : fel(new Error('three-spel.min.js gav inget VyraThree'));
       s.onerror = () => { threeLofte = null; fel(new Error('Kunde inte ladda three-spel.min.js')); };
