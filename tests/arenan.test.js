@@ -499,3 +499,48 @@ test('vakten: varje figur rör sig på sitt eget sätt och samma rörelse kommer
     assert.ok(sum / n > 0.02, 'figur med fas ' + f + ' upprepar sig');
   }
 });
+
+test('träffen: kroppen fjädrar led för led, olika varje gång, och är borta efter en dryg sekund', () => {
+  const kod = fs.readFileSync(path.join(ROOT, 'arenan.js'), 'utf8');
+  const fn = namn => { const i = kod.indexOf('  function ' + namn + '('); assert.ok(i > 0, namn + ' saknas'); const j = kod.indexOf('\n  }\n', i); return kod.slice(i, j + 4); };
+  const konst = namn => kod.match(new RegExp('  const ' + namn + ' = [^\n]*'))[0];
+  const typ = kod.match(/  const TRAFF_TYP = \{[\s\S]*?\n  \};/)[0];
+  const { fjader, traffLager, traffSteg, traffa } = new Function(konst('POSE0') + '\n' + konst('frakt') + '\n' + typ + '\n' +
+    fn('fjader') + fn('traffLager') + fn('traffSteg') + fn('traffa') + '\nreturn { fjader, traffLager, traffSteg, traffa };')();
+  // Fjädern: tyst före stöten, toppen 1, över målet tillbaka och sedan i vila.
+  assert.equal(fjader(-0.1, 13, 0.5), 0);
+  let topp = 0, minst = 0; for (let t = 0; t < 1; t += 0.002) { const v = fjader(t, 13, 0.5); topp = Math.max(topp, v); minst = Math.min(minst, v); }
+  assert.ok(Math.abs(topp - 1) < 0.01 && minst < -0.05, 'toppen 1 och ett svar förbi utgångsläget');
+  assert.ok(Math.abs(fjader(1.0, 13, 0.5)) < 0.02);
+  // Riktningen: rakt bakåt bort från slaget ger fram = 1, åt figurens höger sida = 1.
+  const r = 0.7, f = {};
+  traffa(f, 'rak', -Math.sin(r), -Math.cos(r), r, 1, 1);
+  assert.ok(Math.abs(f.rk.fram - 1) < 1e-9 && Math.abs(f.rk.sida) < 1e-9);
+  const g = {}; traffa(g, 'spark', -Math.cos(r), Math.sin(r), r, 1, 1);
+  assert.ok(Math.abs(g.rk.sida - 1) < 1e-9 && Math.abs(g.rk.fram) < 1e-9);
+  // Lederna följer inte samma kurva: huvudet når sin topp efter bålen, och bålen fjädrar förbi garden innan den vilar.
+  const bas = { lean: 0.1, hd: -0.06, sLz: 0.2, sRz: -0.22, eL: -1.95, eR: -2.15, sLx: -0.95, sRx: -0.7, kL: 0.5, kR: 0.42, hy: 0.9, tw: 0, sz: 0 };
+  const lager = (rk, t) => traffLager(Object.assign({}, bas), Object.assign({}, rk, { t }));
+  let tBal = 0, tHuv = 0, mB = 0, mH = 0, framat = false;
+  for (let t = 0; t < 1.2; t += 1 / 120) {
+    const p = lager(f.rk, t), b = bas.lean - p.lean, h = p.hd - bas.hd;
+    if (b > mB) { mB = b; tBal = t; } if (h > mH) { mH = h; tHuv = t; }
+    if (b < -0.02) framat = true;
+  }
+  assert.ok(mB > 0.2 && mH > 0.25, 'kroppen viker bakåt och huvudet slår bakåt');
+  assert.ok(tHuv > tBal, 'huvudet släpar efter bålen');
+  assert.ok(framat, 'bålen fjädrar förbi garden');
+  assert.deepEqual(lager(f.rk, 1.25), bas, 'efter 1,2 s finns inget kvar av träffen');
+  // Två träffar i rad på samma figur ser inte likadana ut, och en Titan rör sig mindre än en Krigare.
+  const f1 = f.rk; traffa(f, 'rak', -Math.sin(r), -Math.cos(r), r, 1, 1);
+  const skill = Object.keys(bas).reduce((s, n) => s + Math.abs(lager(f1, 0.12)[n] - lager(f.rk, 0.12)[n]), 0);
+  assert.ok(skill > 0.05, 'två träffar blev identiska');
+  const tung = {}; traffa(tung, 'rak', -Math.sin(r), -Math.cos(r), r, 1, 2.05);
+  let mT = 0; for (let t = 0; t < 1.2; t += 1 / 120) mT = Math.max(mT, bas.lean - lager(tung.rk, t).lean);
+  assert.ok(mT < mB * 0.7, 'Titanen viker lika mycket som en Krigare');
+  // Steget bort från slaget börjar från stillastående (ingen kropp som rycks iväg i första bildrutan) och återtas.
+  assert.ok(traffSteg(Object.assign({}, f.rk, { t: 1 / 60 }), 0.17) < 0.01);
+  let s = 0; for (let t = 0; t < 1.2; t += 1 / 120) s = Math.max(s, traffSteg(Object.assign({}, f.rk, { t }), 0.17));
+  assert.ok(s > 0.08 && s < 0.25);
+  assert.equal(traffSteg(Object.assign({}, f.rk, { t: 1.3 }), 0.17), 0);
+});

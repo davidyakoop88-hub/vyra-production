@@ -232,6 +232,54 @@
     for (const n in mal) p[n] = n in VAKT_MEDEL && p[n] != null ? p[n] + mal[n] - VAKT_MEDEL[n] : mal[n];
     return p;
   }
+  // En dämpad fjäders svar på en stöt (t sekunder efter stöten, w rad/s, dämpning z < 1), skalat så att toppen är 1:
+  // upp, över målet tillbaka åt andra hållet och in i vila. 0 före stöten.
+  function fjader(t, w, z) {
+    if (t <= 0) return 0;
+    const r = Math.sqrt(1 - z * z), wd = w * r, tp = Math.atan2(r, z) / wd;
+    return Math.exp(-z * w * (t - tp)) * Math.sin(wd * t) / Math.sin(wd * tp);
+  }
+  // Träffreaktionen, ett lager ovanpå vad figuren än gör (gard, laddning, slag, fall). CMU-samlingen har inga
+  // inspelade träffar, så reaktionen räknas som en kropp av fjädrar i stället för en kurva som alla leder följer i takt
+  // (det var den som såg ut som en robot): bålen viker först, huvudet slår efter en bråkdel senare, längre och snabbare,
+  // och studsar tillbaka förbi utgångsläget, garden slås upp och armarna kommer tillbaka sist, knäna sviktar. Allt åt
+  // det håll stöten går (fram = bakåt bort från slaget, sida = åt figurens höger), tyngre figurer rör sig mindre och
+  // långsammare, och varje träff får sin egen styrka per led (`fro`), så att två träffar aldrig ser likadana ut.
+  // r: { t, fram, sida, styrka, slag, fro, massa }. Lagret är tomt efter 1,2 s.
+  const TRAFF_TYP = {   // bål, huvud, armar, knän, vridning
+    jabb: [0.35, 1, 0.45, 0.35, -0.12], rak: [1, 1, 1, 1, 0.25], spark: [0.75, 0.55, 0.8, 1.2, -0.3], hugg: [1.25, 0.9, 1.2, 1.5, 0.1],
+  };
+  function traffLager(p, r) {
+    if (!r || r.t > 1.2) return p;
+    const W = 1 / Math.sqrt(r.massa), a = r.styrka / Math.pow(r.massa, 0.8), T = TRAFF_TYP[r.slag] || TRAFF_TYP.rak;
+    const v = k => 0.75 + 0.5 * frakt(r.fro * (0.618 + 0.137 * k) + 0.29 * k);
+    const bal = a * T[0] * v(0) * fjader(r.t, 13 * W, 0.5), huv = a * T[1] * v(1) * fjader(r.t - 0.03, 18 * W, 0.33);
+    const arm = a * T[2] * v(2) * fjader(r.t - 0.035, 9 * W, 0.42), kna = a * T[3] * v(3) * fjader(r.t - 0.05, 10 * W, 0.6);
+    const fr = r.fram, si = r.sida, vr = T[4] * (0.6 + 0.8 * frakt(r.fro * 0.83));
+    const val = (n, d) => { p[n] = (p[n] == null ? POSE0[n] : p[n]) + d; };
+    val('lean', -0.42 * bal * fr); val('sz', 0.45 * bal * si); val('tw', (vr * fr - 0.3 * si) * bal);
+    val('hd', 0.5 * huv * fr); val('hy', -0.05 * kna);
+    val('sLz', 0.55 * arm); val('sRz', -0.55 * arm); val('eL', 1.0 * arm); val('eR', 1.1 * arm);
+    val('sLx', 0.35 * arm * (1 + 0.6 * si)); val('sRx', 0.35 * arm * (1 - 0.6 * si));
+    val('kL', 0.2 * kna * (1 + 0.5 * si)); val('kR', 0.2 * kna * (1 - 0.5 * si));
+    return p;
+  }
+  // Hur långt kroppen förs bort av stöten (meter, i stötens riktning). Benen tar upp stöten: farten byggs upp från
+  // noll (t² e^(−wt), toppen efter 0,2 s för en vanlig figur), annars rycks hela kroppen iväg i 3–4 m/s i första
+  // bildrutan. Fötterna står kvar eller tar ett steg (fotlåsningen), och avståndet återtas på knappt en sekund.
+  function traffSteg(r, bak) {
+    if (!r || r.t > 1.2) return 0;
+    const w = 10 / Math.sqrt(r.massa), x = r.t * w / 2;
+    return bak * r.styrka / Math.pow(r.massa, 0.8) * x * x * Math.exp(2 - r.t * w);
+  }
+  // Ny träff på figuren f: stöten D (världen, dit kroppen knuffas) i figurens egen ram, figuren vänd åt `rikt`.
+  function traffa(f, slag, Dx, Dz, rikt, styrka, massa) {
+    const d = Math.hypot(Dx, Dz) || 1;
+    f.traffNr = (f.traffNr || 0) + 1;
+    f.rk = { t: 0, slag, styrka, massa, Dx: Dx / d, Dz: Dz / d,
+      fram: -(Dx * Math.sin(rikt) + Dz * Math.cos(rikt)) / d, sida: (-Dx * Math.cos(rikt) + Dz * Math.sin(rikt)) / d,
+      fro: f.traffNr * 1.37 + (f.fro || 0) };
+  }
   // Fyra inspelade vakter (blocket <rorelser>: `vakt`–`vakt4`, två boxare). Med en enda kort vakt i samma takt stod en
   // grupp utmanare som kloner och samma studs gick igen var 0,8:e sekund. Nu blandar varje figur två av dem, med en vikt
   // som glider fram och tillbaka på 15–25 s, i sin egen takt (±12 %): rörelsen upprepar sig aldrig och två figurer rör
@@ -393,6 +441,17 @@
     for (let k = 0; k < N.length; k++) p[N[k]] = r[i][k] + (r[j][k] - r[i][k]) * a;
     return p;
   }
+  // Fallet ur garden. Inspelningen (90_18) börjar stående med armarna nere, så en figur som fälls i garden rätade först
+  // på sig och släppte händerna innan den föll. Nu ligger gardens avvikelse från inspelningens första ruta kvar ovanpå
+  // fallet och tonas bort under den första halva sekunden: händerna är kvar vid ansiktet och knäna böjda när kroppen
+  // börjar falla, och garden faller ihop i stället för att resa sig.
+  function fallUrGard(t, fas) {
+    const p = rorelse('fall', t);
+    if (t >= 0.5) return p;
+    const b = 1 - ease(t / 0.5), g = vakt(t, fas), s = rorelse('fall', 0);
+    for (const n of RORELSE_NYCKLAR) p[n] += (g[n] - s[n]) * b;
+    return p;
+  }
   // gard (0–1): hur nära striden är. Hjälten tar upp händerna först när en utmanare är på väg mot honom.
   function hjaltePose(h, naraMal, gard) {
     const t = h.t;
@@ -426,12 +485,13 @@
       return avvik(vakt(t, 0), { sLx: -0.95 - 0.55 * k, eL: -1.95 - 0.4 * k, sLz: 0.2 + 0.12 * k, sRx: -0.7 - 0.75 * k, eR: -2.15 - 0.25 * k, sRz: -0.22 - 0.12 * k,
         hd: -0.06 - 0.2 * k, lean: 0.1 + 0.12 * k - 0.12 * stot, hy: 0.9 - 0.05 * k, kL: 0.5 + 0.1 * k, kR: 0.42 + 0.12 * k });
     }
-    if (h.till === 'knuffad') { const k = 1 - ease(t / 0.45); return avvik(vakt(t, 0), { lean: 0.1 - 0.55 * k, hd: 0.3 * k, sLx: -0.95 + 0.9 * k, sLz: 0.2 + 0.8 * k, sRx: -0.7 + 0.8 * k, sRz: -0.22 - 0.8 * k, eL: -1.95 + 1.3 * k, eR: -2.15 + 1.4 * k }); }
+    // Knuffad av Titanen: modellen skjuter hjälten bakåt; kroppens reaktion är träfflagret (traffLager).
+    if (h.till === 'knuffad') return vakt(t, 0);
     if (h.till === 'seger') { const k = utIn(t / 0.35), b = Math.sin(t * 5) * 0.03 * k; return avvik(vakt(t, 0), { hy: 0.94 + b, lean: -0.06 * k, hd: -0.22 * k, sRx: -0.7 - 2.25 * k, sRz: -0.22 + 0.1 * k, eR: -2.15 + 1.75 * k, sLx: -0.95 + 0.85 * k, eL: -1.95 + 1.6 * k, sLz: 0.2, hLx: -0.32 + 0.2 * k, kL: 0.5 - 0.35 * k, hRx: 0.22 - 0.12 * k, kR: 0.42 - 0.3 * k }); }
     // Fallet och att resa sig är inspelningar (blocket <rorelser>: `fall`, `res`): fötterna sveps undan och kroppen
     // faller bakåt på rygg, ligger, och reser sig via sittande och huk. Uppresningen tar längre tid än spelets 1,5 s, så
     // den börjar RES_FORE sekunder före fallets slut, medan hjälten ännu räknas som fallen.
-    if (h.till === 'fall') return t > M.FALL_STEG / M.HZ - RES_FORE ? resPose(t - (M.FALL_STEG / M.HZ - RES_FORE)) : rorelse('fall', t);
+    if (h.till === 'fall') return t > M.FALL_STEG / M.HZ - RES_FORE ? resPose(t - (M.FALL_STEG / M.HZ - RES_FORE)) : fallUrGard(t, 0);
     if (h.till === 'res') return resPose(RES_FORE + t);
     if (h.till === 'vila') return bland(lugn(t, 0), vakt(t, 0), gard);
     return vakt(t, 0);
@@ -453,12 +513,7 @@
     if (u.till === 'ga') return vakt(t, fas);
     if (u.till === 'laddar') {
       const k = utIn(t / (N.laddning / M.HZ));
-      // Träffad mitt i laddningen (raka slaget eller sparken): ett kort ryck åt slagets håll ovanpå laddningen.
-      if (u.ryckt >= 0 && u.ryckt < 0.3) {
-        const p = utmanarePose(Object.assign({}, u, { till: 'laddar', ryckt: 1e9 }), reakt), r = utmanarePose(Object.assign({}, u, { till: 'traff', t: u.ryckt }), reakt), a = 0.6;
-        for (const n of NYCKLAR) if (r[n] != null) p[n] = (p[n] == null ? POSE0[n] : p[n]) + (r[n] - (p[n] == null ? POSE0[n] : p[n])) * a;
-        return p;
-      }
+      // (Träffad mitt i laddningen: rycket är träfflagret ovanpå, se traffLager.)
       // Jätten och Titanen lyfter båda händerna över huvudet som en vedhuggare (inspelningen `hugg`): laddningen spelar
       // lyftet fram till toppen, där de står när slaget går.
       if (N.niva >= 3) { const H = RORELSER.hugg; return bland(vakt(t, fas), rorelse('hugg', ease(Math.min(1, t / (N.laddning / M.HZ))) * H.topp / RORELSE_HZ), utIn(k / 0.35)); }
@@ -484,15 +539,11 @@
       const p = bland(ladda(vakt(t, fas), 1), rorelse('rak', ruta / RORELSE_HZ), utIn(t / 0.04));
       return bland(p, vakt(t, fas), ease((t - 0.1 - efter) / 0.35));
     }
-    if (u.till === 'traff') {
-      // Reaktionen börjar i träffens bildruta och går åt samma håll som slaget.
-      const k = (1 - ease(t / 0.3)) * utIn(t / 0.05);
-      if (reakt === 'spark') return avvik(vakt(t, fas), { sz: 0.5 * k, tw: -0.35 * k, lean: 0.1 + 0.08 * k, hd: 0.2 * k, hy: 0.9 - 0.05 * k, sLz: 0.2 + 0.7 * k, sRz: -0.22 - 0.3 * k, eL: -1.95 + 1.0 * k, eR: -2.15 + 0.6 * k, kL: 0.5 + 0.2 * k, kR: 0.42 + 0.25 * k });
-      if (reakt === 'jabb') return avvik(vakt(t, fas), { hd: 0.55 * k, lean: 0.1 - 0.22 * k, sLz: 0.2 + 0.25 * k, sRz: -0.22 - 0.25 * k, eL: -1.95 + 0.5 * k, eR: -2.15 + 0.5 * k });
-      return avvik(vakt(t, fas), { lean: 0.1 - 0.5 * k, hd: 0.45 * k, tw: 0.08 + 0.25 * k, sLz: 0.2 + 0.6 * k, sRz: -0.22 - 0.6 * k, eL: -1.95 + 1.2 * k, eR: -2.15 + 1.3 * k, hy: 0.9 - 0.05 * k });
-    }
+    // Träffad: garden är grunden, själva reaktionen är träfflagret ovanpå (traffLager), som fortsätter fjädra när
+    // modellen redan släppt figuren tillbaka till 'ga' efter TRAFF_STEG.
+    if (u.till === 'traff') return vakt(t, fas);
     // Döden: samma inspelade fall bakåt som hjältens, bort från hjälten som utmanaren vänder sig mot.
-    if (u.till === 'dod') return rorelse('fall', t);
+    if (u.till === 'dod') return fallUrGard(t, fas);
     if (u.till === 'jubel' || u.till === 'bort') { const k = utIn(t / 0.3), b = Math.sin(t * 7 + fas); return avvik(vakt(t, fas), { hy: 0.93 + 0.04 * Math.max(0, b), lean: -0.08, hd: -0.25, sLx: -2.7 * k + 0.25 * b, sLz: 0.3, eL: -0.35, sRx: -2.7 * k - 0.25 * b, sRz: -0.3, eR: -0.35, kL: 0.2, kR: 0.2 }); }
     return vakt(t, fas);
   }
@@ -849,13 +900,22 @@
           const nere = aktiv && fv.y < 0.05 * s;
           if (!nere) { st.las = false; st.slappt = false; }
           else if (!st.las && !st.slappt) { st.las = true; st.x = st.w > 0.01 ? st.tx : fv.x; st.z = st.w > 0.01 ? st.tz : fv.z; }
-          if (st.las && Math.hypot(st.x - fv.x, st.z - fv.z) > 0.26 * s) { st.las = false; st.slappt = true; }
-          st.w += ((st.las ? 1 : 0) - st.w) * (1 - Math.exp(-dt / (st.las ? 0.03 : 0.08)));
-          if (!aktiv) st.w = 0;
+          // Benet når inte längre (kroppen knuffad, ett steg in i slaget): foten tar ett steg. Den lyfts i en båge från
+          // där den stod till där rörelsen vill ha den på 0,2 s och låses där igen. Förut släpptes foten bara, och
+          // eftersom den aldrig lämnade golvet gled den med kroppen tills inspelningen råkade lyfta den.
+          if (st.las && Math.hypot(st.x - fv.x, st.z - fv.z) > 0.26 * s) { st.las = false; st.slappt = true; st.sx = st.x; st.sz = st.z; st.sp = 0; }
+          const steg = st.slappt && nere;
+          if (steg) {
+            st.sp = Math.min(1, st.sp + dt / 0.2);
+            const e = ease(st.sp);
+            st.x = st.sx + (fv.x - st.sx) * e; st.z = st.sz + (fv.z - st.sz) * e;
+          }
+          st.w += ((st.las || steg ? 1 : 0) - st.w) * (1 - Math.exp(-dt / (st.las || steg ? 0.03 : 0.08)));
+          // (Utan låsning tonas foten ut på 80 ms som vid ett lyft, så att fallets början inte rycker benen.)
           if (st.w < 0.01) { st.w = 0; continue; }
           st.tx = fv.x + (st.x - fv.x) * st.w; st.tz = fv.z + (st.z - fv.z) * st.w;
-          // Släppt för att benet inte når: foten lyfts i en båge medan den flyttar, ett steg och inte en glidning.
-          const lyft = st.slappt ? 0.4 * st.w * (1 - st.w) * s : 0;
+          const lyft = steg ? 0.09 * Math.sin(Math.PI * st.sp) * s : 0;
+          if (steg && st.sp >= 1) { st.slappt = false; st.las = true; }
           // Målet och höftleden i höftens ram (där benets vinklar gäller, i dockans mått).
           mi.copy(lar.parent.matrixWorld).invert();
           tv.set(st.tx, fv.y + lyft, st.tz).applyMatrix4(mi);
@@ -1180,8 +1240,21 @@
       // fötterna under garden.
       const riktH = vand(hjalte, H.rikt, dt);
       const gH = forflyttning(hjalte, hx, hz, riktH, 1, dt, !naraMal, H.till === 'ga' || H.till === 'vila');
-      const utH = medGang(hjalte.pose, gH);
+      // Träffad (och inte i garden): samma fjädrande träfflager som utmanarna, stöten bort från den som slog. Förut
+      // syntes träffen bara som en rodnad, kroppen stod orörd. Titanens knuff är en tyngre stöt av samma slag.
+      const trH = vy.hjalte.traffad;
+      if (trH >= 0 && trH < (hjalte.sistaTraffad == null ? 1e9 : hjalte.sistaTraffad) - 1e-6 && H.till !== 'block') {
+        let av = null, ad = 1e9;
+        for (const u of vy.utmanare) { const d = Math.hypot(u.x - hx, u.z - hz); if (u.till === 'aterhamt' && d < ad) { ad = d; av = u; } }
+        const Dx = av ? hx - av.x : -Math.sin(H.rikt), Dz = av ? hz - av.z : -Math.cos(H.rikt), niva = av ? av.niva : 1;
+        traffa(hjalte, niva >= 3 ? 'hugg' : 'rak', Dx, Dz, hjalte.root.rotation.y, 0.75 + 0.25 * M.NIVAER[niva].skada, 1);
+      }
+      hjalte.sistaTraffad = trH;
+      if (hjalte.rk) hjalte.rk.t += dt;
+      const utH = traffLager(medGang(hjalte.pose, gH), H.till === 'block' ? null : hjalte.rk);
       hjalte.satt(utH, true);
+      const sH = hjalte.rk && H.till !== 'knuffad' ? traffSteg(hjalte.rk, 0.18) : 0;
+      if (sH) { ux += hjalte.rk.Dx * sH; uz += hjalte.rk.Dz * sH; }
       hjalte.root.position.set(hx + ux, hjalte.root.position.y, hz + uz); hjalte.root.rotation.y = riktH + utH.vr + gH.vrid;
       if (S0 && S0.namn === 'spark' && H.t >= 0.07 && H.t <= tr + 0.2) {
         hjalte.root.updateMatrixWorld(true);
@@ -1191,7 +1264,7 @@
       } else hjalte.lasD.multiplyScalar(1 - daempa(dt, 14));
       hjalte.root.position.x += hjalte.lasD.x; hjalte.root.position.z += hjalte.lasD.z;
       hjalte.flack.position.set(hjalte.root.position.x, 0.008, hjalte.root.position.z);
-      hjalte.fotlas(dt, H.till !== 'fall' && H.till !== 'res');
+      hjalte.fotlas(dt, (H.till !== 'fall' || H.t < 0.7) && H.till !== 'res');
       hjalte.root.updateMatrixWorld(true);
       // Träffad: en kort rodnad i kroppen.
       const rod = vy.hjalte.traffad >= 0 ? Math.max(0, 1 - vy.hjalte.traffad / 0.25) : 0, gard = H.till === 'block' ? Math.max(0, 1 - H.t / 0.18) : 0;
@@ -1206,44 +1279,52 @@
       for (const u of vy.utmanare) {
         const f = figurFor(u);
         synliga.add(u.id);
-        const kk = 1 - Math.exp(-dt * (u.till === 'aterhamt' || u.till === 'traff' || u.ryckt < 0.3 ? 26 : 12));
-        // Ett nytt ryck syns som att tiden sedan rycket börjar om från noll.
+        const kk = 1 - Math.exp(-dt * (u.till === 'aterhamt' ? 26 : 12));
+        if (f.fro == null) f.fro = u.id * 0.7071;
+        // Ett nytt ryck syns som att tiden sedan rycket börjar om från noll; en ny träff i samma vacklande som att
+        // tiden i 'traff' börjar om.
         const nyttRyck = u.ryckt < (f.sistaRyck == null ? 1e9 : f.sistaRyck);
         f.sistaRyck = u.ryckt;
-        if ((u.till === 'traff' && f.sistaTill !== 'traff') || nyttRyck) {
-          // Samma träffhändelse som skadan: slaget hjälten slår just nu avgör hur och åt vilket håll kroppen viker.
+        const nyTraff = u.till === 'traff' && (f.sistaTill !== 'traff' || u.t < f.sistaT);
+        const dodsslag = u.till === 'dod' && f.sistaTill !== 'dod' && f.sistaTill != null;
+        if (nyTraff || nyttRyck || dodsslag) {
+          // Samma träffhändelse som skadan: slaget hjälten slår just nu avgör hur och åt vilket håll kroppen viker. Raka
+          // slag knuffar rakt bort från hjälten, sparken sveper åt hjältens vänstra sida.
           f.reakt = H.till === 'slag' ? (M.SLAG[H.slag] || M.SLAG[0]).namn : 'rak';
-          f.reaktX = Math.cos(H.rikt); f.reaktZ = -Math.sin(H.rikt);   // hjältens vänstra sida: dit sparken sveper
+          const dx = u.x - hx, dz = u.z - hz, d = Math.hypot(dx, dz) || 1, sv = f.reakt === 'spark' ? 0.8 : 0;
+          const Dx = dx / d * (1 - 0.4 * sv / 0.8) + Math.cos(H.rikt) * sv, Dz = dz / d * (1 - 0.4 * sv / 0.8) - Math.sin(H.rikt) * sv;
+          traffa(f, f.reakt, Dx, Dz, u.rikt, (f.reakt === 'jabb' ? 0.8 : 1) * (nyttRyck && !nyTraff ? 0.7 : 1) * (dodsslag ? 1.15 : 1), M.NIVAER[u.niva].storlek);
         }
-        f.sistaTill = u.till;
+        if (f.rk) f.rk.t += dt;
+        f.sistaTill = u.till; f.sistaT = u.t;
         const p = utmanarePose(u, f.reakt);
-        // Armarna följer träffens knyck lugnare än kroppen: en Jätte som träffas med händerna över huvudet sänker dem på
-        // en kvarts sekund i stället för att de faller ner i garden på tre bildrutor.
-        const kArm = u.till === 'traff' ? 1 - Math.exp(-dt * 10) : kk;
-        for (const n of NYCKLAR) { const v = p[n] == null ? POSE0[n] : p[n]; f.pose[n] += (v - f.pose[n]) * (ARM.includes(n) ? kArm : kk); }
+        for (const n of NYCKLAR) { const v = p[n] == null ? POSE0[n] : p[n]; f.pose[n] += (v - f.pose[n]) * kk; }
         // Ur golvet: ingen utjämning, figuren ska stiga exakt med porten.
         if (u.till === 'in') f.pose.ly = p.ly;
         // Gången: den som anfaller springer med hela kroppen, den som väntar på sin tur flyttar fötterna i garden.
         const riktU = vand(f, u.rikt, dt);
         const gU = forflyttning(f, u.x, u.z, riktU, M.NIVAER[u.niva].storlek, dt, !!u.anfall, u.till === 'ga');
-        f.satt(medGang(f.pose, gU), true);
-        // Samma sak åt andra hållet: när utmanaren laddar backar den en aning, när slaget går tar den steget in mot
-        // hjälten så att slaget når honom.
+        // Träfflagret läggs på efter utjämningen, så att fjädrarnas snabba knyck syns som de räknas.
+        f.satt(traffLager(medGang(f.pose, gU), f.rk), true);
+        // Träffad: kroppen förs bort i stötens riktning och tar sig tillbaka (fötterna står kvar tills benet inte når,
+        // då tas ett steg). Samma sak åt andra hållet: när utmanaren laddar backar den en aning, när slaget går tar den
+        // steget in mot hjälten så att slaget når honom.
         let ox = 0, oz = 0;
-        if (u.till === 'traff') {
-          // Träffad: kroppen viker bakåt, bort från hjälten, och fjädrar tillbaka.
-          const dx = u.x - hx, dz = u.z - hz, d = Math.hypot(dx, dz) || 1, steg = (1 - ease(u.t / 0.3)) * utIn(u.t / 0.05);
-          const bak = f.reakt === 'jabb' ? 0.12 : f.reakt === 'spark' ? 0.18 : 0.24, sida = f.reakt === 'spark' ? 0.22 : 0;
-          ox = (dx / d * bak + (f.reaktX || 0) * sida) * steg; oz = (dz / d * bak + (f.reaktZ || 0) * sida) * steg;
-        } else if (u.till === 'aterhamt' || u.till === 'laddar') {
+        if (f.rk) {
+          const s = traffSteg(f.rk, f.rk.slag === 'jabb' ? 0.08 : 0.17);
+          ox = f.rk.Dx * s; oz = f.rk.Dz * s;
+        }
+        if (u.till === 'aterhamt' || u.till === 'laddar') {
           const N = M.NIVAER[u.niva], dx = hx - u.x, dz = hz - u.z, d = Math.hypot(dx, dz) || 1;
           const steg = u.till === 'laddar' ? -0.12 * N.storlek * utIn(u.t / (N.laddning / M.HZ))
             : Math.max(0, Math.min(0.8 * N.storlek, d - 0.2 - 0.62 * N.storlek * 0.92)) * ease(u.t / 0.1) * (1 - ease((u.t - 0.12) / 0.45));
-          ox = dx / d * steg; oz = dz / d * steg;
+          ox += dx / d * steg; oz += dz / d * steg;
         }
         f.root.position.x = u.x + ox; f.root.position.z = u.z + oz; f.root.rotation.y = riktU + gU.vrid;
         f.flack.position.set(u.x + ox, 0.008, u.z + oz); f.flack.scale.setScalar(M.NIVAER[u.niva].storlek);
-        f.fotlas(dt, u.till !== 'in' && u.till !== 'dod' && u.till !== 'bort');
+        // I fallet står fötterna kvar där de stod tills inspelningen lyfter dem (benen viker sig under kroppen i stället för
+        // att glida iväg längs golvet); när kroppen väl ligger släpps de.
+        f.fotlas(dt, u.till !== 'in' && u.till !== 'bort' && (u.till !== 'dod' || u.t < 0.7));
         const a = u.till === 'dod' ? 1 - ease((u.t - 0.75) / 0.7) : u.till === 'bort' ? 1 - ease(u.t / 0.9) : u.till === 'in' ? ease(u.t / 0.35) : 1;
         f.genomskinlig(a);
         // Laddar ett slag: accenten glöder upp, och vid döden flammar den en sista gång.
