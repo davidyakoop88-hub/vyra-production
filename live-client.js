@@ -367,6 +367,28 @@ function visaGavostreak(e){
   dispatchEvent(new CustomEvent('vyra-gava-tidig',{detail:{...e,type:'gift',streakTidig:true}}));
 }
 window.VyraGavoStreak={visad:streakVisad,FARSKT_MS:STREAK_FARSKT_MS};
+// EN HÄNDELSE, EN GÅNG — OAVSETT VÄG (2026-12-09). Grinden ovan räknar på TRANSPORTENS id: Redis-id:t
+// på molnströmmen, det lokala löpnumret på appens väg. Samma gåva har därför två olika id när den
+// kommer båda vägarna — först direkt från VYRA Desktop (lokal ström), sedan några sekunder senare
+// via molnet. Den LOGISKA identiteten är eventKey: appen stämplar den (tiktok-service.js eventKey),
+// speglar händelsen till molnet med id = eventKey (local-server.js speglaTillMolnet), och molnet bär
+// det id:t orört ut i strömmen. Lokalt: eventKey. Från molnet: id. Samma sträng.
+//
+// Händelser utan eventKey från appen speglas med sitt lokala löpnummer som id, så även där möts de.
+//
+// 120 s, SAMMA FÖNSTER SOM APPENS EGEN SPÄRR (local-server.js seenEvents). Molnkopian kommer sekunder
+// efter, inte minuter. Och en Stream Deck-knapp av den äldre sorten (typen knapp) bär samma eventKey
+// vid varje tryck: ett längre fönster här hade tystat tryck som appen själv släpper igenom.
+const LOGISK_TTL_MS=120000,logiskaSedda=new Map();
+function forstaGangen(e){
+  const nyckel=e&&(e.eventKey||e.id);
+  if(nyckel===undefined||nyckel===null||nyckel==='')return true;
+  const k=String(nyckel),nu=Date.now(),at=logiskaSedda.get(k);
+  if(at!==undefined&&nu-at<LOGISK_TTL_MS)return false;
+  logiskaSedda.set(k,nu);
+  if(logiskaSedda.size>5000){for(const[x,t]of logiskaSedda){if(nu-t<LOGISK_TTL_MS&&logiskaSedda.size<=4000)break;logiskaSedda.delete(x)}}
+  return true;
+}
 function ingest(e,frameId){
   // SANDNINGSBESKED AR INTE LIVEEVENT. `live:start`/`live:end` kommer pa samma kanal som gavor och
   // likes (publishInternal lagger dem i samma strom), men de ar KONTROLLbesked: de ska aldrig
@@ -377,6 +399,7 @@ function ingest(e,frameId){
   // Dedupen for de har beskeden ligger pa eventId i live-session-client.js.
   if(e&&e.type==='livesession'){window.VyraLiveSession?.runtime?.().behandla(e);return}
   if(!gateFor().accept(frameId||e?.id))return;
+  if(!forstaGangen(e))return;
   normalizeCloudFields(e);
   normalizeUserFlags(e);
   // Skarpa profilbilder: byter 72 px-avataren mot profilsidans 1080 px när den är känd, annars
@@ -444,6 +467,49 @@ if(!localRuntime){
     connection:c&&c.active?{connected:true,state:'cloud',username:c.tiktok_username,
                             verifierad:!!c.verifierad_at,visningsnamn:c.visningsnamn||null,avatarUrl:c.avatar_url||null}
                           :{connected:false,state:'idle'}});
+  // GENVÄGEN FRÅN VYRA DESKTOP PÅ SAMMA DATOR (2026-12-09). OBS-länken laddas alltid från
+  // vyralive.app, så varje händelse gick via molnet även när appen stod bredvid OBS — ungefär 7 s
+  // efter appen under kvällens LIVE. Här öppnas dessutom appens egen ström på 127.0.0.1
+  // (local-server.js /api/lokal/handelser). Molnströmmen i overlay-access.js lämnas ORÖRD: kör inte
+  // appen svarar ingen här och molnet är ensam väg, och kör den kommer molnets kopia några sekunder
+  // senare och stoppas av forstaGangen() i ingest().
+  //
+  // BARA I OBS-UTGÅNGEN, aldrig i Studion på hemsidan: nyare Chromium frågar användaren om lov
+  // innan en publik sida når datorns eget nät (Local Network Access), och en sådan fråga hör inte
+  // hemma hos någon som bara redigerar sin layout. Anroparen (overlay-access.js) avgör det.
+  //
+  // `at` sätts om till ankomsten i SERVERNS tid. Appen stämplar med PC-klockan, och konsumenterna
+  // räknar ålder mot serverNu() (se klocka ovan): en PC-klocka 20 s efter hade fått varje lokal
+  // händelse att se 20 s gammal ut, och Like Fountain kastar allt äldre än 15 s. Appen och OBS står
+  // på samma dator, så ankomsten ÄR tidpunkten — fördröjningen är millisekunder.
+  const LOKAL_ADRESS='http://127.0.0.1:4173/api/lokal/handelser';
+  let lokal=null;
+  function lokalStrom(overlayId){
+    if(lokal||lokalTimer||!overlayId||typeof EventSource!=='function')return null;
+    const k=new EventSource(LOKAL_ADRESS+'?overlay='+encodeURIComponent(overlayId));
+    lokal=k;
+    k.addEventListener('live',m=>{
+      let e;try{e=JSON.parse(m.data)}catch{return}
+      if(!e||!e.type||e.type==='heartbeat')return;
+      e.at=klocka.serverNu();e.viaLokal=true;
+      ingest(e);
+    });
+    k.addEventListener('open',()=>{document.documentElement.dataset.lokalStrom='ansluten'});
+    // Appen inte startad: EventSource försöker själv igen efter `retry` (3 s), för det är ett nätfel.
+    // Ett NEJ från appen (403) stänger däremot strömmen för gott i webbläsaren — och det nejet kan
+    // vara tillfälligt: OBS startades före appen och inloggningen är inte klar. Därför provas igen
+    // efter 30 s. Hör overlayn till ett annat konto blir svaret detsamma, och molnet förblir vägen.
+    k.onerror=()=>{
+      if(k.readyState!==EventSource.CLOSED){document.documentElement.dataset.lokalStrom='vantar';return}
+      document.documentElement.dataset.lokalStrom='stangd';
+      if(lokal!==k)return;
+      lokal=null;
+      lokalTimer=setTimeout(()=>{lokalTimer=null;lokalStrom(overlayId)},LOKAL_OMFORSOK_MS);
+    };
+    return k;
+  }
+  const LOKAL_OMFORSOK_MS=30000;let lokalTimer=null;
+  window.VyraSessionState?.registerTeardown?.('live-client-lokal',()=>{if(lokalTimer){clearTimeout(lokalTimer);lokalTimer=null}if(lokal){try{lokal.close()}catch(_){}lokal=null}});
   window.VyraLive={
     status:async()=>{let d;try{const r=await cloud('GET');d=shape(r.connection,{verifieringKravs:!!r.verifieringKravs})}
       // molnFel bara när ett anrop faktiskt gjordes och föll — utan arbetsyta är det inget molnfel.
@@ -476,7 +542,7 @@ if(!localRuntime){
       const e=ev||{},body={type:e.type,username:e.username||e.name,giftName:e.giftName,count:e.count,value:e.value??e.coins??e.diamonds};
       return await window.VyraAuth.api(`/api/test/event/${id}`,{method:'POST',body:JSON.stringify(body)})},
     on(fn){listeners.add(fn);return()=>listeners.delete(fn)},
-    mapEvent:liveEventTriggers,ingest,closeStream,
+    mapEvent:liveEventTriggers,ingest,closeStream,lokalStrom,
     // Serverns klocka (se `klocka` ovan). Konsumenter som jamfor en serverstampel med "nu" ska
     // anvanda serverNu() i stallet for Date.now(): PC-klockan kan ga 20 s fel.
     serverNu:klocka.serverNu,alder:klocka.alder,klocka:klocka.info};
