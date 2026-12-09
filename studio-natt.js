@@ -274,7 +274,7 @@
   const nyttRam = () => document.querySelector('#view [data-hem-nytt-ram]');
   function slappNytt(skarm) {
     if (nyttObs) { nyttObs.disconnect(); nyttObs = null; }
-    clearInterval(nyttTimer); nyttTimer = 0;
+    clearTimeout(nyttTimer); nyttTimer = 0;
     skarm.remove();
   }
   function skalaNytt() {
@@ -340,13 +340,20 @@
     }
     if (ram.contentWindow) ram.contentWindow.postMessage({ vyraDemo: 'visa', vad: n.demo }, location.origin);
   }
+  // En nyhet står kvar NYTT_BYT ms, eller sin egen `visas` (studio-meny.js NYTT): ett chattspel behöver ett helt
+  // lopp på sig, annars hinner rutan bara visa anmälan innan nästa nyhet tar över.
   function nyttVidare() {
-    clearInterval(nyttTimer); nyttTimer = 0;
+    clearTimeout(nyttTimer); nyttTimer = 0;
     if (LUGN) return;
-    nyttTimer = setInterval(() => {
-      if (!nyttRam()) { clearInterval(nyttTimer); nyttTimer = 0; return; }
+    const lista = typeof window.hemNyttLista === 'function' ? window.hemNyttLista() : [];
+    const nu = lista[((window.VyraHemNytt && window.VyraHemNytt.i) | 0) % (lista.length || 1)];
+    const ms = nu && Number(nu.visas) > 0 ? Number(nu.visas) : NYTT_BYT;
+    nyttTimer = setTimeout(() => {
+      nyttTimer = 0;
+      if (!nyttRam()) return;
       visaNytt(((window.VyraHemNytt && window.VyraHemNytt.i) | 0) + 1);
-    }, NYTT_BYT);
+      nyttVidare();
+    }, ms);
   }
   addEventListener('message', e => {
     const ram = nyttRam();

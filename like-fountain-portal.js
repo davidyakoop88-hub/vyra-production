@@ -226,6 +226,10 @@
   // klockan ritar den bara medan den står här. Livevägen (vyra-live-event nedan) går fortfarande bara till
   // widgetar() — en riktig like mitt i ett test når de riktiga fontänerna, aldrig klonen.
   var PROV = {};
+  // GALLERIETS SCEN (David 2026-12-09: "varför en rör på sig och de andra still"). Den klassiska fontänen rör sig
+  // av egen CSS, portalmodellerna var en stillbild tills man tryckte ▶ Testa widget. Scenens fontän ligger i en
+  // shadow root (overlay-preview.js), dit klockans document.querySelector inte når: dess duk står här.
+  var SCEN = {}, scenNr = 0;
   function provade() { return Object.keys(PROV).map(function (id) { return PROV[id]; }); }
 
   function tappa(w, antal, e) {
@@ -600,7 +604,7 @@
       var t = till(w.id);
       try {
         steg(w, t, nu, dt);
-        var cv = document.querySelector('.widget[data-id="' + cssId(w.id) + '"] canvas.lfp-duk');
+        var cv = SCEN[w.id] || document.querySelector('.widget[data-id="' + cssId(w.id) + '"] canvas.lfp-duk');
         // En fontän i vila rörs inte (2026-10-19): förut ritades VARJE portal i varje bildruta så fort någon
         // levde, och en vilande grannes duk fick nya mått och förhandsbilden en omskriven stil — dess DOM
         // ändrades av en annan fontäns likes (eller av ▶ Testa widget på en klon). Nu ritas den som lever, och
@@ -765,7 +769,27 @@
     // Samlingshjärtat är avstängt i den här modellen (2026-11-29): finns kvar i API:t för äldre anropare.
     stortHjarta: function () { return false; },
     MODELLER: MODELLER, modell: modell,
-    glom: function (id) { delete PROV[id]; delete TILL[id]; },
+    glom: function (id) { delete PROV[id]; delete TILL[id]; delete SCEN[id]; },
+    // Galleriets scen (katalog-scen.js): en kopia av designen (aldrig i state, aldrig sparad) får tittare som likar i
+    // en lugn takt, tills scenen byter design eller duken lämnar sidan. Returnerar stoppet, eller null om rot inte
+    // håller en portalfontän. Vid reducerad rörelse står förhandsbilden kvar.
+    scenStart: function (rot, k) {
+      var cv = rot && rot.querySelector && rot.querySelector('canvas.lfp-duk');
+      if (!arPortal(k) || !cv || fryst) return null;
+      try { if (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) return null; } catch (x) {}
+      var id = 'katscen-' + (++scenNr), w = Object.assign({}, k, { id: id }), n = 0, timer = 0;
+      var NAMN = ['mira', 'sara', 'leo', 'noah', 'elin', 'ali', 'nora'];
+      PROV[id] = w; SCEN[id] = cv; delete TILL[id];
+      function stopp() { clearInterval(timer); delete PROV[id]; delete TILL[id]; delete SCEN[id]; }
+      function tryck() {
+        if (!cv.isConnected) return stopp();
+        var i = n++ % NAMN.length;
+        tappa(w, 6 + (n % 5) * 5, { userId: 'scen-' + i, username: NAMN[i] });
+      }
+      tryck(); tryck();
+      timer = setInterval(tryck, 420);
+      return stopp;
+    },
     provade: function () { return Object.keys(PROV); },
     // Det stora hjärtats hela förlopp i ms: hjärtana samlas (70 i sekunden), 1,2 s till poppen, 2,2 s uttoning.
     formMs: function () { return Math.round((FORM.mal.length / 70 + 1.2 + 2.2) * 1000); },
