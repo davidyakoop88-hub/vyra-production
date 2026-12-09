@@ -285,10 +285,7 @@ test('Gift Fireworks: storlek, entré, hastighet, final, grindar, filer och ljud
     const tva = await live({ fwLanes: 2 }, [gava('f3'), gava('f4', { username: 'Bo' })]);
     assert.deepEqual([en.tanda, en.vantar], [1, 1], 'Samtidiga fyrverkerier 1: den andra gåvan väntar');
     assert.deepEqual([tva.tanda, tva.vantar], [2, 0], 'Samtidiga fyrverkerier 2: båda spelar');
-    // Tyst sedan 2026-12-02 (Davids beslut): även ett sparat fwSound: true ger inget ljud.
-    const tyst = await live({ fwSound: true, fwVolume: 20 }, [gava('l1')]);
-    assert.equal(tyst.tanda, 1, 'kontrollmätning: fyrverkeriet tändes');
-    assert.deepEqual(tyst.ljud, [], 'ett sparat Ljud på gav ljud');
+    assert.deepEqual((await live({ fwSound: true, fwVolume: 20 }, [gava('l1')])).ljud, [20], 'Ljud på med Volym 20 %');
     assert.deepEqual((await live({ fwSound: false, fwVolume: 20 }, [gava('l2')])).ljud, [], 'Ljud av: inget ljud');
     assert.deepEqual(fel, [], 'inga sidfel');
   } finally {

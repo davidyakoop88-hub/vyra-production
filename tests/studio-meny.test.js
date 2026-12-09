@@ -100,8 +100,12 @@ test('tom fråga: senast öppnade (max tre, bara sådant som öppnats), snabbval
 
 test('Nytt: datumen är commitdatumen, och siffran räknar bara osedda poster', () => {
   const datum = Object.fromEntries(M.NYTT.map(n => [n.namn, n.datum]));
-  assert.deepEqual(datum, { 'TTS Chat': '2026-12-02', 'Gaming overlay': '2026-12-02', 'Like Fountain': '2026-11-30', 'Gift Campaign': '2026-11-29' });
-  assert.equal(M.osedda([]).length, 4);
+  assert.deepEqual(datum, { 'Gåvoraketer': '2026-12-08', 'Kulrace': '2026-12-08', 'Dragkamp': '2026-12-08', 'Chattavatar': '2026-12-04', 'Mål Pro': '2026-12-04',
+    'TTS Chat': '2026-12-02', 'Gaming overlay': '2026-12-02', 'Like Fountain': '2026-11-30', 'Gift Campaign': '2026-11-29' });
+  assert.equal(M.osedda([]).length, 9);
+  // Nyast först: Hem visar de tre första som har ett levande exempel.
+  assert.deepEqual(M.NYTT.map(n => n.datum), [...M.NYTT.map(n => n.datum)].sort().reverse());
+  for (const n of M.NYTT) if (n.visas != null) assert.ok(n.visas >= 9000 && n.visas <= 60000, n.namn + ': visas ' + n.visas);
   assert.equal(M.osedda(M.NYTT.map(n => n.id)).length, 0);
   assert.equal(M.osedda(M.NYTT.slice(1).map(n => n.id)).length, 1, 'en ny post ger siffran 1');
   for (const n of M.NYTT) assert.ok(M.ALLA.some(p => p.id === n.post), `${n.namn} pekar på en post som inte finns`);

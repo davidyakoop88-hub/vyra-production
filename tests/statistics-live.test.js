@@ -35,7 +35,8 @@ test('API-svaret ritas som totalsiffror, livedagar och toppsupportrar',()=>{
 
 test('TikTok-namn och avatar tolkas inte som HTML eller osäkra URL:er',()=>{
   assert.match(client,/name\.textContent=/);
-  assert.match(client,/\^https\?:\\\/\\\//);
+  // http(s), eller VYRA:s egen sparade kopia (/api/profilbild/<id>, server/profilbilder.js) — inget annat.
+  assert.ok(client.includes(String.raw`/^(https?:\/\/|\/api\/profilbild\/[^/?#]+$)/`),'avatar-URL:en kontrolleras inte');
   assert.doesNotMatch(client,/innerHTML/);
 });
 

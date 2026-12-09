@@ -12,7 +12,7 @@ const {knytVerifieratHandtag}=require('./tiktok-handtagslas');
 const Vault=require('./token-vault');
 const {EventBus,ALLOWED:ALLOWED_EVENT_TYPES,cleanEvent}=require('./event-bus'),{RateLimiter}=require('./rate-limit');
 const ObsMatning=require('./obs-matning');
-const {Metrics,CircuitBreaker,routeName,startRuntimeMonitor,webhookAlert,capacitySnapshot,startCapacityMonitor}=require('./observability');const GoalRuntime=require('./goal-runtime'),GoalSse=require('./goal-sse'),{createEventIngest}=require('./goal-ingest'),{createViewerLevels}=require('./viewer-levels'),{createStreamStats}=require('./stream-stats'),{createStatsReader}=require('./stats-read'),PointsRuntime=require('./points-runtime'),KampanjGavor=require('./kampanj-gavor');
+const {Metrics,CircuitBreaker,routeName,startRuntimeMonitor,webhookAlert,capacitySnapshot,startCapacityMonitor}=require('./observability');const GoalRuntime=require('./goal-runtime'),GoalSse=require('./goal-sse'),{createEventIngest}=require('./goal-ingest'),{createViewerLevels}=require('./viewer-levels'),{createStreamStats}=require('./stream-stats'),{createStatsReader}=require('./stats-read'),{createProfilbilder}=require('./profilbilder'),PointsRuntime=require('./points-runtime'),KampanjGavor=require('./kampanj-gavor');
 const {MediaStorage,validateMedia,safeEqualHex}=require('./media-storage');
 const Billing=require('./billing');
 const Anvandarsiffror=require('./anvandarsiffror');
@@ -182,7 +182,9 @@ const viewerLevels=createViewerLevels({query:(sql,params)=>pool.query(sql,params
 // Stromningshistoriken bakom "All time" pa framsidan. Samma form som nivaminnet: den far poolens
 // query, inte poolen, och svaljer sina egna fel — en analysskrivning far aldrig kunna stoppa ett
 // event fran att na overlayet.
-const streamStats=createStreamStats({query:(sql,params)=>pool.query(sql,params)},{log:(...a)=>console.warn('[vyra]',...a)});
+// Givarnas profilbilder sparas som egna kopior: TikToks länkar slutar gälla efter några dagar.
+const profilbilder=createProfilbilder({query:(sql,params)=>pool.query(sql,params)},{log:(...a)=>console.warn('[vyra]',...a)});
+const streamStats=createStreamStats({query:(sql,params)=>pool.query(sql,params)},{log:(...a)=>console.warn('[vyra]',...a),profilbilder});
 const statsReader=createStatsReader({query:(sql,params)=>pool.query(sql,params)},{log:(...a)=>console.warn('[vyra]',...a)});
 const ingestEvent=createEventIngest({pool,eventBus,goalRuntime:GoalRuntime,goalSse:GoalSse,cleanEvent,viewerLevels,pointsRuntime:PointsRuntime,kampanjGavor:KampanjGavor});
 // GÅVOSTREAKENS FÖRSTA FRAME (2026-10-26). `streakstart` är ett rent visningsbesked: alerten ska synas
@@ -807,6 +809,16 @@ const publicAccess=p.match(/^\/api\/overlay-access\/([^/]+)(?:\/(.*))?$/);if(pub
   //
   // Alla roller far lasa, aven 'viewer': det ar samma siffror som redan visas pa overlayen under
   // sandning, bara summerade over tid.
+  // GIVARENS SPARADE PROFILBILD (profilbilder.js). Kräver inloggning — kakan följer med <img> — men
+  // ingen viss arbetsyta: bilden är TikTok-användarens offentliga profilbild, en per användare.
+  const profilbildRoute=p.match(/^\/api\/profilbild\/([^/]+)$/);
+  if(profilbildRoute&&req.method==='GET'){
+    let viewerId;try{viewerId=decodeURIComponent(profilbildRoute[1])}catch{return send(res,400,{ok:false,error:'Ogiltig givare'})}
+    const rad=await profilbilder.lasa(viewerId).catch(()=>null);
+    if(!rad)return send(res,404,{ok:false,error:'Ingen sparad profilbild'},{'cache-control':'private, max-age=300'});
+    res.writeHead(200,{'content-type':rad.mime,'content-length':rad.bild.length,'cache-control':'private, max-age=86400','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'"});
+    return res.end(rad.bild);
+  }
   const statsRoute=p.match(/^\/api\/workspaces\/([0-9a-f-]+)\/stats$/i);
   if(statsRoute&&req.method==='GET'){
     const workspaceId=statsRoute[1];

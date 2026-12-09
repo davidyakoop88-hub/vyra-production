@@ -69,6 +69,9 @@
     { id: 'w-toplike', namn: 'Top Like', besk: 'Flest likes överst, i rankingens designer', ord: ['topplista', 'ranking', 'top coins', 'top points'], familj: 'Ranking', bild: 'assets/images/toplike-ljusring/ram-1.png', passa: true },
     { id: 'w-battlemvp', namn: 'Battle MVP', besk: 'Den som gav mest i battlen', ord: ['mvp', 'battle'], familj: 'Battle MVP', bild: 'assets/mvp-frames/gold-crown.png', passa: true },
     { id: 'w-fanlevel50', namn: 'Fan Level 50', besk: 'Firar nivå 50 i fanklubben', ord: ['fanklubb', 'nivå', 'milstolpe'], familj: 'Fan Level 50', bild: 'assets/galleri/fanlevel50-lejon.webp' },
+    { id: 'w-kulrace', namn: 'Kulrace', besk: 'Chattspel: varje tittare får en kula och tävlar nedför banan', ord: ['spel', 'chattspel', 'lopp', 'kula', 'kulor', 'race'], familj: 'Kulrace', bild: 'assets/galleri/kulrace.webp' },
+    { id: 'w-dragkamp', namn: 'Dragkamp', besk: 'Chattspel i två lag: varje rad i chatten drar repet', ord: ['spel', 'chattspel', 'lag', 'rep', 'tävling'], familj: 'Dragkamp', bild: 'assets/galleri/dragkamp.webp' },
+    { id: 'w-fyrverkeri', namn: 'Gift Fireworks', besk: 'Gåvoraketer och fyrverkerier för gåvor', ord: ['fyrverkeri', 'gåvoraketer', 'raketer', 'raket', 'gåvofyrverkeri'], familj: 'Fyrverkeri & bubblor' },
     { id: 'w-chattavatar', namn: 'Chattavatar', besk: 'En avatar som gör det chatten skriver', ord: ['avatar', 'chatt'], familj: 'Chattavatar', bild: 'assets/chattavatar/vyra-avatar-idle.png', passa: true },
   ].map(p => Object.assign({ grupp: 'Widgetar', mal: { view: 'overlay' } }, p));
 
@@ -83,12 +86,21 @@
   const GRUPPORDNING = ['Sidor', 'Gör nu', 'Widgetar'];
   const LIVE_NOTIS = 'Provgåvor går bara när du inte sänder. Under en LIVE skulle tittarna se dem.';
 
-  // Nytt i VYRA. Datumen är commitdatumen i git log (verifierade 2026-12-02):
+  // Nytt i VYRA. Datumen är commitdatumen i git log (verifierade 2026-12-02 och 2026-12-09):
   //   604a82d6 2026-11-30 Like Fountain: fem hjärtmodeller          a93c99fa 2026-11-29 Gift Campaign
   //   550fa172 2026-12-02 TTS Chat: röster för det valda språket    74bd70a3 2026-12-02 Gaming-temana
-  // `demo` är nyhetens levande exempel på Hem (vyra-demo.js VISNINGAR).
+  //   38a57bde 2026-12-08 Kulrace                                   d9176301 2026-12-08 Dragkamp
+  //   e5b0d5c9 2026-12-08 Gåvoraketer                               de313231 2026-12-04 Chattavatar 4 (#886)
+  //   4f8aa8c3 2026-12-04 Mål Pro: tak 500 000 och höj automatiskt
+  // `demo` är nyhetens levande exempel på Hem (vyra-demo.js VISNINGAR), och Hem visar de tre senaste som har ett.
+  // `visas` är hur länge Hem står kvar på nyheten (studio-natt.js), när den behöver mer än 9 s: ett helt lopp.
   // En ny post får ett nytt id. Siffran räknar poster vars id inte finns i den sparade listan.
   const NYTT = [
+    { id: '2026-12-08-gavoraketer', datum: '2026-12-08', namn: 'Gåvoraketer', text: 'Gåvan skjuts upp som en raket och slår ut i givarens profilbild och namn.', post: 'w-fyrverkeri', demo: 'gavoraketer', visas: 14000 },
+    { id: '2026-12-08-kulrace', datum: '2026-12-08', namn: 'Kulrace', text: 'Tittarna skriver !med och tävlar med varsin kula nedför banan. Likes och gåvor ger fart.', post: 'w-kulrace', demo: 'kulrace', visas: 32000, bild: 'assets/galleri/kulrace.webp' },
+    { id: '2026-12-08-dragkamp', datum: '2026-12-08', namn: 'Dragkamp', text: 'Två lag i chatten: tittarna väljer 1 eller 2, och varje rad drar repet åt sitt lag.', post: 'w-dragkamp', demo: 'dragkamp', visas: 42000, bild: 'assets/galleri/dragkamp.webp' },
+    { id: '2026-12-04-chattavatar4', datum: '2026-12-04', namn: 'Chattavatar', text: 'Chattavatar 4 i svart klänning: avataren från startsidan som egen widget i din LIVE.', post: 'w-chattavatar', bild: 'assets/chattavatar/nr4/vyra-avatar-idle.png' },
+    { id: '2026-12-04-mal', datum: '2026-12-04', namn: 'Mål Pro', text: 'Målet går upp till 500 000 och kan höjas av sig självt varje gång det nås.', post: 'overlay' },
     { id: '2026-12-02-tts-sprak', datum: '2026-12-02', namn: 'TTS Chat', text: 'Röstlistan visar bara röster för språket du valt.', mal: { extra: 'ttsChat' }, post: 'ttsChat' },
     { id: '2026-12-02-gaming-namn', datum: '2026-12-02', namn: 'Gaming overlay', text: 'Ett tema klär hela skärmen: kameraram överst, spelet under och dina widgetar i samma stil.', mal: { extra: 'gaming' }, post: 'gaming', demo: 'gaming', bild: 'assets/spellayout/fortnite/forhandsvisning.webp' },
     { id: '2026-11-30-likefountain', datum: '2026-11-30', namn: 'Like Fountain', text: 'Fem utseenden, och varje tittare får en egen bana och färg.', post: 'w-likefountain', demo: 'likefountain', bild: 'assets/galleri/likefontan-neon.webp' },

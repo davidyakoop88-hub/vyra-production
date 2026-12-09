@@ -343,6 +343,7 @@
     const m = motor(); if (!m) return;
     if (testar) return stoppaTest();
     const w = provWidget(kort); if (!w) return;
+    stoppaLevande();
     const yta = scen.querySelector('.kat-scen-prov'), inre = scen.querySelector('.kat-scen-prov-inre');
     inre.replaceChildren(); inre.style.transform = '';
     testar = true;
@@ -352,6 +353,8 @@
       inre.replaceChildren();
       const s = galleri()?.querySelector(':scope > .kat-scen');
       if (s) visaTestlage(s, false);
+      const prov = s && s.querySelector('.kat-scen-kort');
+      if (prov && !levandeStopp) startaLevande(prov, kort);
     } });
     if (!igang) { testar = false; visaTestlage(scen, false); return; }
     // Klonen har widgetens egen storlek (duken är 432 px bred). Den skalas så att den ryms, och
@@ -365,12 +368,23 @@
     inre.style.transform = 'translate(-50%,-50%) scale(' + (skala > 0 ? skala : 1) + ')';
   }
 
+  // LEVANDE SCEN (David 2026-12-09). En design som annars är en stillbild kan röra sig på scenen av sig själv:
+  // Hjärtfontänens portalmodeller (like-fountain-portal.js scenStart). Stoppas när scenen byter design eller testar.
+  let levandeStopp = null;
+  function stoppaLevande() { if (levandeStopp) { try { levandeStopp(); } catch (_) {} levandeStopp = null; } }
+  function startaLevande(prov, kort) {
+    const P = window.VyraLikePortal, t = prov.querySelector('.owg-thumb');
+    if (!P || typeof P.scenStart !== 'function' || !t) return;
+    try { levandeStopp = P.scenStart(t.shadowRoot || t, provWidget(kort)); } catch (e) { console.error('[katalog-scen]', e); }
+  }
+
   function ritaScen(scen, kort) {
     const vard = scen.querySelector('.kat-scen-vard');
     const val = valFor(kort);
     const nyckel = kort.dataset.catalogKey + (val ? '|' + JSON.stringify(val) : '');
     if (ritadNyckel === nyckel && vard.firstElementChild) return;
     stoppaTest();
+    stoppaLevande();
     ritadNyckel = nyckel;
     vard.replaceChildren();
     if (typeof window.owgRenderCardThumb !== 'function') return;
@@ -387,6 +401,7 @@
       const ikon = kort.querySelector('.owg-thumb') ? null : kort.querySelector('i');
       if (ikon) prov.append(ikon.cloneNode(true));
     }
+    startaLevande(prov, kort);
   }
 
   function visaInfo(scen, f, kort) {

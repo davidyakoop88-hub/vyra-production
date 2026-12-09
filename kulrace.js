@@ -556,10 +556,10 @@
     const s = lage(w), f = fas(w, nu), i = inst(w);
     return Object.assign({ inst: i, deltagare: s.deltagare, platsFro: M.platsFro(s.t0), senaste: s.senaste, tomgang: Math.floor(nu / M.STEG_MS) % 1e7 }, f);
   }
-  function ritaDuk(canvas, nu) {
+  function ritaDuk(canvas, nu, alltid) {
     const rekt = canvas.getBoundingClientRect();
     if (!rekt.width || !rekt.height) return false;
-    if (rekt.bottom < 0 || rekt.right < 0 || rekt.top > (window.innerHeight || 1e5) || rekt.left > (window.innerWidth || 1e5)) return true;
+    if (!alltid && (rekt.bottom < 0 || rekt.right < 0 || rekt.top > (window.innerHeight || 1e5) || rekt.left > (window.innerWidth || 1e5))) return true;
     const dpr = Math.min(3, window.devicePixelRatio || 1), pxB = Math.round(rekt.width * dpr), pxH = Math.round(rekt.height * dpr);
     if (canvas.width !== pxB || canvas.height !== pxH) { canvas.width = pxB; canvas.height = pxH; canvas.__kr = 0; }
     const sc = scenFor(canvas, nu);
@@ -569,6 +569,17 @@
     ritaScen(g, pxB, pxH, sc);
     canvas.__kr = sc.stilla ? 'stilla' : 1;
     return true;
+  }
+  // Katalogens miniatyr ligger i en shadow root (overlay-preview.js), dit document.querySelectorAll inte når — den
+  // stod därför tom i galleriet (David 2026-12-09). Den ritas som stillbild (demo()) en gång när den dykt upp, som
+  // Dragkampens.
+  function ritaMiniatyrer() {
+    try {
+      for (const t of document.querySelectorAll('.owg-thumb')) {
+        const rot = t.shadowRoot || t;
+        for (const c of rot.querySelectorAll('canvas.kr-duk')) if (c.__kr !== 'stilla' && !hitta(c.dataset.kr)) { try { ritaDuk(c, 0, true); } catch (_) {} }
+      }
+    } catch (_) {}
   }
   function bildruta(ts) {
     raf = 0;
@@ -596,6 +607,9 @@
     // En dold widget finns kvar i lagret men ritas aldrig: ingen duk, ingen bildruta.
     const dold = !!w.hidden;
     starta();
+    // Inte i lagret: en förhandsbild (katalogens miniatyr). Den hamnar i sidan strax efter att den här strängen byggts,
+    // och får sin storlek först när den lagts ut — därför några försök.
+    if (!dold && !hitta(w.id) && typeof setTimeout === 'function') for (const ms of [0, 200, 900]) setTimeout(ritaMiniatyrer, ms);
     return `<div class="widget vyra-kulrace${valt ? ' selected' : ''}${dold ? ' widget-hidden' : ''}" data-id="${esc(w.id)}" style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;zoom:${skala.toFixed(3)};z-index:${Number(w.layer) || 1}${dold ? ';display:none' : ''}">`
       + (dold ? '' : `<canvas class="kr-duk" data-kr="${esc(w.id)}" width="${BAS_BREDD}" height="${Math.round(BAS_HOJD)}" role="img" aria-label="Kulrace"></canvas>`)
       + (valt ? '<span class="resize-handle">↘</span>' : '') + '</div>';
