@@ -35,6 +35,18 @@
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const klamp = (v, min, max, f) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
+
+  // SPELET ÖVERST (live 2026-12-09, David: "lägg den under"). Ett nytt spel fick lager 1 och hamnade
+  // under widgetar som redan låg i layouten: i inspelningen täckte topplistans krona (BATBOUTI) och
+  // combo-rutan spelplanen. Ett SYNLIGT spel ritas därför ovanför alla andra widgetar i layouten,
+  // oavsett sitt sparade lager. Ett dolt spel och en katalogminiatyr rörs inte, och det sparade
+  // lagret ändras aldrig — döljs spelet är ordningen exakt som förut.
+  const spelLager = (w, dold) => {
+    const eget = Number(w && w.layer) || 1;
+    const lista = typeof state !== 'undefined' && state && Array.isArray(state.widgets) ? state.widgets : [];
+    if (dold || !lista.includes(w)) return eget;
+    return Math.max(eget, 1 + Math.max(0, ...lista.filter(x => x && x !== w && !x.hidden).map(x => Number(x.layer) || 1)));
+  };
   // Samma säkra bildhantering som bertil-paket.js: VyraSafe när den finns, annars bara http(s), assets/ och /api/.
   // En profilbild är en adress, inte en bild: längre än så här är den inte en TikTok-länk, och den sparas i localStorage.
   const MAX_BILD = 4096;
@@ -610,7 +622,7 @@
     // Inte i lagret: en förhandsbild (katalogens miniatyr). Den hamnar i sidan strax efter att den här strängen byggts,
     // och får sin storlek först när den lagts ut — därför några försök.
     if (!dold && !hitta(w.id) && typeof setTimeout === 'function') for (const ms of [0, 200, 900]) setTimeout(ritaMiniatyrer, ms);
-    return `<div class="widget vyra-kulrace${valt ? ' selected' : ''}${dold ? ' widget-hidden' : ''}" data-id="${esc(w.id)}" style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;zoom:${skala.toFixed(3)};z-index:${Number(w.layer) || 1}${dold ? ';display:none' : ''}">`
+    return `<div class="widget vyra-kulrace${valt ? ' selected' : ''}${dold ? ' widget-hidden' : ''}" data-id="${esc(w.id)}" style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;zoom:${skala.toFixed(3)};z-index:${spelLager(w, dold)}${dold ? ';display:none' : ''}">`
       + (dold ? '' : `<canvas class="kr-duk" data-kr="${esc(w.id)}" width="${BAS_BREDD}" height="${Math.round(BAS_HOJD)}" role="img" aria-label="Kulrace"></canvas>`)
       + (valt ? '<span class="resize-handle">↘</span>' : '') + '</div>';
   };
