@@ -21,8 +21,8 @@ test('lifetime denominator includes contributors outside the bounded top list', 
   const out=await createStatsReader(pool).sammanfattning('ws-1','7d',NU);
   assert.deepEqual(out.givarUnderlag,{period:'all',diamonds:1000,givare:60});
   const sql=pool.anrop.find(call=>/FROM gifter_totals/.test(call.sql)).sql;
-  assert.match(sql,/SUM\(diamonds\) OVER \(\)/);
-  assert.match(sql,/COUNT\(\*\) FILTER \(WHERE gifts > 0 OR diamonds > 0\) OVER \(\)/);
+  assert.match(sql,/SUM\(g\.diamonds\) OVER \(\)/);
+  assert.match(sql,/COUNT\(\*\) FILTER \(WHERE g\.gifts > 0 OR g\.diamonds > 0\) OVER \(\)/);
   assert.equal(out.toppGivare[0].diamonds,600);
 });
 

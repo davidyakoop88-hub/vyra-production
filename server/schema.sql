@@ -1040,3 +1040,13 @@ CREATE TABLE IF NOT EXISTS session_gift_apply (
   PRIMARY KEY (workspace_id, event_id)
 ) WITH (fillfactor = 90);
 CREATE INDEX IF NOT EXISTS session_gift_apply_sweep_brin ON session_gift_apply USING brin (applied_at);
+
+-- Egna kopior av givarnas profilbilder (server/profilbilder.js). TikToks bildlänkar slutar gälla efter
+-- några dagar; utan kopian visade topplistan "sedan start" en tom ruta för varje givare som inte
+-- varit med på ett tag. En rad per TikTok-användare, oavsett arbetsyta: bilden är densamma.
+CREATE TABLE IF NOT EXISTS profilbilder (
+  viewer_id text        PRIMARY KEY,
+  bild      bytea       NOT NULL,
+  mime      text        NOT NULL,
+  hamtad    timestamptz NOT NULL DEFAULT now()
+);

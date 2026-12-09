@@ -447,7 +447,8 @@ let uppdateraToppgivareSnart = () => {};
   // createElement och textContent — aldrig innerHTML. Bara http(s)-avatarer slapps in i en <img>:
   // data:, blob: och javascript: har ingen legitim anvandning har.
   const TOPP_ANTAL = 5;
-  function saker(url) { const s = String(url || ''); return /^https?:\/\//i.test(s) ? s : '' }
+  // http(s) från TikTok, eller VYRA:s egen sparade kopia (/api/profilbild/<id>, server/profilbilder.js).
+  function saker(url) { const s = String(url || ''); return /^(https?:\/\/|\/api\/profilbild\/[^/?#]+$)/i.test(s) ? s : '' }
   // 174200 -> "174.2 K", 15000 -> "15 K", 9600 -> "9.6 K". Raden rymmer fem kort, och fulla
   // siffror bryter layouten vid stora tal. EN decimal genomgaende, och en avslutande ".0" stryks.
   function kort9(n) {
@@ -557,7 +558,7 @@ let uppdateraToppgivareSnart = () => {};
       bild.className = 'historikgivare-avatar';
       const url = String(g && g.avatar || '');
       // Bara http(s). En avatar-URL ar TikToks data, och javascript:/data: hor inte hemma i en src.
-      if (/^https?:\/\//.test(url)) {
+      if (/^(https?:\/\/|\/api\/profilbild\/[^/?#]+$)/.test(url)) {
         const img = document.createElement('img');
         img.src = url; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         bild.append(img);

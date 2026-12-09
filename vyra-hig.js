@@ -94,9 +94,15 @@
   // ---- 8: trasiga profilbilder -------------------------------------------------------------
   // TikToks avatarlänkar går ut. Fem bilder på Översikt och fyra på Statistik laddades inte och
   // lämnade en tom ruta. Nu ersätts bilden av namnets första tecken i samma ruta.
+  // Raden letas uppåt tills en innehåller ett namn. Den närmaste träffen var förut bildens egen ruta
+  // (.historikgivare-avatar matchar [class*="givare"]), som bara håller bilden — och då blev
+  // bokstaven "?" på varje rad i "Dina toppgivare sedan start".
+  const RAD = 'article, li, tr, .toppgivare-kort, [class*="supporter"], [class*="givare"]';
   function initial(img) {
-    const kort = img.closest('article, li, tr, .toppgivare-kort, [class*="supporter"], [class*="givare"]');
-    const namn = kort && kort.querySelector('b, strong, .name, [class*="namn"]');
+    let namn = null;
+    for (let el = img.parentElement; el && !namn && el !== document.body; el = el.parentElement) {
+      if (el.matches(RAD)) namn = el.querySelector('b, strong, .name, [class*="namn"]');
+    }
     const t = ((namn && namn.textContent) || img.alt || '').replace(/[^\p{L}\p{N}]/gu, '');
     return t ? t[0].toUpperCase() : '?';
   }

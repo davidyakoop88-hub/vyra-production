@@ -144,6 +144,7 @@ const GIFTER_DAILY_SQL = `
 const KONTO_TTL_MS = 60_000;
 
 function createStreamStats(pool, options = {}) {
+  const profilbilder = options.profilbilder || null;
   const log = options.log || (() => {});
   const ttl = options.kontoTtlMs || KONTO_TTL_MS;
   const nuMs = options.now || (() => Date.now());
@@ -178,6 +179,9 @@ function createStreamStats(pool, options = {}) {
       await pool.query(GIFTER_SQL, [workspaceId, konto, b.viewerId, b.namn, b.avatar,
         b.gifts, b.diamonds, b.likes,
         b.bestaGava ? b.bestaGava.namn : null, b.bestaGava ? b.bestaGava.diamanter : 0]);
+      // Profilbilden sparas medan TikToks länk fortfarande gäller (profilbilder.js). Väntas inte in:
+      // en långsam bildvärd får aldrig hålla upp statistiken eller eventet.
+      if (b.avatar && profilbilder) profilbilder.fanga(b.viewerId, b.avatar).catch(() => {});
       if (b.gifts || b.diamonds || b.likes) {
         await pool.query(DAILY_SQL, [workspaceId, konto, b.dag, b.gifts, b.diamonds, b.likes]);
         await pool.query(SLOT_SQL, [workspaceId, konto, b.veckodag, b.timme, b.gifts, b.diamonds, b.likes]);
