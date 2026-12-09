@@ -142,6 +142,23 @@ test('writeActive avvisas i varje läge utom aktuell studio-committed', async ()
   assert.equal(owner.activeState().user, 'A2', 'writeActive uppdaterade inte den aktiva referensen');
 });
 
+test('writeActive med en funktion läser nyckeln INNE i låset: en skrivning emellan skrivs inte över', async () => {
+  // CI 2026-12-09: Chatbotens koppling läste vyra-action-event-v2, och när den fick låset hade
+  // någon annan hunnit spara timers — som ögonblicksbilden sedan skrev över.
+  const { owner, storage } = setup();
+  await commitStudio(owner, 'A', WS_A, OV_A);
+  const KEY = 'vyra-action-event-v2';
+  const forst = owner.writeActive(KEY, JSON.stringify({ actions: [], events: [], timers: [{ id: 't1' }] }));
+  const sedan = owner.writeActive(KEY, nu => { const ae = JSON.parse(nu); ae.actions.push({ id: 'chatbot' }); return JSON.stringify(ae) });
+  assert.equal((await forst).ok, true);
+  assert.equal((await sedan).ok, true);
+  const slut = JSON.parse(storage.getItem(KEY));
+  assert.deepEqual(slut.timers, [{ id: 't1' }], 'timers skrevs över');
+  assert.deepEqual(slut.actions, [{ id: 'chatbot' }]);
+  const orort = await owner.writeActive(KEY, () => null);
+  assert.deepEqual(orort, { ok: true, unchanged: true }, 'null ska betyda att ingenting skrivs');
+});
+
 test('overlay-token och logout tillåter aldrig writeActive', async () => {
   const { owner } = setup();
   await owner.projectReadonlyOverlay({ state: H.layout('token'), extras: H.extrasFor('token') });
