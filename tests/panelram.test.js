@@ -336,7 +336,7 @@ test('studio.html laddar registret och ramen före panelordningen, med cachebust
   const egen = plats('vyra-egen-panel.js', '20261204-11');  // 20261107-11: textraden (Rubrik, Stil, Placering, Hastighet) · 20261020-14: Egen bild/video, Låtönskningar och Skattkistan i ramen (B-013)
   assert.ok(egen > reg && egen > testspel && egen < ordning, 'Egen texts post laddas efter registret och testmotorn, före panelordningen');
   // De sista gamla panelerna (vyra-paket-panel.js, 2026-12-04): Hjärtan & moln, Boxgame, Social-alert och VYRA-paketen.
-  const paket = plats('vyra-paket-panel.js', '20261204-11');
+  const paket = plats('vyra-paket-panel.js', '20261209-1');
   assert.ok(paket > reg && paket > testspel && paket < ordning, 'paketpanelernas poster laddas efter registret och testmotorn, före panelordningen');
   assert.ok(mediaval < ram, 'mediaväljaren laddas före ramen');
   // Ordningen är en beroendeordning: ramen läser registret, och panelordningens bind-omslag ska

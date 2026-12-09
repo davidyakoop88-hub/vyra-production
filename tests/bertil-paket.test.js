@@ -10,7 +10,8 @@ const { createDom, closeAll } = require('./helpers/dom-harness.js');
 test.after(closeAll);
 
 const ROT = path.join(__dirname, '..');
-const T0 = Date.now();
+// En gåva är "färsk" i 15 s (FARSKT_MS). Stämpeln tas när gåvan skickas, inte när filen laddas: under
+// full `npm test` kan filen ta längre än så, och då räknades provets gåvor som kvällens historik.
 function rigg({ overlay = false, widgets = [] } = {}) {
   const h = createDom({ url: 'https://vyralive.app/studio.html' + (overlay ? '?overlay=1' : ''), state: { widgets, projectName: 'bp' } });
   const plays = [];
@@ -24,7 +25,7 @@ function rigg({ overlay = false, widgets = [] } = {}) {
   return { h, plays, BP: h.window.VyraBertilPaket };
 }
 const ny = (h, over = {}) => ({ ...h.window.VyraWidgets.create('catalog:vyrapaket:bertil'), id: 'bp1', ...over });
-const gava = (over = {}) => ({ type: 'gift', id: 'g' + Math.random(), giftName: 'Rose', giftId: '5655', username: 'alice', count: 1, at: T0, ...over });
+const gava = (over = {}) => ({ type: 'gift', id: 'g' + Math.random(), giftName: 'Rose', giftId: '5655', username: 'alice', count: 1, at: Date.now(), ...over });
 const tick = () => new Promise(r => setTimeout(r, 0));
 const skicka = (h, e) => h.window.dispatchEvent(new h.window.CustomEvent('vyra-live-event', { detail: e }));
 const rita = h => { h.window.eval('render()'); };
@@ -96,7 +97,7 @@ test('en combo på 55 ger 55 kast, en upprepning och kvällens historik ger inga
   const combo = gava({ id: 'combo', count: 55 });
   skicka(h, combo); await tick();
   skicka(h, combo); await tick();
-  skicka(h, gava({ id: 'gammal', at: T0 - 10 * 60000 })); await tick();
+  skicka(h, gava({ id: 'gammal', at: Date.now() - 10 * 60000 })); await tick();
   assert.equal(plays.length, 1);
   assert.equal(BP.iKo(w), 54);
   for (let i = 0; i < 54; i++) { plays.at(-1).dispatchEvent(new h.window.Event('ended')); await tick(); }
