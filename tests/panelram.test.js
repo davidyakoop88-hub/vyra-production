@@ -322,7 +322,7 @@ test('studio.html laddar registret och ramen före panelordningen, med cachebust
   const playground = plats('vyra-playground-panel.js', '20261204-13');
   assert.ok(playground > reg && playground > testspel && playground < ordning, 'playgroundfamiljernas poster laddas efter registret och testmotorn, före panelordningen');
   // Fyrverkeriernas poster (vyra-fyrverkeri-panel.js, PR 12) på samma sätt.
-  const fyrverkeri = plats('vyra-fyrverkeri-panel.js', '20261208-1');  // 20261208-1: Gåvoraketer. 20261202-5: Ljud och Volym borttagna (tyst)
+  const fyrverkeri = plats('vyra-fyrverkeri-panel.js', '20261209-1');  // 20261209-1: Ljud och Volym tillbaka. 20261208-1: Gåvoraketer. 20261202-5: Ljud och Volym borttagna (tyst)
   assert.ok(fyrverkeri > reg && fyrverkeri > testspel && fyrverkeri < ordning, 'fyrverkeriernas poster laddas efter registret och testmotorn, före panelordningen');
   // Fontänernas och gåvoburkens poster (vyra-fontan-panel.js, PR 13) på samma sätt.
   const fontan = plats('vyra-fontan-panel.js', '20261204-13');  // 20261020-14: svenska alternativ och hela beskrivningar (B-015, B-016)
