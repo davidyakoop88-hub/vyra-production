@@ -39,7 +39,18 @@ const LOOPAR = {
   jogg: { fil: '16_35.bvh', sok: [0.08, 0.3], per: [0.6, 0.85], rikt: 'gang', sloj: 0.05 },
   spring: { fil: '09_01.bvh', sok: [0.1, 0.4], per: [0.55, 0.75], rikt: 'gang', sloj: 0.05 },
 };
+// Klipp i inspelningens egen takt, med markerade ögonblick som spelet sträcker tiden mellan. Jättens och Titanens
+// hugg: en vedhuggare (79_01 "chopping wood") som lyfter yxan med båda händerna över huvudet och hugger ner. `topp` är
+// där händerna är högst (laddningens slut), `kontakt` där hugget når ner.
+const KLIPP = {
+  hugg: { fil: '79_01.bvh', fran: 0.45, till: 1.5, topp: 0.9, kontakt: 1.08, rikt: 'fram' },
+  // Fallet: fötterna sveps undan och kroppen faller rakt bakåt på rygg (90_18 "RugPullFall"), och ligger sedan still.
+  // Att resa sig: från rygg via sittande och huk upp till stående (140_08), med början där fallet slutade.
+  fall: { fil: '90_18.bvh', fran: 0.55, till: 2.2, kropp: true },
+  res: { fil: '140_08.bvh', fran: 1.4, till: 5.6, kropp: true, foljer: 'fall' },
+};
 const HZ_UT = 60;
+const KROPP_NYCKLAR = ['rx', 'rz', 'lx', 'ly', 'lz'];
 const NYCKLAR = ['hy', 'vr', 'lean', 'tw', 'sz', 'hd', 'sLx', 'sLz', 'eL', 'sRx', 'sRz', 'eR', 'hLx', 'hLz', 'kL', 'hRx', 'hRz', 'kR'];
 
 // ---------------------------------------------------------------- BVH
@@ -88,6 +99,7 @@ function fk(b, f) {
     else { const p = l.foralder, o = app(R[p], t); pos[i] = [pos[p][0] + o[0], pos[p][1] + o[1], pos[p][2] + o[2]]; R[i] = mul(R[p], m); }
   });
   const ut = {}; for (const [n, i] of Object.entries(b.index)) ut[n] = pos[i];
+  Object.defineProperty(ut, 'hoftR', { value: R[b.index.Hips] });   // höftledens vridning i världen (inte enumerable)
   return ut;
 }
 
@@ -119,6 +131,25 @@ function bal(Rrel, start) {
 // En lems riktning i förälderns ram → dockans två vinklar (x framåt/bakåt, z ut från kroppen). Vilolemmen pekar ner.
 const lem = d => ({ z: Math.asin(Math.max(-1, Math.min(1, d[0]))), x: Math.atan2(-d[2], -d[1]) });
 const bojning = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(norm(a), norm(b)))));
+
+// Lårets längd i klippets enheter (för skalan till dockan), ur första rutan.
+const LAR = b => b.__lar || (b.__lar = (p => Math.hypot(...sub(p.LeftUpLeg, p.LeftLeg)))(fk(b, 0)));
+
+// Tvåleds-IK för dockans ben: höftledens vinklar (x, z i euler(x, 0, z)) och knäts böjning k så att foten hamnar i d
+// (från höftleden, i höftens ram). Knät böjer smalbenet bakåt kring lårets egen tväraxel, så foten ligger i lårets ram
+// på [0, -(a + b cos k), -b sin k]; den riktningen vrids sedan på d, först kring z och sedan kring x.
+function benIK(d) {
+  const a = 0.44, bb = 0.45, L = Math.max(0.05, Math.min(a + bb - 1e-4, Math.hypot(...d)));
+  const k = Math.acos(Math.max(-1, Math.min(1, (L * L - a * a - bb * bb) / (2 * a * bb))));
+  const dn = norm(d), fy = -(a + bb * Math.cos(k)) / L, fz = -bb * Math.sin(k) / L;
+  // Sidvinkeln: exakt vore sin z = dn_x / -fy, men med knät djupt böjt (huk, knästående) blir -fy litet och kvoten
+  // passerar 1, och då slår vinkeln om. Tangenten är lika för små vinklar och följer med utan hopp hela vägen.
+  const z = Math.atan2(dn[0], -fy);
+  const gy = fy * Math.cos(z), gz = fz;
+  let x = Math.atan2(dn[2], dn[1]) - Math.atan2(gz, gy);
+  while (x > Math.PI) x -= 2 * Math.PI; while (x <= -Math.PI) x += 2 * Math.PI;
+  return { x, z, k };
+}
 
 // Dockans ben (arenan.js, figur): lår 0,44, smalben 0,45, lårets fäste 0,02 under höften.
 function fotHojd(p, sida) {
@@ -162,7 +193,7 @@ const VAKT_FOT = (() => { const p = { vr: 0, hLx: -0.32, hLz: 0.1, kL: 0.5, hRx:
 
 // En bildruta (tiden fx i klippet, sekunder) som dockans vinklar. `tillDocka` vrider klippets världsram till dockans,
 // `forra` är förra rutans svar (för kontinuitet i vinklar och bålens lösning).
-function dockpose(b, fx, tillDocka, forra) {
+function dockpose(b, fx, tillDocka, forra, kropp) {
   {
     const f0 = Math.max(0, Math.min(b.rutor.length - 2, Math.floor(fx / b.dt))), a = fx / b.dt - f0;
     const pa = fk(b, f0), pb = fk(b, f0 + 1), P = {};
@@ -170,9 +201,23 @@ function dockpose(b, fx, tillDocka, forra) {
     const p = {};
     // Höften: vridningen kring höjdaxeln ur höftlinjen.
     const hl = sub(P.LeftUpLeg, P.RightUpLeg);
-    p.vr = Math.atan2(-hl[2], hl[0]);
-    if (forra) { while (p.vr - forra.vr > Math.PI) p.vr -= 2 * Math.PI; while (p.vr - forra.vr < -Math.PI) p.vr += 2 * Math.PI; }
-    const Rh = Ry(p.vr);
+    let Rh;
+    if (kropp) {
+      // Hela kroppen tippar (fall, resa sig): bäckenets ram ur höftlinjen och ryggens början, delad i höjdaxelns
+      // vridning, sidlutning och framåtlutning, M = Ry(vr) · Rz(rz) · Rx(rx). Den ordningen klarar en kropp som ligger
+      // plant på rygg eller mage (rx = ±90°); den låser sig först i ren sidoläge.
+      // Bäckenets ram tas ur höftledens egen vridning, inte ur riktningen mot ryggen: den riktningen följer också
+      // ländryggens böjning (i 140_08 lutar den 37° hos en som står rak).
+      const Rw = (a < 0.5 ? pa : pb).hoftR, kol = [0, 1, 2].map(j => tillDocka([Rw[j], Rw[3 + j], Rw[6 + j]]));
+      const Mp = [kol[0][0], kol[1][0], kol[2][0], kol[0][1], kol[1][1], kol[2][1], kol[0][2], kol[1][2], kol[2][2]];
+      p.rz = Math.asin(Math.max(-1, Math.min(1, Mp[3]))); p.rx = Math.atan2(-Mp[5], Mp[4]); p.vr = Math.atan2(-Mp[6], Mp[0]);
+      if (forra) for (const n of ['vr', 'rx']) { while (p[n] - forra[n] > Math.PI) p[n] -= 2 * Math.PI; while (p[n] - forra[n] < -Math.PI) p[n] += 2 * Math.PI; }
+      Rh = mul(mul(Ry(p.vr), Rz(p.rz)), Rx(p.rx));
+    } else {
+      p.vr = Math.atan2(-hl[2], hl[0]);
+      if (forra) { while (p.vr - forra.vr > Math.PI) p.vr -= 2 * Math.PI; while (p.vr - forra.vr < -Math.PI) p.vr += 2 * Math.PI; }
+      Rh = Ry(p.vr);
+    }
     // Bröstet: axellinjen och ryggens riktning, relativt höftens vridning.
     const Rb = ram(sub(P.LeftArm, P.RightArm), sub(P.Neck, P.Spine));
     const [lean, tw, sz] = bal(mul(transp(Rh), Rb), forra ? [forra.lean, forra.tw, forra.sz] : [0.1, 0, 0]);
@@ -186,11 +231,29 @@ function dockpose(b, fx, tillDocka, forra) {
       const o = sub(P[ab], P[ax]), u = sub(P[ha], P[ab]), v = lem(norm(app(iRd, o)));
       p['s' + s + 'x'] = v.x; p['s' + s + 'z'] = v.z; p['e' + s] = -bojning(o, u);
     }
-    for (const [s, h, k, fo] of [['L', 'LeftUpLeg', 'LeftLeg', 'LeftFoot'], ['R', 'RightUpLeg', 'RightLeg', 'RightFoot']]) {
-      const o = sub(P[k], P[h]), u = sub(P[fo], P[k]), v = lem(norm(app(transp(Rh), o)));
-      p['h' + s + 'x'] = v.x; p['h' + s + 'z'] = v.z; p['k' + s] = bojning(o, u);
+    // Benen: foten där inspelningens fot står, räknat med dockans benlängder (lår 0,44, smalben 0,45) och knät som bara
+    // böjs framåt. Att i stället kopiera lårets och smalbenets riktningar gav fel när inspelningen har ett översträckt
+    // knä (vedhuggaren i 79_01 står med knäna bakom höftleden): dockan böjde knät framåt lika mycket och foten hamnade
+    // långt bakom kroppen.
+    const skala = 0.44 / LAR(b);
+    for (const [s, h, fo] of [['L', 'LeftUpLeg', 'LeftFoot'], ['R', 'RightUpLeg', 'RightFoot']]) {
+      const v = benIK(app(transp(Rh), sub(P[fo], P[h])).map(x => x * skala));
+      p['h' + s + 'x'] = v.x; p['h' + s + 'z'] = v.z; p['k' + s] = v.k;
     }
     if (forra) for (const n of ['sLx', 'sRx', 'hLx', 'hRx']) { while (p[n] - forra[n] > Math.PI) p[n] -= 2 * Math.PI; while (p[n] - forra[n] < -Math.PI) p[n] += 2 * Math.PI; }
+    if (kropp) {
+      // Kroppens läge: höften fast på 0,95 i en led som tippar och flyttas (lx, ly, lz, i figurens vridna ram). Höften
+      // läggs där inspelningens höft är i golvplanet; höjden så att dockans lägsta fotled ligger så högt som
+      // inspelningens (fotlederna står på golvet både stående och liggande, och lyfter i ett fall).
+      p.hy = 0.95;
+      const Rl = mul(Rz(p.rz), Rx(p.rx)), loc = app(transp(Ry(p.vr)), [(P.Hips[0] - kropp.bas[0]) * skala, 0, (P.Hips[2] - kropp.bas[2]) * skala]);
+      const h0 = app(Rl, [0, p.hy, 0]);
+      p.lx = loc[0] - h0[0]; p.lz = loc[2] - h0[2];
+      const led = (sid, s) => app(Rl, [s * 0.092, p.hy - 0.02, 0].map((v, i) => v + app(euler(p['h' + sid + 'x'], 0, p['h' + sid + 'z']), [0, -0.44, 0].map((w, j) => w + app(Rx(p['k' + sid]), [0, -0.45, 0])[j]))[i]))[1];
+      const dock = Math.min(led('L', 1), led('R', -1)), insp = (Math.min(P.LeftFoot[1], P.RightFoot[1]) - kropp.golv) * skala + VAKT_FOT;
+      p.ly = insp - dock;
+      return p;
+    }
     // Höjden: den lägsta foten där vaktens fot står.
     p.hy = VAKT_FOT - Math.min(fotHojd(p, 'hL'), fotHojd(p, 'hR'));
     return p;
@@ -262,6 +325,48 @@ function byggLoop(namn, val) {
   return { loop: true, fart, rutor: ut, vakt: [], skarv, kalla: `${val.fil} ${fran.toFixed(2)}–${(fran + D).toFixed(2)} s` };
 }
 
+// Ett klipp i realtid, riktat som en loop (`rikt`), med sina markerade ögonblick som rutnummer.
+function byggKlipp(namn, val, klar) {
+  const b = lasBvh(path.join(MAPP, val.fil));
+  const rikt = val.kropp ? (p => { const hl = sub(p.LeftUpLeg, p.RightUpLeg); return norm([-hl[2], 0, hl[0]]); })(fk(b, Math.round(val.fran / b.dt))) : loopRiktning(b, val, val.fran, val.till);
+  const vanster = [rikt[2], 0, -rikt[0]];
+  const tillDocka = v => [dot(v, vanster), v[1], dot(v, rikt)];
+  let kropp = null;
+  if (val.kropp) {
+    // Utgångsläget: höften i första rutan, och golvet där fotlederna står lägst i stycket.
+    const f0 = Math.round(val.fran / b.dt), f1 = Math.round(val.till / b.dt), h = tillDocka(fk(b, f0).Hips);
+    let golv = 1e9; for (let f = f0; f <= f1; f++) { const q = fk(b, f); golv = Math.min(golv, q.LeftFoot[1], q.RightFoot[1]); }
+    kropp = { bas: [h[0], 0, h[2]], golv };
+  }
+  const poser = []; let forra = null;
+  for (let i = 0; i <= Math.round((val.till - val.fran) * HZ_UT); i++) { forra = dockpose(b, val.fran + i / HZ_UT, tillDocka, forra, kropp); poser.push(forra); }
+  const nycklar = val.kropp ? NYCKLAR.concat(KROPP_NYCKLAR) : NYCKLAR;
+  if (val.foljer) folj(poser, klar[val.foljer].sista);
+  const ruta = t => Math.round((t - val.fran) * HZ_UT);
+  const r = { rutor: poser.map(q => nycklar.map(n => +q[n].toFixed(3))), vakt: [], kalla: `${val.fil} ${val.fran.toFixed(2)}–${val.till.toFixed(2)} s`, sista: poser[poser.length - 1] };
+  if (val.kropp) r.nycklar = nycklar;
+  if (val.topp != null) Object.assign(r, { topp: ruta(val.topp), kontakt: ruta(val.kontakt) });
+  return r;
+}
+
+// Kroppens världsläge i golvplanet: höften (i figurens ram före höftens vridning).
+const hoftVarld = q => { const h = app(mul(Rz(q.rz), Rx(q.rx)), [0, q.hy, 0]); return app(Ry(q.vr), [q.lx + h[0], 0, q.lz + h[2]]); };
+// Ett klipp som fortsätter ett annat (att resa sig efter fallet): vrids och flyttas så att första rutan ligger där det
+// förra slutade, och glider sedan under uppresningen tillbaka till figurens plats (höften över origo, ingen vridning),
+// så att den står där spelet har den när klippet är slut.
+function folj(poser, slut) {
+  const n = poser.length - 1, dv = slut.vr - poser[0].vr;
+  for (const q of poser) q.vr += dv;
+  const w0 = hoftVarld(poser[0]), ws = hoftVarld(slut), T = sub(ws, w0);
+  const vrEnd = poser[n].vr, wEnd = [0, 1, 2].map(k => hoftVarld(poser[n])[k] + T[k]);
+  for (let i = 0; i <= n; i++) {
+    const q = poser[i], s = (x => x * x * (3 - 2 * x))(i / n), w = hoftVarld(q).map((v, k) => v + T[k] - wEnd[k] * s);
+    q.vr -= vrEnd * s;
+    const loc = app(transp(Ry(q.vr)), w), h = app(mul(Rz(q.rz), Rx(q.rx)), [0, q.hy, 0]);
+    q.lx = loc[0] - h[0]; q.lz = loc[2] - h[2];
+  }
+}
+
 const RORELSER = {};
 for (const [namn, val] of Object.entries(VAL)) { RORELSER[namn] = bygg(namn, val); console.log(namn, RORELSER[namn].kalla, RORELSER[namn].rutor.length, 'rutor, kontakt i ruta', RORELSER[namn].traff); }
 for (const [namn, val] of Object.entries(LOOPAR)) {
@@ -269,11 +374,12 @@ for (const [namn, val] of Object.entries(LOOPAR)) {
   const r = RORELSER[namn].rutor, med = NYCKLAR.map((n, k) => n + ' ' + (r.reduce((s, x) => s + x[k], 0) / r.length).toFixed(2));
   console.log(namn, RORELSER[namn].kalla, r.length, 'rutor (loop), fart', RORELSER[namn].fart, 'm/s, skarv', RORELSER[namn].skarv == null ? '-' : RORELSER[namn].skarv.toFixed(4), '; medel:', med.join(', '));
 }
+for (const [namn, val] of Object.entries(KLIPP)) { RORELSER[namn] = byggKlipp(namn, val, RORELSER); console.log(namn, RORELSER[namn].kalla, RORELSER[namn].rutor.length, 'rutor, topp', RORELSER[namn].topp, 'kontakt', RORELSER[namn].kontakt); }
 
 const kod = ['  // <rorelser> — genererad av assets/arenan/figurer/bygg-rorelser.js ur CMU:s rörelseinspelningar, ändra inte för hand.',
   `  const RORELSE_NYCKLAR = ${JSON.stringify(NYCKLAR)}, RORELSE_HZ = ${HZ_UT};`,
   '  const RORELSER = {',
-  ...Object.entries(RORELSER).map(([n, r]) => `    ${n}: { kalla: '${r.kalla}',${r.loop ? ' loop: true,' : ''}${r.fart ? ' fart: ' + r.fart + ',' : ''} vakt: ${JSON.stringify(r.vakt).replace(/"/g, "'")}, rutor: [${r.rutor.map(x => '[' + x.join(',') + ']').join(',')}] },`),
+  ...Object.entries(RORELSER).map(([n, r]) => `    ${n}: { kalla: '${r.kalla}',${r.loop ? ' loop: true,' : ''}${r.fart ? ' fart: ' + r.fart + ',' : ''}${r.topp != null ? ' topp: ' + r.topp + ', kontakt: ' + r.kontakt + ',' : ''}${r.nycklar ? ' nycklar: ' + JSON.stringify(r.nycklar) + ',' : ''} vakt: ${JSON.stringify(r.vakt).replace(/"/g, "'")}, rutor: [${r.rutor.map(x => '[' + x.join(',') + ']').join(',')}] },`),
   '  };',
   '  // </rorelser>'].join('\n');
 if (process.argv.includes('--skriv')) {

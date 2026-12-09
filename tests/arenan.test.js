@@ -349,7 +349,7 @@ test('hjältens jabb och raka slag är inspelade rörelser: en ruta per 1/60 s �
   assert.ok(block, 'blocket <rorelser> saknas i arenan.js');
   const R = new Function(block[0] + '\n; return { RORELSE_NYCKLAR, RORELSE_HZ, RORELSER };')();
   assert.equal(R.RORELSE_HZ, 60);
-  assert.deepEqual(Object.keys(R.RORELSER).sort(), ['ga', 'jabb', 'jogg', 'rak', 'spring', 'vakt'], 'rundsparken är handgjord: ingen inspelning av en rundspark finns');
+  assert.deepEqual(Object.keys(R.RORELSER).sort(), ['fall', 'ga', 'hugg', 'jabb', 'jogg', 'rak', 'res', 'spring', 'vakt'], 'rundsparken är handgjord: ingen inspelning av en rundspark finns');
   // Looparna (vakt, gång, jogg, löpning): minst en halv sekund, inga hopp mellan rutorna och inget hopp i skarven från
   // sista rutan till första.
   const N0 = R.RORELSE_NYCKLAR.indexOf.bind(R.RORELSE_NYCKLAR);
@@ -368,6 +368,31 @@ test('hjältens jabb och raka slag är inspelade rörelser: en ruta per 1/60 s �
   // Gång, jogg och löpning: farten står i blocket och stiger i den ordningen, och båda knäna böjs och sträcks under
   // cykeln (det är steg, inte glid).
   assert.ok(0.7 < R.RORELSER.ga.fart && R.RORELSER.ga.fart < R.RORELSER.jogg.fart && R.RORELSER.jogg.fart < R.RORELSER.spring.fart, 'farterna: gång < jogg < löpning');
+  // Jättens hugg: toppen före kontakten, båda armarna över huvudet i toppen och nere framför kroppen i kontakten,
+  // och inga hopp mellan rutorna (hugget självt är snabbt: armbågen sträcks upp till 0,4 rad på en sextiondels sekund).
+  const H = R.RORELSER.hugg;
+  assert.ok(0 < H.topp && H.topp < H.kontakt && H.kontakt < H.rutor.length - 1, 'hugg: topp före kontakt');
+  assert.ok(H.rutor[H.topp][N0('sLx')] < -1.7 && H.rutor[H.topp][N0('sRx')] < -1.7, 'hugg: armarna över huvudet i toppen');
+  assert.ok(H.rutor[H.kontakt][N0('sLx')] > -1.2 && H.rutor[H.kontakt][N0('sRx')] > -1.2, 'hugg: armarna nere i kontakten');
+  for (let i = 1; i < H.rutor.length; i++) for (let k = 0; k < R.RORELSE_NYCKLAR.length; k++) assert.ok(Math.abs(H.rutor[i][k] - H.rutor[i - 1][k]) < 0.5, `hugg: ${R.RORELSE_NYCKLAR[k]} hoppar i ruta ${i}`);
+  // Fallet och att resa sig: hela kroppen tippar (rx, rz) och flyttas (lx, ly, lz). Fallet börjar stående och slutar
+  // plant på rygg med höften nära golvet; uppresningen börjar där fallet slutade och slutar upprätt på figurens plats
+  // (spelet har den kvar där), utan hopp på vägen (armarna slår i golvet med upp till 0,4 rad på en sextiondels sekund).
+  const F = R.RORELSER.fall, Rs = R.RORELSER.res, v = (K, i, n) => K.rutor[i][K.nycklar.indexOf(n)];
+  for (const K of [F, Rs]) for (const n of ['rx', 'rz', 'lx', 'ly', 'lz']) assert.ok(K.nycklar.includes(n));
+  assert.ok(Math.abs(v(F, 0, 'rx')) < 0.2, 'fallet börjar upprätt');
+  const fsl = F.rutor.length - 1;
+  assert.ok(v(F, fsl, 'rx') < -1.2, 'fallet slutar på rygg');
+  const hoftH = (K, i) => v(K, i, 'ly') + v(K, i, 'hy') * Math.cos(v(K, i, 'rx')) * Math.cos(v(K, i, 'rz'));
+  assert.ok(hoftH(F, fsl) > 0.05 && hoftH(F, fsl) < 0.3, 'liggande: höften strax ovanför golvet');
+  for (const n of ['vr', 'rx', 'lx', 'lz']) assert.ok(Math.abs(v(Rs, 0, n) - v(F, fsl, n)) < 0.3, `uppresningen börjar där fallet slutade (${n})`);
+  const rs = Rs.rutor.length - 1;
+  // Höftens läge i golvplanet: kroppsledens förflyttning plus höften (hy upp) vriden med Rz · Rx.
+  const hx = v(Rs, rs, 'lx') - Math.sin(v(Rs, rs, 'rz')) * Math.cos(v(Rs, rs, 'rx')) * v(Rs, rs, 'hy'), hz = v(Rs, rs, 'lz') + Math.sin(v(Rs, rs, 'rx')) * v(Rs, rs, 'hy');
+  assert.ok(Math.hypot(hx, hz) < 0.03, 'uppresningen slutar med höften på figurens plats');
+  assert.ok(Math.abs(v(Rs, rs, 'vr')) < 0.05, 'uppresningen slutar vänd som figuren');
+  assert.ok(hoftH(Rs, rs) > 0.75, 'uppresningen slutar stående');
+  for (const K of [F, Rs]) for (let i = 1; i < K.rutor.length; i++) for (let k = 0; k < K.nycklar.length; k++) assert.ok(Math.abs(K.rutor[i][k] - K.rutor[i - 1][k]) < 0.45, `${K === F ? 'fall' : 'res'}: ${K.nycklar[k]} hoppar i ruta ${i}`);
   for (const namn of ['ga', 'jogg', 'spring']) for (const kna of ['kL', 'kR']) {
     const v = R.RORELSER[namn].rutor.map(r => r[N0(kna)]);
     assert.ok(Math.max(...v) - Math.min(...v) > 0.5, `${namn}: ${kna} böjs och sträcks i varje steg`);
