@@ -19,7 +19,8 @@
   //   * BAKGRUND på de transparenta effekterna (Hjärtan & moln och Chattavatar) — bara Bakgrund, inte
   //     något annat block,
   //   * PRESET:s "Återställ widget" — Återställ utseende står i dess ställe, och Spara/Ladda mall finns kvar.
-  // Box Game-klockans ljudgrupp (sifferutropen, enda widgeten med ljud) står kvar i Innehåll.
+  // Ljudgrupperna står kvar i Innehåll: Box Game-klockans sifferutrop och Bertil paket (talet i klippen,
+  // David 2026-12-09) är de enda widgetarna med ljud.
   //
   // Rubriken (h3) och märket under den lämnas som familjen skriver dem: namnen är innehåll.
 
@@ -91,7 +92,7 @@
     kontroller: [
       { sektion: 1, typ: 'val', falt: 'pkBpTestKast', etikett: 'Kast', legacyId: '#bpTestKast' },
       knapp(1, 'bpTesta', '▶ Testa widget'), info(1, 'bpTestaInfo'),
-      block(2, 'bpBlockGavor'), block(2, 'bpBlockKo'), block(2, 'bpBlockOm'),
+      block(2, 'bpBlockGavor'), block(2, 'bpBlockLjud'), block(2, 'bpBlockKo'), block(2, 'bpBlockOm'),
       knapp(3, 'bpHelskarm', 'Fyll hela skärmen'), position,
       text, bakgrund, entre, aterstall,
     ],

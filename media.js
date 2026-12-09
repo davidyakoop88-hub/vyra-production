@@ -1962,7 +1962,7 @@ Promise.resolve().then(()=>{
 // paketets provade modell för gåvor, kö och repliker och måste laddas först.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-bertil-paket]')){let css=document.createElement('link');css.rel='stylesheet';css.href='bertil-paket.css?v=20261102-1';css.dataset.bertilPaket='1';document.head.append(css)}
-  for(const f of ['gift-scene.js?v=20261102-1','bertil-paket.js?v=20261204-13']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  for(const f of ['gift-scene.js?v=20261102-1','bertil-paket.js?v=20261209-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 
 // Chattavatar - streamerns avatar i OBS, styrd från TikTok-chatten (chattavatar.js). Modellen (vem får styra,

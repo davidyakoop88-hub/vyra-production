@@ -5,7 +5,7 @@
 // Provet går igenom VARJE katalognyckel (tests/helpers/katalognycklar.js) i en riktig webbläsare, två
 // gånger:
 //   studio  — widgeten väljs och ▶ Testa widget spelas (VyraTestspel), plus widgetens egna
-//             ▶ Testa-knappar i panelen där sådana finns (Bertil paket: ett kast per knapp);
+//             ▶ Testa-knappar i panelen där sådana finns;
 //   overlay — widgeten står ensam i OBS-läget och får livehändelser: en battle som börjar, gåvor
 //             (en liten, en stor och widgetens egna valda gåvor), likes, följ, delning, chatt, familjens
 //             alert-trigger, och battlens slut.
@@ -19,8 +19,9 @@
 //   * speechSynthesis.speak()
 // och efter varje nyckel kontrolleras att varje <video>/<audio> i duken är muted.
 //
-// UNDANTAG: Box Game-klockan (läser upp 10 … 1, tests/boxgame-klocka.test.js) och Låtönskningar
-// (YouTube/Spotify — att spela musik är widgetens uppgift).
+// UNDANTAG: Box Game-klockan (läser upp 10 … 1, tests/boxgame-klocka.test.js), Låtönskningar
+// (YouTube/Spotify — att spela musik är widgetens uppgift) och Bertil paket (talet i klippen är scenen,
+// David 2026-12-09; ljudet provas i tests/bertil-paket.test.js).
 const test = require('node:test'), assert = require('node:assert/strict');
 const path = require('path'), http = require('http'), fs = require('fs');
 
@@ -45,7 +46,7 @@ function servera() {
   return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
 }
 
-const UNDANTAG = k => k === 'catalog:boxgame' || k.startsWith('catalog:latonskningar');
+const UNDANTAG = k => k === 'catalog:boxgame' || k.startsWith('catalog:latonskningar') || k === 'catalog:vyrapaket:bertil';
 // UTANFÖR KATALOGEN, MEN I GAMLA LAYOUTER. Gift Fireworks dukteman (festival …) och Gift Campaigns
 // aura-teman (gold/platinum/emerald) har inget kort i katalogen längre, men fabriken bygger dem och en
 // sparad layout kan bära dem. Det var just de som hade ljud (uppskjutning och smäll, klangen vid gåva).
@@ -54,7 +55,7 @@ const NYCKLAR = [...new Set([...kravNycklar(), ...GAMLA_NYCKLAR])].filter(k => !
   .filter(k => !process.env.TYST_FILTER || k.includes(process.env.TYST_FILTER));
 
 // Det en äldre layout kan ha sparat. Inget av det får ge ljud längre.
-const GAMLA_LJUDFALT = { fwSound: true, fwVolume: 100, campaignSound: true, campaignVolume: 100, bpVolym: 100 };
+const GAMLA_LJUDFALT = { fwSound: true, fwVolume: 100, campaignSound: true, campaignVolume: 100 };
 
 let server, browser, bas;
 const skip = hoppaOver();
@@ -166,7 +167,7 @@ const KOR = async ([nycklar, falt, alerts, studio]) => {
 };
 
 for (const [lage, url, studio] of [['studio', 'studio.html?open=layout', true], ['overlay', 'studio.html?overlay=1', false]]) {
-  test(`${lage}: ingen katalogwidget spelar ljud${studio ? ' under ▶ Testa' : ' när livehändelserna kommer'} (utom Box Game och Låtönskningar)`,
+  test(`${lage}: ingen katalogwidget spelar ljud${studio ? ' under ▶ Testa' : ' när livehändelserna kommer'} (utom Box Game, Låtönskningar och Bertil paket)`,
     { skip, timeout: 900000 }, async () => {
       const { page, fel } = await oppna(url);
       try {
@@ -184,7 +185,7 @@ for (const [lage, url, studio] of [['studio', 'studio.html?open=layout', true], 
         if (studio) {
           const spelade = svar.filter(r => r.spelad).length;
           assert.ok(spelade >= 60, `bara ${spelade} nycklar spelade ▶ Testa`);
-          for (const k of [...GAMLA_NYCKLAR, 'catalog:giftfireworks:november', 'catalog:giftfireworks:supernova', 'catalog:vyrapaket:bertil'])
+          for (const k of [...GAMLA_NYCKLAR, 'catalog:giftfireworks:november', 'catalog:giftfireworks:supernova'])
             assert.ok(svar.find(r => r.k === k)?.spelad, `${k} spelade inte ▶ Testa — tystnaden vore omätt`);
         } else {
           // Sex händelser via VyraLive.ingest (två gåvor, like, följ, delning, chatt) för varje nyckel.

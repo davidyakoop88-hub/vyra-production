@@ -116,20 +116,59 @@ test('ett klipp som inte startar lägger tillbaka kastet i kön i stället för 
   assert.match(BP._live.get('bp1').status, /kunde inte starta/);
 });
 
-// TYST (David 2026-12-02: "ingen av widget ska ha ljud"). Klippen har tal och träffljud inbakat —
-// de spelas muted, även med ett sparat bpVolym från en äldre layout, och panelen har ingen LJUD-sektion.
-test('klippen spelas tysta och panelen har inget ljudreglage', async () => {
-  const w = { id: 'bp1', type: 'templateBertilPaket', x: 0, y: 0, width: 432, bpVolym: 100, bpRost: 'sv', bpGavor: { egg: [{ name: 'Rose', giftId: '5655' }] } };
+// BERTIL PRATAR (David 2026-12-09: "bertil paket säger inget ting när man skicka gift"). Undantaget från
+// regeln att widgetar är tysta: klippen spelas med sitt inbakade tal och träffljud på bpVolym, och panelen
+// har LJUD-sektionen (Tal, Volym) igen.
+test('klippen spelas med ljud på widgetens volym, och panelen har Tal och Volym', async () => {
+  const w = { id: 'bp1', type: 'templateBertilPaket', x: 0, y: 0, width: 432, bpVolym: 80, bpRost: 'sv', bpGavor: { egg: [{ name: 'Rose', giftId: '5655' }] } };
   const { h, plays } = rigg({ overlay: true, widgets: [w] });
   rita(h); skicka(h, gava()); await tick(); await tick();
   assert.equal(plays.length, 1, 'kontrollmätning: kastet spelades');
-  assert.equal(plays[0].muted, true, 'Bertil-klippet spelades med ljud');
-  assert.ok(plays[0].hasAttribute('muted'), 'klippet saknar muted-attributet');
-  assert.match(plays[0].src, /egg-v4\.mp4$/, 'ett sparat bpRost väljer fortfarande klippserien (svenska ägg: egg-v4.mp4)');
+  assert.equal(plays[0].muted, false, 'Bertil-klippet spelades utan ljud');
+  assert.ok(!plays[0].hasAttribute('muted'), 'klippet har kvar muted-attributet');
+  assert.ok(Math.abs(plays[0].volume - 0.8) < 1e-9, 'volymen följer inte bpVolym: ' + plays[0].volume);
+  assert.match(plays[0].src, /egg-v4\.mp4$/, 'bpRost väljer klippserien (svenska ägg: egg-v4.mp4)');
+  // Förladdade klipp som inte spelas ska vara tysta: bara det spelande klippet låter.
+  const ovriga = [...h.document.querySelectorAll('.vyra-bertil video')].filter(v => v !== plays[0]);
+  assert.ok(ovriga.length > 0 && ovriga.every(v => v.muted), 'ett förladdat klipp som inte spelas är omutat');
+  // Klippet slutar: elementet tystas igen.
+  plays[0].dispatchEvent(new h.window.Event('ended')); await tick();
+  assert.equal(plays[0].muted, true, 'ett färdigspelat klipp lämnades omutat');
   const studio = rigg({ widgets: [{ ...w }] });
   studio.h.window.eval("selected = 'bp1'; render()");
   const panel = studio.h.window.eval('props()');
-  assert.doesNotMatch(panel, /<h4>LJUD<\/h4>|id="bpVolym"|id="bpRost"/, 'panelen har kvar ett ljudreglage');
+  assert.match(panel, /<h4>LJUD<\/h4>/, 'panelen saknar LJUD-sektionen');
+  assert.match(panel, /id="bpVolym"[^>]*value="80"/, 'volymreglaget visar inte bpVolym');
+  assert.match(panel, /<option value="sv" selected>/, 'Tal visar inte valt språk');
+  assert.match(panel, /id="bpBlockLjud"/, 'panelramen hittar inte ljudblocket');
+});
+
+test('förvald volym är 65 %, och volym 0 spelar klippet tyst', async () => {
+  const a = rigg({ overlay: true, widgets: [{ id: 'bp1', type: 'templateBertilPaket', x: 0, y: 0, width: 432, bpGavor: { egg: [{ name: 'Rose', giftId: '5655' }] } }] });
+  rita(a.h); skicka(a.h, gava()); await tick(); await tick();
+  assert.equal(a.plays.length, 1);
+  assert.ok(Math.abs(a.plays[0].volume - 0.65) < 1e-9, 'förvald volym: ' + a.plays[0].volume);
+  assert.equal(a.plays[0].muted, false);
+  const b = rigg({ overlay: true, widgets: [{ id: 'bp1', type: 'templateBertilPaket', x: 0, y: 0, width: 432, bpVolym: 0, bpGavor: { egg: [{ name: 'Rose', giftId: '5655' }] } }] });
+  rita(b.h); skicka(b.h, gava()); await tick(); await tick();
+  assert.equal(b.plays.length, 1, 'volym 0 stoppade kastet');
+  assert.equal(b.plays[0].muted, true, 'volym 0 spelade med ljud');
+});
+
+test('blockerar webbläsaren ljudet spelas kastet ändå, tyst, och statusraden säger varför', async () => {
+  const w = { id: 'bp1', type: 'templateBertilPaket', x: 0, y: 0, width: 432, bpGavor: { egg: [{ name: 'Rose', giftId: '5655' }] } };
+  const { h, plays, BP } = rigg({ overlay: true, widgets: [w] });
+  const spela = h.window.HTMLMediaElement.prototype.play;
+  h.window.HTMLMediaElement.prototype.play = function () {
+    if (!this.muted) { plays.push(this); const e = new Error('autoplay'); e.name = 'NotAllowedError'; return Promise.reject(e); }
+    return spela.call(this);
+  };
+  rita(h); skicka(h, gava()); await tick(); await tick(); await tick();
+  assert.equal(plays.length, 2, 'kastet försöktes inte igen utan ljud');
+  assert.equal(plays[1].muted, true);
+  assert.equal(BP.iKo(w), 0, 'kastet lades tillbaka i kön i stället för att spelas tyst');
+  assert.ok(BP._live.get('bp1').spelar, 'inget klipp spelar');
+  assert.match(BP._live.get('bp1').status, /Ljudet blockerades/);
 });
 
 test('dold widget kastar inget i OBS, och pausad kö väntar', async () => {
