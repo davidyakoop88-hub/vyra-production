@@ -482,6 +482,45 @@ test('E · utan svar från servern står det fortfarande "Ingen kontakt med moln
   assert.match(sida.not().textContent, /Ingen kontakt med molnet/);
 });
 
+// David 2026-12-08: rutan sade "Servern har problem just nu … Felet sitter hos VYRA (kod 502)" i skrivbordsappen,
+// men Railway hade ingen 502 för de skrivningarna. 502:an kom från appens egen vidarebefordran när den inte nådde
+// molnet alls. Den ska läsas som det den är — ingen kontakt — och rutan ska gå bort av sig själv när kontakten är
+// tillbaka, utan att användaren behöver ändra något.
+test('E · skrivbordsappens "Kunde inte nå VYRA-molnet" (502) är ingen kontakt, inte ett serverfel', async () => {
+  const { sida, srv } = await iFas();
+  srv.fel = { status: 502, text: 'Kunde inte nå VYRA-molnet' };
+  sida.redigera(100);
+  await sida.korSchemalagda();
+  const not = sida.not();
+  assert.ok(not, 'ingen ruta visades');
+  assert.match(not.textContent, /Ingen kontakt med molnet/);
+  assert.doesNotMatch(not.textContent, /Felet sitter hos VYRA|Servern har problem/, 'rutan skyllde på servern för ett fel som aldrig nådde den');
+  assert.match(not.textContent, /1 ändring syns inte i OBS än/);
+  // Kontakten är tillbaka. Ingen ny redigering: tickern ska själv skicka det som väntar.
+  srv.fel = null;
+  sida.tick();
+  await sida.korSchemalagda();
+  assert.equal(xPaServern(srv), 100, 'det som väntade skickades inte när kontakten kom tillbaka');
+  assert.equal(sida.not(), null, 'rutan stod kvar fast servern tog emot ändringen');
+});
+
+test('E · en riktig 502 från servern säger fortfarande att felet sitter hos VYRA', async () => {
+  const { sida, srv } = await iFas();
+  srv.fel = { status: 502, text: 'Serverfel' };
+  sida.redigera(100);
+  await sida.korSchemalagda();
+  assert.match(sida.not().textContent, /Servern har problem just nu/);
+  assert.match(sida.not().textContent, /kod 502/);
+});
+
+test('E · texten som känns igen är den skrivbordsappen faktiskt skickar', () => {
+  const fs = require('fs'), path = require('path');
+  const proxy = fs.readFileSync(path.join(__dirname, '..', 'electron-app', 'local-server.js'), 'utf8');
+  const sync = fs.readFileSync(path.join(__dirname, '..', 'cloud-sync.js'), 'utf8');
+  assert.match(proxy, /sendJson\(res, \{ ok: false, error: 'Kunde inte nå VYRA-molnet' \}, 502\)/);
+  assert.match(sync, /'Kunde inte nå VYRA-molnet'/);
+});
+
 test('E · serverns text kan inte bära HTML in i rutan', async () => {
   const { sida, srv } = await iFas();
   srv.fel = { status: 400, text: '<img src=x onerror=alert(1)>' };
