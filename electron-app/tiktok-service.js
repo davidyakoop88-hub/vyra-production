@@ -37,8 +37,15 @@ function createTikTokService({ onStatus, onEvent, log = () => {} }) {
   }, 1000);
   streakVakt.unref?.();
 
+  // FÖRDRÖJNINGENS FÖRSTA STRÄCKA, SAMMA FÄLT SOM BRYGGAN (tiktok-bridge/bridge.js:291, 2026-12-09).
+  // tiktokAt är TikToks egen common.createTime, bryggaAt när appen tog emot meddelandet. Utan dem kunde
+  // latency-probe.js inte mäta en enda händelse från appen: varken vägen via molnet eller den lokala
+  // genvägen till OBS. En händelse som redan bär bryggaAt (combo utan slutframe, se streakVakt) behåller
+  // sin mottagningstid.
   function emit(type, fields, data) {
-    onEvent({ type, eventKey: eventKey(type, data, fields), source: 'tiktok-live', ...fields });
+    const tiktokAt = Number(data && data.common && data.common.createTime) || 0;
+    onEvent({ type, eventKey: eventKey(type, data, fields), source: 'tiktok-live', ...fields,
+      tiktokAt: fields.tiktokAt || tiktokAt, bryggaAt: fields.bryggaAt || Date.now() });
   }
 
   async function disconnect(reason = 'Frånkopplad') {

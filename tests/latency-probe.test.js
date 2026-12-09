@@ -110,3 +110,31 @@ test('ett event utan de nya fälten (VYRA Desktop, äldre brygga) mäts som för
   assert.equal(r.nat.antal, 1);
   assert.deepEqual([r.strackor.tiktok.antal, r.strackor.moln.antal, r.strackor.ut.antal], [0, 0, 0]);
 });
+
+// GENVÄGEN FRÅN VYRA DESKTOP (2026-12-09). David: "då ska våra app vara lika stark som de om allt går
+// via datan". Före/efter ska synas i sonden, inte gissas.
+test('en händelse från appen mäts som lokal: appens mottagning till skärmen, samma klocka', () => {
+  const env = boot();
+  const nu = env.h.window.Date.now();
+  // live-client.js sätter `at` = ankomsten för en lokal händelse; nät mäts då inte alls.
+  env.h.window.routeLiveBattleEvent({ type: 'gift', viaLokal: true, at: nu, bryggaAt: nu - 3, tiktokAt: nu - 400 });
+  const r = env.rapport();
+  assert.equal(r.genvag.lokal.antal, 1, 'appens händelse mättes inte');
+  assert.ok(r.genvag.lokal.snitt >= 0 && r.genvag.lokal.snitt < 1000, `lokal = ${r.genvag.lokal.snitt} ms`);
+  assert.equal(r.nat.antal, 0, '`at` är ankomsten för en lokal händelse — som nät vore den noll per definition');
+  assert.equal(r.strackor.tiktok.antal, 1, 'TikTok-sträckan ska mätas även på appens väg');
+  assert.equal(env.h.window.__routade.length, 1, 'sonden svalde händelsen');
+});
+
+test('molnets stoppade kopia visar vinsten: hur mycket senare samma gåva kom via molnet', () => {
+  const env = boot();
+  const w = env.h.window;
+  w.dispatchEvent(new w.CustomEvent('vyra-dubblett-stoppad', { detail: { forstVia: 'lokal', sedanVia: 'moln', efterMs: 7000, type: 'gift' } }));
+  w.dispatchEvent(new w.CustomEvent('vyra-dubblett-stoppad', { detail: { forstVia: 'lokal', sedanVia: 'moln', efterMs: 6000, type: 'gift' } }));
+  // En dubblett på samma väg (en återansluten ström) är ingen jämförelse mellan vägarna.
+  w.dispatchEvent(new w.CustomEvent('vyra-dubblett-stoppad', { detail: { forstVia: 'moln', sedanVia: 'moln', efterMs: 50, type: 'gift' } }));
+  const r = env.rapport();
+  assert.equal(r.genvag.molnSenare.antal, 2);
+  assert.equal(r.genvag.molnSenare.snitt, 6500);
+  assert.equal(r.genvag.molnSenare.max, 7000);
+});

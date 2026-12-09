@@ -17,9 +17,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const path = require('path'), http = require('http'), fs = require('fs');
 
 const ROOT = path.join(__dirname, '..', '..');
-const { hittaBinar, hoppaOver } = require('../helpers/webblasare.js');
-let chromium = null;
-try { ({ chromium } = require('playwright-core')) } catch (_) {}
+const { startaWebblasare, hoppaOver } = require('../helpers/webblasare.js');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2',
@@ -73,12 +71,16 @@ function app(tillatet) {
 const ledig = port => new Promise(res => { const s = http.createServer(); s.once('error', () => res(false)); s.listen(port, '127.0.0.1', () => s.close(() => res(true))); });
 const vanta = ms => new Promise(r => setTimeout(r, ms));
 
-let browser, m, bas, skip = hoppaOver();
+let browser, m, bas, portUpptagen = false;
+const skip = hoppaOver();
 
 test.before(async () => {
   if (skip) return;
-  if (!(await ledig(LOKAL_PORT))) { skip = true; return; }
-  browser = await chromium.launch({ executablePath: hittaBinar() || undefined, args: [`--host-resolver-rules=MAP ${VARD} 127.0.0.1`] });
+  // Kör VYRA Desktop på maskinen är 4173 upptagen. Provet hoppas då över i testkroppen (t.skip),
+  // eftersom skip måste vara avgjort synkront före registreringen (tests/browser-rigg.test.js).
+  portUpptagen = !(await ledig(LOKAL_PORT));
+  browser = await startaWebblasare({ args: [`--host-resolver-rules=MAP ${VARD} 127.0.0.1`] });
+  if (!browser) throw new Error('hittade en webblasare men kunde inte starta den');
   m = moln();
   await new Promise(r => m.server.listen(0, '127.0.0.1', r));
   bas = `http://${VARD}:${m.server.address().port}`;
@@ -100,7 +102,8 @@ async function oppnaObs() {
   return sida;
 }
 
-test('gåvan kommer via appen, och molnets kopia 1,5 s senare syns inte igen', { skip, timeout: 120000 }, async () => {
+test('gåvan kommer via appen, och molnets kopia 1,5 s senare syns inte igen', { skip, timeout: 120000 }, async t => {
+  if (portUpptagen) return t.skip(`port ${LOKAL_PORT} är upptagen (kör VYRA Desktop?)`);
   const a = app(bas);
   await new Promise(r => a.server.listen(LOKAL_PORT, '127.0.0.1', r));
   const sida = await oppnaObs();
@@ -109,7 +112,7 @@ test('gåvan kommer via appen, och molnets kopia 1,5 s senare syns inte igen', {
     const tider = [];
     for (let i = 0; i < 10; i++) {
       const key = `gift:prov-${i}`, skickad = Date.now();
-      a.skicka({ id: 900 + i, type: 'gift', username: 'anna', giftName: 'Rose', diamonds: 1, count: 1, eventKey: key, timestamp: skickad });
+      a.skicka({ id: 900 + i, type: 'gift', username: 'anna', giftName: 'Rose', diamonds: 1, count: 1, eventKey: key, timestamp: skickad, bryggaAt: skickad, tiktokAt: skickad - 300 });
       const fram = await sida.waitForFunction(k => window.__sett.find(x => x.key === k), key, { timeout: 5000 });
       tider.push((await fram.jsonValue()).at - skickad);
     }
@@ -123,6 +126,17 @@ test('gåvan kommer via appen, och molnets kopia 1,5 s senare syns inte igen', {
     assert.equal(sett.length, 10, `${sett.length} gåvor visades för 10 skickade — molnets kopia släpptes igenom`);
     assert.ok(sett.every(x => x.via === 'lokal'), 'gåvan ska ha kommit via appen');
     assert.ok(tider[9] < 1000, `max ${tider[9]} ms — genvägen ska ta millisekunder`);
+
+    // SONDEN (latency-probe.js) ska se både efter och före på samma gåvor: `lokal` är appen ->
+    // skärmen, `molnSenare` hur mycket senare molnets kopia av samma gåva kom.
+    const r = await sida.evaluate(() => window.VyraFordrojning && window.VyraFordrojning.rapport());
+    assert.ok(r && r.genvag, 'latency-probe.js laddades inte i OBS-utgången, eller saknar genvägens mått');
+    console.log(`[mätning] latency-probe i OBS-sidan: lokal ${r.genvag.lokal.snitt} ms (n=${r.genvag.lokal.antal}), molnet ${r.genvag.molnSenare.snitt} ms senare (n=${r.genvag.molnSenare.antal})`);
+    assert.equal(r.genvag.lokal.antal, 10);
+    assert.ok(r.genvag.lokal.max < 1000, `lokal max ${r.genvag.lokal.max} ms`);
+    assert.equal(r.genvag.molnSenare.antal, 10, 'varje stoppad molnkopia ska mätas');
+    assert.ok(r.genvag.molnSenare.snitt >= 1400, `molnkopian kom ${r.genvag.molnSenare.snitt} ms senare — riggen fördröjer den 1,5 s`);
+    assert.equal(r.nat.antal, 0, 'en lokal händelse får inte räknas som nät');
   } finally {
     await sida.close();
     a.strommar.forEach(s => s.end());

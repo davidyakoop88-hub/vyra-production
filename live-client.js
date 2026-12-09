@@ -380,13 +380,21 @@ window.VyraGavoStreak={visad:streakVisad,FARSKT_MS:STREAK_FARSKT_MS};
 // efter, inte minuter. Och en Stream Deck-knapp av den äldre sorten (typen knapp) bär samma eventKey
 // vid varje tryck: ett längre fönster här hade tystat tryck som appen själv släpper igenom.
 const LOGISK_TTL_MS=120000,logiskaSedda=new Map();
+//
+// MÄTNINGEN PÅ KÖPET. När en kopia stoppas vet vi exakt hur mycket senare den kom än den första, och
+// vilken väg var och en tog. Båda tiderna är DEN HÄR datorns klocka, så ingen klockskillnad mot
+// servern eller TikTok kommer in. latency-probe.js lyssnar och visar vinsten per gåva: hur många
+// sekunder efter appen molnet hade levererat just den gåvan.
 function forstaGangen(e){
   const nyckel=e&&(e.eventKey||e.id);
   if(nyckel===undefined||nyckel===null||nyckel==='')return true;
-  const k=String(nyckel),nu=Date.now(),at=logiskaSedda.get(k);
-  if(at!==undefined&&nu-at<LOGISK_TTL_MS)return false;
-  logiskaSedda.set(k,nu);
-  if(logiskaSedda.size>5000){for(const[x,t]of logiskaSedda){if(nu-t<LOGISK_TTL_MS&&logiskaSedda.size<=4000)break;logiskaSedda.delete(x)}}
+  const k=String(nyckel),nu=Date.now(),via=e.viaLokal?'lokal':'moln',forst=logiskaSedda.get(k);
+  if(forst!==undefined&&nu-forst.at<LOGISK_TTL_MS){
+    try{dispatchEvent(new CustomEvent('vyra-dubblett-stoppad',{detail:{forstVia:forst.via,sedanVia:via,efterMs:nu-forst.at,type:String(e.type||'')}}))}catch(_){}
+    return false;
+  }
+  logiskaSedda.set(k,{at:nu,via});
+  if(logiskaSedda.size>5000){for(const[x,t]of logiskaSedda){if(nu-t.at<LOGISK_TTL_MS&&logiskaSedda.size<=4000)break;logiskaSedda.delete(x)}}
   return true;
 }
 function ingest(e,frameId){

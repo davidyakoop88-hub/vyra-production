@@ -165,3 +165,65 @@ test('servern stänger trots öppna OBS-strömmar', async t => {
   const utfall = await Promise.race([stangd.then(() => 'stangd'), vanta(2000).then(() => 'hangde')]);
   assert.equal(utfall, 'stangd');
 });
+
+// MÄTPUNKTERNA (2026-12-09). latency-probe.js kan bara mäta appens händelser om de bär samma två
+// stämplar som bryggan: tiktokAt (TikToks createTime) och bryggaAt (appens mottagning). De måste
+// överleva cleanEvent HÄR, ut på OBS-strömmen, och med till molnet — ett led i taget, som giftId i #350.
+test('appens händelse bär tiktokAt och bryggaAt hela vägen: tjänsten, OBS-strömmen och molnet', async t => {
+  // 1. Tjänsten stämplar.
+  const id = require.resolve('tiktok-live-connector'), sparad = require.cache[id], hanterare = new Map();
+  class FejkAnslutning { constructor() { this.roomId = '1'; } on(h, fn) { hanterare.set(h, fn); } async connect() { return { roomId: '1' }; } async disconnect() {} }
+  require.cache[id] = { id, filename: id, loaded: true, exports: { TikTokLiveConnection: FejkAnslutning,
+    WebcastEvent: { CHAT: 'chat', GIFT: 'gift', FOLLOW: 'follow', SHARE: 'share', MEMBER: 'member', SUB_NOTIFY: 'sub', LIKE: 'like',
+      EMOTE: 'emote', ENVELOPE: 'envelope', ROOM_USER: 'roomuser', LINK_MIC_BATTLE: 'battle', LINK_MIC_ARMIES: 'armies', STREAM_END: 'end' },
+    ControlEvent: { CONNECTED: 'connected', DISCONNECTED: 'disconnected', ERROR: 'error', WEBSOCKET_CONNECTED: 'ws' } } };
+  const tjanstId = require.resolve('../tiktok-service'); delete require.cache[tjanstId];
+  const ut = [];
+  try {
+    const tjanst = require('../tiktok-service').createTikTokService({ onStatus() {}, onEvent: e => ut.push(e) });
+    await tjanst.connect('provkonto');
+    const fore = Date.now();
+    hanterare.get('follow')({ userId: 'a', uniqueId: 'anna', nickname: 'Anna', common: { msgId: 'f1', createTime: '1765300000123' } });
+    const f = ut.find(e => e.type === 'follow');
+    assert.ok(f, 'ingen follow kom ut ur tjänsten');
+    assert.equal(f.tiktokAt, 1765300000123, 'TikToks createTime ska bäras som tiktokAt');
+    assert.ok(f.bryggaAt >= fore && f.bryggaAt <= Date.now(), 'bryggaAt ska vara appens mottagning');
+    await tjanst.disconnect();
+  } finally { if (sparad) require.cache[id] = sparad; else delete require.cache[id]; delete require.cache[tjanstId]; }
+
+  // 2. Servern bär dem ut på OBS-strömmen och till molnet.
+  const sett = stubMoln(t);
+  await medServer(t, 4257, async ({ port, tiktok }) => {
+    const { res, ramar } = await oppnaStrom(port);
+    await vanta(50);
+    tiktok({ type: 'follow', username: 'anna', eventKey: 'follow:f1', tiktokAt: 1765300000123, bryggaAt: 1765300000456 });
+    while (!ramar.length) await vanta(2);
+    assert.equal(ramar[0].e.tiktokAt, 1765300000123, 'cleanEvent strök tiktokAt');
+    assert.equal(ramar[0].e.bryggaAt, 1765300000456, 'cleanEvent strök bryggaAt');
+    res.destroy();
+  });
+  await vanta(20);
+  const post = sett.find(s => s.method === 'POST' && s.path === `/api/workspaces/${WS}/events`);
+  assert.equal(JSON.parse(post.body).bryggaAt, 1765300000456, 'molnet ska få appens mottagningstid');
+});
+
+// ÅTERANSLUTNINGENS REPRIS (2026-12-09). tiktok-live-connector skickar en gammal första omgång vid
+// varje återanslutning (processInitialData). Appens kö spärrar samma eventKey bara i 120 s; molnet i
+// ett dygn. Via molnet stoppades reprisen alltså — och genvägen får inte släppa in den i OBS.
+test('en återanslutnings repris av gamla gåvor når inte OBS igen, ens efter 120 s', async t => {
+  stubMoln(t);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  await medServer(t, 4258, async ({ port, tiktok }) => {
+    const { res, ramar } = await oppnaStrom(port);
+    await vanta(50);
+    tiktok({ type: 'gift', username: 'anna', giftName: 'Rose', diamonds: 1, count: 1, eventKey: 'gift:gammal-1' });
+    while (!ramar.length) await vanta(2);
+    t.mock.timers.tick(10 * 60 * 1000);              // tio minuter senare: appen återansluter
+    tiktok({ type: 'gift', username: 'anna', giftName: 'Rose', diamonds: 1, count: 1, eventKey: 'gift:gammal-1' });
+    tiktok({ type: 'gift', username: 'bo', giftName: 'Rose', diamonds: 1, count: 1, eventKey: 'gift:ny-1' });
+    while (ramar.length < 2) await vanta(2);
+    await vanta(50);
+    assert.deepEqual(ramar.map(r => r.e.eventKey), ['gift:gammal-1', 'gift:ny-1'], 'reprisen nådde OBS som en ny gåva');
+    res.destroy();
+  });
+});

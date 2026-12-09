@@ -142,6 +142,11 @@ function startLocalServer(root, port = 4173, options = {}) {
     // Gåvan är avslutad (se tiktok-service.js). Bärs bara när fältet finns, som på molnvägen (server/event-bus.js).
     ...(d.repeatEnd != null ? { repeatEnd: !!d.repeatEnd } : {}),
     battleStatus: text(d.battleStatus, 64),
+    // FÖRDRÖJNINGENS MÄTPUNKTER (2026-12-09), samma namn och gränser som molnets cleanEvent
+    // (server/event-bus.js). tiktok-service.js stämplar dem; utan raderna här ströks de ett led senare
+    // och latency-probe.js hade ingenting att mäta — samma fälla som giftId i #350.
+    tiktokAt: Math.max(0, Math.round(number(d.tiktokAt, 0, Number.MAX_SAFE_INTEGER))),
+    bryggaAt: Math.max(0, Math.round(number(d.bryggaAt, 0, Number.MAX_SAFE_INTEGER))),
     fanClubLevel: number(d.fanClubLevel, 0, 50),
     gifterLevel: number(d.gifterLevel, 0, 50),
     isModerator: !!d.isModerator, ...(d.isHost ? { isHost: true } : {}), isFollower: !!d.isFollower, isSubscriber: !!d.isSubscriber,
@@ -212,7 +217,24 @@ function startLocalServer(root, port = 4173, options = {}) {
   const lokalaLyssnare = new Set();
   const overlayKontroll = new Map();
   const OVERLAY_OK_MS = 600000, OVERLAY_NEJ_MS = 30000;
+  // SAMMA MINNE SOM MOLNET: 24 h. tiktok-live-connector skickar en gammal första omgång händelser vid
+  // varje återanslutning (processInitialData). Kön ovan spärrar bara i 120 s, men molnet spärrar
+  // samma id i ett dygn (server/event-bus.js publish, EX 86400). Via molnet stoppades därför en
+  // återanslutnings repris; utan raden här hade den gått rakt in i OBS som nya gåvor.
+  const LOKALT_MINNE_MS = 86400000, LOKALT_MINNE_MAX = 50000;
+  const lokaltSkickade = new Map();
+  function forstaGangenLokalt(key) {
+    if (!key) return true;
+    const nu = Date.now(), at = lokaltSkickade.get(key);
+    if (at !== undefined && nu - at < LOKALT_MINNE_MS) return false;
+    lokaltSkickade.delete(key); lokaltSkickade.set(key, nu);
+    if (lokaltSkickade.size > LOKALT_MINNE_MAX) {
+      for (const k of lokaltSkickade.keys()) { lokaltSkickade.delete(k); if (lokaltSkickade.size <= LOKALT_MINNE_MAX * 0.8) break; }
+    }
+    return true;
+  }
   function skickaLokalt(event) {
+    if (!forstaGangenLokalt(event.eventKey)) return;
     if (!lokalaLyssnare.size) return;
     const ram = `event: live\ndata: ${JSON.stringify(event)}\n\n`;
     for (const res of lokalaLyssnare) { try { res.write(ram) } catch (_) { /* stängd: tas bort vid close */ } }
