@@ -125,13 +125,13 @@ test('Top Like: ingen rubrik DESIGN utan kontroller', { skip }, async () => {
   assert.deepEqual(tomma, []);
 });
 
-// Volymreglagen i Gift Campaign och Gift Fireworks togs bort 2026-12-02: widgetarna är tysta (Davids
-// beslut). Provet kräver nu att de inte kommer tillbaka.
-test('Gift Campaign och Gift Fireworks har inga volymreglage', { skip }, async () => {
+// Volymreglagen i Gift Campaign och Gift Fireworks togs bort 2026-12-02 (widgetarna tysta). Gift
+// Fireworks fick tillbaka Ljud och Volym 2026-12-09 (David: "fyrverkeri ska göra ljud"); kampanjen är tyst.
+test('Gift Campaign har inga volymreglage, Gift Fireworks har Ljud och Volym', { skip }, async () => {
   await panel('catalog:giftcampaign:emerald:landscape');
   assert.equal(await sida.evaluate(() => !!document.querySelector('#campaignVolume, #campaignSound')), false);
   await panel('catalog:giftfireworks:comet');
-  assert.equal(await sida.evaluate(() => !!document.querySelector('#fwVolume, #fwSound')), false);
+  assert.equal(await sida.evaluate(() => !!document.querySelector('#fwVolume') && !!document.querySelector('#fwSound')), true);
 });
 
 // Intro-valet: finns på alla widgetar som kan ha en entré, och gör något på rotnoden.
