@@ -446,3 +446,33 @@ test('figurerna: fem MakeHuman-modeller med skelettet som poserna styr, små nog
   }
   assert.ok(total < 8 * 1024 * 1024, 'alla figurer tillsammans ska under 8 MB, är ' + total);
 });
+
+test('fotlåsningens benräkning når varje punkt dockan själv kan nå, och kroppen vänder mjukt mot ett nytt mål', () => {
+  const kod = fs.readFileSync(path.join(ROOT, 'arenan.js'), 'utf8');
+  const fn = namn => { const i = kod.indexOf('  function ' + namn + '('); assert.ok(i > 0, namn + ' saknas'); const j = kod.indexOf('\n  }\n', i); return kod.slice(i, j + 4); };
+  const { benIK, vand } = new Function(fn('benIK') + fn('vand') + '\nreturn { benIK, vand };')();
+  // Dockans eget ben, ordningen 'XYZ' med y = 0: R = Rx(x) · Rz(z), knät Rx(k) under låret.
+  const ben = (x, z, k) => {
+    const kn = [0, -0.44 - 0.45 * Math.cos(k), -0.45 * Math.sin(k)];
+    const a = [kn[0] * Math.cos(z) - kn[1] * Math.sin(z), kn[0] * Math.sin(z) + kn[1] * Math.cos(z), kn[2]];
+    return [a[0], a[1] * Math.cos(x) - a[2] * Math.sin(x), a[1] * Math.sin(x) + a[2] * Math.cos(x)];
+  };
+  let s = 7;
+  const slump = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 300; i++) {
+    const x = -1.2 + 2.0 * slump(), z = -0.5 + 1.0 * slump(), k = 0.05 + 1.8 * slump();
+    const mal = ben(x, z, k), v = benIK(...mal), fot = ben(v.x, v.z, v.k);
+    assert.ok(Math.hypot(fot[0] - mal[0], fot[1] - mal[1], fot[2] - mal[2]) < 1e-6, `foten hamnar där den låstes (${x.toFixed(2)}, ${z.toFixed(2)}, ${k.toFixed(2)})`);
+    assert.ok(v.k >= 0, 'knät böjs bara framåt');
+  }
+  // Utom räckhåll: benet sträcks rakt mot punkten i stället för att ge upp.
+  const rakt = benIK(0, -2, 0);
+  assert.ok(Math.abs(rakt.x) < 0.03 && Math.abs(rakt.z) < 1e-6 && rakt.k < 0.05, 'nästan rakt ben mot punkten');
+  // Vändningen: aldrig mer än 14 rad/s, den kortaste vägen runt, och en halv vändning klar inom en halv sekund.
+  const f = { riktVis: 0 };
+  let forra = 0;
+  for (let n = 0; n < 30; n++) { const r = vand(f, -3, 1 / 60); assert.ok(Math.abs(r - forra) <= 14 / 60 + 1e-9, 'högst 14 rad/s'); forra = r; }
+  assert.ok(Math.abs(f.riktVis - -3) < 0.05, 'en halv vändning (3 rad) är klar inom en halv sekund');
+  const g = { riktVis: 3.1 }; vand(g, -3.1, 1 / 60);
+  assert.ok(g.riktVis > 3.1, 'kortaste vägen runt: från 3,1 till -3,1 är 0,08 rad, inte ett helt varv');
+});

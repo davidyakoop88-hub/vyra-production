@@ -144,9 +144,9 @@ function benIK(d) {
   const a = 0.44, bb = 0.45, L = Math.max(0.05, Math.min(a + bb - 1e-4, Math.hypot(...d)));
   const k = Math.acos(Math.max(-1, Math.min(1, (L * L - a * a - bb * bb) / (2 * a * bb))));
   const dn = norm(d), fy = -(a + bb * Math.cos(k)) / L, fz = -bb * Math.sin(k) / L;
-  // Sidvinkeln: exakt vore sin z = dn_x / -fy, men med knät djupt böjt (huk, knästående) blir -fy litet och kvoten
-  // passerar 1, och då slår vinkeln om. Tangenten är lika för små vinklar och följer med utan hopp hela vägen.
-  const z = Math.atan2(dn[0], -fy);
+  // Sidvinkeln: sin z = dn_x / -fy (Rz vrider benet åt sidan innan Rx vrider det framåt). Med knät djupt böjt (huk,
+  // knästående) blir -fy litet och kvoten kan passera 1; där stannar vinkeln på ±90° i stället för att slå om.
+  const z = Math.asin(Math.max(-1, Math.min(1, dn[0] / -fy)));
   const gy = fy * Math.cos(z), gz = fz;
   let x = Math.atan2(dn[2], dn[1]) - Math.atan2(gz, gy);
   while (x > Math.PI) x -= 2 * Math.PI; while (x <= -Math.PI) x += 2 * Math.PI;
