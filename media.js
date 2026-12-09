@@ -1917,7 +1917,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-mvp-celebratio
 
 // Supernova shares the VFX ticker; load its dependencies before the fireworks entry point.
 Promise.resolve().then(()=>{
-  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261208-1','gift-fireworks-session.js?v=20261018-7','gift-supernova-panel.js?v=20261204-13'];
+  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261209-1','gift-fireworks-session.js?v=20261018-7','gift-supernova-panel.js?v=20261209-1'];
   const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};
   next(0);
 });
@@ -1962,7 +1962,7 @@ Promise.resolve().then(()=>{
 // paketets provade modell för gåvor, kö och repliker och måste laddas först.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-bertil-paket]')){let css=document.createElement('link');css.rel='stylesheet';css.href='bertil-paket.css?v=20261102-1';css.dataset.bertilPaket='1';document.head.append(css)}
-  for(const f of ['gift-scene.js?v=20261102-1','bertil-paket.js?v=20261204-13']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  for(const f of ['gift-scene.js?v=20261102-1','bertil-paket.js?v=20261209-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 
 // Chattavatar - streamerns avatar i OBS, styrd från TikTok-chatten (chattavatar.js). Modellen (vem får styra,

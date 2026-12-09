@@ -9,7 +9,7 @@
 //   STIL      entré, namneffekt, färgpalett, Färg 1/2, textfärg, typsnitt,
 //             storlek, rörelsehastighet, glöd, rundning, position
 //   FYRVERKERI tema, final vid, minsta gåva, samtidiga, anonyma
-//   (inget LJUD: widgetarna är tysta sedan 2026-12-02, Davids beslut)
+//   LJUD      ljud på/av och volym
 //   POSITION & STORLEK  X, Y, bredd, lager
 (function(){
 'use strict';
@@ -74,6 +74,7 @@ props=function(){
  <div class="property-group"><h4>FYRVERKERI</h4><label>Tema<select id="fwCanvasTheme">${Object.entries(themes).map(([key,t])=>`<option value="${key}" ${w.fwTheme===key?'selected':''}>${t.label}</option>`).join('')}</select></label>
   ${reglage(w,'fwFinal')}${reglage(w,'fwMin')}${reglage(w,'fwLanes')}
   <label><input id="fwExcludeAnon" type="checkbox" ${w.fwExcludeAnon?'checked':''}> Exkludera anonyma tittare</label></div>
+ <div class="property-group"><h4>LJUD</h4><label><input id="fwSound" type="checkbox" ${w.fwSound===false?'':'checked'}> Aktivera ljud</label><label class="range-label">Ljudvolym <b id="fwVolumeVal">${Number(w.fwVolume??60)}%</b><input id="fwVolume" type="range" min="0" max="100" value="${Number(w.fwVolume??60)}"></label></div>
  <div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x)||0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y)||0}"></label><label>Bredd<input id="propWidth" type="number" value="${Number(w.width)||360}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer)||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
 };
 const previousBind=bind;
@@ -91,6 +92,8 @@ bind=function(){
  const pos=$('fwPos');if(pos)pos.onchange=e=>{const v=e.target.value;w.fwPos=v;if(v)w.y=yFor(w,v);commit()};
  const tema=$('fwCanvasTheme');if(tema)tema.onchange=e=>{const t=themes[e.target.value];if(t){w.inheritBrandKit=false;w.fwTheme=e.target.value;w.fwMotion=t.motion;w.fwColor=t.primary;w.fwColor2=t.secondary;commit()}};
  const combo=$('fwCombo');if(combo)combo.onchange=e=>{w.fwCombo=Math.min(100,Math.max(1,Number(e.target.value)||1));commit()};
+ const vol=$('fwVolume');if(vol){vol.oninput=e=>{const b=$('fwVolumeVal');if(b)b.textContent=e.target.value+'%'};vol.onchange=e=>{w.fwVolume=Math.min(100,Math.max(0,Number(e.target.value)||0));commit()}}
+ const ljud=$('fwSound');if(ljud)ljud.onchange=e=>{w.fwSound=e.target.checked;commit()};
  const anon=$('fwExcludeAnon');if(anon)anon.onchange=e=>{w.fwExcludeAnon=e.target.checked;commit()};
 };
 if(typeof render==='function')render();
