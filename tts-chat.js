@@ -650,9 +650,12 @@
     root.querySelector('#ttsTesterPlay').onclick = async () => {
       const text = root.querySelector('#ttsTesterText').value.trim();
       if (!text) return window.toast?.('Skriv en text att testa');
-      const s = getSettings();
-      // Samma röstval som chatten, så testknappen låter som det tittarna hör.
-      const opts = valjRost({ language: s.language, voice: s.voice, randomVoice: s.randomVoice, speed: s.speed, pitch: s.pitch, volume: s.volume });
+      // Det som STÅR i formuläret, inte det som är sparat (David 2026-12-09: "varför man måste spara
+      // varje gång innan man testar nya röster"). Testknappen läste de sparade inställningarna, så
+      // en ny röst, fart eller volym hördes först efter Spara. Chatten läser fortfarande bara det
+      // sparade; testet sparar ingenting. Valet av röst går genom samma valjRost som chatten.
+      const f = readFormSettings();
+      const opts = valjRost({ language: f.language, voice: f.voice, randomVoice: f.randomVoice, speed: f.speed, pitch: f.pitch, volume: f.volume });
       if (isCloudVoice(opts.voice)) {
         const btn = root.querySelector('#ttsTesterPlay');
         btn.disabled = true; btn.textContent = 'Laddar…';
