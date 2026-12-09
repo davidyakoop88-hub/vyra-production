@@ -538,6 +538,10 @@ test('träffen: kroppen fjädrar led för led, olika varje gång, och är borta 
   const tung = {}; traffa(tung, 'rak', -Math.sin(r), -Math.cos(r), r, 1, 2.05);
   let mT = 0; for (let t = 0; t < 1.2; t += 1 / 120) mT = Math.max(mT, bas.lean - lager(tung.rk, t).lean);
   assert.ok(mT < mB * 0.7, 'Titanen viker lika mycket som en Krigare');
+  // Ett slag i magen på en stor figur viker överkroppen framåt, inte bakåt.
+  const mg = {}; traffa(mg, 'mage', -Math.sin(r), -Math.cos(r), r, 1, 1.38);
+  let fram = 0; for (let t = 0; t < 0.5; t += 1 / 120) fram = Math.max(fram, lager(mg.rk, t).lean - bas.lean);
+  assert.ok(fram > 0.1, 'magslaget viker inte kroppen framåt');
   // Steget bort från slaget börjar från stillastående (ingen kropp som rycks iväg i första bildrutan) och återtas.
   assert.ok(traffSteg(Object.assign({}, f.rk, { t: 1 / 60 }), 0.17) < 0.01);
   let s = 0; for (let t = 0; t < 1.2; t += 1 / 120) s = Math.max(s, traffSteg(Object.assign({}, f.rk, { t }), 0.17));
