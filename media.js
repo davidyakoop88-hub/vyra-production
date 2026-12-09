@@ -2003,6 +2003,12 @@ Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-dragkamp]')){let css=document.createElement('link');css.rel='stylesheet';css.href='dragkamp.css?v=20261208-2';css.dataset.dragkamp='1';document.head.append(css)}
   for(const f of ['dragkamp-modell.js?v=20261208-2','dragkamp.js?v=20261208-2']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
+// Fiska - chatten skriver !fiska och drar upp fångster i fyra sällsyntheter, med samling och kvällens topplista
+// (fiska.js). Modellen (regler, odds och kvällens läge) laddas först.
+Promise.resolve().then(()=>{
+  if(!document.querySelector('link[data-fiska]')){let css=document.createElement('link');css.rel='stylesheet';css.href='fiska.css?v=20261208-2';css.dataset.fiska='1';document.head.append(css)}
+  for(const f of ['fiska-modell.js?v=20261208-2','fiska.js?v=20261208-2']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+});
 // Quiz - chatten svarar A, B eller C, en moderator startar med !quiz (quiz.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-quiz]')){let css=document.createElement('link');css.rel='stylesheet';css.href='quiz.css?v=20261201-1';css.dataset.quiz='1';document.head.append(css)}

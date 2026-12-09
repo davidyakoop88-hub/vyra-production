@@ -804,3 +804,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Ny widget Dragkamp (catalog:vyrapaket:dragkamp) saknar referensbild
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 189 (filter: dragkamp) — catalog:vyrapaket:dragkamp
+
+## 2026-12-09 — 1 referenser skrivna
+
+- **Motiv:** Ny widget Fiska (catalog:vyrapaket:fiska) saknar referensbild
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 190 (filter: fiska) — catalog:vyrapaket:fiska

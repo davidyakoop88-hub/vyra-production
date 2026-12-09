@@ -1,0 +1,25 @@
+/* FISKA (fiska.js, David 2026-12-08). Allt syns på en canvas; lådan bär bara måtten. Bredden är 400 och höjden följer
+   sjöns form (400 × 520). Skalan kommer från widgetens zoom, som för Kulrace och Dragkamp. */
+.vyra-fiska{position:absolute;width:400px;height:520px;color:#f3efe6;font-family:Inter,Arial,sans-serif}
+.widget.vyra-fiska{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+.vyra-fiska .fs-duk{display:block;width:100%;height:100%}
+/* SÅ FUNKAR DET i egenskapspanelen: samma storlek och färg som Kulracets och Dragkamps hjälp. */
+.properties .fs-hjalp ol{margin:0;padding:0 0 0 18px;list-style:decimal outside;display:flex;flex-direction:column;gap:6px;font-size:9px;line-height:1.45;color:#aeb2bd}
+.properties .fs-hjalp ol li{padding:0;margin:0;overflow-wrap:anywhere}
+.properties .fs-hjalp b{color:#fff;font-weight:700}
+html:not(.overlay-output) .editor-shell .properties .fs-hjalp ol{font-size:12.5px;color:var(--ed-text-2,#cabede)}
+html:not(.overlay-output) .editor-shell .properties .fs-hjalp b{color:var(--ed-text,#f7f2ff)}
+/* Väntan på napp: två tal bredvid varandra. */
+.properties .fs-par{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.properties .fs-par label{margin:0}
+.properties #fsBlockSjo small:not(.pk-under),.properties #fsBlockKast small:not(.pk-under),.properties #fsBlockTur small:not(.pk-under),.properties #fsBlockKvall small:not(.pk-under),.properties #fsBlockTesta small:not(.pk-under){display:block;margin-top:6px}
+.properties #fsNoll{margin-top:8px}
+/* Oddsen i klartext: en liten tabell med sällsynthetens färg i rubriken, siffrorna i tabellsiffror så att de står rakt. */
+.properties .fs-oddsruta{margin-top:10px}
+.properties .fs-odds{width:100%;border-collapse:collapse;font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
+.properties .fs-odds th,.properties .fs-odds td{padding:4px 3px;text-align:right;font-weight:600;white-space:nowrap}
+.properties .fs-odds tbody th{text-align:left;font-weight:600;color:var(--ed-text-2,#cabede);white-space:normal}
+.properties .fs-odds thead th{font-size:11px;letter-spacing:.02em}
+.properties .fs-odds tbody tr+tr th,.properties .fs-odds tbody tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
+.properties .fs-odds .fs-s0{color:#b9c5cf}.properties .fs-odds .fs-s1{color:#5fd68f}.properties .fs-odds .fs-s2{color:#5aaeff}.properties .fs-odds .fs-s3{color:#ffc94a}
+.properties .fs-oddsruta p{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--ed-text-2,#cabede)}
