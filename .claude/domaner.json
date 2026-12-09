@@ -347,6 +347,7 @@
         "tests/katalog-ordning.test.js",
         "tests/katalog-scen.test.js",
         "tests/browser/katalog-scen.browser.test.js",
+        "tests/browser/galleri-och-nytt-levande.browser.test.js",
         "tests/gift-scene.test.js",
         "tests/social-alert.test.js",
         "tests/browser/mal-livevag.browser.test.js",
