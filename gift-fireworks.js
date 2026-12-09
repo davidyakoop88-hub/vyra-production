@@ -433,8 +433,11 @@ function fwLjud(typ,w,lista){const bas=fwLjudBas(w);if(!(bas>0)||typeof Audio!==
 /* Bada ljuden for EN tandning pa noden e (.gift-fireworks-fx). Returnerar en stoppfunktion
    (▶ Testa widgets ■ och stadning). */
 function fwSpelaLjud(w,d,e){const lista=[];let timer=0,stoppad=false;
- if(fwNovember(w)){const ram=e&&e.querySelectorAll?[...e.querySelectorAll('iframe')].pop():null;
-  if(ram)ram.__fwLjud=typ=>{if(!stoppad)fwLjud(typ==='launch'?'upp':'small',w,lista)}}
+ /* Gåvoraketer signalerar också per raket sedan livet 2026-12-09 (assets/gift-fireworks-raketer/app.js).
+    Saknas ramen av någon anledning faller ljudet tillbaka till en vissling och en smäll. */
+ const ram=(fwNovember(w)||fwRaketer(w))&&e&&e.querySelectorAll?[...e.querySelectorAll('iframe')].pop():null;
+ if(ram)ram.__fwLjud=typ=>{if(!stoppad)fwLjud(typ==='launch'?'upp':'small',w,lista)};
+ else if(fwNovember(w)){}
  else{fwLjud('upp',w,lista);
   let entre=1400;try{entre=window.VyraFireworks.tiderFor(w,d).entre}catch(_){}
   timer=setTimeout(()=>{if(!stoppad)fwLjud('small',w,lista)},Math.max(0,entre))}

@@ -14,8 +14,8 @@
     // Den nya startsidan 2026-12-01: telefonen, kvällen och avslutningen.
     'När gåvan landar': 'When the gift lands',
     'ser hela LIVE:n det': 'your whole LIVE sees it',
-    'VYRA lägger gåvoeffekter, topplistor och mål ovanpå din TikTok LIVE. Du väljer design i webbläsaren, lägger en länk i OBS, och sedan händer det av sig självt.':
-      'VYRA puts gift effects, leaderboards and goals on top of your TikTok LIVE. You pick a design in the browser, add one link in OBS, and from then on it runs by itself.',
+    'VYRA lägger gåvoeffekter, topplistor och mål ovanpå din LIVE Streaming. Du väljer design i webbläsaren, lägger en länk i OBS, och sedan händer det av sig självt.':
+      'VYRA puts gift effects, leaderboards and goals on top of your LIVE Streaming. You pick a design in the browser, add one link in OBS, and from then on it runs by itself.',
     'Se vad som händer under en kväll': 'See what happens during an evening',
     // Startsidan 2026-12-02 (förslaget "start-l"): menyn överst, gaming overlay och Action & Event-kedjan.
     'Startsidan': 'Home page',
@@ -115,7 +115,7 @@
     'Kvällen spelas upp i telefonen, en widget i taget. Widgetarna är VYRA:s riktiga. Tittarna, chatten och gåvorna är exempel.':
       'The evening plays out in the phone, one widget at a time. The widgets are the real VYRA ones. The viewers, the chat and the gifts are examples.',
     'Se widgetarna i arbete': 'See the widgets at work',
-    'Exempel: en TikTok LIVE med VYRA:s widgetar': 'Example: a TikTok LIVE with VYRA widgets',
+    'Exempel: en LIVE Streaming med VYRA:s widgetar': 'Example: a LIVE Streaming with VYRA widgets',
     'VYRA:s widgetar i demoläge': 'VYRA widgets in demo mode',
     'LIVE nu': 'LIVE now',
     'Säg något …': 'Say something …',
@@ -214,7 +214,7 @@
     'Använd inte på en delad dator.': "Don't use on a shared computer.",
     'Efter registreringen skickar vi ett mejl.': "After you sign up we'll send you an email.",
     'Verifiera din e-post': 'Verify your email',
-    'med länken i det innan du ansluter TikTok LIVE.': 'with the link in it before you connect TikTok LIVE.',
+    'med länken i det innan du ansluter ditt TikTok-konto.': 'with the link in it before you connect your TikTok account.',
     'Genom att välja Skapa konto godkänner du': 'By choosing Create account you accept the',
     'användarvillkoren': 'terms of use',
     'och bekräftar att du har läst': 'and confirm that you have read the',

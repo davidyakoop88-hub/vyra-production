@@ -338,6 +338,36 @@ test('Gift Fireworks: panelen — Rundning 0, paletten och Ärv färgschema når
 });
 
 // ---- Heart Fireworks och Gift Bubbles: kontroll för kontroll -----------------------------------
+// LIVET 2026-12-09: Gåvoraketer spelade EN vissling och EN smäll per gåva medan skärmen visade en lång
+// serie raketer. I inspelningen smällde namnraketerna på skärmen nästan helt tyst. Nu signalerar
+// raketsidan varje uppskjutning och smäll, och ljudet följer raketerna (med spärren mot brus).
+test('Gåvoraketer: ljudet följer raketerna — fler än en vissling och en smäll när många raketer skjuts', { skip, timeout: 120000 }, async () => {
+  const fel = [];
+  const page = await oppna(fel, [['fw-r', 'catalog:giftfireworks:raketer', { fwSound: true, fwVolume: 40 }]], 'fw-r');
+  try {
+    const ut = await page.evaluate(async () => {
+      window.dispatchEvent(new Event('vyra-session-ended'));
+      const w = liveWidget('fw-r'); Object.assign(w, { fwMin: 1, fwSound: true, fwVolume: 40 }); render();
+      const ljud = [], A = window.Audio;
+      window.Audio = function (src) { const a = new A(src); a.play = () => Promise.resolve(); ljud.push(String(src).split('/').pop()); return a; };
+      try {
+        window.triggerGiftFireworks({ id: 'rak-1', type: 'gift', username: 'Ana', giftName: 'Rose', coins: 1, combo: 20,
+          giftImage: 'assets/gifts/events/0001_Rose.png', profileImage: 'assets/images/test-profile.svg' });
+        await new Promise(r => setTimeout(r, 9000));
+        return { tema: w.fwTheme, ram: !!document.querySelector('.canvas [data-id="fw-r"] .gift-fireworks-fx iframe'),
+          upp: ljud.filter(x => x === 'uppskjutning.mp3').length, small: ljud.filter(x => x === 'small.mp3').length };
+      } finally { window.Audio = A; window.dispatchEvent(new Event('vyra-session-ended')); }
+    });
+    assert.equal(ut.tema, 'raketer', 'widgeten är inte Gåvoraketer');
+    assert.ok(ut.ram, 'raketsidan ritades inte');
+    assert.ok(ut.upp >= 3, `bara ${ut.upp} visslingar för 20 raketer`);
+    assert.ok(ut.small >= 3, `bara ${ut.small} smällar för 20 raketer`);
+    assert.deepEqual(fel, [], 'inga sidfel');
+  } finally {
+    await page.close();
+  }
+});
+
 test('Heart Fireworks: guldskott, combo-räknare och grindar', { skip, timeout: 120000 }, async () => {
   const fel = [];
   const page = await oppna(fel, [['hf-a', 'catalog:heartfireworks']], 'hf-a');

@@ -73,7 +73,7 @@ function createMusik({ fetch: hamta = globalThis.fetch, apiKey = process.env.YOU
   // Svaret säger BARA om det fungerar och i så fall varför inte — aldrig nyckeln.
   let senasteStatus = null;
   async function status() {
-    if (!konfigurerad()) return { youtube: 'saknas', text: 'YOUTUBE_API_KEY är inte satt på servern' };
+    if (!konfigurerad()) return { youtube: 'saknas', text: 'YouTube-låtönskningar är inte påslagna i VYRA ännu' };
     if (senasteStatus && now() - senasteStatus.at < 10 * 60 * 1000) return senasteStatus.svar;
     let svar;
     try {

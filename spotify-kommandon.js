@@ -468,18 +468,18 @@
   }
   // Bara listan ritas om, inte hela sidan: annars tappar ett låtfält som redigeras sin text.
   function ritaLista() {
-    var plats = doc && doc.querySelector('.spotify-card [data-spk-onskningar]');
+    var plats = doc && doc.querySelector('.spotify-card:not(.youtube-card) [data-spk-onskningar]');
     if (!plats) return;
     plats.innerHTML = listaHtml();
-    var knapp = doc.querySelector('.spotify-card [data-spk-tom-lista]');
+    var knapp = doc.querySelector('.spotify-card:not(.youtube-card) [data-spk-tom-lista]');
     if (knapp) knapp.hidden = !LISTA.length;
-    var kort = doc.querySelector('.spotify-card .spk-onskekort [data-spk-status]');
+    var kort = doc.querySelector('.spotify-card:not(.youtube-card) .spk-onskekort [data-spk-status]');
     if (kort) kort.outerHTML = status(listLage());
   }
 
   var utkast = null;   // raderna medan sidan är öppen (en tom rad sparas inte förrän den fyllts i)
   function sida() {
-    var regler = doc && doc.querySelector('.spotify-card .music-rules');
+    var regler = doc && doc.querySelector('.spotify-card:not(.youtube-card) .music-rules');
     if (!regler || iOverlay()) return false;
     if (!utkast) { var s = installningar(); utkast = { onska: s.onska, skip: s.skip, gavor: s.gavor.map(function (r) { return JSON.parse(JSON.stringify(r)); }) }; }
     if (!utkast.gavor.length) utkast.gavor.push({ id: 'g' + Date.now().toString(36), gava: null, lat: '', on: true });
@@ -492,7 +492,7 @@
     var rena = utkast.gavor.filter(function (r) { return r.gava && r.gava.name || String(r.lat || '').trim(); });
     return spara({ onska: utkast.onska, skip: utkast.skip, gavor: rena });
   }
-  function omrita() { var r = doc.querySelector('.spotify-card .music-rules'); if (r) { r.innerHTML = sidHtml(utkast); bindSida(r); } }
+  function omrita() { var r = doc.querySelector('.spotify-card:not(.youtube-card) .music-rules'); if (r) { r.innerHTML = sidHtml(utkast); bindSida(r); } }
   function bindSida(regler) {
     var q = function (s) { return regler.querySelector(s); };
     var el;
@@ -559,22 +559,22 @@
   function vaktaSidan() {
     if (!doc || iOverlay()) return;
     var kolla = function () {
-      var regler = doc.querySelector('.spotify-card .music-rules');
+      var regler = doc.querySelector('.spotify-card:not(.youtube-card) .music-rules');
       if (!regler) { utkast = null; return; }
       if (regler.dataset.spotifyKommandon) return;
       utkast = null;
       sida();
-      lasAnslutning().then(function () { if (doc.querySelector('.spotify-card .music-rules[data-spotify-kommandon]')) omrita(); });
+      lasAnslutning().then(function () { if (doc.querySelector('.spotify-card:not(.youtube-card) .music-rules[data-spotify-kommandon]')) omrita(); });
     };
     // Spotify-sidan ritas av extras.js (showExtra) med innerHTML på #view. Observatören ser varje
     // omritning, och kolla() är en querySelector — billig även när editorn ritar om ofta.
     try { new MutationObserver(kolla).observe(doc.querySelector('#view') || doc.documentElement, { childList: true, subtree: true }); } catch (e) {}
-    root.addEventListener('vyra:spotify-changed', function () { lasAnslutning().then(function () { if (doc.querySelector('.spotify-card .music-rules[data-spotify-kommandon]')) omrita(); }); });
+    root.addEventListener('vyra:spotify-changed', function () { lasAnslutning().then(function () { if (doc.querySelector('.spotify-card:not(.youtube-card) .music-rules[data-spotify-kommandon]')) omrita(); }); });
     kolla();
     // Medan Spotify-sidan är öppen och något ligger i kön frågas Spotify var 15:e sekund vad som
     // spelas, så att "I kön" blir "Spelas nu" och sedan "Spelad". Stängd sida = inga anrop.
     setInterval(function () {
-      if (!doc.querySelector('.spotify-card [data-spk-onskningar]') || !vantarPaSpotify() || !spotify() || !harToken()) return;
+      if (!doc.querySelector('.spotify-card:not(.youtube-card) [data-spk-onskningar]') || !vantarPaSpotify() || !spotify() || !harToken()) return;
       if (typeof spotify().current !== 'function') return;
       Promise.resolve().then(function () { return spotify().current(); })
         .then(function (c) { stamLista(c && c.is_playing !== false && c.item && c.item.uri); }, function () {});

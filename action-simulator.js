@@ -73,7 +73,7 @@
         <button type="button" data-sim-typ="sticker">Simulera Fan Club-sticker</button>
         <button type="button" data-sim-typ="kommando">Simulera Kommando !hype</button>
       </div>
-      <small class="ae-sim-hint">De tre sista finns inte hos TikFinity. De är med för att emote-, sticker- och kommandotriggarna annars inte går att prova utan en riktig tittare som gör just den saken.</small>`;
+      <small class="ae-sim-hint">De tre sista finns för att emote-, sticker- och kommandotriggarna annars inte går att prova utan en riktig tittare som gör just den saken.</small>`;
     if (ankare.matches('[data-ae-advanced-body]')) ankare.append(section);
     else ankare.after(section); // äldre testskal
 

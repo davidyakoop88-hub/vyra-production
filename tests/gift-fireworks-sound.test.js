@@ -103,6 +103,28 @@ test('November: ljudet foljer sidans signal per raket, med sparr mot ett brus av
     'widget.js skickar inte sidans signal vidare, eller satter lyssnaren forst efter launch()');
 });
 
+test('Gåvoraketer: varje raket ger sin vissling och smäll, inte en enda per gåva (live 2026-12-09)', () => {
+  // Inspelningen från livet 2026-12-09: en lång serie namnraketer smällde på skärmen nästan helt
+  // tyst — widgeten spelade EN vissling och EN smäll per gåva, oavsett hur många raketer som syntes.
+  const { h, run } = panel({ fwSound: true, fwTheme: 'raketer' });
+  run(`triggerGiftFireworks({ combo: 5, username: 'a', giftName: 'Rose', id: 'g-rak' })`);
+  const ram = h.document.querySelector('[data-id="fw1"] .gift-fireworks-fx iframe');
+  assert.ok(ram, 'raketramen ritades inte');
+  assert.equal(h.window.__ljud.length, 0, 'ljudet ska följa raketsidans signaler, inte spelas på en gång');
+  h.window.VyraFireworks.ljudSignal(ram, 'launch');
+  h.window.VyraFireworks.ljudSignal(ram, 'burst');
+  const src = Array.from(h.window.__ljud, a => String(a.src).replace(/^.*\//, ''));
+  assert.deepEqual(src, ['uppskjutning.mp3', 'small.mp3']);
+  const mapp = path.join(ROOT, 'assets', 'gift-fireworks-raketer');
+  const sida = fs.readFileSync(path.join(mapp, 'app.js'), 'utf8');
+  assert.ok(sida.includes("handelser.push(['upp',t]);ljudSignal('launch')"), 'raketsidan signalerar inte uppskjutningen');
+  assert.ok(sida.includes("handelser.push(['small',t]);ljudSignal('burst')"), 'raketsidan signalerar inte smällen');
+  const ljud = fs.readFileSync(path.join(mapp, 'ljud.js'), 'utf8');
+  assert.match(ljud, /addEventListener\('firework-sound'[\s\S]*VyraFireworks\.ljudSignal\(frameElement, ev\.detail\)/, 'ljud.js skickar inte signalen vidare');
+  const html = fs.readFileSync(path.join(mapp, 'widget.html'), 'utf8');
+  assert.ok(html.indexOf('ljud.js') > -1 && html.indexOf('ljud.js') < html.indexOf('app.js'), 'ljud.js måste laddas före app.js');
+});
+
 test('ar ljudet avstangt spelas ingenting', () => {
   const { h, run } = panel({ fwSound: false });
   run(`triggerGiftFireworks({ combo: 2 })`);

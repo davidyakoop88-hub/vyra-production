@@ -419,8 +419,8 @@
     'Simulera Subscriber-emote': 'Simulate Subscriber emote',
     'Simulera Fan Club-sticker': 'Simulate Fan Club sticker',
     'Simulera Kommando !hype': 'Simulate Command !hype',
-    'De tre sista finns inte hos TikFinity. De är med för att emote-, sticker- och kommandotriggarna annars inte går att prova utan en riktig tittare som gör just den saken.':
-      "The last three aren't in TikFinity. They're here because the emote, sticker and command triggers otherwise can't be tried without a real viewer doing exactly that.",
+    'De tre sista finns för att emote-, sticker- och kommandotriggarna annars inte går att prova utan en riktig tittare som gör just den saken.':
+      "The last three are here because the emote, sticker and command triggers otherwise can't be tried without a real viewer doing exactly that.",
     'Automatisk intjäning': 'Automatic earning',
     'Poäng per coin': 'Points per coin',
     'Poäng per delning': 'Points per share',

@@ -56,7 +56,7 @@
       +badge(r.transparent,'Transparent bakgrund',r.transparent?'Godkänd':'Bakgrund: '+r.bodyBg)
       +badge(sizeOk,'Upplösning',`${r.width}×${r.height} · ${sizeOk?'godkänd':'förväntat '+expected.join('×')}`)
       +badge(r.canvas,'Canvas',r.canvas?`${Math.round(r.canvasWidth)}×${Math.round(r.canvasHeight)} renderad`:'Canvas saknas')
-      +badge(!r.chrome,'Ingen studio-chrome',r.chrome?`${r.chrome} studio-element syns: ${r.chromeExempel.join(', ')}`:'Bara widgetar syns')
+      +badge(!r.chrome,'Inget från studion syns',r.chrome?`${r.chrome} studio-element syns: ${r.chromeExempel.join(', ')}`:'Bara widgetar syns')
       +badge(!mediaFel,'Media',mediaFel?`${r.brokenImages.length} bilder och ${r.brokenVideos.length} videor laddar inte`:'Alla laddade bilder och videor är hela')
       +widgetRad(r)
       +`</div>`;
