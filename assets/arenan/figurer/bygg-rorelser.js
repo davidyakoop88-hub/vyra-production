@@ -132,8 +132,10 @@ function bal(Rrel, start) {
 const lem = d => ({ z: Math.asin(Math.max(-1, Math.min(1, d[0]))), x: Math.atan2(-d[2], -d[1]) });
 const bojning = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(norm(a), norm(b)))));
 
-// Lårets längd i klippets enheter (för skalan till dockan), ur första rutan.
-const LAR = b => b.__lar || (b.__lar = (p => Math.hypot(...sub(p.LeftUpLeg, p.LeftLeg)))(fk(b, 0)));
+// Skalan från inspelningen till dockan: hela benets längd (lår + smalben) mot dockans 0,89. Med bara låret som mått
+// blev benen i 82_11 och 16_35 längre än dockans (smalbenet är 7–11 % längre än låret där, 2 % på dockan), benet nådde
+// inte fram i steget, foten drogs in och gled framåt under kroppen. Måttet tas ur klippets första ruta.
+const SKALA = b => b.__skala || (b.__skala = (p => 0.89 / (Math.hypot(...sub(p.LeftUpLeg, p.LeftLeg)) + Math.hypot(...sub(p.LeftLeg, p.LeftFoot))))(fk(b, 0)));
 
 // Tvåleds-IK för dockans ben: höftledens vinklar (x, z i euler(x, 0, z)) och knäts böjning k så att foten hamnar i d
 // (från höftleden, i höftens ram). Knät böjer smalbenet bakåt kring lårets egen tväraxel, så foten ligger i lårets ram
@@ -193,7 +195,7 @@ const VAKT_FOT = (() => { const p = { vr: 0, hLx: -0.32, hLz: 0.1, kL: 0.5, hRx:
 
 // En bildruta (tiden fx i klippet, sekunder) som dockans vinklar. `tillDocka` vrider klippets världsram till dockans,
 // `forra` är förra rutans svar (för kontinuitet i vinklar och bålens lösning).
-function dockpose(b, fx, tillDocka, forra, kropp) {
+function dockpose(b, fx, tillDocka, forra, kropp, golv) {
   {
     const f0 = Math.max(0, Math.min(b.rutor.length - 2, Math.floor(fx / b.dt))), a = fx / b.dt - f0;
     const pa = fk(b, f0), pb = fk(b, f0 + 1), P = {};
@@ -235,7 +237,7 @@ function dockpose(b, fx, tillDocka, forra, kropp) {
     // böjs framåt. Att i stället kopiera lårets och smalbenets riktningar gav fel när inspelningen har ett översträckt
     // knä (vedhuggaren i 79_01 står med knäna bakom höftleden): dockan böjde knät framåt lika mycket och foten hamnade
     // långt bakom kroppen.
-    const skala = 0.44 / LAR(b);
+    const skala = SKALA(b);
     for (const [s, h, fo] of [['L', 'LeftUpLeg', 'LeftFoot'], ['R', 'RightUpLeg', 'RightFoot']]) {
       const v = benIK(app(transp(Rh), sub(P[fo], P[h])).map(x => x * skala));
       p['h' + s + 'x'] = v.x; p['h' + s + 'z'] = v.z; p['k' + s] = v.k;
@@ -254,8 +256,10 @@ function dockpose(b, fx, tillDocka, forra, kropp) {
       p.ly = insp - dock;
       return p;
     }
-    // Höjden: den lägsta foten där vaktens fot står.
-    p.hy = VAKT_FOT - Math.min(fotHojd(p, 'hL'), fotHojd(p, 'hR'));
+    // Höjden: den lägsta foten där vaktens fot står. I gång och löpning (`golv`: inspelningens lägsta fotled i hela
+    // cykeln) står den lägsta foten där inspelningens står: lyft i löpningens svävfas. Annars släpades foten som svingar
+    // fram längs golvet tills den andra tog i, och gled med kroppens hela fart.
+    p.hy = VAKT_FOT - Math.min(fotHojd(p, 'hL'), fotHojd(p, 'hR')) + (golv == null ? 0 : (Math.min(P.LeftFoot[1], P.RightFoot[1]) - golv) * skala);
     return p;
   }
 }
@@ -310,8 +314,9 @@ function byggLoop(namn, val) {
   const rikt = loopRiktning(b, val, fran, fran + D), vanster = [rikt[2], 0, -rikt[0]];
   const tillDocka = v => [dot(v, vanster), v[1], dot(v, rikt)];
   const klipp = [];
-  let forra = null;
-  for (let i = 0; i <= Math.round(lang * HZ_UT); i++) { forra = dockpose(b, fran + i / HZ_UT, tillDocka, forra); klipp.push(forra); }
+  let forra = null, golv = null;
+  if (val.rikt === 'gang') { golv = Infinity; for (let f = Math.floor(fran / b.dt); f <= Math.ceil((fran + lang) / b.dt); f++) { const q = fk(b, f); golv = Math.min(golv, q.LeftFoot[1], q.RightFoot[1]); } }
+  for (let i = 0; i <= Math.round(lang * HZ_UT); i++) { forra = dockpose(b, fran + i / HZ_UT, tillDocka, forra, null, golv); klipp.push(forra); }
   const ut = [];
   for (let i = 0; i < antal; i++) {
     const t = i / HZ_UT, j = Math.min(klipp.length - 1, i + antal);
@@ -319,9 +324,12 @@ function byggLoop(namn, val) {
     const w = t < val.sloj ? (x => x * x * (3 - 2 * x))(t / val.sloj) : 1;
     ut.push(NYCKLAR.map(n => +(klipp[j][n] + (klipp[i][n] - klipp[j][n]) * w).toFixed(3)));
   }
-  // Farten i dockans skala (m/s): höftens väg genom stycket, med klippets lår omräknat till dockans 0,44 m.
-  const p0 = fk(b, 0), lar = Math.hypot(...sub(p0.LeftUpLeg, p0.LeftLeg)), a = fk(b, Math.round(fran / b.dt)), c = fk(b, Math.round((fran + D) / b.dt));
-  const fart = +(Math.hypot(c.Hips[0] - a.Hips[0], c.Hips[2] - a.Hips[2]) * 0.44 / lar / D).toFixed(2);
+  // Gångcyklerna börjar alla i samma ögonblick av steget, när vänster lår är längst fram (strax före hälisättningen),
+  // så att spelet kan blanda gång, jogg och löpning i samma fas utan att benen hamnar ur takt.
+  if (val.rikt === 'gang') { const k = NYCKLAR.indexOf('hLx'); let m = 0; ut.forEach((r, i) => { if (r[k] < ut[m][k]) m = i; }); ut.push(...ut.splice(0, m)); }
+  // Farten i dockans skala (m/s): höftens väg genom stycket, med klippets ben omräknat till dockans 0,89 m.
+  const a = fk(b, Math.round(fran / b.dt)), c = fk(b, Math.round((fran + D) / b.dt));
+  const fart = +(Math.hypot(c.Hips[0] - a.Hips[0], c.Hips[2] - a.Hips[2]) * SKALA(b) / D).toFixed(3);
   return { loop: true, fart, rutor: ut, vakt: [], skarv, kalla: `${val.fil} ${fran.toFixed(2)}–${(fran + D).toFixed(2)} s` };
 }
 

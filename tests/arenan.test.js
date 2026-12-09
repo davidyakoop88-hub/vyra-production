@@ -393,6 +393,15 @@ test('hjältens jabb och raka slag är inspelade rörelser: en ruta per 1/60 s �
   assert.ok(Math.abs(v(Rs, rs, 'vr')) < 0.05, 'uppresningen slutar vänd som figuren');
   assert.ok(hoftH(Rs, rs) > 0.75, 'uppresningen slutar stående');
   for (const K of [F, Rs]) for (let i = 1; i < K.rutor.length; i++) for (let k = 0; k < K.nycklar.length; k++) assert.ok(Math.abs(K.rutor[i][k] - K.rutor[i - 1][k]) < 0.45, `${K === F ? 'fall' : 'res'}: ${K.nycklar[k]} hoppar i ruta ${i}`);
+  // Gångcyklerna börjar i samma ögonblick av steget (vänster lår längst fram), så att spelet kan blanda dem i samma
+  // fas, och löpningen har en svävfas: höften följer inspelningens höjd i stället för att den lägsta foten alltid står
+  // på golvet (då släpades foten som svingar fram längs golvet).
+  for (const namn of ['ga', 'jogg', 'spring']) {
+    const K = R.RORELSER[namn], k = R.RORELSE_NYCKLAR.indexOf('hLx');
+    assert.ok(K.rutor.every(r => r[k] >= K.rutor[0][k]), `${namn}: börjar med vänster lår längst fram`);
+  }
+  const hyS = R.RORELSER.spring.rutor.map(r => r[R.RORELSE_NYCKLAR.indexOf('hy')]);
+  assert.ok(Math.max(...hyS) - Math.min(...hyS) > 0.04, 'löpningen lyfter och sjunker med steget');
   for (const namn of ['ga', 'jogg', 'spring']) for (const kna of ['kL', 'kR']) {
     const v = R.RORELSER[namn].rutor.map(r => r[N0(kna)]);
     assert.ok(Math.max(...v) - Math.min(...v) > 0.5, `${namn}: ${kna} böjs och sträcks i varje steg`);
