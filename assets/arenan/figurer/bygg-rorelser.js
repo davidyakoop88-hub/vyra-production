@@ -32,6 +32,12 @@ const VAL = {
 // klipp. De sista `sloj` sekunderna tonas över i början så att loopen saknar skarv.
 const LOOPAR = {
   vakt: { fil: '14_01.bvh', fran: 28.15, till: 29.17, rikt: { kontakt: 27.7, hand: 'RightHand' }, sloj: 0.25 },
+  // Fler vakter, ur andra stycken där samma boxare (14_01) och en annan (13_17) står i vänstergard mellan slagen. En
+  // enda kort vakt som alla figurer spelade i samma takt fick en grupp utmanare att stå som kloner; arenan.js låter
+  // varje figur blanda två av dem i sin egen takt. Riktningen tas från närmaste slag i samma klipp.
+  vakt2: { fil: '14_01.bvh', sok: [35.47, 35.95], per: [0.9, 1.08], rikt: { kontakt: 35.33, hand: 'RightHand' }, sloj: 0.2 },
+  vakt3: { fil: '14_01.bvh', sok: [44.87, 45.3], per: [0.9, 1.1], rikt: { kontakt: 44.5, hand: 'LeftHand' }, sloj: 0.2 },
+  vakt4: { fil: '13_17.bvh', sok: [25.13, 25.55], per: [0.9, 1.1], rikt: { kontakt: 28.07, hand: 'RightHand' }, sloj: 0.2 },
   // (141_20 "Waiting" prövades för att stå still men är ett otåligt väntande: händer i sidan, armar i kors, en blick
   // på klockan. Upprepat var tredje sekund blev det mekaniskt, så viloläget är kvar handgjort i arenan.js.)
   // Gång, jogg och löpning: en hel cykel (två steg) ur den jämnaste delen av klippet, spelad på stället.

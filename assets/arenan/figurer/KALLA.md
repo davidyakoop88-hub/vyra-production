@@ -35,6 +35,7 @@ project was obtained from mocap.cs.cmu.edu. The database was created with fundin
 | jabb | `14_01.bvh` (boxning) | 41,22 s, vänster hand, vänster fot fram (bakre armen i dockans gard) |
 | rakt slag | `14_01.bvh` (boxning) | 27,70 s, höger hand ur samma gard |
 | vakt (loop, alla figurer) | `14_01.bvh` (boxning) | 28,15–29,17 s, vänstergard mellan två slag; sista 0,25 s tonas in i början |
+| vakt2–vakt4 (loopar) | `14_01.bvh`, `13_17.bvh` (boxning, två boxare) | 35,84–36,74 s, 44,99–45,89 s och 25,38–26,31 s; varje figur blandar två vakter i egen takt och med egen hållning |
 | gång (loop) | `82_11.bvh` (normal gång) | en hel cykel 2,73–3,97 s, 1,04 m/s i dockans skala |
 | jogg (loop) | `16_35.bvh` (jogg) | en hel cykel, 3,1 m/s |
 | löpning (loop) | `09_01.bvh` (löpning) | en hel cykel, 3,7 m/s |

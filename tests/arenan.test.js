@@ -349,11 +349,11 @@ test('hjältens jabb och raka slag är inspelade rörelser: en ruta per 1/60 s �
   assert.ok(block, 'blocket <rorelser> saknas i arenan.js');
   const R = new Function(block[0] + '\n; return { RORELSE_NYCKLAR, RORELSE_HZ, RORELSER };')();
   assert.equal(R.RORELSE_HZ, 60);
-  assert.deepEqual(Object.keys(R.RORELSER).sort(), ['fall', 'ga', 'hugg', 'jabb', 'jogg', 'rak', 'res', 'spring', 'vakt'], 'rundsparken är handgjord: ingen inspelning av en rundspark finns');
+  assert.deepEqual(Object.keys(R.RORELSER).sort(), ['fall', 'ga', 'hugg', 'jabb', 'jogg', 'rak', 'res', 'spring', 'vakt', 'vakt2', 'vakt3', 'vakt4'], 'rundsparken är handgjord: ingen inspelning av en rundspark finns');
   // Looparna (vakt, gång, jogg, löpning): minst en halv sekund, inga hopp mellan rutorna och inget hopp i skarven från
   // sista rutan till första.
   const N0 = R.RORELSE_NYCKLAR.indexOf.bind(R.RORELSE_NYCKLAR);
-  for (const namn of ['vakt', 'ga', 'jogg', 'spring']) {
+  for (const namn of ['vakt', 'vakt2', 'vakt3', 'vakt4', 'ga', 'jogg', 'spring']) {
     const V = R.RORELSER[namn];
     assert.equal(V.loop, true, namn + ' är en loop');
     assert.ok(V.rutor.length >= 30, namn + ': minst en halv sekund');
@@ -364,7 +364,7 @@ test('hjältens jabb och raka slag är inspelade rörelser: en ruta per 1/60 s �
     }
   }
   // Vakten: händerna uppe vid ansiktet, båda armbågarna kraftigt böjda i varje ruta.
-  assert.ok(R.RORELSER.vakt.rutor.every(r => r[N0('eL')] < -1.5 && r[N0('eR')] < -1.5), 'vakten: båda händerna uppe');
+  for (const v of ['vakt', 'vakt2', 'vakt3', 'vakt4']) assert.ok(R.RORELSER[v].rutor.every(r => r[N0('eL')] < -1.5 && r[N0('eR')] < -1.5), `${v}: båda händerna uppe`);
   // Gång, jogg och löpning: farten står i blocket och stiger i den ordningen, och båda knäna böjs och sträcks under
   // cykeln (det är steg, inte glid).
   assert.ok(0.7 < R.RORELSER.ga.fart && R.RORELSER.ga.fart < R.RORELSER.jogg.fart && R.RORELSER.jogg.fart < R.RORELSER.spring.fart, 'farterna: gång < jogg < löpning');
@@ -475,4 +475,27 @@ test('fotlåsningens benräkning når varje punkt dockan själv kan nå, och kro
   assert.ok(Math.abs(f.riktVis - -3) < 0.05, 'en halv vändning (3 rad) är klar inom en halv sekund');
   const g = { riktVis: 3.1 }; vand(g, -3.1, 1 / 60);
   assert.ok(g.riktVis > 3.1, 'kortaste vägen runt: från 3,1 till -3,1 är 0,08 rad, inte ett helt varv');
+});
+
+test('vakten: varje figur rör sig på sitt eget sätt och samma rörelse kommer aldrig tillbaka exakt', () => {
+  const kod = fs.readFileSync(path.join(ROOT, 'arenan.js'), 'utf8');
+  const fn = namn => { const i = kod.indexOf('  function ' + namn + '('); assert.ok(i > 0, namn + ' saknas'); const j = kod.indexOf('\n  }\n', i); return kod.slice(i, j + 4); };
+  const block = kod.match(/  const RORELSE_NYCKLAR[\s\S]*?\/\/ <\/rorelser>/)[0];
+  const konst = namn => kod.match(new RegExp('  const ' + namn + ' = [^\n]*'))[0];
+  const { vakt, N } = new Function(block + '\n' + konst('VAKTER') + '\n' + konst('frakt') +
+    '\nconst NYCKLAR = RORELSE_NYCKLAR, POSE0 = {};\n' + fn('rorelse') + fn('bland') + fn('vakt') + '\nreturn { vakt, N: RORELSE_NYCKLAR };')();
+  // Utmanarna får fas = id · 1,7 (utmanarePose), hjälten 0.
+  const figurer = [0, 1, 2, 3, 4, 5, 6].map(id => id * 1.7);
+  const skill = (a, b) => N.reduce((s, n) => s + Math.abs(a[n] - b[n]), 0) / N.length;
+  for (let t = 0; t < 12; t += 0.1) for (const f of figurer) { const q = vakt(t, f); assert.ok(N.every(n => Number.isFinite(q[n]))); assert.ok(q.eL < -1.4 && q.eR < -1.4, 'händerna uppe i garden'); }
+  // Inga två figurer är kloner: deras gard i medel över 20 s skiljer sig minst 0,03 rad per led. (Med en enda vakt i
+  // olika fas var skillnaden 0.)
+  const medel = figurer.map(f => { const m = {}; let c = 0; N.forEach(n => { m[n] = 0; }); for (let t = 0; t < 20; t += 0.05) { const q = vakt(t, f); N.forEach(n => { m[n] += q[n]; }); c++; } N.forEach(n => { m[n] /= c; }); return m; });
+  for (let a = 0; a < medel.length; a++) for (let b = a + 1; b < medel.length; b++) assert.ok(skill(medel[a], medel[b]) > 0.03, `figur ${a} och ${b} står som kloner`);
+  // Den gamla vakten gick igen var 0,77:e s; nu kommer ingen figur tillbaka till samma läge efter en loops längd.
+  for (const f of figurer) {
+    let sum = 0, n = 0;
+    for (let t = 0; t < 10; t += 0.13) for (const L of [0.77, 0.9, 0.93]) { sum += skill(vakt(t, f), vakt(t + L, f)); n++; }
+    assert.ok(sum / n > 0.02, 'figur med fas ' + f + ' upprepar sig');
+  }
 });
