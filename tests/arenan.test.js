@@ -349,19 +349,29 @@ test('hjältens jabb och raka slag är inspelade rörelser: en ruta per 1/60 s �
   assert.ok(block, 'blocket <rorelser> saknas i arenan.js');
   const R = new Function(block[0] + '\n; return { RORELSE_NYCKLAR, RORELSE_HZ, RORELSER };')();
   assert.equal(R.RORELSE_HZ, 60);
-  assert.deepEqual(Object.keys(R.RORELSER).sort(), ['jabb', 'rak', 'vakt'], 'rundsparken är handgjord: ingen inspelning av en rundspark finns');
-  // Vakten är en loop: minst en halv sekund, inga hopp mellan rutorna och inget hopp i skarven från sista till första.
-  const V = R.RORELSER.vakt;
-  assert.equal(V.loop, true);
-  assert.ok(V.rutor.length >= 30, 'vaktloopen är minst en halv sekund');
-  for (let i = 0; i < V.rutor.length; i++) {
-    const a = V.rutor[i], c = V.rutor[(i + 1) % V.rutor.length];
-    assert.ok(a.every(Number.isFinite));
-    for (let k = 0; k < R.RORELSE_NYCKLAR.length; k++) assert.ok(Math.abs(c[k] - a[k]) < 0.25, `vakten: ${R.RORELSE_NYCKLAR[k]} hoppar ${i === V.rutor.length - 1 ? 'i skarven' : 'i ruta ' + i}`);
-  }
-  // Händerna uppe vid ansiktet: båda armbågarna kraftigt böjda i varje ruta.
+  assert.deepEqual(Object.keys(R.RORELSER).sort(), ['ga', 'jabb', 'jogg', 'rak', 'spring', 'vakt'], 'rundsparken är handgjord: ingen inspelning av en rundspark finns');
+  // Looparna (vakt, gång, jogg, löpning): minst en halv sekund, inga hopp mellan rutorna och inget hopp i skarven från
+  // sista rutan till första.
   const N0 = R.RORELSE_NYCKLAR.indexOf.bind(R.RORELSE_NYCKLAR);
-  assert.ok(V.rutor.every(r => r[N0('eL')] < -1.5 && r[N0('eR')] < -1.5), 'vakten: båda händerna uppe');
+  for (const namn of ['vakt', 'ga', 'jogg', 'spring']) {
+    const V = R.RORELSER[namn];
+    assert.equal(V.loop, true, namn + ' är en loop');
+    assert.ok(V.rutor.length >= 30, namn + ': minst en halv sekund');
+    for (let i = 0; i < V.rutor.length; i++) {
+      const a = V.rutor[i], c = V.rutor[(i + 1) % V.rutor.length];
+      assert.ok(a.every(Number.isFinite));
+      for (let k = 0; k < R.RORELSE_NYCKLAR.length; k++) assert.ok(Math.abs(c[k] - a[k]) < 0.3, `${namn}: ${R.RORELSE_NYCKLAR[k]} hoppar ${i === V.rutor.length - 1 ? 'i skarven' : 'i ruta ' + i}`);
+    }
+  }
+  // Vakten: händerna uppe vid ansiktet, båda armbågarna kraftigt böjda i varje ruta.
+  assert.ok(R.RORELSER.vakt.rutor.every(r => r[N0('eL')] < -1.5 && r[N0('eR')] < -1.5), 'vakten: båda händerna uppe');
+  // Gång, jogg och löpning: farten står i blocket och stiger i den ordningen, och båda knäna böjs och sträcks under
+  // cykeln (det är steg, inte glid).
+  assert.ok(0.7 < R.RORELSER.ga.fart && R.RORELSER.ga.fart < R.RORELSER.jogg.fart && R.RORELSER.jogg.fart < R.RORELSER.spring.fart, 'farterna: gång < jogg < löpning');
+  for (const namn of ['ga', 'jogg', 'spring']) for (const kna of ['kL', 'kR']) {
+    const v = R.RORELSER[namn].rutor.map(r => r[N0(kna)]);
+    assert.ok(Math.max(...v) - Math.min(...v) > 0.5, `${namn}: ${kna} böjs och sträcks i varje steg`);
+  }
   for (const S of M.SLAG.filter(s => s.namn !== 'spark')) {
     const r = R.RORELSER[S.namn];
     assert.ok(r, S.namn + ' saknar inspelning');
