@@ -177,6 +177,9 @@
         "dragkamp.js",
         "dragkamp-modell.js",
         "dragkamp.css",
+        "fiska.js",
+        "fiska-modell.js",
+        "fiska.css",
         "spelinnehall.js",
         "quiz.css",
         "ordjakten.css",
@@ -456,6 +459,7 @@
         "tests/quiz.test.js",
         "tests/kulrace.test.js",
         "tests/dragkamp.test.js",
+        "tests/fiska.test.js",
         "tests/spelinnehall.test.js",
         "tests/spelinnehall-forslag.test.js"
       ],
