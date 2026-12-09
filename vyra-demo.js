@@ -318,10 +318,37 @@
   // demon ytan de tar och skickar den till Hem ({ vyraDemoRuta: [x, y, b, h] }), som zoomar in på den.
   var VISNINGAR = {
     likefountain: {
+      // David 2026-12-09: rutan såg tom ut. Neonkonturens tunna hjärtan i en lugn takt syntes knappt när
+      // hela den 740 px höga widgeten skalades ner i rutan, och mellan skurarna var den helt tom. Nu:
+      // Glansigt glas (fyllda hjärtan), sju tittare som trycker i tät takt, och rutan zoomar in på den
+      // nedre delen av fontänen där hjärtana faktiskt syns (`underdel`).
       // En tittare som trycker många gånger i rad ger fler hjärtan (like-fountain-portal.js hjartanFor).
-      layout: [['nytt', 'catalog:likefountain:portal:modell:neon', { fountainPerLike: 10 }]],
-      takt: 380,
-      h: function (n) { var namn = ['mira', 'sara', 'leo', 'noah', 'elin'][n % 5]; return [['likes', { lista: [[namn, 12 + (n % 5) * 6]] }]]; }
+      layout: [['nytt', 'catalog:likefountain:portal:modell:glass', { fountainPerLike: 15 }]],
+      takt: 140,
+      underdel: 0.5,
+      h: function (n) { var namn = ['mira', 'sara', 'leo', 'noah', 'elin', 'ali', 'nora'][n % 7]; return [['likes', { lista: [[namn, 30 + (n % 5) * 12]] }]]; }
+    },
+    // Gåvoraketerna (2026-12-08): gåvan skjuts upp som en raket och slår ut i givarens bild och namn.
+    gavoraketer: {
+      layout: [['nytt', 'catalog:giftfireworks:raketer', {}]],
+      // En gåva i taget med 3–5 raketer (antalet är styrkan), så att nästa skjuts när den förra visat sitt namn.
+      takt: 5000,
+      enIBorjan: true,
+      // Widgeten fyller hela duken, men raketerna slår ut i dess övre mitt: rutan visar den delen.
+      ruta: [16, 100, 400, 420],
+      h: function (n) { var g = ['Rose', 'Galaxy', 'Lion', 'Rose'][n % 4]; return [['gava', { namn: ['sara', 'leo', 'mira', 'noah'][n % 4], gava: g, antal: 3 + (n % 3) }]]; }
+    },
+    // Chattspelen (2026-12-08) har ett eget provlopp med testtittare (kulrace.js / dragkamp.js `testa`): samma
+    // lopp som streamern ser när hen trycker ▶ Testa i panelen. Det körs på nytt var `takt` ms.
+    kulrace: {
+      layout: [['nytt', 'catalog:vyrapaket:kulrace', {}]],
+      takt: 45000,
+      kor: function (w) { if (root.VyraKulrace) root.VyraKulrace.testa(w); }
+    },
+    dragkamp: {
+      layout: [['nytt', 'catalog:vyrapaket:dragkamp', {}]],
+      takt: 55000,
+      kor: function (w) { if (root.VyraDragkamp) root.VyraDragkamp.testa(w); }
     },
     giftcampaign: {
       layout: [['nytt', 'catalog:giftcampaign:karusell:landscape', { y: 300 }]],
@@ -354,15 +381,25 @@
     root.dispatchEvent(new CustomEvent('vyra-live-session', { detail: { event: 'live:start', at: Date.now() } }));
     root.render();
     var n = 0;
-    var droppa = function () { if (visaVad === vad) spela(v.h(n++)); };
+    var droppa = v.kor
+      // Spelet tar emot chatten direkt (hantera), förbi ingest. En vanlig chattrad först låter widgeten tändas
+      // (overlay-aktivering.js), som i en sändning där någon skrivit i chatten.
+      ? function () {
+        if (visaVad !== vad) return;
+        ingest(Object.assign(person('mira'), { type: 'chat', comment: 'hej!' }));
+        state.widgets.forEach(function (w) { v.kor(w); });
+      }
+      : function () { if (visaVad === vad) spela(v.h(n++)); };
     // Några händelser direkt, så att nyheten inte står tom (overlay-aktivering.js visar en widget först
-    // när den fått sin första händelse), sedan en i taget.
-    root.setTimeout(function () { droppa(); droppa(); droppa(); }, 350);
+    // när den fått sin första händelse), sedan en i taget. Ett chattspel startar sitt provlopp en gång.
+    root.setTimeout(function () { droppa(); if (!v.kor && !v.enIBorjan) { droppa(); droppa(); } }, 350);
     visaTimer = root.setInterval(droppa, v.takt);
     // Widgetarna syns först efter sin första händelse, och firanden växer en stund; mät två gånger.
     [900, 2200].forEach(function (ms) { root.setTimeout(function () { if (visaVad === vad) ruta(vad); }, ms); });
   }
   function ruta(vad) {
+    var fast = VISNINGAR[vad] && VISNINGAR[vad].ruta;
+    if (fast) { if (root.parent && root.parent !== root) root.parent.postMessage({ vyraDemoRuta: fast.slice(), vad: vad }, root.location.origin); return; }
     var k = root.innerWidth / 432, r = null;
     root.document.querySelectorAll('.canvas > .widget').forEach(function (el) {
       if (!syns(el)) return;
@@ -370,6 +407,8 @@
       r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom };
     });
     if (!r || !root.parent || root.parent === root) return;
+    var del = VISNINGAR[vad] && VISNINGAR[vad].underdel;
+    if (del) r.t = r.b - (r.b - r.t) * del;
     var luft = 12;
     root.parent.postMessage({ vyraDemoRuta: [r.l / k - luft, r.t / k - luft, (r.r - r.l) / k + 2 * luft, (r.b - r.t) / k + 2 * luft].map(Math.round), vad: vad }, root.location.origin);
   }
