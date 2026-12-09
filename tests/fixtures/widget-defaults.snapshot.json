@@ -1006,6 +1006,25 @@
     "krGavor": true,
     "createdFrom": "catalog:vyrapaket:kulrace"
   },
+  "catalog:vyrapaket:dragkamp": {
+    "type": "templateTugOfWar",
+    "x": 16,
+    "y": 110,
+    "width": 400,
+    "title": "Dragkamp",
+    "dkRubrik": "DRAGKAMP",
+    "dkNamn1": "Röda",
+    "dkNamn2": "Blå",
+    "dkFarg1": "#ff5a4e",
+    "dkFarg2": "#3fa7ff",
+    "dkAnmalan": 20,
+    "dkLangd": 60,
+    "dkPaus": 12,
+    "dkAuto": true,
+    "dkLikes": true,
+    "dkGavor": true,
+    "createdFrom": "catalog:vyrapaket:dragkamp"
+  },
   "catalog:vyrapaket:quiz:fragerad": {
     "type": "templateQuiz",
     "x": 66,

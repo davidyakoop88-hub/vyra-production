@@ -151,6 +151,18 @@
     utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Dragkamp (dragkamp.js) ---------------------------------------------------------------------------
+  R.definiera({
+    typ: 'templateTugOfWar',
+    kontroller: [
+      block(1, 'dkBlockTesta'),
+      { sektion: 2, typ: 'text', falt: 'dkRubrik', etikett: 'Rubrik', legacyId: '#dkRubrik' },
+      block(2, 'dkBlockHjalp'), block(2, 'dkBlockLag'), block(2, 'dkBlockRunda'), block(2, 'dkBlockDrag'),
+      position, bakgrund, entre, aterstall,
+    ],
+    utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
+  });
+
   // ---- Quiz (quiz.js) ----------------------------------------------------------------------------------
   R.definiera({
     typ: 'templateQuiz',

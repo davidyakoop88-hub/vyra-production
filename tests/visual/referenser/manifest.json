@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 268,
+ "antal": 269,
  "senaste": {
-  "motiv": "Ny widget Kulrace (catalog:vyrapaket:kulrace) saknar referensbild",
+  "motiv": "Ny widget Dragkamp (catalog:vyrapaket:dragkamp) saknar referensbild",
   "nycklar": 1,
-  "filter": "kulrace",
-  "tid": "2026-12-08T13:22:42.271Z"
+  "filter": "dragkamp",
+  "tid": "2026-12-08T15:20:20.765Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1084,6 +1084,10 @@
   },
   "catalog:vyrapaket:kulrace": {
    "matt": "300x533",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:dragkamp": {
+   "matt": "401x523",
    "fyllnad": 100
   }
  }
