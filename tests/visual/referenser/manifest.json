@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 269,
+ "antal": 270,
  "senaste": {
-  "motiv": "Ny widget Dragkamp (catalog:vyrapaket:dragkamp) saknar referensbild",
+  "motiv": "Ny widget Fiska (catalog:vyrapaket:fiska) saknar referensbild",
   "nycklar": 1,
-  "filter": "dragkamp",
-  "tid": "2026-12-08T15:20:20.765Z"
+  "filter": "fiska",
+  "tid": "2026-12-09T07:32:19.282Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1088,6 +1088,10 @@
   },
   "catalog:vyrapaket:dragkamp": {
    "matt": "401x523",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:fiska": {
+   "matt": "400x520",
    "fyllnad": 100
   }
  }
