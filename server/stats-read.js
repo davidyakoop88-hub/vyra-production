@@ -1,4 +1,5 @@
 'use strict';
+const { profilbildAdress } = require('./profilbilder');
 // Läsvägen bakom "All time" på framsidan.
 //
 // #136 gav servern tre aggregattabeller, #137 gav den något att skriva i dem. Fram till nu har ingen
@@ -57,14 +58,16 @@ const DAGAR_SQL = fran => `
    ORDER BY day
 `;
 const GIVARE_SQL = `
-  SELECT viewer_id, display_name, avatar_url, gifts, diamonds, likes,
-         best_gift_name, best_gift_diamonds, first_seen, last_seen,
-         SUM(diamonds) OVER () AS lifetime_diamonds,
-         COUNT(*) FILTER (WHERE gifts > 0 OR diamonds > 0) OVER () AS lifetime_gifters
-    FROM gifter_totals
-   WHERE workspace_id=$1 AND tiktok_username=$2
-     AND (gifts > 0 OR diamonds > 0 OR likes > 0)
-   ORDER BY diamonds DESC, gifts DESC
+  SELECT g.viewer_id, g.display_name, g.avatar_url, g.gifts, g.diamonds, g.likes,
+         g.best_gift_name, g.best_gift_diamonds, g.first_seen, g.last_seen,
+         (pb.viewer_id IS NOT NULL) AS har_profilbild,
+         SUM(g.diamonds) OVER () AS lifetime_diamonds,
+         COUNT(*) FILTER (WHERE g.gifts > 0 OR g.diamonds > 0) OVER () AS lifetime_gifters
+    FROM gifter_totals g
+    LEFT JOIN profilbilder pb ON pb.viewer_id = g.viewer_id
+   WHERE g.workspace_id=$1 AND g.tiktok_username=$2
+     AND (g.gifts > 0 OR g.diamonds > 0 OR g.likes > 0)
+   ORDER BY g.diamonds DESC, g.gifts DESC
    LIMIT ${TOPP_GIVARE}
 `;
 
@@ -126,7 +129,8 @@ function createStatsReader(pool, options = {}) {
         // egen första dag och inte kontots.
         forstaDagen: dagar.length ? dagar[0].dag : null,
         toppGivare: givarQ.rows.map(r => ({
-          id: r.viewer_id, namn: r.display_name || r.viewer_id, avatar: r.avatar_url || '',
+          // Den sparade kopian före TikToks länk, som slutar gälla efter några dagar (profilbilder.js).
+          id: r.viewer_id, namn: r.display_name || r.viewer_id, avatar: r.har_profilbild ? profilbildAdress(r.viewer_id) : (r.avatar_url || ''),
           gifts: tal(r.gifts), diamonds: tal(r.diamonds), likes: tal(r.likes),
           forstSedd: r.first_seen || null, senastSedd: r.last_seen || null,
           bastaGava: r.best_gift_name ? { namn: r.best_gift_name, diamanter: tal(r.best_gift_diamonds) } : null
@@ -144,14 +148,14 @@ function createStatsReader(pool, options = {}) {
     const account=await pool.query(KONTO_SQL,[workspaceId]);
     const konto=String(account.rows[0]?.tiktok_username||'').toLowerCase();
     if(!konto)return null;
-    const result=await pool.query('SELECT * FROM gifter_totals WHERE workspace_id=$1 AND tiktok_username=$2 AND viewer_id=$3',[workspaceId,konto,viewerId]);
+    const result=await pool.query('SELECT g.*,(pb.viewer_id IS NOT NULL) AS har_profilbild FROM gifter_totals g LEFT JOIN profilbilder pb ON pb.viewer_id=g.viewer_id WHERE g.workspace_id=$1 AND g.tiktok_username=$2 AND g.viewer_id=$3',[workspaceId,konto,viewerId]);
     const row=result.rows[0];if(!row)return null;
     const [daily,notes]=await Promise.all([
       pool.query('SELECT day,gifts,diamonds,last_gift_name,last_gift_diamonds,last_gift_at FROM gifter_daily WHERE workspace_id=$1 AND tiktok_username=$2 AND viewer_id=$3 ORDER BY day DESC LIMIT 90',[workspaceId,konto,viewerId]),
       pool.query('SELECT note,birthday FROM supporter_notes WHERE workspace_id=$1 AND tiktok_username=$2 AND viewer_id=$3',[workspaceId,konto,viewerId])
     ]);
     const latest=daily.rows.find(r=>r.last_gift_at);
-    return {id:row.viewer_id,namn:row.display_name||row.viewer_id,avatar:row.avatar_url||'',konto,
+    return {id:row.viewer_id,namn:row.display_name||row.viewer_id,avatar:row.har_profilbild?profilbildAdress(row.viewer_id):(row.avatar_url||''),konto,
       gifts:tal(row.gifts),diamonds:tal(row.diamonds),forstSedd:row.first_seen,senastSedd:row.last_seen,
       bastaGava:row.best_gift_name?{namn:row.best_gift_name,diamanter:tal(row.best_gift_diamonds)}:null,
       senasteGava:latest?{namn:latest.last_gift_name,diamanter:tal(latest.last_gift_diamonds),at:latest.last_gift_at}:null,
