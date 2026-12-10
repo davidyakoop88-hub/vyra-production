@@ -201,8 +201,7 @@ test('den fristående OBS-sidan grindar sin egen ström', () => {
   const source = fs.readFileSync(path.join(ROOT, 'public/widgets/base-widget.js'), 'utf8');
   // TVÅ strömmar sedan 2026-12-10: appens (lokalStrom) och molnets (connect). Båda grindas, var och en
   // med sin nyckel — och molnets dessutom mot det appen redan visat.
-  const lyssnare = source.match(/addEventListener\('live'[\s\S]*?
-\s*\}\);/g) || [];
+  const lyssnare = source.match(/addEventListener\('live'[\s\S]*?\n\s*\}\);/g) || [];
   assert.equal(lyssnare.length, 2, 'väntade en lyssnare för appen och en för molnet i base-widget.js');
   const [appen, molnet] = lyssnare;
   const fore = (text, grind, vem) => {
