@@ -99,16 +99,16 @@ test('Gift Campaign är tyst, Gift Fireworks Ljudvolym visar sitt värde som all
   // siffra bredvid etiketten. 2026-12-02 togs båda bort (ingen widget har ljud). 2026-12-09 fick
   // fyrverkeriet tillbaka sitt ljud (David: "fyrverkeri ska göra ljud") — med siffran i <b>.
   assert.doesNotMatch(las('gift-campaign-aura.js'), /id="campaignVolume"|id="campaignSound"/);
-  assert.match(las('gift-supernova-panel.js'), /<label class="range-label">Ljudvolym <b[^>]*>\$\{[^}]+\}%<\/b><input id="fwVolume"/);
-  assert.match(las('gift-supernova-panel.js'), /id="fwSound"/);
+  assert.match(las('gift-fireworks.js'), /<label class="range-label">\$\{label\} <b[^>]*>\$\{[^}]+\}%<\/b><input id="\$\{id\}"/);
+  assert.match(las('gift-supernova-panel.js'), /VyraFireworks\.ljudPanel\(w\)/);  // 2026-12-10: en LJUD-sektion for alla fyrverkerier, med vissling och explosion var for sig
 });
 
 test('cachebustarna höjdes i samma commit som filerna', () => {
   const media = las('media.js'), html = las('studio.html');
   assert.match(media, /toplike-studio\.css\?v=20261011-1/);
   assert.match(media, /gift-campaign-aura\.js\?v=20261204-13/);  // 20261202-5: Ljud vid gåva och Volym borttagna (tyst). 20261019-1: Ärv färgschema (accent och text), PR 9
-  assert.match(media, /gift-supernova-panel\.js\?v=20261209-1/);  // 20261209-1: LJUD tillbaka. 20261202-5: LJUD-sektionen borttagen (tyst). 20261019-1: enheter i <b>, Rundning 0 och färgraden #fwFarger, PR 12
+  assert.match(media, /gift-supernova-panel\.js\?v=20261210-1/);  // 20261210-1: vissling och explosion var for sig. 20261209-1: LJUD tillbaka. 20261202-5: LJUD-sektionen borttagen (tyst). 20261019-1: enheter i <b>, Rundning 0 och färgraden #fwFarger, PR 12
   assert.match(html, /vyra-textgrupp\.js\?v=20261108-71/);
   assert.match(html, /approved-rankings\.js\?v=20261204-13/);  // 20261108-1: en omritning per bildruta vid laddningen
-  assert.match(html, /media\.js\?v=20261210-1/);
+  assert.match(html, /media\.js\?v=20261210-2/);
 });

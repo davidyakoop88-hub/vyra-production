@@ -29,7 +29,7 @@ test('panelen har playgroundens ordning och inga döda reglage',()=>{
  let pos=-1;for(const ord of ['Entré / utgång','Namneffekt','Färgpalett','Accentfärg','Andra färg','Textfärg','Typsnitt','Storlek','Rörelsehastighet','Glöd','Rundning','Position']){const n=stil.indexOf(ord,pos+1);assert.ok(n>pos,ord+' saknas eller står fel');pos=n}
  assert.equal(h.document.querySelectorAll('[data-fwsw]').length,24);
  for(const id of ['fwFrameImg','fwFrameFx','fwDuration','fwSpeed','fwPreset','fwReturn','fwDensity','fwExplosion','fwNovaStyle','fwNovaPalette','fwGiftImage'])assert.equal(h.document.getElementById(id),null,id+' ska inte finnas');
- for(const id of ['testFw','fwCombo','fwCanvasTheme','fwFinal','fwMin','fwLanes','fwExcludeAnon','fwSound','fwVolume','propWidth','del'])assert.ok(h.document.getElementById(id),id);
+ for(const id of ['testFw','fwCombo','fwCanvasTheme','fwFinal','fwMin','fwLanes','fwExcludeAnon','fwSound','fwVolumeUpp','fwVolumeSmall','propWidth','del'])assert.ok(h.document.getElementById(id),id);
 });
 test('stilreglagen sparas på den valda widgeten',()=>{
  const h=setup('festival');
@@ -50,6 +50,6 @@ test('temat byter färger men behåller placering',()=>{
  }
 });
 test('test count and volume are clamped and legacy panel stays available',()=>{
- const h=setup();change(h,'fwCombo','1000');assert.equal(state(h).fwCombo,100);change(h,'fwVolume','20');assert.equal(state(h).fwVolume,20);
+ const h=setup();change(h,'fwCombo','1000');assert.equal(state(h).fwCombo,100);change(h,'fwVolumeUpp','20');change(h,'fwVolumeSmall','80');assert.equal(state(h).fwVolumeUpp,20);assert.equal(state(h).fwVolumeSmall,80);
  h.window.eval("delete state.widgets[0].fwTheme;state.widgets[0].fwMotion='magnetic';render();bind()");assert.ok(h.document.getElementById('fwDuration'));assert.equal(h.document.getElementById('fwNameFx'),null);
 });

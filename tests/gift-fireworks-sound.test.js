@@ -141,14 +141,47 @@ test('blockeras fyrverkeriet av anonymfiltret spelas inget ljud heller', () => {
 });
 
 // ---- volymen -------------------------------------------------------------------------------------
-test('panelen har en volymreglage med nummerfalt, 0-100', () => {
+test('panelen har ett volymreglage med nummerfalt for visslingen och ett for explosionen, 0-100', () => {
   const { d } = panel();
-  const r = d.querySelector('#fwVolume'), n = d.querySelector('#fwVolumeNum');
+  for (const id of ['fwVolumeUpp', 'fwVolumeSmall']) {
+    const r = d.querySelector('#' + id), n = d.querySelector('#' + id + 'Num');
+    assert.ok(r, id + ' saknas');
+    assert.ok(n, id + ' saknar nummerfalt');
+    assert.equal(r.min, '0');
+    assert.equal(r.max, '100');
+  }
+  assert.equal(d.querySelector('#fwVolume'), null, 'den gamla gemensamma volymen ska vara ersatt');
+});
 
-  assert.ok(r, 'volymreglaget saknas');
-  assert.ok(n, 'volymens nummerfalt saknas');
-  assert.equal(r.min, '0');
-  assert.equal(r.max, '100');
+// David 2026-12-10: "man vill hoja eller sanka ljudet pa bada". Forr delade de en volym.
+for (const tema of ['november', 'raketer']) test(tema + ': visslingen och explosionen foljer var sitt reglage i panelen', () => {
+  const { h, run, d } = panel({ fwSound: true, fwTheme: tema });
+  for (const [id, v] of [['fwVolumeUpp', '10'], ['fwVolumeSmall', '90']]) {
+    const r = d.querySelector('#' + id);
+    assert.ok(r, id + ' saknas i panelen');
+    r.value = v; r.dispatchEvent(new h.window.Event('change', { bubbles: true }));
+  }
+  run(`triggerGiftFireworks({ combo: 1, username: 'a', giftName: 'Rose' })`);
+  const ram = h.document.querySelector('[data-id="fw1"] .gift-fireworks-fx iframe');
+  h.window.VyraFireworks.ljudSignal(ram, 'launch');
+  h.window.VyraFireworks.ljudSignal(ram, 'burst');
+  assert.deepEqual(Array.from(h.window.__ljud, a => [a.src.replace(/^.*\//, ''), a.volume]),
+    [['uppskjutning.mp3', 0.1], ['small.mp3', 0.9]]);
+});
+
+test('en gammal widget med bara fwVolume later som forut, och ena ljudet kan tystas ensamt', () => {
+  const { h } = panel();
+  const v = (w, typ) => h.window.VyraFireworks.ljudVolym(w, typ);
+  assert.deepEqual([v({ fwVolume: 40 }, 'upp'), v({ fwVolume: 40 }, 'small')], [0.4, 0.4]);
+  assert.deepEqual([v({ fwVolume: 40, fwVolumeUpp: 0 }, 'upp'), v({ fwVolume: 40, fwVolumeUpp: 0 }, 'small')], [0, 0.4]);
+  assert.deepEqual([v({ fwSound: false, fwVolumeUpp: 90 }, 'upp'), v({ fwSound: false, fwVolumeSmall: 90 }, 'small')], [0, 0]);
+});
+
+test("November: 'stop' nar sidan rensas ar ingen small", () => {
+  const { h, run } = panel({ fwSound: true, fwTheme: 'november' });
+  run(`triggerGiftFireworks({ combo: 1, username: 'a', giftName: 'Rose' })`);
+  h.window.VyraFireworks.ljudSignal(h.document.querySelector('[data-id="fw1"] .gift-fireworks-fx iframe'), 'stop');
+  assert.equal(h.window.__ljud.length, 0);
 });
 
 test('volymen fran panelen anvands vid uppspelning', () => {

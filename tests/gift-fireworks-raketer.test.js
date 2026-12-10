@@ -157,9 +157,9 @@ test('panelen visar bara det som gör något', () => {
   const h = boot();
   h.run("selected='fw1';window.__panel=props();");
   const panel = h.window.__panel;
-  for (const id of ['testFw', 'fwCombo', 'fwMin', 'fwExcludeAnon', 'propX', 'propY', 'propWidth'])
+  for (const id of ['testFw', 'fwCombo', 'fwMin', 'fwExcludeAnon', 'fwSound', 'fwVolumeUpp', 'fwVolumeSmall', 'propX', 'propY', 'propWidth'])
     assert.match(panel, new RegExp('id="' + id + '"'), id + ' saknas i panelen');
-  for (const id of ['fwColor', 'fwColor2', 'fwTextColor', 'fwFont', 'fwNameFx', 'fwFinal', 'fwPreset', 'fwNovStil', 'inheritBrandKit', 'fwSound', 'fwVolume'])
+  for (const id of ['fwColor', 'fwColor2', 'fwTextColor', 'fwFont', 'fwNameFx', 'fwFinal', 'fwPreset', 'fwNovStil', 'inheritBrandKit'])
     assert.doesNotMatch(panel, new RegExp('id="' + id + '"'), id + ' gör ingenting för Gåvoraketer');
   assert.doesNotMatch(panel, /data-fw-theme-choice/);
 });
