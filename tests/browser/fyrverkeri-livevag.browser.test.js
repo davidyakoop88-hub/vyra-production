@@ -368,6 +368,38 @@ test('Gåvoraketer: ljudet följer raketerna — fler än en vissling och en sm�
   }
 });
 
+// LIVET 2026-12-10: "när kombo kommer, efter ett tag funkar de inte alls". En serie ×100 höll kön i drygt 50 s och
+// gåvorna bakom kastades. Väntar någon ska resten av serien skjutas fort — hela serien, och sedan nästa givare.
+test('Gåvoraketer: en serie på 100 släpper fram nästa givare, och alla 100 raketer skjuts ändå', { skip, timeout: 120000 }, async () => {
+  const fel = [];
+  const page = await oppna(fel, [['fw-r', 'catalog:giftfireworks:raketer', { fwSound: false }]], 'fw-r');
+  try {
+    const ut = await page.evaluate(async () => {
+      window.dispatchEvent(new Event('vyra-session-ended'));
+      const starter = [], org = window.triggerGiftFireworks, t0 = performance.now();
+      window.triggerGiftFireworks = function (d) { const r = org.apply(this, arguments); if (r !== false) starter.push([d.username, performance.now() - t0]); return r; };
+      const skicka = (id, username, count) => window.routeLiveBattleEvent({ id, type: 'gift', username, giftName: 'Rose', coins: count, count,
+        giftImage: 'assets/gifts/events/0001_Rose.png', profileImage: 'assets/images/test-profile.svg' });
+      const vanta = ms => new Promise(r => setTimeout(r, ms));
+      try {
+        skicka('serie', 'Ana', 100); await vanta(2500);
+        const ram = document.querySelector('.canvas [data-id="fw-r"] .gift-fireworks-fx iframe');
+        const sida = ram && ram.contentWindow;
+        skicka('nasta', 'Bea', 1);
+        while (starter.length < 2 && performance.now() - t0 < 25000) await vanta(100);
+        return { starter, raketer: sida && sida.__handelser.filter(h => h[0] === 'upp').length, forsenade: VyraGiftFireworks.forsenade() };
+      } finally { window.triggerGiftFireworks = org; window.dispatchEvent(new Event('vyra-session-ended')); }
+    });
+    assert.deepEqual(ut.starter.map(s => s[0]), ['Ana', 'Bea'], 'nästa givare släpptes aldrig fram');
+    assert.ok(ut.starter[1][1] < 20000, `Bea fick vänta ${Math.round(ut.starter[1][1])} ms`);
+    assert.equal(ut.raketer, 100, 'raketer i serien hoppades över');
+    assert.equal(ut.forsenade, 0);
+    assert.deepEqual(fel, [], 'inga sidfel');
+  } finally {
+    await page.close();
+  }
+});
+
 test('Heart Fireworks: guldskott, combo-räknare och grindar', { skip, timeout: 120000 }, async () => {
   const fel = [];
   const page = await oppna(fel, [['hf-a', 'catalog:heartfireworks']], 'hf-a');

@@ -91,6 +91,26 @@ function fwCapacity(d){return state.widgets.filter(w=>w.type==='templateGiftFire
    och 7 s visningstid är det äldsta då i sin sista sekund (glitter och bakgrundsstjärnor). */
 const FW_KORTA_MS=300;
 function fwKorta(n){n.dataset.expires=String(Math.min(Number(n.dataset.expires),Date.now()+FW_KORTA_MS));n.dataset.kortad='1';n.style.transition='opacity '+FW_KORTA_MS+'ms ease';n.style.opacity='0'}
+/* NÅGON STÅR I KÖ (live 2026-12-10). Gåvoraketernas serie spelar en raket per halvsekund, så ×100 höll kön i
+   drygt 50 s: nya gåvor väntade och kastades efter 60 s — "när kombo kommer funkar de inte alls". Väntar
+   någon skjuts resten av serien inom FW_SKYNDA_S sekunder, och toppen och slutet flyttas fram därefter.
+   Svaret är millisekunder tills en plats blir ledig, eller null när inget gick att skynda på. */
+const FW_SKYNDA_S=4;
+function fwSkynda(){let langst=null;const nu=Date.now();
+ state.widgets.filter(w=>fwRaketer(w)&&w.type==='templateGiftFireworks'&&!w.hidden).forEach(w=>{
+  const e=document.querySelector(`[data-id="${w.id}"] .gift-fireworks-fx`);if(!e)return;let andrat=false;
+  fwOtoppade(e).forEach(group=>{const frame=group.querySelector('iframe');if(!frame)return;
+   const flytta=sista=>{const rest=sista+FW_RAK.flyg+FW_RAK.topp+FW_RAK.samla,t=Date.now(),
+     release=t+(rest+FW_RAK.framme)*1000,expires=t+(rest+FW_RAK.kvar+FW_RAK.ut)*1000+FW_OUTRO[fwOutroOf(w)];
+    if(release<Number(group.dataset.release)){group.dataset.release=String(Math.round(release));group.dataset.expires=String(Math.round(expires));andrat=true}};
+   const be=()=>{try{const f=frame.contentWindow&&frame.contentWindow.VyraRaketer;return f?f.skynda(FW_SKYNDA_S):null}catch(_){return null}};
+   const sista=be();
+   if(sista!==null)flytta(sista);
+   /* Sidan i ramen har inte laddat än: säg till när den är klar. */
+   else if(!frame.__skyndas){frame.__skyndas=true;frame.addEventListener('load',()=>{const s=be();if(s!==null){flytta(s+FW_RAK.start);fwSchedule(e)}},{once:true})}
+   langst=Math.max(langst??0,Number(group.dataset.release)-nu)});
+  if(andrat)fwSchedule(e)});
+ return langst}
 function fwDrain(){while(fwPending.length&&fwCapacity(fwPending[0]))fwTrigger(fwPending.shift(),true)}
 function fwQuality(e){
  // Ett nytt fyrverkeri bredvid ETT som tonar ut är normalfallet i kön och sänker inte kvaliteten.
@@ -299,6 +319,8 @@ window.VyraFireworks={
   // November-sidans signal per raket ('launch' / 'burst'), vidareskickad av widget.js i ramen.
   ljudSignal:(ram,typ)=>{try{if(ram&&typeof ram.__fwLjud==='function')ram.__fwLjud(typ)}catch(_){}},
   capacityFor:fwCapacity,
+  // Kön väntar: skjut resten av den pågående raketserien fort (gift-fireworks-session.js).
+  skynda:fwSkynda,
   pending:()=>fwPending.length,
   // Renderaren och bada koerna anvander exakt samma langsta synliga speltid.
   durationFor:input=>Math.max(0,...state.widgets.filter(w=>w.type==='templateGiftFireworks'&&!w.hidden).map(w=>fwSequence(w,fwStyrkaOf(input,w),fwTempoOf(input)).duration*1000)),
