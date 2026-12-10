@@ -127,3 +127,18 @@ test('spärren är inte strängare än appens egen: samma knapp efter 120 s slä
   live.ingest({ id: 2, type: 'knapp', eventKey: 'scen-a' });
   assert.equal(sett.length, 2, 'ett andra tryck efter 120 s tystades');
 });
+
+test('ett långt molnavbrott: det servern spelar upp igen syns inte en gång till', () => {
+  let nu = 8_000_000;
+  const { live, sett } = obsSida({ nu: () => nu });
+  live.ingest({ id: 1, type: 'gift', username: 'anna', giftName: 'Rose', eventKey: 'gift:avbrott', viaLokal: true });
+  // Molnet borta i tio minuter. När strömmen är tillbaka skickar servern allt sedan Last-Event-ID.
+  nu += 600000;
+  live.ingest({ id: 'gift:avbrott', type: 'gift', username: 'anna', giftName: 'Rose' }, '1765300600000-0');
+  assert.equal(sett.length, 1, 'gåvan visades igen efter avbrottet');
+  // En nyckel som är längre än vad servern behåller (160 tecken) möts ändå.
+  const lang = 'gift:' + 'a'.repeat(190);
+  live.ingest({ id: 2, type: 'gift', username: 'bo', eventKey: lang, viaLokal: true });
+  live.ingest({ id: lang.slice(0, 160), type: 'gift', username: 'bo' }, '1765300600001-0');
+  assert.equal(sett.length, 2);
+});

@@ -382,7 +382,11 @@
   const ACCESS = params.uid;
   const POLL_MS = 4000;
 
+  let senastePoll = 0, pollNr = 0, ritadPoll = 0;
+
   async function poll() {
+    const nr = ++pollNr;
+    senastePoll = Date.now();
     if (!ACCESS) { setBadge('error', 'Ingen ?uid= (eller ?access=) i länken'); return; }
     try {
       const res = await fetch(`/api/overlay-access/${encodeURIComponent(ACCESS)}/${metricEndpoint}?limit=${cfg.limit}`, { cache: 'no-store' });
@@ -391,6 +395,9 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'okänt fel');
+      // Frågorna kan nu gå tätare än svaren: ett äldre svar får inte skriva över ett nyare.
+      if (nr < ritadPoll) return;
+      ritadPoll = nr;
       setBadge('live', 'Live');
       render(data.points || []);
     } catch (e) {
@@ -404,6 +411,17 @@
   } else {
     poll();
     setInterval(poll, POLL_MS);
+    // GENVÄGEN FRÅN VYRA DESKTOP (2026-12-10). Listan räknas på servern och ska fortsätta göra det —
+    // en egen räkning här hade glidit isär från poängreglerna. Men appen säger till direkt när något
+    // hänt, så listan frågar strax efteråt i stället för att vänta ut sina 4 s. SPEGEL_MS är tiden
+    // händelsen får på sig att nå servern; MINST_MS håller nere antalet frågor när likes regnar.
+    const SPEGEL_MS = 700, MINST_MS = 2000;
+    const RAKNAS = new Set(['gift', 'like', 'follow', 'share', 'subscribe', 'superfan']);
+    let vantar = null;
+    VyraWidget.lokalStrom({ uid: ACCESS, onEvent: e => {
+      if (vantar || !RAKNAS.has(e.type)) return;
+      vantar = setTimeout(() => { vantar = null; poll(); }, Math.max(SPEGEL_MS, senastePoll + MINST_MS - Date.now()));
+    } });
   }
 })();
 </script>
