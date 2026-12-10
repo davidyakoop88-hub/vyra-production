@@ -522,6 +522,20 @@ REGI['catalog:vyrapaket:dragkamp'] = {
   },
 };
 
+// RINGKUNGEN (ringkung.js). Allt ritas på en canvas som rör sig, och en sparad kö ändrar bilden. Regin använder
+// widgetens egen krok: VyraRingkung.stilla() ritar en förbestämd match mitt i, en gång.
+REGI['catalog:vyrapaket:ringkung'] = {
+  fas: 'match-stillbild', ms: 0,
+  varfor: 'canvas i rörelse; förhandsbildens match vid 9,85 s ritad en gång är deterministisk',
+  regi: () => {
+    const R = window.VyraRingkung;
+    if (!R) return { fel: 'ringkung.js laddades inte' };
+    const n = R.stilla();
+    if (!n) return { fel: 'ingen .vyra-ringkung renderades' };
+    return { lador: n, dukar: document.querySelectorAll('.vyra-ringkung canvas.rk-duk').length };
+  },
+};
+
 // FISKA (fiska.js). Allt ritas på en canvas där vattnet rör sig, och en sparad kväll ändrar bilden. Regin använder
 // widgetens egen krok: VyraFiska.stilla() ritar förhandsbildens bestämda kväll vid ett bestämt ögonblick, en gång.
 REGI['catalog:vyrapaket:fiska'] = {

@@ -1044,6 +1044,24 @@
     "fsOppenAt": 0,
     "createdFrom": "catalog:vyrapaket:fiska"
   },
+  "catalog:vyrapaket:ringkung": {
+    "type": "templateBoxingRing",
+    "x": 36,
+    "y": 92,
+    "width": 360,
+    "title": "Ringkungen",
+    "rkRubrik": "RINGKUNGEN",
+    "rkLage": "en",
+    "rkLangd": 30,
+    "rkAuto": true,
+    "rkLikes": true,
+    "rkGavor": true,
+    "rkGrans1": 5,
+    "rkGrans2": 99,
+    "rkGrans3": 300,
+    "rkGrans4": 1000,
+    "createdFrom": "catalog:vyrapaket:ringkung"
+  },
   "catalog:vyrapaket:quiz:fragerad": {
     "type": "templateQuiz",
     "x": 66,

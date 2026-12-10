@@ -2003,6 +2003,12 @@ Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-dragkamp]')){let css=document.createElement('link');css.rel='stylesheet';css.href='dragkamp.css?v=20261208-2';css.dataset.dragkamp='1';document.head.append(css)}
   for(const f of ['dragkamp-modell.js?v=20261208-2','dragkamp.js?v=20261208-2']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
+// Ringkungen - tittarna ställer sig i kö med !med tjej / !med kille och boxas om tronen; taps slår, chatten håller
+// garde (ringkung.js). Modellen (reglerna) laddas först.
+Promise.resolve().then(()=>{
+  if(!document.querySelector('link[data-ringkung]')){let css=document.createElement('link');css.rel='stylesheet';css.href='ringkung.css?v=20261210-1';css.dataset.ringkung='1';document.head.append(css)}
+  for(const f of ['ringkung-modell.js?v=20261210-1','ringkung.js?v=20261210-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+});
 // Fiska - chatten skriver !fiska och drar upp fångster i fyra sällsyntheter, med samling och kvällens topplista
 // (fiska.js). Modellen (regler, odds och kvällens läge) laddas först.
 Promise.resolve().then(()=>{

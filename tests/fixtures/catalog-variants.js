@@ -36,6 +36,7 @@ const CONTRACT = [
   { name: 'Kulrace', key: 'catalog:vyrapaket:kulrace' },
   { name: 'Dragkamp', key: 'catalog:vyrapaket:dragkamp' },
   { name: 'Fiska', key: 'catalog:vyrapaket:fiska' },
+  { name: 'Ringkungen', key: 'catalog:vyrapaket:ringkung' },
   { name: 'Quiz · Frågerad', key: 'catalog:vyrapaket:quiz:fragerad' },
   { name: 'Quiz · Spelkort', key: 'catalog:vyrapaket:quiz:spelkort' },
   { name: 'Quiz · Quiz Show', key: 'catalog:vyrapaket:quiz:quizshow' },

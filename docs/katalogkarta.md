@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `ddac432b`
+Commit: `a7b89938`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **205** |
-| Sektioner | 35 |
-| Med katalognyckel | 205 / 205 |
-| Med shadow DOM-miniatyr | 167 / 205  ⚠️ |
-| Ritar sin design | 205 / 205 |
+| Kort totalt | **206** |
+| Sektioner | 36 |
+| Med katalognyckel | 206 / 206 |
+| Med shadow DOM-miniatyr | 168 / 206  ⚠️ |
+| Ritar sin design | 206 / 206 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -70,6 +70,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | ORDJAKTEN | 1 | 1/1 | 1/1 | 1/1 | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | KULRACE | 1 | 1/1 | 1/1 | 1/1 | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | DRAGKAMP | 1 | 1/1 | 1/1 | 1/1 | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
+| RINGKUNGEN | 1 | 1/1 | 1/1 | 1/1 | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | FISKA | 1 | 1/1 | 1/1 | 1/1 | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | QUIZ | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
 | SOCIALA KONTON | 2 | 2/2 | 2/2 | 2/2 | 2026-10-25 | [#707](https://github.com/davidyakoop88-hub/vyra-production/pull/707) |
@@ -422,6 +423,12 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
 | Dragkamp | `catalog:vyrapaket:dragkamp` | ✓ | ✓ | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
+
+### RINGKUNGEN
+
+| Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
+|---|---|---|---|---|---|
+| Ringkungen | `catalog:vyrapaket:ringkung` | ✓ | ✓ | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 
 ### FISKA
 

@@ -480,6 +480,13 @@
       fsRubrik: 'FISKA', fsVila: 30, fsNappMin: 4, fsNappMax: 8, fsLikes: true, fsGavor: true, fsOppen: true,
       fsFro: 'kväll-1', fsNollAt: 0, fsInstAt: 0, fsOppenAt: 0
     }),
+    // Ringkungen (ringkung.js, David 2026-12-10): tittarna boxas om tronen, !med tjej / !med kille ställer dem i kö.
+    // 360 bred och 547 hög (arenan är 540 × 820), under TikToks övre rad i den 432 breda duken.
+    'ringkung': () => ({
+      type: 'templateBoxingRing', x: 36, y: 92, width: 360, title: 'Ringkungen',
+      rkRubrik: 'RINGKUNGEN', rkLage: 'en', rkLangd: 30, rkAuto: true, rkLikes: true, rkGavor: true,
+      rkGrans1: 5, rkGrans2: 99, rkGrans3: 300, rkGrans4: 1000
+    }),
     'energi': v => ({
       type: 'templateEnergyBar', x: 81, y: 60, width: 270, title: 'Energimätare · ' + v.label,
       emModell: v.modell, emRiktning: 'liggande', emNamn: 'LIVE-ENERGI', emFarg: '#74ddb5',
@@ -906,6 +913,7 @@
       if (parts[0] === 'kulrace') return ['kulrace', {}];
       if (parts[0] === 'dragkamp') return ['dragkamp', {}];
       if (parts[0] === 'fiska') return ['fiska', {}];
+      if (parts[0] === 'ringkung') return ['ringkung', {}];
       if (parts[0] === 'energi') {
         const namn = { vital: 'Vital', arcade: 'Arcade', minimal: 'Minimal' };
         if (!namn[parts[1]]) throw new Error('Okänd modell för Energimätaren "' + parts[1] + '" — giltiga: vital, arcade, minimal');
