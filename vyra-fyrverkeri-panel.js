@@ -53,6 +53,16 @@
   const aterstall = { sektion: 7, typ: 'std-aterstall' };
   const anonyma = legacyId => ({ sektion: 2, typ: 'kryss', falt: legacyId.slice(1), etikett: 'Exkludera anonyma tittare', legacyId });
 
+  // LJUD (David 2026-12-10): av/på, och ett eget reglage för visslingen och för explosionen — lika för alla
+  // fyrverkerier. Enheten står redan i <b> ("60%", gift-fireworks.js fwLjudPanel), som ramen låter stå.
+  const ljudNiva = (falt, etikett) => ({ sektion: 6, typ: 'tal', falt, etikett, legacyId: '#' + falt,
+    beror: { falt: 'fwSound', villkor: v => v !== false, text: 'Aktiv när Ljud är på.' } });
+  const ljudet = [
+    { sektion: 6, typ: 'kryss', falt: 'fwSound', etikett: 'Ljud', legacyId: '#fwSound' },
+    ljudNiva('fwVolumeUpp', 'Vissling'),
+    ljudNiva('fwVolumeSmall', 'Explosion'),
+  ];
+
   // ---- 1a. Gift Fireworks (spec 5.13) ------------------------------------------------------------
   R.definiera({
     typ: 'templateGiftFireworks',
@@ -90,10 +100,7 @@
       // 6 · Animation
       { sektion: 6, typ: 'val', falt: 'fwEnter', etikett: 'Inträdeseffekt', legacyId: '#fwEnter' },
       { sektion: 6, typ: 'tal', falt: 'fwPlaySpeed', etikett: 'Rörelsehastighet', enhet: '×', legacyId: '#fwPlaySpeed' },
-      { sektion: 6, typ: 'kryss', falt: 'fwSound', etikett: 'Ljud', legacyId: '#fwSound' },
-      // Volymen bär redan sin enhet i <b> ("60%", gift-supernova-panel.js), som ramen låter stå.
-      { sektion: 6, typ: 'tal', falt: 'fwVolume', etikett: 'Volym', legacyId: '#fwVolume',
-        beror: { falt: 'fwSound', villkor: v => v !== false, text: 'Aktiv när Ljud är på.' } },
+      ...ljudet,
       aterstall,
     ],
     utseendeFalt: ['fwColor', 'fwColor2', 'fwTextColor', 'fwFont', 'fwNameFx', 'fwGlow', 'fwRadius', 'fwScale', 'fwPlaySpeed', 'fwEnter', 'inheritBrandKit'],
@@ -120,9 +127,7 @@
       live('Hämtas från sändningen: gåvan, avsändarens profilbild och antalet i serien. Antalet avgör hur många raketer som skjuts, högst 100.'),
       position,
       { sektion: 5, typ: 'val', falt: 'fwNovStil', etikett: 'Design', legacyId: '#fwNovStil' },
-      { sektion: 6, typ: 'kryss', falt: 'fwSound', etikett: 'Ljud', legacyId: '#fwSound' },
-      { sektion: 6, typ: 'tal', falt: 'fwVolume', etikett: 'Volym', legacyId: '#fwVolume',
-        beror: { falt: 'fwSound', villkor: v => v !== false, text: 'Aktiv när Ljud är på.' } },
+      ...ljudet,
       aterstall,
     ],
     utseendeFalt: ['fwNovStil'],
@@ -147,6 +152,7 @@
       anonyma('#fwExcludeAnon'),
       live('Hämtas från sändningen: gåvan, avsändarens profilbild och namn och antalet i serien. Antalet avgör hur många raketer som skjuts, högst 100.'),
       position,
+      ...ljudet,
     ],
   });
 

@@ -174,6 +174,20 @@ test('(c) en gåva som väntat mer än 60 s spelas inte, och räknas', () => {
   gava(); assert.equal(starter.length, 2, 'kön fastnade efter att gamla gåvor kastats');
 });
 
+test('(c) en ny gåva kastas inte för att en gammal av samma avsändare ligger i samma hög', () => {
+  const { h, gava, starter, tick, api } = boot();
+  const org = h.window.VyraFireworks.releaseFor;
+  h.window.VyraFireworks.releaseFor = input => input.id === 'lang' ? 65000 : org(input);
+  h.window.VyraFireworks.capacityFor = () => true;
+  gava({ id: 'lang', username: 'kombo' });
+  for (const u of ['a', 'b', 'c', 'd', 'e']) gava({ username: u });
+  tick(50000); gava({ username: 'e', coins: 7 });   // hamnar i e:s väntande hög
+  tick(60000);
+  assert.equal(api().ihopslagna(), 1);
+  assert.equal(api().forsenade(), 4, 'bara de fyra som verkligen väntat över 60 s');
+  assert.deepEqual(starter.map(s => s.user), ['kombo', 'e']);
+});
+
 // ---- (d) uttryckligt val på 3 ----------------------------------------------------------------------
 
 test('(d) ett sparat val på 3 ger fortfarande tre samtidiga, i tre filer', () => {

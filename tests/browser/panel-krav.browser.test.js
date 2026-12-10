@@ -218,7 +218,7 @@ const FYR_SPELAR = 'syns bara när en gåva spelar — mäts i fyrverkeri-liveva
 const FYR_TIDSSTYRT = Object.fromEntries(['fwMin', 'fwFinal', 'fwLanes', 'fwExcludeAnon', 'fwScale', 'fwFont', 'fwTextColor', 'fwNameFx',
   'fwColor', 'fwColor2', 'fwGlow', 'fwRadius', 'pr-inheritBrandKit', 'fwEnter', 'fwPlaySpeed',
   // Ljud och Volym (tillbaka 2026-12-09) hörs bara när en gåva spelar — mäts i fyrverkeri-livevag.
-  'fwSound', 'fwVolume'].map(id => [id, FYR_SPELAR]));
+  'fwSound', 'fwVolumeUpp', 'fwVolumeSmall'].map(id => [id, FYR_SPELAR]));
 const FYR_MODELLER = [
   ...['festival', 'royal', 'ice', 'rose', 'comet', 'supernova'].map(t => ({ namn: 'Gift Fireworks · ' + t, nyckel: 'catalog:giftfireworks:' + t,
     effekt: t === 'comet', aterstall: { utseende: 'fwColor', innehall: 'fwMin' }, tidsstyrt: FYR_TIDSSTYRT })),

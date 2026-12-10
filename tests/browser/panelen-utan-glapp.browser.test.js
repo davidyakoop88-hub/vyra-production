@@ -131,7 +131,7 @@ test('Gift Campaign har inga volymreglage, Gift Fireworks har Ljud och Volym', {
   await panel('catalog:giftcampaign:emerald:landscape');
   assert.equal(await sida.evaluate(() => !!document.querySelector('#campaignVolume, #campaignSound')), false);
   await panel('catalog:giftfireworks:comet');
-  assert.equal(await sida.evaluate(() => !!document.querySelector('#fwVolume') && !!document.querySelector('#fwSound')), true);
+  assert.equal(await sida.evaluate(() => !!document.querySelector('#fwVolumeUpp') && !!document.querySelector('#fwVolumeSmall') && !!document.querySelector('#fwSound')), true);
 });
 
 // Intro-valet: finns på alla widgetar som kan ha en entré, och gör något på rotnoden.

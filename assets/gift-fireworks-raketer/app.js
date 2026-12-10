@@ -79,6 +79,17 @@ const raketer=[],toppar=[],gnistor=[],stralar=[],smaBollar=[],gavor=[],ringar=[]
    Sidan själv rör aldrig föräldern (tests/gift-fireworks-raketer.test.js). */
 const ljudSignal=typ=>dispatchEvent(new CustomEvent('firework-sound',{detail:typ}));
 let start=null,senast=0,nesta=0;
+/* BRÅTTOM (live 2026-12-10). En serie ×100 tar drygt 50 s med en raket per halvsekund, och så länge fick
+   ingen annan gåva plats: de väntade och kastades till slut. Står någon i kö ropar gift-fireworks.js på
+   VyraRaketer.skynda(sek): resten av raketerna skjuts då inom `sek` sekunder. Alla skjuts fortfarande, men
+   smällarna är lättare och namnet skrivs bara där det finns en ledig plats. Svaret är sekunder kvar till
+   sista uppskjutningen. Utan kö rör ingen funktionen och serien går i sin vanliga takt. */
+let avst=AVSTAND,nastaTid=0,tNu=0,brattom=false;
+window.VyraRaketer={skynda(sek){
+ const kvar=ANTAL-nesta,s=Math.max(.5,Number(sek)||4);
+ if(kvar<=0)return Math.max(0,senast-tNu);
+ const ny=s/kvar;if(ny<avst){avst=ny;brattom=true;nastaTid=Math.min(nastaTid,tNu+avst)}
+ return Math.max(0,nastaTid-tNu)+(kvar-1)*avst}};
 
 /* Platserna som är upptagna av en namnskylt (eller snart blir det). En ny raket väljer en punkt som
    ligger minst AVST från alla dessa, så att två namn aldrig hamnar ovanpå varandra. */
@@ -90,11 +101,11 @@ function skjut(t){
  for(let f=0;f<60;f++){const x=mellan(.2,.8)*W,y=mellan(.15,.55)*H;
   const d=upptagna.filter(u=>u.fran<slut&&u.slut>fran).reduce((m,u)=>Math.min(m,Math.hypot(u.x-x,(u.y-y)*1.3)),1e9);
   if(d>bastAvst){bast={x,y};bastAvst=d}if(d>=AVST)break}
- upptagna.push({...bast,fran,slut});
+ const namn=!brattom||bastAvst>=AVST;if(namn)upptagna.push({...bast,fran,slut});
  const x0=klamp(bast.x+mellan(-90,90),W*.08,W*.92);
- const fi=flamNr++%FLAMMOR.length;raketer.push({t0:t,flyg,x0,y0:H+80,x1:bast.x,y1:bast.y,fi,fg:FLAMMOR[fi][3]});handelser.push(['upp',t]);ljudSignal('launch');
+ const fi=flamNr++%FLAMMOR.length;raketer.push({t0:t,flyg,x0,y0:H+80,x1:bast.x,y1:bast.y,fi,fg:FLAMMOR[fi][3],namn,latt:brattom});handelser.push(['upp',t]);ljudSignal('launch');
 }
-function topp(r,t){toppar.push({x:r.x1,y:r.y1,t0:t,tema:rnd()<.5?'turkos':'rosa'});
+function topp(r,t){toppar.push({x:r.x1,y:r.y1,t0:t,tema:rnd()<.5?'turkos':'rosa',namn:r.namn,latt:r.latt});
  ringar.push({x:r.x1,y:r.y1,t0:t,R:120,liv:TOPP+.25,farg:'200,255,250'})}
 function small(p,t){
  handelser.push(['small',t]);ljudSignal('burst');
@@ -107,7 +118,7 @@ function small(p,t){
  ringar.push({x,y,t0:t,R:mellan(230,290),liv:.8,farg:turkos?'190,255,250':'255,200,230',sy:lut.sy,rot:lut.rot});
  blixtar.push({x,y,t0:t});
  // tjocka strålar
- const n=38;
+ const n=p.latt?16:38,nGava=p.latt?4:10,nGlitter=p.latt?36:140,nDala=p.latt?8:24;
  for(let k=0;k<n;k++){const a=k/n*Math.PI*2+mellan(-.05,.05),v=mellan(650,980);
   const farg=turkos?(k%6===0?'#ff2f9a':'#2fe6e0'):(k%6===0?'#ffd34a':'#ff2f9a');
   const [la,lf]=riktning(a);stralar.push({x,y,a:la,v:v*lf,t0:t,liv:mellan(.9,1.25),farg,bredd:mellan(22,30)})}
@@ -115,15 +126,15 @@ function small(p,t){
  for(let k=0;k<0;k++){const a=k/6*Math.PI*2+mellan(-.3,.3),v=mellan(260,420);
   const [bx,by]=T(Math.cos(a)*v,Math.sin(a)*v);smaBollar.push({x,y,vx:bx,vy:by,t0:t,liv:mellan(1,1.3)})}
  // gåvor
- for(let k=0;k<10;k++){const a=mellan(0,Math.PI*2),v=mellan(200,520);
+ for(let k=0;k<nGava;k++){const a=mellan(0,Math.PI*2),v=mellan(200,520);
   gavor.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-mellan(60,200),t0:t,liv:mellan(1.4,2),rot:mellan(-.5,.5),vr:mellan(-3,3),st:mellan(58,80)})}
  // guld- och lila glitter: flyger ut, svävar, dras tillbaka till smällpunkten
- for(let k=0;k<140;k++){const a=k/140*Math.PI*2+mellan(-.03,.03),d=k%4===0?mellan(80,220):mellan(230,290);
+ for(let k=0;k<nGlitter;k++){const a=k/nGlitter*Math.PI*2+mellan(-.03,.03),d=k%4===0?mellan(80,220):mellan(230,290);
   const [gx,gy]=T(Math.cos(a)*d,Math.sin(a)*d);glitter.push({x,y,ux:gx,uy:gy,t0:t,farg:GLITTER[(rnd()*GLITTER.length)|0],st:mellan(.55,1.15),fas:mellan(0,6),virvel:mellan(.6,1.4)*(rnd()<.5?-1:1)})}
  // kvarvarande glitter som dalar (inte tillbaka)
- for(let k=0;k<24;k++){const a=mellan(0,Math.PI*2),v=mellan(80,380);
+ for(let k=0;k<nDala;k++){const a=mellan(0,Math.PI*2),v=mellan(80,380);
   gnistor.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:t,liv:mellan(1.3,2.4),farg:GLITTER[(rnd()*GLITTER.length)|0],stj:true,st:mellan(.5,.95),drag:2.4,g:110})}
- namnskyltar.push({x,y,t0:t+SAMLA_TILL,nf:NAMNFARGER[namnNr++%NAMNFARGER.length]});
+ if(p.namn!==false)namnskyltar.push({x,y,t0:t+SAMLA_TILL,nf:NAMNFARGER[namnNr++%NAMNFARGER.length]});
 }
 
 // Gåvan som raket: bilden med en mjuk skugga så den syns mot ljusa smällar
@@ -229,8 +240,8 @@ const LADDAD=Promise.all([bild(P.get('profil')),bild(P.get('gava'))]).then(async
  BLIXT=await tillBild(BLIXT);SKEN_TURKOS=await tillBild(SKEN_TURKOS);SKEN_ROSA=await tillBild(SKEN_ROSA);for(let i=0;i<LAGA.length;i++)LAGA[i]=await tillBild(LAGA[i]);
 });
 function ruta(nu){
- if(start===null)start=nu;const t=(nu-start)/1000;
- while(nesta<ANTAL&&nesta*AVSTAND<=t){skjut(nesta*AVSTAND);senast=nesta*AVSTAND;nesta++}
+ if(start===null)start=nu;const t=(nu-start)/1000;tNu=t;
+ while(nesta<ANTAL&&nastaTid<=t){skjut(nastaTid);senast=nastaTid;nesta++;nastaTid+=avst}
  rita(t);
  const tomt=!raketer.length&&!toppar.length&&!gnistor.length&&!gavor.length&&!stralar.length&&!ringar.length&&!glitter.length&&!namnskyltar.length&&!smaBollar.length;
  window.__status={t,klar:nesta>=ANTAL&&tomt,antalSkott:nesta};

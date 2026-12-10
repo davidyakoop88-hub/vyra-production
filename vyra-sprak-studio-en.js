@@ -663,6 +663,7 @@
     't.ex. sv-SE': 'e.g. sv-SE',
     'Slumpad röst': 'Random voice',
     'Volym': 'Volume',
+    'Vissling': 'Whistle',
     'Hastighet': 'Speed',
     'Tonhöjd': 'Pitch',
     'Skriv en text att testa...': 'Type a text to test...',

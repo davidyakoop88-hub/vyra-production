@@ -15,7 +15,10 @@
          inte antalet tryck (beslut 2026-09-19);
       b. tempot höjs för gåvan som startar: 1 + (väntande - 5) / 5, högst 2 (30 väntande -> 2x),
          vilket kortar både visningstiden och tiden till toppen;
-      c. en gåva som väntat längre än MAX_ALDER_MS spelas inte alls. */
+      c. en gåva som väntat längre än MAX_ALDER_MS spelas inte alls. En sammanslagen gåva räknas från
+         den SENASTE i högen — förr kastades en ny gåva för att en gammal låg i samma hög.
+   4. En pågående raketserie (Gåvoraketer, 0,5 s per raket) skyndar på så fort någon väntar
+      (VyraFireworks.skynda). Live 2026-12-10 höll en serie ×100 kön i drygt 50 s. */
 (function (root) {
   'use strict';
   const TYPER = new Set(['gift', 'gift_combo', 'giftcombo']);
@@ -89,11 +92,23 @@
       const id = ++sekvens, g = generation;
       aktiva.set(id, root.setTimeout(() => klar(id, g), startavstandMs(jobb)));
     }
+    if (ko.length && aktiva.size) skyndaPa();
+  }
+  // Kortar väntan på det som spelar. Platsen släpps aldrig för tidigt: capacityFor frågar renderaren igen.
+  function skyndaPa() {
+    let kvar = null;
+    try { kvar = root.VyraFireworks?.skynda?.() ?? null } catch (_) {}
+    if (kvar === null || !Number.isFinite(kvar)) return;
+    const g = generation;
+    for (const [id, timer] of aktiva) {
+      root.clearTimeout(timer);
+      aktiva.set(id, root.setTimeout(() => klar(id, g), Math.max(0, kvar) + MARGINAL_MS));
+    }
   }
   function koa(jobb) {
     if (ko.length >= KO_TRYCK) {
       const vem = avsandare(jobb), fore = vem && ko.find(p => avsandare(p.jobb) === vem);
-      if (fore) { fore.jobb = slaIhop(fore.jobb, jobb); ihopslagna += 1; nasta(); return; }
+      if (fore) { fore.jobb = slaIhop(fore.jobb, jobb); fore.koad = nu(); ihopslagna += 1; nasta(); return; }
     }
     if (ko.length >= NODBROMS) {
       kastade += 1;

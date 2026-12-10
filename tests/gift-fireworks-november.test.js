@@ -168,7 +168,7 @@ test('panelen visar bara det som gor nagot: inga farger, ingen palett, inget typ
   const run = src => { const s = h.document.createElement('script'); s.textContent = src; h.document.body.append(s) };
   run("selected='fw1';window.__panel=props();");
   const panel = h.window.__panel;
-  for (const id of ['fwNovStil', 'fwMin', 'fwExcludeAnon', 'fwSound', 'fwVolume', 'propX', 'propY', 'propWidth'])
+  for (const id of ['fwNovStil', 'fwMin', 'fwExcludeAnon', 'fwSound', 'fwVolumeUpp', 'fwVolumeSmall', 'propX', 'propY', 'propWidth'])
     assert.match(panel, new RegExp('id="' + id + '"'), id + ' saknas i panelen');
   for (const id of ['fwColor', 'fwColor2', 'fwTextColor', 'fwFont', 'fwNameFx', 'fwFarger', 'fwFinal', 'fwLanes', 'fwCanvasTheme', 'fwPreset', 'inheritBrandKit'])
     assert.doesNotMatch(panel, new RegExp('id="' + id + '"'), id + ' gor ingenting for november-fyrverkeriet');
