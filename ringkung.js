@@ -413,7 +413,8 @@
   function kampe(g, p, o) {
     const rikt = o.rikt, farg = fargFor(p.u), hud = HUD[(hash(p.u) >>> 7) % HUD.length], har = HAR[(hash(p.u) >>> 11) % HAR.length];
     const tjej = p.figur === 'tjej', sl = o.sl, tr = o.tr, t = o.t, fall = o.fall;
-    const studs = o.ute || o.vann ? 0 : Math.abs(Math.sin(t * Math.PI * 2.2)) * 7;
+    // Vinnaren hoppar av glädje med händerna i luften; den som ligger rör sig inte (stjärnorna snurrar).
+    const studs = o.ute ? 0 : o.vann ? Math.abs(Math.sin(t * Math.PI * 1.5)) * 18 : Math.abs(Math.sin(t * Math.PI * 2.2)) * 7;
     const min = o.ute ? 'ko' : tr > 0.3 ? 'ont' : sl > 0.2 ? 'slag' : o.vann ? 'glad' : 'lugn';
     g.save();
     g.translate(o.x - rikt * tr * 16, o.y);
@@ -706,7 +707,7 @@
         '4. Publiken: skriv 1 eller 2 och tappa',
         i.gavor ? '5. Gåvor hjälper — men behövs aldrig' : '5. Vinnaren blir kung och möter nästa',
         narhet,
-      ], 1, andas * 2);
+      ], 1, andas * 4);
       kon(g, sess, new Set(), skala);
       return;
     }
