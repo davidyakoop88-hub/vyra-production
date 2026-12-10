@@ -45,7 +45,10 @@
     // som de andra klippen. chattavatar.css ger dess video motsvarande bredare låda.
     nr1: Object.freeze({ namn: 'Avatar 1', kort: 'Chattavatar', nyckel: 'catalog:vyrapaket:chattavatar', mapp: 'assets/chattavatar/',
       extra: Object.freeze({ kick: 'vyra-avatar-flow-kickboxning.webm', dance4: 'vyra-avatar-flow-dance4.webm' }) }),
-    nr2: Object.freeze({ namn: 'Avatar 2 · helkropp', kort: 'Chattavatar 2 · helkropp', nyckel: 'catalog:vyrapaket:chattavatar:2', mapp: 'assets/chattavatar/nr2/' }),
+    // Nr 2 bär TU-kläderna sedan 2026-12-10 (David: "byt på avatar 2"). De ligger i en NY mapp, inte ovanpå
+    // de gamla filerna: Caddy revaliderar bara js och css, så samma filnamn hade blandat gamla och nya
+    // klipp i webbläsare och OBS. nr2/ finns kvar åt OBS-källor som redan är öppna med det gamla skriptet.
+    nr2: Object.freeze({ namn: 'Avatar 2 · helkropp', kort: 'Chattavatar 2 · helkropp', nyckel: 'catalog:vyrapaket:chattavatar:2', mapp: 'assets/chattavatar/nr2-tu/' }),
     // Nr 3 (2026-11-22): Davids egen avatar, animerad i Google Flow (Veo 3.1) från en stillbild på
     // magenta och friläggs till VP9 med alfa i samma 360 x 530 och fotlinje som nr 2. Klippen är ~8 s
     // (widgeten följer videons längd). Fira-klippet saknas än: filen är tills vidare en kopia av
