@@ -414,8 +414,12 @@ test('telefon: menyns Widgetar visar telefonen överst utan en bit av villkorsl�
     await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
     await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
     await page.click('[data-natt-meny]');
+    // Vänta tills glidningen är KLAR (scrollend). Förut lämnade villkoret ett löfte till
+    // waitForFunction med polling, och ett löfte räknas som sant direkt: provet väntade bara 250 ms
+    // och mätte ibland vid 267 px i stället för 271 ("länken sticker ner 0.4 px"). Uppmätt på GitHub.
+    await page.evaluate(() => { window.__glidningKlar = false; addEventListener('scrollend', () => { if (scrollY > 0) window.__glidningKlar = true; }); });
     await page.click('#natt-meny a[href="#kvallen"]');
-    await page.waitForFunction(() => { const y = scrollY; return new Promise(r => setTimeout(() => r(y > 0 && scrollY === y), 250)); }, null, { timeout: 8000, polling: 300 });
+    await page.waitForFunction(() => window.__glidningKlar, null, { timeout: 8000 });
     const m = await page.evaluate(() => ({ lank: document.querySelector('.hero-villkor a').getBoundingClientRect().bottom, telefon: document.querySelector('.hero-mobil').getBoundingClientRect().top, ankare: document.querySelector('#kvallen').getBoundingClientRect().top, y: scrollY, rader: [...document.querySelectorAll('.hero-text p.lead, .hero-villkor')].map(e => Math.round(e.getBoundingClientRect().height)).join('/') }));
     assert.ok(m.lank <= 0, `villkorslänken sticker ner ${m.lank.toFixed(1)} px på skärmen ovanför telefonen (ankaret ${m.ankare.toFixed(1)}, telefonen ${m.telefon.toFixed(1)}, scrollY ${m.y}, höjder ${m.rader})`);
     assert.ok(m.telefon >= 0 && m.telefon <= 16, `telefonens överkant står ${m.telefon.toFixed(1)} px ner`);
