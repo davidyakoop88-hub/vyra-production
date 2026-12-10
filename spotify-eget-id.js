@@ -90,7 +90,7 @@
   }
 
   function rita(tvinga) {
-    var kort = doc.querySelector('.spotify-card');
+    var kort = doc.querySelector('.spotify-card:not(.youtube-card)');
     var rad = kort && kort.querySelector('.spotify-connect');
     if (!rad || !spotify()) return;
     var fanns = kort.querySelector('[data-spotify-eget]');

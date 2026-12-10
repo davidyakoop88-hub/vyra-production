@@ -396,6 +396,25 @@ test('läget överlever en omladdning: samma runda räknas fram ur lagringen, oc
 });
 
 // ---------------------------------------------------------------- render
+test('ett synligt spel ritas ovanför topplistan och de andra widgetarna, ett dolt rör inte ordningen (live 2026-12-09)', () => {
+  // Inspelningen från livet 2026-12-09: topplistans krona och combo-rutan låg ovanpå Dragkamps spelplan, eftersom
+  // spelet fick lager 1 och de andra widgetarna redan låg högre. David: "lägg den under".
+  const dom = sida();
+  try {
+    const spel = ny({ id: 'spel', layer: 1 });
+    const krona = { id: 'krona', type: 'templateTopGift', layer: 7 }, dold = { id: 'dold', type: 'templateTopGift', layer: 40, hidden: true };
+    dom.window.state.widgets.push(krona, spel, dold);
+    const z = html => Number((html.match(/z-index:([0-9]+)/) || [])[1]);
+    assert.equal(z(dom.window.wh(spel)), 8, 'spelet ska ligga direkt ovanför kronan (lager 7); en dold widget räknas inte');
+    assert.equal(spel.layer, 1, 'det sparade lagret får inte ändras');
+    spel.layer = 12;
+    assert.equal(z(dom.window.wh(spel)), 12, 'ett spel som redan ligger högst behåller sitt lager');
+    spel.layer = 1; spel.hidden = true;
+    assert.equal(z(dom.window.wh(spel)), 1, 'ett dolt spel rör inte ordningen');
+    assert.equal(z(dom.window.wh(ny({ id: 'miniatyr', layer: 1 }))), 1, 'katalogens miniatyr (inte i layouten) rörs inte');
+  } finally { dom.window.close(); }
+});
+
 test('renderaren: en duk i en transparent låda; en dold widget ritas aldrig', () => {
   const dom = sida();
   try {

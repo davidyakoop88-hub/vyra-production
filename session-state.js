@@ -306,11 +306,22 @@
         const snapshotValue = storage.getItem(key), snapshotMarker = storage.getItem(MARKER_KEY);
         const previousState = clone(safeState), previousExtras = { ...safeExtras };
         const version = committed.version + 1;
+        // LÄS OCH SKRIV I SAMMA LÅS (2026-12-10). En anropare som läste nyckeln, ändrade och skickade
+        // in en sträng skrev en ögonblicksbild som kunde vara äldre än låset: hann någon annan spara
+        // nyckeln emellan skrevs det över (Chatbotens koppling åt upp Action & Events timers i CI).
+        // Är `value` en funktion får den nyckelns nuvarande värde HÄR, inne i låset, och returnerar
+        // det nya. null/undefined betyder att ingenting behöver skrivas.
+        let text = value;
+        if (typeof value === 'function') {
+          try { text = value(snapshotValue) } catch (error) { return { ok: false, reason: 'update-failed', error } }
+          if (text == null) return { ok: true, unchanged: true };
+        }
+        text = String(text);
         try {
           writeMarker('preparing', committed.projectionId, marker.owner, version);
-          storage.setItem(key, String(value));
-          if (key === STATE_KEY) swapActive(parse(String(value), previousState));
-          else { activeExtras[key] = String(value); runCaches(activeExtras) }
+          storage.setItem(key, text);
+          if (key === STATE_KEY) swapActive(parse(text, previousState));
+          else { activeExtras[key] = text; runCaches(activeExtras) }
           writeMarker('committed', committed.projectionId, marker.owner, version);
           committed = { ...committed, version };
           safeState = clone(activeStateObject);

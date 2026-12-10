@@ -76,7 +76,7 @@ test('modell webb: med aktiv livesession är connectorn ansluten och grön', () 
 test('modell webb: SERVER-kortet säger aldrig "Offline" — det visar molnet neutralt', () => {
   const m = bygg(SPARAT, { lage: 'webb', online: false });
   assert.equal(m.server.namn, 'MOLNET');
-  assert.equal(m.server.text, 'Webbläge');
+  assert.equal(m.server.text, 'Svarar');
   assert.equal(m.server.varning, false);
   const fel = bygg({ molnFel: true, connection: { connected: false, state: 'idle' } }, { lage: 'webb' });
   assert.equal(fel.server.text, 'Svarar inte');
@@ -167,7 +167,7 @@ test('skärmbildens läge (webb, sparat konto, ingen LIVE): toppraden och korten
   assert.equal(v.tikGron, false);
   assert.equal(v.tikKonto, '@jokero060');
   assert.equal(v.serverNamn, 'MOLNET');
-  assert.equal(v.serverText, 'Webbläge');
+  assert.equal(v.serverText, 'Svarar', 'kundgenomgången 2026-12-09: "Webbläge" lät som ett fel för en inloggad kund');
   assert.equal(v.serverVarnar, false, 'webbläget varnar för en lokal server som inte ska finnas');
 });
 

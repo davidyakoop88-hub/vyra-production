@@ -89,6 +89,7 @@
     "level-lasbar.browser.test.js": 30,
     "katalog-scen.browser.test.js": 120,
     "katalog-tomma-sektioner.browser.test.js": 12,
+    "kundgenomgang-nytt-konto.browser.test.js": 23,
     "like-fountain-duk.browser.test.js": 5,
     "like-fountain-modeller.browser.test.js": 70,
     "like-fountain-portal.browser.test.js": 20,

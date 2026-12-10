@@ -197,7 +197,9 @@
   // payload() ger då null, och `state: null` avvisas av serverns validOverlayState. Första
   // overlayn får därför en TOM men giltig layout; användarens första sparning fyller den sedan
   // via push() som vanligt. Se tests/cloud-sync-forsta-overlay.test.js.
-  function tomLayout(){return{widgets:[],__vyraCloud:{schema:1,storage:{},savedAt:Date.now()}}}
+  // Kundgenomgången 2026-12-09: bara {widgets:[]} gav ett nytt konto ett state utan user, flows,
+  // brandKit och tiktok — Översikt hälsade "God kväll, undefined". Studions neutrala fält följer med.
+  function tomLayout(){const bas=root.VyraSessionState?.neutralState?.()||{};return{...bas,widgets:[],__vyraCloud:{schema:1,storage:{},savedAt:Date.now()}}}
   async function create(){const data=payload()||tomLayout();const d=await call(`/api/workspaces/${workspace.id}/overlays`,{method:'POST',body:JSON.stringify({name:'Min VYRA-overlay',state:data})});overlay=d.overlay;saveMeta();return overlay}
   function saveMeta(){if(!overlay)return;localStorage.setItem(META(),JSON.stringify({workspaceId:workspace.id,overlayId:overlay.id,version:overlay.version,updatedAt:overlay.updated_at,lastLocal}))}
   async function getRemote(id){return(await call(`/api/workspaces/${workspace.id}/overlays/${id}`)).overlay}

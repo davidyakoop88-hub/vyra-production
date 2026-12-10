@@ -45,6 +45,18 @@
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const klamp = (v, min, max, f) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
+
+  // SPELET ÖVERST (live 2026-12-09, David: "lägg den under"). Ett nytt spel fick lager 1 och hamnade
+  // under widgetar som redan låg i layouten: i inspelningen täckte topplistans krona (BATBOUTI) och
+  // combo-rutan spelplanen. Ett SYNLIGT spel ritas därför ovanför alla andra widgetar i layouten,
+  // oavsett sitt sparade lager. Ett dolt spel och en katalogminiatyr rörs inte, och det sparade
+  // lagret ändras aldrig — döljs spelet är ordningen exakt som förut.
+  const spelLager = (w, dold) => {
+    const eget = Number(w && w.layer) || 1;
+    const lista = typeof state !== 'undefined' && state && Array.isArray(state.widgets) ? state.widgets : [];
+    if (dold || !lista.includes(w)) return eget;
+    return Math.max(eget, 1 + Math.max(0, ...lista.filter(x => x && x !== w && !x.hidden).map(x => Number(x.layer) || 1)));
+  };
   // Samma säkra bildhantering som kulrace.js: VyraSafe när den finns, annars bara http(s), assets/ och /api/.
   const MAX_BILD = 4096;
   const sakerBild = s => { try { return window.VyraSafe && window.VyraSafe.src ? window.VyraSafe.src(String(s || ''), '') : (/^(https?:|assets\/|\/api\/)/.test(String(s || '')) ? String(s) : ''); } catch (_) { return ''; } };
@@ -945,7 +957,7 @@
     const forhand = !dold && !hitta(w.id);
     if (forhand && typeof setTimeout === 'function') for (const ms of [0, 200, 900]) setTimeout(ritaMiniatyrer, ms);
     const hojd = Math.round(forhand ? BAS_BREDD * UTSNITT.h / B : BAS_HOJD);
-    return `<div class="widget vyra-dragkamp${forhand ? ' dk-utsnitt' : ''}${valt ? ' selected' : ''}${dold ? ' widget-hidden' : ''}" data-id="${esc(w.id)}" style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;zoom:${skala.toFixed(3)};z-index:${Number(w.layer) || 1}${dold ? ';display:none' : ''}">`
+    return `<div class="widget vyra-dragkamp${forhand ? ' dk-utsnitt' : ''}${valt ? ' selected' : ''}${dold ? ' widget-hidden' : ''}" data-id="${esc(w.id)}" style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;zoom:${skala.toFixed(3)};z-index:${spelLager(w, dold)}${dold ? ';display:none' : ''}">`
       + (dold ? '' : `<canvas class="dk-duk" data-dk="${esc(w.id)}"${forhand ? ' data-dk-utsnitt="1"' : ''} width="${BAS_BREDD}" height="${hojd}" role="img" aria-label="Dragkamp"></canvas>`)
       + (valt ? '<span class="resize-handle">↘</span>' : '') + '</div>';
   };

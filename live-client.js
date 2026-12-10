@@ -99,7 +99,7 @@ function byggLiveTillstand(d,{lage='webb',online=null,aktivSession=null}={}){
   // neutralt, och bara ett faktiskt fel mot molnet varnar. Kortet blir aldrig grönt: en server
   // som svarar är inte samma sak som att händelser kommer fram.
   const server=lage==='webb'
-    ?{namn:'MOLNET',text:d&&d.molnFel?'Svarar inte':'Webbläge',varning:!!(d&&d.molnFel)}
+    ?{namn:'MOLNET',text:d&&d.molnFel?'Svarar inte':'Svarar',varning:!!(d&&d.molnFel)}
     :{namn:'SERVER',text:online===false?'Offline':online?'Online':'Kontrollerar…',varning:online===false};
   return{lage,konto,connector,live:aktivSession?'aktiv':'inte aktiv',connectorText,text,gron:connector==='ansluten',klass,server};
 }

@@ -71,6 +71,13 @@ let LAGA=FLAMMOR.map(laga);let flamNr=0;
 
 let PROFIL,PROFIL_STOR,PROFIL_LITEN,GAVA;
 const raketer=[],toppar=[],gnistor=[],stralar=[],smaBollar=[],gavor=[],ringar=[],blixtar=[],glitter=[],namnskyltar=[],handelser=[];
+/* LJUDET PER RAKET (live 2026-12-09). Sidan sa aldrig till när en raket lyfte eller smällde, så
+   studion/overlayn spelade EN vissling och EN smäll per gåva — medan skärmen visade upp till 500
+   raketer under många sekunder. I inspelningen syntes en lång serie smällar i nästan tystnad.
+   Nu skickar sidan 'firework-sound' (launch/burst) i sitt eget fönster, som November-sidan gör.
+   ljud.js för det vidare till gift-fireworks.js, där spärren mot ett brus av samtidiga ljud finns.
+   Sidan själv rör aldrig föräldern (tests/gift-fireworks-raketer.test.js). */
+const ljudSignal=typ=>dispatchEvent(new CustomEvent('firework-sound',{detail:typ}));
 let start=null,senast=0,nesta=0;
 
 /* Platserna som är upptagna av en namnskylt (eller snart blir det). En ny raket väljer en punkt som
@@ -85,12 +92,12 @@ function skjut(t){
   if(d>bastAvst){bast={x,y};bastAvst=d}if(d>=AVST)break}
  upptagna.push({...bast,fran,slut});
  const x0=klamp(bast.x+mellan(-90,90),W*.08,W*.92);
- const fi=flamNr++%FLAMMOR.length;raketer.push({t0:t,flyg,x0,y0:H+80,x1:bast.x,y1:bast.y,fi,fg:FLAMMOR[fi][3]});handelser.push(['upp',t]);
+ const fi=flamNr++%FLAMMOR.length;raketer.push({t0:t,flyg,x0,y0:H+80,x1:bast.x,y1:bast.y,fi,fg:FLAMMOR[fi][3]});handelser.push(['upp',t]);ljudSignal('launch');
 }
 function topp(r,t){toppar.push({x:r.x1,y:r.y1,t0:t,tema:rnd()<.5?'turkos':'rosa'});
  ringar.push({x:r.x1,y:r.y1,t0:t,R:120,liv:TOPP+.25,farg:'200,255,250'})}
 function small(p,t){
- handelser.push(['small',t]);
+ handelser.push(['small',t]);ljudSignal('burst');
  const turkos=p.tema==='turkos',x=p.x,y=p.y;
  /* LUTNING: ungefär varannan smäll lutar åt sidan, som ett fyrverkeri sett snett. Allt i smällen
     trycks ihop på höjden och vrids, så strålar, ring och glitter lutar tillsammans. */

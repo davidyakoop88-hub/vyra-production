@@ -279,7 +279,11 @@ jobs:
     # Uppmatt: hela sviten 57 min 44 s pa en runner (2026-09-23). Efter panelarbetet 2026-10-20 tog
     # var och en av fyra delar 37-45 min och del 4 slog i 45-minutersgransen (#670). Sex delar ger
     # ~25 min var; 45 ar fortfarande taket.
-    timeout-minutes: 45
+    # 60 SEDAN 2026-12-10. Sviten har vuxit: pa main tog delarna 32-42 min (korning 48442486419) och
+    # del 5 i #902 stoppades tva ganger vid 45 min utan ett enda fallande prov. Taket finns for en
+    # hangd korning, inte for att skara av en frisk. En sjunde del vore kortare, men grenskyddet
+    # kraver bara (1)-(6) — en sjunde kunde vara rod utan att stoppa nagot.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

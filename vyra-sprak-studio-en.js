@@ -419,8 +419,8 @@
     'Simulera Subscriber-emote': 'Simulate Subscriber emote',
     'Simulera Fan Club-sticker': 'Simulate Fan Club sticker',
     'Simulera Kommando !hype': 'Simulate Command !hype',
-    'De tre sista finns inte hos TikFinity. De är med för att emote-, sticker- och kommandotriggarna annars inte går att prova utan en riktig tittare som gör just den saken.':
-      "The last three aren't in TikFinity. They're here because the emote, sticker and command triggers otherwise can't be tried without a real viewer doing exactly that.",
+    'De tre sista finns för att emote-, sticker- och kommandotriggarna annars inte går att prova utan en riktig tittare som gör just den saken.':
+      "The last three are here because the emote, sticker and command triggers otherwise can't be tried without a real viewer doing exactly that.",
     'Automatisk intjäning': 'Automatic earning',
     'Poäng per coin': 'Points per coin',
     'Poäng per delning': 'Points per share',
@@ -529,6 +529,12 @@
     'Avbryt': 'Cancel',
     'Skapa en Action först': 'Create an Action first',
     'När detta händer': 'When this happens',
+    // Tabellhuvudena syns först när kontot har en Action — på ett nytt konto sedan Chatbotens färdiga
+    // kommandon fick egna Actions (2026-12-09).
+    'Skärm': 'Screen',
+    'Poäng +/−': 'Points +/−',
+    'Det här händer': 'This happens',
+    'Kör den här Actionen': 'Run this Action',
     'Kör denna Action': 'Run this Action',
     'Spara Timer': 'Save Timer',
     'Sök actions…': 'Search actions…',
@@ -1450,6 +1456,10 @@
 
   // Texter med ett värde i (namn, antal, tider). Prövas i ordning efter de exakta träffarna.
   const monster = [
+    // En Action med flera typer beskrivs som "Skicka "…" · Läs upp "…"" i EN textnod (action-event.js,
+    // describeType). Varje del översätts för sig med samma ordlista och mönster.
+    [/^(?:Skicka|Läs upp|Visa|Spela|Byt|Aktivera|Anropa|Sätt|Nollställ|Styr) .* · .+$/,
+      m => m.split(' · ').map(del => (window.VyraLang && window.VyraLang.t ? window.VyraLang.t(del) : del)).join(' · ')],
     [/^God kväll, (.+)$/, 'Good evening, $1'],
     // Hem skriver hälsningen och namnet på en rad sedan 2026-12-03 (förut två textnoder med <br>).
     [/^God natt, (.+)$/, 'Good night, $1'],
@@ -1523,7 +1533,10 @@
     [/^Visa animation (.+)$/, 'Show animation $1'],
     [/^Visa bild (.+)$/, 'Show image $1'],
     [/^Visa alert "(.+)"$/, 'Show alert "$1"'],
-    [/^Läs upp "(.+)"$/, 'Read aloud "$1"'],
+    // Citatet är användarens egen text, men Chatbotens tre färdiga kommandon har svenska standardsvar
+    // som finns i ordlistan ovan. Dem översätts; allt annat citeras som det är.
+    [/^Läs upp "(.+)"$/, (m, t) => 'Read aloud "' + (bas.text[t] || t) + '"'],
+    [/^Skicka "(.+)"$/, (m, t) => 'Send "' + (bas.text[t] || t) + '"'],
     [/^Byt till scen (.+)$/, 'Switch to scene $1'],
     [/^Aktivera källa (.+)$/, 'Enable source $1'],
     [/^Visa overlay (.+)$/, 'Show overlay $1'],

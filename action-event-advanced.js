@@ -132,8 +132,14 @@
   }
   // Träffar ett gåvo-event den här gåvan? Namnet först (som förut), sedan id:t — det som eventet sparade
   // (giftId) eller det som katalogen säger att det sparade namnet har.
+  // APOSTROFEN (kundgenomgången 2026-12-09). Gåvolistan hade tappat apostrofen i 30 namn
+  // ("You re awesome"), men TikTok skickar "You're awesome" — uppmätt i bevakarens inspelningar.
+  // Ett event som sparats ur den gamla listan träffade därför aldrig under LIVE. Namnen jämförs nu
+  // med apostrof och mellanslag likställda, så även redan sparade event börjar fungera.
+  const gavoJamfor=t=>String(t||'').toLowerCase().replace(/['’`´]/g,' ').replace(/\s+/g,' ').trim();
   function gavanTraffar(e,payload,expected,actual){
     if(actual.toLowerCase()===expected.toLowerCase())return true;
+    if(gavoJamfor(actual)===gavoJamfor(expected))return true;
     const id=String(payload.giftId||'');
     if(!id)return false;
     if(e.giftId&&String(e.giftId)===id)return true;
@@ -299,7 +305,11 @@
     // "Valj minst en Action" — kunden tvingades valja om en koppling som redan fanns.
     // Fallbacken lyfter darfor upp `actionId` i "Kor alla dessa Actions", vilket ar precis vad
     // eventet redan gjorde.
-    const allaValda=(e.allActionIds&&e.allActionIds.length)?e.allActionIds:(e.actionId?[e.actionId]:[]);
+    // Kundgenomgången 2026-12-09: direkt efter den första Actionen öppnades "Koppla Event" med
+    // listan tom, och sparningen stoppades av "Välj minst en Action" fast det bara fanns en att
+    // välja. Ett NYTT event med en enda Action i listan får den förvald.
+    const ensam=!befintligt&&(state.actions||[]).length===1?[state.actions[0].id]:[];
+    const allaValda=(e.allActionIds&&e.allActionIds.length)?e.allActionIds:(e.actionId?[e.actionId]:ensam);
     const vald=(lista,id)=>(lista||[]).includes(id)?' selected':'';
     const actionOpts=lista=>state.actions.map(a=>'<option value="'+a.id+'"'+vald(lista,a.id)+'>'+attr(a.name)+'</option>').join('');
     const storlek=Math.min(6,Math.max(2,state.actions.length||2));
