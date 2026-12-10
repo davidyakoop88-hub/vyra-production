@@ -95,17 +95,19 @@ function medUtvag(browser) {
   return browser;
 }
 
-async function startaWebblasare({ aktivering = false } = {}) {
+// args: extra Chromium-flaggor. Genvägsprovet (lokal-strom-obs) behöver --host-resolver-rules för att
+// ladda OBS-sidan från ett eget värdnamn, så att klienten går i webbläge som i OBS.
+async function startaWebblasare({ aktivering = false, args = [] } = {}) {
   if (!chromium) return null;
   const klar = b => (aktivering ? b : medUtvag(b));
   const binar = hittaBinar();
   if (binar) {
-    try { return klar(await chromium.launch({ executablePath: binar })) } catch (_) {}
+    try { return klar(await chromium.launch({ executablePath: binar, args })) } catch (_) {}
   }
   for (const channel of ['chrome', 'msedge', 'chromium']) {
-    try { return klar(await chromium.launch({ channel })) } catch (_) {}
+    try { return klar(await chromium.launch({ channel, args })) } catch (_) {}
   }
-  try { return klar(await chromium.launch()) } catch (_) {}
+  try { return klar(await chromium.launch({ args })) } catch (_) {}
   return null;
 }
 

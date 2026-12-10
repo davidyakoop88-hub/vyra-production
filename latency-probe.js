@@ -35,6 +35,13 @@
   //   moln    bryggan -> molnet ut    internet till Railway + databasstegen i goal-ingest.js
   //   ut      molnet -> den här sidan Redis, SSE, Caddy och din uppkoppling
   let strackor = { tiktok: tomt(), moln: tomt(), ut: tomt() };
+  // GENVÄGEN FRÅN VYRA DESKTOP (2026-12-09). Kör appen på samma dator som OBS kommer händelserna
+  // därifrån direkt (live-client.js lokalStrom), och molnets kopia stoppas som dubblett. Två tal till:
+  //   lokal       appen -> den här sidan. bryggaAt är appens mottagning, och appen står på SAMMA
+  //               dator, så båda ändarna är samma klocka: talet är exakt, utan servertid.
+  //   molnSenare  hur mycket SENARE molnets kopia av samma gåva kom än appens. Det är vinsten per
+  //               gåva, mätt på exakt samma gåvor och samma klocka — före och efter i ett och samma tal.
+  let genvag = { lokal: tomt(), molnSenare: tomt() };
 
   function mat(m, ms) {
     if (!Number.isFinite(ms) || ms < 0 || ms > RIMLIGT_MS) return;
@@ -46,6 +53,15 @@
   // `at` sätts av bryggan när TikTok levererade gåvan och färdas oförändrat genom cleanEvent.
   const tidigareRoute = root.routeLiveBattleEvent;
   root.routeLiveBattleEvent = function (event = {}) {
+    // En händelse från appen bär `at` = ankomsten (live-client.js), så nät och ut vore noll per
+    // definition. Den mäts som `lokal` i stället, och TikTok-sträckan som vanligt.
+    if (event && event.viaLokal) {
+      const tAt = Number(event.tiktokAt), bAt = Number(event.bryggaAt);
+      if (bAt > 0) mat(genvag.lokal, Date.now() - bAt);
+      if (tAt > 0 && bAt > 0 && String(event.type) !== 'glove') mat(strackor.tiktok, bAt - tAt);
+      if (typeof tidigareRoute === 'function') return tidigareRoute(event);
+      return;
+    }
     const at = Number(event && event.at);
     // Serverns tid, inte PC-klockans: en klocka som går 20 s fel mäter annars 20 s "nät" (2026-10-18).
     const nu = root.VyraLive && typeof root.VyraLive.serverNu === 'function' ? Number(root.VyraLive.serverNu()) : NaN;
@@ -79,13 +95,20 @@
   // Synkront först: finns kön redan ska den kopplas nu, inte om en bildruta. Sedan några försök
   // till, eftersom runtime-controls.js installerar den vid 500 ms, 2200 ms och på load.
   hooka();
+  function dubblett(ev) {
+    const d = (ev && ev.detail) || {};
+    if (d.forstVia === 'lokal' && d.sedanVia === 'moln') mat(genvag.molnSenare, Number(d.efterMs));
+  }
+  try { root.addEventListener('vyra-dubblett-stoppad', dubblett) } catch (_) {}
   [600, 2400, 5000].forEach(ms => root.setTimeout(hooka, ms));
 
   const timer = root.setInterval(() => {
-    if (!nat.n && !ko.n) return;
+    if (!nat.n && !ko.n && !genvag.lokal.n) return;
     const st = strackor, del = st.tiktok.n || st.moln.n || st.ut.n
       ? ` [tiktok=${snitt(st.tiktok)}ms moln=${snitt(st.moln)}ms ut=${snitt(st.ut)}ms]` : '';
-    const rad = `nat=${snitt(nat)}ms (max ${nat.max}) ko=${snitt(ko)}ms (max ${ko.max}) n=${nat.n}` + del;
+    const g = genvag, lok = g.lokal.n || g.molnSenare.n
+      ? ` [lokal=${snitt(g.lokal)}ms (n=${g.lokal.n}) molnet ${snitt(g.molnSenare)}ms senare (max ${g.molnSenare.max}, n=${g.molnSenare.n})]` : '';
+    const rad = `nat=${snitt(nat)}ms (max ${nat.max}) ko=${snitt(ko)}ms (max ${ko.max}) n=${nat.n}` + del + lok;
     if (rad === senasteRad) return;                 // oförändrat sedan förra minuten: ingen rad
     senasteRad = rad;
     try { root.console && root.console.log('[VYRA fördröjning] ' + rad) } catch (_) {}
@@ -94,7 +117,8 @@
   // Teardown enligt kontraktet: ingen setInterval får överleva en utloggning eller ett kontobyte.
   function riv() {
     try { root.clearInterval(timer) } catch (_) {}
-    nat = tomt(); ko = tomt(); senasteRad = ''; strackor = { tiktok: tomt(), moln: tomt(), ut: tomt() };
+    try { root.removeEventListener('vyra-dubblett-stoppad', dubblett) } catch (_) {}
+    nat = tomt(); ko = tomt(); senasteRad = ''; strackor = { tiktok: tomt(), moln: tomt(), ut: tomt() }; genvag = { lokal: tomt(), molnSenare: tomt() };
   }
   try { root.VyraSessionState && root.VyraSessionState.registerTeardown &&
         root.VyraSessionState.registerTeardown('latency-probe', riv) } catch (_) {}
@@ -104,8 +128,9 @@
     rapport: () => ({
       nat: { antal: nat.n, snitt: snitt(nat), max: nat.max },
       ko: { antal: ko.n, snitt: snitt(ko), max: ko.max },
-      strackor: Object.fromEntries(Object.entries(strackor).map(([k, m]) => [k, { antal: m.n, snitt: snitt(m), max: m.max }]))
+      strackor: Object.fromEntries(Object.entries(strackor).map(([k, m]) => [k, { antal: m.n, snitt: snitt(m), max: m.max }])),
+      genvag: Object.fromEntries(Object.entries(genvag).map(([k, m]) => [k, { antal: m.n, snitt: snitt(m), max: m.max }]))
     }),
-    glom: () => { nat = tomt(); ko = tomt(); senasteRad = ''; strackor = { tiktok: tomt(), moln: tomt(), ut: tomt() } }
+    glom: () => { nat = tomt(); ko = tomt(); senasteRad = ''; strackor = { tiktok: tomt(), moln: tomt(), ut: tomt() }; genvag = { lokal: tomt(), molnSenare: tomt() } }
   };
 })(window);
