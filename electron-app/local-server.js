@@ -142,6 +142,11 @@ function startLocalServer(root, port = 4173, options = {}) {
     // Gåvan är avslutad (se tiktok-service.js). Bärs bara när fältet finns, som på molnvägen (server/event-bus.js).
     ...(d.repeatEnd != null ? { repeatEnd: !!d.repeatEnd } : {}),
     battleStatus: text(d.battleStatus, 64),
+    // FÖRDRÖJNINGENS MÄTPUNKTER (2026-12-09), samma namn och gränser som molnets cleanEvent
+    // (server/event-bus.js). tiktok-service.js stämplar dem; utan raderna här ströks de ett led senare
+    // och latency-probe.js hade ingenting att mäta — samma fälla som giftId i #350.
+    tiktokAt: Math.max(0, Math.round(number(d.tiktokAt, 0, Number.MAX_SAFE_INTEGER))),
+    bryggaAt: Math.max(0, Math.round(number(d.bryggaAt, 0, Number.MAX_SAFE_INTEGER))),
     fanClubLevel: number(d.fanClubLevel, 0, 50),
     gifterLevel: number(d.gifterLevel, 0, 50),
     isModerator: !!d.isModerator, ...(d.isHost ? { isHost: true } : {}), isFollower: !!d.isFollower, isSubscriber: !!d.isSubscriber,
@@ -170,7 +175,11 @@ function startLocalServer(root, port = 4173, options = {}) {
     Object.assign(connection, next, { updated: Date.now() });
     if (connection.connected) connection.heartbeat = Date.now();
   }
-  function ingestEvent(raw) {
+  // franAnslutningen: sant bara när händelsen kommer från appens EGEN TikTok-anslutning (se
+  // liveConnector nedan). Bara de går ut på den lokala strömmen till OBS — ett testevent som Studion
+  // postar hit är inget TikTok har skickat, och cleanEvent stryker märket `__simulerad` som annars
+  // hade hållit det borta från sändningens räknare.
+  function ingestEvent(raw, franAnslutningen = false) {
     const d = cleanEvent(raw || {});
     if (!d.type) return { ok: false, error: 'Eventtyp saknas' };
     const now = Date.now(), key = d.eventKey;
@@ -184,8 +193,94 @@ function startLocalServer(root, port = 4173, options = {}) {
     while (events.length > 5000) events.shift();
     // `event`, inte `d`: molnet kraver ett id (server/event-bus.js:49) och `event` bar bade
     // eventKey och det lokala lopnumret. Se speglaTillMolnet.
+    // Lokala strömmen FÖRE molnet: den är hela poängen med genvägen, och den får aldrig vänta på nätet.
+    if (franAnslutningen) skickaLokalt(event);
     speglaTillMolnet(event);
     return { ok: true, event };
+  }
+
+  // ---- DEN LOKALA STRÖMMEN TILL OBS (2026-12-09) -------------------------------------------------
+  //
+  // Under kvällens LIVE syntes varje händelse ungefär 7 s senare i OBS än i appen. OBS-länken är
+  // alltid https://vyralive.app/overlay.html?access=…, så även när appen och OBS står på SAMMA dator
+  // gick gåvan TikTok → appen → molnet → Redis → SSE → OBS. Här får överlägget den direkt.
+  //
+  // TRE REGLER:
+  //   1. BARA vyralive.app FÅR LÄSA. CORS släpper bara igenom molnets egen adress (och appens egna),
+  //      så en annan webbplats i en vanlig webbläsare kan inte lyssna på sändningen.
+  //   2. BARA ÖVERLÄGG I APPENS EGET KONTO. Överlägget anger sitt overlay-id, och servern frågar
+  //      molnet med appens session om det id:t hör till den inloggade arbetsytan. Annars hade en
+  //      byrå med två konton på samma dator kunnat få fel streamers gåvor i sin OBS.
+  //   3. MOLNET ÄR KVAR. Överlägget har sin vanliga molnström öppen hela tiden; samma händelse
+  //      kommer därifrån några sekunder senare och stoppas av klientens dubblettspärr på eventKey
+  //      (live-client.js). Kör inte appen svarar ingen på 127.0.0.1, och då är molnet den enda vägen.
+  const lokalaLyssnare = new Set();
+  const overlayKontroll = new Map();
+  const OVERLAY_OK_MS = 600000, OVERLAY_NEJ_MS = 30000;
+  // SAMMA MINNE SOM MOLNET: 24 h. tiktok-live-connector skickar en gammal första omgång händelser vid
+  // varje återanslutning (processInitialData). Kön ovan spärrar bara i 120 s, men molnet spärrar
+  // samma id i ett dygn (server/event-bus.js publish, EX 86400). Via molnet stoppades därför en
+  // återanslutnings repris; utan raden här hade den gått rakt in i OBS som nya gåvor.
+  const LOKALT_MINNE_MS = 86400000, LOKALT_MINNE_MAX = 50000;
+  const lokaltSkickade = new Map();
+  function forstaGangenLokalt(key) {
+    if (!key) return true;
+    const nu = Date.now(), at = lokaltSkickade.get(key);
+    if (at !== undefined && nu - at < LOKALT_MINNE_MS) return false;
+    lokaltSkickade.delete(key); lokaltSkickade.set(key, nu);
+    if (lokaltSkickade.size > LOKALT_MINNE_MAX) {
+      for (const k of lokaltSkickade.keys()) { lokaltSkickade.delete(k); if (lokaltSkickade.size <= LOKALT_MINNE_MAX * 0.8) break; }
+    }
+    return true;
+  }
+  function skickaLokalt(event) {
+    if (!forstaGangenLokalt(event.eventKey)) return;
+    if (!lokalaLyssnare.size) return;
+    const ram = `event: live\ndata: ${JSON.stringify(event)}\n\n`;
+    for (const res of lokalaLyssnare) { try { res.write(ram) } catch (_) { /* stängd: tas bort vid close */ } }
+  }
+  function lokalOriginTillaten(origin) {
+    return !origin || origin === cloudOrigin || origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`;
+  }
+  function corsHuvuden(req) {
+    const origin = req.headers.origin;
+    return origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
+  }
+  // Hör överlägget till appens arbetsyta? Svaret sparas en stund: OBS laddar om källor ofta, och
+  // molnet ska inte frågas vid varje omladdning. Ett nej sparas kort, så en nyss skapad overlay
+  // fungerar inom en halv minut.
+  async function overlayIMittKonto(overlayId) {
+    const ws = molnArbetsyta(), kaka = cloudSession();
+    if (!cloudOrigin || !ws || !kaka) return false;
+    const nyckel = ws + '/' + overlayId, sparat = overlayKontroll.get(nyckel);
+    if (sparat && Date.now() - sparat.at < (sparat.ok ? OVERLAY_OK_MS : OVERLAY_NEJ_MS)) return sparat.ok;
+    let ok = false;
+    try {
+      const r = await fetch(`${cloudOrigin}/api/workspaces/${encodeURIComponent(ws)}/overlays/${encodeURIComponent(overlayId)}`, {
+        headers: { accept: 'application/json', cookie: kaka }, signal: AbortSignal.timeout(8000) });
+      ok = r.ok;
+    } catch (_) { ok = false }
+    overlayKontroll.set(nyckel, { ok, at: Date.now() });
+    if (overlayKontroll.size > 200) overlayKontroll.delete(overlayKontroll.keys().next().value);
+    return ok;
+  }
+  async function lokalStrom(req, res, parsed) {
+    if (!lokalOriginTillaten(req.headers.origin)) return sendJson(res, { ok: false, error: 'Origin nekad' }, 403);
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    const cors = corsHuvuden(req);
+    const overlayId = String(parsed.searchParams.get('overlay') || '');
+    if (!/^[0-9a-f-]{8,64}$/i.test(overlayId) || !(await overlayIMittKonto(overlayId))) {
+      const body = Buffer.from(JSON.stringify({ ok: false, error: 'Overlayn hör inte till kontot i VYRA Desktop' }), 'utf8');
+      res.writeHead(403, { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': body.length });
+      return res.end(body);
+    }
+    res.writeHead(200, { ...cors, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive' });
+    // retry: hur länge webbläsaren väntar innan den försöker igen efter ett tapp (appen startar om).
+    res.write('retry: 3000\n\n');
+    lokalaLyssnare.add(res);
+    const puls = setInterval(() => { try { res.write(': puls\n\n') } catch (_) {} }, 15000);
+    if (typeof puls.unref === 'function') puls.unref();
+    res.on('close', () => { clearInterval(puls); lokalaLyssnare.delete(res); });
   }
 
   // ---- Spegling till molnet ---------------------------------------------------------------------
@@ -268,7 +363,7 @@ function startLocalServer(root, port = 4173, options = {}) {
       }))
       .catch(() => {});
   }
-  const liveConnector = options.createLiveConnector?.({ onStatus: setConnection, onEvent: ingestEvent });
+  const liveConnector = options.createLiveConnector?.({ onStatus: setConnection, onEvent: raw => ingestEvent(raw, true) });
   const obsService = options.obsService || null;
 
   // ---- MOLNSTRÖMMEN (2026-11-19) -----------------------------------------------------------------
@@ -449,6 +544,20 @@ function startLocalServer(root, port = 4173, options = {}) {
       const parsed = new URL(req.url, `http://127.0.0.1:${port}`);
       const p = parsed.pathname;
       res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer'); res.setHeader('Cross-Origin-Resource-Policy', 'same-origin'); res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      // DEN LOKALA STRÖMMEN besvaras FÖRE ursprungskontrollen nedan: förfrågan kommer från
+      // vyralive.app, och Chromium skickar först en OPTIONS (Private Network Access) som annars
+      // hade nekats med 403 eller vidarebefordrats till molnet. Svaret måste säga uttryckligen att
+      // en publik sida får nå 127.0.0.1.
+      if (p === '/api/lokal/handelser') {
+        if (req.method === 'OPTIONS') {
+          if (!lokalOriginTillaten(req.headers.origin)) return sendJson(res, { ok: false, error: 'Origin nekad' }, 403);
+          res.writeHead(204, { ...corsHuvuden(req), 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Allow-Headers': 'last-event-id, cache-control',
+            'Access-Control-Allow-Private-Network': 'true', 'Access-Control-Max-Age': '600', 'Cross-Origin-Resource-Policy': 'cross-origin' });
+          return res.end();
+        }
+        if (req.method === 'GET') return await lokalStrom(req, res, parsed);
+        return sendJson(res, { ok: false, error: 'Method not allowed' }, 405);
+      }
       if (p.startsWith('/api/') && req.method !== 'GET' && !allowedOrigin(req)) return sendJson(res, { ok: false, error: 'Origin nekad' }, 403);
       if (p.startsWith('/api/') && !rateAllowed(req)) return sendJson(res, { ok: false, error: 'För många anrop' }, 429);
 
@@ -720,6 +829,9 @@ function startLocalServer(root, port = 4173, options = {}) {
   });
 
   server.on('close', () => { clearInterval(molnTimer); if (molnAvbryt) molnAvbryt.abort(); });
+  // server.close() väntar på öppna anslutningar, och en ström tar aldrig slut av sig själv.
+  const urClose = server.close.bind(server);
+  server.close = cb => { for (const res of lokalaLyssnare) { try { res.end() } catch (_) {} } lokalaLyssnare.clear(); return urClose(cb); };
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
