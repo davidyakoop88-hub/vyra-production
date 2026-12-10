@@ -199,11 +199,19 @@ test('den fristående OBS-sidan grindar sin egen ström', () => {
   // base-widget.js has its own EventSource and its own consumers; a gate that exists but is never
   // called there would leave every standalone widget double-counting on reconnect.
   const source = fs.readFileSync(path.join(ROOT, 'public/widgets/base-widget.js'), 'utf8');
-  const listener = /addEventListener\('live'[\s\S]*?\n\s*\}\);/.exec(source);
-  assert.ok(listener, 'hittade inte live-lyssnaren i base-widget.js');
-  assert.match(listener[0], /gate\.accept\(/, 'live-lyssnaren släpper igenom event utan grind');
-  assert.ok(listener[0].indexOf('gate.accept(') < listener[0].indexOf('onEvent'),
-    'grinden körs efter att konsumenten redan fått eventet');
+  // TVÅ strömmar sedan 2026-12-10: appens (lokalStrom) och molnets (connect). Båda grindas, var och en
+  // med sin nyckel — och molnets dessutom mot det appen redan visat.
+  const lyssnare = source.match(/addEventListener\('live'[\s\S]*?
+\s*\}\);/g) || [];
+  assert.equal(lyssnare.length, 2, 'väntade en lyssnare för appen och en för molnet i base-widget.js');
+  const [appen, molnet] = lyssnare;
+  const fore = (text, grind, vem) => {
+    assert.ok(text.includes(grind), `${vem} släpper igenom event utan grind (${grind})`);
+    assert.ok(text.indexOf(grind) < text.indexOf('onEvent'), `${vem}: grinden körs efter att konsumenten redan fått eventet`);
+  };
+  fore(molnet, 'gate.accept(', 'molnströmmen');
+  fore(molnet, "'moln')", 'molnströmmen');
+  fore(appen, "'lokal')", 'appens ström');
 });
 
 test('the SSE frame id is what gets deduplicated, with the event id as fallback', () => {

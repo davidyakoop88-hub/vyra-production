@@ -379,7 +379,12 @@ window.VyraGavoStreak={visad:streakVisad,FARSKT_MS:STREAK_FARSKT_MS};
 // 120 s, SAMMA FÖNSTER SOM APPENS EGEN SPÄRR (local-server.js seenEvents). Molnkopian kommer sekunder
 // efter, inte minuter. Och en Stream Deck-knapp av den äldre sorten (typen knapp) bär samma eventKey
 // vid varje tryck: ett längre fönster här hade tystat tryck som appen själv släpper igenom.
-const LOGISK_TTL_MS=120000,logiskaSedda=new Map();
+//
+// MELLAN VÄGARNA GÄLLER 24 H (2026-12-10). Tappar OBS molnet i mer än två minuter spelar servern upp
+// det missade igen (Last-Event-ID, server/event-bus.js replay), och då hade 120 s hunnit gå ut: varje
+// gåva som redan visats direkt från appen hade visats en gång till. Knappen berörs inte — den går
+// aldrig på den lokala strömmen.
+const LOGISK_TTL_MS=120000,LOGISK_KORS_MS=86400000,LOGISK_MAX=20000,logiskaSedda=new Map();
 //
 // MÄTNINGEN PÅ KÖPET. När en kopia stoppas vet vi exakt hur mycket senare den kom än den första, och
 // vilken väg var och en tog. Båda tiderna är DEN HÄR datorns klocka, så ingen klockskillnad mot
@@ -388,13 +393,14 @@ const LOGISK_TTL_MS=120000,logiskaSedda=new Map();
 function forstaGangen(e){
   const nyckel=e&&(e.eventKey||e.id);
   if(nyckel===undefined||nyckel===null||nyckel==='')return true;
-  const k=String(nyckel),nu=Date.now(),via=e.viaLokal?'lokal':'moln',forst=logiskaSedda.get(k);
-  if(forst!==undefined&&nu-forst.at<LOGISK_TTL_MS){
+  // 160 tecken: så mycket av nyckeln behåller servern (cleanEvent), så längre nycklar möts ändå.
+  const k=String(nyckel).slice(0,160),nu=Date.now(),via=e.viaLokal?'lokal':'moln',forst=logiskaSedda.get(k);
+  if(forst!==undefined&&nu-forst.at<(via==='lokal'||forst.via==='lokal'?LOGISK_KORS_MS:LOGISK_TTL_MS)){
     try{dispatchEvent(new CustomEvent('vyra-dubblett-stoppad',{detail:{forstVia:forst.via,sedanVia:via,efterMs:nu-forst.at,type:String(e.type||'')}}))}catch(_){}
     return false;
   }
-  logiskaSedda.set(k,{at:nu,via});
-  if(logiskaSedda.size>5000){for(const[x,t]of logiskaSedda){if(nu-t.at<LOGISK_TTL_MS&&logiskaSedda.size<=4000)break;logiskaSedda.delete(x)}}
+  logiskaSedda.delete(k);logiskaSedda.set(k,{at:nu,via});
+  if(logiskaSedda.size>LOGISK_MAX)logiskaSedda.delete(logiskaSedda.keys().next().value);
   return true;
 }
 function ingest(e,frameId){

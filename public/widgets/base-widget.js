@@ -59,6 +59,91 @@
   // standalone page has on its stream, so it goes through the one-way digest first.
   const gateStorage=(()=>{try{return typeof sessionStorage!=='undefined'?sessionStorage:null}catch(_){return null}})();
   const gate=dedupe(gateStorage,'vyra-seen-events',namespace(getParams().uid));
+
+  // GENVÄGEN FRÅN VYRA DESKTOP (2026-12-10). Kör appen på samma dator som OBS kommer händelserna
+  // direkt därifrån, i stället för TikTok → appen → molnet → OBS. Samma väg och samma regler som
+  // overlay-länken har i live-client.js lokalStrom(); de här sidorna laddar aldrig den filen.
+  // Molnströmmen i connect() står kvar som reserv: kör inte appen är den ensam väg.
+  const LOKAL_ADRESS='http://127.0.0.1:4173/api/lokal/handelser';
+  const LOKAL_OMFORSOK_MS=30000,LOKAL_NEJ_MS=300000;
+
+  // BARA I SÄNDNINGEN. Webbläsare kan fråga användaren om lov innan en publik sida når datorns eget
+  // nät (Local Network Access). Widgeten ligger också som iframe i Studions redigerare
+  // (standalone-widgets.js), och där ska ingen sådan fråga dyka upp — bara i OBS-utgången.
+  function iSandningen(){
+    try{
+      if(!window.top||window.top===window)return true;
+      return new URLSearchParams(window.parent.location.search).has('overlay');
+    }catch(_){return false}
+  }
+
+  // Appens händelse i molnets form. Widgetarna är skrivna mot molnets fält: diamantmålet läser
+  // `value`, som appen inte sätter — utan raden här hade varje gåva räknats som 0 diamanter och
+  // molnets kopia sedan stoppats som dubblett. Samma översättning som server/event-bus.js cleanEvent
+  // gör när appen speglar händelsen dit.
+  function iMolnetsForm(e){
+    const id=String(e.eventKey||e.id||'').slice(0,160);
+    return{...e,id,type:e.type==='likes'?'like':e.type,value:e.value??e.coins??e.points,viaLokal:true};
+  }
+
+  // EN HÄNDELSE, EN GÅNG — OAVSETT VÄG. Grinden nedan räknar på transportens id, som skiljer sig
+  // mellan vägarna. Appen speglar med id = eventKey, så den logiska nyckeln är densamma på båda.
+  // Bara MELLAN vägarna, och i 24 h: efter ett molnavbrott spelar servern upp det missade igen, och
+  // avbrottet kan vara hur långt som helst. Molnet mot sig självt sköter grinden och servern.
+  const LOGISK_MINNE_MS=86400000,LOGISK_MAX=20000,logiskaSedda=new Map();
+  function forstaGangen(nyckel,via){
+    if(nyckel===undefined||nyckel===null||nyckel==='')return true;
+    const k=String(nyckel).slice(0,160),nu=Date.now(),forst=logiskaSedda.get(k);
+    if(forst&&nu-forst.at<LOGISK_MINNE_MS&&(via==='lokal'||forst.via==='lokal'))return false;
+    logiskaSedda.delete(k);logiskaSedda.set(k,{at:nu,via});
+    if(logiskaSedda.size>LOGISK_MAX)logiskaSedda.delete(logiskaSedda.keys().next().value);
+    return true;
+  }
+
+  // Appen släpper bara fram överlagret som hör till det inloggade kontot, så den behöver dess id.
+  // Länken bär bara åtkomstnyckeln, och nyckeln ska aldrig skickas till något annat än molnet.
+  // Svarar molnet nej (spärrad länk, inget abonnemang) öppnas ingen genväg.
+  function lokalStrom({uid,onEvent}={}){
+    let k=null,timer=null,stangd=false,overlayId='';
+    const lage=v=>{document.documentElement.dataset.lokalStrom=v};
+    const igen=ms=>{if(!stangd)timer=setTimeout(start,ms)};
+    async function start(){
+      timer=null;
+      if(stangd)return;
+      if(!overlayId){
+        try{
+          const r=await fetch(`/api/overlay-access/${encodeURIComponent(uid)}`,{cache:'no-store',referrerPolicy:'no-referrer'});
+          if(!r.ok)return igen(r.status>=400&&r.status<500?LOKAL_NEJ_MS:LOKAL_OMFORSOK_MS);
+          overlayId=String((await r.json())?.overlay?.id||'');
+        }catch(_){return igen(LOKAL_OMFORSOK_MS)}
+        if(!overlayId||stangd)return;
+      }
+      try{k=new EventSource(LOKAL_ADRESS+'?overlay='+encodeURIComponent(overlayId))}
+      catch(_){return igen(LOKAL_OMFORSOK_MS)}
+      const denna=k;
+      denna.addEventListener('live',message=>{
+        try{
+          const ra=JSON.parse(message.data);
+          if(!ra||!ra.type||ra.type==='heartbeat')return;
+          const event=normalizeCloudFields(iMolnetsForm(ra));
+          if(!forstaGangen(event.id,'lokal'))return;
+          log('event från appen',event.type,event);
+          onEvent?.(event);
+        }catch(err){error('kunde inte tolka event från appen',err,message.data)}
+      });
+      denna.onopen=()=>lage('ansluten');
+      // Appen inte startad: webbläsaren försöker själv igen. Ett nej (403, t.ex. OBS startad före
+      // inloggningen i appen) stänger strömmen för gott, så då provar vi på nytt.
+      denna.onerror=()=>{
+        if(denna.readyState!==EventSource.CLOSED){lage('vantar');return}
+        lage('stangd');
+        if(k===denna){k=null;igen(LOKAL_OMFORSOK_MS)}
+      };
+    }
+    if(uid&&typeof fetch==='function'&&typeof EventSource==='function'&&iSandningen())start();
+    return{close(){stangd=true;if(timer)clearTimeout(timer);k?.close();k=null}};
+  }
+
   function connect({uid,onEvent,onStatus}={}){
     if(!uid){
       warn('Inget "uid" i URL:en — widgeten kan inte ansluta till någon event-stream.');
@@ -91,6 +176,8 @@
           // as lastEventId. A reconnect replays from that id, so without the gate the replayed
           // tail would be counted a second time by this widget.
           if(!gate.accept(message.lastEventId||event?.id))return;
+          // Redan visad direkt från appen? Då är det här bara molnets kopia.
+          if(!forstaGangen(event?.id,'moln'))return;
           log('event mottaget',event.type,event);
           onEvent?.(event);
         }catch(err){
@@ -117,9 +204,11 @@
     }
 
     open();
+    const lokal=lokalStrom({uid,onEvent});
     return{
       close(){
         closed=true;
+        lokal.close();
         if(retryTimer)clearTimeout(retryTimer);
         source?.close();
         setConnectionState('closed');
@@ -211,6 +300,6 @@
     return{accept,namespace:ns,size:()=>seen.size};
   }
 
-  global.VyraWidget={getParams,get,log,warn,error,connect,safeSrc,dedupe,namespace};
+  global.VyraWidget={getParams,get,log,warn,error,connect,lokalStrom,safeSrc,dedupe,namespace};
 
 })(typeof window!=='undefined'?window:globalThis);
