@@ -4,13 +4,14 @@
 // nästa utmanare, vinnaren blir kung och får uppgraderingar ju fler vinster i rad. Här ligger allt som avgör VAD som
 // händer; widgeten (PR 2) avgör HUR det ritas. Inget här rör DOM, klockan eller Math.random.
 //
-//   tolka(e)                  en livehändelse -> { start } | { stopp } | { ut, namn } | { med } | { chatt, val }
+//   tolka(e)                  en livehändelse -> { start } | { stopp } | { ut, namn } | { med, figur? } | { chatt, val }
 //                             | { tap, antal } | { gava, pris, antal } | null.
 //   nycklar(e)                tittarens nycklar ('id:…', 'u:…'), samma som Kulrace och Dragkamp.
 //
 //   SESSIONEN (kön, kungen, vinstsviten och uppgraderingarna — bara under sändningen):
 //   nySession()               tom session.
-//   anmal(s, p)               { u, namn, bild } ställer sig sist i kön. false om personen redan står i kön eller i
+//   anmal(s, p)               { u, namn, bild, figur } ställer sig sist i kön (figur 'tjej' | 'kille'; utan val
+//                             väljer figurFor efter namnet). false om personen redan står i kön eller i
 //                             ringen, eller om kön är full.
 //   taBort(s, u)              tar bort ur kön (moderatorns !ut).
 //   nastaMatch(s, lage)       vilka som möts nu: { lag: [[…], […]], boss, lage } eller null om det är för få.
@@ -99,6 +100,15 @@
   // ---------- frö och slump (samma som kulrace-modell.js och dragkamp-modell.js) ----------
   function fro(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
+  // ---------- figuren ----------
+  // Tittaren väljer själv med "!med tjej" eller "!med kille" (David 2026-12-10). Utan val bestämmer namnet, så samma
+  // tittare alltid får samma figur — och varje OBS-källa ritar samma.
+  const FIGURER = Object.freeze(['tjej', 'kille']);
+  function figurFor(p) {
+    if (p && FIGURER.includes(p.figur)) return p.figur;
+    return FIGURER[fro('figur#' + (p && p.u)) & 1];
+  }
+
   // ---------- livehändelserna ----------
   const norm = s => String(s == null ? '' : s).normalize('NFC').trim();
   const typAv = e => String((e && (e.type || e.event)) || '').toLowerCase().replace(/[\s_-]/g, '');
@@ -117,7 +127,8 @@
       if (/^!\s*ring\s*$/.test(t)) return mod ? { start: true } : { chatt: true, val: 0 };
       const ut = /^!\s*ut\s+@?(\S+)\s*$/.exec(t);
       if (ut) return mod ? { ut: true, namn: ut[1].slice(0, 64) } : { chatt: true, val: 0 };
-      if (/^!\s*med\s*$/.test(t)) return { med: true };
+      const med = /^!\s*med(?:\s+(tjej|kille))?\s*$/.exec(t);
+      if (med) return med[1] ? { med: true, figur: med[1] } : { med: true };
       const v = t.replace(/[\s.!?,:;]+$/u, '');
       return { chatt: true, val: v === '1' ? 1 : v === '2' ? 2 : 0 };
     }
@@ -156,8 +167,11 @@
   const iRingen = (s, u) => s.kung.some(p => p.u === u);
   function anmal(s, p) {
     if (!p || typeof p.u !== 'string' || !p.u) return false;
-    if (s.ko.length >= MAX_KO || s.ko.some(x => x.u === p.u) || iRingen(s, p.u)) return false;
-    s.ko.push({ u: p.u.slice(0, 70), namn: norm(p.namn || p.u).slice(0, 40), bild: String(p.bild || '').slice(0, 4096) });
+    const figur = FIGURER.includes(p.figur) ? p.figur : '';
+    const star = s.ko.find(x => x.u === p.u);
+    if (star) { if (figur) star.figur = figur; return false; }   // byta figur får man, men inte en plats till
+    if (s.ko.length >= MAX_KO || iRingen(s, p.u)) return false;
+    s.ko.push({ u: p.u.slice(0, 70), namn: norm(p.namn || p.u).slice(0, 40), bild: String(p.bild || '').slice(0, 4096), figur });
     return true;
   }
   function taBort(s, u) {
@@ -186,7 +200,7 @@
       const liv = iKung && s.liv[p.u] != null ? Math.min(max, s.liv[p.u]) : max;
       // Uppgraderingens fält heter annat än kämpens: forman().namn är uppgraderingens namn, inte tittarens.
       const f = forman(iKung ? s.svit : 0);
-      return { u: p.u, namn: p.namn, bild: p.bild, maxLiv: max, liv, kung: !!iKung, niva: f.niva, uppgradering: f.id, kraft: f.kraft, garde: f.garde };
+      return { u: p.u, namn: p.namn, bild: p.bild, figur: figurFor(p), maxLiv: max, liv, kung: !!iKung, niva: f.niva, uppgradering: f.id, kraft: f.kraft, garde: f.garde };
     };
     return { lage, boss, lag: [lag0.map(p => kamp(p, iRingen(s, p.u))), lag1.map(p => kamp(p, false))], fran: s.ko.slice(0, behov).map(p => p.u) };
   }
@@ -204,7 +218,7 @@
     }
     const fore = forsvar ? s.svit : 0;
     s.svit = fore + 1;
-    s.kung = vinnare.map(p => ({ u: p.u, namn: p.namn, bild: p.bild }));
+    s.kung = vinnare.map(p => ({ u: p.u, namn: p.namn, bild: p.bild, figur: figurFor(p) }));
     // Livet följer med, med lite läkning. En bossmatch räknades på ×1,6 liv: tillbaka till vanlig skala.
     const nyttMax = maxLivFor(s.svit);
     s.liv = {};
@@ -414,8 +428,8 @@
     KRAFT_MAX, KRAFT_PER_TAP, KRAFT_PER_SLAG, COMEBACK, GARDE_VILA, GARDE_FAKTOR, HEJAR_GRANS, HEJARSLAG, MAX_TRAFF,
     HANDSKAR_STEG, HANDSKAR_MAX, HANDSKAR_FAKTOR, SKOLD_SLAG, SKOLD_MAX, LIV_GAVA, SPECIAL, KNOCKOUT,
     MAX_GAVOR_PER_HANDELSE, KUNG_LAKNING, BOSS_LIV, BOSS_SKADA, BOSS_VAR, LATENS_STEG, MIN_LANGD, MAX_LANGD, STD_LANGD,
-    STD_GRANSER, GAVOR, NIVAER, LAGEN,
-    fro, tolka, nycklar, gavaFor, giltigaGranser, forman, maxLivFor,
+    STD_GRANSER, GAVOR, NIVAER, LAGEN, FIGURER,
+    fro, figurFor, tolka, nycklar, gavaFor, giltigaGranser, forman, maxLivFor,
     nySession, anmal, taBort, nastaMatch, avslutaMatch, arBoss,
     skapaMatch, stega, laggTill, resultat, korHelt, matchFro, stegFor, andel, jamfor,
   });

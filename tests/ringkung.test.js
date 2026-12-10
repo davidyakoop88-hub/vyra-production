@@ -61,6 +61,30 @@ test('gåvan efter pris med Davids gränser, och streamerns egna gränser', () =
     assert.deepEqual(M.giltigaGranser(fel), M.STD_GRANSER, JSON.stringify(fel));
 });
 
+test('figuren: "!med tjej" och "!med kille" väljer, och utan val får samma tittare alltid samma', () => {
+  const c = comment => M.tolka({ type: 'chat', comment, username: 'anna' });
+  assert.deepEqual(c('!med tjej'), { med: true, figur: 'tjej' });
+  assert.deepEqual(c('!MED  Kille'), { med: true, figur: 'kille' });
+  assert.deepEqual(c('!med drake'), { chatt: true, val: 0 }, 'okänt val är vanlig chatt');
+  const s = M.nySession();
+  assert.equal(M.anmal(s, { u: 'a', figur: 'tjej' }), true);
+  assert.equal(M.anmal(s, { u: 'b', figur: 'drake' }), true);
+  assert.equal(s.ko[1].figur, '', 'ogiltig figur sparas inte');
+  assert.equal(M.anmal(s, { u: 'a', figur: 'kille' }), false, 'ingen plats till i kön…');
+  assert.equal(s.ko.length, 2);
+  assert.equal(s.ko[0].figur, 'kille', '…men figuren byts');
+  const m = M.nastaMatch(s, 'en');
+  assert.equal(m.lag[0][0].figur, 'kille');
+  assert.equal(m.lag[1][0].figur, M.figurFor({ u: 'b' }));
+  // Utan val: bestämt av namnet, och båda figurerna förekommer.
+  const alla = new Set(Array.from({ length: 40 }, (_, i) => M.figurFor({ u: 'p' + i })));
+  assert.deepEqual([...alla].sort(), ['kille', 'tjej']);
+  assert.equal(M.figurFor({ u: 'p7' }), M.figurFor({ u: 'p7' }));
+  // Kungen behåller sin figur in i nästa match.
+  M.avslutaMatch(s, m, { klar: true, vinnare: 0, satt: 'ko', liv: { a: 50, b: 0 } });
+  assert.equal(s.kung[0].figur, 'kille');
+});
+
 // ---------------------------------------------------------------- slagen
 test('taps = slag, högst 4 i sekunden — en hel hög taps blir inte fler slag', () => {
   const k = M.skapaMatch({ lag: lag1v1(), handelser: [taps('a', M.SLAG_PER_S, 0)] });
