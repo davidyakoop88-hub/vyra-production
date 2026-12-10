@@ -164,6 +164,19 @@
     utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Ringkungen (ringkung.js) --------------------------------------------------------------------------
+  R.definiera({
+    typ: 'templateBoxingRing',
+    kontroller: [
+      // Reglerna först i Innehåll: David 2026-12-10, "glöm inte lägga tydligt spelregel hur man använder den".
+      block(1, 'rkBlockTesta'), block(2, 'rkBlockHjalp'),
+      { sektion: 2, typ: 'text', falt: 'rkRubrik', etikett: 'Rubrik', legacyId: '#rkRubrik' },
+      block(2, 'rkBlockMatch'), block(2, 'rkBlockGavor'),
+      position, bakgrund, entre, aterstall,
+    ],
+    utseendeFalt: [...ENTREFALT, ...BAKGRUNDSFALT],
+  });
+
   // ---- Fiska (fiska.js) ----------------------------------------------------------------------------------
   R.definiera({
     typ: 'templateFishing',

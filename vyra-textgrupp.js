@@ -233,6 +233,8 @@
       if (w.type === 'templateTugOfWar') return ut;
       // FISKA (fiska.js): allt ritas på en canvas; rubriken har eget fält.
       if (w.type === 'templateFishing') return ut;
+      // RINGKUNGEN (ringkung.js): allt ritas på en canvas; rubriken har eget fält.
+      if (w.type === 'templateBoxingRing') return ut;
       // GIFT FIREWORKS PÅ DUK (2026-10-17) ritar namnet själv i canvas och har Textfärg och
       // Typsnitt i sin STIL-grupp (gift-supernova-panel.js). DOM-textstilen når inte duken, så
       // TEXT-gruppen vore reglage som inte gör något.
