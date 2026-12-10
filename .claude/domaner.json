@@ -178,6 +178,7 @@
         "dragkamp.js",
         "dragkamp-modell.js",
         "dragkamp.css",
+        "ringkung-modell.js",
         "fiska.js",
         "fiska-modell.js",
         "fiska.css",
@@ -460,6 +461,7 @@
         "tests/quiz.test.js",
         "tests/kulrace.test.js",
         "tests/dragkamp.test.js",
+        "tests/ringkung.test.js",
         "tests/fiska.test.js",
         "tests/spelinnehall.test.js",
         "tests/spelinnehall-forslag.test.js"
