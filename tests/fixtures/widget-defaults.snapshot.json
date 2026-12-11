@@ -1060,6 +1060,9 @@
     "rkGrans2": 99,
     "rkGrans3": 300,
     "rkGrans4": 1000,
+    "rkRonder": 3,
+    "rkRevansch": true,
+    "rkPublik": true,
     "createdFrom": "catalog:vyrapaket:ringkung"
   },
   "catalog:vyrapaket:quiz:fragerad": {

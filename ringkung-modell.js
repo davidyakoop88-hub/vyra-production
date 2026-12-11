@@ -4,7 +4,7 @@
 // nästa utmanare, vinnaren blir kung och får uppgraderingar ju fler vinster i rad. Här ligger allt som avgör VAD som
 // händer; widgeten (PR 2) avgör HUR det ritas. Inget här rör DOM, klockan eller Math.random.
 //
-//   tolka(e)                  en livehändelse -> { start } | { stopp } | { ut, namn } | { med, figur? } | { chatt, val }
+//   tolka(e)                  en livehändelse -> { start } | { stopp } | { ut, namn } | { lamna } | { med, figur? } | { chatt, val }
 //                             | { tap, antal } | { gava, pris, antal } | null.
 //   nycklar(e)                tittarens nycklar ('id:…', 'u:…'), samma som Kulrace och Dragkamp.
 //
@@ -15,15 +15,31 @@
 //                             ringen, eller om kön är full.
 //   taBort(s, u)              tar bort ur kön (moderatorns !ut).
 //   nastaMatch(s, lage)       vilka som möts nu: { lag: [[…], […]], boss, lage } eller null om det är för få.
-//   avslutaMatch(s, m, r)     för in matchens resultat: ny kung, vinstsvit, rekord och vad som hände
-//                             ([{ typ: 'kung' | 'uppgradering' | 'foll' | 'forsvar', … }]).
+//   avslutaMatch(s, m, r, o)  för in matchens resultat: ny kung, vinstsvit, rekord, kvällens topplista och vad som
+//                             hände ([{ typ: 'kung' | 'uppgradering' | 'foll' | 'forsvar' | 'revansch', … }]).
+//                             o.revansch: förlorarna som var aktiva ställs sist i kön igen.
+//   publikMatch(s, lage)      kungen mot publiken när kön är tom: { publik: true, lag: [kungen, [Publiken]] } | null.
+//   topplista(s, n)           kvällens topplista: [{ u, namn, v (vinster), basta (längsta svit) }].
+//   stallning(ronder, antal)  bäst av tre: { vunna: [a, b], klar, vinnare, kravs }.
 //
 //   MATCHEN (fast tidssteg, samma utfall i varje OBS-källa):
 //   skapaMatch(m)             { fro, langd, lag: [[kämpe…], […]], boss, granser, handelser } -> körningen.
 //   stega(k, tillSteg)        stegar matchen fram till ett steg (1/60 s).
 //   laggTill(k, h)            en händelse mitt i matchen. Kommer den till ett steg som redan räknats spolas körningen
 //                             tillbaka till närmaste sparpunkt och räknas om.
-//   resultat(k)               { klar, vinnare: 0 | 1 (lagets index), satt: 'ko' | 'tid', steg, liv }.
+//   resultat(k)               { klar, vinnare: 0 | 1 (lagets index), satt: 'ko' | 'tid', steg, liv, aktiva }.
+//
+// LÄNGRE SPEL (David 2026-12-11: "spelet ska ta lite tid så folk stannar"):
+//   * BÄST AV TRE RONDER. En match är upp till tre ronder; först till två rondvinster. Varje rond är en egen körning
+//     som börjar med matchens liv. Widgeten håller ronderna; modellen säger ställningen (stallning).
+//   * REVANSCH. Den som förlorar och var aktiv i matchen (tappade, chattade eller gav en gåva) ställs sist i kön av
+//     sig själv. Två tittare kan boxas hur länge som helst; den som gått från sändningen faller bort av sig själv.
+//   * KUNGEN MOT PUBLIKEN. När kön är för kort möter kungen Publiken: alla tittares taps är Publikens slag och all
+//     chatt Publikens garde, med samma tak som en kämpe (4 slag i sekunden). Taps över taket laddar Publikens kraft
+//     bara en femtiondel så fort — annars slår hundra tittare kraftslag i varje slag. Uppmätt (30 s, varje tittare
+//     tappar 3 i sekunden): en kung som tappar 4 i sekunden faller för 20 tittare, 6 i sekunden för 50 och 8 i sekunden
+//     först för 100. En kung som inte tappar alls faller för en enda. Vinner Publiken blir tronen ledig; vinner kungen räknas det som ett försvar.
+//   * KVÄLLENS TOPPLISTA. Vinster och längsta svit per tittare under sändningen.
 //
 // SÅ BOXAS DE (David 2026-12-10):
 //   * TAPS = SLAG. Varje tap från en kämpe är ett slag på motståndaren, högst SLAG_PER_S i sekunden. Taps över taket
@@ -73,6 +89,8 @@
   const MAX_HANDELSER = 20000;
   // Gränserna i mynt per gåva (inte combons summa): [handskar, sköld, special, knockout]. Under den första: +5 liv.
   const STD_GRANSER = Object.freeze([5, 99, 300, 1000]);
+  const PUBLIK = '\u0000publik', PUBLIK_KRAFT = 0.02;
+  const MAX_TOPP = 500;
   const GAVOR = Object.freeze(['liv', 'handskar', 'skold', 'special', 'knockout']);
 
   // UPPGRADERINGARNA, efter vinster i rad. Bara under sändningen.
@@ -125,6 +143,8 @@
       const mod = !!(e.isModerator || e.isHost);
       if (/^!\s*ring\s+stopp\s*$/.test(t)) return mod ? { stopp: true } : { chatt: true, val: 0 };
       if (/^!\s*ring\s*$/.test(t)) return mod ? { start: true } : { chatt: true, val: 0 };
+      // "!ut" utan namn: tittaren går själv ur kön (efter en revansch står man där utan att ha bett om det).
+      if (/^!\s*ut\s*$/.test(t)) return { lamna: true };
       const ut = /^!\s*ut\s+@?(\S+)\s*$/.exec(t);
       if (ut) return mod ? { ut: true, namn: ut[1].slice(0, 64) } : { chatt: true, val: 0 };
       const med = /^!\s*med(?:\s+(tjej|kille))?\s*$/.exec(t);
@@ -163,14 +183,14 @@
   }
 
   // ---------- sessionen ----------
-  function nySession() { return { ko: [], kung: [], svit: 0, liv: {}, rekord: null, matcher: 0 }; }
+  function nySession() { return { ko: [], kung: [], svit: 0, liv: {}, rekord: null, matcher: 0, topp: {} }; }
   const iRingen = (s, u) => s.kung.some(p => p.u === u);
   function anmal(s, p) {
     if (!p || typeof p.u !== 'string' || !p.u) return false;
     const figur = FIGURER.includes(p.figur) ? p.figur : '';
     const star = s.ko.find(x => x.u === p.u);
     if (star) { if (figur) star.figur = figur; return false; }   // byta figur får man, men inte en plats till
-    if (s.ko.length >= MAX_KO || iRingen(s, p.u)) return false;
+    if (s.ko.length >= MAX_KO || iRingen(s, p.u) || p.u === PUBLIK) return false;
     s.ko.push({ u: p.u.slice(0, 70), namn: norm(p.namn || p.u).slice(0, 40), bild: String(p.bild || '').slice(0, 4096), figur });
     return true;
   }
@@ -204,17 +224,58 @@
     };
     return { lage, boss, lag: [lag0.map(p => kamp(p, iRingen(s, p.u))), lag1.map(p => kamp(p, false))], fran: s.ko.slice(0, behov).map(p => p.u) };
   }
+  // KUNGEN MOT PUBLIKEN: bara när det finns en kung och kön inte räcker till en vanlig match. Publiken har lika
+  // mycket liv som kungens lag har maxliv.
+  function publikMatch(s, lage) {
+    lage = LAGEN.includes(lage) ? lage : 'en';
+    if (!s.kung.length || nastaMatch(s, lage)) return null;
+    const kung = s.kung.slice(0, lagStorlek(lage)), f = forman(s.svit), max = maxLivFor(s.svit);
+    const lag0 = kung.map(p => ({ u: p.u, namn: p.namn, bild: p.bild, figur: figurFor(p), maxLiv: max, liv: s.liv[p.u] != null ? Math.min(max, s.liv[p.u]) : max,
+      kung: true, niva: f.niva, uppgradering: f.id, kraft: f.kraft, garde: f.garde }));
+    const publik = { u: PUBLIK, namn: 'Publiken', bild: '', figur: figurFor({ u: PUBLIK }), maxLiv: BAS_LIV * lag0.length, liv: BAS_LIV * lag0.length,
+      kung: false, niva: -1, uppgradering: '', kraft: 1, garde: 1, publik: true };
+    return { lage, boss: false, publik: true, lag: [lag0, [publik]], fran: [] };
+  }
+  // BÄST AV TRE: ställningen efter ronderna ([{ vinnare }]). Först till kravs rondvinster vinner matchen.
+  function stallning(ronder, antal) {
+    const n = antal === 3 ? 3 : 1, kravs = Math.floor(n / 2) + 1, vunna = [0, 0];
+    for (const r of ronder || []) if (r && (r.vinnare === 0 || r.vinnare === 1)) vunna[r.vinnare]++;
+    const vinnare = vunna[0] >= kravs ? 0 : vunna[1] >= kravs ? 1 : -1;
+    return { vunna, kravs, antal: n, klar: vinnare >= 0, vinnare };
+  }
+  // KVÄLLENS TOPPLISTA: flest vinster, sedan längsta svit, sedan namnet.
+  function topplista(s, n) {
+    return Object.entries((s && s.topp) || {}).map(([u, x]) => ({ u, namn: x.namn, v: x.v, basta: x.basta }))
+      .sort((a, b) => b.v - a.v || b.basta - a.basta || a.namn.localeCompare(b.namn, 'sv')).slice(0, n == null ? 10 : n);
+  }
   // För in resultatet. Den sida som vann blir kung (eller förblir det); de som förlorade lämnar ringen.
-  function avslutaMatch(s, m, r) {
+  function avslutaMatch(s, m, r, o) {
     const handelser = [];
     if (!m || !r || !r.klar) return handelser;
-    s.ko = s.ko.filter(p => !m.fran.includes(p.u));
+    s.ko = s.ko.filter(p => !(m.fran || []).includes(p.u));
     s.matcher++;
-    const vinnare = m.lag[r.vinnare];
+    if (!s.topp) s.topp = {};
+    const vinnare = m.lag[r.vinnare], forlorare = m.lag[1 - r.vinnare];
     const forsvar = vinnare.some(p => p.kung);
     if (!forsvar && s.kung.length) {
-      handelser.push({ typ: 'foll', u: s.kung.map(p => p.u), namn: s.kung.map(p => p.namn), svit: s.svit });
+      handelser.push({ typ: 'foll', u: s.kung.map(p => p.u), namn: s.kung.map(p => p.namn), svit: s.svit, publik: !!m.publik });
       if (!s.rekord || s.svit > s.rekord.svit) s.rekord = { svit: s.svit, namn: s.kung.map(p => p.namn) };
+    }
+    // REVANSCH: de förlorare som var aktiva ställer sig sist i kön igen (aldrig Publiken, aldrig två gånger).
+    if (o && o.revansch) {
+      const aktiva = new Set(r.aktiva || []), igen = [];
+      for (const p of forlorare) {
+        if (p.publik || p.u === PUBLIK || !aktiva.has(p.u) || s.ko.some(x => x.u === p.u) || s.ko.length >= MAX_KO) continue;
+        s.ko.push({ u: p.u, namn: p.namn, bild: p.bild || '', figur: figurFor(p) });
+        igen.push(p);
+      }
+      if (igen.length) handelser.push({ typ: 'revansch', u: igen.map(p => p.u), namn: igen.map(p => p.namn) });
+    }
+    // PUBLIKEN VANN: tronen blir ledig, ingen blir kung.
+    if (vinnare.some(p => p.publik || p.u === PUBLIK)) {
+      s.kung = []; s.svit = 0; s.liv = {};
+      handelser.push({ typ: 'publik', svit: 0 });
+      return handelser;
     }
     const fore = forsvar ? s.svit : 0;
     s.svit = fore + 1;
@@ -230,6 +291,12 @@
     const fo = forman(fore), ef = forman(s.svit);
     if (ef.niva > fo.niva) handelser.push({ typ: 'uppgradering', u: s.kung.map(p => p.u), namn: s.kung.map(p => p.namn), niva: ef.niva, id: ef.id, uppgradering: ef.namn });
     if (!s.rekord || s.svit > s.rekord.svit) s.rekord = { svit: s.svit, namn: s.kung.map(p => p.namn) };
+    // Kvällens topplista: en vinst till och längsta svit för var och en i det vinnande laget.
+    for (const p of vinnare) {
+      if (!s.topp[p.u] && Object.keys(s.topp).length >= MAX_TOPP) continue;
+      const t = s.topp[p.u] || (s.topp[p.u] = { namn: p.namn, v: 0, basta: 0 });
+      t.namn = p.namn; t.v++; t.basta = Math.max(t.basta, s.svit);
+    }
     return handelser;
   }
 
@@ -256,7 +323,7 @@
       kampar.push({ u: String(p.u), lag: li, max, liv, skada: bossKung ? BOSS_SKADA : 1,
         kraftFaktor: Number(p.kraft) || 1, gardeSlag: Number(p.garde) || 1,
         buffert: 0, senast: -1e9, aktiv: 0, autoVid: -1e9, kraft: 0, garde: 0, gardeVid: -1e9,
-        handskarTill: -1, skold: 0, slag: 0, skadaUt: 0 });
+        handskarTill: -1, skold: 0, slag: 0, skadaUt: 0, publik: !!p.publik || String(p.u) === PUBLIK });
     }));
     const k = {
       fro: (Number(m && m.fro) >>> 0) || 1, langd, boss, granser: giltigaGranser(m && m.granser),
@@ -329,8 +396,11 @@
     const faktor = (p.liv < p.max * COMEBACK ? 2 : 1) * p.kraftFaktor;
     p.kraft = Math.min(KRAFT_MAX, p.kraft + mangd * faktor);
   }
+  // I en match mot publiken är varje åskådare en del av Publiken: taps slår, chatt håller garde, gåvor hjälper.
+  const publikI = k => k.kampar.find(p => p.publik) || null;
   function tillampa(k, h) {
-    const p = kampFor(k, h.u);
+    const egen = kampFor(k, h.u);
+    const p = egen || (h.t !== 'v' ? publikI(k) : null);
     if (h.t === 'v') { if (!p) k.sida.set(h.u, h.val - 1); return; }
     if (h.t === 'c') {
       if (!p || p.liv <= 0 || k.steg - p.gardeVid < GARDE_VILA) return;
@@ -344,7 +414,7 @@
         p.aktiv = k.steg;
         const plats = Math.max(0, SLAG_BUFFERT - p.buffert), iKo = Math.min(plats, h.n);
         p.buffert += iKo;
-        if (h.n > iKo) laddaKraft(p, (h.n - iKo) * KRAFT_PER_TAP);
+        if (h.n > iKo) laddaKraft(p, (h.n - iKo) * KRAFT_PER_TAP * (p.publik ? PUBLIK_KRAFT : 1));
         return;
       }
       const lag = k.sida.get(h.u);
@@ -417,7 +487,10 @@
   function resultat(k) {
     const liv = {};
     for (const p of k.kampar) liv[p.u] = p.liv;
-    return { klar: !!k.slut, vinnare: k.slut ? k.vinnare : -1, satt: k.satt, steg: k.slut || k.steg, liv };
+    // Aktiva: kämpar som själva tappade, chattade eller gav en gåva i matchen (fram till slutet).
+    const slut = k.slut || k.steg, kampar = new Set(k.kampar.map(p => p.u)), aktiva = [];
+    for (const h of k.handelser) if (h.s <= slut && h.t !== 'v' && kampar.has(h.u) && !aktiva.includes(h.u)) aktiva.push(h.u);
+    return { klar: !!k.slut, vinnare: k.slut ? k.vinnare : -1, satt: k.satt, steg: slut, liv, aktiva: aktiva.sort() };
   }
   function korHelt(m) { const k = skapaMatch(m); stega(k, k.langd); return Object.assign({ korning: k }, resultat(k)); }
   function matchFro(t0) { return fro('ringkung#' + Math.floor(Number(t0) || 0)); }
@@ -428,9 +501,9 @@
     KRAFT_MAX, KRAFT_PER_TAP, KRAFT_PER_SLAG, COMEBACK, GARDE_VILA, GARDE_FAKTOR, HEJAR_GRANS, HEJARSLAG, MAX_TRAFF,
     HANDSKAR_STEG, HANDSKAR_MAX, HANDSKAR_FAKTOR, SKOLD_SLAG, SKOLD_MAX, LIV_GAVA, SPECIAL, KNOCKOUT,
     MAX_GAVOR_PER_HANDELSE, KUNG_LAKNING, BOSS_LIV, BOSS_SKADA, BOSS_VAR, LATENS_STEG, MIN_LANGD, MAX_LANGD, STD_LANGD,
-    STD_GRANSER, GAVOR, NIVAER, LAGEN, FIGURER,
+    STD_GRANSER, GAVOR, NIVAER, LAGEN, FIGURER, PUBLIK, PUBLIK_KRAFT,
     fro, figurFor, tolka, nycklar, gavaFor, giltigaGranser, forman, maxLivFor,
-    nySession, anmal, taBort, nastaMatch, avslutaMatch, arBoss,
+    nySession, anmal, taBort, nastaMatch, avslutaMatch, arBoss, publikMatch, stallning, topplista,
     skapaMatch, stega, laggTill, resultat, korHelt, matchFro, stegFor, andel, jamfor,
   });
   root.VyraRingkungModell = api;

@@ -485,7 +485,7 @@
     'ringkung': () => ({
       type: 'templateBoxingRing', x: 36, y: 92, width: 360, title: 'Ringkungen',
       rkRubrik: 'RINGKUNGEN', rkLage: 'en', rkLangd: 30, rkAuto: true, rkLikes: true, rkGavor: true,
-      rkGrans1: 5, rkGrans2: 99, rkGrans3: 300, rkGrans4: 1000
+      rkGrans1: 5, rkGrans2: 99, rkGrans3: 300, rkGrans4: 1000, rkRonder: 3, rkRevansch: true, rkPublik: true
     }),
     'energi': v => ({
       type: 'templateEnergyBar', x: 81, y: 60, width: 270, title: 'Energimätare · ' + v.label,
