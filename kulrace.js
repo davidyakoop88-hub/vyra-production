@@ -66,6 +66,7 @@
     skalv: !(w && w.krSkalv === false),
     rubrik: String(w && w.krRubrik != null ? w.krRubrik : 'KULRACE').slice(0, 20),
     lopp: Math.round(klamp(w && w.krLopp, 1, 7, 3)),
+    varv: Math.round(klamp(w && w.krVarv, 1, M.MAX_VARV, 3)),
   });
   // Kulornas färger: varma och klara, och ingen av dem nära tavlans mörka botten.
   const PALETT = ['#ff5d5d', '#ffb13b', '#ffd84a', '#7ed957', '#2ec4b6', '#3fa7ff', '#6f86ff', '#c77dff', '#ff6fb5', '#ff8a3d', '#a8e063', '#5ce1e6'];
@@ -121,10 +122,11 @@
   }
   // Körningen byggs när loppet startat och hålls i minnet. Den byggs om om anmälningarna ändrats (en sen !med).
   function korning(w, s) {
-    const id = String(w.id), skalv = inst(w).skalv, nyckel = s.t0 + '|' + s.deltagare.length + '|' + skalv;
+    // Testet i studion kör högst två varv, så att en hel testcup ryms på ett par minuter.
+    const id = String(w.id), skalv = inst(w).skalv, varv = s.test ? Math.min(2, inst(w).varv) : inst(w).varv, nyckel = s.t0 + '|' + s.deltagare.length + '|' + skalv + '|' + varv;
     let k = KORNING.get(id);
     if (!k || k.__nyckel !== nyckel) {
-      k = M.skapaKorning({ fro: M.loppFro(s.t0, s.deltagare), platsFro: M.platsFro(s.t0), antal: s.deltagare.length, handelser: s.handelser, skalv });
+      k = M.skapaKorning({ fro: M.loppFro(s.t0, s.deltagare), platsFro: M.platsFro(s.t0), antal: s.deltagare.length, handelser: s.handelser, skalv, varv });
       k.__nyckel = nyckel;
       KORNING.set(id, k);
     }
@@ -601,7 +603,7 @@
       skena(g, gr[2] - kvar, gr[1], gr[2], gr[3], 11, '#9fd8cf', '#4f7d77');
     }
     const klocka = k ? hel : sc.tomgang || 0;
-    Bn.snurror.forEach((sn, n) => snurra(g, sn, M.snurrVinkel(sn, klocka + frac, k ? k.snurrFas[n] : 0)));
+    Bn.snurror.forEach((sn, n) => snurra(g, sn, k ? k.snurrAng[n] + M.snurrFart(k, n) * frac * M.DT : M.snurrVinkel(sn, klocka + frac, 0)));
     for (let s = 0; s < Bn.studs.length; s++) {
       const sedan = k ? hel - k.studsVid[s] : 1e9;
       studsplatta(g, Bn.studs[s], sedan >= 0 && sedan < 24 ? 1 - sedan / 24 : 0, sedan, s);
@@ -659,6 +661,12 @@
         // En like: en rosa ring som slår ut från kulan.
         const sl = hel - k.likeVid[n];
         if (sl >= 0 && sl < 22) { g.strokeStyle = `rgba(255,111,181,${1 - sl / 22})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, M.R + 3 + sl * 1.1, 0, Math.PI * 2); g.stroke(); }
+        // Ett nytt varv: kulan dyker upp i toppen med en ljusring och ett nytt varvnummer.
+        const sv = k.varvVid ? hel - k.varvVid[n] : -1;
+        if (sv >= 0 && sv < 40) {
+          g.strokeStyle = `rgba(160,235,255,${1 - sv / 40})`; g.lineWidth = 4; g.beginPath(); g.arc(x, y, M.R + 4 + sv * 0.9, 0, Math.PI * 2); g.stroke();
+          if (sv < 30) { g.font = `900 20px ${FONT}`; utrop(g, 'VARV ' + (k.varv[n] + 1), Math.max(70, Math.min(M.B - 70, x)), y - 32, 20, '#a0ebff', 1 - sv / 30, 1); }
+        }
       }
       // Målgångarna: konfetti vid mållinjen. Vinnaren får en större smäll.
       if (sc.fas === 'lopp') {
@@ -712,6 +720,16 @@
       utrop(g, 'publiken skakade banan', M.B / 2, cy + 64, 28, C.text, t < 0.75 ? 1 : (1 - t) * 4, 1);
     }
     const k = sc.k;
+    // Ett nytt varv: när ledaren lyfts upp till toppen. Sista varvet får ett eget utrop.
+    if (k.antalVarv > 1 && k.ledVarv > 0 && !k.klara) {
+      let forst = Infinity;
+      for (let n = 0; n < k.antal; n++) if (k.varv[n] === k.ledVarv && k.varvVid[n] < forst) forst = k.varvVid[n];
+      const t = (sc.steg - forst) / M.HZ;
+      if (t >= 0 && t < 1.8) {
+        const sista = k.ledVarv + 1 >= k.antalVarv, a = t < 1.3 ? 1 : (1.8 - t) * 2;
+        utrop(g, sista ? 'SISTA VARVET!' : 'VARV ' + (k.ledVarv + 1), M.B / 2, 560, sista ? 72 : 84, sista ? C.skalv : C.guld, a, 1 + 0.3 * Math.max(0, 1 - t * 5), 1.35);
+      }
+    }
     if (k.vinnarSteg && !(k.stangd && k.vinnarSteg >= k.stangd)) {
       const t = (sc.steg - k.vinnarSteg) / M.HZ;
       if (t >= 0 && t < 2) {
@@ -787,7 +805,8 @@
       const rader = [((sc.cupLangd || 1) > 1 ? 'Lopp ' + (sc.heat || 1) + ' av ' + sc.cupLangd + ' · ' : '') + k.antal + (k.antal === 1 ? ' kula' : ' kulor')];
       if (i.turbo) rader.push('Har du en kula? Skriv !turbo en gång');
       if (i.skalv) rader.push('Likes fyller mätaren till ett jordskalv');
-      rubrik(g, i, rader[Math.floor(ms / 3500) % rader.length], tid(sc.steg * M.STEG_MS), k.klara ? 'i mål ' + k.klara + ' av ' + k.antal : '');
+      const varvText = k.antalVarv > 1 ? (k.ledVarv + 1 >= k.antalVarv ? 'sista varvet' : 'varv ' + (k.ledVarv + 1) + ' av ' + k.antalVarv) : '';
+      rubrik(g, i, rader[Math.floor(ms / 3500) % rader.length], tid(sc.steg * M.STEG_MS), k.klara ? 'i mål ' + k.klara + ' av ' + k.antal : varvText);
       topplista(g, sc, skala);
       return;
     }
@@ -1041,21 +1060,23 @@
       + `<li>Den som likar under loppet får en liten fartknuff, och en gåva ger en raketknuff. Ingen behöver skicka gåvor för att vara med.</li>`
       + `<li>Den som har en kula kan skriva <b>!turbo</b> en gång per lopp och får en kraftig knuff.</li>`
       + `<li>Alla likes under loppet, även från dem utan kula, fyller publikens mätare. Full mätare (${M.SKALV_LIKES} likes) ger ett <b>jordskalv</b> som skakar om alla kulor.</li>`
+      + `<li>Ett lopp är flera <b>varv</b> (${i.varv} just nu). Den som går över mållinjen före sista varvet lyfts upp till toppen och kör ett varv till, och för varje varv snurrar kvarnarna fortare.</li>`
       + `<li>En omgång är en <b>cup</b> på flera lopp (${i.lopp} just nu). Kulorna är kvar mellan loppen, och nya kan skriva !med före varje lopp.</li>`
       + `<li>Varje placering ger poäng: ${POANG.join(', ')} och 1 poäng till alla andra som går i mål. Ställningen visas efter varje lopp, och flest poäng efter sista loppet vinner cupen.</li>`
       + `</ol></div></div>`
       + `<div class="property-group"><h4>ANMÄLAN</h4><div id="krBlockAnmalan"><small class="pk-under">Anmälan</small>`
       + `<label>Anmälningstid (sekunder)<input id="krAnmalan" type="number" min="10" max="120" value="${i.anmalan / 1000}"></label>`
+      + `<label>Varv per lopp<input id="krVarv" type="number" min="1" max="${M.MAX_VARV}" value="${i.varv}"></label>`
       + `<label>Lopp i cupen<input id="krLopp" type="number" min="1" max="7" value="${i.lopp}"></label>`
       + `<label>Paus efter cupen (sekunder)<input id="krPaus" type="number" min="5" max="120" value="${i.paus / 1000}"></label>`
       + kryss('krAuto', i.auto, 'Tittarna startar själva')
-      + `<small>En cup på 3 lopp tar ungefär tre minuter. Mellan loppen i cupen startar nästa lopp av sig självt. Påslaget öppnar den första !med anmälan, och en ny cup öppnar av sig själv efter pausen. Avslaget öppnar bara !kulrace från dig eller en moderator.</small></div></div>`
+      + `<small>Ett lopp på 3 varv tar ungefär en minut, och en cup på 3 lopp ungefär fem minuter. Mellan loppen i cupen startar nästa lopp av sig självt. Påslaget öppnar den första !med anmälan, och en ny cup öppnar av sig själv efter pausen. Avslaget öppnar bara !kulrace från dig eller en moderator.</small></div></div>`
       + `<div class="property-group"><h4>KNUFFAR</h4><div id="krBlockKnuffar"><small class="pk-under">Knuffar</small>`
       + kryss('krLikes', i.likes, 'Likes ger en liten fartknuff') + kryss('krGavor', i.gavor, 'Gåvor ger en raketknuff')
       + kryss('krTurbo', i.turbo, '!turbo ger en knuff, en gång per lopp') + kryss('krSkalv', i.skalv, 'Likes fyller mätaren till ett jordskalv')
       + `<small>Gäller bara den som redan har en kula. Alla som skriver !med är med – en gåva är aldrig ett krav.</small></div></div>`
       + `<div class="property-group"><h4>TEXT</h4><label>Rubrik<input id="krRubrik" maxlength="20" value="${esc(i.rubrik)}"></label></div>`
-      + `<div class="property-group"><h4>TESTA</h4><div id="krBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="krTesta">▶ Testa ett lopp</button> <button type="button" id="krStarta">Öppna anmälan</button> <button type="button" id="krNoll">Nollställ</button><small>Testet är en cup på två lopp: 20 testtittare anmäler sig, likar, kör !turbo och skickar en gåva, och publiken fyller mätaren till ett jordskalv. Bara här i studion – i OBS styrs loppet av chatten.</small></div></div>`
+      + `<div class="property-group"><h4>TESTA</h4><div id="krBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="krTesta">▶ Testa ett lopp</button> <button type="button" id="krStarta">Öppna anmälan</button> <button type="button" id="krNoll">Nollställ</button><small>Testet är en cup på två lopp om två varv: 20 testtittare anmäler sig, likar, kör !turbo och skickar en gåva, och publiken fyller mätaren till ett jordskalv. Bara här i studion – i OBS styrs loppet av chatten.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${klamp(w.width, 160, 1080, BAS_BREDD)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
       + `<button class="delete" id="del">Ta bort</button>`;
   };
@@ -1093,6 +1114,7 @@
     const satt = (falt, v) => { w[falt] = v; if (typeof save === 'function') save(); ritaOm(); };
     let el;
     if ((el = q('#krAnmalan'))) el.onchange = e => satt('krAnmalan', klamp(Math.round(+e.target.value), 10, 120, 30));
+    if ((el = q('#krVarv'))) el.onchange = e => satt('krVarv', klamp(Math.round(+e.target.value), 1, M.MAX_VARV, 3));
     if ((el = q('#krLopp'))) el.onchange = e => satt('krLopp', klamp(Math.round(+e.target.value), 1, 7, 3));
     if ((el = q('#krPaus'))) el.onchange = e => satt('krPaus', klamp(Math.round(+e.target.value), 5, 120, 12));
     if ((el = q('#krAuto'))) el.onchange = e => satt('krAuto', !!e.target.checked);

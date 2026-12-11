@@ -19,6 +19,11 @@
 // Händelserna läggs på steget (tidsstämpel − loppets start) + LATENS, så att de nästan alltid kommer fram innan
 // någon källa hunnit räkna förbi steget; kommer en ändå sent spolas den källan tillbaka och räknar om.
 //
+// VARV (David 2026-12-11: "lite längre än 25 sekunder så det blir utmaning"). Ett lopp är flera varv (lopp.varv, 1 om
+// inget anges). En kula som passerar mållinjen före sista varvet lyfts upp till toppen av banan — på en plats som
+// fröet bestämmer — och kör ett varv till. För varje varv ledaren påbörjar snurrar kvarnarna fortare (SNURR_OKNING),
+// så att sista varvet är svårast. Placeringen räknar varv först och sträcka sedan.
+//
 // INGEN KULA FASTNAR. Vakten: en kula som rört sig mindre än VAKT_PX på VAKT_STEG steg (1,5 s) får en knuff uppåt och
 // åt sidan. Har den fått tre knuffar utan att komma längre ner flyttas den till nästa räddningspunkt nedanför sig.
 // Hamnar en kula utanför banan (eller får ett ogiltigt tal) flyttas den också dit. Ett tak (MAX_STEG) avslutar ett lopp
@@ -47,7 +52,9 @@
   const GRIND_STEG = 30;              // grinden i startfållan öppnas efter 0,25 s
   const VAKT_STEG = 180, VAKT_PX = 6; // 1,5 s, 6 enheter
   const FRAMSTEG_STEG = 10 * HZ;       // andra vakten: ingen framgång nedåt på 10 s (en kula som slås fram och tillbaka)
-  const MAX_STEG = 150 * HZ;          // tak: 150 s
+  const MAX_STEG = 300 * HZ;          // tak: 300 s (fem varv ryms med marginal)
+  const MAX_VARV = 5, SNURR_OKNING = 0.22; // kvarnarna snurrar 22 % fortare för varje varv ledaren påbörjat
+  const HISS_Y = 132;                 // där en kula som kört ett varv släpps ner igen: fållans höjd, grinden är borta
   const EFTER_VINNARE_STEG = 20 * HZ; // loppet stängs 20 s efter vinnaren; de som är kvar placeras efter hur långt de kommit
   const LATENS_STEG = 60;             // händelser läggs 0,5 s efter sin tidsstämpel
   const SPAR_VAR = 120;               // sparpunkt varje sekund
@@ -169,7 +176,8 @@
       ax: new Float64Array(antal), ay: new Float64Array(antal), as: new Int32Array(antal), knuffar: new Int32Array(antal), knuffY: new Float64Array(antal), bast: new Float64Array(antal), bastSteg: new Int32Array(antal),
       likeVid: new Int32Array(antal).fill(-1e9), raketVid: new Int32Array(antal).fill(-1e9), raketTill: new Int32Array(antal),
       studsVid: new Int32Array(BANA.studs.length).fill(-1e9),
-      snurrFas: snurrFaser(f),
+      snurrFas: snurrFaser(f), snurrAng: Float64Array.from(snurrFaser(f)),
+      antalVarv: Math.max(1, Math.min(MAX_VARV, Math.floor(Number(lopp && lopp.varv) || 1))), varv: new Int32Array(antal), varvVid: new Int32Array(antal).fill(-1e9), ledVarv: 0,
       turboTill: new Int32Array(antal), turboVid: new Int32Array(antal).fill(-1),
       skalv: !(lopp && lopp.skalv === false), matare: 0, skalvVid: -1e9, skalvLista: [],
       raknat: { knuffar: 0, raddningar: 0, tak: 0 }, vinnarSteg: 0, stangd: 0, stang: !(lopp && lopp.stang === false),
@@ -181,15 +189,15 @@
     spara(k);
     return k;
   }
-  const FALT = ['x', 'y', 'vx', 'vy', 'vinkel', 'klar', 'malSteg', 'ax', 'ay', 'as', 'knuffar', 'knuffY', 'bast', 'bastSteg', 'likeVid', 'raketVid', 'raketTill', 'studsVid', 'turboTill', 'turboVid'];
+  const FALT = ['x', 'y', 'vx', 'vy', 'vinkel', 'klar', 'malSteg', 'ax', 'ay', 'as', 'knuffar', 'knuffY', 'bast', 'bastSteg', 'likeVid', 'raketVid', 'raketTill', 'studsVid', 'turboTill', 'turboVid', 'snurrAng', 'varv', 'varvVid'];
   function spara(k) {
-    const p = { steg: k.steg, klara: k.klara, slut: k.slut, rng: k.rng, vinnarSteg: k.vinnarSteg, stangd: k.stangd, raknat: Object.assign({}, k.raknat), matare: k.matare, skalvVid: k.skalvVid, skalvLista: k.skalvLista.slice() };
+    const p = { steg: k.steg, klara: k.klara, slut: k.slut, rng: k.rng, vinnarSteg: k.vinnarSteg, stangd: k.stangd, raknat: Object.assign({}, k.raknat), ledVarv: k.ledVarv, matare: k.matare, skalvVid: k.skalvVid, skalvLista: k.skalvLista.slice() };
     for (const n of FALT) p[n] = k[n].slice();
     k.sparpunkter.push(p);
   }
   function aterstall(k, p) {
     k.steg = p.steg; k.klara = p.klara; k.slut = p.slut; k.rng = p.rng; k.vinnarSteg = p.vinnarSteg; k.stangd = p.stangd; k.raknat = Object.assign({}, p.raknat);
-    k.matare = p.matare; k.skalvVid = p.skalvVid; k.skalvLista = p.skalvLista.slice();
+    k.ledVarv = p.ledVarv; k.matare = p.matare; k.skalvVid = p.skalvVid; k.skalvLista = p.skalvLista.slice();
     for (const n of FALT) k[n].set(p[n]);
   }
   // En händelse i körningens lista, sorterad på steg (stabil: lika steg behåller ankomstordningen).
@@ -225,6 +233,8 @@
   // kvarnen i exakt samma läge varje lopp och slungades samma väg (uppmätt: samma vinnartid i nio lopp av tio).
   function snurrFaser(f) { const r = slump((f ^ 0x5bd1e995) >>> 0); return BANA.snurror.map(() => r() * Math.PI * 2); }
   function snurrVinkel(sn, steg, fas) { return (fas || 0) + sn[3] * steg * DT; }
+  // Snurrornas fart just nu: grundfarten, ökad för varje varv ledaren påbörjat.
+  const snurrFart = (k, n) => BANA.snurror[n][3] * (1 + SNURR_OKNING * (k ? k.ledVarv : 0));
   // Kollision mot en kapsel (sträcka med tjocklek T). vsx/vsy är ytans fart i kontaktpunkten (snurror).
   function motStracka(k, i, x1, y1, x2, y2, e, vsx, vsy) {
     const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
@@ -347,8 +357,8 @@
         if (grind) motStracka(k, i, BANA.grind[0], BANA.grind[1], BANA.grind[2], BANA.grind[3], 0.1, 0, 0);
         for (let s = 0; s < BANA.studs.length; s++) { const b = BANA.studs[s]; if (motCirkel(k, i, b[0], b[1], b[2], 560)) k.studsVid[s] = k.steg; }
         for (const p of BANA.piggar) motCirkel(k, i, p[0], p[1], p[2], 0);
-        for (const sn of BANA.snurror) {
-          const v = snurrVinkel(sn, k.steg, k.snurrFas[BANA.snurror.indexOf(sn)]);
+        for (let sni = 0; sni < BANA.snurror.length; sni++) {
+          const sn = BANA.snurror[sni], v = k.snurrAng[sni], fart = snurrFart(k, sni);
           for (let a = 0; a < sn[4] / 2; a++) {
             const vk = v + a * Math.PI / (sn[4] / 2), c = Math.cos(vk) * sn[2], s = Math.sin(vk) * sn[2];
             const x1 = sn[0] - c, y1 = sn[1] - s, x2 = sn[0] + c, y2 = sn[1] + s;
@@ -357,7 +367,7 @@
             let u = ((k.x[i] - x1) * dx + (k.y[i] - y1) * dy) / (dx * dx + dy * dy);
             u = u < 0 ? 0 : u > 1 ? 1 : u;
             const px = x1 + u * dx - sn[0], py = y1 + u * dy - sn[1];
-            motStracka(k, i, x1, y1, x2, y2, 0.45, -sn[3] * py, sn[3] * px);
+            motStracka(k, i, x1, y1, x2, y2, 0.45, -fart * py, fart * px);
           }
         }
       }
@@ -384,7 +394,16 @@
       k.vinkel[i] += k.vx[i] * DT / R;
       if (!(Number.isFinite(k.x[i]) && Number.isFinite(k.y[i]) && Number.isFinite(k.vx[i]) && Number.isFinite(k.vy[i]))
         || k.x[i] < 0 || k.x[i] > B || k.y[i] < 60 && k.steg > GRIND_STEG * 4 || k.y[i] > H) { radda(k, i, r); continue; }
-      if (k.x[i] < BANA.mal.x && k.y[i] > BANA.mal.yMin) { iMal(k, i); continue; }
+      if (k.x[i] < BANA.mal.x && k.y[i] > BANA.mal.yMin) {
+        if (k.varv[i] + 1 >= k.antalVarv) { iMal(k, i); continue; }
+        // Ett varv till: upp till toppen, på en plats ur fröet, och vakterna börjar om.
+        k.varv[i]++; k.varvVid[i] = k.steg;
+        if (k.varv[i] > k.ledVarv) k.ledVarv = k.varv[i];
+        k.x[i] = 90 + r() * (B - 180); k.y[i] = HISS_Y; k.vx[i] = (r() - 0.5) * 80; k.vy[i] = 0;
+        k.ax[i] = k.x[i]; k.ay[i] = k.y[i]; k.as[i] = k.steg; k.knuffar[i] = 0; k.knuffY[i] = k.y[i];
+        k.bast[i] = framsteg(k, i); k.bastSteg[i] = k.steg;
+        continue;
+      }
       // Andra vakten: en kula som rör sig men aldrig kommer längre (en kvarn som slår den tillbaka gång på gång).
       const fs = framsteg(k, i);
       if (fs > k.bast[i] + 20) { k.bast[i] = fs; k.bastSteg[i] = k.steg; }
@@ -399,6 +418,7 @@
       }
     }
     k.rng = r.lage();
+    for (let sni = 0; sni < BANA.snurror.length; sni++) k.snurrAng[sni] += snurrFart(k, sni) * DT;
     k.steg++;
     // Stängningen: 20 s efter vinnaren placeras de som är kvar efter hur långt de kommit, så att ett lopp med många
     // kulor inte drar ut. Taket gör samma sak om ingen alls gått i mål — provet kräver att det aldrig händer.
@@ -417,8 +437,9 @@
   }
   // Hur långt ner på banan en kula kommit. Banan går nedåt hela vägen; på upploppet räknas också sträckan mot målet.
   function framsteg(k, i) {
-    if (k.y[i] > BANA.mal.yMin - 40) return 2000 + (BANA.B - k.x[i]);
-    return k.y[i];
+    const varv = k.varv ? k.varv[i] * 10000 : 0;
+    if (k.y[i] > BANA.mal.yMin - 40) return varv + 2000 + (BANA.B - k.x[i]);
+    return varv + k.y[i];
   }
   function placeringar(k) {
     const idx = Array.from({ length: k.antal }, (_, i) => i);
@@ -446,7 +467,7 @@
     BANA, B, H, R, HZ, DT, STEG_MS, MAX_KULOR, MAX_STEG, EFTER_VINNARE_STEG, GRIND_STEG, LATENS_STEG, VAKT_STEG, VAKT_PX, RAKET_STEG,
     TURBO_STEG, SKALV_LIKES, SKALV_VILA, SKALV_STEG,
     fro, slump, tolka, nycklar, chattText, startplatser, skapaKorning, stega, laggTill, placeringar, malordning, framsteg,
-    korHelt, loppFro, platsFro, stegFor, PER_RAD, RADER, snurrVinkel, snurrFaser,
+    korHelt, loppFro, platsFro, stegFor, PER_RAD, RADER, snurrVinkel, snurrFaser, snurrFart, MAX_VARV, SNURR_OKNING, HISS_Y,
   });
   root.VyraKulraceModell = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
