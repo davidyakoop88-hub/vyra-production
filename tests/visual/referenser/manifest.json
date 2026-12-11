@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 271,
  "senaste": {
-  "motiv": "Dragkamp utan tid: forhandsbildens klocka visar 0:40 till x3 i stallet for nedrakningen",
-  "nycklar": 1,
-  "filter": "dragkamp",
-  "tid": "2026-12-11T13:38:18.828Z"
+  "motiv": "Quiz i tre rundor: rubriken visar RUNDA 1 · FRÅGA 1 / 5 i stallet for FRÅGA 1 / 3",
+  "nycklar": 3,
+  "filter": "quiz",
+  "tid": "2026-12-11T14:21:49.336Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
