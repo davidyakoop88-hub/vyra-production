@@ -13,6 +13,10 @@
 // val (väntetid, väntan på napp, likes, gåvor, sjön öppen) blir händelser med den tid de ändrades, så att en källa som
 // laddar om räknar fram samma kväll som en som stått på hela tiden. Kvällens frö och nollställningen ligger i widgeten.
 //
+// LÄNGRE KVÄLL (David 2026-12-11): fisketävlingar, fiskealbumet, storfisken och kvällens fisk. Reglerna ligger i
+// fiska-modell.js; här ritas tävlingens ställning i topplistans hörn, dess vinnarkort, albumets "Ny art 7/24" vid
+// flöten, storfiskens skugga i sjön och dragmätaren på bryggan, och kvällens fisk i raden under rubriken.
+//
 // RITNINGEN. En canvas per widget, en gemensam bildruteslinga. Himlen, trädraden och stugan ritas en gång till en egen
 // bild per storlek; vattnet, flötena och texten varje bildruta. Slingan ritar inte när sidan eller OBS-källan är dold,
 // och den står still helt när ingen fiskewidget finns. DOM:en skrivs aldrig om när chatten fiskar.
@@ -58,6 +62,9 @@
       nappMax: Math.round(klamp(w && w.fsNappMax, nappMin + 1, 30, Math.max(nappMin + 1, 8))) * 1000,
       likes: !(w && w.fsLikes === false),
       gavor: !(w && w.fsGavor === false),
+      tavling: [0, 3, 5, 10].includes(Number(w && w.fsTavling)) ? Number(w.fsTavling) * 60000 : 300000,
+      stor: !(w && w.fsStor === false),
+      kvallens: !(w && w.fsKvallens === false),
       oppen: !(w && w.fsOppen === false),
       fro: String(w && w.fsFro != null && w.fsFro !== '' ? w.fsFro : 'kväll-1').slice(0, 40),
       nollAt: Math.max(0, Number(w && w.fsNollAt) || 0),
@@ -65,7 +72,7 @@
       oppenAt: Math.max(0, Number(w && w.fsOppenAt) || 0),
     };
   };
-  const modellInst = i => M.rensaInst({ vila: i.vila, nappMin: i.nappMin, nappMax: i.nappMax, likes: i.likes, gavor: i.gavor });
+  const modellInst = i => M.rensaInst({ vila: i.vila, nappMin: i.nappMin, nappMax: i.nappMax, likes: i.likes, gavor: i.gavor, tavling: i.tavling, stor: i.stor, kvallens: i.kvallens });
 
   // ---------- kvällen per widget ----------
   // { nyckel: frö|nollställning, kv: kvällen, folk: Map(u -> { namn, bild }), alias: Map('u:handtag' -> 'id:…'),
@@ -96,7 +103,7 @@
   // Panelens val in i kvällen som händelser på den tid de ändrades. Alla källor har samma widgetfält, så alla lägger in
   // samma händelse.
   function synka(w, st, i) {
-    const sig = [i.vila, i.nappMin, i.nappMax, i.likes, i.gavor, i.instAt, i.oppen, i.oppenAt].join('|');
+    const sig = [i.vila, i.nappMin, i.nappMax, i.likes, i.gavor, i.tavling, i.stor, i.kvallens, i.instAt, i.oppen, i.oppenAt].join('|');
     if (st.sig === sig) return;
     st.sig = sig;
     const kv = st.kv, mi = modellInst(i), golv = Math.max(1, kv.nollAt);
@@ -191,8 +198,21 @@
   const blanda = (f, m, t) => { const a = hex(f), b = hex(m); return '#' + a.map((x, i) => Math.round(x + (b[i] - x) * t).toString(16).padStart(2, '0')).join(''); };
   const nyDuk = (b, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, b); c.height = Math.max(1, h); return c; };
   function rundRekt(g, x, y, b, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + b, y, r); g.closePath(); }
+  // SÄNDNINGENS SPRÅK (vyra-sprak-sandning.js). Duken översätter varje fillText som hel sträng, men en text som
+  // kortas med … eller bryts på rader här hade då bara blivit svenska bitar. Texten översätts därför FÖRE
+  // mätningen, och kortningen och radbrytningen sker på engelskan. Fångsternas namn har en egen engelsk lista
+  // (NAMN_EN): i den gemensamma ordlistan hade "Lake" eller "Lax" översatts också i en tittares namn.
+  function sandning() { try { const S = window.VyraSandningSprak; return S && typeof S.t === 'function' ? S : null; } catch (_) { return null; } }
+  const tr = text => { const S = sandning(); return S ? S.t(text) : text; };
+  const NAMN_EN = {
+    abborre: 'Perch', mort: 'Roach', braxen: 'Bream', gadda: 'Pike', sarv: 'Rudd', gars: 'Ruffe', loja: 'Bleak',
+    stovel: 'Old boot', gos: 'Zander', sik: 'Whitefish', lake: 'Burbot', id: 'Ide', al: 'Eel', glasogon: "Bertil's glasses",
+    cykel: 'Rusty bike', lax: 'Salmon', oring: 'Trout', roding: 'Char', sutare: 'Tench', kraftbur: 'Full crayfish trap',
+    mal: 'Giant catfish', stor: 'Sturgeon', gaddkung: 'The Pike King', odjur: 'The Storsjö Monster'
+  };
+  const fnamn = f => { const S = sandning(); return S && S.current && S.current() === 'en' && NAMN_EN[f.id] ? NAMN_EN[f.id] : f.namn; };
   function passa(g, text, max) {
-    text = String(text);
+    text = tr(String(text));
     if (g.measureText(text).width <= max) return text;
     const t = Array.from(text);
     while (t.length > 1 && g.measureText(t.join('') + '…').width > max) t.pop();
@@ -200,7 +220,7 @@
   }
   // Radbrytning på ord, högst `rader` rader; sista raden kortas med … om texten inte ryms.
   function bryt(g, text, max, rader) {
-    const ord = String(text).split(/\s+/), ut = [];
+    const ord = tr(String(text)).split(/\s+/), ut = [];
     let rad = '';
     for (let n = 0; n < ord.length; n++) {
       const prov = rad ? rad + ' ' + ord[n] : ord[n];
@@ -596,8 +616,16 @@
     } else if (l.fas === 'napp') rader.push([del('Napp!', 800, C.text)]);
     else if (l.fas === 'upp') {
       // Avslöjandet: först sällsyntheten i sitt eget ord medan fångsten visas stor, sedan fångsten och vikten.
-      if (nu - c.upp < AVSLOJ_MS) rader.push([del(SORD[c.sall] + (c.sall ? '!' : ''), 800, SF[c.sall])]);
-      else rader.push(...fangstRader(g, M.FANGST[c.f].namn, M.viktText(c.vikt), SF[c.sall]));
+      if (nu - c.upp < AVSLOJ_MS) {
+        const ord = del(SORD[c.sall] + (c.sall ? '!' : ''), 800, SF[c.sall]);
+        rader.push(c.x2 ? [ord, del(' ×2', 800, C.guld)] : [ord]);
+        // Albumet: en art man inte haft förut märks medan fångsten visas stor.
+        // Den allra första fångsten är alltid ny: märkningen börjar med den andra arten, där den betyder något.
+        if (M.nyArt(sc.kv, c)) { const n = M.albumEfter(sc.kv, c); if (n >= 2) rader.push([del('Ny art ' + n + '/' + M.FANGSTER.length, 700, C.guld)]); }
+      } else {
+        rader.push(...fangstRader(g, fnamn(M.FANGST[c.f]), M.viktText(c.vikt), SF[c.sall]));
+        if (c.x2 && rader.length < ETIKETT_RADER) rader.push([del('dubbla poäng', 700, C.guld)]);
+      }
     } else if (c.bete) rader.push([del('guldbete', 700, C.guld)]);
     return rader;
   }
@@ -659,12 +687,19 @@
   }
 
   // ---------- rubriken, raden under och topplistan ----------
-  function regler(i, kv) {
+  const kfText = (kv, nu) => 'Kvällens fisk: ' + fnamn(M.FANGST[M.kvallensFisk(kv.fro, nu)]) + ' ger dubbla poäng';
+  function regler(i, kv, nu) {
     if (!kv.s.oppen) return ['Sjön är stängd just nu', 'Streamern öppnar sjön med !fiskestart'];
+    const mi = kv.s.inst, kf = mi.kvallens ? kfText(kv, nu) : null;
     const r = ['Skriv !fiska i chatten för att kasta'];
+    if (kf) r.push(kf);
+    if (mi.tavling) r.push(M.tavlingNu(kv, nu) ? 'Tävling pågår – flest poäng vinner' : 'Nästa !fiska startar en tävling');
     if (i.likes) r.push('Likes fyller sjöns bettmätare');
     if (i.gavor) r.push('En gåva ger guldbete till nästa kast');
-    r.push('Gåvor behövs aldrig för att fiska', '!fångst visar din samling', 'Ett kast var ' + Math.round(kv.s.inst.vila / 1000) + ':e sekund per person');
+    r.push('Gåvor behövs aldrig för att fiska');
+    if (kf) r.push(kf);
+    if (mi.stor && mi.likes) r.push('Storfisken: tappa tillsammans när den nappar');
+    r.push('!album visar dina arter av ' + M.FANGSTER.length, 'Ett kast var ' + Math.round(mi.vila / 1000) + ':e sekund per person');
     return r;
   }
   function medText(g, m, folk) {
@@ -672,6 +707,7 @@
     if (m.typ === 'oppen') return 'Sjön är öppen – skriv !fiska';
     if (m.typ === 'stangd') return 'Sjön är stängd';
     if (m.typ === 'full') return 'Sjön är full – vänta en stund';
+    if (m.typ === 'album') return passa(g, folkNamn(folk, m.u), 110) + (m.x === 'alla' ? ' har hela albumet!' : ' har alla ' + PLURAL[m.x][1] + '!');
     return '';
   }
   const BYTE_MS = 170;   // en rad tonar ut på 170 ms och nästa in på 170 ms: kort, och aldrig två rader på varandra
@@ -684,10 +720,13 @@
     g.font = `600 16px ${FONT}`;
     const m = M.meddelandeVid(kv, nu);
     let text, alfa = 1, farg = '#dfe7ee';
+    const st = M.storNu(kv, nu), kfDel = nu - Math.floor(nu / M.KF_MS) * M.KF_MS;
     if (legend && legend.fore) { text = 'Något stort nappar!'; farg = C.guld; alfa = Math.min(1, (nu - legend.c.napp) / BYTE_MS); }
-    else if (m) { text = medText(g, m, sc.folk); farg = m.typ === 'bete' ? C.guld : C.text; alfa = Math.min(1, (nu - m.start) / BYTE_MS, (m.start + M.MED_MS - nu) / BYTE_MS); }
+    else if (st) { text = nu < st.at ? 'Storfisken nappar!' : 'Storfisken! Tappa på skärmen – alla drar'; farg = C.guld; alfa = Math.min(1, (nu - st.at + M.STOR_UPPTAKT) / BYTE_MS); }
+    else if (m) { text = medText(g, m, sc.folk); farg = m.typ === 'bete' || m.typ === 'album' ? C.guld : C.text; alfa = Math.min(1, (nu - m.start) / BYTE_MS, (m.start + M.MED_MS - nu) / BYTE_MS); }
+    else if (kv.s.inst.kvallens && kv.s.oppen && kfDel < 8000) { text = 'Ny kvällens fisk: ' + fnamn(M.FANGST[M.kvallensFisk(kv.fro, nu)]) + ' ×2'; farg = C.guld; alfa = Math.min(1, kfDel / BYTE_MS, (8000 - kfDel) / BYTE_MS); }
     else {
-      const r = regler(i, kv), steg = 6000, n = Math.floor(nu / steg), del = nu - n * steg;
+      const r = regler(i, kv, nu), steg = 6000, n = Math.floor(nu / steg), del = nu - n * steg;
       text = r[n % r.length]; alfa = Math.min(1, del / BYTE_MS, (steg - del) / BYTE_MS);
     }
     if (alfa <= 0.01) return;
@@ -697,10 +736,15 @@
     g.globalAlpha = bas;
   }
   const TOPP_X = 230;
+  const klockText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function ritaTopp(g, sc, nu) {
-    const lista = sc.topp || M.topp(sc.kv, nu, 3), h = B - 20;
+    // Under en tävling står tävlingens ställning här, med tiden kvar; annars kvällens topp.
+    const tv = sc.topp ? null : M.tavlingNu(sc.kv, nu);
+    const lista = sc.topp || (tv ? M.tavlingTopp(sc.kv, tv, nu, 3) : M.topp(sc.kv, nu, 3)), h = B - 20;
     g.textBaseline = 'alphabetic';
-    g.textAlign = 'right'; g.fillStyle = '#a9b9c7'; g.font = `700 16px ${FONT}`; g.fillText('Kvällens topp', h, 30);
+    g.textAlign = 'right'; g.font = `700 16px ${FONT}`;
+    if (tv) { g.fillStyle = C.guld; g.fillText('Tävling ' + tv.nr + ' · ' + klockText(tv.slut - nu), h, 30); }
+    else { g.fillStyle = '#a9b9c7'; g.fillText('Kvällens topp', h, 30); }
     if (!lista.length) { g.fillStyle = 'rgba(196,208,219,0.8)'; g.font = `600 16px ${FONT}`; g.fillText('Ingen fångst än', h, 54); return; }
     const medaljer = ['#ffc94a', '#d5dde4', '#d39a6a'];
     lista.forEach((x, n) => {
@@ -741,6 +785,8 @@
       if (!ko) { g.font = `700 16px ${FONT}`; g.fillStyle = '#dfe7ee'; g.textAlign = 'center'; g.fillText(sc.kv.s.oppen ? 'Skriv !fiska i chatten' : 'Sjön är stängd', B / 2, y); }
       return;
     }
+    const st = M.storNu(kv, nu);
+    if (st) { ritaStorMatare(g, st, nu, t, x, y); return; }
     const bett = M.bettVid(kv, nu), { puls } = likePuls(kv, nu);
     g.font = `700 16px ${FONT}`; g.fillStyle = '#e6edf2'; g.textAlign = 'left';
     const etikett = 'Bett i sjön';
@@ -776,6 +822,42 @@
     g.textAlign = 'right'; g.font = `800 18px ${FONT}`; g.fillStyle = bett > 0.005 ? C.bett : '#9fb0bf';
     g.fillText(Math.round(bett * 100) + ' %', 0, 0);
     g.restore();
+  }
+
+  // Storfiskens dragmätare: ersätter bettmätaren medan storfisken drar. Likes fyller den mot målet; tiden står till höger.
+  function ritaStorMatare(g, st, nu, t, x, y) {
+    const drag = Math.min(st.mal, st.drag), andel = drag / st.mal;
+    g.font = `800 16px ${FONT}`; g.fillStyle = C.guld; g.textAlign = 'left';
+    const etikett = 'Storfisken';
+    g.fillText(etikett, x, y); x += g.measureText(etikett).width + 12;
+    g.font = `800 18px ${FONT}`;
+    const tid = nu < st.at ? '' : Math.max(0, Math.ceil((st.slut - nu) / 1000)) + ' s';
+    const pb = g.measureText('30 s').width, bx0 = x, bx1 = B - 18 - pb - 10, bh = 14;
+    g.fillStyle = 'rgba(255,255,255,0.10)'; rundRekt(g, bx0, y - bh / 2, bx1 - bx0, bh, bh / 2); g.fill();
+    g.strokeStyle = rgba(C.guld, 0.5); g.lineWidth = 1; rundRekt(g, bx0 + 0.5, y - bh / 2 + 0.5, bx1 - bx0 - 1, bh - 1, bh / 2); g.stroke();
+    const fb = (bx1 - bx0) * andel;
+    if (fb > 0.5) {
+      const fyll = g.createLinearGradient(bx0, 0, bx0 + fb, 0);
+      fyll.addColorStop(0, '#d9932c'); fyll.addColorStop(1, C.guld);
+      g.fillStyle = fyll; rundRekt(g, bx0, y - bh / 2, Math.max(bh, fb), bh, bh / 2); g.fill();
+    }
+    g.textAlign = 'center'; g.font = `800 16px ${FONT}`; g.fillStyle = C.text;
+    g.fillText(nu < st.at ? 'Den nappar…' : drag + ' / ' + st.mal, (bx0 + bx1) / 2, y - 18);
+    g.textAlign = 'right'; g.font = `800 18px ${FONT}`; g.fillStyle = C.guld; g.fillText(tid, B - 18, y);
+  }
+  // Storfiskens skugga: en stor mörk fisk som cirklar under ytan mitt i sjön, närmare ytan ju mer chatten dragit.
+  function ritaStorfisk(g, st, nu, t) {
+    const in_ = Math.min(1, (nu - st.at + M.STOR_UPPTAKT) / M.STOR_UPPTAKT), andel = Math.min(1, st.drag / st.mal);
+    const cx = B / 2, cy = 300, v = t * 0.9, rx = 70 - 30 * andel, ry = 22 - 8 * andel;
+    const fx = cx + Math.cos(v) * rx, fy = cy + Math.sin(v) * ry;
+    g.save();
+    g.globalAlpha = in_ * (0.35 + 0.35 * andel);
+    g.translate(fx, fy); g.rotate(v + Math.PI / 2); g.scale(Math.sin(v) < 0 ? -1 : 1, 1);
+    g.fillStyle = '#03080d';
+    g.beginPath(); g.ellipse(0, 0, 46 + 14 * andel, 13 + 4 * andel, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(-44 - 14 * andel, 0); g.lineTo(-66 - 16 * andel, -12); g.lineTo(-66 - 16 * andel, 12); g.closePath(); g.fill();
+    g.restore();
+    for (let n = 0; n < 3; n++) ring(g, cx, cy, ((nu - st.at + M.STOR_UPPTAKT) + n * 700) % 2100, 2100, 90, '#e6eef5', 1.6);
   }
 
   // ---------- inbjudan när sjön är tom ----------
@@ -886,6 +968,8 @@
     const in_ = ut3(alder / 450), ut_ = Math.max(0, Math.min(1, kvar / 300));
     g.save(); g.globalAlpha = Math.max(0, Math.min(in_, ut_));
     if (k.typ === 'samling') { ritaSamling(g, sc, k.f, in_, ut_, skala); g.restore(); return; }
+    if (k.typ === 'tavling') { ritaTavlingKort(g, sc, k.tv, in_, ut_, skala); g.restore(); return; }
+    if (k.typ === 'stor') { ritaStorKort(g, sc, k.st, in_, ut_, alder); g.restore(); return; }
     const c = k.c, f = M.FANGST[c.f];
     if (k.typ === 'sallsynt') {
       const { x, b, h } = HIMMEL, y = HIMMEL.y - 4 * (1 - in_) + 4 * (1 - ut_);
@@ -895,7 +979,7 @@
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       g.fillStyle = SF[2]; g.font = `800 16px ${FONT}`; g.fillText('SÄLLSYNT FÅNGST', tx, y + 28);
       g.textAlign = 'right'; g.fillText('+' + c.poang + ' p', x + b - 16, y + 28);
-      g.textAlign = 'left'; g.fillStyle = C.text; g.font = `900 26px ${FONT}`; g.fillText(passa(g, f.namn, b - 148), tx, y + 60);
+      g.textAlign = 'left'; g.fillStyle = C.text; g.font = `900 26px ${FONT}`; g.fillText(passa(g, fnamn(f), b - 148), tx, y + 60);
       huvud(g, c.u, folk, tx + 10, y + 88, 10, skala, SF[2]);
       g.textBaseline = 'middle';
       g.font = `600 16px ${FONT}`; const vikt = ' · ' + M.viktText(c.vikt), vb = g.measureText(vikt).width;
@@ -925,7 +1009,7 @@
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       g.fillStyle = C.guld; g.font = `900 18px ${FONT}`; g.fillText('LEGENDARISK FÅNGST', B / 2, y + 32);
       ritaFangst(g, f, B / 2, y + 80 + 3 * Math.sin(alder / 520), 176, 62);   // den simmar: guppar sakta i ytan
-      g.fillStyle = C.text; g.font = `900 30px ${FONT}`; g.fillText(passa(g, f.namn, b - 36), B / 2, y + 146);
+      g.fillStyle = C.text; g.font = `900 30px ${FONT}`; g.fillText(passa(g, fnamn(f), b - 36), B / 2, y + 146);
       g.fillStyle = '#f2dfae'; g.font = `700 17px ${FONT}`; g.fillText(M.viktText(c.vikt) + ' · ' + c.poang + ' poäng', B / 2, y + 170);
       g.font = `700 17px ${FONT}`;
       const namn = passa(g, folkNamn(folk, c.u), b - 90), nb = g.measureText(namn).width, x0 = B / 2 - (nb + 30) / 2;
@@ -933,6 +1017,42 @@
       g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = C.text; g.fillText(namn, x0 + 30, y + 194);
     }
     g.restore();
+  }
+  // Tävlingens slutsignal: vinnaren stort med bild och poäng, tvåan och trean under, i himlen över rubriken och toppen.
+  function ritaTavlingKort(g, sc, tv, in_, ut_, skala) {
+    const folk = sc.folk, { x, b, h } = HIMMEL, y = HIMMEL.y - 4 * (1 - in_) + 4 * (1 - ut_);
+    const lista = M.tavlingTopp(sc.kv, tv, tv.slut, 3);
+    kortRam(g, x, y, b, h, C.guld, 2);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = C.guld; g.font = `800 16px ${FONT}`; g.fillText('TÄVLING ' + tv.nr + ' · SLUTSIGNAL', x + 16, y + 28);
+    if (!lista.length) {
+      g.fillStyle = C.text; g.font = `900 22px ${FONT}`; g.fillText(passa(g, 'Ingen hann få upp något', b - 32), x + 16, y + 64);
+      g.fillStyle = C.dampad; g.font = `600 16px ${FONT}`; g.fillText(passa(g, 'Nästa tävling börjar med nästa !fiska', b - 32), x + 16, y + 94);
+      return;
+    }
+    const v = lista[0];
+    g.font = `800 20px ${FONT}`; const pt = v.p + ' p', pb = g.measureText(pt).width;
+    g.textAlign = 'right'; g.fillStyle = C.guld; g.fillText(pt, x + b - 16, y + 66);
+    huvud(g, v.u, folk, x + 32, y + 59, 16, skala, C.guld);
+    g.textAlign = 'left'; g.fillStyle = C.text; g.font = `900 24px ${FONT}`;
+    g.fillText(passa(g, folkNamn(folk, v.u), b - 72 - pb - 14), x + 56, y + 67);
+    g.font = `600 16px ${FONT}`; g.fillStyle = C.dampad;
+    const resten = lista.slice(1).map((x_, n) => (n + 2) + '. ' + passa(g, folkNamn(folk, x_.u), 110) + ' ' + x_.p + ' p').join('  ·  ');
+    g.fillText(passa(g, resten || 'Nästa tävling börjar med nästa !fiska', b - 32), x + 16, y + 98);
+  }
+  // Storfisken: uppe (alla som tappade får bonusen) eller sliten.
+  function ritaStorKort(g, sc, st, in_, ut_, alder) {
+    const { x, b, h } = HIMMEL, y = HIMMEL.y - 4 * (1 - in_) + 4 * (1 - ut_), uppe = !!st.klar;
+    const farg = uppe ? C.guld : '#ff8f73', n = Object.keys(st.hjalp).length;
+    kortRam(g, x, y, b, h, farg, 2);
+    ritaFangst(g, M.FANGST.mal, x + 66, y + 60 + 2 * Math.sin(alder / 420), 104, 40);
+    const tx = x + 132;
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = farg; g.font = `800 16px ${FONT}`; g.fillText(uppe ? 'STORFISKEN ÄR UPPE!' : 'STORFISKEN SLET SIG', tx, y + 28);
+    g.fillStyle = C.text; g.font = `900 24px ${FONT}`;
+    g.fillText(passa(g, uppe ? '+' + M.STOR_BONUS + ' p var' : 'Så nära!', b - 148), tx, y + 62);
+    g.fillStyle = C.dampad; g.font = `600 16px ${FONT}`;
+    g.fillText(passa(g, uppe ? 'till ' + (n === 1 ? 'den som tappade' : 'alla ' + n + ' som tappade') : 'Chatten drog ' + Math.min(st.drag, st.mal) + ' av ' + st.mal, b - 148), tx, y + 90);
   }
   // !fångst: tittarens samling — namn, poäng och plats, en liten fångst per sällsynthet med antalet bredvid, och den
   // bästa fångsten. Till vänster i himlen, så att kvällens topp syns bredvid.
@@ -944,7 +1064,7 @@
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = C.text; g.font = `800 18px ${FONT}`; g.fillText(passa(g, folkNamn(folk, x_.u), b - 62), x + 48, y + 32);
     g.fillStyle = C.dampad; g.font = `600 16px ${FONT}`;
-    if (!x_.antal) { g.fillText('Ingen fångst än', x + 14, y + 64); g.fillStyle = C.text; g.fillText(passa(g, 'Skriv !fiska för att kasta', b - 28), x + 14, y + 92); return; }
+    if (!x_.antal) { g.fillText(passa(g, x_.p ? x_.p + ' p från storfisken' : 'Ingen fångst än', b - 28), x + 14, y + 64); g.fillStyle = C.text; g.fillText(passa(g, 'Skriv !fiska för att kasta', b - 28), x + 14, y + 92); return; }
     g.fillText(passa(g, x_.p + ' p · ' + ordning(x_.plats) + ' ikväll', b - 28), x + 14, y + 56);
     // En fångst per sällsynthet: den största av den sorten som tittaren fått, med antalet i sällsynthetens färg.
     const egna = sc.kv.s.kast.filter(c => c.u === x_.u && c.upp <= x_.at);
@@ -968,11 +1088,15 @@
       g.textBaseline = 'alphabetic';
       xx += ruta + 4 + textB[i] + 8;
     });
+    // Albumet till höger på sista raden, bästa fångsten till vänster om det.
+    g.font = `700 16px ${FONT}`; g.fillStyle = C.guld; g.textAlign = 'right';
+    const album = (x_.album || 0) + '/' + M.FANGSTER.length + ' arter', ab = g.measureText(album).width;
+    g.fillText(album, x + b - 14, y + 114); g.textAlign = 'left';
     const f = x_.bast && M.FANGST[x_.bast.f];
     if (f) {
       g.fillStyle = C.dampad; g.font = `600 16px ${FONT}`; g.fillText('Bäst:', x + 14, y + 114);
       const bb = g.measureText('Bäst: ').width;
-      g.fillStyle = SF[x_.bast.sall]; g.font = `800 16px ${FONT}`; g.fillText(passa(g, f.namn, b - 28 - bb), x + 14 + bb, y + 114);
+      g.fillStyle = SF[x_.bast.sall]; g.font = `800 16px ${FONT}`; g.fillText(passa(g, fnamn(f), b - 28 - bb - ab - 10), x + 14 + bb, y + 114);
     }
   }
 
@@ -1006,6 +1130,8 @@
     ritaDimma(g, t);
     ritaFagel(g, t);
     ritaVak(g, t, dampa);
+    const stor = M.storNu(kv, nu);
+    if (stor) ritaStorfisk(g, stor, nu, t);
     const aktiva = M.aktiva(kv, nu), lagen = aktiva.map(c => {
       const l = floteLage(c, nu, t);
       // Under en legendarisk upptakt och dess kort släcks alla andra helt, och den legendariska flöten själv när
@@ -1048,7 +1174,7 @@
     ritaInbjudan(g, sc, t, L ? 0 : inbjudanAlfa(kv, nu));
     ritaBrygga(g, sc, nu, t);
     // Ett kort i himlen tar rubrikens (och för sällsynt också topplistans) plats, i tur och ordning.
-    const rubrikAlfa = himmelAlfa(kv, nu, ['sallsynt', 'samling']), toppAlfa = himmelAlfa(kv, nu, ['sallsynt']);
+    const rubrikAlfa = himmelAlfa(kv, nu, ['sallsynt', 'samling', 'tavling', 'stor']), toppAlfa = himmelAlfa(kv, nu, ['sallsynt', 'tavling', 'stor']);
     if (rubrikAlfa > 0) { g.globalAlpha = rubrikAlfa; ritaRubrik(g, sc, nu, L); g.globalAlpha = 1; }
     if (toppAlfa > 0) { g.globalAlpha = toppAlfa; ritaTopp(g, sc, nu); g.globalAlpha = 1; }
     if (sc.exempel) ritaExempel(g);
@@ -1215,10 +1341,11 @@
   // eget frö och räknar kastens tid från testets start, så att samma manus ger samma fångster varje gång — alla fyra
   // sällsyntheter, en legendarisk utan gåva, ett guldbete, en full sjö med kö och en !fångst på slutet.
   const TEST_NAMN = ['Alva', 'Elias', 'Maja', 'Noah', 'Ella', 'Hugo', 'Saga', 'Leo', 'Freja', 'Oscar', 'Selma', 'Vide', 'Tyra', 'Isak', 'Bertil'];
-  const TEST_MS = 46000, TEST_FRO = 'fiska-test';
+  const TEST_MS = 62000, TEST_FRO = 'fiska-test', TEST_TAVLING = 40000, TEST_STOR_EFTER = 15;
   // [tittare, ms]: kasten. Tiderna är valda ur modellen så att utfallen blir de som beskrivs ovan (provet vaktar dem).
   // Bertil kastar sist, när det legendariska kortet just gått: hans glasögon kommer upp i en lugn sjö och syns. Freja
   // kastar innan någon gillat något, så att den legendariska fångsten kommer helt utan gåva och utan likes.
+  // Bertils kast är det femtonde: storfisken nappar tre sekunder efter det, och chatten drar upp den.
   const TEST_KAST = [[0, 430], [1, 730], [2, 1310], [3, 1800], [4, 2460], [5, 2910], [6, 3880], [7, 4160], [9, 5600], [10, 6330], [11, 7000], [8, 7140], [13, 8500], [12, 10090], [14, 28000]];
   function testManus() {
     const ut = [], e = (n, extra) => Object.assign({ userId: 'test-' + n, username: 'test' + n, nickname: TEST_NAMN[n] }, extra);
@@ -1234,14 +1361,17 @@
     ut.push({ ms: TEST_SAMLING[1][1], e: e(TEST_SAMLING[1][0], { type: 'chat', comment: '!fiskar' }) });
     return ut.sort((a, b) => a.ms - b.ms);
   }
-  const TEST_SAMLING = [[8, 27000], [2, 32500]];
-  const TEST_LIKES = [[3, 7400, 15], [3, 8000, 15], [5, 12500, 10], [11, 26000, 15], [4, 33000, 10]];
+  const TEST_SAMLING = [[8, 49000], [2, 54500]];
+  // Likes i omgångar för bettmätaren, och sedan hela chatten som drar upp storfisken.
+  const TEST_LIKES = [[3, 7400, 15], [3, 8000, 15], [5, 12500, 10], [11, 26000, 15]].concat([0, 1, 2, 3, 4, 5, 6, 7, 9, 10].map((n, k) => [n, 31500 + k * 500, 100]));
   const TESTER = new Map();
   function stoppaTest(w) { const t = TESTER.get(String(w.id)); if (t) { t.forEach(clearTimeout); TESTER.delete(String(w.id)); } }
   // Testkvällen för ett givet starttid: samma manus, samma utfall.
   function testKvall(w, t0) {
     const i = inst(w);
-    return M.skapaKvall({ fro: TEST_FRO, rel: t0, handelser: [{ at: t0, t: 'i', inst: Object.assign(modellInst(i), { vila: Math.max(i.vila, 20000) }) }] });
+    // Testkvällen visar allt på en minut: en tävling på 40 s med slutsignal och storfisken efter fjorton kast.
+    const mi = Object.assign(modellInst(i), { vila: Math.max(i.vila, 20000), tavling: i.tavling ? TEST_TAVLING : 0, storEfter: TEST_STOR_EFTER });
+    return M.skapaKvall({ fro: TEST_FRO, rel: t0, handelser: [{ at: t0, t: 'i', inst: M.rensaInst(mi) }] });
   }
   function testa(w) {
     stoppaTest(w);
@@ -1295,9 +1425,12 @@
       + `<li>En tittare skriver <b>!fiska</b> i chatten. Flöten med tittarens bild och namn landar i sjön.</li>`
       + `<li>Efter ${sek(i.nappMin)}–${sek(i.nappMax)} sekunder nappar det. Fångsten kommer upp: vanlig, ovanlig, sällsynt eller legendarisk.</li>`
       + `<li>Varje tittare kan kasta en gång var ${sek(i.vila)}:e sekund. Den som skriver för tidigt får inget kast.</li>`
-      + `<li><b>!fångst</b> eller <b>!fiskar</b> visar tittarens samling: bästa fångsten och antal av varje sort.</li>`
+      + `<li><b>!fångst</b>, <b>!fiskar</b> eller <b>!album</b> visar tittarens samling: bästa fångsten, antal av varje sort och hur många av de ${M.FANGSTER.length} arterna i albumet man har.</li>`
       + `<li>Kvällens topplista räknar poäng. Högre sällsynthet ger alltid mer, och en stor fisk av sin art mer än en liten.</li>`
       + (i.likes || i.gavor ? `<li>${i.likes ? 'Likes fyller sjöns gemensamma bettmätare, och alla som kastar har nytta av den. ' : ''}${i.gavor ? 'En gåva, vilken som helst, ger ett guldbete till nästa kast. ' : ''}Ingen behöver skicka något för att fiska.</li>` : '')
+      + (i.tavling ? `<li><b>Fisketävling:</b> första !fiska startar en tävling på ${i.tavling / 60000} minuter. Fångster som kommer upp före slutsignalen räknas, och vinnaren visas på ett kort. Nästa tävling startar med första !fiska ${M.TAV_PAUS / 1000} sekunder efter slutsignalen — på en tom sändning står allt still.</li>` : '')
+      + (i.stor && i.likes ? `<li><b>Storfisken:</b> ungefär var ${M.STOR_VAR}:e kast (högst var ${M.STOR_MELLAN / 60000}:e minut) nappar en storfisk. Hela chatten drar upp den med likes på ${M.STOR_MS / 1000} sekunder, och alla som tappade får ${M.STOR_BONUS} poäng — också den som aldrig kastat.</li>` : '')
+      + (i.kvallens ? `<li><b>Kvällens fisk:</b> en art i taget ger dubbla poäng. Den byts var ${M.KF_MS / 60000}:e minut och står under rubriken.</li>` : '')
       + `<li>Du eller en moderator stänger sjön med <b>!fiskestopp</b> och öppnar den med <b>!fiskestart</b>.</li>`
       + `</ol></div></div>`
       + `<div class="property-group"><h4>SJÖN</h4><div id="fsBlockSjo"><small class="pk-under">Sjön</small>`
@@ -1312,12 +1445,16 @@
       + kryss('fsLikes', i.likes, 'Likes fyller bettmätaren') + kryss('fsGavor', i.gavor, 'Gåvor ger guldbete')
       + `<small>Mätaren är gemensam och står på bryggan längst ner. En like fyller den 2 %, och den töms på 90 sekunder. Varje kast får tur efter hur full den är när man kastar. Alla gåvor ger samma guldbete – en Rose lika mycket som en Lion – och man kan bara ha ett bete åt gången.</small>`
       + `<div id="fsOdds" class="fs-oddsruta">${oddsTabell(i)}<p>${esc(oddsMening(i))}</p></div></div></div>`
+      + `<div class="property-group"><h4>TÄVLING, STORFISK OCH KVÄLLENS FISK</h4><div id="fsBlockJakt"><small class="pk-under">Tävling, storfisk och kvällens fisk</small>`
+      + `<label>Fisketävling<select id="fsTavling">${[[0, 'Av'], [3, '3 minuter'], [5, '5 minuter'], [10, '10 minuter']].map(([v, t]) => `<option value="${v}"${i.tavling === v * 60000 ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`
+      + kryss('fsStor', i.stor, 'Storfisken – hela chatten drar med likes') + kryss('fsKvallens', i.kvallens, 'Kvällens fisk ger dubbla poäng')
+      + `<small>Kvällens topplista och albumet räknas alltid. Tävlingen visar sin egen ställning i topplistans hörn medan den pågår. Storfisken kräver att likes är påslaget.</small></div></div>`
       + `<div class="property-group"><h4>KVÄLLEN</h4><div id="fsBlockKvall"><small class="pk-under">Kvällen</small>`
       + `<label>Kvällens frö<input id="fsFro" maxlength="40" value="${esc(i.fro)}"></label>`
       + `<button type="button" id="fsNoll">Nollställ kvällen</button>`
       + `<small>Fröet bestämmer kvällens fångster. Samma frö och samma chatt ger samma fångster i varje OBS-källa. Nollställ tömmer samlingarna och topplistan och ger ett nytt frö.</small></div></div>`
       + `<div class="property-group"><h4>TEXT</h4><label>Rubrik<input id="fsRubrik" maxlength="20" value="${esc(i.rubrik)}"></label></div>`
-      + `<div class="property-group"><h4>TESTA</h4><div id="fsBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="fsTesta">▶ Testa</button><small>Testet låter ${TEST_NAMN.length} testtittare fiska i ${Math.round(TEST_MS / 1000)} sekunder på en egen testkväll: alla fyra sällsyntheter, ett guldbete, kö och en topplista. Kvällens riktiga samlingar rörs inte. Bara här i studion – i OBS styrs sjön av chatten.</small></div></div>`
+      + `<div class="property-group"><h4>TESTA</h4><div id="fsBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="fsTesta">▶ Testa</button><small>Testet låter ${TEST_NAMN.length} testtittare fiska i ${Math.round(TEST_MS / 1000)} sekunder på en egen testkväll: alla fyra sällsyntheter, ett guldbete, kö, en storfisk som chatten drar upp och en kort tävling på ${TEST_TAVLING / 1000} sekunder med slutsignal. Kvällens riktiga samlingar rörs inte. Bara här i studion – i OBS styrs sjön av chatten.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${klamp(w.width, 200, 1080, BAS_BREDD)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
       + `<button class="delete" id="del">Ta bort</button>`;
   };
@@ -1363,6 +1500,9 @@
     if ((el = q('#fsNappMax'))) el.onchange = e => satt('fsNappMax', Math.round(klamp(+e.target.value, Math.round(klamp(w.fsNappMin, 2, 29, 4)) + 1, 30, 8)), true);
     if ((el = q('#fsLikes'))) el.onchange = e => satt('fsLikes', !!e.target.checked, true);
     if ((el = q('#fsGavor'))) el.onchange = e => satt('fsGavor', !!e.target.checked, true);
+    if ((el = q('#fsTavling'))) el.onchange = e => satt('fsTavling', [0, 3, 5, 10].includes(+e.target.value) ? +e.target.value : 5, true);
+    if ((el = q('#fsStor'))) el.onchange = e => satt('fsStor', !!e.target.checked, true);
+    if ((el = q('#fsKvallens'))) el.onchange = e => satt('fsKvallens', !!e.target.checked, true);
     if ((el = q('#fsOppen'))) el.onchange = e => { w.fsOppenAt = Date.now(); satt('fsOppen', !!e.target.checked); };
     if ((el = q('#fsRubrik'))) el.onchange = e => satt('fsRubrik', String(e.target.value || '').slice(0, 20));
     if ((el = q('#fsFro'))) el.onchange = e => { const v = String(e.target.value || '').trim().slice(0, 40); if (!v || v === inst(w).fro) return; w.fsNollAt = Date.now(); satt('fsFro', v); };
@@ -1384,7 +1524,7 @@
 
   window.VyraFiska = Object.freeze({
     typ: TYP, inst, stat, hantera, testa, testKvall, testManus, nollstall, stilla, ritaScen, scenWidget, demo, oddsTabell, oddsMening, etikettRuta,
-    B, H, BRYGGA, HORISONT, PLATS, ETIKETT_B, ETIKETT_H, TEST_MS, TEST_NAMN, TEST_KAST, TEST_SAMLING, TEST_LIKES, DEMO_KAST, DEMO_T0, DEMO_NU, _stat: STAT,
+    B, H, BRYGGA, HORISONT, PLATS, ETIKETT_B, ETIKETT_H, TEST_MS, TEST_NAMN, TEST_KAST, TEST_SAMLING, TEST_LIKES, DEMO_KAST, DEMO_T0, DEMO_NU, NAMN_EN, _stat: STAT,
   });
   starta();
 })();
