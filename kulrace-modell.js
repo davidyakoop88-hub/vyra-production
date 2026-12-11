@@ -63,9 +63,14 @@
   const SKALV_LIKES = 120, SKALV_VILA = 4 * HZ, SKALV_STEG = 42; // publikens mätare: 120 likes, högst ett skalv per 4 s
   const SKALV_UPP = 430, SKALV_SIDA = 240;                     // skalvets hopp
 
-  // ---------- banan ----------
-  // Hindren i ordning uppifrån och ner. Varje del har ett namn som ritningen och proven använder.
-  const BANA = (() => {
+  // ---------- banorna ----------
+  // Tre banor, en per omgång i turneringen (David 2026-12-11: "1 2 3 går till nästa banan och lite svårare, och sen
+  // flyttar 1 2 till sista runda"). Alla har samma fålla överst och samma upplopp och mål längst ner; däremellan
+  // är de olika. Hindren ligger i ordning uppifrån och ner, och varje del har ett namn som ritningen och proven använder.
+  // Banan är lång, så varje kula provas bara mot delarna i sitt eget band (BAND enheter högt). Ett band listar varje
+  // del som når in i det, med kulans radie och skenans tjocklek som marginal; ordningen är banans egen.
+  const BAND = 64;
+  function nyBana(nr, namn, bygg) {
     const linjer = [];   // [x1, y1, x2, y2, slag]
     const L = (x1, y1, x2, y2, slag) => linjer.push([x1, y1, x2, y2, slag || 'skena']);
     const studs = [], piggar = [], snurror = [], raddning = [], delar = [];
@@ -92,6 +97,79 @@
       RP(360, y0 + 289);
     };
 
+    // Delningen, det första hoppet och studsfältet från första banan, flyttade dy nedåt. Kulorna kommer in från
+    // vänster ovanför stolpen och lämnar studsfältet på en ramp åt vänster.
+    const delning = dy => {
+      D('Delningen', 650 + dy);
+      L(118, 660 + dy, 118, 884 + dy, 'stolpe');
+      L(126, 704 + dy, 624, 772 + dy);
+      L(700, 812 + dy, 182, 884 + dy);
+      V(70, 806 + dy, 30, -1.3, 4, 'snurrdorr' + (dy ? nr : ''));
+      S(380, 790 + dy, 16);
+      RP(380, 690 + dy); RP(560, 790 + dy); RP(300, 850 + dy);
+    };
+    const hopp = (dy, namn_) => {
+      D(namn_, 950 + dy);
+      L(26, 912 + dy, 470, 984 + dy); L(470, 984 + dy, 504, 982 + dy);
+      P(560, 1004 + dy); P(640, 1004 + dy); P(600, 1046 + dy); P(676, 1046 + dy); P(470, 1030 + dy);
+      S(520, 1080 + dy, 14);
+      RP(240, 940 + dy); RP(640, 1060 + dy);
+      L(700, 1118 + dy, 132, 1186 + dy);
+      RP(420, 1120 + dy);
+    };
+    // Plinkot: rader piggar i förskjutna rader från y0, studsplattor på de platser [rad, x] som anges.
+    const plinko = (y0, rader, plattor, namn_) => {
+      D(namn_ || 'Plinkot', y0 + 4);
+      for (let rad = 0; rad < rader; rad++) {
+        const y = y0 + rad * 52, jamn = rad % 2 === 0;
+        for (let x = jamn ? 80 : 120; x <= (jamn ? 640 : 600); x += 80) {
+          if (plattor.some(p => p[0] === rad && p[1] === x)) S(x, y, 14);
+          else P(x, y, 8);
+        }
+        RP(jamn ? 120 : 80, y + 26);
+      }
+    };
+    // Sista hoppet, studsfältet och upploppet mot målet, med början y0. Kulorna kommer in från vänster.
+    const upplopp = y0 => {
+      L(26, y0, 470, y0 + 72); L(470, y0 + 72, 504, y0 + 70);
+      P(560, y0 + 92); P(640, y0 + 92); P(600, y0 + 134); P(676, y0 + 134); P(470, y0 + 118); P(540, y0 + 160); P(620, y0 + 176);
+      S(520, y0 + 210, 14);
+      RP(240, y0 + 30); RP(640, y0 + 150);
+      D('Upploppet', y0 + 256);
+      L(700, y0 + 250, 60, y0 + 318);
+      V(300, y0 + 232, 30, 3.2, 4, 'slutkvarn');
+      RP(420, y0 + 252); RP(200, y0 + 272);
+      return y0 + 382;
+    };
+    // Starten är densamma på alla banor: fållan, tratten och kvarnen, och den första rampen åt vänster.
+    const start = (fart, armar) => {
+      tratt(216, 'kvarn', fart, armar);
+      D('Startfållan', 150); D('Tratten', 300); D('Kvarnen', 440);
+      L(694, 556, 176, 620);
+      RP(430, 590);
+    };
+    const GOLV = bygg({ L, S, P, V, RP, D, rampMedDorr, tratt, delning, hopp, plinko, upplopp, start });
+    L(26, GOLV, 694, GOLV, 'golv');
+    const H = GOLV + 30;
+    // Ramen.
+    linjer.unshift([20, 96, 20, GOLV + 2, 'vagg'], [700, 96, 700, GOLV + 2, 'vagg']);
+    const grind = [26, 206, 694, 206];
+    const mal = { x: 120, yMin: GOLV - 170, yMax: GOLV };     // målet: lodrät linje på upploppet
+    const fallan = { x1: 40, x2: 680, y1: 104, y2: 196 };    // startfållan
+    raddning.sort((a, b) => a[1] - b[1]);
+    const antal = Math.ceil(H / BAND) + 1;
+    const iBand = (y0, y1, marg) => { const ut = []; for (let b = Math.max(0, Math.floor((y0 - marg) / BAND)); b <= Math.min(antal - 1, Math.floor((y1 + marg) / BAND)); b++) ut.push(b); return ut; };
+    const band = Array.from({ length: antal }, () => ({ linjer: [], studs: [], piggar: [], snurror: [] }));
+    const m = R + T + 4;
+    linjer.forEach(l => { for (const b of iBand(Math.min(l[1], l[3]), Math.max(l[1], l[3]), m)) band[b].linjer.push(l); });
+    studs.forEach((p, n) => { for (const b of iBand(p[1] - p[2], p[1] + p[2], m)) band[b].studs.push(n); });
+    piggar.forEach(p => { for (const b of iBand(p[1] - p[2], p[1] + p[2], m)) band[b].piggar.push(p); });
+    snurror.forEach((sn, n) => { for (const b of iBand(sn[1] - sn[2], sn[1] + sn[2], m)) band[b].snurror.push(n); });
+    return Object.freeze({ nr, namn, B, H, golv: GOLV, linjer, studs, piggar, snurror, grind, mal, fallan, raddning, delar, band });
+  }
+
+  // ---- Bana 1: start, delning, hopp, sicksack, plinko, en andra kvarn, snurrgatan och upploppet.
+  const BANA = nyBana(0, 'Bana 1', ({ L, S, P, V, RP, D, rampMedDorr, tratt }) => {
     // ---- 1. Starten: fållan, tratten och kvarnen (0–520)
     tratt(216, 'kvarn', 2.4, 2);
     D('Startfållan', 150); D('Tratten', 300); D('Kvarnen', 440);
@@ -150,34 +228,52 @@
     L(700, 3114, 60, 3182);                                  // upploppet: lång ramp åt vänster mot målet
     V(300, 3096, 30, 3.2, 4, 'slutkvarn');
     RP(420, 3116); RP(200, 3136);
-    const GOLV = 3246;
-    L(26, GOLV, 694, GOLV, 'golv');
-    const H = GOLV + 30;
-    // Ramen.
-    linjer.unshift([20, 96, 20, GOLV + 2, 'vagg'], [700, 96, 700, GOLV + 2, 'vagg']);
-    const grind = [26, 206, 694, 206];
-    const mal = { x: 120, yMin: 3076, yMax: GOLV };          // målet: lodrät linje på upploppet
-    const fallan = { x1: 40, x2: 680, y1: 104, y2: 196 };    // startfållan
-    raddning.sort((a, b) => a[1] - b[1]);
-    return Object.freeze({ B, H, golv: GOLV, linjer, studs, piggar, snurror, grind, mal, fallan, raddning, delar });
-  })();
+    return 3246;
+  });
+  // ---- Trappbanan (bana 2), lite svårare: trappan med tre snurrdörrar, ett större plinko med fler studsplattor, en snabbare
+  //      fyrarmad kvarn, och sedan delningen och hoppet längre ner.
+  const BANA2 = nyBana(1, 'Trappbanan', ({ L, D, RP, rampMedDorr, tratt, delning, hopp, plinko, upplopp, start }) => {
+    start(2.8, 2);
+    D('Trappan', 700);
+    rampMedDorr(26, 730, 594, 800, 420, 4.2, 'trappa1');
+    rampMedDorr(694, 876, 126, 946, 300, 4.2, 'trappa2');
+    rampMedDorr(26, 1022, 594, 1092, 420, 4.6, 'trappa3');
+    L(694, 1170, 402, 1206); RP(560, 1152);                  // släpper kulorna mitt på banan
+    plinko(1266, 11, [[2, 360], [5, 200], [5, 520], [8, 240], [8, 480], [10, 360]]);
+    D('Kvarnen 2', 1900);
+    tratt(1830, 'kvarn2', -2.6, 4);
+    L(694, 2170, 176, 2234); RP(430, 2200);                  // ut ur tratten, åt vänster
+    delning(1614);
+    hopp(1614, 'Hoppet');
+    return upplopp(2888);
+  });
+  // ---- Finalbanan: två plinkon, en snabb kvarn, snurrgatan med tre dörrar och sicksacken med studsplattor.
+  const BANA3 = nyBana(2, 'Finalbanan', ({ L, S, D, RP, rampMedDorr, tratt, plinko, upplopp, start }) => {
+    start(2.4, 2);
+    L(26, 700, 318, 736); RP(170, 690);                      // släpper kulorna mitt på banan
+    plinko(796, 7, [[1, 200], [1, 520], [3, 360], [5, 200], [5, 520]]);
+    D('Kvarnen 2', 1220);
+    tratt(1150, 'kvarn2', 3.2, 2);
+    L(26, 1490, 544, 1554); RP(300, 1496);                   // ut ur tratten, åt höger
+    D('Snurrgatan', 1660);
+    rampMedDorr(694, 1640, 126, 1710, 300, 4.4, 'snurra1');
+    rampMedDorr(26, 1786, 594, 1856, 420, 4.4, 'snurra2');
+    rampMedDorr(694, 1932, 126, 2002, 300, 4.8, 'snurra3');
+    D('Sicksacken', 2080);
+    L(26, 2090, 594, 2146); RP(300, 2086);
+    S(655, 2180, 13);
+    L(694, 2238, 126, 2294); RP(420, 2234);
+    S(62, 2318, 12);
+    L(26, 2368, 318, 2404); RP(170, 2358);
+    plinko(2464, 7, [[1, 360], [3, 200], [3, 520], [5, 360]], 'Plinkot 2');
+    L(694, 2830, 132, 2898); RP(420, 2830);                  // samlar kulorna åt vänster
+    D('Sista hoppet', 2990);
+    return upplopp(2986);
+  });
+  const BANOR = Object.freeze([BANA, BANA2, BANA3]);
   const H = BANA.H;
-  // Banan är lång, så varje kula provas bara mot delarna i sitt eget band (BAND enheter högt). Ett band listar varje
-  // del som når in i det, med kulans radie och skenans tjocklek som marginal; ordningen är banans egen.
-  const BAND = 64;
-  const BAND_ANTAL = Math.ceil(H / BAND) + 1;
-  const iBand = (y0, y1, marg) => { const ut = []; for (let b = Math.max(0, Math.floor((y0 - marg) / BAND)); b <= Math.min(BAND_ANTAL - 1, Math.floor((y1 + marg) / BAND)); b++) ut.push(b); return ut; };
-  const BAND_DELAR = (() => {
-    const band = Array.from({ length: BAND_ANTAL }, () => ({ linjer: [], studs: [], piggar: [], snurror: [] }));
-    const m = R + T + 4;
-    BANA.linjer.forEach(l => { for (const b of iBand(Math.min(l[1], l[3]), Math.max(l[1], l[3]), m)) band[b].linjer.push(l); });
-    BANA.studs.forEach((p, n) => { for (const b of iBand(p[1] - p[2], p[1] + p[2], m)) band[b].studs.push(n); });
-    BANA.piggar.forEach(p => { for (const b of iBand(p[1] - p[2], p[1] + p[2], m)) band[b].piggar.push(p); });
-    BANA.snurror.forEach((sn, n) => { for (const b of iBand(sn[1] - sn[2], sn[1] + sn[2], m)) band[b].snurror.push(n); });
-    return band;
-  })();
   // Ett ogiltigt tal (NaN) ger band 0; vakten flyttar sådana kulor i samma steg.
-  const bandFor = y => { const b = Math.floor(y / BAND); return BAND_DELAR[b > 0 ? Math.min(BAND_ANTAL - 1, b) : 0]; };
+  const bandFor = (bn, y) => { const b = Math.floor(y / BAND); return bn.band[b > 0 ? Math.min(bn.band.length - 1, b) : 0]; };
 
   // ---------- frö och slump (samma som ordjakten.js och quiz.js) ----------
   function fro(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -231,6 +327,7 @@
   function skapaKorning(lopp) {
     const antal = Math.max(0, Math.min(MAX_KULOR, Math.floor(Number(lopp && lopp.antal) || 0)));
     const f = (Number(lopp && lopp.fro) >>> 0) || 1;
+    const bn = BANOR[Math.max(0, Math.min(BANOR.length - 1, Math.floor(Number(lopp && lopp.bana) || 0)))];
     const platser = startplatser(antal, (Number(lopp && lopp.platsFro) >>> 0) || f);
     const k = {
       fro: f, antal, steg: 0, klara: 0, slut: 0, rng: 0,
@@ -238,8 +335,8 @@
       vinkel: new Float64Array(antal), klar: new Int32Array(antal), malSteg: new Int32Array(antal),
       ax: new Float64Array(antal), ay: new Float64Array(antal), as: new Int32Array(antal), knuffar: new Int32Array(antal), knuffY: new Float64Array(antal), bast: new Float64Array(antal), bastSteg: new Int32Array(antal),
       likeVid: new Int32Array(antal).fill(-1e9), raketVid: new Int32Array(antal).fill(-1e9), raketTill: new Int32Array(antal),
-      studsVid: new Int32Array(BANA.studs.length).fill(-1e9),
-      snurrFas: snurrFaser(f),
+      studsVid: new Int32Array(bn.studs.length).fill(-1e9),
+      snurrFas: snurrFaser(f, bn), bn, bana: bn.nr,
       turboTill: new Int32Array(antal), turboVid: new Int32Array(antal).fill(-1),
       skalv: !(lopp && lopp.skalv === false), matare: 0, skalvVid: -1e9, skalvLista: [],
       raknat: { knuffar: 0, raddningar: 0, tak: 0 }, vinnarSteg: 0, stangd: 0, stang: !(lopp && lopp.stang === false),
@@ -293,7 +390,7 @@
   // ---------- fysiken ----------
   // Snurrornas vinkel. Varje lopp får egna startvinklar ur sitt frö, annars kom den första kulan ur tratten till
   // kvarnen i exakt samma läge varje lopp och slungades samma väg (uppmätt: samma vinnartid i nio lopp av tio).
-  function snurrFaser(f) { const r = slump((f ^ 0x5bd1e995) >>> 0); return BANA.snurror.map(() => r() * Math.PI * 2); }
+  function snurrFaser(f, bn) { const r = slump((f ^ 0x5bd1e995) >>> 0); return (bn || BANA).snurror.map(() => r() * Math.PI * 2); }
   function snurrVinkel(sn, steg, fas) { return (fas || 0) + sn[3] * steg * DT; }
   // Kollision mot en kapsel (sträcka med tjocklek T). vsx/vsy är ytans fart i kontaktpunkten (snurror).
   function motStracka(k, i, x1, y1, x2, y2, e, vsx, vsy) {
@@ -333,9 +430,9 @@
     if (vn < 0) { k.vx[i] -= 1.3 * vn * nx; k.vy[i] -= 1.3 * vn * ny; }
     return true;
   }
-  function raddningFor(y) { for (const p of BANA.raddning) if (p[1] > y + 30) return p; return null; }
+  function raddningFor(bn, y) { for (const p of bn.raddning) if (p[1] > y + 30) return p; return null; }
   function radda(k, i, r) {
-    const p = raddningFor(k.y[i]) || [BANA.mal.x - 40, BANA.mal.yMin + 70];
+    const p = raddningFor(k.bn, k.y[i]) || [k.bn.mal.x - 40, k.bn.mal.yMin + 70];
     k.x[i] = p[0] + (r() - 0.5) * 40; k.y[i] = p[1]; k.vx[i] = (r() - 0.5) * 60; k.vy[i] = 0;
     k.ax[i] = k.x[i]; k.ay[i] = k.y[i]; k.as[i] = k.steg; k.knuffar[i] = 0; k.knuffY[i] = k.y[i];
     k.bast[i] = framsteg(k, i); k.bastSteg[i] = k.steg;
@@ -410,17 +507,17 @@
       k.x[i] += k.vx[i] * DT; k.y[i] += k.vy[i] * DT;
     }
     // Två varv kollisioner: banan först, sedan kulorna mot varandra.
-    const vinklar = BANA.snurror.map((sn, n) => snurrVinkel(sn, k.steg, k.snurrFas[n]));
+    const bn = k.bn, vinklar = bn.snurror.map((sn, n) => snurrVinkel(sn, k.steg, k.snurrFas[n]));
     for (let varv = 0; varv < 2; varv++) {
       for (let i = 0; i < n; i++) {
         if (k.klar[i]) continue;
-        const bd = bandFor(k.y[i]);
+        const bd = bandFor(bn, k.y[i]);
         for (const l of bd.linjer) motStracka(k, i, l[0], l[1], l[2], l[3], l[4] === 'vagg' ? 0.2 : 0.25, 0, 0);
-        if (grind) motStracka(k, i, BANA.grind[0], BANA.grind[1], BANA.grind[2], BANA.grind[3], 0.1, 0, 0);
-        for (const s of bd.studs) { const b = BANA.studs[s]; if (motCirkel(k, i, b[0], b[1], b[2], 560)) k.studsVid[s] = k.steg; }
+        if (grind) motStracka(k, i, bn.grind[0], bn.grind[1], bn.grind[2], bn.grind[3], 0.1, 0, 0);
+        for (const s of bd.studs) { const b = bn.studs[s]; if (motCirkel(k, i, b[0], b[1], b[2], 560)) k.studsVid[s] = k.steg; }
         for (const p of bd.piggar) motCirkel(k, i, p[0], p[1], p[2], 0);
         for (const sni of bd.snurror) {
-          const sn = BANA.snurror[sni], v = vinklar[sni];
+          const sn = bn.snurror[sni], v = vinklar[sni];
           for (let a = 0; a < sn[4] / 2; a++) {
             const vk = v + a * Math.PI / (sn[4] / 2), c = Math.cos(vk) * sn[2], s = Math.sin(vk) * sn[2];
             const x1 = sn[0] - c, y1 = sn[1] - s, x2 = sn[0] + c, y2 = sn[1] + s;
@@ -455,8 +552,8 @@
       if (k.klar[i]) continue;
       k.vinkel[i] += k.vx[i] * DT / R;
       if (!(Number.isFinite(k.x[i]) && Number.isFinite(k.y[i]) && Number.isFinite(k.vx[i]) && Number.isFinite(k.vy[i]))
-        || k.x[i] < 0 || k.x[i] > B || k.y[i] < 60 && k.steg > GRIND_STEG * 4 || k.y[i] > H) { radda(k, i, r); continue; }
-      if (k.x[i] < BANA.mal.x && k.y[i] > BANA.mal.yMin) { iMal(k, i); continue; }
+        || k.x[i] < 0 || k.x[i] > B || k.y[i] < 60 && k.steg > GRIND_STEG * 4 || k.y[i] > bn.H) { radda(k, i, r); continue; }
+      if (k.x[i] < bn.mal.x && k.y[i] > bn.mal.yMin) { iMal(k, i); continue; }
       // Andra vakten: en kula som rör sig men aldrig kommer längre (en kvarn som slår den tillbaka gång på gång).
       const fs = framsteg(k, i);
       if (fs > k.bast[i] + 20) { k.bast[i] = fs; k.bastSteg[i] = k.steg; }
@@ -489,7 +586,7 @@
   }
   // Hur långt ner på banan en kula kommit. Banan går nedåt hela vägen; på upploppet räknas också sträckan mot målet.
   function framsteg(k, i) {
-    if (k.y[i] > BANA.mal.yMin - 40) return 2 * H + (BANA.B - k.x[i]);
+    if (k.y[i] > k.bn.mal.yMin - 40) return 2 * k.bn.H + (B - k.x[i]);
     return k.y[i];
   }
   function placeringar(k) {
@@ -515,7 +612,7 @@
   function stegFor(start, at) { return Math.max(0, Math.floor((at - start) / STEG_MS)) + LATENS_STEG; }
 
   const api = Object.freeze({
-    BANA, B, H, SKARM_H, R, HZ, DT, STEG_MS, MAX_KULOR, MAX_STEG, EFTER_VINNARE_STEG, GRIND_STEG, LATENS_STEG, VAKT_STEG, VAKT_PX, RAKET_STEG,
+    BANA, BANOR, B, H, SKARM_H, R, HZ, DT, STEG_MS, MAX_KULOR, MAX_STEG, EFTER_VINNARE_STEG, GRIND_STEG, LATENS_STEG, VAKT_STEG, VAKT_PX, RAKET_STEG,
     TURBO_STEG, SKALV_LIKES, SKALV_VILA, SKALV_STEG,
     fro, slump, tolka, nycklar, chattText, startplatser, skapaKorning, stega, laggTill, placeringar, malordning, framsteg,
     korHelt, loppFro, platsFro, stegFor, PER_RAD, RADER, snurrVinkel, snurrFaser,
