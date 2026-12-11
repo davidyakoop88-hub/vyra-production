@@ -2131,3 +2131,8 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widg
 // textfält som är exakt den engelska text fabriken skrev före #883 byts en gång per widget (svDop).
 // Lindar render(), så ordningen mot renderarna spelar ingen roll. Laddas även i overlay-läget.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='svenska-standardtexter.js?v=20261204-1';document.body.append(js)});
+// Sändningens språk (vyra-sprak-sandning.js, 2026-12-11): texten i widgetarna följer studions SV/EN,
+// på duken och i OBS. Studion skriver valet i layouten (state.sandningsSprak), overlayn läser det.
+// Ordlistan laddas först: översättaren minns sina svar, och ett svar före ordlistan vore fel.
+// Laddas även i overlay-läget — det är där tittarna ser texten.
+Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261211-1';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261211-1';document.body.append(js)};document.body.append(ord)});

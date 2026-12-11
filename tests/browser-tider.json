@@ -132,6 +132,7 @@
     "slutgranskning-studio-som-overlay.browser.test.js": 45,
     "snapp.browser.test.js": 33,
     "sprak-studio.browser.test.js": 150,
+    "sandning-sprak.browser.test.js": 160,
     "sprak-vakt.browser.test.js": 16,
     "statistics-live.browser.test.js": 2,
     "streak-katalog.browser.test.js": 5,

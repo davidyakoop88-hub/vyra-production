@@ -130,7 +130,9 @@
   function sprak(w) {
     const valt = w && w.guardianLang;
     if (valt === 'sv' || valt === 'en') return valt;
-    const lang = root.VyraLang;                       // <- den enda raden som byts när VyraLang byggs
+    // Sändningens språk först (vyra-sprak-sandning.js): i OBS finns ingen VyraLang, och emblemet
+    // ska tala samma språk som resten av widgetarna — inte OBS-webbläsarens.
+    const lang = root.VyraSandningSprak || root.VyraLang;
     const fran = lang && typeof lang.current === 'function' ? lang.current() : '';
     const kod = String(fran || (root.navigator && root.navigator.language) || '').toLowerCase();
     return kod.indexOf('en') === 0 ? 'en' : 'sv';

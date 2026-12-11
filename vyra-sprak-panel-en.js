@@ -1261,6 +1261,106 @@
     'Layoutens ytor': 'Layout areas',
   };
 
+  // KATALOGEN OCH VYERNA (2026-12-11, "allt i hemsidan ska ändras till engelska"). Katalogens namn och
+  // familjer var undantagna (data-sprak-utom) ända sedan steg 2. De är produktens namn, inte
+  // streamerns, och översätts nu. Insamlat ur varje vy och varje katalogfamilj i en riktig
+  // webbläsare. Namnen byggs som "Familj · Design · beskrivning", så de flesta leden står här var för
+  // sig och sätts ihop av mönstret ' · ' längst ned.
+  const katalog = {
+    'Kontrollera för OBS': 'Check for OBS',
+    'Välj en familj och sedan en design i raden. Den visas stort här, och du lägger till den med knappen under.': 'Choose a family and then a design in the row. It is shown large here, and you add it with the button below.',
+    'Övrigt': 'Other', 'Eget innehåll': 'Custom content',
+    'Scen. Bläddra med vänster- och högerpil.': 'Stage. Browse with the left and right arrows.',
+    'Föregående design': 'Previous design', 'Nästa design': 'Next design', '🔗 Kopiera länk': '🔗 Copy link',
+    'Topplista': 'Leaderboard', 'Neonramar': 'Neon frames', 'Liggande': 'Landscape', 'Stående': 'Portrait',
+    'Vänster sida': 'Left side', 'Höger sida': 'Right side',
+    'Toppgåva': 'Top gift', 'Profil → gåva': 'Profile → gift', 'inga gåvonamn': 'no gift names',
+    'Pallplats med HD-ram, krona och siffermedaljer': 'Podium spot with HD frame, crown and number medals',
+    'Gåva ↔ profil': 'Gift ↔ profile', 'transparent': 'transparent', 'var 8:e sekund': 'every 8 seconds',
+    'Profil ↔ gåva i en cirkel': 'Profile ↔ gift in a circle', 'strålar': 'rays', 'neonplatta': 'neon plate',
+    'Profil och gåva sida vid sida': 'Profile and gift side by side', 'guldlinje': 'gold line',
+    'Gåvan i en glasruta': 'The gift in a glass pane', 'bubblor': 'bubbles', 'åtta stilar': 'eight styles',
+    'Följar-, hjärt- och diamantmål': 'Follower, like and diamond goals', 'Cirkel': 'Circle',
+    'Mål med markör, bubblor och färgpalett': 'Goal with marker, bubbles and color palette',
+    'Gåvor live': 'Gifts live', 'Gåvoräknare': 'Gift counter', 'fem guldkort': 'five gold cards',
+    'Fem neonkort': 'Five neon cards', 'myntvärden': 'coin values', 'Landscape': 'Landscape',
+    'Videotema': 'Video theme', 'valbara färger': 'selectable colors', 'Klassisk': 'Classic', 'Mörk': 'Dark',
+    'Smaragd': 'Emerald', 'Gyllene': 'Golden', 'Is': 'Ice', 'Hav': 'Ocean', 'Midnatt': 'Midnight',
+    'Fly Love': 'Fly Love', 'Zeus': 'Zeus', 'Örnen': 'The Eagle', 'Lejonkungen': 'The Lion King',
+    'välj en eller alla': 'choose one or all',
+    'Kort': 'Card', 'Stapel': 'Stack', 'Snett': 'Skewed', 'Bricka': 'Badge', 'Kröningen': 'The Coronation',
+    'Kronbanderoll': 'Crown banner', 'Kunglig ametist': 'Royal amethyst', 'Iskungen': 'The Ice King',
+    'Neoncyber': 'Neon cyber', 'Drakflamma': 'Dragon flame', 'Ängelguld': 'Angel gold',
+    'Gåvogivare': 'Gifter', 'Hjärtgivare': 'Liker', 'Delare': 'Sharer', 'Prenumerant': 'Subscriber', 'Följare': 'Follower',
+    'Originalet': 'The original', 'blå kristaller och fyra entréfaser': 'blue crystals and four entrance phases',
+    'Smaragd, guld och fyra entréfaser': 'Emerald, gold and four entrance phases',
+    'Profil': 'Profile', 'namn': 'name', 'strålkastare': 'spotlight', 'Nivå': 'Level', 'profilbild': 'profile picture',
+    'Hjältekort': 'Hero card', 'Fanstapel': 'Fan bar', 'Hjärtslag': 'Heartbeat', 'Fanmärket': 'The fan badge',
+    'Lojalitetsring': 'Loyalty ring', 'Stigande hjärtan': 'Rising hearts', 'Välkomstband': 'Welcome ribbon',
+    'Fanduo': 'Fan duo', 'Uppstigning': 'Ascension', 'Hjärtat öppnas': 'The heart opens', 'Hjärtats gåva': "The heart's gift",
+    'Guldscenen': 'The golden stage', 'Hjärtlyft': 'Heart lift', 'Lysande': 'Shining',
+    'Social-alert': 'Social alert', 'Kompakt glanskort': 'Compact gloss card', 'växlar mellan dina konton': 'switches between your accounts',
+    'Ikon som öppnas': 'Icon that opens', 'Ikonen öppnas till en kapsel på 1,6 s': 'The icon opens into a capsule in 1.6 s',
+    'hela paketet': 'the full pack', 'Fyrverkeri & bubblor': 'Fireworks & bubbles', 'Personliga raketer': 'Personal rockets',
+    'styrkan följer gåvans värde': "the strength follows the gift's value",
+    'En raket per gåva i serien': 'One rocket per gift in the streak', 'gåvan stor i mitten': 'the gift large in the middle',
+    'Gåvan blir raketen': 'The gift becomes the rocket', 'profilbild och namn efter smällen': 'profile picture and name after the bang',
+    'Bubblor stiger & poppar': 'Bubbles rise & pop', 'storlek följer combo': 'size follows the combo',
+    'Flygande hjärtan': 'Flying hearts', 'Stiger när tittarna tappar': 'Rises when viewers tap', 'live': 'live',
+    'Egen rullande text': 'Custom scrolling text', 'Egen bildfil': 'Custom image file', 'Egen videofil': 'Custom video file',
+    'Tittarnas profilbilder faller som hjärtan ur molnet': "Viewers' profile pictures fall like hearts from the cloud",
+    'Molnet släpper glesa, rena hjärtan': 'The cloud drops sparse, clean hearts',
+    'Molnet med små glittrande hjärtan': 'The cloud with small glittering hearts',
+    'Molnet släpper glödande ljusbubblor': 'The cloud drops glowing light bubbles',
+    'Kristallhjärtan i flera färger': 'Crystal hearts in several colors',
+    'Fint stjärnstoft och små hjärtan': 'Fine stardust and small hearts',
+    'Kristallhjärtan med blixtar i molnet': 'Crystal hearts with lightning in the cloud',
+    'Mjukt moln med en lätt hjärtskur': 'Soft cloud with a light shower of hearts',
+    'Molnet med en tät hjärtskur': 'The cloud with a dense shower of hearts',
+    'Tittarnas gåvor kastar ägg, glass och vattenmelon på Bertil': "Viewers' gifts throw eggs, ice cream and watermelon at Bertil",
+    'Din avatar dansar, hälsar och pratar när moderatorerna skriver i chatten': 'Your avatar dances, waves and talks when the moderators type in chat',
+    'Stora bokstäver bredvid den runda profilen': 'Big letters next to the round profile',
+    'Profilen till höger, texten till vänster': 'Profile on the right, text on the left',
+    'Mjukt kort med jämn fyllning': 'Soft card with even fill', 'Kantig, segmenterad mätare': 'Angular, segmented meter',
+    'Bara text och en tunn linje': 'Just text and a thin line',
+    'Chatten gissar det blandade ordet – först rätt får poäng': 'Chat guesses the scrambled word – first correct gets points',
+    'Chatten skriver !med och tävlar med sina profilbilder nedför banan': 'Chat types !med and races their profile pictures down the track',
+    'Chatten väljer lag med 1 eller 2 och drar i repet': 'Chat picks a team with 1 or 2 and pulls the rope',
+    'Tittarna boxas om tronen: !med i chatten, tappa för att slå': 'Viewers box for the throne: !med in chat, tap to punch',
+    'Chatten skriver !fiska och drar upp abborrar, gäddor och ibland något legendariskt': 'Chat types !fiska and reels in perch, pike and sometimes something legendary',
+    'Smal rad med turkos kant': 'Slim row with turquoise edge', 'Ljust kort som en spelbiljett': 'Light card like a game ticket',
+    'Blå tv-studio med runda svar': 'Blue TV studio with round answers', 'Skattkista': 'Treasure chest',
+    'Kista + stor nedräkning': 'Chest + big countdown', 'Kompakt rad med nedräkning': 'Compact row with countdown',
+    '!play i chatten': '!play in chat', 'spelas i OBS': 'plays in OBS', 'läggs i din Spotify-kö': 'goes into your Spotify queue',
+    'dina video-FX samlade på ett ställe': 'your video FX in one place',
+    'Koi, pärlor, kristall & lotus': 'Koi, pearls, crystal & lotus', 'transparent WebM': 'transparent WebM',
+    'Venetianska masker, guld & röd sammet': 'Venetian masks, gold & red velvet',
+    'Sumi-e-bläck, körsbärsblom & tempelgård': 'Sumi-e ink, cherry blossom & temple courtyard', 'helbild 9:16': 'full frame 9:16',
+    'Graffiti, sprayfärg & neonvägg': 'Graffiti, spray paint & neon wall',
+    'Djungel, stenbokstäver, tigerunge & apa': 'Jungle, stone letters, tiger cub & monkey',
+    'Jul, julklappar som packas upp, guldren & girlang': 'Christmas, presents being unwrapped, golden reindeer & garland',
+    'Inga automationer ännu': 'No automations yet',
+    'En automation kopplar en händelse i din live, till exempel en gåva eller ett chattkommando, till något som ska hända.': 'An automation connects an event in your live, for example a gift or a chat command, to something that should happen.',
+    'Skapa din första automation': 'Create your first automation', '＋ Ny automation': '＋ New automation',
+    'OVERLAYLÄNK': 'OVERLAY LINK', 'Alla regioner': 'All regions', 'Bertil paket': 'Bertil pack',
+    'i Layout': 'in Layout', 'Ångra fungerar om placeringen inte blir som du tänkt.': "Undo works if the placement isn't what you intended.",
+    'Toppgivare': 'Top gifter', 'TOPPGIVARE': 'TOP GIFTER', 'Effekter': 'Effects', 'EFFEKTER': 'EFFECTS',
+    'Galleri': 'Gallery', 'Lista': 'List',
+    'Redigera': 'Edit', 'Duplicera': 'Duplicate', 'Radera': 'Delete', 'Vem': 'Who',
+    'Widgetfamiljer': 'Widget families', 'Widgetgrupper': 'Widget groups', 'LIVE-EXEMPEL': 'LIVE EXAMPLE',
+    'Person / data': 'Person / data', 'Matchpaket': 'Battle packs', 'videoeffekter': 'video effects',
+    'Kronring': 'Crown ring', 'Kronskena': 'Crown rail', 'Krontorn': 'Crown tower',
+    'Diamantring': 'Diamond ring', 'Diamantskena': 'Diamond rail', 'Diamanttorn': 'Diamond tower',
+    'Tre kort framtill': 'Three cards in front', 'ljusreflex': 'light reflection',
+    'Rondtimer': 'Round timer', '10→1-signal': '10→1 signal', 'sifferutrop': 'number callouts',
+    'En ledare': 'One leader', 'utan placeringstal': 'without rank numbers',
+    'Profilen i ljusets mitt, namnet under': 'The profile in the center of the light, the name below',
+    'rad': 'row', 'Smaragddrottning': 'Emerald Queen', 'Persikoblom': 'Peach Blossom', 'Diamanter ·': 'Diamonds ·',
+    'X2': 'X2', 'X3': 'X3', 'Tap Tap': 'Tap Tap', 'Glove': 'Glove', 'Snipe': 'Snipe', 'Boxgame': 'Boxgame', 'endast widgetlänk': 'widget link only',
+    'HELA OVERLAYN ELLER EN WIDGET': 'THE WHOLE OVERLAY OR ONE WIDGET', 'Hela overlayn eller en widget': 'The whole overlay or one widget',
+  };
+  for (const [sv, en] of Object.entries(katalog)) if (!(sv in text)) text[sv] = en;
+
   // Studions egna poster går före: samma svenska text ska inte få två engelska former.
   for (const [sv, en] of Object.entries(text)) if (!(sv in bas.text)) bas.text[sv] = en;
 
@@ -1279,9 +1379,10 @@
   // Ett namn inuti en text: översatt, eller null om det är ett svenskt ord ordlistan inte känner. Då
   // lämnas HELA texten på svenska — "Ta bort widgeten" får inte bli "Remove widgeten". Ett namn som
   // börjar med versal och saknar åäö (Mishka Bear, Corgi) är ett egennamn och står kvar som det är.
+  // Ett ord som är detsamma på båda språken ("live", "transparent") står i ordlistan som sig självt.
   const del = s => {
     const ut = t(s);
-    return ut === s && /[åäöÅÄÖ]|^[a-zåäö]/.test(s) ? null : ut;
+    return ut === s && !(s in bas.text) && /[åäöÅÄÖ]|^[a-zåäö]/.test(s) ? null : ut;
   };
   // "Accentfärg, Andra färg och Textfärg" → "Accent color, Second color and Text color".
   const lista = s => {
@@ -1313,6 +1414,18 @@
     [/^(\d+) frågor i omgången\. Källor finns för frågorna i paketen\.$/, '$1 questions in the round. Sources exist for the questions in the packs.'],
     [/^Inga egna ord ännu\. (\d+) inbyggda svenska ord finns också\.$/, 'No custom words yet. $1 built-in Swedish words are also available.'],
     [/^Ingen kung än\. (\d+) i kön\.$/, 'No king yet. $1 in the queue.'],
+    // Katalogen och vyerna (2026-12-11).
+    [/^Design (\d+) av (\d+)$/, 'Design $1 of $2'],
+    [/^Kommando (!\S+)$/, 'Command $1'],
+    [/^tryckte ([\d\u00a0 ]+) likes$/, 'tapped $1 likes'],
+    [/^⚠ (\d+) widgetar? ligger utanför bildrutan och syns inte i sändningen — klicka för att flytta in$/, (m, n) => '⚠ ' + n + (n === '1' ? ' widget is' : ' widgets are') + ' outside the frame and not visible in the stream — click to move in'],
+    [/^Nytt i VYRA, (\d+) nyheter? du inte sett$/, (m, n) => 'New in VYRA, ' + n + (n === '1' ? ' update' : ' updates') + " you haven't seen"],
+    [/^(\d+) paket$/, (m, n) => n + (n === '1' ? ' pack' : ' packs')],
+    [/^Gåvokampanj med (\d+) gåvor$/, 'Gift campaign with $1 gifts'],
+    [/^Sociala konton · (\d+) · (.+)$/, (m, n, namn) => med(m, 'Social accounts · ' + n + ' · ', namn)],
+    // SAMMANSATTA NAMN — sist, efter allt annat: "Givarpallen · Förgyllt lejon · live". Varje led slås
+    // upp för sig, och står ett enda led kvar på svenska lämnas hela namnet orört (ingen halvöversättning).
+    [/^[^·]+(?: · [^·]+)+$/, m => { const delar = m.split(' · ').map(d => del(d.trim())); return delar.includes(null) ? m : delar.join(' · '); }],
   ];
   bas.monster = (bas.monster || []).concat(monster);
 })();

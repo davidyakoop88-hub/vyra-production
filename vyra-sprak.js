@@ -16,12 +16,15 @@
 // som byts när VyraLang byggs").
 //
 // STEG 2 (2026-10-22): studion. studio.html laddar filen, men BARA studiolägets chrome översätts:
-//   * OVERLAYLÄGET (?overlay, OBS-utgången) får ingen VyraLang alls — sändningens språk är ett öppet
-//     produktbeslut (steg 3), och Guardian Emblems sprak(w) ska där bete sig exakt som förut.
-//   * WIDGETINNEHÅLLET rörs inte: sidan anger med data-sprak-utom på <html> vilka delar som är
+//   * OVERLAYLÄGET (?overlay, OBS-utgången) får ingen VyraLang alls.
+//   * WIDGETINNEHÅLLET rörs inte HÄR: sidan anger med data-sprak-utom på <html> vilka delar som är
 //     sändningstext (duken, widgetarna, katalogens förhandsvisningar, widgetens namn i panelen). De
 //     delarna och allt med data-sprak-orort hoppas över, och vandringen går aldrig ens in i dem.
 //     Egenskapspanelen själv är chrome och översätts sedan 2026-12-11 (vyra-sprak-panel-en.js).
+//   * STEG 3 (2026-12-11): sändningens språk. Widgetarnas text översätts av vyra-sprak-sandning.js
+//     med en egen ordlista (vyra-sprak-widget-en.js), på duken och i OBS — den följer valet här via
+//     händelsen 'vyra-sprak' och layoutfältet state.sandningsSprak. Studions ordlista når aldrig in
+//     i en widget: där står tittarnas namn och chattrader.
 //   * Svenska kostar ingenting: observern kopplas bara in medan engelska är valt.
 (function () {
   'use strict';

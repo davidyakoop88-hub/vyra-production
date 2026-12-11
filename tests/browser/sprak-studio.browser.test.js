@@ -8,7 +8,8 @@
 //
 //   1. navet, sidhuvudet och huvudvyerna har ingen svensk text kvar på engelska (inloggad, med
 //      riggens mock-backend),
-//   2. widgetarna på duken har samma text på engelska som på svenska,
+//   2. widgetarna på duken följer sändningens språk (vyra-sprak-sandning.js, 2026-12-11) — och
+//      studions chrome-ordlista rör dem inte,
 //   3. SV i sidhuvudet återställer svenskan i navet, rubriken och brödsmulan utan omladdning,
 //   4. overlayläget (?overlay=1) har ingen VyraLang, även med ?lang=en i adressen,
 //   5. egenskapspanelen i Layout är engelsk för varje katalogwidget, och telefonens flikar också.
@@ -93,7 +94,7 @@ test('engelska: navet, sidhuvudet och huvudvyerna har ingen svensk text kvar', {
   } finally { await context.close() }
 });
 
-test('engelska: duken och widgetarna är orörda, verktygsraden är översatt', { skip, timeout: 120000 }, async () => {
+test('engelska: widgetarna följer sändningens språk, verktygsraden är översatt', { skip, timeout: 120000 }, async () => {
   const lasDuk = async sok => {
     const { context, page, varningar } = await studio(sok + '&open=layout');
     try {
@@ -113,7 +114,10 @@ test('engelska: duken och widgetarna är orörda, verktygsraden är översatt', 
   const sv = await lasDuk('?lang=sv');
   const en = await lasDuk('?lang=en');
   assert.ok(sv.duk.length > 0, 'riggens layout ska ha minst en widget på duken');
-  assert.deepEqual(en.duk, sv.duk, 'widgetarnas text ska vara densamma på båda språken (steg 3)');
+  // Sändningens språk (2026-12-11): widgetarnas egen text följer med, tittarnas namn och siffror
+  // står kvar. Studions chrome-ordlista rör dem aldrig — det är vyra-sprak-sandning.js som gör det.
+  assert.deepEqual(en.duk, sv.duk.map(t => t.replace('FLEST HJÄRTAN', 'TOP LIKES')), 'widgetarna följer sändningens språk');
+  assert.notDeepEqual(en.duk, sv.duk);
   assert.match(sv.verktyg, /Ångra/);
   assert.match(en.verktyg, /Undo/);
   assert.doesNotMatch(en.verktyg, /Ångra|Gör om|Bakgrund|Testevent/);

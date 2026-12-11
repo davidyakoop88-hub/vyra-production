@@ -4,8 +4,8 @@
 // Kraven:
 //   * studio.html laddar språkfilerna (den publika ordlistan, studions ordlista, motorn) och har en
 //     SV/EN-plats i sidhuvudet,
-//   * OVERLAYLÄGET får ingen VyraLang alls — sändningens språk är steg 3 — och Guardian Emblems
-//     sprak(w) beter sig där exakt som förut (navigator.language),
+//   * OVERLAYLÄGET får ingen VyraLang alls — sändningens språk sköts av vyra-sprak-sandning.js
+//     (tests/sandning-sprak.test.js) — och utan den läser Guardian Emblems sprak(w) navigator,
 //   * widgetinnehållet rörs inte: det sidan undantar med data-sprak-utom (duken, widgetarna,
 //     widgetens namn i panelen, katalogens kort) står kvar på svenska, även när det ritas efteråt,
 //   * egenskapspanelen själv är chrome och översätts (2026-12-11) — och ett <option> utan
@@ -60,9 +60,13 @@ test('studio.html laddar språkfilerna i rätt ordning, före sessionen, och har
   assert.match(STUDIO_HTML, /<div class="head-actions">\s*<span class="studio-sprakval" data-sprakval><\/span>/);
   assert.match(STUDIO_HTML, /<h1 id="title" data-sprak-tillbaka>/);
   const utom = UTOM.split(',').map(s => s.trim());
-  for (const sel of ['.canvas', '.widget', '.properties > h3', '.owg-thumb', '.widget-catalog h4']) {
+  for (const sel of ['.canvas', '.widget', '.properties > h3', '.owg-thumb']) {
     assert.ok(utom.includes(sel), `data-sprak-utom saknar ${sel}`);
   }
+  // Katalogens namn och familjer var undantagna till 2026-12-11. De är produktens namn, inte
+  // streamerns — "allt i hemsidan ska ändras till engelska" (David). Förhandsvisningarna (.owg-thumb)
+  // är sändningstext och sköts av vyra-sprak-sandning.js.
+  assert.ok(!utom.some(sel => sel.startsWith('.widget-catalog')), 'katalogen ska översättas: ' + utom.join(', '));
   // Egenskapspanelen var undantagen till 2026-12-11 — det var därför sidopanelen i Layout stod kvar
   // på svenska när resten av studion var engelsk. Bara widgetens namn (h3) får vara undantaget.
   assert.ok(!utom.some(sel => /^\.properties(?! > h3$)/.test(sel)), 'egenskapspanelen ska översättas: ' + utom.filter(s => s.startsWith('.properties')).join(', '));
@@ -94,7 +98,7 @@ test('engelska översätter chrome och panelen men lämnar duken, widgetarna och
   assert.equal(d.querySelector('#crumb').textContent, 'VYRA / OVERVIEW');
   assert.equal(d.querySelector('#title').textContent, 'Good evening, Lisa');
   assert.equal(d.querySelector('#bg').textContent, 'Background');
-  assert.equal(d.querySelector('.widget b').textContent, 'Bakgrund', 'widgetens text är sändningstext (steg 3)');
+  assert.equal(d.querySelector('.widget b').textContent, 'Bakgrund', 'widgetens text är sändningstext — vyra-sprak-sandning.js, inte chrome-ordlistan');
   assert.equal(d.querySelector('.widget small').textContent, 'Stäng');
   assert.equal(d.querySelector('.properties label').textContent, 'Background', 'panelen är chrome och översätts');
   assert.equal(d.querySelector('.properties h4').textContent, 'CONTENT', 'sektionsrubriken i versaler översätts också');

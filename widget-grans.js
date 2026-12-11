@@ -292,10 +292,14 @@
     }
     // Banderollen gar over hela arbetsytans bredd, sa hela meningen far plats. I
     // verktygsraden maste den kortas till '3 utanfor bild' for att over huvud taget rymmas.
-    knapp.textContent = '⚠ ' + ute.length +
+    // Genom VyraLang.t: texten skrivs vid varje räkning, och en engelsk studio ska inte se den
+    // svenska meningen blinka förbi innan översättaren hinner ikapp.
+    var t = function (s) { return window.VyraLang && typeof window.VyraLang.t === 'function' ? window.VyraLang.t(s) : s; };
+    var text = t('⚠ ' + ute.length +
       (ute.length === 1 ? ' widget ligger' : ' widgetar ligger') +
-      ' utanför bildrutan och syns inte i sändningen — klicka för att flytta in';
-    knapp.title = 'Ångra fungerar om placeringen inte blir som du tänkt.';
+      ' utanför bildrutan och syns inte i sändningen — klicka för att flytta in');
+    if (knapp.textContent !== text) knapp.textContent = text;
+    knapp.title = t('Ångra fungerar om placeringen inte blir som du tänkt.');
   }
 
   // ---- VARNINGEN I PANELEN ---------------------------------------------------------------
