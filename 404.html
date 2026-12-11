@@ -6,9 +6,12 @@
   <meta name="robots" content="noindex">
   <title>Sidan finns inte · VYRA</title>
   <link rel="icon" href="/favicon.ico">
-  <!-- Webbserverns 404-sida (Caddyfile › handle_errors). Fristående: inga skript, inga andra
+  <!-- Webbserverns 404-sida (Caddyfile › handle_errors). Fristående: inga externa skript och inga andra
        stilmallar, så att den alltid går att visa även när resten av sajten inte svarar.
-       Designgranskning 2026-11-12, fynd 18. -->
+       Designgranskning 2026-11-12, fynd 18.
+       SPRÅKET (2026-12-11): följer samma val som resten av sajten (?lang=en eller localStorage
+       'vyra-sprak', se vyra-sprak.js). Den engelska texten står i skriptet längst ned i stället för
+       i vyra-sprak-en.js — just för att sidan inte ska hänga på en annan fil. -->
   <style>
     :root{color-scheme:dark}
     *{box-sizing:border-box}
@@ -40,5 +43,23 @@
       <a href="/index.html?stanna=1">Till startsidan</a>
     </nav>
   </main>
+  <script>
+  (function () {
+    var val = null;
+    try { val = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (val !== 'sv' && val !== 'en') { try { val = localStorage.getItem('vyra-sprak'); } catch (e) {} }
+    if (val !== 'en') return;
+    var en = {
+      'h1': 'Page not found',
+      'p': 'This address leads nowhere. Check the spelling, or carry on from here.',
+      'nav a.primar': 'Open the studio',
+      'nav a:not(.primar)': 'To the home page'
+    };
+    for (var sel in en) { var el = document.querySelector(sel); if (el) el.textContent = en[sel]; }
+    document.querySelector('nav').setAttribute('aria-label', 'Continue');
+    document.title = 'Page not found · VYRA';
+    document.documentElement.lang = 'en';
+  })();
+  </script>
 </body>
 </html>
