@@ -779,7 +779,8 @@
     g.fillStyle = 'rgba(6,8,12,0.78)'; rundRekt(g, x - 4, y0 - 6, b + 8, y1 - y0 + 12, 8); g.fill();
     g.fillStyle = 'rgba(244,236,220,0.2)'; rundRekt(g, x - 2, ky(kam), b + 4, VH * s, 4); g.fill();
     g.strokeStyle = 'rgba(244,236,220,0.45)'; g.lineWidth = 1.5; rundRekt(g, x - 2, ky(kam), b + 4, VH * s, 4); g.stroke();
-    // Målet: en liten rutig flagga längst ner.
+    // Starten: ett grönt streck där fållan står. Målet: en liten rutig flagga längst ner.
+    g.fillStyle = '#7ed957'; g.fillRect(x, ky(M.BANA.fallan.y2) - 1, b, 3);
     for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { g.fillStyle = (r + c) % 2 ? '#f4ecdc' : '#151515'; g.fillRect(x + c * 3, ky(M.BANA.mal.yMin) + r * 3, 3, 3); }
     const ordning = M.placeringar(k), frac = (sc.steg || 0) - Math.floor(sc.steg || 0);
     for (let p = ordning.length - 1; p >= 0; p--) {
