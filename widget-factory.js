@@ -477,7 +477,7 @@
     // en pixel i widgeten per pixel i världen, under TikToks övre rad i den 432 breda duken.
     'fiska': () => ({
       type: 'templateFishing', x: 16, y: 96, width: 400, title: 'Fiska',
-      fsRubrik: 'FISKA', fsVila: 30, fsNappMin: 4, fsNappMax: 8, fsLikes: true, fsGavor: true, fsOppen: true,
+      fsRubrik: 'FISKA', fsVila: 30, fsNappMin: 4, fsNappMax: 8, fsLikes: true, fsGavor: true, fsOppen: true, fsTavling: 5, fsStor: true, fsKvallens: true,
       fsFro: 'kväll-1', fsNollAt: 0, fsInstAt: 0, fsOppenAt: 0
     }),
     // Ringkungen (ringkung.js, David 2026-12-10): tittarna boxas om tronen, !med tjej / !med kille ställer dem i kö.

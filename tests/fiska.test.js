@@ -510,7 +510,7 @@ test('inget ritas utanför kortet och ingen text är mindre än 16 px — i varj
     }
     assert.ok(texter > 2000, 'nästan ingen text ritades — provet mäter för lite');
     assert.ok(minsta >= 16, `minsta text är ${minsta} px`);
-    assert.deepEqual([...kort].sort(), ['legendarisk', 'sallsynt', 'samling'], 'testet visar inte alla tre korten');
+    assert.deepEqual([...kort].sort(), ['legendarisk', 'sallsynt', 'samling', 'stor', 'tavling'], 'testet visar inte alla fem korten');
   } finally { dom.window.close(); }
 });
 
@@ -756,4 +756,269 @@ test('fabriken: inom duken, ett pixel per pixel i världen, allt påslaget och s
   assert.ok(w.y + w.width * 520 / 400 <= 768, 'nederkanten hamnar utanför duken');
   assert.deepEqual([w.fsVila, w.fsNappMin, w.fsNappMax, w.fsLikes, w.fsGavor, w.fsOppen], [30, 4, 8, true, true, true]);
   assert.deepEqual(M.rensaInst({ vila: w.fsVila * 1000, nappMin: w.fsNappMin * 1000, nappMax: w.fsNappMax * 1000 }), M.STD_INST, 'widgetens standard och modellens standard skiljer sig');
+});
+
+// ---------------------------------------------------------------- längre kväll (David 2026-12-11)
+// En kväll med egna inställningar från början. `inst` läggs ovanpå standard.
+const kvallMed = (fro, inst, handelser = []) => M.skapaKvall({ fro, handelser: [{ at: T0 - 1, t: 'i', inst: Object.assign({}, M.STD_INST, inst) }].concat(handelser) });
+// Lägg till allt och ge ett frö som inte beror på kvällens fisk: dubbla poäng stängs av där proven räknar poäng.
+const UTAN_KF = { kvallens: false };
+
+test('fisketävlingen: första kastet startar den, bara det som kommer upp före slutsignalen räknas, och nästa startar först med ett kast efter pausen', () => {
+  const kv = kvallMed('tavling', Object.assign({ tavling: 180000 }, UTAN_KF));
+  assert.equal(M.tavlingNu(kv, T0 + 10000), null, 'en tävling startade av klockan');
+  M.laggTill(kv, { at: T0 + 5000, t: 'k', u: 'id:a' });
+  const tv = M.senasteTavling(kv), a = kv.s.kast[0];
+  assert.deepEqual([tv.nr, tv.start, tv.slut], [1, T0 + 5000, T0 + 185000]);
+  // Ingen fångst syns i tävlingens topp innan den kommit upp.
+  assert.deepEqual(M.tavlingTopp(kv, tv, a.upp - 1, 3), []);
+  assert.deepEqual(M.tavlingTopp(kv, tv, a.upp, 3).map(x => x.u), ['id:a']);
+  // Ett kast strax före slutsignalen vars fångst kommer upp efter den räknas i kvällen, inte i tävlingen.
+  M.laggTill(kv, { at: T0 + 183000, t: 'k', u: 'id:b' });
+  const sen = kv.s.kast[1];
+  assert.equal(sen.tav, 1);
+  assert.ok(sen.upp > tv.slut);
+  assert.deepEqual(M.tavlingTopp(kv, tv, T0 + 200000, 3).map(x => [x.u, x.p]), [['id:a', a.poang]]);
+  assert.equal(M.samling(kv, 'id:b', T0 + 200000).p, sen.poang, 'kvällen räknar fångsten');
+  // Pausen: ett kast före slutsignal + paus startar ingen tävling.
+  M.laggTill(kv, { at: tv.slut + M.TAV_PAUS - 1, t: 'k', u: 'id:c' });
+  assert.equal(M.senasteTavling(kv).nr, 1);
+  assert.equal(kv.s.kast[2].tav, undefined);
+  M.laggTill(kv, { at: tv.slut + M.TAV_PAUS, t: 'k', u: 'id:d' });
+  assert.equal(M.senasteTavling(kv).nr, 2);
+  // Också när den sena fångsten landat i samlingen räknas den inte i tävlingen.
+  assert.ok(sen.ny != null, 'den sena fångsten har inte landat — provet mäter för lite');
+  assert.deepEqual(M.tavlingTopp(kv, tv, T0 + 400000, 3).map(x => [x.u, x.p]), [['id:a', a.poang]]);
+  // Slutsignalen blir ett kort i kortplanen, på slutsignalens tid.
+  const kort = M.kortplan(kv).lista.find(k => k.typ === 'tavling');
+  assert.equal(kort.start, tv.slut);
+  // Av: inga tävlingar.
+  const av = kvallMed('tavling-av', { tavling: 0 });
+  M.laggTill(av, { at: T0, t: 'k', u: 'id:a' });
+  assert.equal(M.senasteTavling(av), null);
+});
+
+test('fisketävlingen räknas lika i varje källa: blandad ordning och sena händelser ger samma tävlingar och samma ställning', () => {
+  const h = kvall('tav-sync', { antal: 25, sek: 900, takt: 30, likes: 0.4 }).map(x => x);
+  const inst = { at: T0 - 1, t: 'i', inst: Object.assign({}, M.STD_INST, { tavling: 180000 }) };
+  const a = M.skapaKvall({ fro: 'tav-sync', handelser: [inst].concat(h) });
+  const b = M.skapaKvall({ fro: 'tav-sync' });
+  for (const x of blanda([inst].concat(h), 7)) M.laggTill(b, x);
+  const tav = kv => JSON.stringify(kv.s.tavlingar.map(tv => [tv.nr, tv.start, tv.slut, tv.kast]));
+  assert.ok(a.s.tavlingar.length >= 3, 'för få tävlingar på en kvart');
+  assert.equal(tav(b), tav(a));
+  const slut = T0 + 900000;
+  for (const tv of a.s.tavlingar) assert.deepEqual(M.tavlingTopp(b, b.s.tavlingar.find(x => x.nr === tv.nr) || tv, slut, 5), M.tavlingTopp(a, tv, slut, 5));
+});
+
+test('kvällens fisk: en riktig fisk som inte är legendarisk, byts var tionde minut, aldrig samma två gånger i rad, och ger dubbla poäng', () => {
+  const fro = M.fro('kf');
+  let forra = null;
+  const sedda = new Set();
+  for (let n = 0; n < 300; n++) {
+    const at = n * M.KF_MS + 12345, f = M.kvallensFisk(fro, at);
+    assert.ok(M.KF_LISTA.includes(f));
+    assert.ok(M.FANGST[f].sall <= 2 && ['fisk', 'al'].includes(M.FANGST[f].form), f);
+    assert.notEqual(f, forra, 'samma kvällens fisk två gånger i rad');
+    assert.equal(M.kvallensFisk(fro, n * M.KF_MS), f, 'fönstret följer klockslaget');
+    assert.equal(M.kvallensFisk(fro, (n + 1) * M.KF_MS - 1), f);
+    forra = f; sedda.add(f);
+  }
+  assert.ok(sedda.size >= 12, 'kvällens fisk varierar för lite');
+  // Fångsten av kvällens fisk får dubbla poäng; samma kast med kvällens fisk av får vanliga.
+  const h = kvall('kf-kast', { antal: 30, sek: 3000, takt: 31 });
+  const pa = kvallMed('kf-kast', {}, h), av = kvallMed('kf-kast', UTAN_KF, h);
+  const dubbla = pa.s.kast.filter(c => c.x2);
+  assert.ok(dubbla.length > 10, 'kvällens fisk nappade nästan aldrig');
+  for (const c of pa.s.kast) {
+    const d = av.s.kast.find(x => x.id === c.id);
+    assert.equal(c.f, d.f, 'kvällens fisk ändrade en fångst');
+    assert.equal(c.poang, d.poang * (c.f === M.kvallensFisk(pa.fro, c.at) ? 2 : 1));
+    assert.equal(!!c.x2, c.f === M.kvallensFisk(pa.fro, c.at));
+  }
+  assert.ok(!av.s.kast.some(c => c.x2));
+});
+
+test('fiskealbumet: en ny art märks i samma ögonblick som den syns, albumet räknas rätt, och hela sällsyntheter och hela albumet får en rad', () => {
+  // En tittare som fiskar var tionde sekund i en natt: alla arter kommer till slut.
+  const h = [];
+  for (let i = 0; i < 9000; i++) h.push({ at: T0 + i * 10000, t: 'k', u: 'id:flitig' });
+  const kv = kvallMed('album', { vila: 10000, tavling: 0, stor: false });
+  // Innan fångsten landat säger nyArt och albumEfter vad den kommer att bli; facit räknas i landningsordning.
+  const gissat = new Map(), sett = new Set();
+  let kollade = 0;
+  const kolla = () => {
+    const landade = kv.s.kast.filter(c => c.ny != null && !c.__koll).sort((a, b) => a.upp - b.upp);
+    for (const c of landade) {
+      c.__koll = 1;
+      const facit = [!sett.has(c.f), sett.add(c.f).size];
+      assert.equal(!!c.ny, facit[0]);
+      if (gissat.has(c.id)) { assert.deepEqual(gissat.get(c.id), facit, 'nyArt före landning skiljer sig från facit för ' + c.id); kollade++; }
+    }
+  };
+  const med = new Map();
+  for (const x of h) {
+    M.laggTill(kv, x);
+    kolla();
+    for (const m of kv.s.med) if (m.typ === 'album') med.set(m.at + '|' + m.x, m);
+    for (const c of kv.s.vantande) if (!gissat.has(c.id)) gissat.set(c.id, [M.nyArt(kv, c), M.albumEfter(kv, c)]);
+  }
+  M.laggTill(kv, { at: T0 + 9000 * 10000 + 60000, t: 'o', u: '#slut' });
+  kolla();
+  assert.ok(kollade > 5000);
+  const sam = M.samling(kv, 'id:flitig', T0 + 9000 * 10000 + 60000);
+  assert.equal(sam.album, sett.size);
+  const rader = [...med.values()].sort((a, b) => a.at - b.at);
+  assert.equal(sett.size, M.FANGSTER.length, 'en natts fiske gav inte hela albumet — provet mäter för lite');
+  assert.equal(rader[rader.length - 1].x, 'alla', 'hela albumet fick ingen rad');
+  assert.ok(rader.some(m => m.x === 0), 'alla vanliga fick ingen rad');
+  assert.ok(rader.filter(m => m.x !== 'alla').length <= 3, 'en sällsynthet fick två rader, eller den sista fick en egen rad utöver hela albumet');
+  // !album visar samlingen, med albumet.
+  assert.deepEqual(M.tolka({ type: 'chat', comment: '!album' }), { visa: true });
+  M.laggTill(kv, { at: T0 + 9000 * 10000 + 70000, t: 'v', u: 'id:flitig' });
+  assert.equal(kv.s.fragor[kv.s.fragor.length - 1].album, sett.size);
+});
+
+// Storfisken: `n` fiskare kastar en gång var, så att storfisken nappar efter det sista.
+function storKvall(fro, n = 30, inst = {}) {
+  const kv = kvallMed(fro, Object.assign({ tavling: 0, storEfter: n }, UTAN_KF, inst));
+  for (let i = 0; i < n; i++) M.laggTill(kv, { at: T0 + i * 100, t: 'k', u: 'id:f' + i });
+  return kv;
+}
+test('storfisken: nappar efter rätt antal kast, målet växer med antalet fiskare, och chatten drar upp den med likes', () => {
+  const kv = storKvall('stor', 30);
+  assert.equal(kv.s.storar.length, 1);
+  const st = kv.s.storar[0], sist = T0 + 29 * 100;
+  assert.deepEqual([st.at, st.slut, st.mal], [sist + M.STOR_UPPTAKT, sist + M.STOR_UPPTAKT + M.STOR_MS, Math.min(M.STOR_MAX, Math.max(M.STOR_MIN, M.STOR_PER * 30))]);
+  // Likes innan den nappat räknas inte.
+  assert.equal(M.laggTill(kv, { at: st.at - 1, t: 'l', u: 'id:tidig', n: 100 }), 'like');
+  // Tittare som aldrig kastat drar också, och får bonusen.
+  let svar;
+  for (let i = 0; svar !== 'stor-uppe'; i++) svar = M.laggTill(kv, { at: st.at + 100 + i * 50, t: 'l', u: 'id:t' + (i % 20), n: 50 });
+  assert.ok(st.klar > 0);
+  const tappare = Object.keys(st.hjalp);
+  assert.equal(tappare.length, 20);
+  for (const u of tappare) assert.equal(M.samling(kv, u, st.klar).p, M.STOR_BONUS);
+  assert.equal(M.samling(kv, 'id:tidig', st.klar).p, 0, 'den som tappade för tidigt fick bonus');
+  assert.ok(M.topp(kv, st.klar, 50).some(x => x.u === 'id:t0'), 'en som bara tappat syns inte i topplistan');
+  assert.equal(M.laggTill(kv, { at: st.klar + 10, t: 'l', u: 'id:sen', n: 100 }), 'like', 'storfisken drog efter att den var uppe');
+  assert.equal(M.kortplan(kv).lista.find(k => k.typ === 'stor').tid, st.klar);
+  // Ingen ny storfisk förrän STOR_MELLAN gått, hur många kast det än blir.
+  for (let i = 0; i < 60; i++) M.laggTill(kv, { at: T0 + 40000 + i * 1000, t: 'k', u: 'id:g' + i });
+  assert.equal(kv.s.storar.length, 1);
+  for (let i = 0; i < 30; i++) M.laggTill(kv, { at: sist + M.STOR_MELLAN + i * 1000, t: 'k', u: 'id:h' + i });
+  assert.equal(kv.s.storar.length, 2);
+});
+
+test('storfisken: slits loss om chatten inte når målet, går att stänga av, kräver likes, och bonusen räknas i tävlingen', () => {
+  const kv = storKvall('stor-slit', 30);
+  const st = kv.s.storar[0];
+  M.laggTill(kv, { at: st.at + 10, t: 'l', u: 'id:x', n: 10 });
+  M.laggTill(kv, { at: st.slut + 10, t: 'l', u: 'id:x', n: 100 });
+  assert.deepEqual([st.klar, st.drag], [0, 10]);
+  assert.equal(M.samling(kv, 'id:x', st.slut + 100).p, 0);
+  assert.equal(M.kortplan(kv).lista.find(k => k.typ === 'stor').tid, st.slut);
+  assert.equal(storKvall('stor-av', 30, { stor: false }).s.storar.length, 0);
+  assert.equal(storKvall('stor-utan-likes', 30, { likes: false }).s.storar.length, 0);
+  // Med en tävling igång: bonusen räknas i tävlingen också.
+  const tv = storKvall('stor-tav', 30, { tavling: 600000 });
+  const s2 = tv.s.storar[0];
+  let svar;
+  for (let i = 0; svar !== 'stor-uppe'; i++) svar = M.laggTill(tv, { at: s2.at + i * 20, t: 'l', u: 'id:hjalp', n: 100 });
+  const tavling = M.senasteTavling(tv);
+  assert.deepEqual(M.tavlingTopp(tv, tavling, s2.klar, 50).find(x => x.u === 'id:hjalp').p, M.STOR_BONUS);
+});
+
+test('storfisken och tävlingen överlever en omladdning och en komprimerad bas: samma läge som hela listan', () => {
+  const h = kvall('lang-stor', { antal: 30, sek: 2700, takt: 31, likes: 0.9 });
+  const inst = { at: T0 - 1, t: 'i', inst: Object.assign({}, M.STD_INST, { tavling: 180000, storEfter: 20 }) };
+  const hel = M.skapaKvall({ fro: 'lang-stor', handelser: [inst].concat(h) });
+  const lopande = M.skapaKvall({ fro: 'lang-stor' });
+  for (const x of [inst].concat(h)) M.laggTill(lopande, x);
+  assert.ok(lopande.bas, 'kvällen komprimerades aldrig — provet mäter för lite');
+  assert.ok(hel.s.storar.length >= 2 && hel.s.tavlingar.length >= 5);
+  const om = M.skapaKvall(Object.assign({ fro: 'lang-stor' }, JSON.parse(JSON.stringify(M.tillLagring(lopande)))));
+  const nu = T0 + 2700000 + 60000;
+  for (const kv of [lopande, om]) {
+    assert.deepEqual(M.topp(kv, nu, 10), M.topp(hel, nu, 10));
+    const sist = M.senasteTavling(kv), hs = M.senasteTavling(hel);
+    assert.deepEqual([sist.nr, sist.start], [hs.nr, hs.start]);
+    assert.deepEqual(M.tavlingTopp(kv, sist, nu, 5), M.tavlingTopp(hel, hs, nu, 5));
+    const ks = kv.s.storar[kv.s.storar.length - 1], hs2 = hel.s.storar[hel.s.storar.length - 1];
+    assert.deepEqual([ks.nr, ks.at, ks.drag, ks.klar], [hs2.nr, hs2.at, hs2.drag, hs2.klar]);
+  }
+  // En bas sparad före tävlingarna och storfisken laddas utan fel.
+  const gammal = JSON.parse(JSON.stringify(M.tillLagring(lopande)));
+  for (const f of ['tavlingar', 'storar', 'kastN', 'storKastN', 'storSen']) delete gammal.bas[f];
+  const g = M.skapaKvall(Object.assign({ fro: 'lang-stor' }, gammal));
+  assert.ok(Array.isArray(g.s.tavlingar) && Array.isArray(g.s.storar));
+});
+
+test('inställningarna: tävlingens längd, storfisken och kvällens fisk, och en gammal sparad inställning får allt påslaget', () => {
+  assert.deepEqual(M.rensaInst({}), M.STD_INST);
+  assert.equal(M.rensaInst({ vila: 30000 }).tavling, 300000, 'en gammal inställning utan tävling');
+  assert.equal(M.rensaInst({ tavling: 0 }).tavling, 0);
+  assert.equal(M.rensaInst({ tavling: 600000 }).tavling, 600000);
+  assert.equal(M.rensaInst({ tavling: 5 }).tavling, 30000, 'för kort tävling');
+  assert.ok(!M.sammaInst(M.rensaInst({}), M.rensaInst({ stor: false })));
+  assert.ok(!M.sammaInst(M.rensaInst({}), M.rensaInst({ kvallens: false })));
+  assert.ok(!M.sammaInst(M.rensaInst({}), M.rensaInst({ tavling: 180000 })));
+  const dom = sida('https://vyralive.app/studio.html');
+  try {
+    const win = dom.window, D = win.VyraFiska, w = ny({ fsTavling: 10, fsStor: false, fsKvallens: false });
+    win.state.widgets.push(w);
+    assert.deepEqual([D.inst(w).tavling, D.inst(w).stor, D.inst(w).kvallens], [600000, false, false]);
+    assert.deepEqual([D.stat(w).kv.s.inst.tavling, D.stat(w).kv.s.inst.stor, D.stat(w).kv.s.inst.kvallens], [600000, false, false]);
+    win.eval('var liveWidget=function(id){return state.widgets.find(function(x){return x.id===id})}');
+    win.eval(`selected=${JSON.stringify(w.id)}`);
+    let html = win.props();
+    for (const id of ['fsTavling', 'fsStor', 'fsKvallens', 'fsBlockJakt']) assert.match(html, new RegExp('id="' + id + '"'), id + ' saknas');
+    assert.match(html, /<option value="10" selected>10 minuter<\/option>/);
+    assert.match(html, /Fisketävling:<\/b> första !fiska startar en tävling på 10 minuter/);
+    assert.doesNotMatch(html, /Storfisken:<\/b>/);
+    assert.match(html, /!album/);
+    w.fsStor = true; w.fsKvallens = true;
+    html = win.props();
+    assert.match(html, /Storfisken:<\/b>.*också den som aldrig kastat/);
+    assert.match(html, /Kvällens fisk:<\/b> en art i taget ger dubbla poäng/);
+  } finally { dom.window.close(); }
+  const f = F.create('catalog:vyrapaket:fiska');
+  assert.deepEqual([f.fsTavling, f.fsStor, f.fsKvallens], [5, true, true]);
+});
+
+test('ritningen: tävlingens ställning och tid i hörnet, slutsignalens kort, storfiskens mätare och kort, och kvällens fisk under rubriken', () => {
+  const dom = sida();
+  try {
+    const win = dom.window, D = win.VyraFiska, w = ny({ id: 'ritlang' });
+    win.state.widgets.push(w);
+    const texter = sc => rita(D, sc).texter.map(x => x.t).join(' | ');
+    const t0 = T0;
+    const vid = ms => testScen(win, w, t0, t0 + ms);
+    assert.match(texter(vid(20000)), /Tävling 1 · 0:2\d/);
+    assert.match(texter(vid(33500)), /Storfisken/);
+    assert.match(texter(vid(33500)), /\d+ \/ 900/);
+    const storKort = texter(vid(37000));
+    assert.match(storKort, /STORFISKEN ÄR UPPE!/);
+    assert.match(storKort, /till alla \d+ som tappade/);
+    const slut = texter(vid(44000));
+    assert.match(slut, /TÄVLING 1 · SLUTSIGNAL/);
+    assert.match(slut, /2\. .+ \d+ p/);
+    assert.match(texter(vid(52000)), /\d+\/24 arter/);
+    // Albumet vid flöten: den första fångsten märks aldrig, en andra art med "Ny art 2/24".
+    for (let ms = 0; ms <= D.TEST_MS; ms += 500) assert.doesNotMatch(texter(vid(ms)), /Ny art 1\//, 'den första fångsten märktes som ny art');
+    const kv2 = M.skapaKvall({ fro: 'ny-art', handelser: [{ at: T0 - 1, t: 'i', inst: Object.assign({}, M.STD_INST, { vila: 10000 }) }] });
+    let c2 = null;
+    for (let i = 0; i < 40 && !c2; i++) {
+      M.laggTill(kv2, { at: T0 + i * 20000, t: 'k', u: 'id:x' });
+      const c = kv2.s.kast[kv2.s.kast.length - 1];
+      if (M.nyArt(kv2, c) && M.albumEfter(kv2, c) === 2) c2 = c;
+    }
+    assert.ok(c2, 'ingen andra art på fyrtio kast');
+    const nu2 = c2.upp + 300;
+    assert.match(texter({ inst: D.inst(w), kv: kv2, folk: new Map([['id:x', { namn: 'Ada', bild: '' }]]), nu: nu2, klocka: nu2 }), /Ny art 2\/24/);
+    // Kvällens fisk byts på klockslaget: raden under rubriken säger det de första sekunderna.
+    const byte = Math.ceil((t0 + 60000) / M.KF_MS) * M.KF_MS;
+    const sc = Object.assign(vid(D.TEST_MS), { nu: byte + 2000, klocka: byte + 2000 });
+    assert.match(texter(sc), new RegExp('Ny kvällens fisk:[^]*' + M.FANGST[M.kvallensFisk(sc.kv.fro, byte)].namn + ' ×2'));
+  } finally { dom.window.close(); }
 });

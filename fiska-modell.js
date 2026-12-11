@@ -42,6 +42,21 @@
 //     legendarisk fångst är ett stort kliv (250–750 poäng, lika mycket som 15–50 vanliga). Lika poäng: den som nådde dit
 //     först står först.
 //
+// LÄNGRE KVÄLL (David 2026-12-11): fyra saker att jaga mot, utöver kvällens topplista.
+//   * FISKETÄVLINGAR. Första kastet efter en paus startar en tävling (5 minuter som standard, 3 eller 10 går också, eller
+//     av). Fångster som kommer upp före slutsignalen räknas; vinnaren och pallen visas på ett kort, och nästa tävling
+//     startar med första kastet minst TAV_PAUS efter slutsignalen. Tävlingen börjar alltså aldrig av klockan: på en tom
+//     sändning står allt still. Kvällens topplista räknas som förut, vid sidan av.
+//   * FISKEALBUMET. Var och en samlar de 24 fångsterna. En ny art märks vid flöten ("Ny art 7/24"), och den som får
+//     alla av en sällsynthet eller hela albumet får en rad under rubriken. !album (och !fångst) visar hur långt man kommit.
+//   * STORFISKEN. Efter STOR_VAR kast, och högst var fjärde minut, nappar storfisken STOR_UPPTAKT efter kastet. Hela
+//     chatten drar upp den med likes inom STOR_MS. Målet växer med hur många som fiskat de senaste tio minuterna
+//     (STOR_PER likes per fiskare, inom STOR_MIN–STOR_MAX). Lyckas de får alla som tappade STOR_BONUS poäng — i
+//     kvällen och i tävlingen — också den som aldrig kastat. Gåvor och kast behövs inte: att tappa räcker.
+//   * KVÄLLENS FISK. En art åt gången ger dubbla poäng. Den byts var tionde minut (på klockslag, KF_MS) ur kvällens
+//     frö, aldrig samma två gånger i rad, och är alltid en riktig fisk som inte är legendarisk. Dubbla poäng gör att en
+//     stor vanlig fisk ibland slår en liten ovanlig — med avsikt: det är något nytt att jaga varje tionde minut.
+//
 // KVÄLLENS BAS. En lång kväll kan få tusentals händelser. När listan blir lång viks allt som är äldre än två minuter in
 // i en bas, och bara det nyare sparas som händelser. En händelse som kommer mer än två minuter sent räknas inte (fiska.js
 // släpper redan händelser som är äldre än 15 sekunder).
@@ -67,14 +82,19 @@
   const KO_KORT = 4;                                   // står fler än så i kö väntar alla bara den kortaste tiden
   const VISA_VILA = 20000;                             // !fångst högst var 20:e sekund per tittare
   const MED_MS = 3500, MED_MAX_VANT = 5000, FULL_VILA = 15000;
-  const KORT_MS = Object.freeze({ sallsynt: 4200, legendarisk: 7500, samling: 5000 });
-  const KORT_MAX_VANT = Object.freeze({ sallsynt: 12000, legendarisk: 20000, samling: 6000 });
+  const KORT_MS = Object.freeze({ sallsynt: 4200, legendarisk: 7500, samling: 5000, tavling: 8000, stor: 6000 });
+  const KORT_MAX_VANT = Object.freeze({ sallsynt: 12000, legendarisk: 20000, samling: 6000, tavling: 20000, stor: 15000 });
   const KORT_GLAPP = 250;
   // Den legendariska fångsten får en upptakt innan kortet: sjön mörknar och virvlar vid nappet, och fångsten bryter
   // ytan när den kommer upp. Kortet kommer först när den syns, UPPTAKT_MS efter att den kom upp.
   const UPPTAKT_MS = 2200;
   const BAS_GRANS = 4000, BAS_ALDER = 120000, BAS_RENSA = 60000;
-  const STD_INST = Object.freeze({ vila: 30000, nappMin: 4000, nappMax: 8000, likes: true, gavor: true });
+  // Fisketävlingar, storfisken och kvällens fisk.
+  const TAVLING_VAL = Object.freeze([0, 180000, 300000, 600000]), TAV_PAUS = 30000;
+  const KF_MS = 600000;
+  const STOR_VAR = 30, STOR_MELLAN = 240000, STOR_UPPTAKT = 3000, STOR_MS = 30000, STOR_BONUS = 60;
+  const STOR_PER = 60, STOR_MIN = 150, STOR_MAX = 1200, STOR_FISKARE_MS = 600000, STOR_MAX_HJALP = 2000;
+  const STD_INST = Object.freeze({ vila: 30000, nappMin: 4000, nappMax: 8000, likes: true, gavor: true, tavling: 300000, stor: true, kvallens: true, storEfter: STOR_VAR });
   const MIN_VILA = 10000, MAX_VILA = 600000, MIN_NAPP = 2000, MAX_NAPP = 30000;
 
   // Fångsterna: svenska sjöfiskar och några skämt. min/max i kilo. `form` säger fiska.js hur fångsten ritas.
@@ -110,10 +130,30 @@
   ].map(Object.freeze));
   const PER_SALL = [0, 1, 2, 3].map(s => FANGSTER.filter(f => f.sall === s));
   const FANGST = Object.fromEntries(FANGSTER.map(f => [f.id, f]));
+  // Albumet: en bit per fångst. ALBUM_SALL[s] är alla bitar för sällsyntheten s, ALBUM_ALLA hela albumet.
+  const FIDX = Object.fromEntries(FANGSTER.map((f, i) => [f.id, i]));
+  const bit = id => 2 ** FIDX[id];
+  const ALBUM_SALL = PER_SALL.map(l => l.reduce((a, f) => a + bit(f.id), 0));
+  const ALBUM_ALLA = ALBUM_SALL.reduce((a, b) => a + b, 0);
+  // Bitarna som tal (24 bitar ryms; bitoperatorer används inte så att det håller också över 31 arter).
+  const harBit = (al, b) => Math.floor(al / b) % 2 === 1;
+  const antalBitar = al => { let n = 0; for (const f of FANGSTER) if (harBit(al, bit(f.id))) n++; return n; };
+  const allaI = (al, mask) => FANGSTER.every(f => !harBit(mask, bit(f.id)) || harBit(al, bit(f.id)));
+  // Kvällens fisk väljs bland de riktiga fiskarna som inte är legendariska.
+  const KF_LISTA = Object.freeze(FANGSTER.filter(f => f.sall <= 2 && (f.form === 'fisk' || f.form === 'al')).map(f => f.id));
 
   // ---------- frö och slump (samma som kulrace-modell.js och dragkamp-modell.js) ----------
   function fro(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
   function slump(f) { let a = f >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  // Kvällens fisk i tio-minutersfönstret som tiden `at` ligger i. Fönstren är klockslag, så alla källor byter samtidigt.
+  function kvallensFisk(kvFro, at) {
+    const n = Math.floor(at / KF_MS), f = k => fro(kvFro + '|kvällens fisk|' + k) % KF_LISTA.length;
+    let i = f(n);
+    if (i === f(n - 1)) i = (i + 1) % KF_LISTA.length;
+    return KF_LISTA[i];
+  }
+  const kfByte = at => (Math.floor(at / KF_MS) + 1) * KF_MS;
 
   // ---------- oddsen ----------
   // Chansen i procent för vanlig, ovanlig, sällsynt och legendarisk vid turen `tur` (0 – 1,5).
@@ -148,7 +188,7 @@
       const ord = t.replace(/^!\s*/, '').split(/\s+/)[0].replace(/[.!?,:;]+$/u, '');
       const styr = !!(e.isModerator || e.isHost);
       if (ord === 'fiska') return { kast: true };
-      if (ord === 'fångst' || ord === 'fangst' || ord === 'fiskar') return { visa: true };
+      if (ord === 'fångst' || ord === 'fangst' || ord === 'fiskar' || ord === 'album') return { visa: true };
       if (ord === 'fiskestart') return styr ? { start: true } : null;
       if (ord === 'fiskestopp') return styr ? { stopp: true } : null;
       return null;
@@ -173,9 +213,13 @@
     const vila = klamp(i.vila, MIN_VILA, MAX_VILA, STD_INST.vila);
     const nappMin = klamp(i.nappMin, MIN_NAPP, MAX_NAPP - 1000, STD_INST.nappMin);
     const nappMax = klamp(i.nappMax, nappMin + 1000, MAX_NAPP, Math.max(nappMin + 1000, STD_INST.nappMax));
-    return { vila, nappMin, nappMax, likes: i.likes !== false, gavor: i.gavor !== false };
+    // Panelen erbjuder TAVLING_VAL; testet i studion kör en kortare tävling (minst 30 s) och en tidigare storfisk.
+    const tv = Number(i.tavling), tavling = i.tavling == null || !Number.isFinite(tv) ? STD_INST.tavling : tv <= 0 ? 0 : klamp(tv, 30000, 3600000, STD_INST.tavling);
+    const storEfter = klamp(i.storEfter, 5, 500, STOR_VAR);
+    return { vila, nappMin, nappMax, likes: i.likes !== false, gavor: i.gavor !== false, tavling, stor: i.stor !== false, kvallens: i.kvallens !== false, storEfter };
   }
-  const sammaInst = (a, b) => a.vila === b.vila && a.nappMin === b.nappMin && a.nappMax === b.nappMax && a.likes === b.likes && a.gavor === b.gavor;
+  const sammaInst = (a, b) => a.vila === b.vila && a.nappMin === b.nappMin && a.nappMax === b.nappMax && a.likes === b.likes && a.gavor === b.gavor
+    && a.tavling === b.tavling && a.stor === b.stor && a.kvallens === b.kvallens && a.storEfter === b.storEfter;
 
   // ---------- händelserna ----------
   // { at, t: 'i' (inställningar) | 'o' (öppna) | 's' (stäng) | 'g' (gåva) | 'l' (likes) | 'k' (kast) | 'v' (visa samling),
@@ -194,11 +238,12 @@
   // ---------- kvällens läge ----------
   const LANGT_BORT = -1e15;
   function tomtLage() {
-    return { inst: Object.assign({}, STD_INST), oppen: true, bett: { m: 0, mAt: 0 }, folk: Object.create(null), kast: [], vantande: [], fri: new Array(PLATSER).fill(0), fragor: [], med: [], medSlut: 0, fullAt: LANGT_BORT, toppVer: 0 };
+    return { inst: Object.assign({}, STD_INST), oppen: true, bett: { m: 0, mAt: 0 }, folk: Object.create(null), kast: [], vantande: [], fri: new Array(PLATSER).fill(0), fragor: [], med: [], medSlut: 0, fullAt: LANGT_BORT, toppVer: 0,
+      tavlingar: [], storar: [], kastN: 0, storKastN: 0, storSen: LANGT_BORT };
   }
   function person(s, u) {
     let p = s.folk[u];
-    if (!p) p = s.folk[u] = { sk: LANGT_BORT, slut: 0, bete: 0, n: [0, 0, 0, 0], p: 0, pAt: 0, antal: 0, bast: null, vAt: LANGT_BORT, tAt: LANGT_BORT, tKvar: 0 };
+    if (!p) p = s.folk[u] = { sk: LANGT_BORT, slut: 0, bete: 0, n: [0, 0, 0, 0], p: 0, pAt: 0, antal: 0, bast: null, vAt: LANGT_BORT, tAt: LANGT_BORT, tKvar: 0, al: 0, stor: 0 };
     return p;
   }
   // Bettmätaren vid tiden t: likes fyller den, och den töms linjärt på BETT_TOM_MS. `m` är sjöns mätare (kv.s.bett)
@@ -218,10 +263,10 @@
     k.vantande = (k.vantande || []).map(c => perId.get(c.id) || c);
     return k;
   }
-  function meddela(s, at, typ, u) {
+  function meddela(s, at, typ, u, x) {
     const start = Math.max(at, s.medSlut);
     if (start - at > MED_MAX_VANT) return;
-    s.med.push({ at, start, typ, u: u || '' });
+    s.med.push({ at, start, typ, u: u || '', x: x == null ? '' : x });
     s.medSlut = start + MED_MS;
   }
   // Fångster vars avslöjande passerats landar i tittarens samling. Först då: samlingen och topplistan avslöjar aldrig
@@ -231,9 +276,29 @@
       const c = s.vantande.shift(), p = person(s, c.u);
       p.n[c.sall]++; p.p += c.poang; p.antal++; p.pAt = c.upp;
       if (!p.bast || c.poang > p.bast.poang) p.bast = { f: c.f, vikt: c.vikt, poang: c.poang, sall: c.sall };
+      // Tävlingen: bara det som kommer upp före slutsignalen.
+      const tv = c.tav ? tavlingNr(s, c.tav) : null;
+      if (tv && c.upp < tv.slut) tavPoang(tv, c.u, c.poang, c.upp);
+      // Albumet: en ny art, och en rad när en sällsynthet eller hela albumet är komplett.
+      const b = bit(c.f);
+      c.ny = harBit(p.al || 0, b) ? 0 : 1;
+      if (c.ny) {
+        p.al = (p.al || 0) + b;
+        if (allaI(p.al, ALBUM_ALLA)) meddela(s, c.upp, 'album', c.u, 'alla');
+        else if (allaI(p.al, ALBUM_SALL[c.sall])) meddela(s, c.upp, 'album', c.u, c.sall);
+      }
       s.toppVer++;
     }
   }
+  const tavlingNr = (s, nr) => { for (let i = s.tavlingar.length - 1; i >= 0; i--) if (s.tavlingar[i].nr === nr) return s.tavlingar[i]; return null; };
+  function tavPoang(tv, u, poang, at) {
+    const x = tv.p[u] || (tv.p[u] = { p: 0, pAt: 0 });
+    x.p += poang; x.pAt = at;
+  }
+  // Tävlingen som pågår vid tiden t, om någon.
+  function tavlingVid(s, t) { const tv = s.tavlingar[s.tavlingar.length - 1]; return tv && tv.start <= t && t < tv.slut ? tv : null; }
+  // Storfisken som drar vid tiden t (från nappet till att den är uppe eller slitit sig), om någon.
+  function storVid(s, t) { const st = s.storar[s.storar.length - 1]; return st && st.at - STOR_UPPTAKT <= t && t < (st.klar || st.slut) ? st : null; }
   const koVid = (s, at) => { let n = 0; for (let i = s.kast.length - 1, stopp = Math.max(0, s.kast.length - 80); i >= stopp; i--) if (s.kast[i].start > at) n++; return n; };
   // Kastets utfall ur sitt eget frö. Ordningen på dragningen är fast: sällsynthet, fångst, storlek, väntan. Då beror
   // fångsten aldrig på inställningarna för väntan.
@@ -253,6 +318,8 @@
     const bett = i.likes ? bettVid(mataren(s), at) : 0, bete = !!p.bete;
     const tur = TUR_LIKES * bett + (bete ? TUR_BETE : 0);
     const x = utfall(kv.fro, kv.rel, u, at, tur);
+    const dubbel = i.kvallens && x.f === kvallensFisk(kv.fro, at);
+    if (dubbel) x.poang *= 2;
     // Platsen: bland de lediga en som bestäms av tittaren och tiden (så att flötena sprids), annars den som blir ledig
     // först — det är kön, i tidsordning.
     const lediga = [];
@@ -266,6 +333,22 @@
     p.sk = at; p.slut = slut;
     if (bete) p.bete = 0;
     const c = { id: u + '@' + at, u, at, plats, start, napp, upp, slut, sall: x.sall, f: x.f, vikt: x.vikt, poang: x.poang, bete, bett: Math.round(bett * 100) };
+    if (dubbel) c.x2 = 1;
+    // FISKETÄVLINGEN: första kastet efter pausen startar nästa. Kastet räknas i den tävling som pågår när det görs.
+    if (i.tavling) {
+      let tv = s.tavlingar[s.tavlingar.length - 1];
+      if (!tv || at >= tv.slut + TAV_PAUS) { tv = { nr: tv ? tv.nr + 1 : 1, start: at, slut: at + i.tavling, p: {}, kast: 0 }; s.tavlingar.push(tv); }
+      if (tv.start <= at && at < tv.slut) { c.tav = tv.nr; tv.kast++; }
+    }
+    // STORFISKEN: efter STOR_VAR kast och minst STOR_MELLAN sedan förra. Målet ur hur många som fiskat på sistone.
+    s.kastN++;
+    if (i.stor && i.likes && !storVid(s, at) && s.kastN - s.storKastN >= (i.storEfter || STOR_VAR) && at - s.storSen >= STOR_MELLAN) {
+      let fiskare = 0;
+      for (const v of Object.keys(s.folk)) if (at - s.folk[v].sk <= STOR_FISKARE_MS) fiskare++;
+      const nr = s.storar.length ? s.storar[s.storar.length - 1].nr + 1 : 1;
+      s.storar.push({ nr, at: at + STOR_UPPTAKT, slut: at + STOR_UPPTAKT + STOR_MS, mal: Math.max(STOR_MIN, Math.min(STOR_MAX, STOR_PER * fiskare)), drag: 0, hjalp: {}, nHjalp: 0, klar: 0 });
+      s.storKastN = s.kastN; s.storSen = at;
+    }
     s.kast.push(c);
     let j = s.vantande.length;
     while (j > 0 && (s.vantande[j - 1].upp > upp || (s.vantande[j - 1].upp === upp && s.vantande[j - 1].id > c.id))) j--;
@@ -282,6 +365,23 @@
         if (!s.inst.likes) return null;
         const m = mataren(s);
         m.m = Math.min(1, bettVid(m, h.at) + h.n * BETT_PER_LIKE); m.mAt = h.at;
+        // Storfisken: varje like drar. När målet nås får alla som drog bonusen, på en gång.
+        const st = s.storar[s.storar.length - 1];
+        if (st && !st.klar && st.at <= h.at && h.at < st.slut) {
+          st.drag += h.n;
+          if (st.hjalp[h.u] != null) st.hjalp[h.u] += h.n;
+          else if (st.nHjalp < STOR_MAX_HJALP) { st.hjalp[h.u] = h.n; st.nHjalp++; }
+          if (st.drag < st.mal) return 'stor-drag';
+          st.klar = h.at;
+          const tv = tavlingVid(s, h.at);
+          for (const v of Object.keys(st.hjalp).sort()) {
+            const p = person(s, v);
+            p.p += STOR_BONUS; p.pAt = h.at; p.stor++;
+            if (tv) tavPoang(tv, v, STOR_BONUS, h.at);
+          }
+          s.toppVer++;
+          return 'stor-uppe';
+        }
         return 'like';
       }
       case 'g': {
@@ -297,7 +397,7 @@
         const p = person(s, h.u);
         if (h.at - p.vAt < VISA_VILA) return null;
         p.vAt = h.at;
-        s.fragor.push({ id: h.u + '?' + h.at, u: h.u, at: h.at, antal: p.antal, n: p.n.slice(), p: p.p, bast: p.bast ? Object.assign({}, p.bast) : null, plats: p.antal ? placering(s, h.u) : 0 });
+        s.fragor.push({ id: h.u + '?' + h.at, u: h.u, at: h.at, antal: p.antal, n: p.n.slice(), p: p.p, bast: p.bast ? Object.assign({}, p.bast) : null, plats: p.antal || p.p ? placering(s, h.u) : 0, album: antalBitar(p.al || 0) });
         return 'visa';
       }
     }
@@ -307,7 +407,7 @@
   function placering(s, u) {
     const mig = Object.assign({ u }, s.folk[u]);
     let n = 1;
-    for (const v of Object.keys(s.folk)) { if (v === u) continue; const q = s.folk[v]; if (q.antal && fore(Object.assign({ u: v }, q), mig) < 0) n++; }
+    for (const v of Object.keys(s.folk)) { if (v === u) continue; const q = s.folk[v]; if ((q.antal || q.p) && fore(Object.assign({ u: v }, q), mig) < 0) n++; }
     return n;
   }
 
@@ -319,7 +419,14 @@
       bas: null, basAt: 0, handelser: [], s: null, sista: null, version: 0, omr: 0,
     };
     if (opt.bas && typeof opt.bas === 'object' && Array.isArray(opt.bas.kast) && opt.bas.folk) {
-      try { kv.bas = klona(Object.assign(tomtLage(), opt.bas, { inst: rensaInst(opt.bas.inst) })); kv.basAt = Math.max(0, Number(opt.basAt) || 0); } catch (_) { kv.bas = null; kv.basAt = 0; }
+      try {
+        kv.bas = klona(Object.assign(tomtLage(), opt.bas, { inst: rensaInst(opt.bas.inst) }));
+        // En bas sparad före tävlingarna och storfisken.
+        for (const f of ['tavlingar', 'storar']) if (!Array.isArray(kv.bas[f])) kv.bas[f] = [];
+        for (const f of ['kastN', 'storKastN']) if (!Number.isFinite(kv.bas[f])) kv.bas[f] = 0;
+        if (!Number.isFinite(kv.bas.storSen)) kv.bas.storSen = LANGT_BORT;
+        kv.basAt = Math.max(0, Number(opt.basAt) || 0);
+      } catch (_) { kv.bas = null; kv.basAt = 0; }
     }
     for (const h of opt.handelser || []) { const g = giltig(h); if (g && g.at >= kv.nollAt && g.at > kv.basAt) sattIn(kv, g); }
     omrakna(kv);
@@ -364,6 +471,8 @@
     s.kast = s.kast.filter(c => kvar.has(c) || c.slut >= T - BAS_RENSA);
     s.fragor = s.fragor.filter(f => f.at >= T - BAS_RENSA);
     s.med = s.med.filter(m => m.start >= T - BAS_RENSA);
+    s.tavlingar = s.tavlingar.filter((tv, i, a) => i === a.length - 1 || tv.slut >= T - BAS_RENSA || s.vantande.some(c => c.tav === tv.nr));
+    s.storar = s.storar.filter((st, i, a) => i === a.length - 1 || st.slut >= T - BAS_RENSA);
     kv.bas = klona(s); kv.basAt = T;
     kv.handelser = kv.handelser.slice(n);
     omrakna(kv);
@@ -382,16 +491,47 @@
   // Samlingen med de fångster som hunnit landa vid tiden nu (utan att röra kvällen).
   function samling(kv, u, nu) {
     const p = kv.s.folk[u];
-    if (!p) return { u, antal: 0, n: [0, 0, 0, 0], p: 0, pAt: 0, bast: null };
+    if (!p) return { u, antal: 0, n: [0, 0, 0, 0], p: 0, pAt: 0, bast: null, album: 0 };
     const ut = { u, antal: p.antal, n: p.n.slice(), p: p.p, pAt: p.pAt, bast: p.bast };
+    let al = p.al || 0;
     for (const c of kv.s.vantande) {
       if (c.upp > nu) break;
       if (c.u !== u) continue;
+      if (!harBit(al, bit(c.f))) al += bit(c.f);
       ut.antal++; ut.n[c.sall]++; ut.p += c.poang; ut.pAt = c.upp;
       if (!ut.bast || c.poang > ut.bast.poang) ut.bast = { f: c.f, vikt: c.vikt, poang: c.poang, sall: c.sall };
     }
+    ut.album = antalBitar(al);
     return ut;
   }
+  // Är fångsten en ny art för tittaren? Avgjort när den landat; dessförinnan räknat ur samlingen, så att etiketten vet
+  // det i samma ögonblick som fångsten syns. Tittarens förra fångst har alltid landat när nästa kast görs (en egen flöte
+  // i vattnet stoppar kastet), så samlingen är hela svaret.
+  function nyArt(kv, c) {
+    if (c.ny != null) return !!c.ny;
+    const p = kv.s.folk[c.u];
+    return !harBit(p ? p.al || 0 : 0, bit(c.f));
+  }
+  // Albumets ställning efter fångsten c (antal arter, när den kommit upp).
+  function albumEfter(kv, c) {
+    const p = kv.s.folk[c.u], al = p ? p.al || 0 : 0;
+    return antalBitar(al) + (c.ny == null && !harBit(al, bit(c.f)) ? 1 : 0);
+  }
+  // Tävlingens ställning vid tiden nu: poängen som kommit upp före slutsignalen. `tv` är en tävling ur kv.s.tavlingar.
+  function tavlingTopp(kv, tv, nu, n) {
+    const lista = new Map();
+    for (const [u, x] of Object.entries(tv.p)) lista.set(u, { u, p: x.p, pAt: x.pAt });
+    for (const c of kv.s.vantande) {
+      if (c.upp > nu) break;
+      if (c.tav !== tv.nr || c.upp >= tv.slut) continue;
+      const x = lista.get(c.u) || { u: c.u, p: 0, pAt: 0 };
+      x.p += c.poang; x.pAt = c.upp; lista.set(c.u, x);
+    }
+    return [...lista.values()].filter(x => x.p > 0).sort(fore).slice(0, n == null ? 3 : n);
+  }
+  const tavlingNu = (kv, nu) => tavlingVid(kv.s, nu);
+  const storNu = (kv, nu) => storVid(kv.s, nu);
+  const senasteTavling = kv => kv.s.tavlingar[kv.s.tavlingar.length - 1] || null;
   // Topplistan vid tiden nu. Samlingarna hålls sorterade (byggs om när en fångst landat), och de som har en fångst på
   // väg upp räknas in ovanpå de n + 10 första. Exakt: den som varken är bland dem eller har något på väg kan inte gå
   // förbi någon av dem, för fångster på väg upp lägger bara till poäng.
@@ -399,23 +539,26 @@
     const s = kv.s, nyckel = s.toppVer + '|' + kv.omr;
     if (!kv.__topp || kv.__topp.nyckel !== nyckel) {
       const alla = [];
-      for (const u of Object.keys(s.folk)) { const p = s.folk[u]; if (p.antal) alla.push({ u, p: p.p, pAt: p.pAt }); }
+      for (const u of Object.keys(s.folk)) { const p = s.folk[u]; if (p.antal || p.p) alla.push({ u, p: p.p, pAt: p.pAt }); }
       kv.__topp = { nyckel, alla: alla.sort(fore).map(x => x.u) };
     }
     const n_ = n == null ? 3 : n, kand = new Set(kv.__topp.alla.slice(0, n_ + 10));
     for (const c of s.vantande) { if (c.upp > nu) break; kand.add(c.u); }
     const lista = [];
-    for (const u of kand) { const x = samling(kv, u, nu); if (x.antal) lista.push(x); }
+    for (const u of kand) { const x = samling(kv, u, nu); if (x.antal || x.p) lista.push(x); }
     return lista.sort(fore).slice(0, n_);
   }
   // Korten mitt i bild: sällsynta och legendariska fångster och !fångst-svaren, i tur och ordning efter när de begärdes.
   // Ett kort som skulle få vänta för länge visas inte (en sällsynt fångst syns då vid sin flöte i stället).
   function kortplan(kv) {
-    const s = kv.s, nyckel = s.kast.length + '|' + s.fragor.length + '|' + kv.omr;
+    const s = kv.s, sist = s.storar[s.storar.length - 1];
+    const nyckel = s.kast.length + '|' + s.fragor.length + '|' + kv.omr + '|' + s.tavlingar.length + '|' + s.storar.length + '|' + (sist ? sist.klar : 0);
     if (kv.__plan && kv.__plan.nyckel === nyckel) return kv.__plan;
     const bud = [];
     for (const c of s.kast) if (c.sall >= 2) bud.push({ typ: SALL[c.sall], tid: c.upp + (c.sall === 3 ? UPPTAKT_MS : 0), id: c.id, c });
     for (const f of s.fragor) bud.push({ typ: 'samling', tid: f.at, id: f.id, f });
+    for (const tv of s.tavlingar) bud.push({ typ: 'tavling', tid: tv.slut, id: 'tävling#' + tv.nr, tv });
+    for (const st of s.storar) bud.push({ typ: 'stor', tid: st.klar || st.slut, id: 'stor#' + st.nr, st });
     bud.sort((a, b) => a.tid - b.tid || (a.typ === 'samling') - (b.typ === 'samling') || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const lista = [], medKort = new Set();
     let slut = 0;
@@ -457,6 +600,8 @@
     SALL, SALL_NAMN, BAS_ODDS, TUR_FAKTOR, POANG_BAS, STORLEK_EXP, BETT_PER_LIKE, BETT_TOM_MS, TUR_LIKES, TUR_BETE, PLATSER, MAX_KO,
     KAST_MS, NAPP_MS, VISA_MS, UPPTAKT_MS, PLATS_GLAPP, KO_KORT, VISA_VILA, MED_MS, KORT_MS, KORT_MAX_VANT, BAS_GRANS, BAS_ALDER,
     STD_INST, MIN_VILA, MAX_VILA, MIN_NAPP, MAX_NAPP, FANGSTER, PER_SALL, FANGST,
+    TAVLING_VAL, TAV_PAUS, KF_MS, KF_LISTA, STOR_VAR, STOR_MELLAN, STOR_UPPTAKT, STOR_MS, STOR_BONUS, STOR_PER, STOR_MIN, STOR_MAX,
+    kvallensFisk, kfByte, nyArt, albumEfter, tavlingTopp, tavlingNu, storNu, senasteTavling,
     fro, slump, odds, valjSall, poangFor, rundaVikt, tolka, nycklar, chattText, rensaInst, sammaInst, jamfor, giltig,
     skapaKvall, laggTill, omrakna, tillLagring, bettVid, utfall,
     aktiva, iKo, samling, topp, kortplan, kortVid, harKort, meddelandeVid, placering, viktText, enAv,
