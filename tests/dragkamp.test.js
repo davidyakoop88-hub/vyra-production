@@ -716,3 +716,159 @@ test('matchen: !dragkamp under ställningen startar nästa runda direkt, matchen
     assert.equal(D.inst({ dkRundor: 4 }).rundor, 3, 'bara 1, 3 eller 5');
   } finally { c.window.close(); }
 });
+
+// ---------------------------------------------------------------- rundornas egna regler och matchens MVP
+// David 2026-12-11: "är det bästa du kunde komma fram med?" — bäst av tre gjorde matchen längre men inte roligare.
+test('rundans regel: vändningschansen ger laget som ligger under ×1,5 de sista 15 s, den avgörande rundan ×1,4', () => {
+  const lika = { fro: 3, langd: 30 * HZ, handelser: [{ s: 0, t: 'm', u: 'a', lag: 1 }, { s: 0, t: 'm', u: 'b', lag: 2 }] };
+  const k = M.skapaKorning(Object.assign({ regel: { typ: 'vandning', lag: 2 } }, lika)), bas = M.D0;
+  const fonster = k.langd - M.VANDNING_STEG, spurt = k.langd - M.SLUTSPURT_STEG;
+  assert.equal(M.dragLangd(k, 2, 'd', fonster - 1), bas, 'före de sista 15 s: som vanligt');
+  assert.equal(M.dragLangd(k, 2, 'd', fonster), 1.5 * bas, 'de sista 15 s: ×1,5 för laget som ligger under');
+  assert.equal(M.dragLangd(k, 1, 'd', fonster), bas, 'laget som leder får ingen vändningschans');
+  assert.equal(M.dragLangd(k, 2, 'd', spurt), 3 * bas, 'i slutspurten: ×2 × 1,5');
+  assert.equal(M.dragLangd(k, 1, 'd', spurt), 2 * bas);
+  const a = M.skapaKorning(Object.assign({ regel: { typ: 'avgorande' } }, lika));
+  assert.ok(Math.abs(M.dragLangd(a, 1, 'd', 0) - 1.4 * bas) < 1e-12 && Math.abs(M.dragLangd(a, 2, 'd', 0) - 1.4 * bas) < 1e-12, 'avgörande: båda lagen ×1,4');
+  for (const skrap of [null, { typ: 'vandning' }, { typ: 'vandning', lag: 3 }, { typ: 'fusk' }, 'avgorande']) assert.deepEqual(M.regel(skrap), { typ: 'vanlig' }, JSON.stringify(skrap));
+  // Vändningen är verklig men inte gratis (60-sekundersrundor, 100 rundor per fall): lika aktiva lag — laget under tar
+  // nästan alla; ledaren drar en tolftedel oftare — laget under tar de flesta; ledaren drar en tredjedel oftare —
+  // ledaren tar de flesta; dubbelt så ofta — ledaren tar alla.
+  const andel = (p1, p2) => { let v = 0; for (let n = 0; n < 100; n++) if (M.korHelt(Object.assign(chattRunda(p1 + '#' + p2 + '#' + n, 8, 8, p1, p2), { regel: { typ: 'vandning', lag: 2 } })).vinnare === 2) v++; return v; };
+  const utan = (() => { let v = 0; for (let n = 0; n < 100; n++) if (M.korHelt(chattRunda('0.65#0.6#' + n, 8, 8, 0.65, 0.6)).vinnare === 2) v++; return v; })();
+  const jamnt = andel(0.6, 0.6), lite = andel(0.65, 0.6), tydligt = andel(0.75, 0.55), dubbelt = andel(0.9, 0.45);
+  assert.ok(jamnt >= 90, 'lika aktiva: laget under ska nästan alltid vända: ' + jamnt);
+  assert.ok(lite >= 60 && utan <= 20, `ledaren en tolftedel oftare: laget under tar ${lite} med chansen, ${utan} utan`);
+  assert.ok(tydligt <= 45, 'ledaren en tredjedel oftare ska oftast vinna: laget under tog ' + tydligt);
+  assert.equal(dubbelt, 0, 'ett lag som drar dubbelt så ofta vinner alltid');
+});
+
+test('topplistan: vid lika många drag står den först som nådde siffran först, inte den med lägst id', () => {
+  const h = [{ s: 0, t: 'm', u: 'z-tidig', lag: 1 }, { s: 0, t: 'm', u: 'a-sen', lag: 1 }, { s: 0, t: 'm', u: 'm-flest', lag: 1 }];
+  for (let n = 0; n < 4; n++) { h.push({ s: 60 + n * 60, t: 'd', u: 'z-tidig' }); h.push({ s: 600 + n * 60, t: 'd', u: 'a-sen' }); }
+  for (let n = 0; n < 5; n++) h.push({ s: 300 + n * 60, t: 'd', u: 'm-flest' });
+  const k = M.skapaKorning({ fro: 1, langd: 30 * HZ, handelser: h });
+  M.stega(k, k.langd);
+  assert.deepEqual(M.topp(k, 1, 3).map(x => x.u), ['m-flest', 'z-tidig', 'a-sen']);
+  assert.deepEqual(M.topp(k, 0, 1).map(x => x.u), ['m-flest'], 'lag 0: båda lagen');
+  // Den som skriver precis en gång i sekunden får varje rad räknad: stegen ligger exakt 60 isär (förut golvades
+  // 1000 / (1000 / 60) till 59 och var annan rad föll på väntetiden).
+  for (let n = 0; n < 600; n++) assert.equal(M.stegFor(T0, T0 + (n + 1) * 1000) - M.stegFor(T0, T0 + n * 1000), M.DRAG_VILA, 'sekund ' + n);
+});
+
+test('matchens regler väljs ur ställningen: vändningschans för laget under, avgörande vid lika inför segern', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp, r = (b, res) => JSON.parse(JSON.stringify(D.regelFor(b, res)));
+    assert.deepEqual(r(1, []), { typ: 'vanlig' }, 'en enda runda');
+    assert.deepEqual(r(3, []), { typ: 'vanlig' }, 'första rundan');
+    assert.deepEqual(r(3, [1]), { typ: 'vandning', lag: 2 });
+    assert.deepEqual(r(3, [2]), { typ: 'vandning', lag: 1 });
+    assert.deepEqual(r(3, [1, 2]), { typ: 'avgorande' }, '1–1 i bäst av 3');
+    assert.deepEqual(r(3, [0]), { typ: 'vanlig' }, '0–0 efter en oavgjord');
+    assert.deepEqual(r(3, [0, 0, 0]), { typ: 'avgorande' }, 'de oavgjorda har ätit upp matchen');
+    assert.deepEqual(r(5, [1, 2]), { typ: 'vanlig' }, '1–1 i bäst av 5 är inte avgörande');
+    assert.deepEqual(r(5, [1, 2, 2, 1]), { typ: 'avgorande' });
+    assert.deepEqual(r(5, [1, 1]), { typ: 'vandning', lag: 2 });
+    assert.equal(D.avgorLangd(60000), 40000); assert.equal(D.avgorLangd(30000), 20000); assert.equal(D.avgorLangd(20000), 20000);
+  } finally { dom.window.close(); }
+});
+
+test('matchen spelad: vändningschansen syns och vänder, den avgörande rundan är kortare, och MVP:n räknas över alla rundor', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp, w = ny({ id: 'mvp', dkAnmalan: 10, dkPaus: 5, dkLangd: 30, dkAuto: false });
+    dom.window.state.widgets.push(w);
+    const rita = t => { const { g, text } = matDuk(); D.ritaScen(g, 360, 470, D.scen(w, t)); return text; };
+    const har = (text, x) => assert.ok(text.some(r => r.includes(x)), x + ' ritades inte: ' + text.join(' | '));
+    D.hantera(w, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
+    for (let n = 1; n <= 3; n++) D.hantera(w, chatt(n, '1', T0 + n), T0 + n);
+    for (let n = 4; n <= 6; n++) D.hantera(w, chatt(n, '2', T0 + n), T0 + n);
+    const s = D.lage(w);
+    // Runda 1: Röda drar ensamt och tar den över kanten.
+    dra(D, w, [1, 2, 3], s.t1 + 500, s.t1 + 30000);
+    let t = s.t1; while (D.fas(w, t).fas === 'runda') t += 100;
+    assert.equal(D.fas(w, t).k.vinnare, 1);
+    const st1 = t + D.AVGJORT_MS + 500;
+    assert.deepEqual(JSON.parse(JSON.stringify(D.scen(w, st1).nastaRegel)), { typ: 'vandning', lag: 2 });
+    har(rita(st1), 'Blå får vändningschans');
+    // Runda 2: lika aktiva lag. Blå ligger under och tar rundan med vändningschansen.
+    t = st1 + D.STALLNING_MS;
+    assert.equal(D.fas(w, t).fas, 'anmalan');
+    har(rita(t), 'Blå får vändningschans');
+    assert.equal(s.langd, 30000, 'runda 2 är lika lång');
+    const t2 = s.t1;
+    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 500, t2 + 15500);
+    const f = D.fas(w, t2 + 15500);
+    assert.equal(f.fas, 'runda'); assert.deepEqual(JSON.parse(JSON.stringify(f.k.regel)), { typ: 'vandning', lag: 2 });
+    har(rita(t2 + 15600), 'VÄNDNINGSCHANS – Blå drar ×1,5');
+    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 15500, t2 + 20600);
+    if (D.fas(w, t2 + 20600).fas === 'runda') har(rita(t2 + 20600), 'SLUTSPURT – Blå drar ×3, Röda ×2');
+    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 20600, t2 + 30000);
+    t = t2; while (D.fas(w, t).fas === 'runda') t += 100;
+    assert.equal(D.fas(w, t).k.vinnare, 2, 'lika aktiva lag: vändningschansen vänder rundan');
+    const st2 = t + D.AVGJORT_MS + 500;
+    har(rita(st2), 'Runda 3 avgör matchen');
+    // Runda 3: avgörande, en tredjedel kortare och med tyngre drag.
+    t = st2 + D.STALLNING_MS;
+    assert.equal(D.fas(w, t).fas, 'anmalan');
+    assert.equal(s.langd, 20000, 'den avgörande rundan är kortare');
+    const t3 = s.t1;
+    dra(D, w, [1, 2, 3], t3 + 500, t3 + 3000);
+    const f3 = D.fas(w, t3 + 3000);
+    assert.equal(f3.k.regel.typ, 'avgorande'); assert.ok(f3.kvar <= 17000, 'klockan räknar från 20 s');
+    const r3 = rita(t3 + 3000);
+    har(r3, 'AVGÖRANDE RUNDA – tyngre drag'); har(r3, 'Avgörande runda · 1–1');
+    dra(D, w, [1, 2, 3], t3 + 3000, t3 + 20000);
+    t = t3; while (D.fas(w, t).fas === 'runda') t += 100;
+    assert.equal(D.fas(w, t).k.vinnare, 1);
+    // Vinnarkortet: matchens MVP är en Röd som dragit i alla tre rundorna, och båda lagens topp 3 står där.
+    const vt = t + D.AVGJORT_MS + 1500;
+    assert.equal(D.fas(w, vt).fas, 'vinnare');
+    const sc = D.scen(w, vt), lista = [...sc.summa.values()].sort((a, b) => b.drag - a.drag || a.vid - b.vid);
+    assert.equal(lista[0].lag, 1); assert.equal(lista[0].r, 3, 'MVP:n var med i alla tre rundorna');
+    assert.ok(lista.filter(x => x.lag === 2).every(x => x.r === 1), 'Blå drog bara i runda 2');
+    const kort = rita(vt);
+    for (const x of ['RÖDA VANN', 'Vann med 2–1 i rundor', 'MATCHENS MVP', 'Tittare 1', 'med i alla 3 rundorna', 'RÖDA', 'BLÅ', 'Tittare 4', '3 rundor']) har(kort, x);
+    // En ny match börjar om.
+    const ny_ = vt + D.VINNARE_MS + 3000;
+    D.hantera(w, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: ny_ }, ny_);
+    assert.equal(D.lage(w).mvp.size, 0, 'nästa match räknar från noll');
+  } finally { dom.window.close(); }
+});
+
+test('matchens MVP: lika många drag ordnas efter vem som nådde dit först, och räkningen överlever en omladdning', async () => {
+  let lagring;
+  const a = sida();
+  try {
+    const D = a.window.VyraDragkamp, w = ny({ id: 'lika', dkAnmalan: 10, dkLangd: 20, dkAuto: false });
+    a.window.state.widgets.push(w);
+    D.hantera(w, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
+    for (const n of [1, 2, 3]) D.hantera(w, chatt(n, '1', T0 + n), T0 + n);
+    D.hantera(w, chatt(4, '2', T0 + 4), T0 + 4);
+    const s = D.lage(w), t1 = s.t1;
+    // Tittare 2 drar fem gånger tidigt, Tittare 1 fem gånger sent, Tittare 3 och Blås ende sex gånger var.
+    for (let n = 0; n < 5; n++) { D.hantera(w, chatt(2, 'dra', t1 + 1000 + n * 1000), t1 + 1000 + n * 1000); D.hantera(w, chatt(1, 'dra', t1 + 9000 + n * 1000), t1 + 9000 + n * 1000); }
+    for (let n = 0; n < 6; n++) { D.hantera(w, chatt(3, 'dra', t1 + 2500 + n * 1000), t1 + 2500 + n * 1000); D.hantera(w, chatt(4, 'dra', t1 + 2500 + n * 2000), t1 + 2500 + n * 2000); }
+    let t = t1; while (D.fas(w, t).fas === 'runda') t += 100;
+    const st = t + D.AVGJORT_MS + 500;
+    assert.equal(D.fas(w, st).fas, 'stallning');
+    const { g, text } = matDuk(); D.ritaScen(g, 360, 470, D.scen(w, st));
+    const ordning = ['Tittare 3', 'Tittare 2', 'Tittare 1'].map(n => text.indexOf(n));
+    assert.ok(ordning.every(x => x >= 0) && ordning[0] < ordning[1] && ordning[1] < ordning[2], 'ordningen i BÄSTA I MATCHEN: ' + text.join(' | '));
+    assert.ok(text.includes('BÄSTA I MATCHEN'));
+    // Nästa runda öppnar; de färdiga rundornas drag sparas.
+    assert.equal(D.fas(w, st + D.STALLNING_MS).fas, 'anmalan');
+    assert.equal(s.mvp.size, 4);
+    await new Promise(r => setTimeout(r, 1200));   // sparandet samlas en sekund
+    lagring = { 'vyra-dragkamp-lika': a.window.localStorage.getItem('vyra-dragkamp-lika') };
+  } finally { a.window.close(); }
+  const b = sida(undefined, lagring);
+  try {
+    const D = b.window.VyraDragkamp, w = ny({ id: 'lika', dkAnmalan: 10, dkLangd: 20, dkAuto: false });
+    b.window.state.widgets.push(w);
+    const s = D.lage(w);
+    assert.equal(s.runda, 2);
+    assert.deepEqual([...s.mvp.values()].map(x => [x.u, x.drag]).sort(), [['id:u1', 5], ['id:u2', 5], ['id:u3', 6], ['id:u4', 6]]);
+  } finally { b.window.close(); }
+});

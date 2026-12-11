@@ -41,7 +41,7 @@
   const MITT = B / 2, MARK = 640, MARK_H = 52, REP_Y = 540;
   // Kameran: lagens linjer står RESA från mitten i världen, knuten rör sig SKARM_RESA på skärmen, gungningen syns med
   // GUNG_SKALA. KANT är kortets inre marginal och SKAK_MAX den största skakningen; ingen figur når närmare kanten än så.
-  const RESA = 250, SKARM_RESA = 48, GUNG_SKALA = 150, KANT = 12, SKAK_MAX = 12;
+  const RESA = 250, SKARM_RESA = 48, GUNG_SKALA = 150, KANT = 12, SKAK_MAX = 12, ZOOM_AVGOR = 0.07;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const klamp = (v, min, max, f) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
@@ -81,7 +81,9 @@
   // ---------- läget per widget ----------
   // { t0: anmälan öppnade, t1: rundan startar, langd: rundans längd i ms (låst när anmälan öppnar),
   //   deltagare: [{ id, nyck, namn, bild, lag }], handelser: [{ s, t, u, lag? }], senaste: { vinnare, namn, farg, ställning } | null,
-  //   test, runda: rundans nummer i matchen (1…), bastAv: matchens längd (1, 3 eller 5), resultat: [vinnare 0|1|2 per färdig runda] }
+  //   test, runda: rundans nummer i matchen (1…), bastAv: matchens längd (1, 3 eller 5), resultat: [vinnare 0|1|2 per färdig runda],
+  //   mvp: Map u -> { u, lag, drag, vid, r } — de färdiga rundornas drag per tittare (vid: tidsstämpeln för det
+  //   senaste räknade draget, r: rundor med minst ett drag) }
   //
   // BÄST AV TRE (David 2026-12-11: "spelet tar slut snabbt, jag vill att det tar lite tid så folk stannar — gäller alla
   // våra spel"). En match är flera rundor: först till två vunna rundor vinner (dkRundor, 3 som standard; 1 är en enda
@@ -91,7 +93,7 @@
   const LAGE = new Map(), KORNING = new Map();
   const widgetar = () => { try { return (typeof state !== 'undefined' && state && Array.isArray(state.widgets)) ? state.widgets.filter(w => w && w.type === TYP) : []; } catch (_) { return []; } };
   const hitta = id => widgetar().find(w => String(w.id) === String(id)) || null;
-  const tomt = () => ({ t0: 0, t1: 0, langd: 60000, deltagare: [], handelser: [], senaste: null, test: false, runda: 1, bastAv: 1, resultat: [] });
+  const tomt = () => ({ t0: 0, t1: 0, langd: 60000, deltagare: [], handelser: [], senaste: null, test: false, runda: 1, bastAv: 1, resultat: [], mvp: new Map() });
   // Rundorna som krävs för att vinna matchen, och hur många rundor som högst spelas (två extra för oavgjorda).
   const krav = s => Math.ceil((s.bastAv || 1) / 2);
   // Ställningen: vunna rundor per lag, med den pågående om den är avgjord. [0, lag 1, lag 2].
@@ -110,6 +112,32 @@
     if (spelade >= (s.bastAv || 1) + 2 || (s.bastAv || 1) === 1) return st[1] > st[2] ? 1 : st[2] > st[1] ? 2 : 0;
     return null;
   }
+  // RUNDANS REGEL ur ställningen före rundan (se dragkamp-modell.js): laget som ligger under får en vändningschans,
+  // och står det lika när båda är en runda från att vinna — eller när de oavgjorda rundorna ätit upp matchen — blir
+  // rundan avgörande. Första rundan och en enda runda är alltid vanliga.
+  function regelFor(bastAv, resultat) {
+    if ((bastAv || 1) === 1) return { typ: 'vanlig' };
+    const st = [0, 0, 0];
+    for (const v of resultat) if (v) st[v]++;
+    if (st[1] !== st[2]) return { typ: 'vandning', lag: st[1] < st[2] ? 1 : 2 };
+    return st[1] === Math.ceil(bastAv / 2) - 1 || resultat.length >= bastAv ? { typ: 'avgorande' } : { typ: 'vanlig' };
+  }
+  // Den avgörande rundan är en tredjedel kortare (hela fem sekunder, minst 20 s).
+  const avgorLangd = bas => Math.max(20000, Math.round(bas * 2 / 3 / 5000) * 5000);
+  // MATCHENS DRAG per tittare: de färdiga rundorna (s.mvp) plus den pågående. Vid lika många drag står den först som
+  // nådde siffran först — vars senaste räknade drag kom tidigast.
+  function summa(s, k) {
+    const ut = new Map();
+    for (const [u, x] of s.mvp) ut.set(u, Object.assign({}, x));
+    if (k) for (const [u, p] of k.folk) {
+      if (!(p.drag > 0)) continue;
+      const x = ut.get(u) || { u, lag: p.lag, drag: 0, vid: 0, r: 0 };
+      x.drag += p.drag; x.vid = s.t1 + p.sist * M.STEG_MS; x.r++; x.lag = p.lag;
+      ut.set(u, x);
+    }
+    return ut;
+  }
+  const iOrdning = (a, b) => b.drag - a.drag || a.vid - b.vid || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0);
   function giltigDeltagare(d) {
     return d && typeof d.id === 'string' && Array.isArray(d.nyck) && (d.lag === 1 || d.lag === 2)
       ? { id: d.id.slice(0, 70), nyck: d.nyck.filter(x => typeof x === 'string').slice(0, 2), namn: String(d.namn || 'Tittare').slice(0, 24), bild: kortBild(d.bild), lag: d.lag } : null;
@@ -129,6 +157,10 @@
           s.bastAv = [1, 3, 5].includes(sp.bastAv) ? sp.bastAv : 1;
           s.resultat = (Array.isArray(sp.resultat) ? sp.resultat : []).filter(v => v === 0 || v === 1 || v === 2).slice(0, s.bastAv + 1);
           s.runda = s.resultat.length + 1;
+          for (const x of (Array.isArray(sp.mvp) ? sp.mvp : []).slice(0, 2 * M.MAX_PER_LAG)) {
+            if (!Array.isArray(x) || typeof x[0] !== 'string' || (x[1] !== 1 && x[1] !== 2) || !(Number.isInteger(x[2]) && x[2] > 0) || !Number.isFinite(x[3])) continue;
+            s.mvp.set(x[0].slice(0, 70), { u: x[0].slice(0, 70), lag: x[1], drag: x[2], vid: x[3], r: klamp(x[4], 1, 9, 1) });
+          }
         }
       } catch (_) {}
       LAGE.set(id, s);
@@ -141,7 +173,7 @@
     const s = LAGE.get(String(w.id));
     if (!s || s.test) return;
     sparaKo.add(w);
-    const gor = () => { sparTimer = 0; for (const x of sparaKo) { const l = LAGE.get(String(x.id)); if (!l || l.test) continue; try { localStorage.setItem(LAGRING + x.id, JSON.stringify({ t0: l.t0, t1: l.t1, langd: l.langd, deltagare: l.deltagare, handelser: l.handelser, senaste: l.senaste, bastAv: l.bastAv, resultat: l.resultat })); } catch (_) {} } sparaKo.clear(); };
+    const gor = () => { sparTimer = 0; for (const x of sparaKo) { const l = LAGE.get(String(x.id)); if (!l || l.test) continue; try { localStorage.setItem(LAGRING + x.id, JSON.stringify({ t0: l.t0, t1: l.t1, langd: l.langd, deltagare: l.deltagare, handelser: l.handelser, senaste: l.senaste, bastAv: l.bastAv, resultat: l.resultat, mvp: [...l.mvp.values()].map(x => [x.u, x.lag, x.drag, x.vid, x.r]) })); } catch (_) {} } sparaKo.clear(); };
     if (direkt) { clearTimeout(sparTimer); gor(); } else if (!sparTimer) sparTimer = setTimeout(gor, 1000);
   }
   // Körningen byggs när rundan startat och hålls i minnet. Den byggs om om starten flyttats (!dragkamp under anmälan).
@@ -149,7 +181,7 @@
     const id = String(w.id), nyckel = s.t0 + '|' + s.t1 + '|' + s.langd + '|' + s.runda;
     let k = KORNING.get(id);
     if (!k || k.__nyckel !== nyckel) {
-      k = M.skapaKorning({ fro: M.rundFro(s.t0), langd: Math.round(s.langd / M.STEG_MS), handelser: s.handelser });
+      k = M.skapaKorning({ fro: M.rundFro(s.t0), langd: Math.round(s.langd / M.STEG_MS), handelser: s.handelser, regel: regelFor(s.bastAv, s.resultat) });
       k.__nyckel = nyckel;
       KORNING.set(id, k);
     }
@@ -168,16 +200,19 @@
     const i = inst(w);
     arkivera(w, s);
     s.t0 = at; s.t1 = at + i.anmalan; s.langd = i.langd; s.deltagare = []; s.handelser = [];
-    s.runda = 1; s.bastAv = i.rundor; s.resultat = [];
+    s.runda = 1; s.bastAv = i.rundor; s.resultat = []; s.mvp = new Map();
     KORNING.delete(String(w.id));
   }
   // Nästa runda i matchen: samma lag står kvar (deras val läggs in på steg 0), och en kort anmälan låter nya välja lag.
   function nyRunda(w, s, at) {
     const k = KORNING.get(String(w.id));
     if (!k || !k.slut || matchVinnare(s, k) != null) return false;
+    s.mvp = summa(s, k);
     s.resultat.push(k.vinnare);
     s.runda = s.resultat.length + 1;
     s.t0 = at; s.t1 = at + (s.test ? 4000 : MELLAN_MS);
+    const bas = s.test ? TEST_LANGD : inst(w).langd;
+    s.langd = regelFor(s.bastAv, s.resultat).typ === 'avgorande' ? avgorLangd(bas) : bas;
     s.handelser = s.deltagare.map(d => ({ s: 0, t: 'm', u: d.id, lag: d.lag }));
     KORNING.delete(String(w.id));
     return true;
@@ -586,16 +621,20 @@
     const perId = sc.perId || new Map(d.map(x => [x.id, x]));
     const lag = [null, d.filter(x => x.lag === 1), d.filter(x => x.lag === 2)];
     const antal = [0, k ? k.n[1] : lag[1].length, k ? k.n[2] : lag[2].length];
-    // Lagens bästa dragare (under och efter rundan), annars de senast anmälda.
+    // Lagens bästa dragare: i en match räknat över hela matchen (så att den som stannar alla rundor syns), annars i
+    // rundan. Före första draget de senast anmälda.
+    const igang = sc.fas === 'runda' || sc.fas === 'avgjort' || sc.fas === 'stallning' || sc.fas === 'vinnare' || sc.fas === 'paus';
+    const ut = x => Object.assign({ drag: x.drag, r: x.r || 1, lag: x.lag }, perId.get(x.u) || { id: x.u, namn: 'Tittare', bild: '' });
+    const rang = (n, antal_) => sc.summa ? [...sc.summa.values()].filter(x => x.drag > 0 && (!n || x.lag === n)).sort(iOrdning).slice(0, antal_).map(ut)
+      : k && igang ? M.topp(k, n, antal_).map(x => ut(Object.assign({ lag: (k.folk.get(x.u) || {}).lag }, x))) : [];
     const basta = [null, 1, 2].map(n => {
       if (!n) return null;
-      if (k && (sc.fas === 'runda' || sc.fas === 'avgjort' || sc.fas === 'stallning' || sc.fas === 'vinnare' || sc.fas === 'paus')) {
-        const t = M.topp(k, n, 3).map(x => Object.assign({ drag: x.drag }, perId.get(x.u) || { id: x.u, namn: 'Tittare', bild: '' }));
-        if (t.length) return t;
-      }
-      return lag[n].slice(-3).reverse().map(x => Object.assign({ drag: 0 }, x));
+      const t = sc.fas !== 'vila' ? rang(n, 3) : [];
+      return t.length ? t : lag[n].slice(-3).reverse().map(x => Object.assign({ drag: 0 }, x));
     });
-    return { i, d, k, perId, lag, antal, basta };
+    const mvp = sc.fas === 'vinnare' ? rang(0, 1)[0] || null : null;
+    const matchDrag = sc.summa ? [...sc.summa.values()].reduce((n, x) => n + x.drag, 0) : k ? k.drag[1] + k.drag[2] : 0;
+    return { i, d, k, perId, lag, antal, basta, mvp, matchDrag, summa: !!sc.summa };
   }
   const mjuk = e => 1 - Math.pow(1 - Math.max(0, Math.min(1, e)), 3);
   function ritaScen(g, pxB, pxH, sc) {
@@ -649,6 +688,11 @@
 
     // Arenan klipps mot kortet; uppställningen håller sig redan innanför (provet), klippet är bara ett skyddsnät.
     g.save(); rundRekt(g, 8, 8, B - 16, H - 16, 30); g.clip(); g.translate(sx, syk);
+    // Den avgörande rundan: kameran går närmare (7 %) kring knuten, så att det känns trängre. Marken ligger kvar.
+    if (k && k.regel && k.regel.typ === 'avgorande' && iRunda) {
+      const zm = 1 + ZOOM_AVGOR * (fas_ === 'runda' ? mjuk(sek / 1.2) : 1);
+      g.translate(knutX, MARK); g.scale(zm, zm); g.translate(-knutX, -MARK);
+    }
     const sag = iRunda ? 3 : 7, jubelSida = fas_ === 'avgjort' && v ? (v === 1 ? -1 : 1) : 0, jb = jubelSida ? jubel[v] : 0;
     const ry = xx => {
       const dx = xx - knutX;
@@ -817,6 +861,10 @@
     const l = a < b ? 1 : 2;
     return Math.sqrt(sd.antal[3 - l] / sd.antal[l]) >= 1.15 ? l : 0;
   }
+  const ganger = x => '×' + String(Math.round(x * 10) / 10).replace('.', ',');
+  // Rundans regel i klartext, för rubriken.
+  // Kort nog för rubrikraden bredvid klockan.
+  const regelText = (i, rg, runda) => rg && rg.typ === 'vandning' ? i.namn[rg.lag] + ' får vändningschans' : rg && rg.typ === 'avgorande' ? 'Runda ' + runda + ' avgör matchen' : '';
   const langTid = s => s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : '');
   function ritaHud(g, sc, sd, skala, z) {
     const i = sd.i, k = sd.k, fas_ = sc.fas, n1 = sd.antal[1], n2 = sd.antal[2];
@@ -829,12 +877,17 @@
       : sen ? (sen.vinnare ? sen.namn + ' vann förra ' + ord : 'Förra ' + (sen.stallning ? 'matchen' : 'rundan') + ' blev oavgjord') : 'Ingen runda pågår';
     // Rubrikraden.
     if (fas_ === 'vila') rubrik(g, i, forra, '', '');
-    else if (fas_ === 'anmalan') rubrik(g, i, runda > 1 ? 'Runda ' + runda + ' · lagen står kvar' : 'Välj lag – första valet gäller', tid(sc.kvar), 'till start');
+    else if (fas_ === 'anmalan') rubrik(g, i, runda > 1 ? regelText(i, sc.regel, runda) || 'Runda ' + runda + ' · lagen står kvar' : 'Välj lag – första valet gäller', tid(sc.kvar), 'till start');
     else if (fas_ === 'runda') {
       const spurt = M.slutspurt(k, Math.floor(sc.steg));
-      rubrik(g, i, z.djup > 0 ? i.namn[z.zonLag] + ' är nära linjen' : match ? 'Runda ' + runda + ' · ställning ' + st[1] + '–' + st[2] : 'Varje rad i chatten drar', tid(sc.kvar), 'kvar', spurt ? C.guld : null);
+      const avgor = k.regel && k.regel.typ === 'avgorande';
+      rubrik(g, i, z.djup > 0 ? i.namn[z.zonLag] + ' är nära linjen' : match ? (avgor ? 'Avgörande runda · ' : 'Runda ' + runda + ' · ställning ') + st[1] + '–' + st[2] : 'Varje rad i chatten drar', tid(sc.kvar), 'kvar', spurt ? C.guld : null);
     } else if (fas_ === 'avgjort') rubrik(g, i, match ? 'Runda ' + runda + ' är avgjord' : 'Rundan är avgjord', '', '');
-    else if (fas_ === 'stallning') rubrik(g, i, v ? i.namn[v] + ' vann runda ' + runda : 'Runda ' + runda + ' blev oavgjord', tid(sc.kvar), 'till runda ' + (runda + 1));
+    else if (fas_ === 'stallning') {
+      // Ställningskortet säger redan vem som tog rundan; rubriken berättar vad som väntar i nästa.
+      const nr = sc.nastaRegel;
+      rubrik(g, i, nr && nr.typ !== 'vanlig' ? regelText(i, nr, runda + 1) : v ? i.namn[v] + ' vann runda ' + runda : 'Runda ' + runda + ' blev oavgjord', tid(sc.kvar), 'till runda ' + (runda + 1));
+    }
     else rubrik(g, i, forra, i.auto ? tid(sc.kvar) : '', i.auto ? 'till anmälan' : '');
     // Lagskyltarna. Laget som leder in mot linjen, och efter rundan vinnaren, lyfts fram. I en match står de vunna
     // rundorna som prickar.
@@ -862,9 +915,15 @@
         g.save(); g.globalAlpha = 1 - e * e; g.translate(MITT, 330); g.scale(1 + 0.25 * e, 1 + 0.25 * e);
         g.fillStyle = C.guld; g.font = `900 96px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DRA!', 0, 0);
         g.restore();
-      } else if (M.slutspurt(k, Math.floor(sc.steg))) band(g, 'SLUTSPURT – allt räknas dubbelt', C.guld, `rgba(255,194,74,${0.55 + 0.45 * (0.5 + 0.5 * Math.sin(z.t * 8))})`);
-      else if (z.djup > 0) { const mot = 3 - z.zonLag; band(g, i.namn[mot] + ' kämpar emot!', blanda(i.farg[mot], '#ffffff', 0.3), i.farg[mot]); }
-      else if (farre) band(g, i.namn[farre] + ' är färre – deras drag väger mer', C.text, rgba(i.farg[farre], 0.8));
+      } else {
+        const st_ = Math.floor(sc.steg), rg = k.regel || { typ: 'vanlig' }, ul = rg.typ === 'vandning' ? rg.lag : 0, blink = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(z.t * 8));
+        if (M.slutspurt(k, st_)) band(g, ul ? 'SLUTSPURT – ' + i.namn[ul] + ' drar ' + ganger(M.SLUTSPURT_GANGER * M.VANDNING_GANGER) + ', ' + i.namn[3 - ul] + ' ' + ganger(M.SLUTSPURT_GANGER) : 'SLUTSPURT – allt räknas dubbelt', C.guld, `rgba(255,194,74,${blink})`);
+        else if (ul && M.vandning(k, ul, st_)) band(g, 'VÄNDNINGSCHANS – ' + i.namn[ul] + ' drar ' + ganger(M.VANDNING_GANGER), blanda(i.farg[ul], '#ffffff', 0.3), rgba(i.farg[ul], blink));
+        else if (z.djup > 0) { const mot = 3 - z.zonLag; band(g, i.namn[mot] + ' kämpar emot!', blanda(i.farg[mot], '#ffffff', 0.3), i.farg[mot]); }
+        else if (farre) band(g, i.namn[farre] + ' är färre – deras drag väger mer', C.text, rgba(i.farg[farre], 0.8));
+        else if (ul) band(g, i.namn[ul] + ' drar ' + ganger(M.VANDNING_GANGER) + ' de sista ' + Math.round(M.VANDNING_STEG / M.HZ) + ' s', C.text, rgba(i.farg[ul], 0.8));
+        else if (rg.typ === 'avgorande') band(g, 'AVGÖRANDE RUNDA – tyngre drag', C.guld, 'rgba(255,194,74,0.8)');
+      }
     } else if (fas_ === 'avgjort') {
       const e = mjuk(sc.efter / 300);
       g.save(); g.globalAlpha = e;
@@ -872,9 +931,9 @@
       g.restore();
     } else if (fas_ === 'paus') band(g, i.auto ? (match ? 'Skriv 1 eller 2 för nästa match' : 'Skriv 1 eller 2 för nästa runda') : 'Streamern startar med !dragkamp', i.auto ? C.text : C.dampad, i.auto ? `rgba(255,194,74,${0.35 + 0.6 * andas})` : null, i.auto ? andas : null);
     // Topplistorna under marken.
-    const rub = fas_ === 'vila' || fas_ === 'anmalan' ? 'NYSS MED' : 'BÄSTA DRAGARE';
-    topplista(g, sd, 1, rub, skala);
-    topplista(g, sd, 2, rub, skala);
+    const rub = lag => (sd.basta[lag] || [])[0] && sd.basta[lag][0].drag > 0 ? (sd.summa ? 'BÄSTA I MATCHEN' : 'BÄSTA DRAGARE') : fas_ === 'vila' || fas_ === 'anmalan' ? 'NYSS MED' : 'BÄSTA DRAGARE';
+    topplista(g, sd, 1, rub(1), skala);
+    topplista(g, sd, 2, rub(2), skala);
     g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(MITT - 1, LISTA_Y - 28, 2, 180);
   }
   // Ställningen mellan rundorna: lagen och de vunna rundorna, stort mitt över arenan.
@@ -891,13 +950,15 @@
     g.textAlign = 'left'; g.fillStyle = blanda(i.farg[2], '#ffffff', 0.25); g.fillText(passa(g, i.namn[2].toLocaleUpperCase('sv-SE'), 170), MITT + 90, sy - 14);
     g.textAlign = 'center'; g.fillStyle = C.dampad; g.font = `600 28px ${FONT}`;
     const sek = k ? Math.max(1, Math.round(k.slut / M.HZ)) : 0;
-    g.fillText(passa(g, !v ? 'Knuten stod på mitten – ingen fick rundan' : k.satt === 'kant' ? i.namn[v] + ' drog över linjen efter ' + langTid(sek) : i.namn[v] + ' ledde när tiden tog slut', B - 160), MITT, y0 + 172);
+    g.fillText(passa(g, !v ? 'Knuten stod på mitten – ingen fick den' : k.satt === 'kant' ? i.namn[v] + ' drog över linjen efter ' + langTid(sek) : i.namn[v] + ' ledde när tiden tog slut', B - 160), MITT, y0 + 172);
     g.restore();
   }
-  // Vinnarkortet: det enda stället där segraren skrivs ut och där antalet drag syns.
+  // Vinnarkortet: det enda stället där segraren skrivs ut och där antalet drag syns. Överst den som dragit mest av alla
+  // (i en match: under hela matchen, så att den som stannat alla rundor får sin stund), under det båda lagens tre
+  // bästa sida vid sida — förlorarlagets tittare syns också.
   function vinnarkort(g, sc, sd, skala) {
     const i = sd.i, k = sd.k, match = (sc.bastAv || 1) > 1, v = match && sc.matchVinnare != null ? sc.matchVinnare : k.vinnare, f = v ? i.farg[v] : C.oavgjort, st = sc.st || [0, 0, 0];
-    const e = mjuk(sc.efter / 450), y0 = 124, h = H - y0 - 24;
+    const e = mjuk(sc.efter / 450), y0 = 124, h = H - y0 - 24, spelade = Math.max(1, sc.spelade || 1);
     g.save(); g.globalAlpha = e;
     g.fillStyle = '#0b0e13'; rundRekt(g, 30, y0, B - 60, h, 22); g.fill();
     kort(g, 30, y0, B - 60, h);
@@ -909,41 +970,40 @@
     const sek = Math.max(1, Math.round(k.slut / M.HZ));
     g.fillText(passa(g, match ? (v ? 'Vann med ' + st[v] + '–' + st[3 - v] + ' i rundor' : 'Matchen slutade ' + st[1] + '–' + st[2]) : !v ? 'Knuten stod på mitten' : k.satt === 'kant' ? 'Drog knuten över linjen efter ' + langTid(sek) : 'Ledde när tiden tog slut', B - 120), MITT, y0 + 122);
     g.globalAlpha = e;
-    if (v) {
-      const lista = sd.basta[v] || [];
-      g.fillStyle = C.dampad; g.font = `800 32px ${FONT}`; g.fillText('LAGETS TOPP 3', MITT, 312);
-      if (lista[0]) {
-        const d = lista[0], up = 1 - mjuk((sc.efter - 200) / 400);
-        g.strokeStyle = C.guld; g.lineWidth = 5; g.beginPath(); g.arc(MITT, 392 + up * 12, 61, 0, Math.PI * 2); g.stroke();
-        huvud(g, d, f, MITT, 392 + up * 12, 56, skala);
-        g.fillStyle = C.text; g.font = `900 40px ${FONT}`; g.fillText(passa(g, d.namn, B - 160), MITT, 498);
-        g.fillStyle = C.guld; g.font = `700 32px ${FONT}`; g.fillText(d.drag === 1 ? '1 drag' : d.drag + ' drag', MITT, 538);
-      }
-      [1, 2].forEach(p => {
-        const d = lista[p];
-        if (!d) return;
-        const cx = p === 1 ? 200 : B - 200, syn = mjuk((sc.efter - 350 - p * 150) / 350);
+    const dragText = n => n === 1 ? '1 drag' : n + ' drag';
+    // MVP:n.
+    g.fillStyle = C.dampad; g.font = `800 32px ${FONT}`; g.fillText(match ? 'MATCHENS MVP' : 'RUNDANS MVP', MITT, 312);
+    const mvp = sd.mvp;
+    if (mvp) {
+      const lf = i.farg[mvp.lag] || f, up = 1 - mjuk((sc.efter - 200) / 400), cy = 388 + up * 12;
+      g.strokeStyle = C.guld; g.lineWidth = 5; g.beginPath(); g.arc(MITT, cy, 58, 0, Math.PI * 2); g.stroke();
+      huvud(g, mvp, lf, MITT, cy, 53, skala);
+      g.fillStyle = C.text; g.font = `900 40px ${FONT}`; g.fillText(passa(g, mvp.namn, B - 160), MITT, 490);
+      g.fillStyle = C.guld; g.font = `700 32px ${FONT}`;
+      g.fillText(passa(g, dragText(mvp.drag) + (match ? (mvp.r >= spelade ? ' · med i alla ' + spelade + ' rundorna' : ' · ' + mvp.r + ' av ' + spelade + ' rundor') : ' · ' + i.namn[mvp.lag]), B - 120), MITT, 532);
+    } else { g.fillStyle = C.dampad; g.font = `600 32px ${FONT}`; g.fillText('Ingen hann dra', MITT, 400); }
+    // Båda lagens tre bästa.
+    [1, 2].forEach(lag => {
+      const x0 = lag === 1 ? 60 : MITT + 15, bb = MITT - 75, lista = (sd.basta[lag] || []).filter(d => d.drag > 0);
+      g.textAlign = 'left'; g.fillStyle = blanda(i.farg[lag], '#ffffff', 0.25); g.font = `800 32px ${FONT}`;
+      g.fillText(passa(g, i.namn[lag].toLocaleUpperCase('sv-SE'), bb), x0, 604);
+      g.fillStyle = rgba(i.farg[lag], 0.55); g.fillRect(x0, 618, bb, 3);
+      g.textBaseline = 'middle';
+      if (!lista.length) { g.fillStyle = C.dampad; g.font = `600 32px ${FONT}`; g.fillText('Ingen drog', x0, 662); }
+      lista.slice(0, 3).forEach((d, p) => {
+        const yy = 662 + p * 48, syn = mjuk((sc.efter - 350 - p * 150) / 350);
         g.globalAlpha = e * syn;
-        g.fillStyle = C.dampad; g.font = `900 32px ${FONT}`; g.fillText(String(p + 1), cx - 74, 628);
-        huvud(g, d, f, cx, 616, 40, skala);
-        g.fillStyle = C.text; g.font = `700 32px ${FONT}`; g.fillText(passa(g, d.namn, 250), cx, 704);
-        g.fillStyle = C.dampad; g.font = `600 32px ${FONT}`; g.fillText(d.drag === 1 ? '1 drag' : d.drag + ' drag', cx, 742);
+        huvud(g, d, i.farg[lag], x0 + 18, yy, 18, skala);
+        g.textAlign = 'right'; g.fillStyle = C.dampad; g.font = `700 32px ${FONT}`; g.fillText(String(d.drag), x0 + bb, yy + 1);
+        const bn = g.measureText(String(d.drag)).width;
+        g.textAlign = 'left'; g.fillStyle = C.text; g.font = `${p === 0 ? 800 : 600} 32px ${FONT}`; g.fillText(passa(g, d.namn, bb - 58 - bn), x0 + 46, yy + 1);
       });
-      g.globalAlpha = e;
-    } else {
-      // Oavgjort: båda lagens bästa dragare, sida vid sida.
-      [1, 2].forEach(lag => {
-        const d = (sd.basta[lag] || [])[0], cx = lag === 1 ? 200 : B - 200;
-        g.fillStyle = blanda(i.farg[lag], '#ffffff', 0.25); g.font = `800 32px ${FONT}`; g.fillText(passa(g, i.namn[lag].toLocaleUpperCase('sv-SE'), 260), cx, 320);
-        if (!d) return;
-        huvud(g, d, i.farg[lag], cx, 420, 52, skala);
-        g.fillStyle = C.text; g.font = `800 32px ${FONT}`; g.fillText(passa(g, d.namn, 260), cx, 512);
-        g.fillStyle = C.dampad; g.font = `600 32px ${FONT}`; g.fillText(d.drag === 1 ? '1 drag' : d.drag + ' drag', cx, 552);
-      });
-    }
+      g.globalAlpha = e; g.textBaseline = 'alphabetic';
+    });
+    g.textAlign = 'center';
     g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(70, 806, B - 140, 2);
     g.fillStyle = C.dampad; g.font = `600 32px ${FONT}`;
-    g.fillText(passa(g, sd.antal[1] + ' mot ' + sd.antal[2] + ' dragare · ' + (k.drag[1] + k.drag[2]) + ' drag', B - 120), MITT, 862);
+    g.fillText(passa(g, sd.antal[1] + ' mot ' + sd.antal[2] + (match ? ' · ' + spelade + ' rundor · ' : ' dragare · ') + dragText(sd.matchDrag), B - 120), MITT, 862);
     g.restore();
   }
 
@@ -985,8 +1045,16 @@
     return scen(w, nu);
   }
   function scen(w, nu) {
-    const s = lage(w), f = fas(w, nu), i = inst(w);
-    return Object.assign({ inst: i, deltagare: s.deltagare, perId: perIdFor(s), senaste: s.senaste, klocka: nu, runda: s.runda, bastAv: s.t0 ? s.bastAv : 1, st: stallning(s, f.k), matchVinnare: matchVinnare(s, f.k) }, f);
+    const s = lage(w), f = fas(w, nu), i = inst(w), match = !!s.t0 && s.bastAv > 1;
+    return Object.assign({
+      inst: i, deltagare: s.deltagare, perId: perIdFor(s), senaste: s.senaste, klocka: nu, runda: s.runda, bastAv: s.t0 ? s.bastAv : 1,
+      st: stallning(s, f.k), matchVinnare: matchVinnare(s, f.k),
+      // Rundans regel (den pågående eller den som väntar), och efter en runda nästa rundas.
+      regel: f.k ? f.k.regel : regelFor(s.bastAv, s.resultat),
+      nastaRegel: f.fas === 'stallning' ? regelFor(s.bastAv, s.resultat.concat([f.k.vinnare])) : null,
+      // Matchens drag per tittare (bara i en match) och hur många rundor som spelats.
+      summa: match ? summa(s, f.k) : null, spelade: s.resultat.length + (f.k && f.k.slut ? 1 : 0),
+    }, f);
   }
   function ritaDuk(canvas, nu, alltid) {
     const rekt = canvas.getBoundingClientRect();
@@ -1138,7 +1206,8 @@
       + `<li>Ett litet lag drar hårdare per person, och laget som är nära att förlora tar spjärn. De sista 10 sekunderna räknas varje drag dubbelt.</li>`
       + `<li>Knuten över linjen vinner rundan. Annars vinner laget som leder när tiden är slut.</li>`
       + `<li>En match är <b>bäst av ${i.rundor}</b>${i.rundor > 1 ? ': först till ' + Math.ceil(i.rundor / 2) + ' vunna rundor vinner. Lagen står kvar mellan rundorna, ställningen visas efter varje runda, och nya kan välja lag före nästa' : ', en enda runda'}.</li>`
-      + `<li>Vinnarlaget och dess tre bästa dragare visas, och efter pausen öppnar nästa anmälan – eller direkt när någon skriver 1 eller 2.</li>`
+      + (i.rundor > 1 ? `<li>Rundorna är inte likadana. Laget som ligger under i matchen får en <b>vändningschans</b>: dess drag väger ×1,5 de sista 15 sekunderna. Står det lika när båda är en runda från segern blir det en <b>avgörande runda</b> – en tredjedel kortare, och varje drag väger mer.</li>` : '')
+      + `<li>Vinnaren visas med ${i.rundor > 1 ? 'matchens MVP – den som dragit mest under alla rundorna –' : 'rundans MVP'} och båda lagens tre bästa dragare, och efter pausen öppnar nästa anmälan – eller direkt när någon skriver 1 eller 2.</li>`
       + `</ol></div></div>`
       + `<div class="property-group"><h4>LAGEN</h4><div id="dkBlockLag"><small class="pk-under">Lagen</small>${lagRad(1)}${lagRad(2)}<small>Tittarna kan skriva siffran eller lagnamnet. Har lagen samma namn gäller bara siffrorna.</small></div></div>`
       + `<div class="property-group"><h4>RUNDAN</h4><div id="dkBlockRunda"><small class="pk-under">Rundan</small>`
@@ -1215,6 +1284,6 @@
     return document.querySelectorAll('.vyra-dragkamp').length;
   }
 
-  window.VyraDragkamp = Object.freeze({ typ: TYP, inst, lage, fas, hantera, testa, starta: starta_, nollstall, stilla, ritaScen, scen, demo, testManus, uppstallning, figurForm, rorelse, knutSkarm, kamera, KANT, SKAK_MAX, UTSNITT, AVGJORT_MS, VINNARE_MS, STALLNING_MS, MELLAN_MS, TEST_ANMALAN, TEST_LANGD, B, H, _lage: LAGE, _korning: KORNING });
+  window.VyraDragkamp = Object.freeze({ typ: TYP, inst, lage, fas, hantera, regelFor, avgorLangd, testa, starta: starta_, nollstall, stilla, ritaScen, scen, demo, testManus, uppstallning, figurForm, rorelse, knutSkarm, kamera, KANT, SKAK_MAX, UTSNITT, AVGJORT_MS, VINNARE_MS, STALLNING_MS, MELLAN_MS, TEST_ANMALAN, TEST_LANGD, B, H, _lage: LAGE, _korning: KORNING });
   starta();
 })();

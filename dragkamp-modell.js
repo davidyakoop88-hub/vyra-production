@@ -10,7 +10,9 @@
 //   laggTill(k, h)           en händelse mitt i rundan. Kommer den till ett steg som redan räknats spolas körningen
 //                            tillbaka till närmaste sparpunkt och räknas om.
 //   resultat(k)              { klar, vinnare: 0 (oavgjort) | 1 | 2, satt: 'kant' | 'tid', steg }.
-//   topp(k, lag, n)          lagets bästa dragare: [{ u, drag }], flest drag först.
+//   topp(k, lag, n)          lagets bästa dragare: [{ u, drag, sist }], flest drag först; vid lika den som nådde
+//                            siffran först (vars senaste räknade drag kom tidigast).
+//   regel(r)                 rundans egen regel i en match: { typ: 'vanlig' } | { typ: 'vandning', lag } | { typ: 'avgorande' }.
 //
 // REPET. Knutens läge x går från −1 (lag 1 har dragit den över sin linje) till +1 (lag 2). Ett drag ger knuten en
 // knuff (en impuls i farten v), och farten bromsas sedan av friktion: knuten glider en stund efter varje drag i stället
@@ -43,6 +45,17 @@
 //     fram om det fortsätter dra (proven kräver att ett större lag fortfarande vinner över kanten).
 //   * SLUTSPURT. De sista 10 sekunderna räknas varje drag dubbelt, för båda lagen.
 //
+// RUNDORNA I EN MATCH ÄR INTE LIKADANA (David 2026-12-11: "är det bästa du kunde komma fram med?"). Bäst av tre gjorde
+// matchen längre men inte roligare: runda 3 spelades exakt som runda 1. Därför har en runda en egen regel, som
+// dragkamp.js väljer ur ställningen innan rundan börjar (samma i varje källa):
+//   * VÄNDNINGSCHANS (laget som ligger under i matchen). De sista 15 sekunderna väger det lagets drag ×1,5, utöver
+//     slutspurten. Uppmätt i 60-sekundersrundor (tests/dragkamp.test.js): två lika aktiva lag — då vinner laget under
+//     nästan alltid; drar ledaren en sjättedel oftare vinner laget under ungefär 4 av 5; drar ledaren en tredjedel
+//     oftare vinner ledaren oftast. ×2 prövades först, men då behövde ledaren dra hälften oftare för att vinna, och
+//     första rundan blev nästan betydelselös.
+//   * AVGÖRANDE RUNDA (båda lagen en runda från att vinna matchen). Rundan är kortare (dragkamp.js) och varje drag
+//     väger ×1,4 för båda lagen: knuten far snabbare och ett försprång kan försvinna på några sekunder.
+//
 // GÅVOR ÄR ALDRIG ETT KRAV. Alla som skriver 1 eller 2 är med och drar med varje chattrad. En gåva ger den som redan
 // är med ett stort ryck — samma ryck för alla gåvor, en Rose lika mycket som en Lion, en gång var tredje sekund — och
 // en like ett litet drag. Se kommentaren i quiz.js om TikToks LIVE-regler.
@@ -62,6 +75,9 @@
   const SPJARN = 1.3;                // laget som håller på att förlora drar ×1,3 i varningszonen
   const SLUTSPURT_STEG = 10 * HZ;    // de sista 10 sekunderna
   const SLUTSPURT_GANGER = 2;
+  const VANDNING_STEG = 15 * HZ;     // vändningschansen: de sista 15 sekunderna
+  const VANDNING_GANGER = 1.5;
+  const AVGOR_GANGER = 1.4;          // avgörande runda: varje drag väger ×1,4
   const OAVGJORT = 0.005;            // knuten inom 0,5 % av mitten när tiden tar slut: på mittlinjen, oavgjort
   const DRAG_VILA = HZ, LIKE_VILA = HZ, GAVA_VILA = 3 * HZ;
   const LATENS_STEG = 30;            // händelser läggs 0,5 s efter sin tidsstämpel
@@ -124,13 +140,19 @@
     if (h.t === 'm') { if (h.lag !== 1 && h.lag !== 2) return null; ut.lag = h.lag; }
     return ut;
   }
+  // Rundans regel, rensad: allt okänt blir en vanlig runda.
+  function regel(r) {
+    if (r && r.typ === 'avgorande') return { typ: 'avgorande' };
+    if (r && r.typ === 'vandning' && (r.lag === 1 || r.lag === 2)) return { typ: 'vandning', lag: r.lag };
+    return { typ: 'vanlig' };
+  }
   function skapaKorning(runda) {
     const langd = Math.max(MIN_LANGD, Math.min(MAX_LANGD, Math.floor(Number(runda && runda.langd) || 60 * HZ)));
     const k = {
-      fro: (Number(runda && runda.fro) >>> 0) || 1, langd,
+      fro: (Number(runda && runda.fro) >>> 0) || 1, langd, regel: regel(runda && runda.regel),
       steg: 0, x: 0, v: 0, g: 0, gv: 0, slut: 0, vinnare: -1, satt: '',
       n: [0, 0, 0], drag: [0, 0, 0],     // index 1 och 2: antal i laget och räknade drag
-      folk: new Map(),                   // u -> { lag, dVid, lVid, gVid, drag }
+      folk: new Map(),                   // u -> { lag, dVid, lVid, gVid, drag, sist: steget för senaste räknade drag }
       logg: [],                          // räknade drag: { s, u, lag, t, d } — ritningens blixtar och figurer
       handelser: [], sparpunkter: [],
     };
@@ -179,17 +201,22 @@
   // Spjärn: knuten är i varningszonen på motståndarens sida — det här laget håller på att förlora.
   const iFara = (k, lag) => lag === 1 ? k.x > VARNING : k.x < -VARNING;
   const slutspurt = (k, steg) => steg >= k.langd - SLUTSPURT_STEG;
+  // Vändningschansen gäller laget som ligger under, de sista 15 sekunderna. Utan lag: om fönstret är öppet alls.
+  const vandning = (k, lag, steg) => !!k.regel && k.regel.typ === 'vandning' && (lag == null || lag === k.regel.lag) && steg >= k.langd - VANDNING_STEG;
   // Hur långt ett drag flyttar knuten (utan friktionens glidning), för ritningen och proven.
   function dragLangd(k, lag, t, steg) {
     let d = t === 'g' ? GAVA_D : D0 * lagFaktor(k.n[lag]) * (t === 'l' ? LIKE_ANDEL : 1);
     if (iFara(k, lag)) d *= SPJARN;
-    if (slutspurt(k, steg == null ? k.steg : steg)) d *= SLUTSPURT_GANGER;
+    const st = steg == null ? k.steg : steg;
+    if (slutspurt(k, st)) d *= SLUTSPURT_GANGER;
+    if (vandning(k, lag, st)) d *= VANDNING_GANGER;
+    if (k.regel && k.regel.typ === 'avgorande') d *= AVGOR_GANGER;
     return d;
   }
   function tillampa(k, h) {
     if (h.t === 'm') {
       if (k.folk.has(h.u) || k.n[h.lag] >= MAX_PER_LAG) return;
-      k.folk.set(h.u, { lag: h.lag, dVid: -1e9, lVid: -1e9, gVid: -1e9, drag: 0 });
+      k.folk.set(h.u, { lag: h.lag, dVid: -1e9, lVid: -1e9, gVid: -1e9, drag: 0, sist: 0 });
       k.n[h.lag]++;
       return;
     }
@@ -204,7 +231,7 @@
     k.v += r * d * FRIKTION;
     // Gungningen får en fast stöt per slag (inte per lagstorlek): varje drag ska synas lika tydligt.
     k.gv += r * (h.t === 'g' ? GUNG_GAVA : h.t === 'l' ? GUNG_LIKE : GUNG_DRAG) * (slutspurt(k, k.steg) ? 1.4 : 1);
-    p.drag++; k.drag[p.lag]++;
+    p.drag++; p.sist = k.steg; k.drag[p.lag]++;
     k.logg.push({ s: k.steg, u: h.u, lag: p.lag, t: h.t, d });
   }
   function avsluta(k, vinnare, satt) { k.slut = k.steg; k.vinnare = vinnare; k.satt = satt; }
@@ -231,21 +258,24 @@
   function resultat(k) { return { klar: !!k.slut, vinnare: k.slut ? k.vinnare : -1, satt: k.satt, steg: k.slut || k.steg }; }
   function topp(k, lag, n) {
     const ut = [];
-    for (const [u, p] of k.folk) if (p.lag === lag && p.drag > 0) ut.push({ u, drag: p.drag });
-    return ut.sort((a, b) => b.drag - a.drag || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0)).slice(0, n == null ? 3 : n);
+    for (const [u, p] of k.folk) if ((!lag || p.lag === lag) && p.drag > 0) ut.push({ u, drag: p.drag, sist: p.sist || 0 });
+    // Vid lika många drag står den först som nådde siffran först: vars senaste räknade drag kom tidigast.
+    return ut.sort((a, b) => b.drag - a.drag || a.sist - b.sist || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0)).slice(0, n == null ? 3 : n);
   }
   // Hela rundan till slut, för proven.
   function korHelt(runda) { const k = skapaKorning(runda); stega(k, k.langd); return Object.assign({ korning: k }, resultat(k)); }
   // Rundans frö: när anmälan öppnade. Används bara för ritningens små variationer — utfallet beror på händelserna.
   function rundFro(t0) { return fro('dragkamp#' + Math.floor(Number(t0) || 0)); }
   // Steget en händelse med tidsstämpeln `at` läggs på, för en runda som startade `start`. Före starten (anmälan): 0.
-  function stegFor(start, at) { return at < start ? 0 : Math.floor((at - start) / STEG_MS) + LATENS_STEG; }
+  // Räknat i heltal (ms · HZ / 1000), inte genom att dela med STEG_MS: 1000 / (1000 / 60) blir 59,999… och golvas till 59,
+  // och då föll var annan rad från den som skriver precis en gång i sekunden på väntetiden.
+  function stegFor(start, at) { return at < start ? 0 : Math.floor((at - start) * HZ / 1000) + LATENS_STEG; }
 
   const api = Object.freeze({
     HZ, DT, STEG_MS, MAX_PER_LAG, D0, GUNG_DRAG, GUNG_GAVA, GUNG_MAX, LIKE_ANDEL, GAVA_D, FRIKTION, VARNING, SPJARN, SLUTSPURT_STEG, SLUTSPURT_GANGER,
-    OAVGJORT, DRAG_VILA, LIKE_VILA, GAVA_VILA, LATENS_STEG, MIN_LANGD, MAX_LANGD, MAX_HANDELSER,
+    OAVGJORT, VANDNING_STEG, VANDNING_GANGER, AVGOR_GANGER, DRAG_VILA, LIKE_VILA, GAVA_VILA, LATENS_STEG, MIN_LANGD, MAX_LANGD, MAX_HANDELSER,
     fro, slump, tolka, valAv, nycklar, chattText, skapaKorning, stega, laggTill, resultat, topp, korHelt, rundFro, stegFor,
-    lagFaktor, dragLangd, iFara, slutspurt, jamfor,
+    lagFaktor, dragLangd, iFara, slutspurt, vandning, regel, jamfor,
   });
   root.VyraDragkampModell = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
