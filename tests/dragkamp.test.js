@@ -323,7 +323,7 @@ test('under rundan: varje rad från en lagmedlem drar, den som kommer sent kan v
 test('faserna följer tidsstämplarna: anmälan, runda, avgjort, vinnare, paus, ny anmälan och vila igen', () => {
   const dom = sida();
   try {
-    const D = dom.window.VyraDragkamp, w = ny({ dkAnmalan: 10, dkPaus: 5, dkLangd: 20 });
+    const D = dom.window.VyraDragkamp, w = ny({ dkAnmalan: 10, dkPaus: 5, dkLangd: 20, dkRundor: 1 });
     dom.window.state.widgets.push(w);
     D.hantera(w, chatt(1, '1', T0), T0);
     D.hantera(w, chatt(2, '2', T0 + 10), T0 + 10);
@@ -564,7 +564,7 @@ test('rörelsen: varje drag syns — knuten rycker, laget rycker bakåt, och en 
 test('pausen: ett lagval öppnar nästa anmälan direkt, och förra rundans lag gäller inte', () => {
   const dom = sida();
   try {
-    const D = dom.window.VyraDragkamp, w = ny({ id: 'paus' });
+    const D = dom.window.VyraDragkamp, w = ny({ id: 'paus', dkRundor: 1 });
     dom.window.state.widgets.push(w);
     D.hantera(w, chatt(1, '1', T0), T0);
     D.hantera(w, chatt(2, '2', T0 + 10), T0 + 10);
@@ -577,7 +577,7 @@ test('pausen: ett lagval öppnar nästa anmälan direkt, och förra rundans lag 
     assert.equal(f.fas, 'anmalan');
     assert.equal(s.deltagare.map(d => d.lag).join(), '2', 'tittare 1 bytte lag till nästa runda');
     // Utan "Tittarna startar själva" händer ingenting i pausen.
-    const w2 = ny({ id: 'paus2', dkAuto: false });
+    const w2 = ny({ id: 'paus2', dkAuto: false, dkRundor: 1 });
     dom.window.state.widgets.push(w2);
     D.hantera(w2, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
     D.hantera(w2, chatt(1, '1', T0 + 5), T0 + 5);
@@ -599,4 +599,120 @@ test('förhandsbilden i katalogen är ett utsnitt av arenan, inte hela tavlan', 
     dom.window.state.widgets.push(w);
     assert.doesNotMatch(dom.window.wh(w), /dk-utsnitt/, 'en widget i lagret ritas hel');
   } finally { dom.window.close(); }
+});
+
+// ---------------------------------------------------------------- matchen (David 2026-12-11: "spelet tar slut snabbt")
+// Ett lag drar varje sekund i en runda: rundan avgörs över kanten.
+function dra(D, w, tittare, fran, till) { for (let t = fran; t < till && D.fas(w, t).fas === 'runda'; t += 1000) for (const n of tittare) D.hantera(w, chatt(n, 'dra', t), t); }
+const matDuk = () => {
+  const text = [], grad = { addColorStop() {} };
+  const g = new Proxy({ text, measureText: t => ({ width: String(t).length * 14 }), createLinearGradient: () => grad, createRadialGradient: () => grad, createPattern: () => null,
+    fillText: t => { text.push(String(t)); }, strokeText() {} }, { get: (o, n) => (n in o ? o[n] : () => {}), set: () => true });
+  return { g, text };
+};
+test('matchen: bäst av tre som standard — lagen står kvar, ställningen visas, nästa runda startar av sig själv och först till två vinner', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp, w = ny({ dkAnmalan: 10, dkPaus: 5, dkLangd: 30, dkAuto: false });
+    dom.window.state.widgets.push(w);
+    assert.equal(D.inst(w).rundor, 3, 'standard är bäst av tre');
+    D.hantera(w, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
+    for (let n = 1; n <= 3; n++) D.hantera(w, chatt(n, '1', T0 + n), T0 + n);
+    for (let n = 4; n <= 6; n++) D.hantera(w, chatt(n, '2', T0 + n), T0 + n);
+    const s = D.lage(w), t1 = s.t1;
+    dra(D, w, [1, 2, 3], t1 + 500, t1 + 30000);
+    let t = t1; while (D.fas(w, t).fas === 'runda') t += 100;
+    const f1 = D.fas(w, t);
+    assert.equal(f1.fas, 'avgjort'); assert.equal(f1.k.vinnare, 1); assert.equal(f1.k.satt, 'kant');
+    const st = D.fas(w, t + D.AVGJORT_MS + 100);
+    assert.equal(st.fas, 'stallning', 'efter en runda i matchen kommer ställningen, inte vinnarkortet');
+    // Ställningen ritas: lagens namn, 1–0 och vad som krävs.
+    const { g, text } = matDuk(); D.ritaScen(g, 360, 470, Object.assign({ inst: D.inst(w), deltagare: s.deltagare, runda: 1, bastAv: 3, st: [0, 1, 0], klocka: 0 }, st));
+    for (const x of ['STÄLLNING · FÖRST TILL 2', '1–0', 'RÖDA', 'BLÅ', 'Röda vann runda 1']) assert.ok(text.includes(x), x + ' ritades inte: ' + text.join(' | '));
+    // Runda 2 öppnar av sig själv efter ställningen, fast tittarna inte startar själva, med lagen kvar.
+    const t2 = t + D.AVGJORT_MS + D.STALLNING_MS;
+    assert.equal(D.fas(w, t2 + 10).fas, 'anmalan');
+    assert.equal(s.runda, 2); assert.equal(s.t1 - s.t0, D.MELLAN_MS);
+    assert.equal(D.hantera(w, chatt(2, '2', t2 + 500), t2 + 500), 'redan', 'första valet gäller hela matchen');
+    assert.equal(D.hantera(w, chatt(9, '2', t2 + 600), t2 + 600), 'med', 'en ny kan välja lag före runda 2');
+    dra(D, w, [1, 2, 3], s.t1 + 500, s.t1 + 30000);
+    const f2 = D.fas(w, s.t1 + 1500);
+    assert.equal(f2.fas, 'runda'); assert.deepEqual([f2.k.n[1], f2.k.n[2]], [3, 4], 'lagen stod kvar och den nya drar med');
+    t = s.t1; while (D.fas(w, t).fas === 'runda') t += 100;
+    assert.equal(D.fas(w, t).k.vinnare, 1);
+    assert.equal(D.fas(w, t + D.AVGJORT_MS + 100).fas, 'vinnare', '2–0: matchen är avgjord');
+    assert.equal(D.fas(w, t + D.AVGJORT_MS + D.VINNARE_MS + 100).fas, 'paus');
+    assert.equal(D.fas(w, t + D.AVGJORT_MS + D.VINNARE_MS + 6000).fas, 'vila');
+    assert.equal(D.lage(w).senaste.namn, 'Röda'); assert.equal(D.lage(w).senaste.stallning, '2–0');
+  } finally { dom.window.close(); }
+});
+
+test('matchen: ett lag som förlorar första rundan kan vända, och oavgjorda rundor förlänger högst två rundor', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp, w = ny({ dkAnmalan: 10, dkPaus: 5, dkLangd: 20, dkAuto: false });
+    dom.window.state.widgets.push(w);
+    D.hantera(w, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
+    D.hantera(w, chatt(1, '1', T0 + 1), T0 + 1); D.hantera(w, chatt(2, '2', T0 + 2), T0 + 2);
+    const s = D.lage(w), vinnare = [];
+    // Runda för runda: 1 vinner, sedan 2 två gånger → 1–2.
+    for (const lag of [1, 2, 2]) {
+      dra(D, w, [lag], s.t1 + 500, s.t1 + 20000);
+      let t = s.t1; while (D.fas(w, t).fas === 'runda') t += 100;
+      vinnare.push(D.fas(w, t).k.vinnare);
+      const nasta = D.fas(w, t + D.AVGJORT_MS + 100).fas;
+      if (nasta === 'stallning') D.fas(w, t + D.AVGJORT_MS + D.STALLNING_MS + 10);
+      else { assert.equal(nasta, 'vinnare'); break; }
+    }
+    assert.deepEqual(vinnare, [1, 2, 2]);
+    assert.equal(D.lage(w).senaste, null, 'senaste sätts först när nästa match öppnar eller pausen löper ut');
+    // Oavgjort: ingen drar. Bäst av tre spelar då högst fem rundor och slutar oavgjort.
+    const w2 = ny({ dkAnmalan: 10, dkPaus: 5, dkLangd: 20, dkAuto: false });
+    dom.window.state.widgets.push(w2);
+    D.hantera(w2, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
+    D.hantera(w2, chatt(1, '1', T0 + 1), T0 + 1); D.hantera(w2, chatt(2, '2', T0 + 2), T0 + 2);
+    let t = T0, faser = [];
+    for (; t < T0 + 400000; t += 500) { const f = D.fas(w2, t).fas; if (faser[faser.length - 1] !== f) faser.push(f); if (f === 'vila') break; }
+    assert.equal(faser.filter(f => f === 'runda').length, 5);
+    assert.equal(D.lage(w2).senaste.vinnare, 0); assert.equal(D.lage(w2).senaste.stallning, '0–0');
+  } finally { dom.window.close(); }
+});
+
+test('matchen: !dragkamp under ställningen startar nästa runda direkt, matchen överlever en omladdning, och en runda är som förut', () => {
+  let lagring;
+  const a = sida();
+  try {
+    const D = a.window.VyraDragkamp, w = ny({ id: 'match', dkAnmalan: 10, dkLangd: 20 });
+    a.window.state.widgets.push(w);
+    D.hantera(w, chatt(1, '1', T0), T0); D.hantera(w, chatt(2, '2', T0 + 1), T0 + 1);
+    const s = D.lage(w);
+    dra(D, w, [2], s.t1 + 500, s.t1 + 20000);
+    let t = s.t1; while (D.fas(w, t).fas === 'runda') t += 100;
+    const at = t + D.AVGJORT_MS + 500;
+    assert.equal(D.fas(w, at).fas, 'stallning');
+    assert.equal(D.hantera(w, { type: 'chat', userId: 'mod', comment: '!dragkamp', isModerator: true, at }, at), 'nasta');
+    assert.equal(s.runda, 2); assert.equal(s.t0, at);
+    lagring = { 'vyra-dragkamp-match': a.window.localStorage.getItem('vyra-dragkamp-match') };
+  } finally { a.window.close(); }
+  const b = sida(undefined, lagring);
+  try {
+    const D = b.window.VyraDragkamp, w = ny({ id: 'match', dkAnmalan: 10, dkLangd: 20 });
+    b.window.state.widgets.push(w);
+    const s = D.lage(w);
+    assert.equal(s.runda, 2); assert.equal(s.bastAv, 3); assert.deepEqual([...s.resultat], [2]); assert.equal(s.deltagare.length, 2);
+    const f = D.fas(w, s.t1 + 1000);
+    assert.deepEqual([f.k.n[1], f.k.n[2]], [1, 1], 'lagen räknas fram ur lagringen');
+  } finally { b.window.close(); }
+  // En runda (dkRundor 1): vinnarkortet direkt efter rundan, som förut.
+  const c = sida();
+  try {
+    const D = c.window.VyraDragkamp, w = ny({ dkAnmalan: 10, dkLangd: 20, dkRundor: 1 });
+    c.window.state.widgets.push(w);
+    D.hantera(w, chatt(1, '1', T0), T0); D.hantera(w, chatt(2, '2', T0 + 1), T0 + 1);
+    const s = D.lage(w);
+    dra(D, w, [1], s.t1 + 500, s.t1 + 20000);
+    let t = s.t1; while (D.fas(w, t).fas === 'runda') t += 100;
+    assert.equal(D.fas(w, t + D.AVGJORT_MS + 100).fas, 'vinnare');
+    assert.equal(D.inst({ dkRundor: 4 }).rundor, 3, 'bara 1, 3 eller 5');
+  } finally { c.window.close(); }
 });
