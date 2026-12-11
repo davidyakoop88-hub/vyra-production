@@ -633,3 +633,35 @@ test('ett lopp tar en knapp minut: vinnaren efter 35–60 s med 16 kulor', () =>
   for (const t of tider) assert.ok(t >= 35 && t <= 60, `vinnaren efter ${t.toFixed(1)} s`);
   console.log(`[Kulrace] vinnartider ${tider.map(t => t.toFixed(0)).join(', ')} s`);
 });
+
+test('kartan: syns bara under loppet, med start, mål, kamerans ruta och en prick per kula på banan', () => {
+  const dom = sida();
+  try {
+    const K = dom.window.VyraKulrace;
+    // En duk som minns fyllfärgen och var den fyllde, så att kartans delar går att hitta.
+    const ritat = () => {
+      const fyllt = [], bagar = [], grad = { addColorStop() {} };
+      let farg = '';
+      const g = new Proxy({ measureText: t => ({ width: String(t).length * 12 }), createLinearGradient: () => grad, createRadialGradient: () => grad,
+        fillRect: (x, y, b, h) => fyllt.push({ x, y, b, h, farg }), arc: (x, y, r) => bagar.push({ x, y, r, farg }) },
+      { get: (o, n) => (n in o ? o[n] : () => {}), set: (o, n, v) => { if (n === 'fillStyle') farg = v; return true; } });
+      return { g, fyllt, bagar };
+    };
+    const deltagare = Array.from({ length: 6 }, (_, i) => ({ id: 'd' + i, namn: 'D' + i, farg: '#12345' + i, bild: '' }));
+    const k = M.skapaKorning({ fro: M.fro('karta'), platsFro: 1, antal: 6 });
+    M.stega(k, 20 * M.HZ);
+    const inst = K.inst(ny());
+    const lopp = ritat();
+    K.ritaScen(lopp.g, 300, 533, { inst, fas: 'lopp', k, steg: k.steg, deltagare, ms: 0 });
+    const iKartan = p => p.x >= 670 && p.x <= 700;
+    assert.ok(lopp.fyllt.some(p => iKartan(p) && p.farg === '#7ed957'), 'starten saknas på kartan');
+    assert.ok(lopp.fyllt.filter(p => iKartan(p) && (p.farg === '#151515' || p.farg === '#f4ecdc')).length >= 6, 'målflaggan saknas på kartan');
+    const prickar = lopp.bagar.filter(p => iKartan(p) && /^#12345\d$/.test(p.farg));
+    assert.equal(prickar.length, k.antal - k.klara, 'en prick per kula som är kvar på banan');
+    // Ledaren har en guldring bakom sin prick.
+    assert.ok(lopp.bagar.some(p => iKartan(p) && p.farg === '#ffc24a'));
+    const anmalan = ritat();
+    K.ritaScen(anmalan.g, 300, 533, { inst, fas: 'anmalan', kvar: 9000, deltagare, platsFro: 1, ms: 0 });
+    assert.ok(!anmalan.fyllt.some(p => iKartan(p) && p.farg === '#7ed957'), 'kartan ska inte synas under anmälan');
+  } finally { dom.window.close(); }
+});
