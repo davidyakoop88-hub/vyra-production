@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 271,
  "senaste": {
-  "motiv": "Kulrace: kartan visar starten",
+  "motiv": "Ordjakten: matcher om 10 ord, huvudet visar ORD 1 / 10",
   "nycklar": 1,
-  "filter": "kulrace",
-  "tid": "2026-12-11T10:45:11.576Z"
+  "filter": "ordjakten",
+  "tid": "2026-12-11T14:36:05.066Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
