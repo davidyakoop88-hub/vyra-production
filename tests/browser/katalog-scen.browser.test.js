@@ -283,12 +283,12 @@ test('Quiz, Hjärtan & moln, Energimätare och Viewer Showcase spelar på scenen
     assert.equal(await page.textContent(klon('.em-tips')), 'Full energi!');
     await stoppa();
 
-    // Quizet tar emot tre svar och går till rättning, med en ledare.
+    // Quizet tar emot tre svar och går till rättning, med topp 3 under svaren (förut "Leder:", före rundorna 2026-12-11).
     await spela('^QUIZ', 'quiz');
     await page.waitForFunction(s => /3 svar/.test(document.querySelector(s)?.textContent || ''), klon('.qz-tips'), { timeout: 8000, polling: 100 });
     await page.waitForFunction(s => document.querySelector(s)?.textContent === 'RÄTTNING', klon('.qz-klocka'), { timeout: 8000, polling: 100 });
     assert.equal(await page.evaluate(s => document.querySelectorAll(s).length, klon('.qz-ratt')), 1, 'rätt svar ska vara markerat');
-    assert.match(await page.textContent(klon('.qz-ledare')), /^Leder: /);
+    assert.ok(await page.evaluate(s => document.querySelectorAll(s).length, klon('.qz-topp li')) >= 1, 'topplistan ska stå under rättningen');
     await stoppa();
 
     // Viewer Showcase spelar sitt firande med exempelnamnet.
