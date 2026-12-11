@@ -840,3 +840,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Kulrace: kartan visar starten
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 191 (filter: kulrace) — catalog:vyrapaket:kulrace
+
+## 2026-12-11 — 1 referenser skrivna
+
+- **Motiv:** Dragkamp: vid lika många drag står den först som nådde siffran först, så förhandsbildens topp 3 byter ordning
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 191 (filter: dragkamp) — catalog:vyrapaket:dragkamp

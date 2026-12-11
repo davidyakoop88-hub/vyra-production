@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 271,
  "senaste": {
-  "motiv": "Kulrace: kartan visar starten",
+  "motiv": "Dragkamp: vid lika många drag står den först som nådde siffran först, så förhandsbildens topp 3 byter ordning",
   "nycklar": 1,
-  "filter": "kulrace",
-  "tid": "2026-12-11T10:45:11.576Z"
+  "filter": "dragkamp",
+  "tid": "2026-12-11T12:58:37.194Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
