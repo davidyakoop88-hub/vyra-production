@@ -63,7 +63,7 @@ test('nödläge: utan innehållsfilen fungerar båda widgetarna med startpaketen
     assert.equal(Q.INNEHALLSVERSION, '');
     assert.equal(O.ORD.length, 32);
     assert.equal(O.ORD[0][0], 'BANAN');
-    assert.equal(O.runda({ id: 'x' }, 0).ord, 'BANAN');
+    assert.ok(O.ORD.some(o => o[0] === O.aktuellRunda({ id: 'x' }).ord), 'en match med startpaketets ord');
     assert.equal(Q.fragor({ id: 'x', qzPaket: 'allmansvar' }, 0).length, 3, 'okänt paket faller tillbaka på Allmänbildning');
   } finally { dom.window.close(); }
 });

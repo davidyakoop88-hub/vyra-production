@@ -19,6 +19,13 @@
 // tiden ute) → vinnarkortet → nästa matchkort direkt om kön räcker, annars vila. Streamern eller en moderator styr
 // med !ring (starta nu / fortsätt), !ring stopp (pausa) och !ut @namn (ta bort ur kön eller av tronen).
 //
+// LÄNGRE SPEL (David 2026-12-11: "spelet ska ta lite tid så folk stannar"). Fyra delar, alla med av/på i panelen:
+//   * BÄST AV TRE RONDER: matchen fortsätter med en rondpaus (RONDPAUS_MS) och ställningen tills någon vunnit två.
+//   * REVANSCH: förloraren som var aktiv står sist i kön igen; "!ut" i chatten tar en själv ur kön.
+//   * KUNGEN MOT PUBLIKEN: står kungen ensam kvar möter den Publiken, när någon tappar eller chattar minst
+//     PUBLIK_VANTA_MS efter förra matchen. Startar på en händelse, aldrig av klockan: på en tom sändning står allt still.
+//   * KVÄLLENS TOPPLISTA: vinster och längsta svit, i vila (växlar med reglerna) och på vinnarkortet.
+//
 // SAMMA MATCH I VARJE OBS-KÄLLA. Tidslinjen räknas ur händelsernas tidsstämplar (servertid). Matchen stegas med fast
 // tidssteg och spolas tillbaka när en händelse kommer sent. Allt som ritas — slagen, träffarna, siffrorna som flyter
 // upp — räknas ur matchens logg och steg, aldrig ur när en viss webbläsare råkade rita, så två källor visar samma bild.
@@ -31,7 +38,7 @@
   const TYP = 'templateBoxingRing';
   const OVERLAY = (() => { try { return document.documentElement.classList.contains('overlay-output') || new URLSearchParams(location.search).has('overlay'); } catch (_) { return false; } })();
   const FARSKT_MS = 15000, LAGRING = 'vyra-ringkung-';
-  const INTRO_MS = 6000, AVGJORT_MS = 2400, VINNARE_MS = 6500;
+  const INTRO_MS = 6000, AVGJORT_MS = 2400, VINNARE_MS = 6500, RONDPAUS_MS = 5000, PUBLIK_VANTA_MS = 8000;
   // Kungen, kön och vinstsviten gäller bara under sändningen: efter tre timmar utan händelser börjar en ny.
   const SANDNING_MS = 3 * 3600 * 1000;
   // Världen: 540 × 820. Stående, så att den ryms bredvid TikToks chatt och texten kan vara stor nog för en telefon.
@@ -60,6 +67,9 @@
       lage: M.LAGEN.includes(w && w.rkLage) ? w.rkLage : 'en',
       langd: klamp(w && w.rkLangd, M.MIN_LANGD / M.HZ, M.MAX_LANGD / M.HZ, M.STD_LANGD / M.HZ) * 1000,
       auto: !(w && w.rkAuto === false),
+      ronder: w && Number(w.rkRonder) === 1 ? 1 : 3,
+      revansch: !(w && w.rkRevansch === false),
+      publik: !(w && w.rkPublik === false),
       likes: !(w && w.rkLikes === false),
       gavor: !(w && w.rkGavor === false),
       granser: g,
@@ -67,12 +77,14 @@
   };
 
   // ---------- läget per widget ----------
-  // { sess: modellens session (kö, kung, svit, liv, rekord), m: { t0, t1, langd, fro, match, handelser } | null,
-  //   sist: senaste händelsen (ms), stopp, handtag: { u: '@namn' }, test }
+  // { sess: modellens session (kö, kung, svit, liv, rekord, topp), m: { t0, t1, langd, fro, match, handelser, antal,
+  //   ronder: [{ vinnare, satt, steg, liv, aktiva }] } | null, sist: senaste händelsen (ms), vila: när vilan började
+  //   (förra matchens slut), stopp, handtag: { u: '@namn' }, test }
+  // t1 är den PÅGÅENDE rondens start; handelser är den pågående rondens (publikens val följer med till nästa rond).
   const LAGE = new Map(), KORNING = new Map(), UTFALL = new Map();
   const widgetar = () => { try { return (typeof state !== 'undefined' && state && Array.isArray(state.widgets)) ? state.widgets.filter(w => w && w.type === TYP) : []; } catch (_) { return []; } };
   const hitta = id => widgetar().find(w => String(w.id) === String(id)) || null;
-  const tomt = () => ({ sess: M.nySession(), m: null, sist: 0, stopp: false, handtag: {}, test: false });
+  const tomt = () => ({ sess: M.nySession(), m: null, sist: 0, vila: 0, stopp: false, handtag: {}, test: false });
   const giltigPerson = p => p && typeof p.u === 'string' && p.u
     ? { u: p.u.slice(0, 70), namn: String(p.namn || 'Tittare').slice(0, 40), bild: kortBild(p.bild), figur: M.FIGURER.includes(p.figur) ? p.figur : '' } : null;
   function giltigSession(x) {
@@ -84,6 +96,9 @@
     s.matcher = klamp(x.matcher, 0, 1e7, 0) | 0;
     if (x.liv && typeof x.liv === 'object') for (const p of s.kung) if (Number.isFinite(x.liv[p.u])) s.liv[p.u] = klamp(x.liv[p.u], 1, 1000, 100);
     if (x.rekord && Number.isFinite(x.rekord.svit) && Array.isArray(x.rekord.namn)) s.rekord = { svit: x.rekord.svit | 0, namn: x.rekord.namn.slice(0, 2).map(n => String(n).slice(0, 40)) };
+    if (x.topp && typeof x.topp === 'object') for (const [u, t] of Object.entries(x.topp).slice(0, 500)) {
+      if (t && typeof t === 'object' && Number.isFinite(t.v) && Number.isFinite(t.basta)) s.topp[u.slice(0, 70)] = { namn: String(t.namn || 'Tittare').slice(0, 40), v: klamp(t.v, 0, 1e6, 0) | 0, basta: klamp(t.basta, 0, 1e6, 0) | 0 };
+    }
     return s;
   }
   function giltigMatch(x) {
@@ -92,14 +107,21 @@
       u: p.u.slice(0, 70), namn: String(p.namn || 'Tittare').slice(0, 40), bild: kortBild(p.bild), figur: M.FIGURER.includes(p.figur) ? p.figur : M.figurFor(p),
       maxLiv: klamp(p.maxLiv, 1, 1000, 100), liv: klamp(p.liv, 1, 1000, 100), kung: !!p.kung, niva: klamp(p.niva, 0, 9, 0) | 0,
       uppgradering: String(p.uppgradering || '').slice(0, 20), kraft: klamp(p.kraft, 1, 2, 1), garde: klamp(p.garde, 1, 3, 1),
+      publik: p.u === M.PUBLIK,
     } : null;
     const lag = x.match.lag.map(l => (Array.isArray(l) ? l : []).map(kamp).filter(Boolean).slice(0, 2));
     if (!lag[0].length || !lag[1].length) return null;
     return {
       t0: x.t0, t1: x.t1, langd: klamp(x.langd, M.MIN_LANGD, M.MAX_LANGD, M.STD_LANGD) | 0, fro: x.fro >>> 0,
       granser: M.giltigaGranser(x.granser),
-      match: { lage: M.LAGEN.includes(x.match.lage) ? x.match.lage : 'en', boss: !!x.match.boss, lag, fran: (Array.isArray(x.match.fran) ? x.match.fran : []).filter(u => typeof u === 'string').slice(0, 4) },
+      match: { lage: M.LAGEN.includes(x.match.lage) ? x.match.lage : 'en', boss: !!x.match.boss, publik: lag[1].some(p => p.publik), lag, fran: (Array.isArray(x.match.fran) ? x.match.fran : []).filter(u => typeof u === 'string').slice(0, 4) },
       handelser: (Array.isArray(x.handelser) ? x.handelser : []).filter(h => h && Number.isInteger(h.s) && typeof h.u === 'string' && /^[vctg]$/.test(h.t)).slice(0, 20000),
+      // En match sparad före ronderna är en match om en rond.
+      antal: x.antal === 3 ? 3 : 1,
+      ronder: (Array.isArray(x.ronder) ? x.ronder : []).filter(r => r && (r.vinnare === 0 || r.vinnare === 1)).slice(0, 2).map(r => ({
+        vinnare: r.vinnare, satt: r.satt === 'ko' ? 'ko' : 'tid', steg: klamp(r.steg, 0, M.MAX_LANGD, 0) | 0,
+        liv: r.liv && typeof r.liv === 'object' ? Object.fromEntries(Object.entries(r.liv).slice(0, 4).filter(([, v]) => Number.isFinite(v)).map(([u, v]) => [u.slice(0, 70), klamp(v, 0, 1000, 0)])) : {},
+        aktiva: (Array.isArray(r.aktiva) ? r.aktiva : []).filter(u => typeof u === 'string').slice(0, 4).map(u => u.slice(0, 70)) })),
     };
   }
   function lage(w) {
@@ -110,7 +132,7 @@
       try {
         const sp = JSON.parse(localStorage.getItem(LAGRING + id) || 'null');
         if (sp && typeof sp === 'object') {
-          s.sess = giltigSession(sp.sess); s.m = giltigMatch(sp.m); s.sist = Number(sp.sist) || 0; s.stopp = !!sp.stopp;
+          s.sess = giltigSession(sp.sess); s.m = giltigMatch(sp.m); s.sist = Number(sp.sist) || 0; s.vila = Number(sp.vila) || 0; s.stopp = !!sp.stopp;
           if (sp.handtag && typeof sp.handtag === 'object') for (const [u, h] of Object.entries(sp.handtag).slice(0, 200)) if (typeof h === 'string') s.handtag[u.slice(0, 70)] = h.slice(0, 64);
         }
       } catch (_) {}
@@ -129,7 +151,7 @@
       for (const x of sparaKo) {
         const l = LAGE.get(String(x.id));
         if (!l || l.test) continue;
-        try { localStorage.setItem(LAGRING + x.id, JSON.stringify({ sess: l.sess, m: l.m, sist: l.sist, stopp: l.stopp, handtag: l.handtag })); } catch (_) {}
+        try { localStorage.setItem(LAGRING + x.id, JSON.stringify({ sess: l.sess, m: l.m, sist: l.sist, vila: l.vila, stopp: l.stopp, handtag: l.handtag })); } catch (_) {}
       }
       sparaKo.clear();
     };
@@ -148,13 +170,21 @@
     return k;
   }
   // Vad matchen ger när den förs in: räknat på en kopia av sessionen, så att vinnarkortet kan visa det innan.
+  // Med ronder är resultatet hela matchens: vinnaren av den avgörande ronden, dess liv, och alla som varit aktiva i
+  // någon rond (för revanschen).
+  function matchResultat(s, k) {
+    const r = M.resultat(k);
+    const aktiva = new Set(r.aktiva);
+    for (const x of s.m.ronder || []) for (const u of x.aktiva || []) aktiva.add(u);
+    return Object.assign({}, r, { aktiva: [...aktiva].sort(), ronder: (s.m.ronder || []).map(x => x.vinnare).concat([r.vinnare]) });
+  }
   function utfall(w, s, k) {
-    const id = String(w.id), nyckel = s.m.t0 + '|' + k.slut + '|' + k.vinnare;
+    const id = String(w.id), nyckel = s.m.t0 + '|' + (s.m.ronder || []).length + '|' + k.slut + '|' + k.vinnare;
     let u = UTFALL.get(id);
     if (!u || u.nyckel !== nyckel) {
       const kopia = JSON.parse(JSON.stringify(s.sess));
-      const r = M.resultat(k);
-      u = { nyckel, r, handelser: M.avslutaMatch(kopia, s.m.match, r), efter: kopia };
+      const r = matchResultat(s, k);
+      u = { nyckel, r, handelser: M.avslutaMatch(kopia, s.m.match, r, { revansch: inst(w).revansch || s.test }), efter: kopia };
       UTFALL.set(id, u);
     }
     return u;
@@ -164,10 +194,20 @@
     if (s.m || s.stopp) return false;
     const i = inst(w), match = M.nastaMatch(s.sess, i.lage);
     if (!match) return false;
-    s.m = { t0: at, t1: at + INTRO_MS, langd: Math.round(i.langd / M.STEG_MS), fro: M.matchFro(at), granser: i.granser, match, handelser: [] };
+    s.m = { t0: at, t1: at + INTRO_MS, langd: Math.round(i.langd / M.STEG_MS), fro: M.matchFro(at), granser: i.granser, match, handelser: [], antal: i.ronder, ronder: [] };
     KORNING.delete(String(w.id));
     return true;
   }
+  // KUNGEN MOT PUBLIKEN: en rond, och bara när kön inte räcker till en vanlig match.
+  function startaPublik(w, s, at) {
+    if (s.m || s.stopp) return false;
+    const i = inst(w), match = M.publikMatch(s.sess, i.lage);
+    if (!match) return false;
+    s.m = { t0: at, t1: at + INTRO_MS, langd: Math.round(i.langd / M.STEG_MS), fro: M.matchFro(at), granser: i.granser, match, handelser: [], antal: 1, ronder: [] };
+    KORNING.delete(String(w.id));
+    return true;
+  }
+  const kanPublik = (w, s, at) => { const i = inst(w); return i.auto && i.publik && !s.stopp && !s.m && s.sess.kung.length > 0 && at >= (s.vila || 0) + PUBLIK_VANTA_MS; };
   // Tidslinjen framåt, bara ur tidsstämplar: en avgjord match förs in när vinnarkortet visats klart, och nästa match
   // börjar på exakt den tiden om kön räcker — samma i varje källa.
   function framat(w, s, nu) {
@@ -177,13 +217,28 @@
       const k = korning(w, s);
       M.stega(k, Math.floor((nu - s.m.t1) / M.STEG_MS));
       if (!k.slut) return;
-      const nasta = s.m.t1 + k.slut * M.STEG_MS + AVGJORT_MS + VINNARE_MS;
+      const slutTid = s.m.t1 + k.slut * M.STEG_MS;
+      const st = M.stallning((s.m.ronder || []).concat([{ vinnare: k.vinnare }]), s.m.antal);
+      // En rond är slut men inte matchen: nästa rond börjar efter rondpausen, med publikens val kvar. Ronden förs in
+      // först när pausen är slut (7,4 s), så att en händelse som kommer några sekunder sent fortfarande räknas i den.
+      if (!st.klar) {
+        const nyStart = slutTid + AVGJORT_MS + RONDPAUS_MS;
+        if (nu < nyStart) return;
+        const r = M.resultat(k);
+        s.m.ronder.push({ vinnare: r.vinnare, satt: r.satt, steg: r.steg, liv: r.liv, aktiva: r.aktiva });
+        s.m.t1 = nyStart;
+        s.m.handelser = s.m.handelser.filter(h => h.t === 'v').map(h => Object.assign({}, h, { s: 0 }));
+        KORNING.delete(String(w.id));
+        spara(w, true); // en rondövergång är sällsynt och får inte gå förlorad vid en omladdning
+        continue;
+      }
+      const nasta = slutTid + AVGJORT_MS + VINNARE_MS;
       if (nu < nasta) return;
-      const r = M.resultat(k);
-      s.forra = { handelser: M.avslutaMatch(s.sess, s.m.match, r) };
-      s.m = null; KORNING.delete(String(w.id));
+      const r = matchResultat(s, k);
+      s.forra = { handelser: M.avslutaMatch(s.sess, s.m.match, r, { revansch: inst(w).revansch || s.test }) };
+      s.m = null; s.vila = nasta; KORNING.delete(String(w.id)); UTFALL.delete(String(w.id));
       if (inst(w).auto || s.test) forsokStarta(w, s, nasta);
-      spara(w);
+      spara(w, true);
     }
   }
   // Var i tidslinjen är vi? { fas: 'vila' | 'intro' | 'match' | 'avgjort' | 'vinnare', … }
@@ -191,13 +246,20 @@
     const s = lage(w);
     framat(w, s, nu);
     if (!s.m) return { fas: 'vila' };
-    if (nu < s.m.t1) return { fas: 'intro', kvar: s.m.t1 - nu, efter: nu - s.m.t0 };
+    const ronder = s.m.ronder || [], rond = ronder.length, st = M.stallning(ronder, s.m.antal);
+    const omRond = { rond, antal: s.m.antal || 1, vunna: st.vunna };
+    if (nu < s.m.t1) return rond
+      ? Object.assign({ fas: 'rondpaus', kvar: s.m.t1 - nu, efter: nu - (s.m.t1 - RONDPAUS_MS), forra: ronder[rond - 1] }, omRond)   // bara för en sen händelse
+      : { fas: 'intro', kvar: s.m.t1 - nu, efter: nu - s.m.t0 };
     const k = korning(w, s), steg = (nu - s.m.t1) / M.STEG_MS;
     M.stega(k, Math.floor(steg));
-    if (!k.slut || steg < k.slut) return { fas: 'match', steg, k, kvar: Math.max(0, (s.m.langd - steg) * M.STEG_MS) };
+    if (!k.slut || steg < k.slut) return Object.assign({ fas: 'match', steg, k, kvar: Math.max(0, (s.m.langd - steg) * M.STEG_MS) }, omRond);
     const efter = nu - (s.m.t1 + k.slut * M.STEG_MS);
-    if (efter < AVGJORT_MS) return { fas: 'avgjort', k, efter, steg: k.slut };
-    return { fas: 'vinnare', k, efter: efter - AVGJORT_MS, steg: k.slut, utfall: utfall(w, s, k) };
+    const efterRond = M.stallning(ronder.concat([{ vinnare: k.vinnare }]), s.m.antal);
+    if (efter >= AVGJORT_MS && !efterRond.klar) return { fas: 'rondpaus', k, rond: rond + 1, antal: s.m.antal, vunna: efterRond.vunna, forra: { vinnare: k.vinnare, satt: k.satt },
+      kvar: AVGJORT_MS + RONDPAUS_MS - efter, efter: efter - AVGJORT_MS };
+    if (efter < AVGJORT_MS || !efterRond.klar) return Object.assign({ fas: 'avgjort', k, efter, steg: k.slut }, omRond, { vunna: efterRond.vunna });
+    return Object.assign({ fas: 'vinnare', k, efter: efter - AVGJORT_MS, steg: k.slut, utfall: utfall(w, s, k) }, omRond, { vunna: efterRond.vunna });
   }
   // Hur många till som behövs i kön innan nästa match kan börja i läget.
   function saknas(sess, lage_) {
@@ -239,6 +301,15 @@
     }
     const nyck = M.nycklar(e);
     if (!nyck.length) return null;
+    if (t.lamna) {
+      const iKo = s.sess.ko.find(p => nyck.includes(p.u));
+      if (!iKo || kamparI(s).some(p => p.u === iKo.u)) return null;
+      M.taBort(s.sess, iKo.u); spara(w, true); return 'lamnat';
+    }
+    // KUNGEN MOT PUBLIKEN börjar på en tittares tap, chatt eller gåva — aldrig av klockan.
+    if (f.fas === 'vila' && !t.med && (t.tap || t.chatt || t.gava) && kanPublik(w, s, at) && !s.sess.kung.some(p => nyck.includes(p.u))) {
+      if (startaPublik(w, s, at)) { spara(w, true); return 'publik-start'; }
+    }
     if (t.med) {
       const vem = { u: nyck[0], namn: namnAv(e), bild: kortBild(e.profileImage || e.avatarUrl || e.profilePictureUrl), figur: t.figur };
       if (s.sess.ko.some(p => nyck.includes(p.u) && p.u !== vem.u)) return null;
@@ -265,14 +336,17 @@
       s.m.handelser.push(h);
       return true;
     };
+    const motPublik = !!s.m.match.publik;
     if (t.chatt) {
       if (kampe) { if (f.fas !== 'match' || !lagg({ s: steg, t: 'c', u })) return null; spara(w); return 'garde'; }
+      // Mot publiken är all chatt från publiken Publikens garde.
+      if (motPublik) { if (f.fas !== 'match' || !lagg({ s: steg, t: 'c', u })) return null; spara(w); return 'publik-garde'; }
       if (!t.val) return null;
       if (!lagg({ s: steg, t: 'v', u, val: t.val })) return null;
       spara(w); return 'sida';
     }
     if (f.fas !== 'match') return null;
-    if (t.tap && i.likes) { if (!lagg({ s: steg, t: 't', u, n: t.antal })) return null; spara(w); return kampe ? 'slag' : 'heja'; }
+    if (t.tap && i.likes) { if (!lagg({ s: steg, t: 't', u, n: t.antal })) return null; spara(w); return kampe ? 'slag' : motPublik ? 'publik-slag' : 'heja'; }
     if (t.gava && i.gavor) { if (!lagg({ s: steg, t: 'g', u, pris: t.pris, n: t.antal })) return null; spara(w); return 'gava'; }
     return null;
   }
@@ -289,6 +363,8 @@
   function ljusare(hex, f) { const n = parseInt(hex.slice(1), 16); const k = c => Math.round(c + (255 - c) * f); return `rgb(${k(n >> 16)},${k((n >> 8) & 255)},${k(n & 255)})`; }
   function morkare(hex, f) { const n = parseInt(hex.slice(1), 16); const k = c => Math.round(c * (1 - f)); return `rgb(${k(n >> 16)},${k((n >> 8) & 255)},${k(n & 255)})`; }
   function rundRekt(g, x, y, b, h, r) { r = Math.min(r, b / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + b, y, r); g.closePath(); }
+  // Ett namn i en lista: högst 14 tecken, så att en rad med flera namn ryms.
+  const passaNamn = (g, namn) => { const a = Array.from(String(namn)); return a.length > 14 ? a.slice(0, 13).join('') + '…' : a.join(''); };
   function passa(g, text, max) {
     text = String(text);
     if (g.measureText(text).width <= max) return text;
@@ -635,6 +711,8 @@
     const [a, b, c, d] = i.granser;
     const ut = ['Kämpe: tappa på skärmen = slå', 'Kämpe: skriv i chatten = garde, halv skada', 'Publiken: skriv 1 eller 2 och tappa för din sida'];
     if (i.gavor) ut.push(`Gåva under ${a} mynt: +5 liv`, `Gåva ${a}+ mynt: dubbel skada i 5 s`, `Gåva ${b}+ mynt: sköld mot 3 slag`, `Gåva ${c}+ mynt: specialslag`, `Gåva ${d}+ mynt: knockout-slag`, 'Gåvor hjälper — men du är med utan gåvor');
+    if (i.ronder === 3) ut.push('Bäst av tre ronder: först till två vinner');
+    if (i.revansch) ut.push('Förloraren står i kön igen — !ut går ur kön');
     ut.push('Skriv !med tjej eller !med kille för att boxas');
     return ut;
   }
@@ -694,20 +772,39 @@
       kung.forEach((p, j) => kampe(g, p, { x: kung.length > 1 ? (j ? 340 : 200) : B / 2, y: 690 + DY, rikt: j ? -1 : 1, skala: 0.94, sl: 0, hand: 0, tr: 0, fall: 0, t, kung: true, aura: sess.svit >= 15, vann: false }));
       framRep(g);
       const fler = saknas(sess, i.lage);
+      const publikOm = Math.ceil(((sc.vila || 0) + PUBLIK_VANTA_MS - (sc.klocka || 0)) / 1000);
+      const motPublik = i.auto && i.publik && !sc.stopp && fler > 0 && kung.length > 0;
       const narhet = sc.stopp ? ['Pausad — streamern startar med !ring', 700, GULD]
         : !i.auto ? ['Streamern startar matchen med !ring', 700, DAMPAD]
         : fler === 0 ? ['Matchen börjar strax', 700, GULD]
+        : motPublik ? (publikOm > 0 ? ['Kungen möter publiken om ' + publikOm + ' s', 800, GULD] : ['Tappa så möter kungen publiken!', 800, GULD])
         : fler === 1 ? ['En till i kön så börjar matchen', 700, GULD]
         : ['Matchen börjar när ' + fler + ' till står i kön', 700, DAMPAD];
       const andas = 0.5 + 0.5 * Math.sin(t * 3.2);
-      kort(g, 120, 'SÅ SPELAR DU', [
-        ['1. Skriv !med tjej eller !med kille', 800, TEXT],
-        '2. Tappa på skärmen = slå',
-        '3. Skriv i chatten = garde',
-        '4. Publiken: skriv 1 eller 2 och tappa',
-        i.gavor ? '5. Gåvor hjälper — men behövs aldrig' : '5. Vinnaren blir kung och möter nästa',
-        narhet,
-      ], 1, andas * 4);
+      // KVÄLLENS TOPPLISTA växlar med reglerna: tio sekunder regler, sex sekunder topplista.
+      const topp = M.topplista(sess, 4);
+      if (topp.length && (sc.klocka || 0) % 16000 >= 10000) {
+        // Siffrorna är det som räknas: ett långt namn kortas, aldrig vinsterna eller sviten.
+        const rader = topp.map((x, n) => {
+          const vikt = n ? 600 : 800, fore = (n + 1) + '. ', efter = ' · ' + (x.v === 1 ? '1 vinst' : x.v + ' vinster') + (x.basta > 1 ? ' · ' + x.basta + ' i rad' : '');
+          g.font = F(vikt, 19);
+          const namn = passa(g, Array.from(String(x.namn)).slice(0, 24).join(''), B - 100 - g.measureText(fore + efter).width);
+          return [fore + namn + efter, vikt, n ? TEXT : GULD];
+        });
+        if (sess.rekord && sess.rekord.svit > 1) rader.push(['Rekord i kväll: ' + sess.rekord.namn.join(' & ') + ', ' + sess.rekord.svit + ' i rad', 600, DAMPAD]);
+        rader.push(narhet);
+        kort(g, 120, 'KVÄLLENS TOPPLISTA', rader, 1, andas * 4);
+      } else {
+        kort(g, 120, 'SÅ SPELAR DU', [
+          ['1. Skriv !med tjej eller !med kille', 800, TEXT],
+          '2. Tappa på skärmen = slå',
+          '3. Skriv i chatten = garde',
+          '4. Publiken: skriv 1 eller 2 och tappa',
+          i.gavor ? '5. Gåvor hjälper — men behövs aldrig' : '5. Vinnaren blir kung och möter nästa',
+          i.ronder === 3 ? '6. Bäst av tre ronder — först till två' : '6. Förloraren kan ställa sig i kön igen',
+          narhet,
+        ], 1, andas * 4);
+      }
       kon(g, sess, new Set(), skala);
       return;
     }
@@ -721,11 +818,33 @@
       const e = mjuk(sc.efter / 400);
       const namn = l => l.map(p => (p.kung ? '♛ ' : '') + p.namn).join(' & ');
       const sek = Math.ceil(sc.kvar / 1000);
-      kort(g, 112, namn(match.lag[0]) + '  MOT  ' + namn(match.lag[1]), [
+      if (match.publik) kort(g, 112, namn(match.lag[0]) + '  MOT  PUBLIKEN', [
+        ['Kön är tom — kungen möter alla som tittar', 700, TEXT],
+        ['Publiken: tappa = slå · chatta = garde', 700, TEXT],
+        ['Slå ut kungen så blir tronen ledig', 600, DAMPAD],
+        [`Matchen börjar om ${sek} s`, 900, GULD],
+      ], e);
+      else kort(g, 112, namn(match.lag[0]) + '  MOT  ' + namn(match.lag[1]), [
         ['Kämpar: tappa = slå · chatta = garde', 700, TEXT],
         ['Publiken: skriv 1 eller 2 och tappa för din sida', 600, TEXT],
-        [i.gavor ? 'Gåvor hjälper — men du är med utan gåvor' : 'Knockout eller mest liv när tiden är ute vinner', 600, DAMPAD],
+        [(m.antal || 1) === 3 ? 'Bäst av tre ronder — först till två vinner' : i.gavor ? 'Gåvor hjälper — men du är med utan gåvor' : 'Knockout eller mest liv när tiden är ute vinner', 600, DAMPAD],
         [`Matchen börjar om ${sek} s`, 900, GULD],
+      ], e);
+      kon(g, sess, iRingen, skala);
+      return;
+    }
+    // RONDPAUSEN: kämparna står i sina hörn, och kortet säger ställningen och när nästa rond börjar.
+    if (fas_ === 'rondpaus') {
+      const namn = l => l.map(p => (p.kung ? '♛ ' : '') + p.namn).join(' & ');
+      rubrik(g, i, 'ROND ' + sc.rond + ' AV ' + sc.antal + ' KLAR');
+      for (const p of match.lag[0].concat(match.lag[1])) { const pl = plats.get(p.u); kampe(g, p, Object.assign({ sl: 0, hand: 0, tr: 0, fall: 0, t: t + pl.x * 0.01, kung: p.kung, aura: p.uppgradering === 'aura', vann: false }, pl)); }
+      framRep(g);
+      const f = sc.forra || { vinnare: 0, satt: 'tid' }, e = mjuk(sc.efter / 400), sek = Math.ceil(sc.kvar / 1000);
+      kort(g, 112, 'ROND ' + sc.rond + ' TILL ' + match.lag[f.vinnare].map(p => p.namn).join(' & '), [
+        [(f.satt === 'ko' ? 'Knockout' : 'Mest liv när tiden tog slut'), 700, TEXT],
+        [namn(match.lag[0]) + '  ' + sc.vunna[0] + ' – ' + sc.vunna[1] + '  ' + namn(match.lag[1]), 900, TEXT],
+        ['Först till två rondvinster vinner matchen', 600, DAMPAD],
+        [`Rond ${sc.rond + 1} börjar om ${sek} s`, 900, GULD],
       ], e);
       kon(g, sess, iRingen, skala);
       return;
@@ -753,18 +872,31 @@
       const u = sc.utfall, h = u.handelser, vl = match.lag[u.r.vinnare], fl = match.lag[1 - u.r.vinnare];
       const vn = vl.map(p => p.namn).join(' & '), fn = fl.map(p => p.namn).join(' & ');
       const foll = h.find(x => x.typ === 'foll'), upp = h.find(x => x.typ === 'uppgradering'), forsvar = h.find(x => x.typ === 'forsvar');
-      const rader = [[(u.r.satt === 'ko' ? 'KNOCKOUT! ' : 'Tiden ute — ') + vn + (vl.length > 1 ? ' vinner' : ' vinner'), 800, TEXT]];
+      const revansch = h.find(x => x.typ === 'revansch'), publikVann = h.some(x => x.typ === 'publik');
+      const ronder = (sc.antal || 1) === 3 ? ' ' + sc.vunna[u.r.vinnare] + '–' + sc.vunna[1 - u.r.vinnare] : '';
+      const rader = [[(u.r.satt === 'ko' ? 'KNOCKOUT! ' : 'Tiden ute — ') + vn + ' vinner' + ronder, 800, TEXT]];
       if (foll) rader.push([foll.namn.join(' & ') + ' föll efter ' + (foll.svit === 1 ? '1 vinst' : foll.svit + ' vinster'), 600, TEXT]);
-      else if (forsvar) rader.push([u.efter.svit + ' vinster i rad', 700, GULD]);
+      else if (forsvar) rader.push([u.efter.svit + ' vinster i rad' + (match.publik ? ' — publiken slagen' : ''), 700, GULD]);
       else rader.push([vn + (vl.length > 1 ? ' är nya kungar' : ' är ny kung'), 600, TEXT]);
-      if (upp) rader.push(['Uppgradering: ' + upp.uppgradering, 800, GULD]);
+      if (publikVann) rader.push(['Tronen är ledig — skriv !med och ta den', 800, GULD]);
+      else if (upp) rader.push(['Uppgradering: ' + upp.uppgradering, 800, GULD]);
       else rader.push(['Liv kvar till nästa match: ' + vl.map(p => Math.round(u.efter.liv[p.u] || 0)).join(' & ') + ' av ' + M.maxLivFor(u.efter.svit), 600, DAMPAD]);
-      rader.push([fn + ' kan ställa sig i kön igen med !med', 600, DAMPAD]);
-      kort(g, 150, '♛ ' + vn, rader, mjuk(sc.efter / 400));
+      if (revansch) rader.push([revansch.namn.join(' & ') + ' står i kön igen — revansch', 600, DAMPAD]);
+      else if (!match.publik) rader.push([fn + ' kan ställa sig i kön igen med !med', 600, DAMPAD]);
+      const topp = M.topplista(u.efter, 3);
+      if (topp.length) {
+        // Hela namn med siffran efter: hellre två i topp än tre där den sista är avklippt mitt i namnet.
+        g.font = F(600, 19);
+        let rad = 'Kvällens topp: ' + passaNamn(g, topp[0].namn) + ' ' + topp[0].v;
+        for (const x of topp.slice(1)) { const ny = rad + ' · ' + passaNamn(g, x.namn) + ' ' + x.v; if (g.measureText(ny).width > B - 100) break; rad = ny; }
+        rader.push([rad, 600, DAMPAD]);
+      }
+      kort(g, 150, publikVann ? 'PUBLIKEN VANN' : '♛ ' + vn, rader, mjuk(sc.efter / 400));
       kon(g, u.efter, new Set(), skala);
       return;
     }
-    rubrik(g, i, match.boss ? 'BOSSMATCH' : kungText(sess));
+    const rondText = (sc.antal || 1) === 3 ? 'ROND ' + Math.min(3, (sc.rond || 0) + 1) + ' AV 3 · ' + sc.vunna[0] + '–' + sc.vunna[1] : '';
+    rubrik(g, i, match.publik ? 'KUNGEN MOT PUBLIKEN' : rondText ? (match.boss ? 'BOSSMATCH · ' : '') + rondText : match.boss ? 'BOSSMATCH' : kungText(sess));
     const y1 = livKort(g, match.lag[0], k, false, 100), y2 = livKort(g, match.lag[1], k, true, 100);
     mot(g, 141, match.boss);
     if (fas_ === 'match') klocka(g, sc.kvar, Math.max(y1, y2) + 10);
@@ -782,7 +914,7 @@
     for (const v of k.sida.values()) n[v]++;
     const namn = l => l.map(p => p.namn).join(' & ');
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = F(700, 16); g.fillStyle = DAMPAD;
-    g.fillText(passa(g, `Publiken: ${n[0]} hejar på ${namn(match.lag[0])} (1) · ${n[1]} på ${namn(match.lag[1])} (2)`, B - 40), B / 2, 676);
+    g.fillText(passa(g, match.publik ? 'Alla som tappar slår för Publiken · chatta = garde' : `Publiken: ${n[0]} hejar på ${namn(match.lag[0])} (1) · ${n[1]} på ${namn(match.lag[1])} (2)`, B - 40), B / 2, 676);
     regelrad(g, i, (sc.klocka || 0), 708);
     kon(g, sess, iRingen, skala);
   }
@@ -818,7 +950,7 @@
     const w = hitta(canvas.dataset.rk);
     if (!w || STILLA) return Object.assign({ inst: inst(w || {}), stilla: true }, demo());
     const s = lage(w), f = fas(w, nu);
-    return Object.assign({ inst: inst(w), sess: s.sess, m: s.m, stopp: s.stopp, klocka: nu }, f);
+    return Object.assign({ inst: inst(w), sess: s.sess, m: s.m, stopp: s.stopp, vila: s.vila, klocka: nu }, f);
   }
   function ritaDuk(canvas, nu, alltid) {
     const rekt = canvas.getBoundingClientRect();
@@ -890,7 +1022,7 @@
   // Sex testtittare ställer sig i kön (tre tjejer, tre killar), tolv i publiken väljer sida, och tre matcher spelas med
   // taps, garde och några gåvor. Bara i studion; den riktiga kön och kungen läggs tillbaka efteråt.
   const TEST_KAMPAR = [['Saga', 'tjej', 4.6], ['Elias', 'kille', 3.4], ['Maja', 'tjej', 5.2], ['Noah', 'kille', 4.2], ['Ella', 'tjej', 3.8], ['Hugo', 'kille', 4.8]];
-  const TEST_MS = 95000;
+  const TEST_MS = 150000;   // tre matcher bäst av tre ronder hinns med (uppmätt: klara vid 46, 76 och 139 s)
   const TESTER = new Map();
   function stoppaTest(w) { const t = TESTER.get(String(w.id)); if (t) { t.tider.forEach(clearTimeout); TESTER.delete(String(w.id)); return t; } return null; }
   function testManus(fro_) {
@@ -962,18 +1094,24 @@
     return `<h3>RINGKUNGEN</h3><div class="template-badge">TITTARNA BOXAS OM TRONEN</div><div hidden><input id="pt" value="Ringkungen"><input id="pv" value=""></div>`
       + `<div class="property-group rk-hjalp"><h4>SÅ FUNKAR DET</h4><div id="rkBlockHjalp" class="rk-hjalp"><small class="pk-under">Så funkar det</small><ol>`
       + `<li>Tittarna skriver <b>!med tjej</b> eller <b>!med kille</b> i chatten och ställer sig i kön (högst ${M.MAX_KO}). Figuren blir en tjej eller en kille. Den som redan står i kön kan byta figur men får ingen plats till.</li>`
-      + `<li>När två står i kön börjar matchen av sig själv. Först visas matchkortet med reglerna i ${INTRO_MS / 1000} sekunder.</li>`
+      + `<li>När två står i kön börjar matchen av sig själv. Först visas matchkortet med reglerna i ${INTRO_MS / 1000} sekunder.${i.ronder === 3 ? ` En match är <b>bäst av tre ronder</b>: först till två rondvinster vinner, med ${RONDPAUS_MS / 1000} sekunders paus och ställningen mellan ronderna.` : ''}</li>`
       + `<li><b>Kämparna tappar på skärmen för att slå</b> — högst 4 slag i sekunden. Taps över taket fyller kraftmätaren, och när den är full blir nästa slag ett kraftslag. Den som inte tappar på 3 sekunder slår ett svagt slag av sig själv.</li>`
       + `<li><b>Kämparna skriver i chatten för att hålla garde</b>: nästa slag mot dem gör halv skada, högst en gång var 5:e sekund.</li>`
       + `<li><b>Publiken skriver 1 eller 2</b> för att välja sida och tappar för att heja. Var 100:e tap från en sida blir ett extra slag.</li>`
       + `<li>Knockout vinner, annars den som har mest liv kvar när tiden är ute (lika: kungen). Vinnaren blir kung, behåller sitt liv och får 20 tillbaka, och möter nästa i kön.</li>`
+      + (i.revansch ? `<li><b>Revansch:</b> den som förlorar och var med och tappade eller chattade står sist i kön igen av sig själv. Den som vill gå ur skriver <b>!ut</b>. Den som gått från sändningen faller bort av sig själv.</li>` : '')
+      + (i.publik ? `<li><b>Kungen mot publiken:</b> står kungen ensam kvar möter den Publiken när någon tappar eller chattar, ${PUBLIK_VANTA_MS / 1000} sekunder efter förra matchen. Alla tittares taps är Publikens slag och chatten Publikens garde. Vinner Publiken blir tronen ledig. På en tom sändning står kungen still.</li>` : '')
+      + `<li><b>Kvällens topplista</b> visar vinster och längsta svit under sändningen, i vila och på vinnarkortet.</li>`
       + `<li>Vinster i rad ger uppgraderingar: krona (1), bronshandskar +10 liv (3), silverbälte, snabbare kraft (5), guld, garde mot två slag (10) och aura (15). De gäller bara under sändningen.</li>`
       + `<li>Du och dina moderatorer styr med <b>!ring</b> (starta nu eller fortsätt), <b>!ring stopp</b> (pausa) och <b>!ut @namn</b> (ta bort ur kön eller av tronen).</li>`
       + `</ol><small>${lagesrad}</small></div></div>`
       + `<div class="property-group"><h4>MATCHEN</h4><div id="rkBlockMatch"><small class="pk-under">Matchen</small>`
       + `<label>Läge<select id="rkLage">${val('en', 'En mot en')}${val('tva', 'Två mot två')}${val('blandat', 'Blandat — bossmatch två mot en var 5:e vinst')}</select></label>`
       + `<label>Matchens längd (sekunder)<input id="rkLangd" type="number" min="${M.MIN_LANGD / M.HZ}" max="${M.MAX_LANGD / M.HZ}" value="${i.langd / 1000}"></label>`
+      + `<label>Ronder<select id="rkRonder"><option value="3"${i.ronder === 3 ? ' selected' : ''}>Bäst av tre</option><option value="1"${i.ronder === 1 ? ' selected' : ''}>En rond</option></select></label>`
       + kryss('rkAuto', i.auto, 'Matchen börjar av sig själv när kön räcker')
+      + kryss('rkRevansch', i.revansch, 'Revansch: förloraren står i kön igen')
+      + kryss('rkPublik', i.publik, 'Kungen möter publiken när kön är tom')
       + `<small>Avslaget börjar en match bara när du eller en moderator skriver !ring, eller trycker Starta nu här.</small></div></div>`
       + `<div class="property-group"><h4>GÅVOR</h4><div id="rkBlockGavor"><small class="pk-under">Gåvor</small>`
       + kryss('rkLikes', i.likes, 'Taps slår och hejar') + kryss('rkGavor', i.gavor, 'Gåvor hjälper')
@@ -1021,6 +1159,9 @@
     if ((el = q('#rkLage'))) el.onchange = e => satt('rkLage', M.LAGEN.includes(e.target.value) ? e.target.value : 'en');
     if ((el = q('#rkLangd'))) el.onchange = e => satt('rkLangd', klamp(Math.round(+e.target.value), M.MIN_LANGD / M.HZ, M.MAX_LANGD / M.HZ, 30));
     if ((el = q('#rkAuto'))) el.onchange = e => satt('rkAuto', !!e.target.checked);
+    if ((el = q('#rkRonder'))) el.onchange = e => satt('rkRonder', Number(e.target.value) === 1 ? 1 : 3);
+    if ((el = q('#rkRevansch'))) el.onchange = e => satt('rkRevansch', !!e.target.checked);
+    if ((el = q('#rkPublik'))) el.onchange = e => satt('rkPublik', !!e.target.checked);
     if ((el = q('#rkLikes'))) el.onchange = e => satt('rkLikes', !!e.target.checked);
     if ((el = q('#rkGavor'))) el.onchange = e => satt('rkGavor', !!e.target.checked);
     if ((el = q('#rkRubrik'))) el.onchange = e => satt('rkRubrik', String(e.target.value || '').slice(0, 20));
@@ -1045,6 +1186,6 @@
     return document.querySelectorAll('.vyra-ringkung').length;
   }
 
-  window.VyraRingkung = Object.freeze({ typ: TYP, inst, lage, fas, hantera, testa, avslutaTest, startaNu, nySandning, stilla, ritaScen, demo, testManus, platser, rorelse, regler, INTRO_MS, AVGJORT_MS, VINNARE_MS, TEST_MS, SANDNING_MS, B, H, BAS_BREDD, BAS_HOJD, _lage: LAGE, _korning: KORNING });
+  window.VyraRingkung = Object.freeze({ typ: TYP, inst, lage, fas, hantera, testa, avslutaTest, startaNu, nySandning, stilla, ritaScen, demo, testManus, platser, rorelse, regler, INTRO_MS, AVGJORT_MS, VINNARE_MS, RONDPAUS_MS, PUBLIK_VANTA_MS, TEST_MS, SANDNING_MS, B, H, BAS_BREDD, BAS_HOJD, _lage: LAGE, _korning: KORNING });
   starta();
 })();

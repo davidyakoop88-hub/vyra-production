@@ -458,7 +458,7 @@
     }),
     'ordjakten': () => ({
       type: 'templateWordHunt', x: 66, y: 120, width: 300, title: 'Ordjakten',
-      ojRubrik: 'ORDJAKTEN', ojOrd: '', ojBaraEgna: false, ojPoang: 100, ojPaus: 8, ojTopp: 3
+      ojRubrik: 'ORDJAKTEN', ojOrd: '', ojBaraEgna: false, ojPoang: 100, ojPaus: 8, ojTopp: 3, ojMatch: 10
     }),
     // Kulrace (kulrace.js, David 2026-12-08): chatten skriver !med och tävlar med sina profilbilder. 300 bred och
     // 533 hög (banan är 9:16), centrerad i den 432 breda duken med botten ovanför TikToks chattfält.
@@ -485,7 +485,7 @@
     'ringkung': () => ({
       type: 'templateBoxingRing', x: 36, y: 92, width: 360, title: 'Ringkungen',
       rkRubrik: 'RINGKUNGEN', rkLage: 'en', rkLangd: 30, rkAuto: true, rkLikes: true, rkGavor: true,
-      rkGrans1: 5, rkGrans2: 99, rkGrans3: 300, rkGrans4: 1000
+      rkGrans1: 5, rkGrans2: 99, rkGrans3: 300, rkGrans4: 1000, rkRonder: 3, rkRevansch: true, rkPublik: true
     }),
     'energi': v => ({
       type: 'templateEnergyBar', x: 81, y: 60, width: 270, title: 'Energimätare · ' + v.label,

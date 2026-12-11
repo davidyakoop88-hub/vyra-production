@@ -990,6 +990,7 @@
     "ojPoang": 100,
     "ojPaus": 8,
     "ojTopp": 3,
+    "ojMatch": 10,
     "createdFrom": "catalog:vyrapaket:ordjakten"
   },
   "catalog:vyrapaket:kulrace": {
@@ -1063,6 +1064,9 @@
     "rkGrans2": 99,
     "rkGrans3": 300,
     "rkGrans4": 1000,
+    "rkRonder": 3,
+    "rkRevansch": true,
+    "rkPublik": true,
     "createdFrom": "catalog:vyrapaket:ringkung"
   },
   "catalog:vyrapaket:quiz:fragerad": {
