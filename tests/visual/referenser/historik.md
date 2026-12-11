@@ -852,3 +852,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Dragkamp utan tid: forhandsbildens klocka visar 0:40 till x3 i stallet for nedrakningen
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 191 (filter: dragkamp) — catalog:vyrapaket:dragkamp
+
+## 2026-12-11 — 1 referenser skrivna
+
+- **Motiv:** Fiska: testkvällen utökad med tävling, storfisk och album
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 191 (filter: fiska) — catalog:vyrapaket:fiska
