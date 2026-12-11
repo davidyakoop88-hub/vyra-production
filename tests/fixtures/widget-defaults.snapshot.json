@@ -1060,6 +1060,9 @@
     "rkGrans2": 99,
     "rkGrans3": 300,
     "rkGrans4": 1000,
+    "rkRonder": 3,
+    "rkRevansch": true,
+    "rkPublik": true,
     "createdFrom": "catalog:vyrapaket:ringkung"
   },
   "catalog:vyrapaket:quiz:fragerad": {
@@ -1075,6 +1078,9 @@
     "qzTid": 20,
     "qzPaus": 6,
     "qzPoang": 100,
+    "qzRundor": 3,
+    "qzPerRunda": 5,
+    "qzAuto": true,
     "createdFrom": "catalog:vyrapaket:quiz:fragerad"
   },
   "catalog:vyrapaket:quiz:spelkort": {
@@ -1090,6 +1096,9 @@
     "qzTid": 20,
     "qzPaus": 6,
     "qzPoang": 100,
+    "qzRundor": 3,
+    "qzPerRunda": 5,
+    "qzAuto": true,
     "createdFrom": "catalog:vyrapaket:quiz:spelkort"
   },
   "catalog:vyrapaket:quiz:quizshow": {
@@ -1105,6 +1114,9 @@
     "qzTid": 20,
     "qzPaus": 6,
     "qzPoang": 100,
+    "qzRundor": 3,
+    "qzPerRunda": 5,
+    "qzAuto": true,
     "createdFrom": "catalog:vyrapaket:quiz:quizshow"
   }
 }

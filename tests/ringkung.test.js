@@ -446,7 +446,7 @@ test('fabriken: Ringkungen i 360 px bredd, en mot en, 30 sekunder, taps och gåv
 test('faserna följer tidsstämplarna: kö, matchkort, match, avgjort, vinnarkort, och kungen möter nästa i kön', () => {
   const dom = sida();
   try {
-    const R = dom.window.VyraRingkung, w = ny({ rkLangd: 15 });
+    const R = dom.window.VyraRingkung, w = ny({ rkLangd: 15, rkRonder: 1 });
     dom.window.state.widgets.push(w);
     assert.equal(R.fas(w, T0).fas, 'vila');
     assert.equal(R.hantera(w, chatt(1, '!med tjej', T0), T0), 'med');
@@ -607,7 +607,8 @@ test('två OBS-källor med samma ström visar samma match, även när den ena f�
     assert.ok(a.window.VyraRingkung.lage(wa).m === null || a.window.VyraRingkung.lage(wa).sess.matcher >= 1);
     const la = a.window.VyraRingkung.lage(wa).sess, lb = b.window.VyraRingkung.lage(wb).sess;
     assert.equal(JSON.stringify(lb), JSON.stringify(la), 'kön och kungen skiljer sig efter matchen');
-    assert.equal(la.matcher, 2, 'två matcher spelades');
+    assert.ok(la.matcher >= 1, 'ingen match blev klar');
+    assert.ok(la.matcher >= 1 && la.matcher <= 2, 'bäst av tre: en eller två matcher hinns med');
     assert.ok(la.kung.length === 1 && la.liv[la.kung[0].u] > 0);
   } finally { a.window.close(); b.window.close(); }
 });
@@ -837,8 +838,8 @@ function rita(R, sc) {
 }
 const LANGA = ['Wilhelmina Wåhlström_W', 'MMMMMMMMMMMMMMMMMMMMMMMM', 'Åsa-Märta Östergren', 'Bo', 'WWWWWWWWWW', 'Mohammed Al-Rashidi'];
 // Varje bildruta i ett test med långa namn, i ett läge: scenen som studion och OBS ritar.
-function testScener(win, lage, steg = 250) {
-  const R = win.VyraRingkung, w = ny({ rkLage: lage });
+function testScener(win, lage, steg = 250, extra = {}) {
+  const R = win.VyraRingkung, w = ny(Object.assign({ rkLage: lage }, extra));
   win.state.widgets.push(w);
   const manus = R.testManus(M.fro('ringkung-test#' + T0)).map(x => {
     const n = Number(String(x.e.userId).replace(/\D/g, ''));
@@ -874,7 +875,7 @@ test('inget ritas utanför kortet och ingen text är mindre än 15 px — i alla
     }
     assert.ok(texter > 3000, 'nästan ingen text ritades — provet mäter för lite');
     assert.ok(minsta >= 15, `minsta text är ${minsta} px`);
-    assert.deepEqual([...faser].sort(), ['avgjort', 'intro', 'match', 'vila', 'vinnare']);
+    assert.deepEqual([...faser].sort(), ['avgjort', 'intro', 'match', 'rondpaus', 'vila', 'vinnare']);
   } finally { dom.window.close(); }
 });
 
@@ -912,7 +913,14 @@ test('reglerna syns i varje fas: Så spelar du i vila, reglerna på matchkortet,
     assert.ok(per.match.every(t => / s \|/.test(t) || / s$/.test(t)), 'klockan saknas under matchen');
     const rader = new Set(per.match.flatMap(t => R.regler(R.inst(ny())).filter(r => t.includes(r))));
     assert.ok(rader.size >= 6, `bara ${rader.size} olika regler syntes under matchen`);
-    assert.ok(per.vinnare.some(t => /kan ställa sig i kön igen med !med/.test(t)));
+    assert.ok(per.vinnare.some(t => /står i kön igen — revansch/.test(t)), 'revanschen syns inte på vinnarkortet');
+    assert.ok(per.vinnare.every(t => /!med tjej \/ !med kille/.test(t)), 'vinnarkortet säger inte hur man ställer sig i kön');
+    assert.ok(per.rondpaus.every(t => /ROND \d TILL/.test(t) && /\d – \d/.test(t) && /Rond \d börjar om \d s/.test(t)), 'rondpausen visar inte ställningen');
+    assert.ok(per.match.some(t => /ROND 2 AV 3 · /.test(t)), 'ronden syns inte under matchen');
+    // Med revanschen av: förloraren får veta hur den ställer sig igen.
+    const utan = [];
+    for (const sc of testScener(win, 'en', 500, { rkRevansch: false, rkRonder: 1 })) if (sc.fas === 'vinnare') utan.push(alla(rita(R, sc).texter));
+    assert.ok(utan.some(t => /kan ställa sig i kön igen med !med/.test(t)));
     assert.ok(per.match.every(t => /!med tjej \/ !med kille/.test(t)), 'kön säger inte hur man ställer sig i den');
   } finally { dom.window.close(); }
 });
@@ -921,4 +929,328 @@ test('widgeten använder varken Math.random eller ljud', () => {
   const kod = fs.readFileSync(path.join(ROOT, 'ringkung.js'), 'utf8').replace(/\/\/.*$/gm, '');
   assert.doesNotMatch(kod, /Math\.random/);
   assert.doesNotMatch(kod, /new Audio|AudioContext|\.play\(|<audio/);
+});
+
+// ================================================================ längre spel (David 2026-12-11)
+// "Spelet ska ta lite tid så folk stannar": bäst av tre ronder, revansch, kungen mot publiken och kvällens topplista.
+test('modellen: bäst av tre — först till två rondvinster, och en rond är en hel match', () => {
+  const st = (v, n = 3) => M.stallning(v.map(x => ({ vinnare: x })), n);
+  assert.deepEqual([st([]).klar, st([0]).klar, st([0, 1]).klar], [false, false, false]);
+  assert.deepEqual([st([0, 0]).vinnare, st([1, 0, 1]).vinnare, st([0, 1, 0]).vinnare], [0, 1, 0]);
+  assert.deepEqual(st([1, 0]).vunna, [1, 1]);
+  assert.deepEqual([st([1], 1).klar, st([1], 1).vinnare, st([0], 7).kravs], [true, 1, 1], 'en rond, och ett okänt antal är en rond');
+});
+
+test('modellen: revansch — en aktiv förlorare står sist i kön igen, en passiv faller bort, ingen står två gånger', () => {
+  const s = M.nySession();
+  for (const u of ['a', 'b', 'c']) M.anmal(s, { u, namn: u.toUpperCase() });
+  const m = M.nastaMatch(s, 'en');
+  const r = { klar: true, vinnare: 0, satt: 'ko', liv: { a: 50, b: 0 }, aktiva: ['a', 'b'] };
+  const h = M.avslutaMatch(s, m, r, { revansch: true });
+  assert.deepEqual(s.ko.map(p => p.u), ['c', 'b'], 'B ställs sist, efter C');
+  assert.deepEqual(h.find(x => x.typ === 'revansch'), { typ: 'revansch', u: ['b'], namn: ['B'] });
+  assert.equal(s.ko[1].figur, M.figurFor({ u: 'b' }), 'figuren följer med');
+  // Nästa match: kungen A mot C. C var passiv (inga taps): faller bort; A förlorar och ställs i kön.
+  const m2 = M.nastaMatch(s, 'en');
+  M.avslutaMatch(s, m2, { klar: true, vinnare: 1, satt: 'tid', liv: { a: 10, c: 60 }, aktiva: ['a'] }, { revansch: true });
+  assert.deepEqual(s.ko.map(p => p.u), ['b', 'a'], 'den fallna kungen står i kön, den passiva vinnaren är kung');
+  assert.equal(s.kung[0].u, 'c');
+  // Utan revansch: ingen ställs tillbaka.
+  const t = M.nySession(); M.anmal(t, { u: 'x' }); M.anmal(t, { u: 'y' });
+  M.avslutaMatch(t, M.nastaMatch(t, 'en'), { klar: true, vinnare: 0, satt: 'ko', liv: {}, aktiva: ['x', 'y'] });
+  assert.equal(t.ko.length, 0);
+  // Resultatet säger vilka som var aktiva: taps, chatt och gåvor räknas, att välja sida gör det inte.
+  const k = M.skapaMatch({ fro: 1, langd: M.STD_LANGD, lag: lag1v1(), handelser: [taps('a', 2, 1), { s: 30, t: 'v', u: 'b', val: 1 }] });
+  M.stega(k, k.langd);
+  assert.deepEqual([...M.resultat(k).aktiva], ['a']);
+});
+
+test('modellen: kungen mot publiken — bara med en kung och för kort kö; alla tittares taps slår och chatten är garde', () => {
+  const s = M.nySession();
+  assert.equal(M.publikMatch(s, 'en'), null, 'ingen kung: ingen publikmatch');
+  s.kung = [{ u: 'k', namn: 'Kung' }]; s.svit = 3; s.liv = { k: 70 };
+  const m = M.publikMatch(s, 'en');
+  assert.ok(m.publik);
+  assert.deepEqual([m.lag[0][0].u, m.lag[0][0].liv, m.lag[0][0].maxLiv, m.lag[1][0].u, m.lag[1][0].namn, m.lag[1][0].maxLiv], ['k', 70, 110, M.PUBLIK, 'Publiken', 100]);
+  assert.deepEqual(m.fran, [], 'ingen i kön går upp');
+  M.anmal(s, { u: 'q' });
+  assert.equal(M.publikMatch(s, 'en'), null, 'en i kön räcker till en vanlig match');
+  assert.ok(!M.anmal(s, { u: M.PUBLIK }), 'Publiken kan inte ställa sig i kön');
+  // Tre tittare tappar, en chattar: deras taps blir Publikens slag och chatten Publikens garde.
+  const k = M.skapaMatch({ fro: 1, langd: M.STD_LANGD, lag: m.lag, handelser: [taps('p1', 3, 1), taps('p2', 3, 1), { s: 90, t: 'c', u: 'p3' }] });
+  M.stega(k, 3 * HZ);
+  const publik = k.kampar.find(p => p.publik);
+  assert.ok(logg(k, 'slag').some(x => x.fran === M.PUBLIK && x.till === 'k'), 'publikens taps slog inte kungen');
+  assert.ok(logg(k, 'garde').some(x => x.fran === M.PUBLIK), 'chatten gav inget garde');
+  assert.ok(publik.kraft < 10, 'taps över taket laddar Publikens kraft bara en femtiondel så fort');
+});
+
+test('modellen: publiken vinner — tronen blir ledig och kungen står i kön; kungen vinner — ett försvar', () => {
+  const s = M.nySession();
+  s.kung = [{ u: 'k', namn: 'Kung' }]; s.svit = 4; s.liv = { k: 40 };
+  const m = M.publikMatch(s, 'en');
+  const h = M.avslutaMatch(s, m, { klar: true, vinnare: 1, satt: 'ko', liv: { k: 0, [M.PUBLIK]: 30 }, aktiva: ['k'] }, { revansch: true });
+  assert.deepEqual([s.kung.length, s.svit], [0, 0]);
+  assert.ok(h.some(x => x.typ === 'foll' && x.publik && x.svit === 4) && h.some(x => x.typ === 'publik'));
+  assert.deepEqual(s.ko.map(p => p.u), ['k'], 'den fallna kungen får revansch');
+  assert.deepEqual(s.rekord, { svit: 4, namn: ['Kung'] });
+  assert.deepEqual(M.topplista(s), [], 'Publiken hamnar aldrig på topplistan');
+  const t = M.nySession();
+  t.kung = [{ u: 'k', namn: 'Kung' }]; t.svit = 2;
+  const g = M.avslutaMatch(t, M.publikMatch(t, 'en'), { klar: true, vinnare: 0, satt: 'ko', liv: { k: 50 }, aktiva: ['k'] }, { revansch: true });
+  assert.deepEqual([t.kung[0].u, t.svit, t.liv.k, t.ko.length], ['k', 3, 70, 0]);
+  assert.ok(g.some(x => x.typ === 'forsvar'));
+});
+
+test('modellen: publikens styrka — ju mer kungen tappar, desto fler tittare krävs; en passiv kung faller för en', () => {
+  const s = M.nySession();
+  s.kung = [{ u: 'k', namn: 'Kung' }]; s.svit = 2;
+  // Varje sekund: kungen tappar kungPerS gånger, och var och en i publiken tappar 3 gånger.
+  const kor = (kungPerS, publik) => {
+    const h = [];
+    for (let sek = 0; sek < 30; sek++) {
+      if (kungPerS) h.push(taps('k', kungPerS, sek + 0.5));
+      for (let p = 0; p < publik; p++) h.push({ s: Math.floor((sek + 0.5) * HZ) + p % 30, t: 't', u: 'p' + p, n: 3 });
+    }
+    return M.korHelt({ fro: 3, langd: M.STD_LANGD, lag: M.publikMatch(s, 'en').lag, handelser: h }).vinnare;
+  };
+  assert.deepEqual([kor(4, 10), kor(4, 20)], [0, 1], 'fyra taps i sekunden: tio tittare räcker inte, tjugo gör det');
+  assert.deepEqual([kor(6, 30), kor(6, 50)], [0, 1], 'sex i sekunden: femtio tittare krävs');
+  assert.deepEqual([kor(8, 50), kor(8, 100)], [0, 1], 'åtta i sekunden: hundra tittare krävs');
+  assert.equal(kor(0, 1), 1, 'en kung som inte tappar faller för en enda tittare');
+  assert.equal(kor(0, 0), 0, 'ingen tappar alls: lika, kungen vinner');
+});
+
+test('modellen: kvällens topplista — vinster, sedan längsta svit, och "!ut" tar en själv ur kön', () => {
+  const s = M.nySession();
+  for (const u of ['a', 'b', 'c', 'd']) M.anmal(s, { u, namn: u.toUpperCase() });
+  // Varje match: den som ska vinna vinner; förloraren ställer sig sist i kön igen.
+  const vinn = vem => {
+    const m = M.nastaMatch(s, 'en'), v = m.lag[0][0].u === vem ? 0 : 1;
+    M.avslutaMatch(s, m, { klar: true, vinnare: v, satt: 'ko', liv: { [vem]: 50 }, aktiva: [m.lag[1 - v][0].u] }, { revansch: true });
+  };
+  vinn('a'); vinn('a'); vinn('a'); vinn('b'); vinn('b'); vinn('d');
+  assert.deepEqual(M.topplista(s).map(x => [x.namn, x.v, x.basta]), [['A', 3, 3], ['B', 2, 2], ['D', 1, 1]]);
+  vinn('a');
+  assert.deepEqual(M.topplista(s, 1).map(x => [x.namn, x.v, x.basta]), [['A', 4, 3]], 'fyra vinster, längsta svit fortfarande tre');
+  assert.deepEqual(M.tolka({ type: 'chat', comment: '!ut' }), { lamna: true });
+  assert.deepEqual(M.tolka({ type: 'chat', comment: ' !UT ', isModerator: true }), { lamna: true });
+});
+
+test('widgeten: bäst av tre — rond, avgjort, rondpaus med ställningen, nästa rond, och vinnaren först efter två rondvinster', () => {
+  const dom = sida();
+  try {
+    const R = dom.window.VyraRingkung, w = ny({ rkLangd: 15 });
+    dom.window.state.widgets.push(w);
+    R.hantera(w, chatt(1, '!med tjej', T0), T0);
+    R.hantera(w, chatt(2, '!med kille', T0 + 10), T0 + 10);
+    let t1 = R.lage(w).m.t1;
+    assert.equal(R.hantera(w, chatt(5, '1', t1 - 1000), t1 - 1000), 'sida');
+    // Rond 1: tittare 1 tappar och slår ut tittare 2.
+    const tappa = (vem, fran) => { let ms = fran; for (; ms < fran + 40000; ms += 250) { R.hantera(w, like(vem, 1, ms), ms); const f = R.fas(w, ms); if (f.k && f.k.slut) break; } return ms; };
+    let ko = tappa(1, t1 + 300);
+    let f = R.fas(w, ko + 100);
+    assert.deepEqual([f.fas, f.k.vinnare, f.rond, [...f.vunna]], ['avgjort', 0, 0, [1, 0]]);
+    const slut1 = t1 + R.lage(w).m && R.fas(w, ko + 100).k.slut * M.STEG_MS;
+    f = R.fas(w, t1 + slut1 + R.AVGJORT_MS + 100);
+    assert.deepEqual([f.fas, f.rond, [...f.vunna], f.forra.vinnare], ['rondpaus', 1, [1, 0], 0]);
+    assert.ok(f.kvar > R.RONDPAUS_MS - 200 && f.kvar <= R.RONDPAUS_MS);
+    // Rond 2 börjar efter pausen, med alla på matchens liv och publikens val kvar.
+    const t2 = t1 + slut1 + R.AVGJORT_MS + R.RONDPAUS_MS;
+    f = R.fas(w, t2 + 500);
+    assert.deepEqual([f.fas, f.rond, R.lage(w).m.t1], ['match', 1, t2]);
+    assert.ok(f.k.kampar.every(p => p.liv === p.max), 'en ny rond börjar på matchens liv');
+    assert.equal(f.k.sida.get('id:u5'), 0, 'publikens val följer med till nästa rond');
+    assert.equal(R.lage(w).sess.matcher, 0, 'matchen är inte slut efter en rond');
+    // Rond 2: tittare 2 vinner — 1–1, rond 3 kommer.
+    ko = tappa(2, t2 + 300);
+    f = R.fas(w, ko + R.AVGJORT_MS + 200);
+    assert.deepEqual([f.fas, f.rond, [...f.vunna]], ['rondpaus', 2, [1, 1]]);
+    const t3 = t2 + f.k.slut * M.STEG_MS + R.AVGJORT_MS + R.RONDPAUS_MS;
+    ko = tappa(1, t3 + 300);
+    f = R.fas(w, ko + R.AVGJORT_MS + 200);
+    assert.deepEqual([f.fas, [...f.vunna], f.utfall.r.vinnare], ['vinnare', [2, 1], 0]);
+    assert.deepEqual([...f.utfall.r.ronder], [0, 1, 0]);
+    const efter = ko + R.AVGJORT_MS + R.VINNARE_MS + 500;
+    R.fas(w, efter);
+    const s = R.lage(w).sess;
+    assert.deepEqual([s.matcher, s.kung[0].u, s.svit], [1, 'id:u1', 1]);
+    assert.deepEqual([...s.ko.map(p => p.u)], ['id:u2'], 'förloraren var aktiv: revansch');
+  } finally { dom.window.close(); }
+});
+
+test('widgeten: ronderna överlever en omladdning, och en match sparad före ronderna spelas som en rond', () => {
+  const a = sida();
+  let lagring, t2, fore;
+  try {
+    const R = a.window.VyraRingkung, w = ny({ id: 'ronder', rkLangd: 15 });
+    a.window.state.widgets.push(w);
+    R.hantera(w, chatt(1, '!med', T0), T0);
+    R.hantera(w, chatt(2, '!med', T0 + 10), T0 + 10);
+    const t1 = R.lage(w).m.t1;
+    for (let ms = t1 + 200; ms < t1 + 15000; ms += 250) R.hantera(w, like(1, 1, ms), ms);
+    const k = R.fas(w, t1 + 15100).k;
+    t2 = t1 + k.slut * M.STEG_MS + R.AVGJORT_MS + R.RONDPAUS_MS;
+    R.fas(w, t2 + 100);
+    assert.equal(R.lage(w).m.ronder.length, 1);
+    fore = matchSignatur(R.fas(w, t2 + 3000));
+  } finally { lagring = { 'vyra-ringkung-ronder': a.window.localStorage.getItem('vyra-ringkung-ronder') }; a.window.close(); }
+  const b = sida(undefined, lagring);
+  try {
+    const R = b.window.VyraRingkung, w = ny({ id: 'ronder', rkLangd: 15 });
+    b.window.state.widgets.push(w);
+    const m = R.lage(w).m;
+    assert.deepEqual([m.antal, m.ronder.length, m.ronder[0].vinnare, m.t1], [3, 1, 0, t2]);
+    assert.equal(matchSignatur(R.fas(w, t2 + 3000)), fore);
+  } finally { b.window.close(); }
+  const gammal = JSON.stringify({ sess: { ko: [], kung: [] }, m: { t0: T0, t1: T0 + 6000, langd: 900, fro: 1, match: { lage: 'en', lag: [[{ u: 'a', namn: 'A' }], [{ u: 'b', namn: 'B' }]] }, handelser: [] } });
+  const c = sida(undefined, { 'vyra-ringkung-gammal': gammal });
+  try {
+    const R = c.window.VyraRingkung, w = ny({ id: 'gammal' });
+    c.window.state.widgets.push(w);
+    assert.deepEqual([R.lage(w).m.antal, R.lage(w).m.ronder.length], [1, 0]);
+    assert.equal(R.fas(w, T0 + 6000 + 15000 + R.AVGJORT_MS + 100).fas, 'vinnare', 'en gammal match tar slut efter en rond');
+  } finally { c.window.close(); }
+});
+
+// En kung ensam efter en match: tittare 1 vann mot en passiv tittare 2, och kön är tom.
+function ensamKung(R, w) {
+  R.hantera(w, chatt(1, '!med', T0), T0);
+  R.hantera(w, chatt(2, '!med', T0 + 10), T0 + 10);
+  const t1 = R.lage(w).m.t1;
+  let ms = t1 + 200;
+  for (; ms < t1 + 40000; ms += 250) { R.hantera(w, like(1, 1, ms), ms); const f = R.fas(w, ms); if (f.fas === 'vila') break; }
+  return ms;
+}
+
+test('widgeten: kungen mot publiken börjar på en tittares tap efter väntan — aldrig av klockan, aldrig av kungen själv', () => {
+  const dom = sida();
+  try {
+    const R = dom.window.VyraRingkung, w = ny({ rkRonder: 1 });
+    dom.window.state.widgets.push(w);
+    const vila = ensamKung(R, w);
+    const s = R.lage(w);
+    assert.deepEqual([s.sess.kung[0].u, s.sess.ko.length, s.vila > 0], ['id:u1', 0, true], 'tittare 2 var passiv: ingen revansch');
+    assert.equal(R.fas(w, vila + 600000).fas, 'vila', 'på en tom sändning börjar ingenting');
+    assert.equal(R.hantera(w, like(7, 3, s.vila + 2000), s.vila + 2000), null, 'för tidigt: vinnarkortet ska hinna visas');
+    assert.equal(R.hantera(w, like(1, 3, s.vila + R.PUBLIK_VANTA_MS + 10), s.vila + R.PUBLIK_VANTA_MS + 10), null, 'kungen själv startar inte en match mot publiken');
+    const at = s.vila + R.PUBLIK_VANTA_MS + 500;
+    assert.equal(R.hantera(w, like(7, 3, at), at), 'publik-start');
+    const m = R.lage(w).m;
+    assert.ok(m.match.publik);
+    assert.equal(m.antal, 1, 'mot publiken: en rond');
+    assert.equal(R.fas(w, at + 100).fas, 'intro');
+    const t1 = m.t1;
+    assert.equal(R.hantera(w, like(7, 5, t1 + 500), t1 + 500), 'publik-slag');
+    assert.equal(R.hantera(w, chatt(8, 'kör', t1 + 600), t1 + 600), 'publik-garde');
+    assert.equal(R.hantera(w, like(1, 2, t1 + 700), t1 + 700), 'slag', 'kungen slår som vanligt');
+    // Någon ställer sig i kön mitt i: nästa match är en vanlig match.
+    assert.equal(R.hantera(w, chatt(9, '!med', t1 + 800), t1 + 800), 'med');
+    // Många tappar för publiken: kungen faller och tronen blir ledig.
+    let ms = t1 + 900, k = null;
+    for (; ms < t1 + 120000; ms += 250) {
+      for (let p = 10; p < 60; p++) R.hantera(w, like(p, 1, ms), ms);
+      k = R.fas(w, ms).k;
+      if (k && k.slut) break;
+    }
+    assert.ok(k && k.slut, 'matchen tog slut');
+    const f = R.fas(w, t1 + k.slut * M.STEG_MS + R.AVGJORT_MS + 100);
+    assert.equal(f.fas, 'vinnare');
+    assert.equal(f.utfall.r.vinnare, 1, 'femtio tittare slog inte ut en passiv kung');
+    R.fas(w, t1 + k.slut * M.STEG_MS + R.AVGJORT_MS + R.VINNARE_MS + 100);
+    assert.equal(R.lage(w).sess.kung.length, 0, 'tronen är ledig');
+    assert.ok(R.lage(w).sess.ko.some(p => p.u === 'id:u1'), 'den fallna kungen tappade: revansch');
+  } finally { dom.window.close(); }
+});
+
+test('widgeten: kungen mot publiken går att stänga av; "!ut" tar en tittare ur kön men aldrig ur ringen', () => {
+  const dom = sida();
+  try {
+    const R = dom.window.VyraRingkung, w = ny({ rkRonder: 1, rkPublik: false });
+    dom.window.state.widgets.push(w);
+    ensamKung(R, w);
+    const at = R.lage(w).vila + R.PUBLIK_VANTA_MS + 500;
+    assert.equal(R.hantera(w, like(7, 3, at), at), null);
+    assert.equal(R.fas(w, at + 1000).fas, 'vila');
+    R.hantera(w, chatt(3, '!med', at + 2000), at + 2000);
+    R.hantera(w, chatt(4, '!med', at + 2100), at + 2100);
+    assert.equal(R.hantera(w, chatt(4, '!ut', at + 2200), at + 2200), 'lamnat');
+    assert.deepEqual([...R.lage(w).sess.ko.map(p => p.u)], ['id:u3'], 'tittare 4 gick ur; tittare 3 står kvar tills matchen är avgjord');
+    assert.ok(R.lage(w).m.match.lag.flat().some(p => p.u === 'id:u3'), 'tittare 3 boxas mot kungen');
+    assert.equal(R.hantera(w, chatt(3, '!ut', at + 2300), at + 2300), null, 'den som står i ringen går inte ur');
+  } finally { dom.window.close(); }
+});
+
+test('ritningen: publiken, rondpausen, topplistan i vila och på vinnarkortet — innanför kortet och minst 15 px', () => {
+  const dom = sida();
+  try {
+    const win = dom.window, R = win.VyraRingkung, w = ny({ rkRonder: 1 });
+    win.state.widgets.push(w);
+    ensamKung(R, w);
+    const s = R.lage(w), alla = ut => ut.texter.map(x => x.t).join(' | ');
+    s.sess.topp['id:x'] = { namn: 'Wilhelmina Wåhlström_W', v: 12, basta: 7 };
+    s.sess.topp['id:y'] = { namn: 'MMMMMMMMMMMMMMMMMMMMMMMM', v: 3, basta: 3 };
+    const scen = nu => Object.assign({ inst: R.inst(w), sess: s.sess, m: s.m, stopp: s.stopp, vila: s.vila, klocka: nu }, R.fas(w, nu));
+    const sett = {};
+    const kolla = (sc, namn) => {
+      const ut = rita(R, sc);
+      for (const [x0, y0, x1, y1] of ut.punkter) assert.ok(x0 >= -0.01 && y0 >= -0.01 && x1 <= R.B + 0.01 && y1 <= R.H + 0.01, 'utanför kortet i ' + namn);
+      for (const x of ut.texter) { assert.ok(x.box[0] >= 7.99 && x.box[2] <= R.B - 7.99, `"${x.t}" går ut till kanten i ${namn}`); assert.ok(x.px >= 15); }
+      sett[namn] = alla(ut);
+    };
+    const varv = s.vila + 16000 - s.vila % 16000; // ett helt varv efter vilans början: regler 0–10 s, topplista 10–16 s
+    kolla(scen(varv + 2000), 'vila-regler');
+    kolla(scen(varv + 12000), 'vila-topp');
+    assert.match(sett['vila-regler'], /SÅ SPELAR DU/);
+    assert.match(sett['vila-regler'], /Kungen möter publiken om \d s|Tappa så möter kungen publiken!/);
+    assert.match(sett['vila-topp'], /KVÄLLENS TOPPLISTA/);
+    assert.match(sett['vila-topp'], /1\. Wilhelmina W[^|]* · 12 vinster · 7 i rad/);
+    const at = s.vila + R.PUBLIK_VANTA_MS + 500;
+    R.hantera(w, like(7, 3, at), at);
+    kolla(scen(at + 1000), 'intro');
+    assert.match(sett.intro, /MOT  PUBLIKEN/);
+    const t1 = s.m.t1;
+    let ms = t1 + 200, k = null;
+    const tappa = till => { for (; ms < till; ms += 250) { for (let p = 10; p < 60; p++) R.hantera(w, like(p, 1, ms), ms); k = R.fas(w, ms).k; if (k && k.slut) return; } };
+    R.hantera(w, like(1, 2, t1 + 100), t1 + 100); // kungen tappar lite: hen var med och får revansch
+    tappa(t1 + 3000);
+    kolla(scen(t1 + 3000), 'match');
+    assert.match(sett.match, /KUNGEN MOT PUBLIKEN/);
+    assert.match(sett.match, /Alla som tappar slår för Publiken/);
+    tappa(t1 + 120000);
+    assert.ok(k && k.slut, 'matchen tog slut');
+    const slut = t1 + k.slut * M.STEG_MS;
+    kolla(scen(slut + R.AVGJORT_MS + 1500), 'vinnare');
+    assert.match(sett.vinnare, /PUBLIKEN VANN/);
+    assert.match(sett.vinnare, /Tronen är ledig/);
+    assert.match(sett.vinnare, /står i kön igen — revansch/);
+    assert.match(sett.vinnare, /Kvällens topp: Wilhelmina Wå… 12/);
+    assert.doesNotMatch(sett.vinnare, /Kvällens topp:[^|]*…\s*(\||$)/, 'raden slutar aldrig mitt i ett namn');
+  } finally { dom.window.close(); }
+});
+
+test('panelen: ronderna, revanschen och publiken går att välja, och reglerna står i klartext', () => {
+  const dom = sida('https://vyralive.app/studio.html');
+  try {
+    const win = dom.window, w = ny();
+    win.state.widgets.push(w);
+    win.eval('var liveWidget=function(id){return state.widgets.find(function(x){return x.id===id})}');
+    win.eval(`selected=${JSON.stringify(w.id)}`);
+    const html = win.props();
+    for (const id of ['rkRonder', 'rkRevansch', 'rkPublik']) assert.match(html, new RegExp('id="' + id + '"'), id + ' saknas');
+    assert.match(html, /<option value="3" selected>Bäst av tre<\/option>/);
+    assert.match(html, /bäst av tre ronder<\/b>: först till två rondvinster/);
+    assert.match(html, /Revansch:<\/b> den som förlorar/);
+    assert.match(html, /skriver <b>!ut<\/b>/);
+    assert.match(html, /Kungen mot publiken:<\/b>/);
+    assert.match(html, /Kvällens topplista<\/b>/);
+    const av = ny({ rkRonder: 1, rkRevansch: false, rkPublik: false });
+    win.state.widgets.push(av);
+    win.eval(`selected=${JSON.stringify(av.id)}`);
+    const h2 = win.props();
+    assert.match(h2, /<option value="1" selected>En rond<\/option>/);
+    assert.doesNotMatch(h2, /Revansch:<\/b>|Kungen mot publiken:<\/b>|bäst av tre ronder<\/b>/);
+    const F2 = F.create('catalog:vyrapaket:ringkung');
+    assert.deepEqual([F2.rkRonder, F2.rkRevansch, F2.rkPublik], [3, true, true]);
+  } finally { dom.window.close(); }
 });

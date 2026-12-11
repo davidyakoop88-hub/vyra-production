@@ -10,6 +10,14 @@
 // Ett svar per tittare och fråga — det första räknas, och poängen nycklas på userId. Värd och moderatorer kan
 // skriva !nästa (nästa fråga direkt) och !lösning (rättningen direkt) — samma ord som Ordjakten, se hoppa().
 //
+// TRE RUNDOR (David 2026-12-11: "spelet tar slut snabbt … jag vill att spelet tar lite tid så folk stannar"). Förut
+// var en omgång paketets frågor rakt av — standardpaketet Allmänbildning har tre, så quizet var slut efter 78 sekunder.
+// Nu är en omgång tre rundor med qzPerRunda frågor (standard 5): runda 1 börjar med paketets lätta frågor, runda 2 tar
+// det svåra paketet i samma ämne (Allmänbildning → Allmänbildning · svår), och finalen ger dubbla poäng. Mellan
+// rundorna visas topp 5 i MELLAN_MS. Under rättningen visas topp 3 med pilar för den som klättrat eller tappat. Efter
+// slutställningen startar ett nytt quiz av sig självt (qzAuto), men bara om någon svarade i det förra — ett tyst
+// quiz på en tom sändning snurrar inte vidare. qzRundor 1 ger en runda som förut.
+//
 // SAMMA RESULTAT I VARJE OBS-KÄLLA. Tidslinjen räknas från startkommandots tidsstämpel (servertid) och varje svar
 // bedöms på sin egen tidsstämpel — inte på när en viss webbläsare råkade få det. Svarsalternativens ordning är
 // bestämd av ett frö (frågans id + omgångens start), aldrig Math.random. Läget överlever en omladdning.
@@ -59,6 +67,11 @@
   const norm = s => String(s == null ? '' : s).normalize('NFC').trim().replace(/^[!#]+/, '').replace(/\s+/g, ' ').toLocaleUpperCase('sv-SE');
   const design = w => DESIGN[w && w.qzDesign] ? w.qzDesign : 'fragerad';
   const tider = w => ({ svar: klamp(w && w.qzTid, 10, 60, 20) * 1000, paus: klamp(w && w.qzPaus, 3, 30, 6) * 1000 });
+  // Rundorna: 3 (standard, även för quiz som sparats före rundorna) eller 1 (en runda som förut).
+  const MELLAN_MS = 10000, SLUT_MS = 15000, STANDARD_PER_RUNDA = 5, FINAL_GANGER = 2;
+  const antalRundor = w => (w && Number(w.qzRundor) === 1 ? 1 : 3);
+  const perRunda = w => klamp(w && w.qzPerRunda, 2, 10, STANDARD_PER_RUNDA);
+  const auto = w => !(w && w.qzAuto === false);
 
   // ---------- ren logik (provas utan DOM i tests/quiz.test.js) ----------
   // Egna frågor: en per rad, "Fråga | svar A | svar B | svar C | rätt bokstav".
@@ -96,22 +109,58 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
-  function fragor(w, start) {
+  // En omgångs frågor och rundor: { fragor, rundor: [antal per runda], svarare: runda 2 tar ett svårare paket }.
+  // Tre rundor ur ett paket: lätta frågor först (paketet), sedan det svåra paketet i samma ämne (nyckeln + 'svar'),
+  // båda blandade ur omgångens start. Ett paket utan svår syster delas i tre. Egna frågor blandas och delas i tre
+  // lika delar. Räcker frågorna inte till tre rundor blir det färre: en tom runda finns aldrig.
+  function plan(w, start) {
     const bland = (l, nyckel) => (start > 0 ? ordna(l, 'quiz#' + nyckel + '#' + start + '#' + l.length) : l);
-    if (w && w.qzPaket === 'egna') return bland(egnaFragor(w && w.qzEgna), 'egna');
+    const R = antalRundor(w);
+    if (w && w.qzPaket === 'egna') {
+      const l = bland(egnaFragor(w && w.qzEgna), 'egna'), n = l.length;
+      if (R === 1 || n < 3) return { fragor: l, rundor: n ? [n] : [], svarare: false };
+      const a = Math.round(n / 3), b = Math.round(n / 3);
+      return { fragor: l, rundor: [a, b, n - a - b], svarare: false };
+    }
     const nyckel = PAKET[w && w.qzPaket] ? w.qzPaket : 'allman', p = PAKET[nyckel];
-    return bland(p.fragor, nyckel).slice(0, klamp(w && w.qzAntal, 1, 50, Math.min(p.fragor.length, STANDARD_ANTAL)));
+    if (R === 1) {
+      const l = bland(p.fragor, nyckel).slice(0, klamp(w && w.qzAntal, 1, 50, Math.min(p.fragor.length, STANDARD_ANTAL)));
+      return { fragor: l, rundor: l.length ? [l.length] : [], svarare: false };
+    }
+    const syster = PAKET[nyckel + 'svar'], latta = bland(p.fragor, nyckel), svara = syster ? bland(syster.fragor, nyckel + 'svar') : [];
+    const ko = latta.concat(svara), per = perRunda(w), rundor = [];
+    for (let r = 0; r < 3 && ko.length > rundor.reduce((x, y) => x + y, 0); r++) rundor.push(Math.min(per, ko.length - rundor.reduce((x, y) => x + y, 0)));
+    const n = rundor.reduce((x, y) => x + y, 0);
+    return { fragor: ko.slice(0, n), rundor, svarare: !!syster && rundor.length > 1 };
   }
+  const fragor = (w, start) => plan(w, start).fragor;
   // OMGÅNGENS FRÅGOR ÄR LÅSTA (2026-12-01). När en omgång startar sparas dess frågor (text, svar, rätt bokstav) i
   // läget. Ändras egna frågor, paket eller antal i panelen mitt i en omgång byts alltså inte frågan på skärmen, och
   // svaren (nycklade på position i den låsta listan) rättas mot frågorna som faktiskt visades. Panelens ändringar
   // gäller från nästa omgång. Varje OBS-källa låser samma lista, för den räknas ur samma inställningar och samma
   // start. Ett läge utan låst lista (sparat före ändringen) faller tillbaka på inställningarna som förut, liksom ett läge
   // vars start satts direkt utan starta() (katalogens testadapter, stilla()): låset gäller bara den start det gjordes för.
-  function omgang(w, start) {
+  function last(w, start) {
     const s = start > 0 && w ? lage(w) : null;
-    return s && s.start === start && s.lastStart === start && Array.isArray(s.fragor) ? s.fragor : fragor(w, start);
+    if (!(s && s.start === start && s.lastStart === start && Array.isArray(s.fragor))) return null;
+    // Ett läge som låstes före rundorna har ingen rundindelning: då är hela listan en runda.
+    const ok = Array.isArray(s.rundor) && s.rundor.length && s.rundor.every(n => Number.isInteger(n) && n > 0) && s.rundor.reduce((x, y) => x + y, 0) === s.fragor.length;
+    return { fragor: s.fragor, rundor: ok ? s.rundor : [s.fragor.length], svarare: ok && !!s.svarare };
   }
+  function omgang(w, start) { const l = last(w, start); return l ? l.fragor : fragor(w, start); }
+  const omgangPlan = (w, start) => last(w, start) || plan(w, start);
+  // TIDSLINJEN för en omgång: varje fråga är svarstid + paus, och före runda 2 och 3 ligger mellanställningen.
+  // off[i] är när fråga i börjar (ms efter start, utan hopp); total är när slutställningen börjar.
+  function tidslinje(w, start) {
+    const pl = omgangPlan(w, start), t = tider(w), varv = t.svar + t.paus, off = [], runda = [], nr = [];
+    let tid = 0;
+    pl.rundor.forEach((antal, r) => {
+      if (r > 0) tid += MELLAN_MS;
+      for (let k = 0; k < antal; k++) { off.push(tid); runda.push(r); nr.push(k); tid += varv; }
+    });
+    return { pl, t, varv, off, runda, nr, n: off.length, R: pl.rundor.length, total: tid };
+  }
+  const arFinal = (T, i) => T.R > 1 && T.runda[i] === T.R - 1;
   function fro(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
   function slump(f) { let a = f >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // Svarsalternativen i en bestämd ordning för just den här omgången. Returnerar [{text, ratt}] i visningsordning.
@@ -125,15 +174,27 @@
   // kommandots egen tidsstämpel, så varje källa som får samma händelser får samma förskjutning. s.start ändras
   // aldrig (den är fröet för blandningen och nyckeln för låset), och förskjutningen gäller bara den start den hör till.
   const skiftFor = (w, start) => { if (!w || w.id == null) return 0; const s = lage(w); return s.start === start ? s.skift || 0 : 0; };
+  // { fas: 'vila'|'fraga'|'svar'|'mellan'|'slut', i, kvar, runda, nr, storlek, rundor }. Under 'mellan' är i den
+  // första frågan i rundan som kommer. kvar är hela sekunder: till svarstidens slut, till nästa runda, eller (i
+  // slutställningen, om ett nytt quiz kommer) till nästa quiz.
   function fas(w, start, nu) {
     if (!start) return { fas: 'vila', i: -1, kvar: 0 };
-    const n = omgang(w, start).length, t = tider(w), varv = t.svar + t.paus, gatt = nu - start + skiftFor(w, start);
+    const T = tidslinje(w, start), gatt = nu - start + skiftFor(w, start);
     if (gatt < 0) return { fas: 'vila', i: -1, kvar: 0 };
-    const i = Math.floor(gatt / varv);
-    if (i >= n) return { fas: 'slut', i: n - 1, kvar: 0 };
-    const inne = gatt - i * varv;
-    return inne < t.svar ? { fas: 'fraga', i, kvar: Math.ceil((t.svar - inne) / 1000) } : { fas: 'svar', i, kvar: 0 };
+    const om = (f, i, kvar) => ({ fas: f, i, kvar, runda: T.runda[i] || 0, nr: T.nr[i] || 0, storlek: T.pl.rundor[T.runda[i] || 0] || 0, rundor: T.R });
+    for (let i = 0; i < T.n; i++) {
+      const o = T.off[i];
+      if (gatt < o) return om('mellan', i, Math.ceil((o - gatt) / 1000));
+      if (gatt < o + T.t.svar) return om('fraga', i, Math.ceil((o + T.t.svar - gatt) / 1000));
+      if (gatt < o + T.varv) return om('svar', i, 0);
+    }
+    const slut = om('slut', T.n - 1, 0);
+    if (auto(w) && nyttQuiz(w, start)) slut.kvar = Math.max(0, Math.ceil((T.total + SLUT_MS - gatt) / 1000));
+    return slut;
   }
+  // Ett nytt quiz kommer bara om någon svarade i det här.
+  const nagonSvarade = s => Object.values(s.svar || {}).some(x => x && Object.keys(x).length);
+  const nyttQuiz = (w, start) => { const s = lage(w); return s.start === start && nagonSvarade(s); };
   // Vad en chattrad betyder: { start } (moderatorns !quiz), { nasta } / { losning } (värd och moderatorer, samma
   // ord som Ordjakten), { svar: 0..2 } eller null.
   function tolka(e) {
@@ -154,13 +215,14 @@
     const id = String(w.id);
     let s = LAGE.get(id);
     if (!s) {
-      s = { start: 0, svar: {}, namn: {}, fragor: null, lastStart: 0, skift: 0, hoppade: [] };
+      s = { start: 0, svar: {}, namn: {}, fragor: null, rundor: null, svarare: false, lastStart: 0, skift: 0, hoppade: [] };
       try {
         const sp = JSON.parse(localStorage.getItem(LAGRING + id) || 'null');
         if (sp && Number.isFinite(sp.start)) {
           s.start = sp.start; s.svar = sp.svar || {}; s.namn = sp.namn || {};
           s.fragor = Array.isArray(sp.fragor) && sp.fragor.length && sp.fragor.every(giltigFraga) ? sp.fragor : null;
           s.lastStart = s.fragor && Number.isFinite(sp.lastStart) ? sp.lastStart : 0;
+          s.rundor = Array.isArray(sp.rundor) ? sp.rundor : null; s.svarare = !!sp.svarare;
           s.skift = Number.isFinite(sp.skift) && sp.skift > 0 ? sp.skift : 0;
           s.hoppade = Array.isArray(sp.hoppade) ? sp.hoppade.filter(i => Number.isInteger(i) && i >= 0) : [];
         }
@@ -170,35 +232,59 @@
     return s;
   }
   function spara(w) { const s = LAGE.get(String(w.id)); if (!s) return; try { localStorage.setItem(LAGRING + w.id, JSON.stringify(s)); } catch (_) {} }
-  // Poängen: frågor som är rättade (fas svar/slut efter dem), rätt svar ger qzPoang. En fråga som hoppades över med
-  // !nästa innan den rättades ger inga poäng till någon.
-  function poang(w, nu) {
-    const s = lage(w), f = fas(w, s.start, nu), lista = omgang(w, s.start), p = klamp(w.qzPoang, 1, 1000, 100), ut = {};
-    for (let i = 0; i < lista.length; i++) {
+  // Poängen: frågor som är rättade (fas svar/slut efter dem), rätt svar ger qzPoang — i finalen dubbelt. En fråga som
+  // hoppades över med !nästa innan den rättades ger inga poäng till någon. Med `tom` räknas bara frågorna före den
+  // (för pilarna: ställningen före den senaste rättningen).
+  function poang(w, nu, tom) {
+    const s = lage(w), f = fas(w, s.start, nu), T = tidslinje(w, s.start), lista = T.pl.fragor, p = klamp(w.qzPoang, 1, 1000, 100), ut = {};
+    for (let i = 0; i < lista.length && (tom == null || i < tom); i++) {
       const rattad = f.fas === 'slut' || i < f.i || (i === f.i && f.fas === 'svar');
       if (!rattad) break;
       if (s.hoppade.includes(i)) continue;
-      const alt = alternativ(lista[i], s.start), rattK = alt.findIndex(a => a.ratt);
-      for (const [uid, k] of Object.entries(s.svar[i] || {})) if (k === rattK) ut[uid] = (ut[uid] || 0) + p;
+      const alt = alternativ(lista[i], s.start), rattK = alt.findIndex(a => a.ratt), varde = p * (arFinal(T, i) ? FINAL_GANGER : 1);
+      for (const [uid, k] of Object.entries(s.svar[i] || {})) if (k === rattK) ut[uid] = (ut[uid] || 0) + varde;
     }
     return Object.entries(ut).map(([uid, p]) => ({ uid, namn: s.namn[uid] || 'Tittare', p })).sort((a, b) => b.p - a.p || a.namn.localeCompare(b.namn, 'sv'));
   }
+  // Topp n med rörelse sedan förra rättningen: upp (klättrat eller ny på listan), ner eller lika.
+  function topp(w, nu, n) {
+    const s = lage(w), f = fas(w, s.start, nu), nu_ = poang(w, nu).slice(0, n);
+    if (f.fas !== 'svar') return nu_.map(x => Object.assign({ rorelse: 0 }, x));
+    const fore = poang(w, nu, f.i).map(x => x.uid);
+    return nu_.map((x, plats) => { const var_ = fore.indexOf(x.uid); return Object.assign({ rorelse: var_ < 0 || var_ > plats ? 1 : var_ < plats ? -1 : 0 }, x); });
+  }
   // En omgång utan frågor startar aldrig: den skulle bara visa ett tomt quiz i OBS. Returnerar om den startade.
-  function starta(w, at) {
+  // levande: rita bara quizets egna noder (klockan och chatten startar nästa quiz; de får aldrig riva layouten).
+  function starta(w, at, levande) {
     const start = Number(at) || Date.now(), lista = fragor(w, start);
     if (!lista.length) return false;
-    const s = lage(w); s.start = start; s.svar = {}; s.namn = {}; s.fragor = lista.map(f => [f[0], f[1], f[2].slice(), f[3], f[4]]); s.lastStart = start; s.skift = 0; s.hoppade = []; spara(w); ritaOm();
+    const pl = plan(w, start), s = lage(w);
+    s.start = start; s.svar = {}; s.namn = {}; s.fragor = lista.map(f => [f[0], f[1], f[2].slice(), f[3], f[4]]); s.rundor = pl.rundor.slice(); s.svarare = pl.svarare;
+    s.lastStart = start; s.skift = 0; s.hoppade = []; spara(w); if (levande) ritaLevande(); else ritaOm();
     return true;
   }
-  function nollstall(w) { const s = lage(w); s.start = 0; s.svar = {}; s.namn = {}; s.fragor = null; s.lastStart = 0; s.skift = 0; s.hoppade = []; spara(w); ritaOm(); }
+  function nollstall(w) { const s = lage(w); s.start = 0; s.svar = {}; s.namn = {}; s.fragor = null; s.rundor = null; s.svarare = false; s.lastStart = 0; s.skift = 0; s.hoppade = []; spara(w); ritaOm(); }
+  // NYTT QUIZ AV SIG SJÄLVT: när slutställningen har stått i SLUT_MS startar nästa quiz, på en tid som räknas ur
+  // förra starten och hoppen — samma i varje OBS-källa, oavsett när den här koden råkar köras. Anropas av klockan och
+  // före varje chattrad. Returnerar om ett nytt quiz startade.
+  function fortsatt(w, nu) {
+    const s = lage(w);
+    if (!s.start || !auto(w) || !nagonSvarade(s)) return false;
+    const ny = s.start - (s.skift || 0) + tidslinje(w, s.start).total + SLUT_MS;
+    return nu >= ny ? starta(w, ny, true) : false;
+  }
   // !nästa: under frågan eller rättningen → nästa fråga direkt (efter sista: slutställningen). En fråga som hoppas
   // över innan den rättats hamnar i s.hoppade och ger inga poäng; en rättad fråga behåller sin rättning.
   // !lösning: under frågan → rättningen direkt (svaren som kommit in rättas, inga fler tas emot). Annars ingenting.
   // Hoppet räknas ur kommandots `at`, aldrig ur Date.now(), och läggs i s.skift — se fas().
   function hoppa(w, nasta, at) {
     const s = lage(w), f = fas(w, s.start, at);
-    if (f.fas !== 'fraga' && !(nasta && f.fas === 'svar')) return null;
-    const t = tider(w), gatt = at - s.start + (s.skift || 0), mal = nasta ? (f.i + 1) * (t.svar + t.paus) : f.i * (t.svar + t.paus) + t.svar;
+    if (f.fas !== 'fraga' && !(nasta && (f.fas === 'svar' || f.fas === 'mellan'))) return null;
+    const T = tidslinje(w, s.start), gatt = at - s.start + (s.skift || 0);
+    // !nästa: från mellanställningen till rundans första fråga; annars till nästa fråga — eller, om den börjar en ny
+    // runda, till mellanställningen före den (ett !nästa till hoppar över den också).
+    const nastaMal = () => f.fas === 'mellan' ? T.off[f.i] : f.i + 1 < T.n ? (T.runda[f.i + 1] !== T.runda[f.i] ? T.off[f.i + 1] - MELLAN_MS : T.off[f.i + 1]) : T.total;
+    const mal = nasta ? nastaMal() : T.off[f.i] + T.t.svar;
     if (nasta && f.fas === 'fraga' && !s.hoppade.includes(f.i)) s.hoppade.push(f.i);
     s.skift = (s.skift || 0) + Math.max(0, mal - gatt);
     spara(w);
@@ -208,7 +294,8 @@
   function hantera(w, e, nu) {
     const t = tolka(e), at = Number(e && e.at) || nu || Date.now();
     if (!t) return null;
-    if (t.start) { const f = fas(w, lage(w).start, at); if (f.fas === 'fraga' || f.fas === 'svar') return null; return starta(w, at) ? 'start' : null; }
+    fortsatt(w, at);
+    if (t.start) { const f = fas(w, lage(w).start, at); if (f.fas === 'fraga' || f.fas === 'svar' || f.fas === 'mellan') return null; return starta(w, at) ? 'start' : null; }
     if (t.nasta || t.losning) return hoppa(w, !!t.nasta, at);
     const s = lage(w), f = fas(w, s.start, at);
     if (f.fas !== 'fraga') return null;
@@ -254,28 +341,43 @@
   wh = function (w) {
     if (!w || w.type !== TYP) return oldWh(w);
     const s = lage(w), nu = Date.now(), lista = STILLA ? fragor(w, 0) : omgang(w, s.start);
-    let f = STILLA ? { fas: 'fraga', i: 0, kvar: tider(w).svar / 1000 } : fas(w, s.start, nu);
+    const T = STILLA ? tidslinje(w, 0) : tidslinje(w, s.start);
+    let f = STILLA ? { fas: 'fraga', i: 0, kvar: tider(w).svar / 1000, runda: 0, nr: 0, storlek: T.pl.rundor[0] || 0, rundor: T.R } : fas(w, s.start, nu);
     // I OBS syns quizet bara under en omgång med frågor. "Inga frågor ännu" är en studiotext och får aldrig nå OBS.
-    const visa = OVERLAY && !lista.length ? null : f.fas === 'vila' ? (OVERLAY ? null : { fas: 'vila', i: 0 }) : f;
+    const visa = OVERLAY && !lista.length ? null : f.fas === 'vila' ? (OVERLAY ? null : { fas: 'vila', i: 0, runda: 0, nr: 0, storlek: T.pl.rundor[0] || lista.length, rundor: T.R }) : f;
     const valt = !OVERLAY && typeof selected !== 'undefined' && selected === w.id;
     const skala = klamp(w.widgetScale, 0.1, 5, 1) * (klamp(w.width, 180, 900, 300) / 300);
+    const final = visa && visa.rundor > 1 && visa.runda === visa.rundor - 1;
+    // Topplistan: platsen, namnet, poängen och (under rättningen) en pil för den som klättrat eller tappat.
+    const pil = r => r > 0 ? '<i class="qz-upp">▲</i>' : r < 0 ? '<i class="qz-ner">▼</i>' : '<i></i>';
+    const listan = (rader, pilar) => `<ol class="qz-topp${pilar ? ' qz-pilar' : ''}">${rader.map((t, k) => `<li><em>${k + 1}</em><span>${esc(t.namn)}</span>${pilar ? pil(t.rorelse) : ''}<b>${t.p}</b></li>`).join('')}</ol>`;
     const kropp = (() => {
       if (!visa) return '';
       if (!lista.length) return '<div class="qz-fraga">Inga frågor ännu</div><div class="qz-tips">Välj ett paket eller skriv egna frågor i panelen.</div>';
       if (visa.fas === 'slut') {
-        const topp = poang(w, nu).slice(0, 3);
-        return `<div class="qz-fraga">Slutställning</div>` + (topp.length ? `<ol class="qz-topp">${topp.map(t => `<li><span>${esc(t.namn)}</span><b>${t.p}</b></li>`).join('')}</ol>` : '<div class="qz-tips">Ingen svarade rätt den här gången.</div>');
+        const tio = poang(w, nu).slice(0, 5);
+        return `<div class="qz-fraga">Slutställning</div>` + (tio.length ? listan(tio, false) : '<div class="qz-tips">Ingen svarade rätt den här gången.</div>')
+          + (visa.kvar > 0 ? `<div class="qz-tips">Nytt quiz om ${visa.kvar} s</div>` : '');
+      }
+      if (visa.fas === 'mellan') {
+        const tio = poang(w, nu).slice(0, 5), nasta = visa.runda === visa.rundor - 1;
+        return `<div class="qz-fraga">Efter runda ${visa.runda}</div>` + (tio.length ? listan(tio, false) : '<div class="qz-tips">Ingen har poäng ännu – alla kan fortfarande vinna.</div>')
+          + `<div class="qz-tips qz-nasta">${nasta ? 'Finalen: dubbla poäng på varje fråga' : 'Runda ' + (visa.runda + 1) + (last(w, s.start) && last(w, s.start).svarare ? ': svårare frågor' : '')}</div>`;
       }
       const fr = lista[Math.max(0, visa.i)], alt = alternativ(fr, s.start || 0), rattad = visa.fas === 'svar';
       const antal = Object.keys(s.svar[visa.i] || {}).length;
       return `<div class="qz-fraga">${esc(fr[1])}</div><div class="qz-alt">${alt.map((a, k) => `<div class="qz-rad${rattad ? (a.ratt ? ' qz-ratt' : ' qz-fel') : ''}"><b>${BOKSTAVER[k]}</b><span>${esc(a.text)}</span></div>`).join('')}</div>`
-        + `<div class="qz-tips">${visa.fas === 'vila' ? 'En moderator skriver !quiz i chatten för att starta' : rattad ? 'Rätt svar: ' + BOKSTAVER[alt.findIndex(a => a.ratt)] : 'Skriv A, B eller C · ett svar per person'}${visa.fas !== 'vila' ? ' · ' + antal + ' svar' : ''}</div>`;
+        + `<div class="qz-tips">${visa.fas === 'vila' ? 'En moderator skriver !quiz i chatten för att starta' : rattad ? 'Rätt svar: ' + BOKSTAVER[alt.findIndex(a => a.ratt)] : 'Skriv A, B eller C · ' + (final ? 'dubbla poäng' : 'ett svar per person')}${visa.fas !== 'vila' ? ' · ' + antal + ' svar' : ''}</div>`
+        + (rattad ? (tre => tre.length ? listan(tre, true) : '')(topp(w, nu, 3)) : '');
     })();
-    const topp = visa && visa.fas !== 'slut' && visa.fas !== 'vila' ? poang(w, nu).slice(0, 1) : [];
-    return `<div class="widget vyra-quiz qz-${design(w)}${visa ? '' : ' qz-dold'}${valt ? ' selected' : ''}" data-id="${esc(w.id)}" style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;zoom:${skala.toFixed(3)};z-index:${Number(w.layer) || 1}">`
-      + `<div class="qz-kort"><div class="qz-topprad"><span>${visa && visa.fas !== 'slut' && visa.fas !== 'vila' ? 'FRÅGA ' + (visa.i + 1) + ' / ' + lista.length : esc(String(w.qzRubrik == null ? 'QUIZ' : w.qzRubrik).slice(0, 24) || 'QUIZ')}</span>`
-      + `<span class="qz-klocka">${visa && visa.fas === 'fraga' ? visa.kvar + ' s' : visa && visa.fas === 'svar' ? 'RÄTTNING' : visa && visa.fas === 'slut' ? 'KLART' : 'SVARA I CHATTEN'}</span></div>`
-      + kropp + (topp.length ? `<div class="qz-ledare">Leder: ${esc(topp[0].namn)} · ${topp[0].p}</div>` : '') + `</div>`
+    const ledare = visa && visa.fas === 'fraga' ? poang(w, nu).slice(0, 1) : [];
+    const rubrik = !visa || visa.fas === 'slut' || visa.fas === 'vila' || visa.fas === 'mellan' ? esc(String(w.qzRubrik == null ? 'QUIZ' : w.qzRubrik).slice(0, 24) || 'QUIZ')
+      : visa.rundor > 1 ? (final ? 'FINAL' : 'RUNDA ' + (visa.runda + 1)) + ' · FRÅGA ' + (visa.nr + 1) + ' / ' + visa.storlek : 'FRÅGA ' + (visa.i + 1) + ' / ' + lista.length;
+    const klocka = !visa ? '' : visa.fas === 'fraga' ? visa.kvar + ' s' : visa.fas === 'svar' ? 'RÄTTNING' : visa.fas === 'mellan' ? (visa.runda === visa.rundor - 1 ? 'FINAL OM ' : 'RUNDA ' + (visa.runda + 1) + ' OM ') + visa.kvar + ' S'
+      : visa.fas === 'slut' ? (visa.kvar > 0 ? 'NYTT OM ' + visa.kvar + ' S' : 'KLART') : 'SVARA I CHATTEN';
+    return `<div class="widget vyra-quiz qz-${design(w)}${visa ? '' : ' qz-dold'}${final && visa.fas !== 'slut' ? ' qz-final' : ''}${valt ? ' selected' : ''}" data-id="${esc(w.id)}" style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;zoom:${skala.toFixed(3)};z-index:${Number(w.layer) || 1}">`
+      + `<div class="qz-kort"><div class="qz-topprad"><span>${rubrik}</span><span class="qz-klocka">${klocka}</span></div>`
+      + kropp + (ledare.length ? `<div class="qz-ledare">Leder: ${esc(ledare[0].namn)} · ${ledare[0].p}</div>` : '') + `</div>`
       + (valt ? '<span class="resize-handle">↘</span>' : '') + '</div>';
   };
   // Klockan: rita om varje sekund medan en omgång pågår (bara då).
@@ -283,9 +385,11 @@
   setInterval(() => {
     if (STILLA) return;
     const nu = Date.now();
+    let ny = false;
+    for (const w of widgetar()) if (!w.hidden) { try { ny = fortsatt(w, nu) || ny; } catch (_) {} }
     const aktiv = widgetar().filter(w => !w.hidden && lage(w).start && fas(w, lage(w).start, nu).fas !== 'vila');
     const nyckel = aktiv.map(w => { const f = fas(w, lage(w).start, nu); return w.id + f.fas + f.i + f.kvar; }).join('|');
-    if (nyckel !== senastFas) { senastFas = nyckel; if (aktiv.length) ritaLevande(); }
+    if (nyckel !== senastFas || ny) { senastFas = nyckel; if (aktiv.length) ritaLevande(); }
   }, 500);
 
   // ---------- chatten ----------
@@ -309,7 +413,9 @@
     return `<div class="qz-hoppade"><small>${rubrik}</small>${rader ? '<ul>' + rader + '</ul>' : ''}</div>`;
   }
   const EXEMPEL = ['Vilken färg har himlen? | Grön | Blå | Röd | B', 'Hur många ben har en spindel? | 6 | 8 | 10 | B'];
-  const pagar = w => { const s = lage(w), f = fas(w, s.start, Date.now()); return f.fas === 'fraga' || f.fas === 'svar'; };
+  const pagar = w => { const s = lage(w), f = fas(w, s.start, Date.now()); return f.fas === 'fraga' || f.fas === 'svar' || f.fas === 'mellan'; };
+  // Hur lång en omgång blir med inställningarna, i hela minuter (för panelen).
+  const minuter = w => Math.max(1, Math.round(tidslinje(w, 0).total / 60000));
   const oldProps = props;
   props = function () {
     const w = typeof liveWidget === 'function' ? liveWidget(selected) : null;
@@ -319,14 +425,20 @@
     return `<h3>QUIZ</h3><div class="template-badge">CHATTEN SVARAR A, B ELLER C · LIVE</div><div hidden><input id="pt" value="Quiz"><input id="pv" value=""></div>`
       // Panelramen (vyra-paket-panel.js) flyttar blocken och raderna till sina sektioner med id:t; .pk-under syns bara i ramen.
       + `<div class="property-group"><h4>FRÅGORNA</h4><div id="qzBlockFragor"><label>Paket<select id="qzPaket">${Object.entries(PAKET).map(([k, p]) => `<option value="${k}"${k === paket ? ' selected' : ''}>${esc(p.namn)} · ${p.fragor.length} frågor</option>`).join('')}<option value="egna"${paket === 'egna' ? ' selected' : ''}>Egna frågor</option></select></label>`
-      + (paket !== 'egna' ? `<label>Frågor per omgång<input id="qzAntal" type="number" min="1" max="50" value="${klamp(w.qzAntal, 1, 50, Math.min(PAKET[paket].fragor.length, STANDARD_ANTAL))}"></label><small>Varje omgång får en egen blandning av paketet, så tittarna ser inte samma frågor i samma ordning varje gång.</small>` : '')
+      + (paket !== 'egna' && antalRundor(w) === 1 ? `<label>Frågor per omgång<input id="qzAntal" type="number" min="1" max="50" value="${klamp(w.qzAntal, 1, 50, Math.min(PAKET[paket].fragor.length, STANDARD_ANTAL))}"></label>` : '')
+      + (paket !== 'egna' ? `<small>Varje omgång får en egen blandning av paketet, så tittarna ser inte samma frågor i samma ordning varje gång.${antalRundor(w) > 1 && PAKET[paket + 'svar'] ? ' Runda 1 börjar med paketets frågor, och runda 2 och finalen tar frågor ur ' + esc(PAKET[paket + 'svar'].namn) + '.' : ''}</small>` : '')
       + `<div class="qz-format"><small>En fråga per rad: <b>Fråga | svar A | svar B | svar C | rätt bokstav</b></small>`
       + EXEMPEL.map(x => `<code>${esc(x)}</code>`).join('')
       + `<small>Tre olika svar, rätt bokstav är A, B eller C, frågan högst ${EGNA_FRAGA_MAX} tecken och varje svar högst ${EGNA_SVAR_MAX} (längre text kortas av), högst ${EGNA_MAX} frågor. Välj paketet "Egna frågor" för att använda dem — de blandas inte med paketens frågor.</small></div>`
       + `<label>Egna frågor<textarea id="qzEgna" rows="4">${esc(w.qzEgna || '')}</textarea></label>`
       + hoppade(granskat)
       + `<small>${lista.length} frågor i omgången.${paket === 'egna' && lista.length > 1 ? ' De blandas i en ny ordning varje omgång.' : ''}${pagar(w) ? ' En omgång pågår — ändringar gäller från nästa omgång.' : ''}${paket !== 'egna' ? ' Källor finns för frågorna i paketen.' : ''}${INNEHALLSVERSION ? '' : ' Innehållsfilen saknas — bara startpaketen finns.'}</small></div></div>`
-      + `<div class="property-group"><h4>OMGÅNGEN</h4><div id="qzBlockOmgang"><small class="pk-under">Omgången</small><label>Svarstid per fråga (sekunder)<input id="qzTid" type="number" min="10" max="60" value="${tider(w).svar / 1000}"></label>`
+      + `<div class="property-group"><h4>OMGÅNGEN</h4><div id="qzBlockOmgang"><small class="pk-under">Omgången</small>`
+      + `<label>Rundor<select id="qzRundor"><option value="3"${antalRundor(w) === 3 ? ' selected' : ''}>3 rundor – finalen ger dubbla poäng</option><option value="1"${antalRundor(w) === 1 ? ' selected' : ''}>1 runda</option></select></label>`
+      + (antalRundor(w) === 3 ? `<label>Frågor per runda<input id="qzPerRunda" type="number" min="2" max="10" value="${perRunda(w)}"></label>` : '')
+      + `<label><input id="qzAuto" type="checkbox"${auto(w) ? ' checked' : ''}> Nytt quiz av sig självt</label>`
+      + `<small>${antalRundor(w) === 3 ? 'Mellan rundorna visas topp 5 i 10 sekunder. ' : ''}Under rättningen visas topp 3, med en pil för den som klättrat eller tappat. Påslaget startar nästa quiz 15 sekunder efter slutställningen, om någon svarade i det förra. En omgång tar ungefär ${minuter(w)} ${minuter(w) === 1 ? 'minut' : 'minuter'}.</small>`
+      + `<label>Svarstid per fråga (sekunder)<input id="qzTid" type="number" min="10" max="60" value="${tider(w).svar / 1000}"></label>`
       + `<label>Paus efter rättningen (sekunder)<input id="qzPaus" type="number" min="3" max="30" value="${tider(w).paus / 1000}"></label>`
       + `<label>Poäng för rätt svar<input id="qzPoang" type="number" min="1" max="1000" value="${klamp(w.qzPoang, 1, 1000, 100)}"></label>`
       + `<small>En moderator startar med !quiz i chatten. Under omgången kan du och dina moderatorer skriva !nästa för att hoppa till nästa fråga (en fråga som hoppas över innan rättningen ger inga poäng) och !lösning för att visa rätt svar direkt. Alla som svarar A, B eller C är med — ingen gåva krävs, inga priser. Ett svar per person och fråga; det första räknas.</small></div></div>`
@@ -372,6 +484,9 @@
     if ((el = q('#qzPaket'))) el.onchange = e => satt('qzPaket', e.target.value === 'egna' || PAKET[e.target.value] ? e.target.value : 'allman');
     if ((el = q('#qzAntal'))) el.onchange = e => satt('qzAntal', klamp(Math.round(+e.target.value), 1, 50, STANDARD_ANTAL));
     if ((el = q('#qzEgna'))) el.onchange = e => satt('qzEgna', String(e.target.value || '').slice(0, 10000));
+    if ((el = q('#qzRundor'))) el.onchange = e => satt('qzRundor', Number(e.target.value) === 1 ? 1 : 3);
+    if ((el = q('#qzPerRunda'))) el.onchange = e => satt('qzPerRunda', klamp(Math.round(+e.target.value), 2, 10, STANDARD_PER_RUNDA));
+    if ((el = q('#qzAuto'))) el.onchange = e => satt('qzAuto', !!e.target.checked);
     if ((el = q('#qzTid'))) el.onchange = e => satt('qzTid', klamp(Math.round(+e.target.value), 10, 60, 20));
     if ((el = q('#qzPaus'))) el.onchange = e => satt('qzPaus', klamp(Math.round(+e.target.value), 3, 30, 6));
     if ((el = q('#qzPoang'))) el.onchange = e => satt('qzPoang', klamp(Math.round(+e.target.value), 1, 1000, 100));
@@ -383,8 +498,8 @@
   };
 
   // Stillbild för pixelvakten: första frågan öppen, full tid kvar, inga svar.
-  function stilla() { STILLA = true; for (const w of widgetar()) { const s = lage(w); s.start = 1; s.svar = {}; s.namn = {}; s.fragor = null; s.lastStart = 0; s.skift = 0; s.hoppade = []; } ritaOm(); return document.querySelectorAll('.vyra-quiz').length; }
+  function stilla() { STILLA = true; for (const w of widgetar()) { const s = lage(w); s.start = 1; s.svar = {}; s.namn = {}; s.fragor = null; s.rundor = null; s.svarare = false; s.lastStart = 0; s.skift = 0; s.hoppade = []; } ritaOm(); return document.querySelectorAll('.vyra-quiz').length; }
 
-  window.VyraQuiz = Object.freeze({ typ: TYP, DESIGNER, PAKET, INNEHALLSVERSION, GRANSER: Object.freeze({ fraga: EGNA_FRAGA_MAX, svar: EGNA_SVAR_MAX, antal: EGNA_MAX }), egnaFragor, granskaEgna, fragor, omgang, alternativ, fas, tolka, hantera, poang, lage, starta, nollstall, stilla, _lage: LAGE });
+  window.VyraQuiz = Object.freeze({ typ: TYP, DESIGNER, PAKET, INNEHALLSVERSION, GRANSER: Object.freeze({ fraga: EGNA_FRAGA_MAX, svar: EGNA_SVAR_MAX, antal: EGNA_MAX }), egnaFragor, granskaEgna, fragor, plan, omgang, tidslinje, alternativ, fas, tolka, hantera, poang, topp, fortsatt, lage, starta, nollstall, stilla, MELLAN_MS, SLUT_MS, FINAL_GANGER, _lage: LAGE });
   ritaOm();
 })();

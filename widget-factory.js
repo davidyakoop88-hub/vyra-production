@@ -454,7 +454,7 @@
     // Quiz (quiz.js, David 2026-11-07): chatten svarar A, B eller C. Gratis anmälan, inga priser.
     'quiz': v => ({
       type: 'templateQuiz', x: 66, y: 110, width: 300, title: 'Quiz · ' + v.label,
-      qzDesign: v.design, qzRubrik: 'QUIZ', qzPaket: 'allman', qzEgna: '', qzTid: 20, qzPaus: 6, qzPoang: 100
+      qzDesign: v.design, qzRubrik: 'QUIZ', qzPaket: 'allman', qzEgna: '', qzTid: 20, qzPaus: 6, qzPoang: 100, qzRundor: 3, qzPerRunda: 5, qzAuto: true
     }),
     'ordjakten': () => ({
       type: 'templateWordHunt', x: 66, y: 120, width: 300, title: 'Ordjakten',
@@ -485,7 +485,7 @@
     'ringkung': () => ({
       type: 'templateBoxingRing', x: 36, y: 92, width: 360, title: 'Ringkungen',
       rkRubrik: 'RINGKUNGEN', rkLage: 'en', rkLangd: 30, rkAuto: true, rkLikes: true, rkGavor: true,
-      rkGrans1: 5, rkGrans2: 99, rkGrans3: 300, rkGrans4: 1000
+      rkGrans1: 5, rkGrans2: 99, rkGrans3: 300, rkGrans4: 1000, rkRonder: 3, rkRevansch: true, rkPublik: true
     }),
     'energi': v => ({
       type: 'templateEnergyBar', x: 81, y: 60, width: 270, title: 'Energimätare · ' + v.label,
