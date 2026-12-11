@@ -52,6 +52,10 @@
     'Hjärtan, gåvor, delningar och följare fyller på': 'Likes, gifts, shares and follows fill it up',
     'Energimätare · Vital': 'Energy meter · Vital', 'Energimätare · Arcade': 'Energy meter · Arcade',
     'Energimätare · Minimal': 'Energy meter · Minimal',
+    // Energimätarens nivåer (2026-12-11). Tittarnamn i "mest energi" står kvar som de är.
+    'Energin är slut': 'The energy is gone', 'Inga händelser fyller på': 'Nothing fills it up',
+    'Fyll på innan energin tar slut': 'Fill it up before the energy runs out',
+    'Bossnivå – fyll den för att besegra bossen': 'Boss level – fill it to beat the boss',
 
     // ---- Alerts och nivåer ----
     'NY FÖLJARE': 'NEW FOLLOWER', 'Ny följare': 'New follower',
@@ -198,6 +202,22 @@
     [/^(\d+) dragare$/, (_, n) => n + (n === '1' ? ' puller' : ' pullers')],
     [/^(\d+)% KLART$/, '$1% DONE'],
     [/^FANNIVÅ (\d+)$/, 'FAN LEVEL $1'],
+    // Energimätaren (2026-12-11).
+    [/^NIVÅ (\d+)$/, 'LEVEL $1'],
+    [/^Fyll på – annars faller nivå (\d+)$/, 'Fill it up – or level $1 falls'],
+    [/^Full mätare tar er till nivå (\d+)$/, 'A full meter takes you to level $1'],
+    [/^Mest energi på nivån: (.+)$/, 'Most energy this level: $1'],
+    [/^Kvällens rekord: nivå (\d+)$/, "Tonight's record: level $1"],
+    [/^Energin tog slut – tillbaka till nivå (\d+)$/, 'Out of energy – back to level $1'],
+    [/^Nivå (\d+)!( · mest energi: (.+))?$/, (_, n, m, vem) => 'Level ' + n + '!' + (m ? ' · most energy: ' + vem : '')],
+    [/^Bossen besegrad! Nivå (\d+)( · mest energi: (.+))?$/, (_, n, m, vem) => 'Boss beaten! Level ' + n + (m ? ' · most energy: ' + vem : '')],
+    // Vad som fyller mätaren: "Hjärtan, gåvor och chatt fyller på" i alla kombinationer.
+    [/^((?:Hjärtan|Gåvor|Delningar|Följare|Chatt)(?:(?:, | och )(?:hjärtan|gåvor|delningar|följare|chatt))*) fyller på$/, (_, l) => {
+      const ord = { 'hjärtan': 'likes', 'gåvor': 'gifts', delningar: 'shares', 'följare': 'follows', chatt: 'chat' };
+      const d = l.split(/, | och /).map(x => ord[x.toLowerCase()]);
+      const t = d.length < 2 ? d[0] : d.slice(0, -1).join(', ') + ' and ' + d[d.length - 1];
+      return t.charAt(0).toUpperCase() + t.slice(1) + ' fill it up';
+    }],
     [/^Fannivå (\d+)$/, 'Fan level $1'],
     [/^GÅVONIVÅ (\d+)$/, 'GIFTER LEVEL $1'],
     [/^ROND • (\d+)$/, 'ROUND • $1'],
