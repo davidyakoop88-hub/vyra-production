@@ -123,7 +123,10 @@
 
     // ---- Spel: ordjakt och quiz ----
     'ORDJAKTEN': 'WORD HUNT', 'Ordna bokstäverna': 'Unscramble the letters',
-    'En frukt · 5 bokstäver': 'A fruit · 5 letters', 'Skriv hela ordet i chatten': 'Type the whole word in chat',
+    'Skriv hela ordet i chatten': 'Type the whole word in chat',
+    'Matchen är slut': 'The match is over', 'Ingen löste ett ord den här matchen': 'Nobody solved a word this match',
+    'Ingen löste det · inga poäng': 'Nobody solved it · no points', 'Hoppade över ordet': 'Skipped the word',
+    'Ordet var': 'The word was',
     'SVARA I CHATTEN': 'ANSWER IN CHAT',
     'Vilken planet kallas den röda planeten?': 'Which planet is called the red planet?',
     'En moderator skriver !quiz i chatten för att starta': 'A moderator types !quiz in chat to start',
@@ -206,6 +209,19 @@
     [/^Önskad av (.+)$/, 'Requested by $1'],
     [/^· delas av (\d+)$/, '· split between $1'],
     [/^Matchen börjar när (\d+) till står i kön$/, (_, n) => 'The match starts when ' + n + ' more ' + (n === '1' ? 'joins' : 'join') + ' the queue'],
+    // Ordjakten. Orden och ledtrådarna är svenska spelinnehåll (spelinnehall.js: "inbyggda svenska ord") och står
+    // kvar — svaret är ett svenskt ord, så en engelsk ledtråd hade pekat fel. Bara ramen runt dem översätts.
+    [/^(.+) · (\d+) bokstäver$/, '$1 · $2 letters'],
+    [/^(\d+) bokstäver$/, '$1 letters'],
+    [/^ORD (\d+) \/ (\d+)$/, 'WORD $1 / $2'],
+    [/^MATCH (\d+) · KLAR$/, 'MATCH $1 · DONE'],
+    [/^(.+) vann matchen!$/, '$1 won the match!'],
+    [/^Ny match om (\d+) s · alla börjar från noll$/, 'New match in $1 s · everyone starts from zero'],
+    [/^Lösning: (.+) · inga poäng$/, 'Solution: $1 · no points'],
+    [/^(.+) löste ordet! \+(\d+)(?: · (\d+) i rad)?$/, (_, namn, p, n) => namn + ' solved the word! +' + p + (n ? ' · ' + n + ' in a row' : '')],
+    [/^(\d+) poäng · ny bokstav om (\d+) s$/, '$1 points · new letter in $2 s'],
+    [/^(\d+) poäng · ordet visas om (\d+) s$/, '$1 points · the word is shown in $2 s'],
+    [/^(\d+) i rad$/, '$1 in a row'],
   ];
 
   window.VyraSprakWidgetEn = { text, monster };
