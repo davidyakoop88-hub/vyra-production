@@ -330,11 +330,14 @@ test('faserna följer tidsstämplarna: anmälan, runda, avgjort, vinnare, paus, 
     const t1 = D.lage(w).t1;
     assert.equal(D.fas(w, t1 - 1).fas, 'anmalan');
     assert.equal(D.fas(w, t1 + 1000).fas, 'runda');
-    assert.equal(D.fas(w, t1 + 20000).fas, 'avgjort', 'ingen drog: tiden tar slut efter 20 s');
-    assert.equal(D.fas(w, t1 + 20000).k.vinnare, 0);
-    assert.equal(D.fas(w, t1 + 20000 + D.AVGJORT_MS).fas, 'vinnare');
-    assert.equal(D.fas(w, t1 + 20000 + D.AVGJORT_MS + D.VINNARE_MS).fas, 'paus');
-    const nasta = t1 + 20000 + D.AVGJORT_MS + D.VINNARE_MS + 5000;
+    // Rundan har ingen tid (David 2026-12-11). Drar ingen slutar den efter två minuters tystnad.
+    const TYST = M.TYST_STEG * M.STEG_MS;
+    assert.equal(D.fas(w, t1 + TYST - 1000).fas, 'runda', 'ingen klocka: rundan pågår efter en minut, och efter två');
+    assert.equal(D.fas(w, t1 + TYST + 20).fas, 'avgjort', 'två minuter utan ett drag avslutar rundan');
+    assert.equal(D.fas(w, t1 + TYST + 20).k.vinnare, 0); assert.equal(D.fas(w, t1 + TYST + 20).k.satt, 'tyst');
+    assert.equal(D.fas(w, t1 + TYST + 20 + D.AVGJORT_MS).fas, 'vinnare');
+    assert.equal(D.fas(w, t1 + TYST + 20 + D.AVGJORT_MS + D.VINNARE_MS).fas, 'paus');
+    const nasta = t1 + TYST + 20 + D.AVGJORT_MS + D.VINNARE_MS + 5000;
     assert.equal(D.fas(w, nasta + 10).fas, 'anmalan', 'efter pausen öppnar nästa anmälan av sig själv');
     assert.equal(D.lage(w).senaste.vinnare, 0, 'förra rundan sparades');
     assert.equal(D.fas(w, nasta + 11000).fas, 'vila', 'en anmälan utan anmälda blir vila');
@@ -356,7 +359,8 @@ test('två OBS-källor med samma ström visar samma runda, även när den ena f�
     // drag hamnar på ett steg som B redan räknat — B måste spola tillbaka.
     for (const e of strom) a.window.VyraDragkamp.hantera(wa, e, e.at);
     for (const e of strom) { b.window.VyraDragkamp.fas(wb, e.at + 4000); b.window.VyraDragkamp.hantera(wb, e, e.at + 4000); }
-    const slut = t1 + 30000 + 100;
+    // Rundan har ingen tid och pågår fortfarande: jämför efter den tid källa B redan räknat fram till.
+    const slut = t1 + 40000;
     const fa = a.window.VyraDragkamp.fas(wa, slut), fb = b.window.VyraDragkamp.fas(wb, slut);
     assert.ok(fa.k && fb.k);
     assert.equal(signatur(fb.k), signatur(fa.k));
@@ -465,13 +469,13 @@ test('panelen: svenska, förklarar 1/2 och !dragkamp, lagens namn och färger, o
     win.eval('var liveWidget=function(id){return state.widgets.find(function(x){return x.id===id})}');
     win.eval(`selected=${JSON.stringify(w.id)}`);
     const html = win.props();
-    for (const id of ['dkBlockHjalp', 'dkBlockLag', 'dkBlockRunda', 'dkBlockDrag', 'dkBlockTesta', 'dkRubrik', 'dkNamn1', 'dkNamn2', 'dkFarg1', 'dkFarg2', 'dkAnmalan', 'dkLangd', 'dkPaus', 'dkAuto', 'dkLikes', 'dkGavor', 'dkTesta']) assert.match(html, new RegExp('id="' + id + '"'), id + ' saknas');
+    for (const id of ['dkBlockHjalp', 'dkBlockLag', 'dkBlockRunda', 'dkBlockDrag', 'dkBlockTesta', 'dkRubrik', 'dkNamn1', 'dkNamn2', 'dkFarg1', 'dkFarg2', 'dkAnmalan', 'dkPaus', 'dkAuto', 'dkLikes', 'dkGavor', 'dkTesta']) assert.match(html, new RegExp('id="' + id + '"'), id + ' saknas');
     assert.match(html, /!dragkamp/); assert.match(html, /<b>1<\/b> för Vargarna/); assert.match(html, /aldrig ett krav/);
     assert.match(html, /type="color" value="#ff5a4e"/);
   } finally { dom.window.close(); }
 });
 
-test('förhandsbilden: en pågående runda i slutspurten med knuten i varningszonen', () => {
+test('förhandsbilden: en pågående runda när det blivit dubbelt, med knuten i varningszonen', () => {
   const dom = sida();
   try {
     const d = dom.window.VyraDragkamp.demo();
@@ -488,11 +492,12 @@ test('testrundan i studion: 22 testtittare, båda lagen drar, en gåva per lag, 
     const D = dom.window.VyraDragkamp, w = ny({ id: 'test' });
     dom.window.state.widgets.push(w);
     const s = D.lage(w);
-    s.t0 = T0; s.t1 = T0 + D.TEST_ANMALAN; s.langd = D.TEST_LANGD;
+    s.t0 = T0; s.t1 = T0 + D.TEST_ANMALAN; s.test = true;
     const manus = D.testManus(M.fro('dragkamp-test#' + T0)).sort((x, y) => x.ms - y.ms);
     assert.equal(manus.filter(x => x.e.type === 'gift').length, 2);
     for (const { ms, e } of manus) D.hantera(w, Object.assign({ at: T0 + ms }, e), T0 + ms);
-    const f = D.fas(w, T0 + D.TEST_ANMALAN + D.TEST_LANGD + 100);
+    // Manuset drar i 30 s; når ingen linjen avgör testets korta tystnad (TEST_TYST) rundan.
+    const f = D.fas(w, T0 + D.TEST_ANMALAN + 30000 + D.TEST_TYST * M.STEG_MS + 1000);
     assert.deepEqual([f.k.n[1], f.k.n[2]], [12, 10]);
     assert.ok(f.k.slut, 'testrundan tog inte slut');
     assert.ok(f.k.logg.some(h => h.t === 'g' && h.lag === 1) && f.k.logg.some(h => h.t === 'g' && h.lag === 2));
@@ -568,7 +573,7 @@ test('pausen: ett lagval öppnar nästa anmälan direkt, och förra rundans lag 
     dom.window.state.widgets.push(w);
     D.hantera(w, chatt(1, '1', T0), T0);
     D.hantera(w, chatt(2, '2', T0 + 10), T0 + 10);
-    const s = D.lage(w), slut = s.t1 + s.langd + 50;
+    const s = D.lage(w), slut = s.t1 + M.TYST_STEG * M.STEG_MS + 50;
     assert.equal(D.fas(w, slut).fas, 'avgjort');
     const paus = slut + D.AVGJORT_MS + D.VINNARE_MS + 500;
     assert.equal(D.fas(w, paus).fas, 'paus');
@@ -581,7 +586,7 @@ test('pausen: ett lagval öppnar nästa anmälan direkt, och förra rundans lag 
     dom.window.state.widgets.push(w2);
     D.hantera(w2, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
     D.hantera(w2, chatt(1, '1', T0 + 5), T0 + 5);
-    const s2 = D.lage(w2), p2 = s2.t1 + s2.langd + 50 + D.AVGJORT_MS + D.VINNARE_MS + 500;
+    const s2 = D.lage(w2), p2 = s2.t1 + M.TYST_STEG * M.STEG_MS + 50 + D.AVGJORT_MS + D.VINNARE_MS + 500;
     assert.equal(D.fas(w2, p2).fas, 'paus');
     assert.equal(D.hantera(w2, chatt(3, '1', p2), p2), null);
   } finally { dom.window.close(); }
@@ -666,13 +671,14 @@ test('matchen: ett lag som förlorar första rundan kan vända, och oavgjorda ru
     }
     assert.deepEqual(vinnare, [1, 2, 2]);
     assert.equal(D.lage(w).senaste, null, 'senaste sätts först när nästa match öppnar eller pausen löper ut');
-    // Oavgjort: ingen drar. Bäst av tre spelar då högst fem rundor och slutar oavgjort.
+    // Oavgjort: ingen drar, och varje runda slutar efter tystnaden. Bäst av tre spelar då högst fem rundor och slutar
+    // oavgjort.
     const w2 = ny({ dkAnmalan: 10, dkPaus: 5, dkLangd: 20, dkAuto: false });
     dom.window.state.widgets.push(w2);
     D.hantera(w2, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
     D.hantera(w2, chatt(1, '1', T0 + 1), T0 + 1); D.hantera(w2, chatt(2, '2', T0 + 2), T0 + 2);
     let t = T0, faser = [];
-    for (; t < T0 + 400000; t += 500) { const f = D.fas(w2, t).fas; if (faser[faser.length - 1] !== f) faser.push(f); if (f === 'vila') break; }
+    for (; t < T0 + 1200000; t += 500) { const f = D.fas(w2, t).fas; if (faser[faser.length - 1] !== f) faser.push(f); if (f === 'vila') break; }
     assert.equal(faser.filter(f => f === 'runda').length, 5);
     assert.equal(D.lage(w2).senaste.vinnare, 0); assert.equal(D.lage(w2).senaste.stallning, '0–0');
   } finally { dom.window.close(); }
@@ -770,11 +776,10 @@ test('matchens regler väljs ur ställningen: vändningschans för laget under, 
     assert.deepEqual(r(5, [1, 2]), { typ: 'vanlig' }, '1–1 i bäst av 5 är inte avgörande');
     assert.deepEqual(r(5, [1, 2, 2, 1]), { typ: 'avgorande' });
     assert.deepEqual(r(5, [1, 1]), { typ: 'vandning', lag: 2 });
-    assert.equal(D.avgorLangd(60000), 40000); assert.equal(D.avgorLangd(30000), 20000); assert.equal(D.avgorLangd(20000), 20000);
   } finally { dom.window.close(); }
 });
 
-test('matchen spelad: vändningschansen syns och vänder, den avgörande rundan är kortare, och MVP:n räknas över alla rundor', () => {
+test('matchen spelad: vändningschansen syns och vänder, den avgörande rundan blir het tidigare, och MVP:n räknas över alla rundor', () => {
   const dom = sida();
   try {
     const D = dom.window.VyraDragkamp, w = ny({ id: 'mvp', dkAnmalan: 10, dkPaus: 5, dkLangd: 30, dkAuto: false });
@@ -796,30 +801,30 @@ test('matchen spelad: vändningschansen syns och vänder, den avgörande rundan 
     t = st1 + D.STALLNING_MS;
     assert.equal(D.fas(w, t).fas, 'anmalan');
     har(rita(t), 'Blå får vändningschans');
-    assert.equal(s.langd, 30000, 'runda 2 är lika lång');
     const t2 = s.t1;
-    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 500, t2 + 15500);
-    const f = D.fas(w, t2 + 15500);
-    assert.equal(f.fas, 'runda'); assert.deepEqual(JSON.parse(JSON.stringify(f.k.regel)), { typ: 'vandning', lag: 2 });
-    har(rita(t2 + 15600), 'VÄNDNINGSCHANS – Blå drar ×1,5');
-    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 15500, t2 + 20600);
-    if (D.fas(w, t2 + 20600).fas === 'runda') har(rita(t2 + 20600), 'SLUTSPURT – Blå drar ×3, Röda ×2');
-    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 20600, t2 + 30000);
+    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 500, t2 + 30500);
+    const f = D.fas(w, t2 + 30500);
+    assert.equal(f.fas, 'runda', 'lika lag: ingen klocka avslutar rundan'); assert.deepEqual(JSON.parse(JSON.stringify(f.k.regel)), { typ: 'vandning', lag: 2 });
+    const r30 = rita(t2 + 30600);
+    har(r30, 'Blå drar ×1,3 när det blir dubbelt'); har(r30, 'till ×2');
+    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 30500, t2 + 45600);
+    assert.equal(D.fas(w, t2 + 45600).fas, 'runda');
+    har(rita(t2 + 45700), 'DUBBELT – Blå drar ×2,6, Röda ×2');
+    dra(D, w, [1, 2, 3, 4, 5, 6], t2 + 45600, t2 + 200000);
     t = t2; while (D.fas(w, t).fas === 'runda') t += 100;
     assert.equal(D.fas(w, t).k.vinnare, 2, 'lika aktiva lag: vändningschansen vänder rundan');
     const st2 = t + D.AVGJORT_MS + 500;
     har(rita(st2), 'Runda 3 avgör matchen');
-    // Runda 3: avgörande, en tredjedel kortare och med tyngre drag.
+    // Runda 3: avgörande, med tyngre drag och dubbelt redan efter 30 s.
     t = st2 + D.STALLNING_MS;
     assert.equal(D.fas(w, t).fas, 'anmalan');
-    assert.equal(s.langd, 20000, 'den avgörande rundan är kortare');
     const t3 = s.t1;
     dra(D, w, [1, 2, 3], t3 + 500, t3 + 3000);
     const f3 = D.fas(w, t3 + 3000);
-    assert.equal(f3.k.regel.typ, 'avgorande'); assert.ok(f3.kvar <= 17000, 'klockan räknar från 20 s');
+    assert.equal(f3.k.regel.typ, 'avgorande'); assert.deepEqual([...M.hettaGrans(f3.k)], [30 * HZ, 60 * HZ]);
     const r3 = rita(t3 + 3000);
     har(r3, 'AVGÖRANDE RUNDA – tyngre drag'); har(r3, 'Avgörande runda · 1–1');
-    dra(D, w, [1, 2, 3], t3 + 3000, t3 + 20000);
+    dra(D, w, [1, 2, 3], t3 + 3000, t3 + 60000);
     t = t3; while (D.fas(w, t).fas === 'runda') t += 100;
     assert.equal(D.fas(w, t).k.vinnare, 1);
     // Vinnarkortet: matchens MVP är en Röd som dragit i alla tre rundorna, och båda lagens topp 3 står där.
@@ -871,4 +876,85 @@ test('matchens MVP: lika många drag ordnas efter vem som nådde dit först, och
     assert.equal(s.runda, 2);
     assert.deepEqual([...s.mvp.values()].map(x => [x.u, x.drag]).sort(), [['id:u1', 5], ['id:u2', 5], ['id:u3', 6], ['id:u4', 6]]);
   } finally { b.window.close(); }
+});
+
+test('utan tid: hettan ×2 och ×3, vändningschansen bara medan det är dubbelt, och tystnaden avslutar rundan', () => {
+  const folk = [{ s: 0, t: 'm', u: 'a', lag: 1 }, { s: 0, t: 'm', u: 'b', lag: 2 }];
+  const k = M.skapaKorning({ fro: 3, langd: M.MAX_LANGD, utanTid: true, handelser: folk.slice(), regel: { typ: 'vandning', lag: 2 } }), bas = M.D0;
+  assert.deepEqual([...M.HETTA], [45 * HZ, 90 * HZ]); assert.deepEqual([...M.HETTA_AVGOR], [30 * HZ, 60 * HZ]);
+  assert.equal(M.TYST_STEG, 120 * HZ, 'två minuter');
+  assert.deepEqual([45 * HZ - 1, 45 * HZ, 90 * HZ - 1, 90 * HZ, 290 * HZ].map(s => M.hetta(k, s)), [1, 2, 2, 3, 3], 'ingen slutspurt som beror på en klocka');
+  assert.equal(M.dragLangd(k, 2, 'd', 45 * HZ - 1), bas, 'före det blir dubbelt: som vanligt');
+  assert.ok(Math.abs(M.dragLangd(k, 2, 'd', 45 * HZ) - 2 * 1.3 * bas) < 1e-12, 'dubbelt: laget under ×1,3 utöver hettan');
+  assert.equal(M.dragLangd(k, 1, 'd', 45 * HZ), 2 * bas);
+  assert.equal(M.dragLangd(k, 2, 'd', 90 * HZ), 3 * bas, 'tredubbelt: vändningschansen är slut, glidet tar över');
+  const a = M.skapaKorning({ fro: 3, langd: M.MAX_LANGD, utanTid: true, handelser: folk.slice(), regel: { typ: 'avgorande' } });
+  assert.deepEqual([30 * HZ - 1, 30 * HZ, 60 * HZ].map(s => M.hetta(a, s)), [1, 2, 3], 'den avgörande rundan blir het tidigare');
+  // Ett ensamt drag efter 10 s, sedan ingenting: från ×3 glider knuten mot laget som leder och når linjen innan
+  // tystnaden hinner avsluta rundan.
+  const e = M.korHelt({ fro: 3, langd: M.MAX_LANGD, utanTid: true, handelser: folk.concat([{ s: 10 * HZ, t: 'd', u: 'a' }]) });
+  assert.equal(e.satt, 'kant'); assert.equal(e.vinnare, 1); assert.ok(e.steg > 90 * HZ && e.steg < 10 * HZ + M.TYST_STEG, 'glidet börjar vid 90 s: ' + e.steg / HZ);
+  // Tystnad (här kortad till 20 s): rundan slutar 20 s efter det sista draget, och laget som leder vinner.
+  const t = M.korHelt({ fro: 3, langd: M.MAX_LANGD, utanTid: true, tyst: 20 * HZ, handelser: folk.concat([{ s: 10 * HZ, t: 'd', u: 'a' }]) });
+  assert.equal(t.satt, 'tyst'); assert.equal(t.vinnare, 1); assert.equal(t.steg, 10 * HZ + 20 * HZ);
+  // Ingen drar alls: knuten står på mitten (glidet flyttar den inte därifrån), oavgjort efter två minuter.
+  const o = M.korHelt({ fro: 3, langd: M.MAX_LANGD, utanTid: true, handelser: folk.slice() });
+  assert.equal(o.satt, 'tyst'); assert.equal(o.vinnare, 0); assert.equal(o.korning.x, 0);
+  // Med tid är ingenting ändrat: slutspurten de sista 10 s och klockan.
+  const m = M.skapaKorning({ fro: 3, langd: 30 * HZ, handelser: folk.slice() });
+  assert.equal(M.hetta(m, 20 * HZ - 1), 1); assert.equal(M.hetta(m, 20 * HZ), 2);
+  assert.equal(M.korHelt({ fro: 3, langd: 30 * HZ, handelser: folk.slice() }).satt, 'tid');
+});
+
+test('utan tid, uppmätt: jämna lag når alltid en linje inom några minuter, och vändningschansen avgör men skänker inget', () => {
+  const runda = (p1, p2, n, i, regel) => M.korHelt(Object.assign(chattRunda(p1 + '#' + p2 + '#' + i, n, n, p1, p2, { langd: 400 }), { langd: M.MAX_LANGD, utanTid: true, regel }));
+  // Glidet från ×3 är det som får jämna lag i mål: utan det slet 74 av 100 jämna 8 mot 8-rundor i fem minuter.
+  for (const [p, n] of [[0.6, 8], [0.3, 3], [0.15, 2]]) {
+    const r = Array.from({ length: 100 }, (_, i) => runda(p, p, n, i)), tid = r.map(x => x.steg / HZ).sort((a, b) => a - b);
+    assert.ok(r.every(x => x.satt === 'kant'), `${n} mot ${n}: varje runda slutar över en linje`);
+    assert.ok(tid[50] >= 90 && tid[50] <= 150, `${n} mot ${n}: en jämn runda tar ungefär två minuter (median ${tid[50].toFixed(0)} s)`);
+    assert.ok(tid[99] <= 240, `${n} mot ${n}: ingen runda drar ut över fyra minuter (längst ${tid[99].toFixed(0)} s)`);
+    const v = r.filter(x => x.vinnare === 2).length;
+    assert.ok(v >= 30 && v <= 70, 'jämna lag: glidet väljer inte sida i förväg: ' + v);
+  }
+  const ojamn = Array.from({ length: 100 }, (_, i) => runda(0.9, 0.45, 8, i));
+  assert.ok(ojamn.every(x => x.vinnare === 1 && x.steg <= 60 * HZ), 'ett lag som drar dubbelt så ofta vinner inom en minut');
+  // Vändningschansen ×1,3 medan det är dubbelt (×1,5 rundan ut gav laget under 98 av 100 även mot en tredjedel fler drag).
+  const andel = (p1, p2) => Array.from({ length: 100 }, (_, i) => runda(p1, p2, 8, i, { typ: 'vandning', lag: 2 })).filter(x => x.vinnare === 2).length;
+  const jamnt = andel(0.6, 0.6), lite = andel(0.65, 0.6), tydligt = andel(0.75, 0.55), dubbelt = andel(0.9, 0.45);
+  assert.ok(jamnt >= 90, 'lika aktiva: laget under vänder nästan alltid: ' + jamnt);
+  assert.ok(lite >= 65, 'ledaren en tolftedel oftare: laget under tar de flesta: ' + lite);
+  assert.ok(tydligt <= 10, 'ledaren en tredjedel oftare: ledaren vinner: laget under tog ' + tydligt);
+  assert.equal(dubbelt, 0);
+});
+
+test('utan tid i bild: klockan räknar mot nästa nivå, sedan tredubbelt och glid, sedan varnar tystnaden och chatten tystnade', () => {
+  const dom = sida();
+  try {
+    const D = dom.window.VyraDragkamp, w = ny({ id: 'utan', dkAnmalan: 10, dkPaus: 5, dkAuto: false, dkRundor: 1 });
+    dom.window.state.widgets.push(w);
+    const rita = t => { const { g, text } = matDuk(); D.ritaScen(g, 360, 470, D.scen(w, t)); return text; };
+    const har = (text, x) => assert.ok(text.some(r => r.includes(x)), x + ' ritades inte: ' + text.join(' | '));
+    const inte = (text, x) => assert.ok(!text.some(r => r.includes(x)), x + ' ska inte ritas: ' + text.join(' | '));
+    D.hantera(w, { type: 'chat', userId: 'host', comment: '!dragkamp', isHost: true, at: T0 }, T0);
+    D.hantera(w, chatt(1, '1', T0 + 1), T0 + 1); D.hantera(w, chatt(2, '2', T0 + 2), T0 + 2);
+    const s = D.lage(w), t1 = s.t1;
+    // Lika många drag i samma steg från båda: knuten står still på mitten, och rundan har ingen klocka som slutar.
+    dra(D, w, [1, 2], t1 + 500, t1 + 100000);
+    const f = D.fas(w, t1 + 99000);
+    assert.equal(f.fas, 'runda'); assert.equal(f.k.x, 0); assert.equal(f.spelat, 99000 - 0, 'fasen säger hur länge rundan pågått');
+    const r20 = rita(t1 + 20000); har(r20, '0:25'); har(r20, 'till ×2'); inte(r20, 'DUBBELT');
+    har(rita(t1 + 50000), 'DUBBELT – varje drag räknas ×2'); har(rita(t1 + 50000), 'till ×3');
+    const r95 = rita(t1 + 95000); har(r95, 'TREDUBBELT – knuten glider'); har(r95, 'spelat');
+    // Tystnaden: det sista draget var vid 99,5 s. En minut före slutet varnar bandet, och efter två minuter är det över.
+    const sist = t1 + 99500;
+    inte(rita(sist + 59000), 'Ingen drar');
+    har(rita(sist + 62000), 'Ingen drar – rundan slutar om 0:5');
+    assert.equal(D.fas(w, sist + 119000).fas, 'runda');
+    let ts = sist + 119000; while (D.fas(w, ts).fas === 'runda') ts += 50;
+    assert.ok(ts - sist <= 121000, 'två minuter efter det sista draget: ' + (ts - sist));
+    const slut = D.fas(w, ts);
+    assert.equal(slut.fas, 'avgjort'); assert.equal(slut.k.satt, 'tyst'); assert.equal(slut.k.vinnare, 0);
+    har(rita(ts + 500), 'Chatten tystnade');
+  } finally { dom.window.close(); }
 });

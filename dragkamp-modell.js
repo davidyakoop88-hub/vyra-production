@@ -9,7 +9,7 @@
 //   stega(k, tillSteg)       stegar repet fram till ett steg (fast tidssteg 1/60 s).
 //   laggTill(k, h)           en händelse mitt i rundan. Kommer den till ett steg som redan räknats spolas körningen
 //                            tillbaka till närmaste sparpunkt och räknas om.
-//   resultat(k)              { klar, vinnare: 0 (oavgjort) | 1 | 2, satt: 'kant' | 'tid', steg }.
+//   resultat(k)              { klar, vinnare: 0 (oavgjort) | 1 | 2, satt: 'kant' | 'tid' | 'tyst', steg }.
 //   topp(k, lag, n)          lagets bästa dragare: [{ u, drag, sist }], flest drag först; vid lika den som nådde
 //                            siffran först (vars senaste räknade drag kom tidigast).
 //   regel(r)                 rundans egen regel i en match: { typ: 'vanlig' } | { typ: 'vandning', lag } | { typ: 'avgorande' }.
@@ -45,16 +45,28 @@
 //     fram om det fortsätter dra (proven kräver att ett större lag fortfarande vinner över kanten).
 //   * SLUTSPURT. De sista 10 sekunderna räknas varje drag dubbelt, för båda lagen.
 //
+// UTAN TID (David 2026-12-11: "jag vill inte lägga tid — matchen är slut när den sidan som går över till andra sidan
+// vinner"). Widgeten kör varje runda med utanTid: ingen klocka räknar ner, och rundan slutar när knuten dras över en
+// linje. I stället för slutspurten blir det HETARE ju längre rundan pågår: efter 45 s räknas varje drag ×2, efter 90 s
+// ×3. Hettan räcker inte ensam — den gör båda lagens drag större, och två jämna lag slet i 300 s utan att någon nådde
+// linjen (uppmätt: 74 av 100 jämna 8 mot 8-rundor). Därför GLIDER knuten från ×3 mot den sida den redan står på, och
+// glidet ökar ju längre det pågår (GLID, GLID_OKA). Uppmätt med 8 mot 8 lika aktiva: alla rundor når en linje, hälften
+// inom drygt två minuter och den längsta efter drygt tre; ett lag som drar dubbelt så ofta vinner på en halv minut.
+// Två skyddsnät, inga regler man spelar efter: drar ingen på TYST (2 min) slutar rundan och laget som leder vinner
+// (satt 'tyst'), och MAX_LANGD (5 min) är ett tak som en riktig runda inte når. Utan utanTid gäller den gamla rundan
+// med fast längd och slutspurt — proven mäter mekaniken i den också.
+//
 // RUNDORNA I EN MATCH ÄR INTE LIKADANA (David 2026-12-11: "är det bästa du kunde komma fram med?"). Bäst av tre gjorde
 // matchen längre men inte roligare: runda 3 spelades exakt som runda 1. Därför har en runda en egen regel, som
 // dragkamp.js väljer ur ställningen innan rundan börjar (samma i varje källa):
-//   * VÄNDNINGSCHANS (laget som ligger under i matchen). De sista 15 sekunderna väger det lagets drag ×1,5, utöver
-//     slutspurten. Uppmätt i 60-sekundersrundor (tests/dragkamp.test.js): två lika aktiva lag — då vinner laget under
-//     nästan alltid; drar ledaren en sjättedel oftare vinner laget under ungefär 4 av 5; drar ledaren en tredjedel
-//     oftare vinner ledaren oftast. ×2 prövades först, men då behövde ledaren dra hälften oftare för att vinna, och
-//     första rundan blev nästan betydelselös.
-//   * AVGÖRANDE RUNDA (båda lagen en runda från att vinna matchen). Rundan är kortare (dragkamp.js) och varje drag
-//     väger ×1,4 för båda lagen: knuten far snabbare och ett försprång kan försvinna på några sekunder.
+//   * VÄNDNINGSCHANS (laget som ligger under i matchen). Utan tid väger det lagets drag ×1,3 så länge det är dubbelt
+//     (45–90 s); med tid ×1,5 de sista 15 sekunderna. Uppmätt (tests/dragkamp.test.js): två lika aktiva lag — då vinner
+//     laget under nästan alltid; drar ledaren en tolftedel oftare vinner laget under de flesta; drar ledaren en
+//     tredjedel oftare vinner ledaren nästan alltid. ×2 prövades först, men då behövde ledaren dra hälften oftare för
+//     att vinna, och första rundan blev nästan betydelselös. Utan tid prövades ×1,5 från 45 s rundan ut: då vann laget
+//     under 98 av 100 även när ledaren drog en tredjedel oftare.
+//   * AVGÖRANDE RUNDA (båda lagen en runda från att vinna matchen). Varje drag väger ×1,4 för båda lagen, och utan tid
+//     blir det dubbelt redan efter 30 s och tredubbelt efter 60 s: knuten far snabbare och rundan blir kortare.
 //
 // GÅVOR ÄR ALDRIG ETT KRAV. Alla som skriver 1 eller 2 är med och drar med varje chattrad. En gåva ger den som redan
 // är med ett stort ryck — samma ryck för alla gåvor, en Rose lika mycket som en Lion, en gång var tredje sekund — och
@@ -76,8 +88,11 @@
   const SLUTSPURT_STEG = 10 * HZ;    // de sista 10 sekunderna
   const SLUTSPURT_GANGER = 2;
   const VANDNING_STEG = 15 * HZ;     // vändningschansen: de sista 15 sekunderna
-  const VANDNING_GANGER = 1.5;
+  const VANDNING_GANGER = 1.5, VANDNING_UTAN = 1.3;   // med tid de sista 15 s; utan tid hela den dubbla fasen (45 s)
   const AVGOR_GANGER = 1.4;          // avgörande runda: varje drag väger ×1,4
+  const HETTA = [45 * HZ, 90 * HZ], HETTA_AVGOR = [30 * HZ, 60 * HZ];   // utan tid: ×2 och ×3 från de här stegen
+  const GLID = 0.05, GLID_OKA = 60 * HZ;  // utan tid, från ×3: knuten glider mot den sida den står på (se GLIDET ovan)
+  const TYST_STEG = 120 * HZ;        // utan tid: två minuter utan ett enda räknat drag avslutar rundan
   const OAVGJORT = 0.005;            // knuten inom 0,5 % av mitten när tiden tar slut: på mittlinjen, oavgjort
   const DRAG_VILA = HZ, LIKE_VILA = HZ, GAVA_VILA = 3 * HZ;
   const LATENS_STEG = 30;            // händelser läggs 0,5 s efter sin tidsstämpel
@@ -150,6 +165,7 @@
     const langd = Math.max(MIN_LANGD, Math.min(MAX_LANGD, Math.floor(Number(runda && runda.langd) || 60 * HZ)));
     const k = {
       fro: (Number(runda && runda.fro) >>> 0) || 1, langd, regel: regel(runda && runda.regel),
+      utanTid: !!(runda && runda.utanTid), tyst: Math.max(HZ, Math.floor(Number(runda && runda.tyst) || TYST_STEG)), senast: 0,
       steg: 0, x: 0, v: 0, g: 0, gv: 0, slut: 0, vinnare: -1, satt: '',
       n: [0, 0, 0], drag: [0, 0, 0],     // index 1 och 2: antal i laget och räknade drag
       folk: new Map(),                   // u -> { lag, dVid, lVid, gVid, drag, sist: steget för senaste räknade drag }
@@ -163,10 +179,10 @@
   function spara(k) {
     const folk = new Map();
     for (const [u, p] of k.folk) folk.set(u, Object.assign({}, p));
-    k.sparpunkter.push({ steg: k.steg, x: k.x, v: k.v, g: k.g, gv: k.gv, slut: k.slut, vinnare: k.vinnare, satt: k.satt, n: k.n.slice(), drag: k.drag.slice(), folk, logg: k.logg.length });
+    k.sparpunkter.push({ senast: k.senast, steg: k.steg, x: k.x, v: k.v, g: k.g, gv: k.gv, slut: k.slut, vinnare: k.vinnare, satt: k.satt, n: k.n.slice(), drag: k.drag.slice(), folk, logg: k.logg.length });
   }
   function aterstall(k, p) {
-    k.steg = p.steg; k.x = p.x; k.v = p.v; k.g = p.g; k.gv = p.gv; k.slut = p.slut; k.vinnare = p.vinnare; k.satt = p.satt;
+    k.senast = p.senast; k.steg = p.steg; k.x = p.x; k.v = p.v; k.g = p.g; k.gv = p.gv; k.slut = p.slut; k.vinnare = p.vinnare; k.satt = p.satt;
     k.n = p.n.slice(); k.drag = p.drag.slice(); k.logg.length = p.logg;
     k.folk = new Map(); for (const [u, q] of p.folk) k.folk.set(u, Object.assign({}, q));
   }
@@ -200,16 +216,26 @@
   const lagFaktor = n => 1 / Math.sqrt(Math.max(1, n));
   // Spjärn: knuten är i varningszonen på motståndarens sida — det här laget håller på att förlora.
   const iFara = (k, lag) => lag === 1 ? k.x > VARNING : k.x < -VARNING;
-  const slutspurt = (k, steg) => steg >= k.langd - SLUTSPURT_STEG;
-  // Vändningschansen gäller laget som ligger under, de sista 15 sekunderna. Utan lag: om fönstret är öppet alls.
-  const vandning = (k, lag, steg) => !!k.regel && k.regel.typ === 'vandning' && (lag == null || lag === k.regel.lag) && steg >= k.langd - VANDNING_STEG;
+  // Stegen där det blir dubbelt och tredubbelt i en runda utan tid.
+  const hettaGrans = k => k.regel && k.regel.typ === 'avgorande' ? HETTA_AVGOR : HETTA;
+  // Hur mycket varje drag räknas just nu för båda lagen: slutspurten (med tid) eller hettan (utan tid).
+  function hetta(k, steg) {
+    if (!k.utanTid) return steg >= k.langd - SLUTSPURT_STEG ? SLUTSPURT_GANGER : 1;
+    const h = hettaGrans(k);
+    return steg >= h[1] ? 3 : steg >= h[0] ? 2 : 1;
+  }
+  const slutspurt = (k, steg) => hetta(k, steg) > 1;
+  const vandningGanger = k => k.utanTid ? VANDNING_UTAN : VANDNING_GANGER;
+  // Vändningschansen gäller laget som ligger under, de sista 15 sekunderna (utan tid: när det blir dubbelt). Utan lag:
+  // om fönstret är öppet alls.
+  const vandning = (k, lag, steg) => !!k.regel && k.regel.typ === 'vandning' && (lag == null || lag === k.regel.lag) && (k.utanTid ? steg >= hettaGrans(k)[0] && steg < hettaGrans(k)[1] : steg >= k.langd - VANDNING_STEG);
   // Hur långt ett drag flyttar knuten (utan friktionens glidning), för ritningen och proven.
   function dragLangd(k, lag, t, steg) {
     let d = t === 'g' ? GAVA_D : D0 * lagFaktor(k.n[lag]) * (t === 'l' ? LIKE_ANDEL : 1);
     if (iFara(k, lag)) d *= SPJARN;
     const st = steg == null ? k.steg : steg;
-    if (slutspurt(k, st)) d *= SLUTSPURT_GANGER;
-    if (vandning(k, lag, st)) d *= VANDNING_GANGER;
+    d *= hetta(k, st);
+    if (vandning(k, lag, st)) d *= vandningGanger(k);
     if (k.regel && k.regel.typ === 'avgorande') d *= AVGOR_GANGER;
     return d;
   }
@@ -231,13 +257,14 @@
     k.v += r * d * FRIKTION;
     // Gungningen får en fast stöt per slag (inte per lagstorlek): varje drag ska synas lika tydligt.
     k.gv += r * (h.t === 'g' ? GUNG_GAVA : h.t === 'l' ? GUNG_LIKE : GUNG_DRAG) * (slutspurt(k, k.steg) ? 1.4 : 1);
-    p.drag++; p.sist = k.steg; k.drag[p.lag]++;
+    p.drag++; p.sist = k.steg; k.senast = k.steg; k.drag[p.lag]++;
     k.logg.push({ s: k.steg, u: h.u, lag: p.lag, t: h.t, d });
   }
   function avsluta(k, vinnare, satt) { k.slut = k.steg; k.vinnare = vinnare; k.satt = satt; }
   function ettSteg(k) {
     for (const h of k.handelser) { if (h.s > k.steg) break; if (h.s === k.steg) tillampa(k, h); }
     k.x += k.v * DT;
+    if (k.utanTid) { const h = hettaGrans(k)[1]; if (k.steg >= h) k.x += GLID * k.x * DT * (1 + (k.steg - h) / GLID_OKA); }
     k.v *= 1 - FRIKTION * DT;
     if (Math.abs(k.v) < 1e-9) k.v = 0;
     // Gungningen: halvimplicit Euler, stabil vid fast tidssteg.
@@ -248,6 +275,7 @@
     if (k.x <= -1) { k.x = -1; avsluta(k, 1, 'kant'); }
     else if (k.x >= 1) { k.x = 1; avsluta(k, 2, 'kant'); }
     else if (k.steg >= k.langd) avsluta(k, Math.abs(k.x) < OAVGJORT ? 0 : k.x < 0 ? 1 : 2, 'tid');
+    else if (k.utanTid && k.steg - k.senast >= k.tyst) avsluta(k, Math.abs(k.x) < OAVGJORT ? 0 : k.x < 0 ? 1 : 2, 'tyst');
     if (k.steg % SPAR_VAR === 0) spara(k);
   }
   function stega(k, tillSteg) {
@@ -273,9 +301,9 @@
 
   const api = Object.freeze({
     HZ, DT, STEG_MS, MAX_PER_LAG, D0, GUNG_DRAG, GUNG_GAVA, GUNG_MAX, LIKE_ANDEL, GAVA_D, FRIKTION, VARNING, SPJARN, SLUTSPURT_STEG, SLUTSPURT_GANGER,
-    OAVGJORT, VANDNING_STEG, VANDNING_GANGER, AVGOR_GANGER, DRAG_VILA, LIKE_VILA, GAVA_VILA, LATENS_STEG, MIN_LANGD, MAX_LANGD, MAX_HANDELSER,
+    OAVGJORT, HETTA, HETTA_AVGOR, TYST_STEG, GLID, GLID_OKA, VANDNING_STEG, VANDNING_GANGER, VANDNING_UTAN, AVGOR_GANGER, DRAG_VILA, LIKE_VILA, GAVA_VILA, LATENS_STEG, MIN_LANGD, MAX_LANGD, MAX_HANDELSER,
     fro, slump, tolka, valAv, nycklar, chattText, skapaKorning, stega, laggTill, resultat, topp, korHelt, rundFro, stegFor,
-    lagFaktor, dragLangd, iFara, slutspurt, vandning, regel, jamfor,
+    lagFaktor, dragLangd, iFara, slutspurt, hetta, hettaGrans, vandning, vandningGanger, regel, jamfor,
   });
   root.VyraDragkampModell = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
