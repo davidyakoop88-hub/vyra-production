@@ -166,6 +166,22 @@
     'Skriv !fiska': 'Type !fiska', 'i chatten för att kasta': 'in chat to cast',
     'Kvällens topp': "Tonight's best", 'EXEMPEL · syns inte i sändningen': 'EXAMPLE · not shown in the stream',
     'nästa kast': 'the next cast', 'Ingen fångst än': 'No catch yet',
+    // Fiska: kvällens rytm (tävlingar, storfisken, kvällens fisk och albumet, 2026-12-11). fiska.js översätter
+    // texten före mätning och radbrytning, så här står hela meningar. Fångsternas namn står i fiska.js (NAMN_EN).
+    'Skriv !fiska i chatten för att kasta': 'Type !fiska in chat to cast', 'Skriv !fiska för att kasta': 'Type !fiska to cast',
+    'Sjön är stängd just nu': 'The lake is closed right now', 'Streamern öppnar sjön med !fiskestart': 'The streamer opens the lake with !fiskestart',
+    'Sjön är öppen – skriv !fiska': 'The lake is open – type !fiska', 'Sjön är stängd': 'The lake is closed',
+    'Sjön är full – vänta en stund': 'The lake is full – wait a moment', 'Något stort nappar!': 'Something big is biting!',
+    'Likes fyller sjöns bettmätare': "Likes fill the lake's bite meter", 'En gåva ger guldbete till nästa kast': 'A gift gives gold bait for the next cast',
+    'Gåvor behövs aldrig för att fiska': 'Gifts are never needed to fish',
+    'Tävling pågår – flest poäng vinner': 'Contest on – most points wins', 'Nästa !fiska startar en tävling': 'The next !fiska starts a contest',
+    'Storfisken: tappa tillsammans när den nappar': 'The big fish: tap together when it bites',
+    'Storfisken nappar!': 'The big fish is biting!', 'Storfisken! Tappa på skärmen – alla drar': 'The big fish! Tap the screen – everyone pulls',
+    'Storfisken': 'Big fish', 'Den nappar…': 'It is biting…',
+    'STORFISKEN ÄR UPPE!': 'THE BIG FISH IS UP!', 'STORFISKEN SLET SIG': 'THE BIG FISH GOT AWAY', 'Så nära!': 'So close!',
+    'till den som tappade': 'to the one who tapped', 'Ingen hann få upp något': 'Nobody landed anything in time',
+    'SÄLLSYNT FÅNGST': 'RARE CATCH', 'LEGENDARISK FÅNGST': 'LEGENDARY CATCH',
+    'Vanlig': 'Common', 'Sällsynt!': 'Rare!', 'Legendarisk!': 'Legendary!', 'dubbla poäng': 'double points', 'Bäst:': 'Best:',
 
     // ---- Låtönskningar ----
     'LÅTÖNSKNINGAR': 'SONG REQUESTS', 'NU SPELAS': 'NOW PLAYING', 'Önskad låt': 'Requested song',
@@ -188,6 +204,7 @@
     text['Hjärtan & moln · ' + sv] = 'Likes & clouds · ' + en;
   }
 
+  const SALL_EN = { vanlig: 'common', vanliga: 'common', ovanlig: 'uncommon', ovanliga: 'uncommon', 'sällsynt': 'rare', 'sällsynta': 'rare', legendarisk: 'legendary', legendariska: 'legendary' };
   const num = '(\\d[\\d\\u00a0\\u202f ]*)';
   const monster = [
     // Talen skrivs med svensk form (Intl sv-SE): "4,4 mn" och "3,1 kg" blir "4.4M" och "3.1 kg".
@@ -242,6 +259,27 @@
     [/^(\d+) poäng · ny bokstav om (\d+) s$/, '$1 points · new letter in $2 s'],
     [/^(\d+) poäng · ordet visas om (\d+) s$/, '$1 points · the word is shown in $2 s'],
     [/^(\d+) i rad$/, '$1 in a row'],
+    // Fiska (2026-12-11). Fångstens namn i "Kvällens fisk" är redan engelskt (fiska.js NAMN_EN).
+    [/^Kvällens fisk: (.+) ger dubbla poäng$/, "Tonight's fish: $1 gives double points"],
+    [/^Ny kvällens fisk: (.+) ×2$/, "New fish of the night: $1 ×2"],
+    [/^!album visar dina arter av (\d+)$/, '!album shows your species out of $1'],
+    [/^Ett kast var (\d+):e sekund per person$/, 'One cast every $1 seconds per person'],
+    [/^(.+) har guldbete till nästa kast$/, '$1 has gold bait for the next cast'],
+    [/^(.+) har hela albumet!$/, '$1 has the whole album!'],
+    [/^(.+) har alla (vanliga|ovanliga|sällsynta|legendariska)!$/, (_, namn, s) => namn + ' has all the ' + SALL_EN[s] + ' ones!'],
+    [/^(\d+) (vanlig|vanliga|ovanlig|ovanliga|sällsynt|sällsynta|legendarisk|legendariska)$/, (_, n, s) => n + ' ' + SALL_EN[s]],
+    [/^Ny art (\d+)\/(\d+)$/, 'New kind $1/$2'],
+    [/^(\d+)\/(\d+) arter$/, '$1/$2 species'],
+    [/^Tävling (\d+) · (\d+:\d\d)$/, 'Contest $1 · $2'],
+    [/^TÄVLING (\d+) · SLUTSIGNAL$/, 'CONTEST $1 · FINAL WHISTLE'],
+    [/^\+(\d+) p var$/, '+$1 p each'],
+    [/^till alla (\d+) som tappade$/, 'to all $1 who tapped'],
+    [/^Chatten drog (\d+) av (\d+)$/, 'The chat pulled $1 of $2'],
+    [/^(\d+) p från storfisken$/, '$1 p from the big fish'],
+    [/^(\d+) p · (\d+):[ae] ikväll$/, (_, p, n) => p + ' p · ' + n + ({ 1: 'st', 2: 'nd', 3: 'rd' }[(n % 100 >= 11 && n % 100 <= 13) ? 0 : n % 10] || 'th') + ' tonight'],
+    [/^(\d+) i kö$/, '$1 in queue'],
+    [/^vänta (\d+) s$/, 'wait $1 s'],
+    [/^(\d+)(?:,(\d+))? (k?g) · (\d+) poäng$/, (_, h, d, e, p) => h + (d ? '.' + d : '') + ' ' + e + ' · ' + p + ' points'],
   ];
 
   window.VyraSprakWidgetEn = { text, monster };

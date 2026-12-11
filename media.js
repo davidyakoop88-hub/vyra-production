@@ -2013,7 +2013,7 @@ Promise.resolve().then(()=>{
 // (fiska.js). Modellen (regler, odds och kvällens läge) laddas först.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-fiska]')){let css=document.createElement('link');css.rel='stylesheet';css.href='fiska.css?v=20261208-2';css.dataset.fiska='1';document.head.append(css)}
-  for(const f of ['fiska-modell.js?v=20261208-2','fiska.js?v=20261208-2']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  for(const f of ['fiska-modell.js?v=20261208-2','fiska.js?v=20261211-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 // Quiz - chatten svarar A, B eller C, en moderator startar med !quiz (quiz.js).
 Promise.resolve().then(()=>{
