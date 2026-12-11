@@ -6,7 +6,8 @@
 // widget, tar emot chatten, ritar på en canvas och bygger panelen och katalogkortet.
 //
 // GRATIS ANMÄLAN. Alla som skriver !med är med, en kula per tittare, högst 50. En like ger den som likar en liten
-// fartknuff och en gåva en raketknuff — bara för den som redan har en kula. En gåva får aldrig vara ett villkor för att
+// fartknuff och en gåva en raketknuff — bara för den som redan har en kula. !turbo ger en kraftig knuff en gång per
+// lopp, och varje like (även från den som inte har en kula) fyller publikens mätare till ett jordskalv. En gåva får aldrig vara ett villkor för att
 // delta: det kan bryta mot TikToks LIVE-regler (se quiz.js). Inga ljud (Davids regel 2026-12-02).
 //
 // FASERNA: vila → anmälan (nedräkning) → lopp → mål (placeringarna) → vinnaren → paus → ny anmälan. Streamern eller en
@@ -30,7 +31,10 @@
   const TYP = 'templateMarbleRace';
   const OVERLAY = (() => { try { return document.documentElement.classList.contains('overlay-output') || new URLSearchParams(location.search).has('overlay'); } catch (_) { return false; } })();
   const FARSKT_MS = 15000, LAGRING = 'vyra-kulrace-';
-  const MAL_MS = 4500, VINNARE_MS = 7000, STANG_MS = 1000;
+  const MAL_MS = 4500, VINNARE_MS = 7000, STANG_MS = 1000, STALLNING_MS = 8000, HEAT_ANMALAN_MS = 15000;
+  // Poängen i cupen per placering; alla som går i mål får minst en poäng.
+  const POANG = [10, 8, 6, 5, 4, 3, 2];
+  const poangFor = plats => POANG[plats] || 1;
   const BAS_BREDD = 300, BAS_HOJD = BAS_BREDD * M.H / M.B;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -58,7 +62,10 @@
     auto: !(w && w.krAuto === false),
     likes: !(w && w.krLikes === false),
     gavor: !(w && w.krGavor === false),
+    turbo: !(w && w.krTurbo === false),
+    skalv: !(w && w.krSkalv === false),
     rubrik: String(w && w.krRubrik != null ? w.krRubrik : 'KULRACE').slice(0, 20),
+    lopp: Math.round(klamp(w && w.krLopp, 1, 7, 3)),
   });
   // Kulornas färger: varma och klara, och ingen av dem nära tavlans mörka botten.
   const PALETT = ['#ff5d5d', '#ffb13b', '#ffd84a', '#7ed957', '#2ec4b6', '#3fa7ff', '#6f86ff', '#c77dff', '#ff6fb5', '#ff8a3d', '#a8e063', '#5ce1e6'];
@@ -67,11 +74,18 @@
 
   // ---------- läget per widget ----------
   // { t0: anmälan öppnade, t1: loppet startar, deltagare: [{ id, nyck, namn, bild, farg }], handelser: [{ s, k, t, n }],
-  //   senaste: { namn, bild, farg, ms, antal } | null, test }
+  //   senaste: { namn, bild, farg, ms, antal } | null, test,
+  //   heat: loppets nummer i cupen (1…), cupLangd: antal lopp i cupen, resultat: [[id i målordning], …] för färdiga lopp }
+  //
+  // CUPEN (David 2026-12-11: "spelet tar slut snabbt, jag vill att det tar lite tid så folk stannar"). En omgång är
+  // flera lopp (krLopp, 3 som standard). Kulorna är kvar mellan loppen — ingen behöver skriva !med igen, nya får
+  // ansluta under den korta anmälan före varje lopp. Varje placering ger poäng (POANG), ställningen visas efter
+  // varje lopp, och den med flest poäng efter sista loppet vinner cupen. Allt räknas ur loppens målordning, som är
+  // bestämd, så varje OBS-källa visar samma ställning.
   const LAGE = new Map(), KORNING = new Map();
   const widgetar = () => { try { return (typeof state !== 'undefined' && state && Array.isArray(state.widgets)) ? state.widgets.filter(w => w && w.type === TYP) : []; } catch (_) { return []; } };
   const hitta = id => widgetar().find(w => String(w.id) === String(id)) || null;
-  const tomt = () => ({ t0: 0, t1: 0, deltagare: [], handelser: [], senaste: null, test: false });
+  const tomt = () => ({ t0: 0, t1: 0, deltagare: [], handelser: [], senaste: null, test: false, heat: 0, cupLangd: 1, resultat: [] });
   function giltigDeltagare(d) {
     return d && typeof d.id === 'string' && Array.isArray(d.nyck) ? { id: d.id.slice(0, 70), nyck: d.nyck.filter(x => typeof x === 'string').slice(0, 2), namn: String(d.namn || 'Tittare').slice(0, 24), bild: kortBild(d.bild), farg: PALETT.includes(d.farg) ? d.farg : fargFor(d.id) } : null;
   }
@@ -85,7 +99,10 @@
         if (sp && Number.isFinite(sp.t0) && Number.isFinite(sp.t1)) {
           s.t0 = sp.t0; s.t1 = sp.t1;
           s.deltagare = (Array.isArray(sp.deltagare) ? sp.deltagare : []).map(giltigDeltagare).filter(Boolean).slice(0, M.MAX_KULOR);
-          s.handelser = (Array.isArray(sp.handelser) ? sp.handelser : []).filter(h => h && Number.isInteger(h.s) && Number.isInteger(h.k) && h.k < s.deltagare.length).slice(0, 5000);
+          s.handelser = (Array.isArray(sp.handelser) ? sp.handelser : []).filter(h => h && Number.isInteger(h.s) && Number.isInteger(h.k) && h.k < s.deltagare.length && (h.k >= 0 || h.t === 'p')).slice(0, 5000);
+          s.cupLangd = Math.round(klamp(sp.cupLangd, 1, 7, 1));
+          s.heat = Math.round(klamp(sp.heat, 1, s.cupLangd, 1));
+          s.resultat = (Array.isArray(sp.resultat) ? sp.resultat : []).slice(0, s.heat - 1).map(r => (Array.isArray(r) ? r : []).filter(x => typeof x === 'string').slice(0, M.MAX_KULOR));
           s.senaste = sp.senaste && typeof sp.senaste.namn === 'string' ? { namn: sp.senaste.namn.slice(0, 24), bild: sakerBild(sp.senaste.bild), farg: fargFor(sp.senaste.namn), ms: Number(sp.senaste.ms) || 0, antal: Number(sp.senaste.antal) || 0 } : null;
         }
       } catch (_) {}
@@ -99,31 +116,55 @@
     const s = LAGE.get(String(w.id));
     if (!s || s.test) return;
     sparaKo.add(w);
-    const gor = () => { sparTimer = 0; for (const x of sparaKo) { const l = LAGE.get(String(x.id)); if (!l || l.test) continue; try { localStorage.setItem(LAGRING + x.id, JSON.stringify({ t0: l.t0, t1: l.t1, deltagare: l.deltagare, handelser: l.handelser, senaste: l.senaste })); } catch (_) {} } sparaKo.clear(); };
+    const gor = () => { sparTimer = 0; for (const x of sparaKo) { const l = LAGE.get(String(x.id)); if (!l || l.test) continue; try { localStorage.setItem(LAGRING + x.id, JSON.stringify({ t0: l.t0, t1: l.t1, deltagare: l.deltagare, handelser: l.handelser, senaste: l.senaste, heat: l.heat, cupLangd: l.cupLangd, resultat: l.resultat })); } catch (_) {} } sparaKo.clear(); };
     if (direkt) { clearTimeout(sparTimer); gor(); } else if (!sparTimer) sparTimer = setTimeout(gor, 1000);
   }
   // Körningen byggs när loppet startat och hålls i minnet. Den byggs om om anmälningarna ändrats (en sen !med).
   function korning(w, s) {
-    const id = String(w.id), nyckel = s.t0 + '|' + s.deltagare.length;
+    const id = String(w.id), skalv = inst(w).skalv, nyckel = s.t0 + '|' + s.deltagare.length + '|' + skalv;
     let k = KORNING.get(id);
     if (!k || k.__nyckel !== nyckel) {
-      k = M.skapaKorning({ fro: M.loppFro(s.t0, s.deltagare), platsFro: M.platsFro(s.t0), antal: s.deltagare.length, handelser: s.handelser });
+      k = M.skapaKorning({ fro: M.loppFro(s.t0, s.deltagare), platsFro: M.platsFro(s.t0), antal: s.deltagare.length, handelser: s.handelser, skalv });
       k.__nyckel = nyckel;
       KORNING.set(id, k);
     }
     return k;
   }
-  // Ett avslutat lopp lämnar sin vinnare kvar till nästa vila ("Förra vinnaren").
+  // Cupens ställning: de färdiga loppen plus det pågående om det gått i mål. [{ d, p, plus, plats }] i ordning.
+  // Lika poäng: den som kom bäst i det senaste loppet där de skilde sig går före, sist deltagarens ordning.
+  function stallning(s, k) {
+    const lopp = s.resultat.slice();
+    if (k && k.slut) lopp.push(M.malordning(k).map(n => s.deltagare[n] && s.deltagare[n].id).filter(Boolean));
+    const rad = new Map(s.deltagare.map((d, n) => [d.id, { d, p: 0, plus: 0, plats: [], n }]));
+    lopp.forEach((ord, l) => ord.forEach((id, plats) => { const r = rad.get(id); if (!r) return; r.p += poangFor(plats); r.plats[l] = plats; if (l === lopp.length - 1) r.plus = poangFor(plats); }));
+    return [...rad.values()].sort((a, b) => {
+      if (b.p !== a.p) return b.p - a.p;
+      for (let l = lopp.length - 1; l >= 0; l--) { const x = a.plats[l] == null ? 1e3 : a.plats[l], y = b.plats[l] == null ? 1e3 : b.plats[l]; if (x !== y) return x - y; }
+      return a.n - b.n;
+    });
+  }
+  // En avslutad omgång lämnar sin vinnare kvar till nästa vila ("Förra vinnaren"): cupens vinnare, eller loppets
+  // när cupen bara är ett lopp.
   function arkivera(w, s) {
     const k = s.t0 && s.deltagare.length ? KORNING.get(String(w.id)) : null;
     if (!k || !k.slut) return;
-    const n = M.malordning(k)[0], v = s.deltagare[n];
+    const n = M.malordning(k)[0], v = s.cupLangd > 1 ? (stallning(s, k)[0] || {}).d : s.deltagare[n];
     if (v) s.senaste = { namn: v.namn, bild: v.bild, farg: v.farg, ms: Math.round(k.malSteg[n] * M.STEG_MS), antal: s.deltagare.length };
   }
+  // En ny cup: tom fålla, lopp 1.
   function oppna(w, s, at) {
     const i = inst(w);
     arkivera(w, s);
     s.t0 = at; s.t1 = at + i.anmalan; s.deltagare = []; s.handelser = [];
+    s.heat = 1; s.cupLangd = i.lopp; s.resultat = [];
+    KORNING.delete(String(w.id));
+  }
+  // Nästa lopp i cupen: samma kulor står kvar i fållan, och en kort anmälan låter nya ansluta.
+  function nyttHeat(w, s, at) {
+    const k = KORNING.get(String(w.id));
+    if (k && k.slut) s.resultat.push(M.malordning(k).map(n => s.deltagare[n] && s.deltagare[n].id).filter(Boolean));
+    s.heat = Math.min(s.cupLangd, s.heat + 1);
+    s.t0 = at; s.t1 = at + (s.test ? 5000 : Math.min(inst(w).anmalan, HEAT_ANMALAN_MS)); s.handelser = [];
     KORNING.delete(String(w.id));
   }
   // Tidslinjen framåt, bara ur tidsstämplar: en tom anmälan som löpt ut blir vila, och efter pausen öppnas nästa
@@ -136,7 +177,15 @@
       const k = korning(w, s);
       M.stega(k, Math.floor((nu - s.t1) / M.STEG_MS));
       if (!k.slut) return;
-      const slutAt = s.t1 + k.slut * M.STEG_MS, nasta = slutAt + MAL_MS + VINNARE_MS + inst(w).paus;
+      const slutAt = s.t1 + k.slut * M.STEG_MS;
+      if (s.heat < s.cupLangd) {
+        // Mitt i cupen: efter målet och ställningen startar nästa lopp av sig självt, även utan "Tittarna startar själva".
+        const nasta = slutAt + MAL_MS + STALLNING_MS;
+        if (nu < nasta) return;
+        nyttHeat(w, s, nasta); spara(w);
+        continue;
+      }
+      const nasta = slutAt + MAL_MS + VINNARE_MS + inst(w).paus;
       if (nu < nasta) return;
       arkivera(w, s);
       s.test = false;   // efter ett test i studion är nästa omgång en riktig
@@ -155,6 +204,7 @@
     if (!k.slut || steg < k.slut) return { fas: 'lopp', steg, k };
     const efter = nu - (s.t1 + k.slut * M.STEG_MS);
     if (efter < MAL_MS) return { fas: 'mal', k, efter };
+    if (s.heat < s.cupLangd) return { fas: 'stallning', k, efter: efter - MAL_MS, kvar: MAL_MS + STALLNING_MS - efter };
     if (efter < MAL_MS + VINNARE_MS) return { fas: 'vinnare', k, efter: efter - MAL_MS };
     return { fas: 'paus', k, kvar: MAL_MS + VINNARE_MS + inst(w).paus - efter };
   }
@@ -173,6 +223,7 @@
         s.t1 = at; spara(w, true); return 'startad';
       }
       if (f.fas === 'lopp') return null;
+      if (f.fas === 'mal' && s.heat < s.cupLangd || f.fas === 'stallning') { nyttHeat(w, s, at); spara(w, true); return 'nasta'; }
       oppna(w, s, at); spara(w, true); return 'oppnad';
     }
     if (t.med) {
@@ -188,15 +239,31 @@
       spara(w, true);
       return 'med';
     }
-    if ((t.like && i.likes) || (t.gava && i.gavor)) {
-      if (f.fas !== 'lopp') return null;
+    if (t.turbo) {
+      if (!i.turbo || f.fas !== 'lopp') return null;
       const k = korning(w, s), idx = hittaDeltagare(s, M.nycklar(e));
       if (idx < 0) return null;
-      const h = { s: M.stegFor(s.t1, at), k: idx, t: t.gava ? 'g' : 'l', n: t.antal || 1 };
+      if (s.handelser.some(h => h.k === idx && h.t === 't')) return 'redan';
+      const h = { s: M.stegFor(s.t1, at), k: idx, t: 't', n: 1 };
+      if (!M.laggTill(k, h)) return null;
+      s.handelser.push(h); spara(w);
+      return 'turbo';
+    }
+    if (t.like || (t.gava && i.gavor)) {
+      if (f.fas !== 'lopp') return null;
+      const k = korning(w, s), idx = hittaDeltagare(s, M.nycklar(e));
+      let h;
+      if (t.gava) { if (idx < 0) return null; h = { s: M.stegFor(s.t1, at), k: idx, t: 'g', n: 1 }; }
+      else if (idx >= 0 && i.likes) h = { s: M.stegFor(s.t1, at), k: idx, t: 'l', n: t.antal || 1 };
+      else {
+        // Publikens like: fyller bara mätaren. Utan skalv, eller när listan redan är lång, behövs den inte.
+        if (!i.skalv || s.handelser.length >= 4000) return null;
+        h = { s: M.stegFor(s.t1, at), k: -1, t: 'p', n: t.antal || 1 };
+      }
       if (!M.laggTill(k, h)) return null;
       s.handelser.push(h);
       spara(w);
-      return t.gava ? 'raket' : 'like';
+      return h.t === 'g' ? 'raket' : h.t === 'l' ? 'like' : 'publik';
     }
     return null;
   }
@@ -219,21 +286,31 @@
   }
 
   // ---------- ritningen ----------
-  const C = {
-    tavla1: '#161c24', tavla2: '#0c1015', kant: '#2b3440', skena: '#eadcc0', skenaSkugga: '#8c7a5a', vagg: '#323c49',
-    studs: '#ff5a4e', studsRing: '#ffe7c2', studsBlixt: '#ffd27a', pigg: '#c9d2dc', snurra: '#ffb21e', nav: '#2a2118',
-    text: '#f4ecdc', dampad: '#a8b0ba', guld: '#ffc24a', mork: 'rgba(10,13,18,0.86)'
-  };
   const FONT = 'Inter, "Segoe UI", Arial, sans-serif';
   const BANOR = new Map();   // pixelbredd -> offscreen-bild av banans fasta delar
   const SPRITES = new Map(); // id|radie|bild -> kulans bild
   const nyDuk = (b, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, b); c.height = Math.max(1, h); return c; };
   function rundRekt(g, x, y, b, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + b, y, r); g.closePath(); }
+  const C = {
+    tavla1: '#18202d', tavla2: '#0a0d13', kant: '#2e3846', skena: '#eadcc0', skenaSkugga: '#7d6a4a', skenaLjus: '#fff8e8', vagg: '#323c49',
+    studs: '#ff5a4e', studsRing: '#ffe7c2', studsBlixt: '#ffd27a', pigg: '#c9d2dc', snurra: '#ffb21e', nav: '#2a2118',
+    text: '#f4ecdc', dampad: '#a8b0ba', guld: '#ffc24a', mork: 'rgba(10,13,18,0.86)',
+    lampa: '#ffd27a', lampaAv: '#3b3326', turbo: '#6fdcff', raket: '#ff9a3d', like: '#ff6fb5', skalv: '#ff7a45'
+  };
+  // Skenan som ett rör: skugga, mörk undersida, ytan och en ljus kant ovanpå, så att ljuset kommer uppifrån.
   function skena(g, x1, y1, x2, y2, tjock, farg, skugga) {
     g.lineCap = 'round';
-    g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = tjock + 4; g.beginPath(); g.moveTo(x1 + 2, y1 + 5); g.lineTo(x2 + 2, y2 + 5); g.stroke();
+    g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = tjock + 5; g.beginPath(); g.moveTo(x1 + 3, y1 + 7); g.lineTo(x2 + 3, y2 + 7); g.stroke();
     g.strokeStyle = skugga; g.lineWidth = tjock; g.beginPath(); g.moveTo(x1, y1 + 2); g.lineTo(x2, y2 + 2); g.stroke();
     g.strokeStyle = farg; g.lineWidth = tjock - 3; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    // Ljuskanten ligger på skenans översida: normalen som pekar uppåt.
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    let nx = -dy / L, ny = dx / L;
+    if (ny > 0) { nx = -nx; ny = -ny; }
+    const o = (tjock - 3) * 0.26;
+    g.strokeStyle = C.skenaLjus; g.globalAlpha = 0.75; g.lineWidth = Math.max(1.5, tjock * 0.18);
+    g.beginPath(); g.moveTo(x1 + nx * o, y1 + ny * o); g.lineTo(x2 + nx * o, y2 + ny * o); g.stroke();
+    g.globalAlpha = 1;
   }
   // Banans fasta delar i världens koordinater (720 × 1280); anroparen skalar.
   function ritaBana(g) {
@@ -241,10 +318,23 @@
     const bg = g.createLinearGradient(0, 0, 0, M.H);
     bg.addColorStop(0, C.tavla1); bg.addColorStop(1, C.tavla2);
     g.fillStyle = bg; rundRekt(g, 4, 4, M.B - 8, M.H - 8, 34); g.fill();
-    g.strokeStyle = C.kant; g.lineWidth = 3; rundRekt(g, 5.5, 5.5, M.B - 11, M.H - 11, 33); g.stroke();
+    // Ljuset: varmt uppifrån över tratten, och en svag strålkastare på målet. Kanterna mörknar.
+    g.save(); rundRekt(g, 4, 4, M.B - 8, M.H - 8, 34); g.clip();
+    const ljus = (x, y, r, farg) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, farg); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    ljus(360, 300, 420, 'rgba(255,196,110,0.10)');
+    ljus(150, 1170, 260, 'rgba(255,214,140,0.09)');
+    ljus(360, 760, 300, 'rgba(120,170,255,0.04)');
+    const vin = g.createRadialGradient(M.B / 2, M.H / 2, M.H * 0.3, M.B / 2, M.H / 2, M.H * 0.72);
+    vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(0,0,0,0.42)');
+    g.fillStyle = vin; g.fillRect(0, 0, M.B, M.H);
+    g.restore();
+    // Ramen: dubbel kant, lamporna ritas ovanpå i varje bildruta.
+    g.strokeStyle = '#1c232d'; g.lineWidth = 12; rundRekt(g, 8, 8, M.B - 16, M.H - 16, 30); g.stroke();
+    g.strokeStyle = C.kant; g.lineWidth = 2.5; rundRekt(g, 2.5, 2.5, M.B - 5, M.H - 5, 35); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 2; rundRekt(g, 15, 15, M.B - 30, M.H - 30, 24); g.stroke();
     // Fållan: en svag ruta där kulorna väntar.
     const F = Bn.fallan;
-    g.fillStyle = 'rgba(255,255,255,0.03)'; rundRekt(g, F.x1 - 12, F.y1 - 4, F.x2 - F.x1 + 24, F.y2 - F.y1 + 14, 14); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.035)'; rundRekt(g, F.x1 - 12, F.y1 - 4, F.x2 - F.x1 + 24, F.y2 - F.y1 + 14, 14); g.fill();
     // Målet: rutig stolpe från upploppet ner till golvet, flagga överst.
     const mx = Bn.mal.x, rut = 12;
     for (let y = Bn.mal.yMin + 12, r = 0; y < 1250; y += rut, r++) for (let c = 0; c < 2; c++) { g.fillStyle = (r + c) % 2 ? '#f4ecdc' : '#151515'; g.fillRect(mx - rut + c * rut, y, rut, rut); }
@@ -253,7 +343,6 @@
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { g.fillStyle = (r + c) % 2 ? '#f4ecdc' : '#151515'; g.fillRect(c * 9, r * 8, 9, 8); }
     g.restore();
     g.fillStyle = C.text; g.font = `800 26px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('MÅL', mx + 44, Bn.mal.yMin - 20);
-    // Vägvisarna vid delningen.
     // Vägvisarna vid delningen: SNABB längs vänsterväggen ovanför snurrdörren, SÄKER under den säkra vägens början.
     g.font = `800 16px ${FONT}`; g.fillStyle = 'rgba(255,190,80,0.8)';
     g.save(); g.translate(36, 694); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SNABB', 0, 0); g.restore();
@@ -264,11 +353,11 @@
     const ovan = Bn.linjer.filter(l => l[4] === 'skena' && l[1] === 216);
     for (let n = 0; n < 2 && tratt[n] && ovan[n]; n++) {
       const o = ovan[n], u = tratt[n], yt = g.createLinearGradient(0, 216, 0, 440);
-      yt.addColorStop(0, '#2a3340'); yt.addColorStop(1, '#1d242e');
+      yt.addColorStop(0, '#2e3846'); yt.addColorStop(1, '#1a2029');
       g.fillStyle = yt; g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(o[2], o[3]); g.lineTo(u[2], u[3]); g.lineTo(o[0], u[3] + 4); g.closePath(); g.fill();
       // Ränder i trattkroppen, parallella med väggen.
       g.save(); g.clip();
-      g.strokeStyle = 'rgba(255,255,255,0.035)'; g.lineWidth = 2;
+      g.strokeStyle = 'rgba(255,255,255,0.04)'; g.lineWidth = 2;
       for (let d = 18; d < 260; d += 18) { g.beginPath(); g.moveTo(o[0], o[1] + d); g.lineTo(o[2], o[3] + d); g.stroke(); }
       g.restore();
     }
@@ -276,11 +365,13 @@
     for (const l of Bn.linjer) {
       if (l[4] === 'vagg') { g.strokeStyle = C.vagg; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.stroke(); continue; }
       if (l[4] === 'golv') { g.strokeStyle = C.vagg; g.lineWidth = 6; g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.stroke(); continue; }
-      skena(g, l[0], l[1], l[2], l[3], 13, l[4] === 'stolpe' ? '#d8cdb6' : C.skena, C.skenaSkugga);
+      skena(g, l[0], l[1], l[2], l[3], 14, l[4] === 'stolpe' ? '#d8cdb6' : C.skena, C.skenaSkugga);
     }
     for (const p of Bn.piggar) {
-      g.fillStyle = 'rgba(0,0,0,0.4)'; g.beginPath(); g.arc(p[0] + 1.5, p[1] + 3, p[2] + 1, 0, Math.PI * 2); g.fill();
-      g.fillStyle = C.pigg; g.beginPath(); g.arc(p[0], p[1], p[2], 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.arc(p[0] + 2, p[1] + 4, p[2] + 1, 0, Math.PI * 2); g.fill();
+      const pg = g.createRadialGradient(p[0] - 2, p[1] - 2, 0, p[0], p[1], p[2]);
+      pg.addColorStop(0, '#ffffff'); pg.addColorStop(1, '#8792a0');
+      g.fillStyle = pg; g.beginPath(); g.arc(p[0], p[1], p[2], 0, Math.PI * 2); g.fill();
     }
   }
   function banBild(pxB, pxH) {
@@ -368,13 +459,87 @@
     g.strokeStyle = C.snurra; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.stroke();
     g.restore();
   }
-  function studsplatta(g, b, blixt) {
-    const [x, y, r] = b, puls = blixt > 0 ? 1 + 0.18 * blixt : 1;
-    g.fillStyle = 'rgba(0,0,0,0.4)'; g.beginPath(); g.arc(x + 2, y + 4, r + 2, 0, Math.PI * 2); g.fill();
-    g.fillStyle = blixt > 0 ? C.studsBlixt : C.studs; g.beginPath(); g.arc(x, y, r * puls, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = C.studsRing; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r * puls - 2, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.35, r * 0.28, 0, Math.PI * 2); g.fill();
-    if (blixt > 0) { g.strokeStyle = `rgba(255,210,122,${0.6 * blixt})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 10 * (1 - blixt) + 6, 0, Math.PI * 2); g.stroke(); }
+  // Studsplattan: röd kupol med ljus ring. När en kula träffar den lyser den upp, sväller och sprutar gnistor.
+  function studsplatta(g, b, blixt, sedan, nr) {
+    const [x, y, r] = b, puls = blixt > 0 ? 1 + 0.2 * blixt : 1;
+    if (blixt > 0) { const rg = g.createRadialGradient(x, y, r * 0.5, x, y, r * 3.2); rg.addColorStop(0, `rgba(255,190,90,${0.45 * blixt})`); rg.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r * 3.2, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.arc(x + 2, y + 5, r + 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#7a1d18'; g.beginPath(); g.arc(x, y + 2, r * puls + 1, 0, Math.PI * 2); g.fill();
+    const kg = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * puls);
+    kg.addColorStop(0, blixt > 0 ? '#fff2c8' : '#ff9a8a'); kg.addColorStop(0.45, blixt > 0 ? C.studsBlixt : C.studs); kg.addColorStop(1, blixt > 0 ? '#e08a1e' : '#b8261d');
+    g.fillStyle = kg; g.beginPath(); g.arc(x, y, r * puls, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = C.studsRing; g.lineWidth = 3.5; g.beginPath(); g.arc(x, y, r * puls - 2, 0, Math.PI * 2); g.stroke();
+    if (blixt > 0) {
+      g.strokeStyle = `rgba(255,210,122,${0.7 * blixt})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 14 * (1 - blixt) + 6, 0, Math.PI * 2); g.stroke();
+      // Gnistorna: tio stycken rakt ut, var och en med egen vinkel och fart ur plattans nummer.
+      for (let j = 0; j < 10; j++) {
+        const v = (j / 10) * Math.PI * 2 + hx(nr, j) * 0.6, d = r + 6 + sedan * (2 + hx(nr, j + 40) * 1.6), st = 3.4 * blixt;
+        g.fillStyle = j % 3 ? C.studsBlixt : '#ffffff';
+        g.fillRect(x + Math.cos(v) * d - st / 2, y + Math.sin(v) * d - st / 2, st, st);
+      }
+    }
+  }
+  // Bestämd "slump" för effekterna: samma bild i varje källa och i varje bildruta, ingen Math.random.
+  function hx(a, b) { let x = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x632be5ab, 0xc2b2ae35); x ^= x >>> 15; x = Math.imul(x, 0x2c1b3c6d); x ^= x >>> 12; return (x >>> 0) / 4294967296; }
+  // Lamporna i ramen. De visar fasen: blinkar växelvis under anmälan, jagar runt under loppet och blixtrar i guld när
+  // vinnaren är klar. I vila andas de långsamt.
+  const LAMPOR = (() => {
+    const ut = [], steg = 38;
+    for (let x = 60; x <= M.B - 60; x += steg) ut.push([x, 8.5]);
+    for (let y = 60; y <= M.H - 60; y += steg) ut.push([M.B - 8.5, y]);
+    for (let x = M.B - 60; x >= 60; x -= steg) ut.push([x, M.H - 8.5]);
+    for (let y = M.H - 60; y >= 60; y -= steg) ut.push([8.5, y]);
+    return ut;
+  })();
+  function lampor(g, sc, ms, skalv) {
+    const f = sc.fas, n = LAMPOR.length;
+    for (let i = 0; i < n; i++) {
+      let ljus;
+      if (skalv != null && skalv < M.SKALV_STEG) ljus = (i + Math.floor(ms / 60)) % 2 ? 1 : 0.25;
+      else if (f === 'lopp') ljus = (i + Math.floor(ms / 65)) % 6 === 0 ? 1 : (i + Math.floor(ms / 65)) % 6 === 1 ? 0.55 : 0.12;
+      else if (f === 'anmalan') ljus = (i + Math.floor(ms / 480)) % 2 ? 0.95 : 0.18;
+      else if (f === 'mal' || f === 'vinnare') ljus = Math.floor(ms / 220) % 2 ? 1 : 0.35;
+      else ljus = 0.28 + 0.2 * Math.sin(ms / 900 + i * 0.35);
+      const [x, y] = LAMPOR[i], farg = skalv != null && skalv < M.SKALV_STEG ? C.skalv : C.lampa;
+      if (ljus > 0.5) { g.globalAlpha = 0.22 * ljus; g.fillStyle = farg; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); }
+      g.globalAlpha = 1; g.fillStyle = C.lampaAv; g.beginPath(); g.arc(x, y, 4.2, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = ljus; g.fillStyle = farg; g.beginPath(); g.arc(x, y, 4.2, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1;
+    }
+  }
+  // Text med mörk kontur, för de stora utropen mitt på banan.
+  function utrop(g, text, x, y, storlek, farg, alfa, skal, platta) {
+    g.save(); g.globalAlpha = Math.max(0, Math.min(1, alfa)); g.translate(x, y); g.scale(skal || 1, skal || 1);
+    g.font = `900 ${storlek}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    // Plattan: en mörk skylt bakom de stora utropen, så att de går att läsa ovanpå skenor, skyltar och kulor.
+    if (platta) { const b = g.measureText(text).width + storlek * 0.9, h = storlek * (platta > 1 ? platta : 1.35); g.fillStyle = 'rgba(8,10,14,0.88)'; rundRekt(g, -b / 2, -storlek * 0.68, b, h, storlek * 0.3); g.fill(); }
+    g.strokeStyle = 'rgba(6,8,12,0.92)'; g.lineWidth = storlek * 0.2; g.strokeText(text, 0, 0);
+    g.fillStyle = farg; g.fillText(text, 0, 0);
+    g.restore();
+  }
+  // Konfetti: rektanglar som snurrar. tSek är tiden sedan smällen; fallande konfetti ritas med `regn`.
+  const KONFETTI = ['#ffc24a', '#ff5d5d', '#3fa7ff', '#7ed957', '#ff6fb5', '#f4ecdc'];
+  function konfetti(g, x, y, tSek, antal, fro, kraft) {
+    for (let j = 0; j < antal; j++) {
+      const v = -Math.PI / 2 + (hx(fro, j) - 0.5) * 2.4, f = (0.45 + hx(fro, j + 99) * 0.55) * kraft;
+      const px = x + Math.cos(v) * f * tSek, py = y + Math.sin(v) * f * tSek + 700 * tSek * tSek, rot = tSek * (6 + hx(fro, j + 7) * 8);
+      g.save(); g.globalAlpha = Math.max(0, 1 - tSek / 1.4); g.translate(px, py); g.rotate(rot);
+      g.fillStyle = KONFETTI[j % KONFETTI.length]; g.fillRect(-5, -2.5, 10, 5); g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+  function regn(g, ms, antal, alfa) {
+    for (let j = 0; j < antal; j++) {
+      const x = 30 + hx(j, 1) * (M.B - 60), fart = 110 + hx(j, 2) * 160, y = ((hx(j, 3) * M.H + ms / 1000 * fart) % (M.H + 40)) - 20;
+      g.save(); g.globalAlpha = alfa; g.translate(x + Math.sin(ms / 400 + j) * 14, y); g.rotate(ms / 300 * (0.5 + hx(j, 4)) + j);
+      g.fillStyle = KONFETTI[j % KONFETTI.length]; g.fillRect(-6, -3, 12, 6); g.restore();
+    }
+  }
+  // Steg sedan det senaste jordskalvet, eller null.
+  function sedanSkalv(k, hel) {
+    if (!k || !k.skalvLista) return null;
+    for (let i = k.skalvLista.length - 1; i >= 0; i--) if (k.skalvLista[i] <= hel) return hel - k.skalvLista[i];
+    return null;
   }
   // Text som får plats: kortas med … tills den ryms.
   function passa(g, text, max) {
@@ -386,8 +551,10 @@
   const tid = ms => { const s = Math.max(0, ms) / 1000, m = Math.floor(s / 60); return m + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
   const tidDec = ms => { const s = Math.max(0, ms) / 1000; return (s >= 60 ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : Math.floor(s) + '') + ',' + Math.floor((s * 10) % 10) + ' s'; };
   function namnskylt(g, text, x, y, plats, lagda) {
+    g.font = `900 20px ${FONT}`;
+    const nb = g.measureText(String(plats)).width;   // platsens bredd: 19 och 20 är bredare än 1
     g.font = `700 22px ${FONT}`;
-    const t = passa(g, text, 170), b = g.measureText(t).width + 40, h = 30, x0 = Math.max(26, Math.min(M.B - 26 - b, x - b / 2));
+    const t = passa(g, text, 170), b = g.measureText(t).width + nb + 30, h = 30, x0 = Math.max(26, Math.min(M.B - 26 - b, x - b / 2));
     let y0 = y - 52;
     for (let v = 0; v < 4; v++) {
       const krock = (lagda || []).find(r => x0 < r.x + r.b + 4 && x0 + b + 4 > r.x && y0 < r.y + r.h + 4 && y0 + h + 4 > r.y);
@@ -397,7 +564,7 @@
     g.fillStyle = C.mork; rundRekt(g, x0, y0, b, h, 8); g.fill();
     g.fillStyle = plats === 1 ? C.guld : C.text; g.font = `900 20px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.fillText(String(plats), x0 + 10, y0 + h / 2 + 1);
-    g.fillStyle = C.text; g.font = `700 22px ${FONT}`; g.fillText(t, x0 + 30, y0 + h / 2 + 1);
+    g.fillStyle = C.text; g.font = `700 22px ${FONT}`; g.fillText(t, x0 + nb + 18, y0 + h / 2 + 1);
     if (y0 === y - 52) { g.fillStyle = C.mork; g.beginPath(); g.moveTo(x - 7, y0 + h); g.lineTo(x + 7, y0 + h); g.lineTo(x, y0 + h + 8); g.closePath(); g.fill(); }
     else { g.strokeStyle = C.mork; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.max(x0 + 8, Math.min(x0 + b - 8, x)), y0 + h); g.lineTo(x, y - 18); g.stroke(); }
     return { x: x0, y: y0, b, h };
@@ -413,14 +580,21 @@
 
   // Scenen som ska ritas: fas, deltagare, körning och steg. Förhandsbilden (katalogen, pixelvakten) har en egen.
   function ritaScen(g, pxB, pxH, sc) {
-    const skala = pxB / M.B, i = sc.inst;
+    const skala = pxB / M.B, skalaY = pxH / M.H, i = sc.inst, ms = sc.ms || 0;
+    const k = sc.k, steg = sc.steg || 0, hel = Math.floor(steg), frac = steg - hel, Bn = M.BANA;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, pxB, pxH);
+    // Jordskalvet skakar banan (men inte rubriken och topplistan) en dryg tredjedels sekund.
+    const skalv = sc.fas === 'lopp' ? sedanSkalv(k, hel) : null;
+    let sx = 0, sy = 0;
+    if (skalv != null && skalv < M.SKALV_STEG) { const a = 12 * (1 - skalv / M.SKALV_STEG); sx = Math.sin(hel * 1.9) * a; sy = Math.cos(hel * 2.7) * a * 0.7; }
+    g.setTransform(1, 0, 0, 1, sx * skala, sy * skalaY);
     g.drawImage(banBild(pxB, pxH), 0, 0);
-    g.setTransform(skala, 0, 0, pxH / M.H, 0, 0);
-    const k = sc.k, steg = sc.steg || 0, hel = Math.floor(steg), frac = steg - hel, Bn = M.BANA;
+    g.setTransform(skala, 0, 0, skalaY, sx * skala, sy * skalaY);
+    lampor(g, sc, ms, skalv);
     // Grinden: stängd under anmälan, glider undan när loppet startar.
-    const grindOppen = sc.fas === 'lopp' || sc.fas === 'mal' ? Math.min(1, steg / M.GRIND_STEG) : sc.fas === 'anmalan' ? 0 : 1;
+    // (Målfasen har inget steg: där är grinden uppe sedan länge.)
+    const grindOppen = sc.fas === 'lopp' ? Math.min(1, steg / M.GRIND_STEG) : sc.fas === 'anmalan' ? 0 : 1;
     if (grindOppen < 1) {
       const gr = Bn.grind, halv = (gr[2] - gr[0]) / 2, kvar = halv * (1 - grindOppen);
       skena(g, gr[0], gr[1], gr[0] + kvar, gr[3], 11, '#9fd8cf', '#4f7d77');
@@ -430,9 +604,10 @@
     Bn.snurror.forEach((sn, n) => snurra(g, sn, M.snurrVinkel(sn, klocka + frac, k ? k.snurrFas[n] : 0)));
     for (let s = 0; s < Bn.studs.length; s++) {
       const sedan = k ? hel - k.studsVid[s] : 1e9;
-      studsplatta(g, Bn.studs[s], sedan >= 0 && sedan < 18 ? 1 - sedan / 18 : 0);
+      studsplatta(g, Bn.studs[s], sedan >= 0 && sedan < 24 ? 1 - sedan / 24 : 0, sedan, s);
     }
     const d = sc.deltagare || [];
+    const pos = n => [k.x[n] + k.vx[n] * frac * M.DT, k.y[n] + k.vy[n] * frac * M.DT];
     if (sc.fas === 'anmalan' || sc.fas === 'vila') {
       const platser = M.startplatser(d.length, sc.platsFro || 1);
       d.forEach((x, n) => kula(g, x, platser[n][0], platser[n][1], M.R, null, skala));
@@ -445,36 +620,116 @@
         if (iMal < 21) kula(g, d[n], 44 + iMal * 31, 1232, 13.5, null, skala);
         iMal++;
       }
-      // Raketerna under kulorna, sedan kulorna (de sista först så att ledarna ligger överst).
+      // Fartstrimmor: en kula som far fram drar en svans i sin egen färg.
       for (let n = 0; n < k.antal; n++) {
-        if (k.klar[n] || !(k.raketTill[n] > hel)) continue;
-        const f = Math.sqrt(k.vx[n] * k.vx[n] + k.vy[n] * k.vy[n]) || 1, ux = k.vx[n] / f, uy = k.vy[n] / f, x = k.x[n] + k.vx[n] * frac * M.DT, y = k.y[n] + k.vy[n] * frac * M.DT;
-        const lang = 34 + 12 * Math.sin(hel * 0.9 + n);
+        if (k.klar[n] || !d[n]) continue;
+        const f = Math.hypot(k.vx[n], k.vy[n]);
+        if (f < 380) continue;
+        const [x, y] = pos(n), lang = Math.min(95, 14 + (f - 380) * 0.1), ux = k.vx[n] / f, uy = k.vy[n] / f;
         const lg = g.createLinearGradient(x, y, x - ux * lang, y - uy * lang);
-        lg.addColorStop(0, 'rgba(255,240,180,0.95)'); lg.addColorStop(0.4, 'rgba(255,140,40,0.8)'); lg.addColorStop(1, 'rgba(255,60,20,0)');
-        g.fillStyle = lg; g.beginPath(); g.moveTo(x - uy * 11, y + ux * 11); g.lineTo(x - ux * lang, y - uy * lang); g.lineTo(x + uy * 11, y - ux * 11); g.closePath(); g.fill();
+        lg.addColorStop(0, d[n].farg + 'aa'); lg.addColorStop(1, d[n].farg + '00');
+        g.strokeStyle = lg; g.lineCap = 'round'; g.lineWidth = M.R * 1.5;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x - ux * lang, y - uy * lang); g.stroke();
       }
+      // Raketer (gåva) och turbo (!turbo) brinner bakom kulan.
+      const flamma = (n, langd, bredd, farger) => {
+        const f = Math.hypot(k.vx[n], k.vy[n]) || 1, ux = k.vx[n] / f, uy = k.vy[n] / f, [x, y] = pos(n);
+        const lang = langd + 12 * Math.sin(hel * 0.9 + n);
+        const lg = g.createLinearGradient(x, y, x - ux * lang, y - uy * lang);
+        lg.addColorStop(0, farger[0]); lg.addColorStop(0.4, farger[1]); lg.addColorStop(1, farger[2]);
+        g.fillStyle = lg; g.beginPath(); g.moveTo(x - uy * bredd, y + ux * bredd); g.lineTo(x - ux * lang, y - uy * lang); g.lineTo(x + uy * bredd, y - ux * bredd); g.closePath(); g.fill();
+      };
+      for (let n = 0; n < k.antal; n++) {
+        if (k.klar[n]) continue;
+        if (k.raketTill[n] > hel) flamma(n, 44, 12, ['rgba(255,240,180,0.95)', 'rgba(255,140,40,0.85)', 'rgba(255,60,20,0)']);
+        if (k.turboTill && k.turboTill[n] > hel) flamma(n, 38, 11, ['rgba(230,252,255,0.95)', 'rgba(90,210,255,0.85)', 'rgba(40,110,255,0)']);
+      }
+      // Ledaren på banan får en gyllene ring som pulserar.
+      const forst = ordning.find(n => !k.klar[n]);
+      if (sc.fas === 'lopp' && forst != null && ordning[0] === forst && d[forst]) {
+        const [x, y] = pos(forst), p = 0.5 + 0.5 * Math.sin(ms / 160);
+        g.strokeStyle = `rgba(255,194,74,${0.45 + 0.35 * p})`; g.lineWidth = 4; g.beginPath(); g.arc(x, y, M.R + 6 + p * 3, 0, Math.PI * 2); g.stroke();
+      }
+      // Kulorna, de sista först så att ledarna ligger överst.
       for (let p = ordning.length - 1; p >= 0; p--) {
         const n = ordning[p];
         if (k.klar[n] || !d[n]) continue;
-        kula(g, d[n], k.x[n] + k.vx[n] * frac * M.DT, k.y[n] + k.vy[n] * frac * M.DT, M.R, k.vinkel[n] + k.vx[n] * frac * M.DT / M.R, skala);
+        const [x, y] = pos(n);
+        kula(g, d[n], x, y, M.R, k.vinkel[n] + k.vx[n] * frac * M.DT / M.R, skala);
+        // En like: en rosa ring som slår ut från kulan.
+        const sl = hel - k.likeVid[n];
+        if (sl >= 0 && sl < 22) { g.strokeStyle = `rgba(255,111,181,${1 - sl / 22})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, M.R + 3 + sl * 1.1, 0, Math.PI * 2); g.stroke(); }
+      }
+      // Målgångarna: konfetti vid mållinjen. Vinnaren får en större smäll.
+      if (sc.fas === 'lopp') {
+        for (let p = 0; p < ordning.length; p++) {
+          const n = ordning[p];
+          if (!k.klar[n] || (k.stangd && k.malSteg[n] >= k.stangd)) continue;
+          const t = (hel - k.malSteg[n]) / M.HZ;
+          if (t < 0 || t > 1.4) continue;
+          konfetti(g, Bn.mal.x - 6, 1150, t, p === 0 ? 34 : 12, n + 1, p === 0 ? 720 : 480);
+        }
       }
       if (sc.fas === 'lopp') {
+        // Etiketterna TURBO och RAKET stiger upp från kulan när knuffen tänds.
+        for (let n = 0; n < k.antal; n++) {
+          if (k.klar[n] || !d[n]) continue;
+          const [x0, y] = pos(n), x = Math.max(80, Math.min(M.B - 80, x0));   // etiketten håller sig inom ramen
+          const st = k.turboVid ? hel - k.turboVid[n] : -1, sr = hel - k.raketVid[n];
+          const tona = t => t < 70 ? 1 : (110 - t) / 40;
+          if (k.turboVid && k.turboVid[n] >= 0 && st >= 0 && st < 110) utrop(g, 'TURBO', x, y - 36 - st * 0.3, 30, C.turbo, tona(st), 1 + 0.3 * Math.max(0, 1 - st / 12));
+          else if (sr >= 0 && sr < 110) utrop(g, 'RAKET', x, y - 36 - sr * 0.3, 30, C.raket, tona(sr), 1 + 0.3 * Math.max(0, 1 - sr / 12));
+        }
         // Namnskyltar på de tre främsta som är kvar på banan. En skylt som skulle hamna på en annan flyttas uppåt.
         const lagda = [];
         for (let p = 0; p < ordning.length && lagda.length < 3; p++) {
           const n = ordning[p];
           if (k.klar[n] || !d[n]) continue;
-          lagda.push(namnskylt(g, d[n].namn, k.x[n] + k.vx[n] * frac * M.DT, k.y[n] + k.vy[n] * frac * M.DT, p + 1, lagda));
+          const [x, y] = pos(n);
+          lagda.push(namnskylt(g, d[n].namn, x, y, p + 1, lagda));
         }
       }
     }
+    // Rubriken och topplistan står still när banan skakar.
+    g.setTransform(skala, 0, 0, skalaY, 0, 0);
     ritaHud(g, sc, skala);
+    ritaUtrop(g, sc, skalv);
   }
-  // Ledarna under loppet: fyra i rad i den tomma startfållan, där inget annat händer när grinden gått upp.
+  // De stora utropen: nedräkningen, KÖR!, JORDSKALV! och den första målgången.
+  function ritaUtrop(g, sc, skalv) {
+    const cy = 680;
+    if (sc.fas === 'anmalan' && (sc.deltagare || []).length && sc.kvar <= 3000) {
+      const sek = Math.ceil(sc.kvar / 1000), del = 1 - ((sc.kvar % 1000) || 1000) / 1000;
+      utrop(g, String(sek), M.B / 2, cy, 170, C.guld, 1 - del * 0.6, 1.25 - del * 0.35);
+      return;
+    }
+    if (sc.fas !== 'lopp' || !sc.k) return;
+    const msLopp = sc.steg * M.STEG_MS;
+    if (msLopp < 1000) utrop(g, 'KÖR!', M.B / 2, cy, 150, '#7ed957', 1 - msLopp / 1000, 0.8 + 0.4 * Math.min(1, msLopp / 250));
+    if (skalv != null && skalv < 1.4 * M.HZ) {
+      const t = skalv / (1.4 * M.HZ);
+      utrop(g, 'JORDSKALV!', M.B / 2, cy, 84, C.skalv, t < 0.75 ? 1 : (1 - t) * 4, 1 + 0.3 * Math.max(0, 1 - skalv / 10), 2.05);
+      utrop(g, 'publiken skakade banan', M.B / 2, cy + 64, 28, C.text, t < 0.75 ? 1 : (1 - t) * 4, 1);
+    }
+    const k = sc.k;
+    if (k.vinnarSteg && !(k.stangd && k.vinnarSteg >= k.stangd)) {
+      const t = (sc.steg - k.vinnarSteg) / M.HZ;
+      if (t >= 0 && t < 2) {
+        const v = sc.deltagare[M.malordning(k)[0]];
+        utrop(g, 'I MÅL!', M.B / 2, 985, 88, C.guld, t < 1.5 ? 1 : (2 - t) * 2, 1 + 0.3 * Math.max(0, 1 - t * 5), 2);
+        if (v) { g.font = `800 30px ${FONT}`; utrop(g, passa(g, v.namn, M.B - 160), M.B / 2, 1043, 30, C.text, t < 1.5 ? 1 : (2 - t) * 2, 1); }
+      }
+    }
+  }
+  // Ledarna under loppet: fyra i rad i den tomma startfållan, där inget annat händer när grinden gått upp. Under dem
+  // publikens mätare mot nästa jordskalv.
   function topplista(g, sc, skala) {
-    const k = sc.k, d = sc.deltagare, ordning = M.placeringar(k).slice(0, Math.min(4, k.antal)), x0 = 40, b = (M.B - 80) / 4, y = 154;
-    g.fillStyle = C.mork; rundRekt(g, 30, 108, M.B - 60, 92, 16); g.fill();
+    const k = sc.k, d = sc.deltagare, i = sc.inst, ordning = M.placeringar(k).slice(0, Math.min(4, k.antal)), x0 = 40, b = (M.B - 80) / 4;
+    const matare = i.skalv && k.skalv, y = matare ? 140 : 154, h = matare ? 108 : 92;
+    g.fillStyle = C.mork; rundRekt(g, 30, 104, M.B - 60, h, 16); g.fill();
+    // Ny ledare: platsen lyser upp i guld en stund.
+    const ny = sc.nyLedare != null && sc.nyLedare < 1400 ? 1 - sc.nyLedare / 1400 : 0;
+    if (ny > 0) { g.fillStyle = `rgba(255,194,74,${0.28 * ny})`; rundRekt(g, x0 - 4, y - 26, b - 4, 52, 12); g.fill(); }
     g.textBaseline = 'middle';
     ordning.forEach((n, p) => {
       const x = x0 + p * b;
@@ -483,9 +738,22 @@
       g.fillStyle = p === 0 ? C.text : 'rgba(244,236,220,0.88)'; g.font = `${p === 0 ? 800 : 600} 21px ${FONT}`;
       g.fillText(passa(g, d[n].namn, b - 80), x + 76, y + 1);
     });
+    if (ny > 0) {
+      g.font = `900 17px ${FONT}`; const tb = g.measureText('NY LEDARE').width + 20;
+      g.fillStyle = C.guld; rundRekt(g, x0, 94, tb, 24, 8); g.fill();
+      g.fillStyle = '#1a1206'; g.textAlign = 'left'; g.fillText('NY LEDARE', x0 + 10, 107);
+    }
+    if (!matare) return;
+    const full = Math.min(1, k.matare / M.SKALV_LIKES), vila = k.steg - k.skalvVid < M.SKALV_VILA;
+    const mx = 246, mb = M.B - 40 - mx - 96, my = 190;
+    g.textAlign = 'left'; g.fillStyle = C.dampad; g.font = `800 17px ${FONT}`; g.fillText('JORDSKALV', 46, my + 1);
+    g.fillStyle = 'rgba(255,255,255,0.08)'; rundRekt(g, mx, my - 7, mb, 14, 7); g.fill();
+    if (full > 0) { g.fillStyle = full > 0.8 ? C.skalv : '#ffb13b'; rundRekt(g, mx, my - 7, Math.max(14, mb * full), 14, 7); g.fill(); }
+    g.textAlign = 'right'; g.fillStyle = vila ? C.skalv : C.text; g.font = `700 17px ${FONT}`;
+    g.fillText(vila ? 'skakar!' : Math.min(k.matare, M.SKALV_LIKES) + ' / ' + M.SKALV_LIKES, M.B - 46, my + 1);
   }
   function ritaHud(g, sc, skala) {
-    const i = sc.inst, d = sc.deltagare || [], k = sc.k;
+    const i = sc.inst, d = sc.deltagare || [], k = sc.k, ms = sc.ms || 0;
     if (sc.fas === 'vila') {
       rubrik(g, i, i.auto ? 'Väntar på första !med' : 'Väntar på start', '', '');
       kort(g, 80, 560, M.B - 160, 186);
@@ -497,23 +765,37 @@
       return;
     }
     if (sc.fas === 'anmalan') {
-      rubrik(g, i, sc.stanger ? 'Anmälan stänger' : 'Skriv !med i chatten för att vara med', tid(sc.kvar + 999), d.length + ' av ' + M.MAX_KULOR + ' med', true);
-      if (!d.length) {
+      const cup = (sc.cupLangd || 1) > 1, heat = sc.heat || 1;
+      rubrik(g, i, sc.stanger ? 'Anmälan stänger' : cup && heat > 1 ? 'Lopp ' + heat + ' av ' + sc.cupLangd + ' · nya skriver !med' : 'Skriv !med i chatten för att vara med', tid(sc.kvar + 999), d.length + ' av ' + M.MAX_KULOR + ' med', true);
+      // Uppmaningen står stort mitt på banan hela anmälan (rubrikens rad är för liten på en telefon), utom de sista
+      // tre sekunderna, då nedräkningen tar platsen.
+      if (!d.length || sc.kvar > 3000) {
         kort(g, 80, 560, M.B - 160, 150);
         g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-        g.fillStyle = C.text; g.font = `900 46px ${FONT}`; g.fillText('Skriv !med', M.B / 2, 630);
-        g.fillStyle = C.dampad; g.font = `600 21px ${FONT}`; g.fillText('en kula per tittare, med din profilbild', M.B / 2, 672);
+        if (cup && heat > 1) {
+          g.fillStyle = C.guld; g.font = `900 46px ${FONT}`; g.fillText('Lopp ' + heat + ' av ' + sc.cupLangd, M.B / 2, 630);
+          g.fillStyle = C.dampad; g.font = `600 21px ${FONT}`; g.fillText('alla kulor är kvar · nya skriver !med', M.B / 2, 672);
+        } else {
+          g.fillStyle = C.text; g.font = `900 46px ${FONT}`; g.fillText('Skriv !med', M.B / 2, 630);
+          g.fillStyle = C.dampad; g.font = `600 21px ${FONT}`; g.fillText(cup ? 'en kula per tittare · cup på ' + sc.cupLangd + ' lopp' : d.length ? d.length + (d.length === 1 ? ' kula' : ' kulor') + ' i fållan · en per tittare' : 'en kula per tittare, med din profilbild', M.B / 2, 672);
+        }
       }
       return;
     }
     if (sc.fas === 'lopp') {
-      rubrik(g, i, k.antal + (k.antal === 1 ? ' kula i loppet' : ' kulor i loppet'), tid(sc.steg * M.STEG_MS), k.klara ? 'i mål ' + k.klara + ' av ' + k.antal : '');
+      // Underraden växlar mellan antalet och hur tittarna kan påverka loppet, så att reglerna syns i bild.
+      const rader = [((sc.cupLangd || 1) > 1 ? 'Lopp ' + (sc.heat || 1) + ' av ' + sc.cupLangd + ' · ' : '') + k.antal + (k.antal === 1 ? ' kula' : ' kulor')];
+      if (i.turbo) rader.push('Har du en kula? Skriv !turbo en gång');
+      if (i.skalv) rader.push('Likes fyller mätaren till ett jordskalv');
+      rubrik(g, i, rader[Math.floor(ms / 3500) % rader.length], tid(sc.steg * M.STEG_MS), k.klara ? 'i mål ' + k.klara + ' av ' + k.antal : '');
       topplista(g, sc, skala);
       return;
     }
     const ordning = M.malordning(k), vinnare = d[ordning[0]];
     if (sc.fas === 'mal') {
-      rubrik(g, i, k.stangd ? 'Tiden är ute · resten efter hur långt de kom' : 'Alla i mål', '', '');
+      const lopp = (sc.cupLangd || 1) > 1 ? 'Lopp ' + (sc.heat || 1) + ' av ' + sc.cupLangd + ' · ' : '';
+      const rad = k.stangd ? 'tiden är ute, resten efter hur långt de kom' : 'alla i mål';
+      rubrik(g, i, lopp ? lopp + rad : rad[0].toUpperCase() + rad.slice(1), '', '');
       const rader = Math.min(8, ordning.length), h = 88 + rader * 46, y0 = 330;
       kort(g, 70, y0, M.B - 140, h);
       g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = C.dampad; g.font = `800 17px ${FONT}`; g.fillText('RESULTAT', 100, y0 + 36);
@@ -521,6 +803,7 @@
         const n = ordning[p], ry = y0 + 80 + p * 46, synlig = Math.min(1, Math.max(0, (sc.efter - p * 180) / 300));
         if (synlig <= 0) continue;
         g.globalAlpha = synlig;
+        if (p === 0) { g.fillStyle = 'rgba(255,194,74,0.12)'; rundRekt(g, 86, ry - 21, M.B - 172, 42, 10); g.fill(); }
         g.fillStyle = p === 0 ? C.guld : C.text; g.font = `900 26px ${FONT}`; g.textAlign = 'right'; g.fillText(String(p + 1), 130, ry);
         kula(g, d[n], 162, ry, 17, null, skala);
         g.textAlign = 'left'; g.fillStyle = C.text; g.font = `${p === 0 ? 800 : 600} 25px ${FONT}`; g.fillText(passa(g, d[n].namn, 300), 192, ry);
@@ -529,22 +812,78 @@
       }
       return;
     }
-    if (sc.fas === 'vinnare' && vinnare) {
-      rubrik(g, i, 'Vinnare', '', '');
-      const in_ = Math.min(1, sc.efter / 450), e = 1 - Math.pow(1 - in_, 3), cy = 560;
-      g.globalAlpha = e;
-      kort(g, 60, 330, M.B - 120, 470);
-      g.strokeStyle = C.guld; g.lineWidth = 6; g.beginPath(); g.arc(M.B / 2, cy - 40, 112 * (0.85 + 0.15 * e), 0, Math.PI * 2); g.stroke();
-      kula(g, vinnare, M.B / 2, cy - 40, 100 * (0.85 + 0.15 * e), null, skala);
-      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-      g.fillStyle = C.guld; g.font = `900 24px ${FONT}`; g.fillText('VINNARE', M.B / 2, cy + 112);
-      g.fillStyle = C.text; g.font = `900 46px ${FONT}`; g.fillText(passa(g, vinnare.namn, M.B - 180), M.B / 2, cy + 164);
-      g.fillStyle = C.dampad; g.font = `600 22px ${FONT}`; g.fillText('i mål på ' + tidDec(k.malSteg[ordning[0]] * M.STEG_MS) + ' av ' + k.antal + (k.antal === 1 ? ' kula' : ' kulor'), M.B / 2, cy + 204);
-      g.globalAlpha = 1;
+    if (sc.fas === 'stallning' && sc.tabell) {
+      rubrik(g, i, 'Ställning efter lopp ' + (sc.heat || 1) + ' av ' + sc.cupLangd, tid(sc.kvar + 999), 'till lopp ' + ((sc.heat || 1) + 1));
+      tabell(g, sc, skala, 'STÄLLNING', sc.efter);
       return;
     }
+    const cupVinnare = sc.tabell && sc.tabell[0];
+    if (sc.fas === 'vinnare' && (cupVinnare || vinnare)) {
+      if (cupVinnare) return ritaVinnare(g, sc, skala, cupVinnare.d, 'CUPVINNARE', cupVinnare.p + ' poäng på ' + sc.cupLangd + ' lopp', 'Cupvinnare');
+      return ritaVinnare(g, sc, skala, vinnare, 'VINNARE', 'i mål på ' + tidDec(k.malSteg[ordning[0]] * M.STEG_MS) + ' av ' + k.antal + (k.antal === 1 ? ' kula' : ' kulor'), 'Vinnare');
+    }
     // Paus: nästa anmälan om …, och vinnaren kvar i rubriken.
-    rubrik(g, i, vinnare ? 'Vinnare: ' + vinnare.namn : 'Klart', i.auto ? tid(sc.kvar + 999) : '', i.auto ? 'till nästa anmälan' : '!kulrace startar nytt');
+    const namn = cupVinnare ? 'Cupvinnare: ' + cupVinnare.d.namn : vinnare ? 'Vinnare: ' + vinnare.namn : 'Klart';
+    rubrik(g, i, namn, i.auto ? tid(sc.kvar + 999) : '', i.auto ? 'till nästa anmälan' : '!kulrace startar nytt');
+  }
+  // Ställningen i cupen: placering, kula, namn, poäng och vad det senaste loppet gav.
+  function tabell(g, sc, skala, rubriken, efter) {
+    const rader = Math.min(8, sc.tabell.length), h = 88 + rader * 46, y0 = 330;
+    kort(g, 70, y0, M.B - 140, h);
+    g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = C.dampad; g.font = `800 17px ${FONT}`; g.fillText(rubriken, 100, y0 + 36);
+    g.textAlign = 'right'; g.fillText('POÄNG', M.B - 100, y0 + 36);
+    for (let p = 0; p < rader; p++) {
+      const r = sc.tabell[p], ry = y0 + 80 + p * 46, synlig = Math.min(1, Math.max(0, (efter - p * 160) / 300));
+      if (synlig <= 0) continue;
+      g.globalAlpha = synlig;
+      if (p === 0) { g.fillStyle = 'rgba(255,194,74,0.12)'; rundRekt(g, 86, ry - 21, M.B - 172, 42, 10); g.fill(); }
+      g.fillStyle = p === 0 ? C.guld : C.text; g.font = `900 26px ${FONT}`; g.textAlign = 'right'; g.fillText(String(p + 1), 130, ry);
+      kula(g, r.d, 162, ry, 17, null, skala);
+      g.textAlign = 'left'; g.fillStyle = C.text; g.font = `${p === 0 ? 800 : 600} 25px ${FONT}`; g.fillText(passa(g, r.d.namn, 250), 192, ry);
+      g.textAlign = 'right'; g.fillStyle = '#7ed957'; g.font = `700 20px ${FONT}`; if (r.plus) g.fillText('+' + r.plus, M.B - 170, ry);
+      g.fillStyle = p === 0 ? C.guld : C.text; g.font = `900 26px ${FONT}`; g.fillText(String(r.p), M.B - 100, ry);
+      g.globalAlpha = 1;
+    }
+  }
+  function ritaVinnare(g, sc, skala, vinnare, titel, underrad, rubriken) {
+    const i = sc.inst;
+    rubrik(g, i, rubriken, '', '');
+    {
+      const in_ = Math.min(1, sc.efter / 450), e = 1 - Math.pow(1 - in_, 3), cy = 560, kx = M.B / 2, ky = cy - 40;
+      // Konfettin faller bakom kortet, så att namnet alltid går att läsa.
+      regn(g, sc.efter, 46, Math.min(1, sc.efter / 300) * (sc.efter > VINNARE_MS - 800 ? (VINNARE_MS - sc.efter) / 800 : 1));
+      g.globalAlpha = e;
+      kort(g, 60, 330, M.B - 120, 470);
+      // Strålar bakom vinnaren, som vrider sig långsamt.
+      g.save(); rundRekt(g, 62, 332, M.B - 124, 466, 20); g.clip();
+      const v0 = sc.efter / 2600;
+      for (let s = 0; s < 14; s++) {
+        const v = v0 + s * Math.PI * 2 / 14, rg = g.createRadialGradient(kx, ky, 40, kx, ky, 330);
+        rg.addColorStop(0, 'rgba(255,194,74,0.22)'); rg.addColorStop(1, 'rgba(255,194,74,0)');
+        g.fillStyle = rg; g.beginPath(); g.moveTo(kx, ky); g.arc(kx, ky, 330, v, v + 0.13); g.closePath(); g.fill();
+      }
+      g.restore();
+      g.globalAlpha = e;
+      const r = 100 * (0.85 + 0.15 * e);
+      g.strokeStyle = C.guld; g.lineWidth = 6; g.beginPath(); g.arc(kx, ky, r + 12, 0, Math.PI * 2); g.stroke();
+      kula(g, vinnare, kx, ky, r, null, skala);
+      krona(g, kx, ky - r - 30, 1 + 0.06 * Math.sin(sc.efter / 220));
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillStyle = C.guld; g.font = `900 24px ${FONT}`; g.fillText(titel, M.B / 2, cy + 112);
+      g.fillStyle = C.text; g.font = `900 46px ${FONT}`; g.fillText(passa(g, vinnare.namn, M.B - 180), M.B / 2, cy + 164);
+      g.fillStyle = C.dampad; g.font = `600 22px ${FONT}`; g.fillText(underrad, M.B / 2, cy + 204);
+      g.globalAlpha = 1;
+    }
+  }
+  // Kronan över vinnaren: tre uddar med kulor i spetsarna.
+  function krona(g, x, y, s) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.moveTo(-44, 26); g.lineTo(-48, -14); g.lineTo(-20, 6); g.lineTo(0, -26); g.lineTo(20, 6); g.lineTo(48, -14); g.lineTo(44, 26); g.closePath(); g.translate(2, 4); g.fill(); g.translate(-2, -4);
+    const kg = g.createLinearGradient(0, -26, 0, 26); kg.addColorStop(0, '#ffe39a'); kg.addColorStop(1, '#d98e12');
+    g.fillStyle = kg; g.beginPath(); g.moveTo(-44, 26); g.lineTo(-48, -14); g.lineTo(-20, 6); g.lineTo(0, -26); g.lineTo(20, 6); g.lineTo(48, -14); g.lineTo(44, 26); g.closePath(); g.fill();
+    g.fillStyle = '#fff4cf'; for (const [px, py] of [[-48, -14], [0, -26], [48, -14]]) { g.beginPath(); g.arc(px, py, 6, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = '#b8261d'; g.beginPath(); g.arc(0, 12, 6, 0, Math.PI * 2); g.fill();
+    g.restore();
   }
   // Förhandsbilden: sexton kulor mitt i ett lopp, alltid samma bild (katalogen och pixelvakten).
   const DEMO_NAMN = ['Alva', 'Elias', 'Maja', 'Noah', 'Ella', 'Liam', 'Saga', 'Hugo', 'Wilma', 'Leo', 'Freja', 'Oscar', 'Alice', 'Lucas', 'Selma', 'Adam'];
@@ -552,8 +891,11 @@
   function demo() {
     if (DEMO) return DEMO;
     const deltagare = DEMO_NAMN.map((n, i) => ({ id: 'demo-' + i, nyck: ['demo-' + i], namn: n, bild: '', farg: PALETT[i % PALETT.length] }));
-    const k = M.skapaKorning({ fro: M.fro('kulrace-demo'), platsFro: M.fro('kulrace-demo-plats'), antal: deltagare.length });
-    M.stega(k, 8.6 * M.HZ);
+    // Förhandsbilden visar också det tittarna kan göra: en kula med turbo och publikens mätare på väg mot ett skalv.
+    const slut = Math.round(8.6 * M.HZ), handelser = [{ s: slut - 30, k: 2, t: 't', n: 1 }];
+    for (let j = 0; j < 8; j++) handelser.push({ s: 200 + j * 60, k: -1, t: 'p', n: 10 });
+    const k = M.skapaKorning({ fro: M.fro('kulrace-demo'), platsFro: M.fro('kulrace-demo-plats'), antal: deltagare.length, handelser });
+    M.stega(k, slut);
     DEMO = { fas: 'lopp', k, steg: k.steg, deltagare };
     return DEMO;
   }
@@ -566,7 +908,7 @@
     const w = hitta(canvas.dataset.kr);
     if (!w || STILLA) return Object.assign({ inst: inst(w || {}), stilla: true }, demo());
     const s = lage(w), f = fas(w, nu), i = inst(w);
-    return Object.assign({ inst: i, deltagare: s.deltagare, platsFro: M.platsFro(s.t0), senaste: s.senaste, tomgang: Math.floor(nu / M.STEG_MS) % 1e7 }, f);
+    return Object.assign({ inst: i, deltagare: s.deltagare, platsFro: M.platsFro(s.t0), senaste: s.senaste, tomgang: Math.floor(nu / M.STEG_MS) % 1e7, ms: nu % 1e9, heat: s.heat || 1, cupLangd: s.cupLangd || 1 }, f, f.k && f.k.slut && (s.cupLangd || 1) > 1 ? { tabell: stallning(s, f.k) } : null);
   }
   function ritaDuk(canvas, nu, alltid) {
     const rekt = canvas.getBoundingClientRect();
@@ -576,6 +918,14 @@
     if (canvas.width !== pxB || canvas.height !== pxH) { canvas.width = pxB; canvas.height = pxH; canvas.__kr = 0; }
     const sc = scenFor(canvas, nu);
     if (sc.stilla && canvas.__kr === 'stilla') return true;   // en stillbild ritas en gång
+    // Ny ledare: duken minns vem som ledde, och ett byte lyser upp topplistan. Bara ritningen — loppet påverkas inte.
+    // De första tre sekunderna ur fållan räknas inte (då byter ledaren hela tiden), och högst ett blink per 2,5 s.
+    if (sc.fas === 'lopp' && sc.k && !sc.stilla) {
+      const ledare = M.placeringar(sc.k)[0];
+      if (canvas.__ledare != null && ledare !== canvas.__ledare && sc.steg > 3 * M.HZ && !(nu - (canvas.__byttVid || 0) < 2500)) canvas.__byttVid = nu;
+      canvas.__ledare = ledare;
+      if (canvas.__byttVid) sc.nyLedare = nu - canvas.__byttVid;
+    } else canvas.__ledare = null;
     const g = canvas.getContext('2d');
     if (!g) return false;
     ritaScen(g, pxB, pxH, sc);
@@ -650,10 +1000,14 @@
     Object.assign(s, tomt(), { test: true, senaste: s.senaste });
     oppna(w, s, nu);
     s.t1 = nu + 6500;
+    s.cupLangd = Math.min(2, s.cupLangd);   // testet är en cup på två lopp, så att ställningen syns
     const skicka = (ms, e) => tider.push(setTimeout(() => { try { hantera(w, Object.assign({ at: Date.now() }, e), Date.now()); } catch (_) {} }, ms));
     TEST_NAMN.forEach((n, i) => skicka(250 + i * 240, { type: 'chat', userId: 'test-' + i, username: 'test' + i, nickname: n, comment: '!med' }));
     const r = M.slump(M.fro('kulrace-test#' + nu));
     for (let t = 0; t < 26; t++) { const i = Math.floor(r() * TEST_NAMN.length); skicka(7200 + t * 650, { type: 'like', userId: 'test-' + i, username: 'test' + i, count: 5 }); }
+    // Publiken utan kula likar också, och fyller mätaren till ett jordskalv mitt i loppet.
+    for (let t = 0; t < 14; t++) skicka(7600 + t * 420, { type: 'like', userId: 'publik-' + (t % 5), username: 'publik' + (t % 5), count: 8 });
+    for (const [ms, i] of [[8200, 7], [9400, 12], [10600, 1], [13000, 17]]) skicka(ms, { type: 'chat', userId: 'test-' + i, username: 'test' + i, nickname: TEST_NAMN[i], comment: '!turbo' });
     skicka(11500, { type: 'gift', userId: 'test-3', username: 'test3', giftName: 'Rose' });
     TESTER.set(String(w.id), tider);
     starta();
@@ -661,9 +1015,10 @@
   function starta_(w) {
     stoppaTest(w);
     const s = lage(w), f = fas(w, Date.now());
-    if (s.test) Object.assign(s, tomt());
-    if (f.fas === 'anmalan' && s.deltagare.length) { s.t1 = Date.now(); spara(w, true); return 'startad'; }
+    if (s.test) { Object.assign(s, tomt()); KORNING.delete(String(w.id)); }
+    if (!s.test && f.fas === 'anmalan' && s.deltagare.length) { s.t1 = Date.now(); spara(w, true); return 'startad'; }
     if (f.fas === 'lopp') return null;
+    if (!s.test && (f.fas === 'stallning' || f.fas === 'mal' && s.heat < s.cupLangd)) { nyttHeat(w, s, Date.now()); spara(w, true); starta(); return 'nasta'; }
     oppna(w, s, Date.now()); spara(w, true); starta();
     return 'oppnad';
   }
@@ -684,18 +1039,23 @@
       + `<li>Tittarna skriver <b>!med</b> och får varsin kula med sin profilbild. En kula per tittare, högst ${M.MAX_KULOR}.</li>`
       + `<li>När tiden är slut går grinden upp. Skriv <b>!kulrace</b> igen under anmälan för att starta direkt.</li>`
       + `<li>Den som likar under loppet får en liten fartknuff, och en gåva ger en raketknuff. Ingen behöver skicka gåvor för att vara med.</li>`
-      + `<li>Först i mål vinner. Placeringarna och vinnaren visas, och efter pausen öppnar nästa anmälan.</li>`
+      + `<li>Den som har en kula kan skriva <b>!turbo</b> en gång per lopp och får en kraftig knuff.</li>`
+      + `<li>Alla likes under loppet, även från dem utan kula, fyller publikens mätare. Full mätare (${M.SKALV_LIKES} likes) ger ett <b>jordskalv</b> som skakar om alla kulor.</li>`
+      + `<li>En omgång är en <b>cup</b> på flera lopp (${i.lopp} just nu). Kulorna är kvar mellan loppen, och nya kan skriva !med före varje lopp.</li>`
+      + `<li>Varje placering ger poäng: ${POANG.join(', ')} och 1 poäng till alla andra som går i mål. Ställningen visas efter varje lopp, och flest poäng efter sista loppet vinner cupen.</li>`
       + `</ol></div></div>`
       + `<div class="property-group"><h4>ANMÄLAN</h4><div id="krBlockAnmalan"><small class="pk-under">Anmälan</small>`
       + `<label>Anmälningstid (sekunder)<input id="krAnmalan" type="number" min="10" max="120" value="${i.anmalan / 1000}"></label>`
-      + `<label>Paus efter loppet (sekunder)<input id="krPaus" type="number" min="5" max="120" value="${i.paus / 1000}"></label>`
+      + `<label>Lopp i cupen<input id="krLopp" type="number" min="1" max="7" value="${i.lopp}"></label>`
+      + `<label>Paus efter cupen (sekunder)<input id="krPaus" type="number" min="5" max="120" value="${i.paus / 1000}"></label>`
       + kryss('krAuto', i.auto, 'Tittarna startar själva')
-      + `<small>Påslaget öppnar den första !med anmälan, och en ny anmälan öppnar av sig själv efter pausen. Avslaget öppnar bara !kulrace från dig eller en moderator.</small></div></div>`
+      + `<small>En cup på 3 lopp tar ungefär tre minuter. Mellan loppen i cupen startar nästa lopp av sig självt. Påslaget öppnar den första !med anmälan, och en ny cup öppnar av sig själv efter pausen. Avslaget öppnar bara !kulrace från dig eller en moderator.</small></div></div>`
       + `<div class="property-group"><h4>KNUFFAR</h4><div id="krBlockKnuffar"><small class="pk-under">Knuffar</small>`
       + kryss('krLikes', i.likes, 'Likes ger en liten fartknuff') + kryss('krGavor', i.gavor, 'Gåvor ger en raketknuff')
+      + kryss('krTurbo', i.turbo, '!turbo ger en knuff, en gång per lopp') + kryss('krSkalv', i.skalv, 'Likes fyller mätaren till ett jordskalv')
       + `<small>Gäller bara den som redan har en kula. Alla som skriver !med är med – en gåva är aldrig ett krav.</small></div></div>`
       + `<div class="property-group"><h4>TEXT</h4><label>Rubrik<input id="krRubrik" maxlength="20" value="${esc(i.rubrik)}"></label></div>`
-      + `<div class="property-group"><h4>TESTA</h4><div id="krBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="krTesta">▶ Testa ett lopp</button> <button type="button" id="krStarta">Öppna anmälan</button> <button type="button" id="krNoll">Nollställ</button><small>Testet låter 20 testtittare anmäla sig, lika och skicka en gåva. Bara här i studion – i OBS styrs loppet av chatten.</small></div></div>`
+      + `<div class="property-group"><h4>TESTA</h4><div id="krBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="krTesta">▶ Testa ett lopp</button> <button type="button" id="krStarta">Öppna anmälan</button> <button type="button" id="krNoll">Nollställ</button><small>Testet är en cup på två lopp: 20 testtittare anmäler sig, likar, kör !turbo och skickar en gåva, och publiken fyller mätaren till ett jordskalv. Bara här i studion – i OBS styrs loppet av chatten.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${klamp(w.width, 160, 1080, BAS_BREDD)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
       + `<button class="delete" id="del">Ta bort</button>`;
   };
@@ -733,10 +1093,13 @@
     const satt = (falt, v) => { w[falt] = v; if (typeof save === 'function') save(); ritaOm(); };
     let el;
     if ((el = q('#krAnmalan'))) el.onchange = e => satt('krAnmalan', klamp(Math.round(+e.target.value), 10, 120, 30));
+    if ((el = q('#krLopp'))) el.onchange = e => satt('krLopp', klamp(Math.round(+e.target.value), 1, 7, 3));
     if ((el = q('#krPaus'))) el.onchange = e => satt('krPaus', klamp(Math.round(+e.target.value), 5, 120, 12));
     if ((el = q('#krAuto'))) el.onchange = e => satt('krAuto', !!e.target.checked);
     if ((el = q('#krLikes'))) el.onchange = e => satt('krLikes', !!e.target.checked);
     if ((el = q('#krGavor'))) el.onchange = e => satt('krGavor', !!e.target.checked);
+    if ((el = q('#krTurbo'))) el.onchange = e => satt('krTurbo', !!e.target.checked);
+    if ((el = q('#krSkalv'))) el.onchange = e => satt('krSkalv', !!e.target.checked);
     if ((el = q('#krRubrik'))) el.onchange = e => satt('krRubrik', String(e.target.value || '').slice(0, 20));
     if ((el = q('#krTesta'))) el.onclick = () => testa(w);
     if ((el = q('#krStarta'))) el.onclick = () => { if (!starta_(w) && typeof toast === 'function') toast('Ett lopp pågår redan'); };
@@ -751,6 +1114,6 @@
     return document.querySelectorAll('.vyra-kulrace').length;
   }
 
-  window.VyraKulrace = Object.freeze({ typ: TYP, inst, lage, fas, hantera, testa, starta: starta_, nollstall, stilla, ritaScen, demo, MAL_MS, VINNARE_MS, STANG_MS, _lage: LAGE, _korning: KORNING });
+  window.VyraKulrace = Object.freeze({ typ: TYP, inst, lage, fas, hantera, testa, starta: starta_, nollstall, stilla, ritaScen, demo, stallning, MAL_MS, VINNARE_MS, STANG_MS, STALLNING_MS, _lage: LAGE, _korning: KORNING });
   starta();
 })();

@@ -4,7 +4,7 @@
 // nedför en bana; först i mål vinner. Här ligger allt som avgör VAD som händer; kulrace.js avgör HUR det ritas.
 //
 //   BANA                     banans delar i världens koordinater (720 × 1280, samma form som en TikTok-bild).
-//   tolka(e)                 en livehändelse -> { med } | { start } | { like, antal } | { gava } | null.
+//   tolka(e)                 en livehändelse -> { med } | { start } | { turbo } | { like, antal } | { gava } | null.
 //   skapaKorning(lopp)       ett lopp att stega: { fro, antal, handelser } -> körningen.
 //   stega(k, tillSteg)       stegar fysiken fram till ett steg (fast tidssteg 1/120 s).
 //   laggTill(k, h)           en like eller gåva mitt i loppet. Kommer den till ett steg som redan räknats spolas
@@ -26,6 +26,13 @@
 //
 // GÅVOR ÄR ALDRIG ETT KRAV. Alla som skriver !med är med. En like ger den som likar en liten fartknuff och en gåva en
 // raketknuff — bara om tittaren redan har en kula i loppet. Se kommentaren i quiz.js om TikToks LIVE-regler.
+//
+// MER ATT GÖRA FÖR TITTARNA (David 2026-12-11, "basic, kan vi göra det lite roligare"). Två saker, båda gratis:
+//   * TURBO: den som har en kula skriver !turbo en gång per lopp och får en kort, kraftig knuff (händelse 't').
+//   * JORDSKALVET: varje like i loppet — från vem som helst, med eller utan kula — fyller publikens mätare. När den
+//     når SKALV_LIKES skakar banan: alla kulor som är kvar hoppar upp och åt ett håll som fröet bestämmer. Likes från
+//     den som inte har en kula läggs som händelse 'p' (k = -1). Slumpen tas ur körningens fröade slump, så skalvet
+//     blir likadant i varje källa och följer med när körningen spolas tillbaka.
 (function (root) {
   'use strict';
 
@@ -46,6 +53,9 @@
   const SPAR_VAR = 120;               // sparpunkt varje sekund
   const LIKE_KNUFF = 200, LIKE_VILA = 36;       // fartknuff och väntetid (0,3 s) per kula
   const RAKET_KRAFT = 2600, RAKET_STEG = 66, RAKET_VILA = 360; // raketen: 0,55 s dragkraft, en per 3 s och kula
+  const TURBO_KRAFT = 2100, TURBO_STEG = 48;                   // !turbo: 0,4 s dragkraft, en gång per lopp och kula
+  const SKALV_LIKES = 120, SKALV_VILA = 4 * HZ, SKALV_STEG = 42; // publikens mätare: 120 likes, högst ett skalv per 4 s
+  const SKALV_UPP = 430, SKALV_SIDA = 240;                     // skalvets hopp
 
   // ---------- banan ----------
   // Hindren i ordning uppifrån och ner. Varje del har ett namn som ritningen och proven använder.
@@ -114,6 +124,7 @@
     if (typ === 'chat' || typ === 'chatcommand' || typ === 'comment') {
       const t = chattText(e).toLocaleLowerCase('sv-SE');
       if (/^!\s*(med|join)(\s|$)/.test(t)) return { med: true };
+      if (/^!\s*(turbo|boost)(\s|$)/.test(t)) return { turbo: true };
       if (/^!\s*kulrace(\s|$)/.test(t)) return (e.isModerator || e.isHost) ? { start: true } : { med: true };
       return null;
     }
@@ -159,6 +170,8 @@
       likeVid: new Int32Array(antal).fill(-1e9), raketVid: new Int32Array(antal).fill(-1e9), raketTill: new Int32Array(antal),
       studsVid: new Int32Array(BANA.studs.length).fill(-1e9),
       snurrFas: snurrFaser(f),
+      turboTill: new Int32Array(antal), turboVid: new Int32Array(antal).fill(-1),
+      skalv: !(lopp && lopp.skalv === false), matare: 0, skalvVid: -1e9, skalvLista: [],
       raknat: { knuffar: 0, raddningar: 0, tak: 0 }, vinnarSteg: 0, stangd: 0, stang: !(lopp && lopp.stang === false),
       handelser: [], sparpunkter: [],
     };
@@ -168,20 +181,25 @@
     spara(k);
     return k;
   }
-  const FALT = ['x', 'y', 'vx', 'vy', 'vinkel', 'klar', 'malSteg', 'ax', 'ay', 'as', 'knuffar', 'knuffY', 'bast', 'bastSteg', 'likeVid', 'raketVid', 'raketTill', 'studsVid'];
+  const FALT = ['x', 'y', 'vx', 'vy', 'vinkel', 'klar', 'malSteg', 'ax', 'ay', 'as', 'knuffar', 'knuffY', 'bast', 'bastSteg', 'likeVid', 'raketVid', 'raketTill', 'studsVid', 'turboTill', 'turboVid'];
   function spara(k) {
-    const p = { steg: k.steg, klara: k.klara, slut: k.slut, rng: k.rng, vinnarSteg: k.vinnarSteg, stangd: k.stangd, raknat: Object.assign({}, k.raknat) };
+    const p = { steg: k.steg, klara: k.klara, slut: k.slut, rng: k.rng, vinnarSteg: k.vinnarSteg, stangd: k.stangd, raknat: Object.assign({}, k.raknat), matare: k.matare, skalvVid: k.skalvVid, skalvLista: k.skalvLista.slice() };
     for (const n of FALT) p[n] = k[n].slice();
     k.sparpunkter.push(p);
   }
   function aterstall(k, p) {
     k.steg = p.steg; k.klara = p.klara; k.slut = p.slut; k.rng = p.rng; k.vinnarSteg = p.vinnarSteg; k.stangd = p.stangd; k.raknat = Object.assign({}, p.raknat);
+    k.matare = p.matare; k.skalvVid = p.skalvVid; k.skalvLista = p.skalvLista.slice();
     for (const n of FALT) k[n].set(p[n]);
   }
   // En händelse i körningens lista, sorterad på steg (stabil: lika steg behåller ankomstordningen).
+  // Slag: 'l' like, 'g' gåva, 't' turbo, 'p' publikens like (utan kula, k = -1: fyller bara mätaren).
+  const SLAG = ['l', 'g', 't', 'p'];
   function laggIn(k, h) {
-    if (!h || !Number.isInteger(h.k) || h.k < 0 || h.k >= k.antal || !Number.isFinite(h.s)) return false;
-    const s = Math.max(0, Math.floor(h.s)), ny = { s, k: h.k, t: h.t === 'g' ? 'g' : 'l', n: Math.max(1, Math.min(100, Math.floor(h.n) || 1)) };
+    if (!h || !Number.isInteger(h.k) || !Number.isFinite(h.s)) return false;
+    const t = SLAG.includes(h.t) ? h.t : 'l';
+    if (t === 'p' ? h.k !== -1 : (h.k < 0 || h.k >= k.antal)) return false;
+    const s = Math.max(0, Math.floor(h.s)), ny = { s, k: h.k, t, n: Math.max(1, Math.min(100, Math.floor(h.n) || 1)) };
     let i = k.handelser.length;
     while (i > 0 && k.handelser[i - 1].s > s) i--;
     k.handelser.splice(i, 0, ny);
@@ -264,9 +282,22 @@
     if (k.vx[i] > 30 || k.vx[i] < -30) { const s = k.vx[i] > 0 ? 1 : -1; return [s * 0.97, 0.243]; }
     return [0, 1];
   }
+  // Publikens mätare: varje like fyller den, och full mätare skakar banan (se ettSteg). Under vilan efter ett skalv
+  // räknas inga likes, så att mätaren alltid börjar om från noll.
+  function fyll(k, n) {
+    if (!k.skalv || k.steg - k.skalvVid < SKALV_VILA) return;
+    k.matare += n;
+  }
   function tillampa(k, h) {
     const i = h.k;
+    if (h.t === 'l' || h.t === 'p') fyll(k, h.n);
+    if (h.t === 'p') return;
     if (k.klar[i]) return;
+    if (h.t === 't') {
+      if (k.turboVid[i] >= 0) return;   // en gång per lopp
+      k.turboVid[i] = k.steg; k.turboTill[i] = k.steg + TURBO_STEG;
+      return;
+    }
     const [ux, uy] = riktning(k, i);
     if (h.t === 'g') {
       if (k.steg - k.raketVid[i] < RAKET_VILA) return;
@@ -282,6 +313,15 @@
     const n = k.antal, r = slump(0); r.satt(k.rng);
     // Händelser på just det här steget.
     for (const h of k.handelser) { if (h.s > k.steg) break; if (h.s === k.steg) tillampa(k, h); }
+    // Jordskalvet: full mätare och loppet igång (grinden uppe, ingen i mål än eller några kvar).
+    if (k.skalv && k.matare >= SKALV_LIKES && k.steg >= GRIND_STEG && !k.slut) {
+      k.matare = 0; k.skalvVid = k.steg; k.skalvLista.push(k.steg);
+      for (let i = 0; i < n; i++) {
+        if (k.klar[i]) continue;
+        k.vx[i] += (r() < 0.5 ? -1 : 1) * SKALV_SIDA * (0.5 + r() * 0.5);
+        k.vy[i] = Math.min(k.vy[i], 0) - SKALV_UPP * (0.75 + r() * 0.25);
+      }
+    }
     const grind = k.steg < GRIND_STEG, drag = 1 - DRAG * DT;
     for (let i = 0; i < n; i++) {
       if (k.klar[i]) continue;
@@ -289,6 +329,10 @@
       if (k.raketTill[i] > k.steg) {
         const [ux, uy] = riktning(k, i);
         k.vx[i] += ux * RAKET_KRAFT * DT; k.vy[i] += uy * RAKET_KRAFT * DT;
+      }
+      if (k.turboTill[i] > k.steg) {
+        const [ux, uy] = riktning(k, i);
+        k.vx[i] += ux * TURBO_KRAFT * DT; k.vy[i] += uy * TURBO_KRAFT * DT;
       }
       k.vx[i] *= drag; k.vy[i] *= drag;
       const f2 = k.vx[i] * k.vx[i] + k.vy[i] * k.vy[i];
@@ -400,6 +444,7 @@
 
   const api = Object.freeze({
     BANA, B, H, R, HZ, DT, STEG_MS, MAX_KULOR, MAX_STEG, EFTER_VINNARE_STEG, GRIND_STEG, LATENS_STEG, VAKT_STEG, VAKT_PX, RAKET_STEG,
+    TURBO_STEG, SKALV_LIKES, SKALV_VILA, SKALV_STEG,
     fro, slump, tolka, nycklar, chattText, startplatser, skapaKorning, stega, laggTill, placeringar, malordning, framsteg,
     korHelt, loppFro, platsFro, stegFor, PER_RAD, RADER, snurrVinkel, snurrFaser,
   });

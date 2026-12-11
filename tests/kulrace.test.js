@@ -238,18 +238,22 @@ test('gåvor är aldrig ett krav: alla som skriver !med är med, och en gåva ge
     assert.equal(K.hantera(w, { type: 'gift', userId: 'u9', username: 'utanfor', at: start + 2000 }, start + 2000), null, 'den som inte är med får ingen raket');
     assert.equal(K.hantera(w, { type: 'gift', userId: 'u2', username: 'tittare2', at: start + 2000 }, start + 2000), 'raket');
     assert.equal(K.hantera(w, { type: 'like', username: 'tittare3', count: 3, at: start + 2500 }, start + 2500), 'like', 'en like utan userId hittar kulan på handtaget');
-    const w2 = ny({ krGavor: false, krLikes: false }); dom.window.state.widgets.push(w2);
+    const w2 = ny({ krGavor: false, krLikes: false, krSkalv: false }); dom.window.state.widgets.push(w2);
     K.hantera(w2, med(1, T0), T0);
     const s2 = K.lage(w2).t1;
     assert.equal(K.hantera(w2, { type: 'gift', userId: 'u1', at: s2 + 1000 }, s2 + 1000), null);
     assert.equal(K.hantera(w2, { type: 'like', userId: 'u1', at: s2 + 1000 }, s2 + 1000), null);
+    // Med likes avslagna men skalvet på fyller likes bara publikens mätare: ingen fartknuff.
+    const w3 = ny({ krLikes: false }); dom.window.state.widgets.push(w3);
+    K.hantera(w3, med(1, T0), T0);
+    assert.equal(K.hantera(w3, { type: 'like', userId: 'u1', at: K.lage(w3).t1 + 1000 }, K.lage(w3).t1 + 1000), 'publik');
   } finally { dom.window.close(); }
 });
 
 test('faserna följer tidsstämplarna: anmälan, lopp, mål, vinnare, paus, ny anmälan och vila igen', () => {
   const dom = sida();
   try {
-    const K = dom.window.VyraKulrace, w = ny({ krAnmalan: 10, krPaus: 5 });
+    const K = dom.window.VyraKulrace, w = ny({ krAnmalan: 10, krPaus: 5, krLopp: 1 });
     dom.window.state.widgets.push(w);
     for (let i = 0; i < 3; i++) K.hantera(w, med(i, T0 + i * 10), T0 + i * 10);
     const s = K.lage(w), t1 = s.t1;
@@ -386,7 +390,7 @@ test('panelen: svenska, förklarar !med och !kulrace och säger att gåvor aldri
 test('!kulrace direkt efter målgången öppnar nästa anmälan och behåller förra vinnaren', () => {
   const dom = sida();
   try {
-    const K = dom.window.VyraKulrace, w = ny({ krAnmalan: 10, krAuto: false });
+    const K = dom.window.VyraKulrace, w = ny({ krAnmalan: 10, krAuto: false, krLopp: 1 });
     dom.window.state.widgets.push(w);
     K.hantera(w, chatt('!kulrace', T0, { isModerator: true }), T0);
     for (let i = 0; i < 2; i++) K.hantera(w, med(i, T0 + 10 + i), T0 + 10 + i);
@@ -397,4 +401,190 @@ test('!kulrace direkt efter målgången öppnar nästa anmälan och behåller f�
     assert.equal(K.lage(w).senaste.namn, vinnare);
     assert.equal(K.fas(w, t + 200).fas, 'anmalan');
   } finally { dom.window.close(); }
+});
+
+// ---------------------------------------------------------------- turbo och jordskalv (David 2026-12-11)
+test('tolka: !turbo och !boost, även med text efter', () => {
+  assert.deepEqual(M.tolka(chatt('!turbo', 1)), { turbo: true });
+  assert.deepEqual(M.tolka(chatt('! Boost nu', 1)), { turbo: true });
+  assert.equal(M.tolka(chatt('!turbos', 1)), null);
+});
+
+test('!turbo: en kraftig knuff en gång per lopp — en andra turbo gör ingenting, och den hjälper kulan fram', () => {
+  const k = M.skapaKorning({ fro: 21, antal: 3, handelser: [{ s: 400, k: 1, t: 't', n: 1 }, { s: 900, k: 1, t: 't', n: 1 }] });
+  M.stega(k, 401);
+  assert.equal(k.turboVid[1], 400);
+  assert.equal(k.turboTill[1], 400 + M.TURBO_STEG);
+  M.stega(k, 1000);
+  assert.equal(k.turboVid[1], 400, 'den andra turbon tändes');
+  let fore = 0, efter = 0;
+  for (let s = 0; s < 30; s++) {
+    const bas = { fro: M.fro('turbo#' + s), platsFro: M.fro('tp#' + s), antal: 6, stang: false };
+    fore += M.korHelt(bas).korning.malSteg[0];
+    efter += M.korHelt(Object.assign({ handelser: [{ s: 300, k: 0, t: 't', n: 1 }] }, bas)).korning.malSteg[0];
+  }
+  assert.ok(efter < fore, `med turbo ${(efter / 30 / M.HZ).toFixed(1)} s, utan ${(fore / 30 / M.HZ).toFixed(1)} s`);
+});
+
+test('!turbo i widgeten: bara den som har en kula, bara under loppet, en gång, och aldrig när den är avslagen', () => {
+  const dom = sida();
+  try {
+    const K = dom.window.VyraKulrace, w = ny({ krAnmalan: 10 });
+    dom.window.state.widgets.push(w);
+    for (let i = 0; i < 3; i++) K.hantera(w, med(i, T0 + i), T0 + i);
+    const t1 = K.lage(w).t1, turbo = (i, at) => K.hantera(w, { type: 'chat', userId: 'u' + i, username: 'tittare' + i, comment: '!turbo', at }, at);
+    assert.equal(turbo(1, T0 + 50), null, 'turbo under anmälan gör ingenting');
+    assert.equal(turbo(1, t1 + 2000), 'turbo');
+    assert.equal(turbo(1, t1 + 3000), 'redan');
+    assert.equal(turbo(9, t1 + 3000), null, 'den som inte är med får ingen turbo');
+    assert.equal(K.lage(w).handelser.filter(h => h.t === 't').length, 1);
+    const w2 = ny({ krAnmalan: 10, krTurbo: false }); dom.window.state.widgets.push(w2);
+    K.hantera(w2, med(1, T0), T0);
+    const t2 = K.lage(w2).t1;
+    assert.equal(K.hantera(w2, { type: 'chat', userId: 'u1', comment: '!turbo', at: t2 + 2000 }, t2 + 2000), null);
+  } finally { dom.window.close(); }
+});
+
+test('jordskalvet: full mätare skakar alla kulor uppåt, mätaren börjar om, och likes under vilan räknas inte', () => {
+  const h = [];
+  for (let j = 0; j < 11; j++) h.push({ s: 300 + j, k: -1, t: 'p', n: 10 });     // 110 likes: inget skalv än
+  h.push({ s: 320, k: 0, t: 'l', n: 10 });                                        // 120: skalv på steg 320
+  h.push({ s: 330, k: -1, t: 'p', n: 100 }, { s: 340, k: -1, t: 'p', n: 100 });   // under vilan: räknas inte
+  const k = M.skapaKorning({ fro: 5, antal: 8, handelser: h });
+  M.stega(k, 319);
+  assert.equal(k.matare, 110);
+  assert.deepEqual(k.skalvLista, []);
+  const vy = Array.from(k.vy);
+  M.stega(k, 321);
+  assert.deepEqual(k.skalvLista, [320]);
+  assert.equal(k.matare, 0);
+  for (let i = 0; i < 8; i++) assert.ok(k.vy[i] < Math.min(vy[i], 0), 'kula ' + i + ' hoppade inte');
+  M.stega(k, 400);
+  assert.equal(k.matare, 0, 'likes under vilan fyllde mätaren');
+  const av = M.skapaKorning({ fro: 5, antal: 8, handelser: h, skalv: false });
+  M.stega(av, 600);
+  assert.deepEqual(av.skalvLista, [], 'skalvet är avslaget men banan skakade');
+});
+
+test('jordskalvet är bestämt: samma likes ger samma skalv och samma lopp, även när en like kommer sent', () => {
+  const h = Array.from({ length: 40 }, (_, j) => ({ s: 200 + j * 30, k: j % 3 ? -1 : j % 6, t: j % 3 ? 'p' : 'l', n: 12 }));
+  const bas = { fro: M.fro('skalv-best'), platsFro: M.fro('skalv-plats'), antal: 12 };
+  const a = M.korHelt(Object.assign({ handelser: h }, bas));
+  assert.ok(a.korning.skalvLista.length >= 2, 'proven behöver minst två skalv');
+  const b = M.skapaKorning(Object.assign({ handelser: h.slice(0, 20) }, bas));
+  M.stega(b, 1600);
+  for (const x of h.slice(20)) M.laggTill(b, x);   // flera ligger på steg som redan räknats: spolas tillbaka
+  M.stega(b, M.MAX_STEG);
+  assert.deepEqual(Array.from(b.malSteg), Array.from(a.korning.malSteg));
+  assert.deepEqual(b.skalvLista, a.korning.skalvLista);
+});
+
+test('ingen kula fastnar med jordskalv och turbo: 20 lopp med 16 kulor och ett skalv var fjärde sekund går alla i mål', () => {
+  for (let s = 0; s < 20; s++) {
+    const h = [];
+    for (let t = 60; t < 80 * M.HZ; t += 60) h.push({ s: t, k: -1, t: 'p', n: 70 });
+    for (let i = 0; i < 16; i += 3) h.push({ s: 200 + i * 37, k: i, t: 't', n: 1 });
+    h.sort((x, y) => x.s - y.s);
+    const r = korUtanStangning(16, 'skalv' + s, h);
+    assert.ok(r.korning.skalvLista.length > 5);
+    assert.equal(r.tak, 0, 'taket behövdes');
+    assert.ok(r.slutSteg / M.HZ < GRANS_S, `lopp ${s}: ${(r.slutSteg / M.HZ).toFixed(1)} s`);
+  }
+});
+
+// Ritningen mot en mätande duk: inga undantag i någon fas, och utropen kommer när de ska.
+function matDuk() {
+  const text = [];
+  const grad = { addColorStop() {} };
+  const g = new Proxy({ text, measureText: t => ({ width: String(t).length * 12 }), createLinearGradient: () => grad, createRadialGradient: () => grad,
+    fillText: t => { text.push(String(t)); }, strokeText() {} }, { get: (o, n) => (n in o ? o[n] : () => {}), set: () => true });
+  return { g, text };
+}
+test('ritningen: alla faser ritas utan fel, och TURBO, JORDSKALV!, KÖR!, nedräkningen, ställningen och CUPVINNARE syns', () => {
+  const dom = sida();
+  try {
+    const K = dom.window.VyraKulrace, w = ny({ krAnmalan: 10, krLopp: 2 });
+    dom.window.state.widgets.push(w);
+    for (let i = 0; i < 6; i++) K.hantera(w, med(i, T0 + i), T0 + i);
+    const s = K.lage(w), inst = K.inst(w), sett = new Set();
+    const rita = nu => { const f = K.fas(w, nu), { g, text } = matDuk(); K.ritaScen(g, 300, 533, Object.assign({ inst, deltagare: s.deltagare, platsFro: 1, ms: nu % 1e9, heat: s.heat, cupLangd: s.cupLangd }, f, f.k && f.k.slut ? { tabell: K.stallning(s, f.k) } : null)); text.forEach(t => sett.add(t)); return f.fas; };
+    assert.equal(rita(s.t1 - 1500), 'anmalan');
+    assert.ok(sett.has('2'), 'nedräkningen syns inte');
+    assert.equal(rita(s.t1 + 300), 'lopp');
+    assert.ok(sett.has('KÖR!'));
+    K.hantera(w, { type: 'chat', userId: 'u2', comment: '!turbo', at: s.t1 + 2000 }, s.t1 + 2000);
+    for (let j = 0; j < 3; j++) K.hantera(w, { type: 'like', userId: 'p' + j, count: 50, at: s.t1 + 2000 + j }, s.t1 + 2000 + j);
+    let nu = s.t1 + 3000, fas = '';
+    for (; nu < s.t1 + 200000; nu += 250) { fas = rita(nu); if (fas === 'paus') break; }
+    for (const t of ['TURBO', 'JORDSKALV!', 'publiken skakade banan', 'I MÅL!', 'RESULTAT', 'STÄLLNING', 'Lopp 2 av 2', 'CUPVINNARE']) assert.ok(sett.has(t), t + ' ritades aldrig');
+    assert.ok([...sett].some(t => /^\d+ \/ 120$/.test(t)), 'mätaren ritades aldrig');
+    assert.equal(fas, 'paus');
+    // Förhandsbilden (pixelvakten) ritas också.
+    const { g } = matDuk(); K.ritaScen(g, 300, 533, Object.assign({ inst, stilla: true }, K.demo()));
+  } finally { dom.window.close(); }
+});
+
+// ---------------------------------------------------------------- cupen (David 2026-12-11: "spelet tar slut snabbt")
+test('cupen: tre lopp med samma kulor, poäng per placering, ställning efter varje lopp och en cupvinnare', () => {
+  const dom = sida();
+  try {
+    const K = dom.window.VyraKulrace, w = ny({ krAnmalan: 20, krPaus: 5, krAuto: false });
+    dom.window.state.widgets.push(w);
+    assert.equal(K.inst(w).lopp, 3, 'standard är en cup på tre lopp');
+    K.hantera(w, chatt('!kulrace', T0, { isModerator: true }), T0);
+    for (let i = 0; i < 4; i++) K.hantera(w, med(i, T0 + 10 + i), T0 + 10 + i);
+    const s = K.lage(w);
+    const tillMal = t => { while (K.fas(w, t).fas === 'lopp' || K.fas(w, t).fas === 'anmalan') t += 250; return t; };
+    let t = tillMal(s.t1);
+    assert.equal(K.fas(w, t).fas, 'mal');
+    const f = K.fas(w, t + K.MAL_MS + 100);
+    assert.equal(f.fas, 'stallning');
+    const tab = JSON.parse(JSON.stringify(K.stallning(s, f.k)));
+    assert.deepEqual(tab.map(r => r.p), [10, 8, 6, 5], 'poängen efter första loppet');
+    // Nästa lopp öppnar av sig självt (fast tittarna inte startar själva), med samma kulor och en kortare anmälan.
+    const t0b = t + K.MAL_MS + K.STALLNING_MS;
+    const g = K.fas(w, t0b + 10);
+    assert.equal(g.fas, 'anmalan');
+    assert.equal(s.heat, 2);
+    assert.equal(s.deltagare.length, 4, 'kulorna ska vara kvar');
+    assert.equal(s.t1 - s.t0, 15000, 'anmälan före lopp 2 är kort');
+    assert.equal(K.hantera(w, med(7, t0b + 1000), t0b + 1000), 'med', 'en ny tittare kan ansluta mitt i cupen');
+    assert.equal(K.hantera(w, med(1, t0b + 1000), t0b + 1000), 'redan');
+    t = tillMal(s.t1);
+    assert.equal(K.fas(w, t + K.MAL_MS + 100).fas, 'stallning');
+    t = tillMal(t + K.MAL_MS + K.STALLNING_MS + 10);
+    assert.equal(s.heat, 3);
+    assert.equal(K.fas(w, t).fas, 'mal');
+    const v = K.fas(w, t + K.MAL_MS + 100);
+    assert.equal(v.fas, 'vinnare', 'efter sista loppet kommer cupvinnaren');
+    const slut = JSON.parse(JSON.stringify(K.stallning(s, v.k)));
+    assert.equal(slut.reduce((a, r) => a + r.p, 0), (10 + 8 + 6 + 5) + (10 + 8 + 6 + 5 + 4) * 2, 'alla poäng från tre lopp (fyra kulor, sedan fem)');
+    assert.ok(slut[0].p >= slut[1].p);
+    assert.equal(K.fas(w, t + K.MAL_MS + K.VINNARE_MS + 100).fas, 'paus');
+    assert.equal(K.fas(w, t + K.MAL_MS + K.VINNARE_MS + 6000).fas, 'vila', 'utan "tittarna startar själva" blir det vila efter cupen');
+    assert.equal(K.lage(w).senaste.namn, slut[0].d.namn, 'förra vinnaren är cupens vinnare');
+  } finally { dom.window.close(); }
+});
+
+test('cupen: !kulrace under ställningen startar nästa lopp direkt, och cupen överlever en omladdning', () => {
+  let lagring;
+  const a = sida();
+  try {
+    const K = a.window.VyraKulrace, w = ny({ id: 'cup', krAnmalan: 10, krLopp: 2 });
+    a.window.state.widgets.push(w);
+    for (let i = 0; i < 3; i++) K.hantera(w, med(i, T0 + i), T0 + i);
+    let t = K.lage(w).t1;
+    while (K.fas(w, t).fas === 'lopp') t += 250;
+    assert.equal(K.hantera(w, chatt('!kulrace', t + K.MAL_MS + 500, { isModerator: true }), t + K.MAL_MS + 500), 'nasta');
+    assert.equal(K.lage(w).heat, 2);
+    assert.equal(K.lage(w).resultat.length, 1);
+    lagring = { 'vyra-kulrace-cup': a.window.localStorage.getItem('vyra-kulrace-cup') };
+  } finally { a.window.close(); }
+  const b = sida(undefined, lagring);
+  try {
+    const K = b.window.VyraKulrace, w = ny({ id: 'cup', krAnmalan: 10, krLopp: 2 });
+    b.window.state.widgets.push(w);
+    const s = K.lage(w);
+    assert.equal(s.heat, 2); assert.equal(s.cupLangd, 2); assert.equal(s.resultat.length, 1); assert.equal(s.deltagare.length, 3);
+  } finally { b.window.close(); }
 });
