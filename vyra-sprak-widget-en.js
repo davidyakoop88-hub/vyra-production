@@ -15,6 +15,10 @@
 (function () {
   'use strict';
   const text = {
+    // ---- Studions handtag på duken (ligger inne i .widget) ----
+    'Rotera (Shift = 15°-steg)': 'Rotate (Shift = 15° steps)',
+    'Ändra giftstorlek': 'Resize the gift', 'Ändra hela widgeten': 'Resize the whole widget',
+
     // ---- Topplistor och rubriker ----
     'FLEST HJÄRTAN': 'TOP LIKES', 'Flest hjärtan': 'Top Likes',
     'FLEST': 'TOP', 'HJÄRTAN': 'LIKES',
@@ -140,6 +144,7 @@
     'RINGKUNGEN': 'RING KING', 'Ringkungen': 'Ring King',
     'Ingen kung än — vinn och ta tronen': 'No king yet — win and take the throne',
     'SÅ SPELAR DU': 'HOW TO PLAY',
+    '6. Bäst av tre ronder — först till två': '6. Best of three rounds — first to two',
     '1. Skriv !med tjej eller !med kille': '1. Type !med tjej or !med kille',
     '2. Tappa på skärmen = slå': '2. Tap the screen = punch',
     '3. Skriv i chatten = garde': '3. Chat = guard',
