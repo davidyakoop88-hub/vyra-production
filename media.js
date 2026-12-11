@@ -1978,8 +1978,8 @@ Promise.resolve().then(()=>{
 });
 // Energimätaren - fylls av likes, gåvor, delningar, följare och chatt, töms över tid (energimatare.js).
 Promise.resolve().then(()=>{
-  if(!document.querySelector('link[data-energimatare]')){let css=document.createElement('link');css.rel='stylesheet';css.href='energimatare.css?v=20261108-3';css.dataset.energimatare='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='energimatare.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda energimatare.js');document.body.append(s);
+  if(!document.querySelector('link[data-energimatare]')){let css=document.createElement('link');css.rel='stylesheet';css.href='energimatare.css?v=20261211-1';css.dataset.energimatare='1';document.head.append(css)}
+  const s=document.createElement('script');s.src='energimatare.js?v=20261211-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda energimatare.js');document.body.append(s);
 });
 // Spelinnehåll - frågorna till Quiz och orden till Ordjakten, skilda från widgetkoden (spelinnehall.js). Laddas FÖRE båda:
 // skripten läggs in med async=false och körs därför i den ordning de läggs in.

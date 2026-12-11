@@ -936,6 +936,9 @@
     "emChatt": 0,
     "emChattPaus": 10,
     "emTomning": 6,
+    "emNivaer": true,
+    "emSvarare": 15,
+    "emBoss": true,
     "createdFrom": "catalog:vyrapaket:energi:vital"
   },
   "catalog:vyrapaket:energi:arcade": {
@@ -956,6 +959,9 @@
     "emChatt": 0,
     "emChattPaus": 10,
     "emTomning": 6,
+    "emNivaer": true,
+    "emSvarare": 15,
+    "emBoss": true,
     "createdFrom": "catalog:vyrapaket:energi:arcade"
   },
   "catalog:vyrapaket:energi:minimal": {
@@ -976,6 +982,9 @@
     "emChatt": 0,
     "emChattPaus": 10,
     "emTomning": 6,
+    "emNivaer": true,
+    "emSvarare": 15,
+    "emBoss": true,
     "createdFrom": "catalog:vyrapaket:energi:minimal"
   },
   "catalog:vyrapaket:ordjakten": {
