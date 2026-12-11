@@ -29,7 +29,14 @@
 
   const GRANS = '(max-width: 767.98px)';
   const CSS = 'vyra-mobil.css?v=20261020-1';
-  const YTOR = [['lager', 'Lager'], ['duk', 'Duk'], ['egenskaper', 'Egenskaper']];
+  // Flikarnas namn pa bada sprak. Flikarna och "Egenskaper for …"-knappen bar data-sprak-orort och
+  // skrivs pa ratt sprak har, i stallet for av vyra-sprak.js: ordlistans 'Lager' ar egenskapspanelens
+  // 'Layer' (ett lagernummer), och knappens text innehaller widgetens namn, som aldrig oversatts.
+  // Dessutom skriver uppdatera() texten "bara vid andring" — en oversattning utifran hade gett en
+  // aterkopplingsslinga (se vyra-sprak.js, SLINGA_MAX).
+  const YTOR = [['lager', 'Lager', 'Layers'], ['duk', 'Duk', 'Canvas'], ['egenskaper', 'Egenskaper', 'Properties']];
+  const engelska = () => !!(window.VyraLang && typeof window.VyraLang.current === 'function' && window.VyraLang.current() === 'en');
+  const ytnamn = ([, sv, en]) => (engelska() ? en : sv);
   const rot = document.documentElement;
   const mq = window.matchMedia ? window.matchMedia(GRANS) : { matches: false, addEventListener() {} };
 
@@ -136,8 +143,8 @@
     rad.className = 'vy-mobilflikar vy-mobil-bara';
     rad.setAttribute('role', 'tablist');
     rad.setAttribute('aria-label', 'Layoutens ytor');
-    rad.innerHTML = YTOR.map(([id, namn]) =>
-      `<button type="button" role="tab" data-vy-yta="${id}" aria-selected="false">${namn}</button>`).join('');
+    rad.innerHTML = YTOR.map(y =>
+      `<button type="button" role="tab" data-vy-yta="${y[0]}" aria-selected="false" data-sprak-orort>${ytnamn(y)}</button>`).join('');
     rad.addEventListener('click', e => {
       const k = e.target.closest('[data-vy-yta]');
       if (k) valjYta(k.dataset.vyYta);
@@ -162,6 +169,7 @@
     b = document.createElement('button');
     b.type = 'button';
     b.className = 'vy-till-egenskaper vy-mobil-bara';
+    b.setAttribute('data-sprak-orort', '');
     b.hidden = true;
     b.addEventListener('click', () => valjYta('egenskaper'));
     document.body.append(b);
@@ -228,6 +236,8 @@
       const pa = String(k.dataset.vyYta === yta);
       if (k.getAttribute('aria-selected') !== pa) k.setAttribute('aria-selected', pa);
       k.tabIndex = k.dataset.vyYta === yta ? 0 : -1;
+      const namn = ytnamn(YTOR.find(([id]) => id === k.dataset.vyYta));
+      if (k.textContent !== namn) k.textContent = namn;
     });
 
     const knapp = tillEgenskaperKnapp();
@@ -235,7 +245,7 @@
     // fliken Egenskaper redan ett tryck bort fran raden man just valde.
     const id = editor && yta === 'duk' ? valdId() : null;
     const w = id && typeof state !== 'undefined' && Array.isArray(state.widgets) ? state.widgets.find(x => x.id === id) : null;
-    const text = w ? 'Egenskaper för ' + (w.templateTitle || w.title || w.group || w.type || 'widgeten') + ' →' : '';
+    const text = w ? (engelska() ? 'Properties for ' : 'Egenskaper för ') + (w.templateTitle || w.title || w.group || w.type || (engelska() ? 'the widget' : 'widgeten')) + ' →' : '';
     if (knapp.textContent !== text) knapp.textContent = text;
     if (knapp.hidden !== !w) knapp.hidden = !w;
 
@@ -259,6 +269,8 @@
   if (mq.addEventListener) mq.addEventListener('change', uppdatera);
   else if (mq.addListener) mq.addListener(uppdatera);
   window.addEventListener('resize', snart);
+  // SV/EN i sidhuvudet: flikarna och knappen skrivs om pa det nya spraket utan omladdning.
+  window.addEventListener('vyra-sprak', snart);
   uppdatera();
 
   window.VyraMobil = { GRANS, yta: () => yta, valjYta, oppnaMeny, stangMeny, smal };

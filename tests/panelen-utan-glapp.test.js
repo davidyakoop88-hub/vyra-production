@@ -110,5 +110,5 @@ test('cachebustarna höjdes i samma commit som filerna', () => {
   assert.match(media, /gift-supernova-panel\.js\?v=20261210-1/);  // 20261210-1: vissling och explosion var for sig. 20261209-1: LJUD tillbaka. 20261202-5: LJUD-sektionen borttagen (tyst). 20261019-1: enheter i <b>, Rundning 0 och färgraden #fwFarger, PR 12
   assert.match(html, /vyra-textgrupp\.js\?v=20261108-71/);
   assert.match(html, /approved-rankings\.js\?v=20261204-13/);  // 20261108-1: en omritning per bildruta vid laddningen
-  assert.match(html, /media\.js\?v=20261210-2/);
+  assert.match(html, /media\.js\?v=20261211-1/);
 });

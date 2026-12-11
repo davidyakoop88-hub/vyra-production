@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 271,
  "senaste": {
-  "motiv": "Fiska: testkvällen utökad med tävling, storfisk och album",
-  "nycklar": 1,
-  "filter": "fiska",
-  "tid": "2026-12-11T16:21:36.906Z"
+  "motiv": "Guardian-emblemets banderoll följer nu sändningens språk (vyra-sprak-sandning.js): svensk layout ger BESKYDDARE i stället för OBS-webbläsarens navigator.language (en-US gav GUARDIAN).",
+  "nycklar": 2,
+  "filter": "guardianemblem",
+  "tid": "2026-12-11T17:29:29.773Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {

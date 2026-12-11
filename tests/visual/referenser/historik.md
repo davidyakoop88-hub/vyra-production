@@ -870,3 +870,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Fiska: testkvällen utökad med tävling, storfisk och album
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 191 (filter: fiska) — catalog:vyrapaket:fiska
+
+## 2026-12-11 — 2 referenser skrivna
+
+- **Motiv:** Guardian-emblemets banderoll följer nu sändningens språk (vyra-sprak-sandning.js): svensk layout ger BESKYDDARE i stället för OBS-webbläsarens navigator.language (en-US gav GUARDIAN).
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 2 av 191 (filter: guardianemblem) — catalog:guardianemblem:model:emerald, catalog:guardianemblem:model:sapphire
