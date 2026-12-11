@@ -858,3 +858,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Quiz i tre rundor: rubriken visar RUNDA 1 · FRÅGA 1 / 5 i stallet for FRÅGA 1 / 3
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 3 av 191 (filter: quiz) — catalog:vyrapaket:quiz:fragerad, catalog:vyrapaket:quiz:quizshow, catalog:vyrapaket:quiz:spelkort
+
+## 2026-12-11 — 2 referenser skrivna
+
+- **Motiv:** Guardian-emblemets banderoll följer nu sändningens språk (vyra-sprak-sandning.js): svensk layout ger BESKYDDARE i stället för OBS-webbläsarens navigator.language (en-US gav GUARDIAN).
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 2 av 191 (filter: guardianemblem) — catalog:guardianemblem:model:emerald, catalog:guardianemblem:model:sapphire
