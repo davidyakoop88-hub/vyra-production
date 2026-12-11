@@ -808,12 +808,15 @@
     g.fillText(String(lag), v ? x0 + 44 : x0 + b - 44, y0 + 48);
     g.textAlign = v ? 'left' : 'right'; g.textBaseline = 'alphabetic';
     const tx = v ? x0 + 90 : x0 + b - 90;
-    g.fillStyle = C.text; g.font = `900 36px ${FONT}`; g.fillText(passa(g, i.namn[lag].toLocaleUpperCase('sv-SE'), 220), tx, y0 + 44);
+    // Vunna rundor i matchen står som prickar på namnraden, vid kanten: på dragarraden krockade de med "12 dragare".
+    // Namnet får det som blir kvar.
+    const pr = kravet > 1 ? kravet * 30 + 10 : 0;
+    g.fillStyle = C.text; g.font = `900 36px ${FONT}`; g.fillText(passa(g, i.namn[lag].toLocaleUpperCase('sv-SE'), 220 - pr + (pr ? 6 : 0)), tx, y0 + 44);
     g.fillStyle = C.dampad; g.font = `600 32px ${FONT}`; g.fillText(n === 1 ? '1 dragare' : n + ' dragare', tx, y0 + 80);
-    // Vunna rundor i matchen: en prick per runda som krävs, fylld i lagets färg när den är vunnen.
+    // En prick per runda som krävs, fylld när den är vunnen.
     if (kravet > 1) {
       for (let p = 0; p < kravet; p++) {
-        const cx = v ? x0 + b - 24 - p * 30 : x0 + 24 + p * 30, cy = y0 + 68;
+        const cx = v ? x0 + b - 24 - p * 30 : x0 + 24 + p * 30, cy = y0 + 31;
         g.beginPath(); g.arc(cx, cy, 11, 0, Math.PI * 2);
         if (p < vunna) { g.fillStyle = C.guld; g.fill(); } else { g.strokeStyle = 'rgba(244,236,220,0.45)'; g.lineWidth = 2.5; g.stroke(); }
       }
