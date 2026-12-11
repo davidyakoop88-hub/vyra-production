@@ -15,7 +15,8 @@ const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..');
 const las = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const SIDOR = ['index.html', 'privacy.html', 'terms.html', 'status.html'];
+// spotify-hjalp.html och galleri.html sedan 2026-12-11 ("allt i hemsidan ska ändras till engelska").
+const SIDOR = ['index.html', 'privacy.html', 'terms.html', 'status.html', 'spotify-hjalp.html', 'galleri.html'];
 
 function sida(fil, sok = '', lagrat = null) {
   const html = las(fil).replace(/<script\b[^>]*src="[^"]*"[^>]*><\/script>/g, '');
@@ -28,7 +29,8 @@ function sida(fil, sok = '', lagrat = null) {
   return w;
 }
 const vanta = w => new Promise(r => w.setTimeout(r, 0));
-const synligText = d => { const c = d.body.cloneNode(true); c.querySelectorAll('script,style').forEach(n => n.remove()); return c.textContent.replace(/\s+/g, ' '); };
+// <noscript> syns bara utan JavaScript, och då går inget språk att välja: den står kvar på svenska.
+const synligText = d => { const c = d.body.cloneNode(true); c.querySelectorAll('script,style,noscript').forEach(n => n.remove()); return c.textContent.replace(/\s+/g, ' '); };
 
 test('varje publik sida laddar språkfilerna och har en SV/EN-plats', () => {
   for (const f of SIDOR) {
@@ -58,6 +60,11 @@ test('?lang=en översätter text, attribut och titel och sparar valet', async ()
     const kvar = text.match(/[^.!?]*[åäöÅÄÖ][^.!?]*/g) || [];
     assert.deepEqual(kvar, [], f + ' har svensk text kvar på engelska');
     assert.doesNotMatch(d.title, /[åäö]/, f + ' titel');
+    const beskrivning = d.querySelector('meta[name=description]');
+    if (beskrivning) assert.doesNotMatch(beskrivning.content, /[åäö]/i, f + ' metabeskrivning');
+    const alt = [...d.querySelectorAll('[alt],[aria-label],[title],[placeholder]')]
+      .flatMap(el => ['alt', 'aria-label', 'title', 'placeholder'].map(a => el.getAttribute(a)).filter(v => v && /[åäö]/i.test(v)));
+    assert.deepEqual(alt, [], f + ' har attribut kvar på svenska');
   }
   const w = sida('index.html', '?lang=en');
   await vanta(w);
@@ -90,4 +97,45 @@ test('mönster: tider i statusraden', async () => {
   await vanta(w);
   assert.equal(w.VyraLang.t('Senast kontrollerad 12:04 · statusen är inte färsk'), 'Last checked 12:04 · the status is not fresh');
   assert.equal(w.VyraLang.t('Okänd text'), 'Okänd text');
+});
+
+// Galleriet ritas av galleri.js: kortens namn och beskrivningar finns inte i HTML:en, så det här
+// provet kör skriptet och läser det som faktiskt står på sidan.
+test('galleriet på engelska: inga svenska namn eller beskrivningar kvar', async () => {
+  const html = las('galleri.html').replace(/<script\b[^>]*src="[^"]*"[^>]*><\/script>/g, '');
+  const dom = new JSDOM(html, { url: 'http://localhost/galleri.html?lang=en', runScripts: 'outside-only', pretendToBeVisual: true });
+  const w = dom.window;
+  w.HTMLMediaElement.prototype.play = () => Promise.resolve();
+  w.HTMLMediaElement.prototype.pause = () => {};
+  w.eval(las('vyra-sprak-en.js'));
+  w.eval(las('vyra-sprak.js'));
+  w.eval(las('galleri.js'));
+  await vanta(w);
+  const kvar = (synligText(w.document).match(/[^.!?]*[åäöÅÄÖ][^.!?]*/g) || []).map(t => t.trim());
+  assert.deepEqual(kvar, [], 'galleriet har svensk text kvar på engelska');
+  assert.match(synligText(w.document), /Comic heart/);
+  w.close();
+});
+
+// 404-sidan är fristående (inga externa skript): den engelska texten står i sidans eget skript och
+// följer samma val som resten av sajten.
+function felsida(sok = '', lagrat = null) {
+  const dom = new JSDOM(las('404.html'), { url: 'http://localhost/finns-inte' + sok, runScripts: 'dangerously',
+    beforeParse(w) { if (lagrat) w.localStorage.setItem('vyra-sprak', lagrat); } });
+  return dom.window;
+}
+test('404-sidan: svenska utan val, engelska med ?lang=en eller sparat val', () => {
+  const sv = felsida();
+  assert.equal(sv.document.querySelector('h1').textContent, 'Sidan finns inte');
+  assert.equal(sv.document.documentElement.lang, 'sv');
+  for (const w of [felsida('?lang=en'), felsida('', 'en')]) {
+    const d = w.document;
+    assert.equal(d.documentElement.lang, 'en');
+    assert.equal(d.querySelector('h1').textContent, 'Page not found');
+    assert.equal(d.title, 'Page not found · VYRA');
+    assert.doesNotMatch(synligText(d), /[åäöÅÄÖ]/);
+    assert.equal(d.querySelector('nav').getAttribute('aria-label'), 'Continue');
+  }
+  assert.equal(felsida('?lang=sv', 'en').document.querySelector('h1').textContent, 'Sidan finns inte', '?lang=sv går före det sparade valet');
+  assert.doesNotMatch(las('404.html'), /<script\b[^>]*\bsrc=/, '404-sidan laddar inga andra filer');
 });
