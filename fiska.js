@@ -198,8 +198,21 @@
   const blanda = (f, m, t) => { const a = hex(f), b = hex(m); return '#' + a.map((x, i) => Math.round(x + (b[i] - x) * t).toString(16).padStart(2, '0')).join(''); };
   const nyDuk = (b, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, b); c.height = Math.max(1, h); return c; };
   function rundRekt(g, x, y, b, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + b, y, r); g.closePath(); }
+  // SÄNDNINGENS SPRÅK (vyra-sprak-sandning.js). Duken översätter varje fillText som hel sträng, men en text som
+  // kortas med … eller bryts på rader här hade då bara blivit svenska bitar. Texten översätts därför FÖRE
+  // mätningen, och kortningen och radbrytningen sker på engelskan. Fångsternas namn har en egen engelsk lista
+  // (NAMN_EN): i den gemensamma ordlistan hade "Lake" eller "Lax" översatts också i en tittares namn.
+  function sandning() { try { const S = window.VyraSandningSprak; return S && typeof S.t === 'function' ? S : null; } catch (_) { return null; } }
+  const tr = text => { const S = sandning(); return S ? S.t(text) : text; };
+  const NAMN_EN = {
+    abborre: 'Perch', mort: 'Roach', braxen: 'Bream', gadda: 'Pike', sarv: 'Rudd', gars: 'Ruffe', loja: 'Bleak',
+    stovel: 'Old boot', gos: 'Zander', sik: 'Whitefish', lake: 'Burbot', id: 'Ide', al: 'Eel', glasogon: "Bertil's glasses",
+    cykel: 'Rusty bike', lax: 'Salmon', oring: 'Trout', roding: 'Char', sutare: 'Tench', kraftbur: 'Full crayfish trap',
+    mal: 'Giant catfish', stor: 'Sturgeon', gaddkung: 'The Pike King', odjur: 'The Storsjö Monster'
+  };
+  const fnamn = f => { const S = sandning(); return S && S.current && S.current() === 'en' && NAMN_EN[f.id] ? NAMN_EN[f.id] : f.namn; };
   function passa(g, text, max) {
-    text = String(text);
+    text = tr(String(text));
     if (g.measureText(text).width <= max) return text;
     const t = Array.from(text);
     while (t.length > 1 && g.measureText(t.join('') + '…').width > max) t.pop();
@@ -207,7 +220,7 @@
   }
   // Radbrytning på ord, högst `rader` rader; sista raden kortas med … om texten inte ryms.
   function bryt(g, text, max, rader) {
-    const ord = String(text).split(/\s+/), ut = [];
+    const ord = tr(String(text)).split(/\s+/), ut = [];
     let rad = '';
     for (let n = 0; n < ord.length; n++) {
       const prov = rad ? rad + ' ' + ord[n] : ord[n];
@@ -610,7 +623,7 @@
         // Den allra första fångsten är alltid ny: märkningen börjar med den andra arten, där den betyder något.
         if (M.nyArt(sc.kv, c)) { const n = M.albumEfter(sc.kv, c); if (n >= 2) rader.push([del('Ny art ' + n + '/' + M.FANGSTER.length, 700, C.guld)]); }
       } else {
-        rader.push(...fangstRader(g, M.FANGST[c.f].namn, M.viktText(c.vikt), SF[c.sall]));
+        rader.push(...fangstRader(g, fnamn(M.FANGST[c.f]), M.viktText(c.vikt), SF[c.sall]));
         if (c.x2 && rader.length < ETIKETT_RADER) rader.push([del('dubbla poäng', 700, C.guld)]);
       }
     } else if (c.bete) rader.push([del('guldbete', 700, C.guld)]);
@@ -674,7 +687,7 @@
   }
 
   // ---------- rubriken, raden under och topplistan ----------
-  const kfText = (kv, nu) => 'Kvällens fisk: ' + M.FANGST[M.kvallensFisk(kv.fro, nu)].namn + ' ger dubbla poäng';
+  const kfText = (kv, nu) => 'Kvällens fisk: ' + fnamn(M.FANGST[M.kvallensFisk(kv.fro, nu)]) + ' ger dubbla poäng';
   function regler(i, kv, nu) {
     if (!kv.s.oppen) return ['Sjön är stängd just nu', 'Streamern öppnar sjön med !fiskestart'];
     const mi = kv.s.inst, kf = mi.kvallens ? kfText(kv, nu) : null;
@@ -711,7 +724,7 @@
     if (legend && legend.fore) { text = 'Något stort nappar!'; farg = C.guld; alfa = Math.min(1, (nu - legend.c.napp) / BYTE_MS); }
     else if (st) { text = nu < st.at ? 'Storfisken nappar!' : 'Storfisken! Tappa på skärmen – alla drar'; farg = C.guld; alfa = Math.min(1, (nu - st.at + M.STOR_UPPTAKT) / BYTE_MS); }
     else if (m) { text = medText(g, m, sc.folk); farg = m.typ === 'bete' || m.typ === 'album' ? C.guld : C.text; alfa = Math.min(1, (nu - m.start) / BYTE_MS, (m.start + M.MED_MS - nu) / BYTE_MS); }
-    else if (kv.s.inst.kvallens && kv.s.oppen && kfDel < 8000) { text = 'Ny kvällens fisk: ' + M.FANGST[M.kvallensFisk(kv.fro, nu)].namn + ' ×2'; farg = C.guld; alfa = Math.min(1, kfDel / BYTE_MS, (8000 - kfDel) / BYTE_MS); }
+    else if (kv.s.inst.kvallens && kv.s.oppen && kfDel < 8000) { text = 'Ny kvällens fisk: ' + fnamn(M.FANGST[M.kvallensFisk(kv.fro, nu)]) + ' ×2'; farg = C.guld; alfa = Math.min(1, kfDel / BYTE_MS, (8000 - kfDel) / BYTE_MS); }
     else {
       const r = regler(i, kv, nu), steg = 6000, n = Math.floor(nu / steg), del = nu - n * steg;
       text = r[n % r.length]; alfa = Math.min(1, del / BYTE_MS, (steg - del) / BYTE_MS);
@@ -966,7 +979,7 @@
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       g.fillStyle = SF[2]; g.font = `800 16px ${FONT}`; g.fillText('SÄLLSYNT FÅNGST', tx, y + 28);
       g.textAlign = 'right'; g.fillText('+' + c.poang + ' p', x + b - 16, y + 28);
-      g.textAlign = 'left'; g.fillStyle = C.text; g.font = `900 26px ${FONT}`; g.fillText(passa(g, f.namn, b - 148), tx, y + 60);
+      g.textAlign = 'left'; g.fillStyle = C.text; g.font = `900 26px ${FONT}`; g.fillText(passa(g, fnamn(f), b - 148), tx, y + 60);
       huvud(g, c.u, folk, tx + 10, y + 88, 10, skala, SF[2]);
       g.textBaseline = 'middle';
       g.font = `600 16px ${FONT}`; const vikt = ' · ' + M.viktText(c.vikt), vb = g.measureText(vikt).width;
@@ -996,7 +1009,7 @@
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       g.fillStyle = C.guld; g.font = `900 18px ${FONT}`; g.fillText('LEGENDARISK FÅNGST', B / 2, y + 32);
       ritaFangst(g, f, B / 2, y + 80 + 3 * Math.sin(alder / 520), 176, 62);   // den simmar: guppar sakta i ytan
-      g.fillStyle = C.text; g.font = `900 30px ${FONT}`; g.fillText(passa(g, f.namn, b - 36), B / 2, y + 146);
+      g.fillStyle = C.text; g.font = `900 30px ${FONT}`; g.fillText(passa(g, fnamn(f), b - 36), B / 2, y + 146);
       g.fillStyle = '#f2dfae'; g.font = `700 17px ${FONT}`; g.fillText(M.viktText(c.vikt) + ' · ' + c.poang + ' poäng', B / 2, y + 170);
       g.font = `700 17px ${FONT}`;
       const namn = passa(g, folkNamn(folk, c.u), b - 90), nb = g.measureText(namn).width, x0 = B / 2 - (nb + 30) / 2;
@@ -1083,7 +1096,7 @@
     if (f) {
       g.fillStyle = C.dampad; g.font = `600 16px ${FONT}`; g.fillText('Bäst:', x + 14, y + 114);
       const bb = g.measureText('Bäst: ').width;
-      g.fillStyle = SF[x_.bast.sall]; g.font = `800 16px ${FONT}`; g.fillText(passa(g, f.namn, b - 28 - bb - ab - 10), x + 14 + bb, y + 114);
+      g.fillStyle = SF[x_.bast.sall]; g.font = `800 16px ${FONT}`; g.fillText(passa(g, fnamn(f), b - 28 - bb - ab - 10), x + 14 + bb, y + 114);
     }
   }
 
@@ -1511,7 +1524,7 @@
 
   window.VyraFiska = Object.freeze({
     typ: TYP, inst, stat, hantera, testa, testKvall, testManus, nollstall, stilla, ritaScen, scenWidget, demo, oddsTabell, oddsMening, etikettRuta,
-    B, H, BRYGGA, HORISONT, PLATS, ETIKETT_B, ETIKETT_H, TEST_MS, TEST_NAMN, TEST_KAST, TEST_SAMLING, TEST_LIKES, DEMO_KAST, DEMO_T0, DEMO_NU, _stat: STAT,
+    B, H, BRYGGA, HORISONT, PLATS, ETIKETT_B, ETIKETT_H, TEST_MS, TEST_NAMN, TEST_KAST, TEST_SAMLING, TEST_LIKES, DEMO_KAST, DEMO_T0, DEMO_NU, NAMN_EN, _stat: STAT,
   });
   starta();
 })();
