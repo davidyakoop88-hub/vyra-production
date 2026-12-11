@@ -34,12 +34,19 @@ function sida(url = 'https://vyralive.app/studio.html?overlay=1', lagring) {
 }
 
 // ---------------------------------------------------------------- banan
-test('banan: tratt, tre snurror, studsplattor, delning, hopp, studsfält och upplopp mot målet', () => {
+test('banan: en lång bana i ett svep — tratt, delning, hopp, sicksack, plinko, en andra kvarn, snurrgatan och upplopp', () => {
   const B = M.BANA;
-  assert.deepEqual(B.snurror.map(s => s[5]), ['kvarn', 'snurrdorr', 'slutkvarn']);
-  assert.ok(B.studs.length >= 4, 'minst fyra studsplattor');
+  assert.deepEqual(B.snurror.map(s => s[5]), ['kvarn', 'snurrdorr', 'kvarn2', 'snurra1', 'snurra2', 'slutkvarn']);
+  assert.ok(B.studs.length >= 8, 'minst åtta studsplattor');
+  assert.ok(B.piggar.length >= 60, 'plinkot saknas');
   assert.ok(B.linjer.some(l => l[4] === 'stolpe'), 'delningens mittstolpe saknas');
-  assert.deepEqual(B.delar.map(d => d.namn), ['Startfållan', 'Tratten', 'Kvarnen', 'Delningen', 'Hoppet', 'Studsfältet', 'Upploppet']);
+  assert.deepEqual(B.delar.map(d => d.namn), ['Startfållan', 'Tratten', 'Kvarnen', 'Delningen', 'Hoppet', 'Sicksacken', 'Plinkot', 'Kvarnen 2', 'Snurrgatan', 'Hoppet 2', 'Upploppet']);
+  // David 2026-12-11: "banan är liten, de ska inte upp och ner". Banan är flera bilder hög och går bara nedåt:
+  // delarna ligger i ordning uppifrån, målet längst ner, och inget lyfter en kula uppåt igen.
+  assert.ok(M.H >= 2.4 * M.SKARM_H, `banan är bara ${M.H} hög`);
+  for (let j = 1; j < B.delar.length; j++) assert.ok(B.delar[j].y > B.delar[j - 1].y, B.delar[j].namn + ' ligger inte under ' + B.delar[j - 1].namn);
+  assert.ok(B.mal.yMin > M.H - M.SKARM_H, 'målet ligger inte i banans sista bild');
+  for (let j = 1; j < B.raddning.length; j++) assert.ok(B.raddning[j][1] >= B.raddning[j - 1][1]);
   // Trattens hals släpper igenom två till tre kulor i bredd — en flaskhals, men aldrig stängd.
   const [v, h] = B.linjer.filter(l => l[1] === 216);
   const hals = (h[2] - v[2]) - 10;
@@ -50,8 +57,8 @@ test('banan: tratt, tre snurror, studsplattor, delning, hopp, studsfält och upp
 
 // ---------------------------------------------------------------- ingen kula fastnar
 // Davids krav: "Ingen kula får någonsin fastna". Proven kör loppen UTAN stängningen efter vinnaren, så att varje kula
-// måste ta sig i mål av egen kraft. Gränsen är 90 s; taket (150 s) får aldrig nås.
-const GRANS_S = 90;
+// måste ta sig i mål av egen kraft. Gränsen är 120 s; taket (240 s) får aldrig nås.
+const GRANS_S = 120;
 function korUtanStangning(antal, s, handelser) {
   const r = M.korHelt({ fro: M.fro('vakt#' + antal + '#' + s), platsFro: M.fro('plats#' + s), antal, stang: false, handelser });
   return r;
@@ -76,7 +83,7 @@ test('vakten: en kula som ligger still knuffas efter 1,5 s, och flyttas vidare o
   const k = M.skapaKorning({ fro: 7, antal: 1 });
   M.stega(k, M.GRIND_STEG + 1);
   // Lägg kulan på golvet under upploppet, till höger om målet: där finns ingen lutning som får den att rulla.
-  k.x[0] = 620; k.y[0] = 1250 - 5 - M.R; k.vx[0] = 0; k.vy[0] = 0; k.ax[0] = k.x[0]; k.ay[0] = k.y[0]; k.as[0] = k.steg;
+  k.x[0] = 620; k.y[0] = M.BANA.golv - 5 - M.R; k.vx[0] = 0; k.vy[0] = 0; k.ax[0] = k.x[0]; k.ay[0] = k.y[0]; k.as[0] = k.steg;
   const fore = k.steg;
   M.stega(k, fore + M.VAKT_STEG + 2);
   assert.ok(k.raknat.knuffar >= 1, 'ingen knuff efter 1,5 s stillhet');
@@ -89,7 +96,7 @@ test('en kula med ogiltiga tal eller utanför banan flyttas till en räddningspu
   const k = M.skapaKorning({ fro: 9, antal: 2 });
   M.stega(k, 200);
   k.x[0] = NaN; k.vx[1] = Infinity;
-  M.stega(k, 60 * M.HZ);
+  M.stega(k, 110 * M.HZ);
   assert.equal(k.klara, 2);
   assert.ok(k.raknat.raddningar >= 2);
 });
@@ -145,7 +152,7 @@ test('likes ger fart: en kula som likas hela loppet kommer i mål tidigare än s
   for (let s = 0; s < 30; s++) {
     const bas = { fro: M.fro('like#' + s), platsFro: M.fro('lp#' + s), antal: 6 };
     const utan = M.korHelt(Object.assign({ stang: false }, bas)).korning;
-    const likes = Array.from({ length: 60 }, (_, j) => ({ s: 60 + j * 40, k: 0, t: 'l', n: 5 }));
+    const likes = Array.from({ length: 160 }, (_, j) => ({ s: 60 + j * 40, k: 0, t: 'l', n: 5 }));
     const med_ = M.korHelt(Object.assign({ stang: false, handelser: likes }, bas)).korning;
     fore += utan.malSteg[0]; efter += med_.malSteg[0];
   }
@@ -182,7 +189,7 @@ test('fabriken: inom duken, transparent låda, gåvor och likes påslagna men al
   const w = F.create('catalog:vyrapaket:kulrace');
   assert.equal(w.type, 'templateMarbleRace');
   assert.ok(w.x >= 0 && w.x + w.width <= 432);
-  assert.ok(w.y + w.width * M.H / M.B <= 768, 'nederkanten hamnar utanför duken');
+  assert.ok(w.y + w.width * M.SKARM_H / M.B <= 768, 'nederkanten hamnar utanför duken');
   assert.equal(w.krAuto, true);
 });
 
@@ -516,7 +523,7 @@ test('ritningen: alla faser ritas utan fel, och TURBO, JORDSKALV!, KÖR!, nedrä
     for (let j = 0; j < 3; j++) K.hantera(w, { type: 'like', userId: 'p' + j, count: 50, at: s.t1 + 2000 + j }, s.t1 + 2000 + j);
     let nu = s.t1 + 3000, fas = '';
     for (; nu < s.t1 + 200000; nu += 250) { fas = rita(nu); if (fas === 'paus') break; }
-    for (const t of ['TURBO', 'JORDSKALV!', 'publiken skakade banan', 'SISTA VARVET!', 'VARV 2', 'I MÅL!', 'RESULTAT', 'STÄLLNING', 'Lopp 2 av 2', 'CUPVINNARE']) assert.ok(sett.has(t), t + ' ritades aldrig');
+    for (const t of ['TURBO', 'JORDSKALV!', 'publiken skakade banan', 'Sicksacken', 'Plinkot', 'Snurrgatan', 'I MÅL!', 'RESULTAT', 'STÄLLNING', 'Lopp 2 av 2', 'CUPVINNARE']) assert.ok(sett.has(t), t + ' ritades aldrig');
     assert.ok([...sett].some(t => /^\d+ \/ 120$/.test(t)), 'mätaren ritades aldrig');
     assert.equal(fas, 'paus');
     // Förhandsbilden (pixelvakten) ritas också.
@@ -589,82 +596,40 @@ test('cupen: !kulrace under ställningen startar nästa lopp direkt, och cupen �
   } finally { b.window.close(); }
 });
 
-// ---------------------------------------------------------------- varven (David 2026-12-11: "lite längre än 25 sekunder")
-test('varven: ingen kommer i mål förrän sista varvet, och den som ligger ett varv före leder', () => {
-  const k = M.skapaKorning({ fro: M.fro('varv-a'), antal: 8, varv: 3 });
-  assert.equal(k.antalVarv, 3);
-  let sagsLyft = false;
-  for (let n = 60; n <= M.MAX_STEG && !k.slut; n += 60) {
-    M.stega(k, n);
-    for (let i = 0; i < k.antal; i++) {
-      if (k.klar[i]) assert.equal(k.varv[i], 2, `kula ${i} i mål efter ${k.varv[i] + 1} varv`);
-      if (k.varv[i] > 0) sagsLyft = true;
-    }
-    const p = M.placeringar(k), ute = p.filter(i => !k.klar[i]);
-    for (let j = 1; j < ute.length; j++) assert.ok(k.varv[ute[j - 1]] >= k.varv[ute[j]], 'en kula ett varv efter ligger före i placeringen');
-  }
-  assert.ok(sagsLyft, 'ingen kula lyftes upp till ett nytt varv');
-  assert.equal(M.skapaKorning({ fro: 1, antal: 1, varv: 99 }).antalVarv, M.MAX_VARV);
-  assert.equal(M.skapaKorning({ fro: 1, antal: 1 }).antalVarv, 1, 'utan varv är loppet ett varv, som förut');
-});
-
-test('varven gör loppet längre: tre varv ger en vinnare efter 35–70 s i stället för runt 12 s', () => {
-  const tider = { 1: [], 3: [] };
-  for (let s = 0; s < 12; s++) for (const varv of [1, 3]) {
-    const r = M.korHelt({ fro: M.fro('langd#' + s), platsFro: M.fro('p#' + s), antal: 16, stang: false, varv });
-    tider[varv].push(r.korning.malSteg[r.ordning[0]] / M.HZ);
-  }
-  const snitt = a => a.reduce((x, y) => x + y, 0) / a.length;
-  for (const t of tider[3]) assert.ok(t >= 35 && t <= 70, `vinnaren efter ${t.toFixed(1)} s med tre varv`);
-  assert.ok(snitt(tider[3]) > 3 * snitt(tider[1]), 'tre varv borde ta minst tre gånger så lång tid');
-  console.log(`[Kulrace] vinnartid 1 varv ${snitt(tider[1]).toFixed(1)} s, 3 varv ${snitt(tider[3]).toFixed(1)} s`);
-});
-
-test('kvarnarna snurrar fortare för varje varv ledaren påbörjar', () => {
-  const k = M.skapaKorning({ fro: 3, antal: 2, varv: 3 });
-  const f0 = M.snurrFart(k, 0);
-  k.ledVarv = 2;
-  assert.ok(Math.abs(M.snurrFart(k, 0) / f0 - (1 + 2 * M.SNURR_OKNING)) < 1e-9);
-});
-
-for (const [antal, lopp] of [[16, 20], [50, 6]]) {
-  test(`ingen kula fastnar med tre varv: ${lopp} lopp med ${antal} kulor, likes, gåvor och skalv, går alla i mål`, () => {
-    let langst = 0;
-    for (let s = 0; s < lopp; s++) {
-      const handelser = s % 2 ? [] : Array.from({ length: 60 }, (_, j) => ({ s: 300 + j * 140, k: j % 5 === 0 ? -1 : (j * 7) % antal, t: j % 5 === 0 ? 'p' : j % 11 === 3 ? 'g' : 'l', n: j % 5 === 0 ? 40 : 1 + (j % 5) }));
-      const r = M.korHelt({ fro: M.fro('varvvakt#' + antal + '#' + s), platsFro: M.fro('vp#' + s), antal, stang: false, handelser, varv: 3 });
-      assert.equal(r.tak, 0, `lopp ${s}: taket nåddes`);
-      assert.equal(r.ordning.length, antal, `lopp ${s}: ${r.ordning.length} av ${antal} i mål`);
-      langst = Math.max(langst, r.slutSteg / M.HZ);
-    }
-    assert.ok(langst < M.MAX_STEG / M.HZ * 0.75, `sista kulan efter ${langst.toFixed(1)} s — för nära taket`);
-    console.log(`[Kulrace] tre varv, ${antal} kulor: längsta ${langst.toFixed(1)} s`);
-  });
-}
-
-test('varven är bestämda: en händelse som kommer sent på varv två ger samma lopp som om den funnits från början', () => {
-  const bas = { fro: M.fro('varv-sen'), platsFro: 4, antal: 10, varv: 3 };
-  const h = { s: 4200, k: 3, t: 'g', n: 1 };
-  const facit = M.korHelt(Object.assign({ handelser: [h] }, bas));
-  const sen = M.skapaKorning(bas);
-  M.stega(sen, 5000);
-  M.laggTill(sen, h);
-  M.stega(sen, M.MAX_STEG);
-  assert.deepEqual(M.malordning(sen), facit.ordning);
-  assert.deepEqual(Array.from(sen.malSteg), Array.from(facit.korning.malSteg));
-});
-
-test('varv i widgeten: tre som standard, 1–5, och testet i studion kör två', () => {
+// ---------------------------------------------------------------- kameran (David 2026-12-11: "banan är liten")
+test('kameran: står på fållan under anmälan, följer den främsta kulan nedför banan och står på målet efteråt', () => {
   const dom = sida();
   try {
-    const K = dom.window.VyraKulrace;
-    assert.equal(K.inst(ny()).varv, 3);
-    assert.equal(K.inst(ny({ krVarv: 9 })).varv, M.MAX_VARV);
-    assert.equal(K.inst(ny({ krVarv: 0 })).varv, 1);
-    const w = ny({ krAnmalan: 10, krVarv: 4 });
-    dom.window.state.widgets.push(w);
-    for (let i = 0; i < 3; i++) K.hantera(w, med(i, T0 + i), T0 + i);
-    const s = K.lage(w), f = K.fas(w, s.t1 + 1000);
-    assert.equal(f.k.antalVarv, 4);
+    const K = dom.window.VyraKulrace, VH = M.SKARM_H;
+    const deltagare = Array.from({ length: 8 }, (_, i) => ({ id: 'd' + i, namn: 'D' + i, farg: '#ff0000', bild: '' }));
+    assert.equal(K.kameraMal({ fas: 'anmalan', deltagare }), 0);
+    assert.equal(K.kameraMal({ fas: 'vila' }), 0);
+    const k = M.skapaKorning({ fro: M.fro('kamera'), platsFro: 2, antal: 8, stang: false });
+    let hogst = 0, forra = -1;
+    for (let steg = 60; !k.klara; steg += 60) {
+      M.stega(k, steg);
+      const kam = K.kameraMal({ fas: 'lopp', k, steg: k.steg, deltagare });
+      assert.ok(kam >= 0 && kam <= M.H - VH, `kameran utanför banan: ${kam}`);
+      if (k.klara) break;
+      // Den främsta kulan på banan syns alltid, under rubriken och med banan framför sig.
+      const forst = M.placeringar(k).find(n => !k.klar[n]), y = k.y[forst] - kam;
+      assert.ok(y >= 0 && y <= (kam < M.H - VH ? VH * 0.6 : VH), `ledaren ${y.toFixed(0)} enheter ner i bilden`);
+      hogst = Math.max(hogst, kam); forra = kam;
+    }
+    assert.ok(hogst > M.H - VH - 400, 'kameran kom aldrig ner mot målet');
+    M.stega(k, M.MAX_STEG);
+    assert.equal(K.kameraMal({ fas: 'lopp', k, steg: k.steg, deltagare }), M.H - VH, 'alla i mål: kameran står på målet');
+    assert.equal(K.kameraMal({ fas: 'mal', k, steg: k.steg, deltagare }), M.H - VH);
+    assert.ok(forra >= 0);
   } finally { dom.window.close(); }
+});
+
+test('ett lopp tar en knapp minut: vinnaren efter 35–60 s med 16 kulor', () => {
+  const tider = [];
+  for (let s = 0; s < 12; s++) {
+    const r = M.korHelt({ fro: M.fro('langd#' + s), platsFro: M.fro('p#' + s), antal: 16, stang: false });
+    tider.push(r.korning.malSteg[r.ordning[0]] / M.HZ);
+  }
+  for (const t of tider) assert.ok(t >= 35 && t <= 60, `vinnaren efter ${t.toFixed(1)} s`);
+  console.log(`[Kulrace] vinnartider ${tider.map(t => t.toFixed(0)).join(', ')} s`);
 });

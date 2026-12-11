@@ -35,7 +35,9 @@
   // Poängen i cupen per placering; alla som går i mål får minst en poäng.
   const POANG = [10, 8, 6, 5, 4, 3, 2];
   const poangFor = plats => POANG[plats] || 1;
-  const BAS_BREDD = 300, BAS_HOJD = BAS_BREDD * M.H / M.B;
+  // Duken visar en bild av banan (720 × 1280). Banan själv är flera bilder hög; kameran följer ledaren nedåt.
+  const VH = M.SKARM_H || 1280;
+  const BAS_BREDD = 300, BAS_HOJD = BAS_BREDD * VH / M.B;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const klamp = (v, min, max, f) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
@@ -66,7 +68,6 @@
     skalv: !(w && w.krSkalv === false),
     rubrik: String(w && w.krRubrik != null ? w.krRubrik : 'KULRACE').slice(0, 20),
     lopp: Math.round(klamp(w && w.krLopp, 1, 7, 3)),
-    varv: Math.round(klamp(w && w.krVarv, 1, M.MAX_VARV, 3)),
   });
   // Kulornas färger: varma och klara, och ingen av dem nära tavlans mörka botten.
   const PALETT = ['#ff5d5d', '#ffb13b', '#ffd84a', '#7ed957', '#2ec4b6', '#3fa7ff', '#6f86ff', '#c77dff', '#ff6fb5', '#ff8a3d', '#a8e063', '#5ce1e6'];
@@ -122,11 +123,10 @@
   }
   // Körningen byggs när loppet startat och hålls i minnet. Den byggs om om anmälningarna ändrats (en sen !med).
   function korning(w, s) {
-    // Testet i studion kör högst två varv, så att en hel testcup ryms på ett par minuter.
-    const id = String(w.id), skalv = inst(w).skalv, varv = s.test ? Math.min(2, inst(w).varv) : inst(w).varv, nyckel = s.t0 + '|' + s.deltagare.length + '|' + skalv + '|' + varv;
+    const id = String(w.id), skalv = inst(w).skalv, nyckel = s.t0 + '|' + s.deltagare.length + '|' + skalv;
     let k = KORNING.get(id);
     if (!k || k.__nyckel !== nyckel) {
-      k = M.skapaKorning({ fro: M.loppFro(s.t0, s.deltagare), platsFro: M.platsFro(s.t0), antal: s.deltagare.length, handelser: s.handelser, skalv, varv });
+      k = M.skapaKorning({ fro: M.loppFro(s.t0, s.deltagare), platsFro: M.platsFro(s.t0), antal: s.deltagare.length, handelser: s.handelser, skalv });
       k.__nyckel = nyckel;
       KORNING.set(id, k);
     }
@@ -314,32 +314,32 @@
     g.beginPath(); g.moveTo(x1 + nx * o, y1 + ny * o); g.lineTo(x2 + nx * o, y2 + ny * o); g.stroke();
     g.globalAlpha = 1;
   }
-  // Banans fasta delar i världens koordinater (720 × 1280); anroparen skalar.
+  // Banans fasta delar i världens koordinater (720 × banans höjd); anroparen skalar. Ramen och vinjetten hör till
+  // bilden och ritas av ramBild, ovanpå banan.
   function ritaBana(g) {
     const Bn = M.BANA;
+    // Tavlan mörknar och skiftar lite i ton nedåt, så att det syns att kulorna kommer djupare ner.
     const bg = g.createLinearGradient(0, 0, 0, M.H);
-    bg.addColorStop(0, C.tavla1); bg.addColorStop(1, C.tavla2);
-    g.fillStyle = bg; rundRekt(g, 4, 4, M.B - 8, M.H - 8, 34); g.fill();
-    // Ljuset: varmt uppifrån över tratten, och en svag strålkastare på målet. Kanterna mörknar.
-    g.save(); rundRekt(g, 4, 4, M.B - 8, M.H - 8, 34); g.clip();
+    bg.addColorStop(0, C.tavla1); bg.addColorStop(0.32, '#141c28'); bg.addColorStop(0.62, '#171a26'); bg.addColorStop(1, C.tavla2);
+    g.fillStyle = bg; g.fillRect(0, 0, M.B, M.H);
+    // Ljuset: varmt över tratten, en strålkastare på varje del och en svag på målet.
     const ljus = (x, y, r, farg) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, farg); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); };
     ljus(360, 300, 420, 'rgba(255,196,110,0.10)');
-    ljus(150, 1170, 260, 'rgba(255,214,140,0.09)');
     ljus(360, 760, 300, 'rgba(120,170,255,0.04)');
-    const vin = g.createRadialGradient(M.B / 2, M.H / 2, M.H * 0.3, M.B / 2, M.H / 2, M.H * 0.72);
-    vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(0,0,0,0.42)');
-    g.fillStyle = vin; g.fillRect(0, 0, M.B, M.H);
-    g.restore();
-    // Ramen: dubbel kant, lamporna ritas ovanpå i varje bildruta.
-    g.strokeStyle = '#1c232d'; g.lineWidth = 12; rundRekt(g, 8, 8, M.B - 16, M.H - 16, 30); g.stroke();
-    g.strokeStyle = C.kant; g.lineWidth = 2.5; rundRekt(g, 2.5, 2.5, M.B - 5, M.H - 5, 35); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 2; rundRekt(g, 15, 15, M.B - 30, M.H - 30, 24); g.stroke();
+    Bn.delar.forEach((d, n) => { if (d.y > 1200) ljus(n % 2 ? 470 : 250, d.y + 140, 380, n % 3 === 0 ? 'rgba(255,196,110,0.07)' : n % 3 === 1 ? 'rgba(120,170,255,0.06)' : 'rgba(255,120,170,0.045)'); });
+    ljus(150, Bn.mal.yMin + 90, 260, 'rgba(255,214,140,0.09)');
+    // Delarnas namn står stort och svagt målade på tavlan, så att tittarna ser var på banan loppet är.
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 74px ${FONT}`; g.fillStyle = 'rgba(244,236,220,0.045)';
+    for (const d of Bn.delar) if (d.y > 1200 && d.namn !== 'Upploppet') g.fillText(d.namn.replace(/\s*\d+$/, '').toLocaleUpperCase('sv-SE'), M.B / 2, d.y + 120);
+    // Djupmärken längs vänsterväggen: ett streck var tionde procent av banan.
+    g.strokeStyle = 'rgba(244,236,220,0.12)'; g.lineWidth = 2;
+    for (let p = 1; p < 10; p++) { const y = Bn.fallan.y2 + (Bn.mal.yMin - Bn.fallan.y2) * p / 10; g.beginPath(); g.moveTo(24, y); g.lineTo(34, y); g.stroke(); }
     // Fållan: en svag ruta där kulorna väntar.
     const F = Bn.fallan;
     g.fillStyle = 'rgba(255,255,255,0.035)'; rundRekt(g, F.x1 - 12, F.y1 - 4, F.x2 - F.x1 + 24, F.y2 - F.y1 + 14, 14); g.fill();
     // Målet: rutig stolpe från upploppet ner till golvet, flagga överst.
     const mx = Bn.mal.x, rut = 12;
-    for (let y = Bn.mal.yMin + 12, r = 0; y < 1250; y += rut, r++) for (let c = 0; c < 2; c++) { g.fillStyle = (r + c) % 2 ? '#f4ecdc' : '#151515'; g.fillRect(mx - rut + c * rut, y, rut, rut); }
+    for (let y = Bn.mal.yMin + 12, r = 0; y < Bn.golv; y += rut, r++) for (let c = 0; c < 2; c++) { g.fillStyle = (r + c) % 2 ? '#f4ecdc' : '#151515'; g.fillRect(mx - rut + c * rut, y, rut, rut); }
     g.fillStyle = '#d9d2c4'; g.fillRect(mx - 2, Bn.mal.yMin - 40, 4, 56);
     g.save(); g.translate(mx + 2, Bn.mal.yMin - 40);
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { g.fillStyle = (r + c) % 2 ? '#f4ecdc' : '#151515'; g.fillRect(c * 9, r * 8, 9, 8); }
@@ -351,10 +351,11 @@
     g.fillStyle = 'rgba(244,236,220,0.5)'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('SÄKER', 136, 742);
     // Trattkroppen: ytan mellan trattens väggar och undersidor är massiv, så att tratten ser byggd ut och inte som två
     // pinnar i luften.
-    const tratt = Bn.linjer.filter(l => l[4] === 'tratt');
-    const ovan = Bn.linjer.filter(l => l[4] === 'skena' && l[1] === 216);
-    for (let n = 0; n < 2 && tratt[n] && ovan[n]; n++) {
-      const o = ovan[n], u = tratt[n], yt = g.createLinearGradient(0, 216, 0, 440);
+    for (const u of Bn.linjer) {
+      if (u[4] !== 'tratt') continue;
+      const o = Bn.linjer.find(l => l[4] === 'skena' && l[2] === u[0] && l[3] === u[1]);
+      if (!o) continue;
+      const yt = g.createLinearGradient(0, o[1], 0, u[3]);
       yt.addColorStop(0, '#2e3846'); yt.addColorStop(1, '#1a2029');
       g.fillStyle = yt; g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(o[2], o[3]); g.lineTo(u[2], u[3]); g.lineTo(o[0], u[3] + 4); g.closePath(); g.fill();
       // Ränder i trattkroppen, parallella med väggen.
@@ -376,14 +377,42 @@
       g.fillStyle = pg; g.beginPath(); g.arc(p[0], p[1], p[2], 0, Math.PI * 2); g.fill();
     }
   }
-  function banBild(pxB, pxH) {
-    const nyckel = pxB + 'x' + pxH;
+  // Hela banan som en bild, lika bred som duken. Kameran visar en bit av den i taget.
+  function banBild(pxB) {
+    const nyckel = 'bana' + pxB;
     let b = BANOR.get(nyckel);
     if (!b) {
-      if (BANOR.size > 3) BANOR.clear();
+      if (BANOR.size > 5) BANOR.clear();
+      b = nyDuk(pxB, Math.ceil(pxB * M.H / M.B));
+      const g = b.getContext('2d');
+      if (g) { g.scale(pxB / M.B, pxB / M.B); ritaBana(g); }
+      BANOR.set(nyckel, b);
+    }
+    return b;
+  }
+  // Bildens ram: vinjett och dubbel kant, i bildens koordinater. Lamporna ritas ovanpå i varje bildruta.
+  function ramBild(pxB, pxH) {
+    const nyckel = 'ram' + pxB + 'x' + pxH;
+    let b = BANOR.get(nyckel);
+    if (!b) {
+      if (BANOR.size > 5) BANOR.clear();
       b = nyDuk(pxB, pxH);
       const g = b.getContext('2d');
-      if (g) { g.scale(pxB / M.B, pxH / M.H); ritaBana(g); }
+      if (g) {
+        g.scale(pxB / M.B, pxH / VH);
+        // Utanför den rundade ramen är bilden genomskinlig, som förut.
+        g.fillStyle = '#000'; g.fillRect(0, 0, M.B, VH);
+        g.globalCompositeOperation = 'destination-out'; rundRekt(g, 4, 4, M.B - 8, VH - 8, 34); g.fill();
+        g.globalCompositeOperation = 'source-over';
+        g.save(); rundRekt(g, 4, 4, M.B - 8, VH - 8, 34); g.clip();
+        const vin = g.createRadialGradient(M.B / 2, VH / 2, VH * 0.3, M.B / 2, VH / 2, VH * 0.72);
+        vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(0,0,0,0.42)');
+        g.fillStyle = vin; g.fillRect(0, 0, M.B, VH);
+        g.restore();
+        g.strokeStyle = '#1c232d'; g.lineWidth = 12; rundRekt(g, 8, 8, M.B - 16, VH - 16, 30); g.stroke();
+        g.strokeStyle = C.kant; g.lineWidth = 2.5; rundRekt(g, 2.5, 2.5, M.B - 5, VH - 5, 35); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 2; rundRekt(g, 15, 15, M.B - 30, VH - 30, 24); g.stroke();
+      }
       BANOR.set(nyckel, b);
     }
     return b;
@@ -488,9 +517,9 @@
   const LAMPOR = (() => {
     const ut = [], steg = 38;
     for (let x = 60; x <= M.B - 60; x += steg) ut.push([x, 8.5]);
-    for (let y = 60; y <= M.H - 60; y += steg) ut.push([M.B - 8.5, y]);
-    for (let x = M.B - 60; x >= 60; x -= steg) ut.push([x, M.H - 8.5]);
-    for (let y = M.H - 60; y >= 60; y -= steg) ut.push([8.5, y]);
+    for (let y = 60; y <= VH - 60; y += steg) ut.push([M.B - 8.5, y]);
+    for (let x = M.B - 60; x >= 60; x -= steg) ut.push([x, VH - 8.5]);
+    for (let y = VH - 60; y >= 60; y -= steg) ut.push([8.5, y]);
     return ut;
   })();
   function lampor(g, sc, ms, skalv) {
@@ -532,7 +561,7 @@
   }
   function regn(g, ms, antal, alfa) {
     for (let j = 0; j < antal; j++) {
-      const x = 30 + hx(j, 1) * (M.B - 60), fart = 110 + hx(j, 2) * 160, y = ((hx(j, 3) * M.H + ms / 1000 * fart) % (M.H + 40)) - 20;
+      const x = 30 + hx(j, 1) * (M.B - 60), fart = 110 + hx(j, 2) * 160, y = ((hx(j, 3) * VH + ms / 1000 * fart) % (VH + 40)) - 20;
       g.save(); g.globalAlpha = alfa; g.translate(x + Math.sin(ms / 400 + j) * 14, y); g.rotate(ms / 300 * (0.5 + hx(j, 4)) + j);
       g.fillStyle = KONFETTI[j % KONFETTI.length]; g.fillRect(-6, -3, 12, 6); g.restore();
     }
@@ -578,22 +607,51 @@
     if (hoger) { g.textAlign = 'right'; g.fillStyle = accent ? C.guld : C.text; g.font = `900 40px ${FONT}`; g.fillText(hoger, M.B - 30, 56); }
     if (hogerLiten) { g.textAlign = 'right'; g.fillStyle = C.dampad; g.font = `600 21px ${FONT}`; g.fillText(hogerLiten, M.B - 30, 84); }
   }
+  // Delen av banan där ledaren är, som rubriken visar under klockan.
+  function delen(k) {
+    const forst = M.placeringar(k).find(n => !k.klar[n]);
+    if (forst == null) return '';
+    let namn = '';
+    for (const d of M.BANA.delar) if (k.y[forst] >= d.y - 60) namn = d.namn;
+    return namn.replace(/\s*\d+$/, '');
+  }
   function kort(g, x, y, b, h) { g.fillStyle = 'rgba(8,10,14,0.96)'; rundRekt(g, x, y, b, h, 22); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 2; rundRekt(g, x + 1, y + 1, b - 2, h - 2, 21); g.stroke(); }
 
   // Scenen som ska ritas: fas, deltagare, körning och steg. Förhandsbilden (katalogen, pixelvakten) har en egen.
+  // Kameran: världens y överst i bilden. Under anmälan står den på fållan. Under loppet följer den den främsta kulan
+  // som inte gått i mål, med kulan en bit ner i bilden så att tittarna ser vad som väntar. Efter loppet står den på
+  // målet. ritaDuk mjukar upp rörelsen; utan minne (förhandsbilden, proven) står kameran direkt där den ska.
+  const KAMERA_Y = 430;
+  function kameraMal(sc) {
+    const nere = M.H - VH, k = sc.k;
+    if (sc.fas === 'anmalan' || sc.fas === 'vila' || !k) return 0;
+    if (sc.fas !== 'lopp') return nere;
+    const forst = M.placeringar(k).find(n => !k.klar[n]);
+    if (forst == null) return nere;
+    const frac = (sc.steg || 0) - Math.floor(sc.steg || 0), y = n => k.y[n] + k.vy[n] * frac * M.DT;
+    // Ligger tvåan och trean en bit efter tar kameran med dem också, högst 200 enheter: ledaren hamnar då längre ner
+    // i bilden, men har fortfarande banan framför sig.
+    const jagare = M.placeringar(k).filter(n => !k.klar[n]).slice(1, 3);
+    const efter = jagare.length ? Math.max(0, y(forst) - Math.min(...jagare.map(y))) : 0;
+    return Math.max(0, Math.min(nere, y(forst) - KAMERA_Y - Math.min(200, efter * 0.5)));
+  }
   function ritaScen(g, pxB, pxH, sc) {
-    const skala = pxB / M.B, skalaY = pxH / M.H, i = sc.inst, ms = sc.ms || 0;
+    const skala = pxB / M.B, skalaY = pxH / VH, i = sc.inst, ms = sc.ms || 0;
     const k = sc.k, steg = sc.steg || 0, hel = Math.floor(steg), frac = steg - hel, Bn = M.BANA;
+    const kam = Math.max(0, Math.min(M.H - VH, sc.kamera != null ? sc.kamera : kameraMal(sc)));
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, pxB, pxH);
     // Jordskalvet skakar banan (men inte rubriken och topplistan) en dryg tredjedels sekund.
     const skalv = sc.fas === 'lopp' ? sedanSkalv(k, hel) : null;
     let sx = 0, sy = 0;
     if (skalv != null && skalv < M.SKALV_STEG) { const a = 12 * (1 - skalv / M.SKALV_STEG); sx = Math.sin(hel * 1.9) * a; sy = Math.cos(hel * 2.7) * a * 0.7; }
+    // Banan syns inom bildens rundade ram; utanför är duken genomskinlig. Ur banans bild tas biten kameran visar.
+    g.save();
+    g.setTransform(skala, 0, 0, skalaY, 0, 0); rundRekt(g, 4, 4, M.B - 8, VH - 8, 34); g.clip();
+    const bana = banBild(pxB), per = bana.width / M.B, kalla = kam * per, hojd = Math.min(bana.height - kalla, VH * per);
     g.setTransform(1, 0, 0, 1, sx * skala, sy * skalaY);
-    g.drawImage(banBild(pxB, pxH), 0, 0);
-    g.setTransform(skala, 0, 0, skalaY, sx * skala, sy * skalaY);
-    lampor(g, sc, ms, skalv);
+    g.drawImage(bana, 0, kalla, bana.width, hojd, 0, 0, pxB, hojd / per * skalaY);
+    g.setTransform(skala, 0, 0, skalaY, sx * skala, (sy - kam) * skalaY);
     // Grinden: stängd under anmälan, glider undan när loppet startar.
     // (Målfasen har inget steg: där är grinden uppe sedan länge.)
     const grindOppen = sc.fas === 'lopp' ? Math.min(1, steg / M.GRIND_STEG) : sc.fas === 'anmalan' ? 0 : 1;
@@ -603,7 +661,7 @@
       skena(g, gr[2] - kvar, gr[1], gr[2], gr[3], 11, '#9fd8cf', '#4f7d77');
     }
     const klocka = k ? hel : sc.tomgang || 0;
-    Bn.snurror.forEach((sn, n) => snurra(g, sn, k ? k.snurrAng[n] + M.snurrFart(k, n) * frac * M.DT : M.snurrVinkel(sn, klocka + frac, 0)));
+    Bn.snurror.forEach((sn, n) => snurra(g, sn, M.snurrVinkel(sn, klocka + frac, k ? k.snurrFas[n] : 0)));
     for (let s = 0; s < Bn.studs.length; s++) {
       const sedan = k ? hel - k.studsVid[s] : 1e9;
       studsplatta(g, Bn.studs[s], sedan >= 0 && sedan < 24 ? 1 - sedan / 24 : 0, sedan, s);
@@ -619,7 +677,7 @@
       let iMal = 0;
       for (const n of ordning) {
         if (!k.klar[n] || !d[n]) continue;
-        if (iMal < 21) kula(g, d[n], 44 + iMal * 31, 1232, 13.5, null, skala);
+        if (iMal < 21) kula(g, d[n], 44 + iMal * 31, Bn.golv - 18, 13.5, null, skala);
         iMal++;
       }
       // Fartstrimmor: en kula som far fram drar en svans i sin egen färg.
@@ -661,12 +719,6 @@
         // En like: en rosa ring som slår ut från kulan.
         const sl = hel - k.likeVid[n];
         if (sl >= 0 && sl < 22) { g.strokeStyle = `rgba(255,111,181,${1 - sl / 22})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, M.R + 3 + sl * 1.1, 0, Math.PI * 2); g.stroke(); }
-        // Ett nytt varv: kulan dyker upp i toppen med en ljusring och ett nytt varvnummer.
-        const sv = k.varvVid ? hel - k.varvVid[n] : -1;
-        if (sv >= 0 && sv < 40) {
-          g.strokeStyle = `rgba(160,235,255,${1 - sv / 40})`; g.lineWidth = 4; g.beginPath(); g.arc(x, y, M.R + 4 + sv * 0.9, 0, Math.PI * 2); g.stroke();
-          if (sv < 30) { g.font = `900 20px ${FONT}`; utrop(g, 'VARV ' + (k.varv[n] + 1), Math.max(70, Math.min(M.B - 70, x)), y - 32, 20, '#a0ebff', 1 - sv / 30, 1); }
-        }
       }
       // Målgångarna: konfetti vid mållinjen. Vinnaren får en större smäll.
       if (sc.fas === 'lopp') {
@@ -675,7 +727,7 @@
           if (!k.klar[n] || (k.stangd && k.malSteg[n] >= k.stangd)) continue;
           const t = (hel - k.malSteg[n]) / M.HZ;
           if (t < 0 || t > 1.4) continue;
-          konfetti(g, Bn.mal.x - 6, 1150, t, p === 0 ? 34 : 12, n + 1, p === 0 ? 720 : 480);
+          konfetti(g, Bn.mal.x - 6, Bn.mal.yMin + 70, t, p === 0 ? 34 : 12, n + 1, p === 0 ? 720 : 480);
         }
       }
       if (sc.fas === 'lopp') {
@@ -698,10 +750,45 @@
         }
       }
     }
-    // Rubriken och topplistan står still när banan skakar.
+    // När kameran lämnat fållan åker banan under rubriken och topplistan: en mörk skylt bakom dem tonar fram, så att
+    // texten går att läsa och kulorna inte syns igenom den.
+    const skylt = sc.fas === 'lopp' ? Math.min(1, kam / 160) : 0;
+    if (skylt > 0) {
+      g.setTransform(skala, 0, 0, skalaY, 0, 0);
+      const sg = g.createLinearGradient(0, 0, 0, 268);
+      sg.addColorStop(0, `rgba(10,13,18,${0.96 * skylt})`); sg.addColorStop(0.82, `rgba(10,13,18,${0.94 * skylt})`); sg.addColorStop(1, 'rgba(10,13,18,0)');
+      g.fillStyle = sg; g.fillRect(0, 0, M.B, 268);
+    }
+    g.restore();
+    // Ramen, lamporna, kartan, rubriken och topplistan står still när banan skakar och kameran åker.
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(ramBild(pxB, pxH), 0, 0);
     g.setTransform(skala, 0, 0, skalaY, 0, 0);
+    lampor(g, sc, ms, skalv);
+    karta(g, sc, kam);
     ritaHud(g, sc, skala);
     ritaUtrop(g, sc, skalv);
+  }
+  // Kartan längs högerkanten: hela banan i liten skala, med rutan kameran visar och en prick per kula. Så ser alla var
+  // deras kula är, också när den är utanför bilden.
+  const KARTA = { x: 680, b: 14, y0: 270, y1: 1232 };
+  function karta(g, sc, kam) {
+    const k = sc.k, d = sc.deltagare || [];
+    if (!k || sc.fas !== 'lopp') return;
+    const { x, b, y0, y1 } = KARTA, s = (y1 - y0) / M.H, ky = y => y0 + Math.max(0, Math.min(M.H, y)) * s;
+    g.fillStyle = 'rgba(6,8,12,0.78)'; rundRekt(g, x - 4, y0 - 6, b + 8, y1 - y0 + 12, 8); g.fill();
+    g.fillStyle = 'rgba(244,236,220,0.2)'; rundRekt(g, x - 2, ky(kam), b + 4, VH * s, 4); g.fill();
+    g.strokeStyle = 'rgba(244,236,220,0.45)'; g.lineWidth = 1.5; rundRekt(g, x - 2, ky(kam), b + 4, VH * s, 4); g.stroke();
+    // Målet: en liten rutig flagga längst ner.
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { g.fillStyle = (r + c) % 2 ? '#f4ecdc' : '#151515'; g.fillRect(x + c * 3, ky(M.BANA.mal.yMin) + r * 3, 3, 3); }
+    const ordning = M.placeringar(k), frac = (sc.steg || 0) - Math.floor(sc.steg || 0);
+    for (let p = ordning.length - 1; p >= 0; p--) {
+      const n = ordning[p];
+      if (k.klar[n] || !d[n]) continue;
+      const y = ky(k.y[n] + k.vy[n] * frac * M.DT), r = p === 0 ? 5.4 : 3.8;
+      if (p === 0) { g.fillStyle = C.guld; g.beginPath(); g.arc(x + b / 2, y, r + 2, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = d[n].farg; g.beginPath(); g.arc(x + b / 2, y, r, 0, Math.PI * 2); g.fill();
+    }
   }
   // De stora utropen: nedräkningen, KÖR!, JORDSKALV! och den första målgången.
   function ritaUtrop(g, sc, skalv) {
@@ -720,16 +807,6 @@
       utrop(g, 'publiken skakade banan', M.B / 2, cy + 64, 28, C.text, t < 0.75 ? 1 : (1 - t) * 4, 1);
     }
     const k = sc.k;
-    // Ett nytt varv: när ledaren lyfts upp till toppen. Sista varvet får ett eget utrop.
-    if (k.antalVarv > 1 && k.ledVarv > 0 && !k.klara) {
-      let forst = Infinity;
-      for (let n = 0; n < k.antal; n++) if (k.varv[n] === k.ledVarv && k.varvVid[n] < forst) forst = k.varvVid[n];
-      const t = (sc.steg - forst) / M.HZ;
-      if (t >= 0 && t < 1.8) {
-        const sista = k.ledVarv + 1 >= k.antalVarv, a = t < 1.3 ? 1 : (1.8 - t) * 2;
-        utrop(g, sista ? 'SISTA VARVET!' : 'VARV ' + (k.ledVarv + 1), M.B / 2, 560, sista ? 72 : 84, sista ? C.skalv : C.guld, a, 1 + 0.3 * Math.max(0, 1 - t * 5), 1.35);
-      }
-    }
     if (k.vinnarSteg && !(k.stangd && k.vinnarSteg >= k.stangd)) {
       const t = (sc.steg - k.vinnarSteg) / M.HZ;
       if (t >= 0 && t < 2) {
@@ -805,8 +882,7 @@
       const rader = [((sc.cupLangd || 1) > 1 ? 'Lopp ' + (sc.heat || 1) + ' av ' + sc.cupLangd + ' · ' : '') + k.antal + (k.antal === 1 ? ' kula' : ' kulor')];
       if (i.turbo) rader.push('Har du en kula? Skriv !turbo en gång');
       if (i.skalv) rader.push('Likes fyller mätaren till ett jordskalv');
-      const varvText = k.antalVarv > 1 ? (k.ledVarv + 1 >= k.antalVarv ? 'sista varvet' : 'varv ' + (k.ledVarv + 1) + ' av ' + k.antalVarv) : '';
-      rubrik(g, i, rader[Math.floor(ms / 3500) % rader.length], tid(sc.steg * M.STEG_MS), k.klara ? 'i mål ' + k.klara + ' av ' + k.antal : varvText);
+      rubrik(g, i, rader[Math.floor(ms / 3500) % rader.length], tid(sc.steg * M.STEG_MS), k.klara ? 'i mål ' + k.klara + ' av ' + k.antal : delen(k));
       topplista(g, sc, skala);
       return;
     }
@@ -945,6 +1021,13 @@
       canvas.__ledare = ledare;
       if (canvas.__byttVid) sc.nyLedare = nu - canvas.__byttVid;
     } else canvas.__ledare = null;
+    // Kameran åker mjukt mot sitt mål. Duken minns var den stod; en ny anmälan börjar alltid högst upp.
+    if (!sc.stilla) {
+      const mal = kameraMal(sc), dt = Math.max(0, Math.min(0.25, (nu - (canvas.__kamVid || nu)) / 1000));
+      canvas.__kam = canvas.__kam == null || sc.fas === 'anmalan' || sc.fas === 'vila' ? mal : canvas.__kam + (mal - canvas.__kam) * (1 - Math.exp(-dt * 3.2));
+      canvas.__kamVid = nu;
+      sc.kamera = canvas.__kam;
+    }
     const g = canvas.getContext('2d');
     if (!g) return false;
     ritaScen(g, pxB, pxH, sc);
@@ -1057,26 +1140,25 @@
       + `<li>Du eller en moderator skriver <b>!kulrace</b> i chatten. Då öppnar anmälan och nedräkningen börjar.</li>`
       + `<li>Tittarna skriver <b>!med</b> och får varsin kula med sin profilbild. En kula per tittare, högst ${M.MAX_KULOR}.</li>`
       + `<li>När tiden är slut går grinden upp. Skriv <b>!kulrace</b> igen under anmälan för att starta direkt.</li>`
+      + `<li>Banan är lång: tratt, delning, hopp, sicksack, plinko, en andra kvarn, snurrgatan och upploppet. Kameran följer ledaren nedåt, och kartan vid kanten visar var varje kula är. Ett lopp tar ungefär en minut.</li>`
       + `<li>Den som likar under loppet får en liten fartknuff, och en gåva ger en raketknuff. Ingen behöver skicka gåvor för att vara med.</li>`
       + `<li>Den som har en kula kan skriva <b>!turbo</b> en gång per lopp och får en kraftig knuff.</li>`
       + `<li>Alla likes under loppet, även från dem utan kula, fyller publikens mätare. Full mätare (${M.SKALV_LIKES} likes) ger ett <b>jordskalv</b> som skakar om alla kulor.</li>`
-      + `<li>Ett lopp är flera <b>varv</b> (${i.varv} just nu). Den som går över mållinjen före sista varvet lyfts upp till toppen och kör ett varv till, och för varje varv snurrar kvarnarna fortare.</li>`
       + `<li>En omgång är en <b>cup</b> på flera lopp (${i.lopp} just nu). Kulorna är kvar mellan loppen, och nya kan skriva !med före varje lopp.</li>`
       + `<li>Varje placering ger poäng: ${POANG.join(', ')} och 1 poäng till alla andra som går i mål. Ställningen visas efter varje lopp, och flest poäng efter sista loppet vinner cupen.</li>`
       + `</ol></div></div>`
       + `<div class="property-group"><h4>ANMÄLAN</h4><div id="krBlockAnmalan"><small class="pk-under">Anmälan</small>`
       + `<label>Anmälningstid (sekunder)<input id="krAnmalan" type="number" min="10" max="120" value="${i.anmalan / 1000}"></label>`
-      + `<label>Varv per lopp<input id="krVarv" type="number" min="1" max="${M.MAX_VARV}" value="${i.varv}"></label>`
       + `<label>Lopp i cupen<input id="krLopp" type="number" min="1" max="7" value="${i.lopp}"></label>`
       + `<label>Paus efter cupen (sekunder)<input id="krPaus" type="number" min="5" max="120" value="${i.paus / 1000}"></label>`
       + kryss('krAuto', i.auto, 'Tittarna startar själva')
-      + `<small>Ett lopp på 3 varv tar ungefär en minut, och en cup på 3 lopp ungefär fem minuter. Mellan loppen i cupen startar nästa lopp av sig självt. Påslaget öppnar den första !med anmälan, och en ny cup öppnar av sig själv efter pausen. Avslaget öppnar bara !kulrace från dig eller en moderator.</small></div></div>`
+      + `<small>En cup på 3 lopp tar ungefär fyra minuter. Mellan loppen i cupen startar nästa lopp av sig självt. Påslaget öppnar den första !med anmälan, och en ny cup öppnar av sig själv efter pausen. Avslaget öppnar bara !kulrace från dig eller en moderator.</small></div></div>`
       + `<div class="property-group"><h4>KNUFFAR</h4><div id="krBlockKnuffar"><small class="pk-under">Knuffar</small>`
       + kryss('krLikes', i.likes, 'Likes ger en liten fartknuff') + kryss('krGavor', i.gavor, 'Gåvor ger en raketknuff')
       + kryss('krTurbo', i.turbo, '!turbo ger en knuff, en gång per lopp') + kryss('krSkalv', i.skalv, 'Likes fyller mätaren till ett jordskalv')
       + `<small>Gäller bara den som redan har en kula. Alla som skriver !med är med – en gåva är aldrig ett krav.</small></div></div>`
       + `<div class="property-group"><h4>TEXT</h4><label>Rubrik<input id="krRubrik" maxlength="20" value="${esc(i.rubrik)}"></label></div>`
-      + `<div class="property-group"><h4>TESTA</h4><div id="krBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="krTesta">▶ Testa ett lopp</button> <button type="button" id="krStarta">Öppna anmälan</button> <button type="button" id="krNoll">Nollställ</button><small>Testet är en cup på två lopp om två varv: 20 testtittare anmäler sig, likar, kör !turbo och skickar en gåva, och publiken fyller mätaren till ett jordskalv. Bara här i studion – i OBS styrs loppet av chatten.</small></div></div>`
+      + `<div class="property-group"><h4>TESTA</h4><div id="krBlockTesta"><small class="pk-under">Testa här i studion</small><button type="button" id="krTesta">▶ Testa ett lopp</button> <button type="button" id="krStarta">Öppna anmälan</button> <button type="button" id="krNoll">Nollställ</button><small>Testet är en cup på två lopp: 20 testtittare anmäler sig, likar, kör !turbo och skickar en gåva, och publiken fyller mätaren till ett jordskalv. Bara här i studion – i OBS styrs loppet av chatten.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${klamp(w.width, 160, 1080, BAS_BREDD)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
       + `<button class="delete" id="del">Ta bort</button>`;
   };
@@ -1114,7 +1196,6 @@
     const satt = (falt, v) => { w[falt] = v; if (typeof save === 'function') save(); ritaOm(); };
     let el;
     if ((el = q('#krAnmalan'))) el.onchange = e => satt('krAnmalan', klamp(Math.round(+e.target.value), 10, 120, 30));
-    if ((el = q('#krVarv'))) el.onchange = e => satt('krVarv', klamp(Math.round(+e.target.value), 1, M.MAX_VARV, 3));
     if ((el = q('#krLopp'))) el.onchange = e => satt('krLopp', klamp(Math.round(+e.target.value), 1, 7, 3));
     if ((el = q('#krPaus'))) el.onchange = e => satt('krPaus', klamp(Math.round(+e.target.value), 5, 120, 12));
     if ((el = q('#krAuto'))) el.onchange = e => satt('krAuto', !!e.target.checked);
@@ -1136,6 +1217,6 @@
     return document.querySelectorAll('.vyra-kulrace').length;
   }
 
-  window.VyraKulrace = Object.freeze({ typ: TYP, inst, lage, fas, hantera, testa, starta: starta_, nollstall, stilla, ritaScen, demo, stallning, MAL_MS, VINNARE_MS, STANG_MS, STALLNING_MS, _lage: LAGE, _korning: KORNING });
+  window.VyraKulrace = Object.freeze({ typ: TYP, inst, lage, fas, hantera, testa, starta: starta_, nollstall, stilla, ritaScen, kameraMal, demo, stallning, MAL_MS, VINNARE_MS, STANG_MS, STALLNING_MS, _lage: LAGE, _korning: KORNING });
   starta();
 })();
