@@ -1,5 +1,38 @@
 # VYRA Project State
 
+## Checkpoint 59 — Engelska hela vägen: studions SV/EN styr också sändningen (2026-12-11)
+
+PR #917. Två steg: först panelen i Layout, flikarna på telefon och katalogens vyer (de stod kvar på
+svenska efter EN), sedan texten **i** widgetarna — på duken och i OBS-källan.
+
+### Hur det hänger ihop
+
+- `vyra-sprak.js` (VyraLang) översätter studions ram och hoppar fortfarande över allt under
+  `data-sprak-utom` (duken, widgetarna, katalogens förhandsvisningar). Den går ur i overlay-läge.
+- `vyra-sprak-sandning.js` översätter widgettexten — i studion **och** i overlay-läge. Språket kommer
+  från `VyraLang.current()` i studion och från layoutfältet `state.sandningsSprak` i OBS. Studion skriver
+  fältet (`'en'`, eller tar bort det för svenska) via `VyraSessionState.writeActive` — inte `save()`, så ett
+  språkbyte hamnar inte i ångra-historiken. Fältet följer layouten genom molnsynken; servern validerar
+  bara widgetarna.
+- Ordlistan är `vyra-sprak-widget-en.js` (`VyraSprakWidgetEn`): hela strängar och mönster, aldrig ord
+  för ord. Namn, egna titlar och chattrader översätts inte — bara strängar som står i ordlistan.
+- Text på canvas går via en patch av `fillText`/`strokeText`/`measureText` (flagga `__vyraSandning`).
+- Guardian-emblemets banderoll läser `VyraSandningSprak` före `VyraLang`, så den följer sändningen.
+
+### Invarianter
+
+- En ny widgettext som ska bli engelsk måste stå i `vyra-sprak-widget-en.js` (eller panelens
+  `vyra-sprak-panel-en.js` för studions ram). `tests/browser/sandning-sprak.browser.test.js` går igenom
+  hela katalogen med events i EN och faller på varje kvarvarande å/ä/ö.
+- Duken visar alltid samma språk som tittarna ser. Det finns ingen separat växel för sändningen.
+- De visuella referenserna ritas på svenska: Guardian-emblemets två modeller togs om (`historik.md`)
+  när banderollen slutade följa webbläsarens språk.
+
+### Känt, inte rättat
+
+Provperiodens påminnelse ("Provperioden slutar imorgon", `vyra-trial-onboarding.js`) saknar vakt mot
+overlay-läge och kan ritas över OBS-utgången för ett inloggat konto. Hör till betalningsdomänen.
+
 ## Checkpoint 58 — Efter sändningen: fyra fel till, och mätning där orsaken saknas (2026-11-19)
 
 Fyra PR:er mergade efter #798 (checkpoint 57): #799, #800, #801 och #802, och ett femte fel (`repeatEnd` i skrivbordsappen) rättat i den PR som bär den här checkpointen. Två felsökningar låg bakom, en
