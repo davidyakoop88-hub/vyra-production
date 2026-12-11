@@ -8,9 +8,11 @@
 //
 //   1. navet, sidhuvudet och huvudvyerna har ingen svensk text kvar på engelska (inloggad, med
 //      riggens mock-backend),
-//   2. widgetarna på duken har samma text på engelska som på svenska,
+//   2. widgetarna på duken följer sändningens språk (vyra-sprak-sandning.js, 2026-12-11) — och
+//      studions chrome-ordlista rör dem inte,
 //   3. SV i sidhuvudet återställer svenskan i navet, rubriken och brödsmulan utan omladdning,
-//   4. overlayläget (?overlay=1) har ingen VyraLang, även med ?lang=en i adressen.
+//   4. overlayläget (?overlay=1) har ingen VyraLang, även med ?lang=en i adressen,
+//   5. egenskapspanelen i Layout är engelsk för varje katalogwidget, och telefonens flikar också.
 const test = require('node:test'), assert = require('node:assert/strict');
 const path = require('path');
 const { startaWebblasare, hoppaOver } = require('../helpers/webblasare.js');
@@ -92,7 +94,7 @@ test('engelska: navet, sidhuvudet och huvudvyerna har ingen svensk text kvar', {
   } finally { await context.close() }
 });
 
-test('engelska: duken och widgetarna är orörda, verktygsraden är översatt', { skip, timeout: 120000 }, async () => {
+test('engelska: widgetarna följer sändningens språk, verktygsraden är översatt', { skip, timeout: 120000 }, async () => {
   const lasDuk = async sok => {
     const { context, page, varningar } = await studio(sok + '&open=layout');
     try {
@@ -112,7 +114,10 @@ test('engelska: duken och widgetarna är orörda, verktygsraden är översatt', 
   const sv = await lasDuk('?lang=sv');
   const en = await lasDuk('?lang=en');
   assert.ok(sv.duk.length > 0, 'riggens layout ska ha minst en widget på duken');
-  assert.deepEqual(en.duk, sv.duk, 'widgetarnas text ska vara densamma på båda språken (steg 3)');
+  // Sändningens språk (2026-12-11): widgetarnas egen text följer med, tittarnas namn och siffror
+  // står kvar. Studions chrome-ordlista rör dem aldrig — det är vyra-sprak-sandning.js som gör det.
+  assert.deepEqual(en.duk, sv.duk.map(t => t.replace('FLEST HJÄRTAN', 'TOP LIKES')), 'widgetarna följer sändningens språk');
+  assert.notDeepEqual(en.duk, sv.duk);
   assert.match(sv.verktyg, /Ångra/);
   assert.match(en.verktyg, /Undo/);
   assert.doesNotMatch(en.verktyg, /Ångra|Gör om|Bakgrund|Testevent/);
@@ -122,6 +127,75 @@ test('engelska: duken och widgetarna är orörda, verktygsraden är översatt', 
   assert.match(en.lager, /^Layers \d+ widgets?/);
   assert.doesNotMatch(en.lager, /widgetar|Dold för publiken|Låst på plats/);
   assert.deepEqual(en.varningar, []);
+});
+
+// EGENSKAPSPANELEN (2026-12-11). Panelen till höger i Layout var undantagen sedan steg 2, så hela
+// studion blev engelsk utom den — det David såg. Provet lägger VARJE katalogwidget på duken, väljer
+// den, fäller ut alla sektioner och kräver att panelen inte har någon svensk text kvar (utanför
+// widgetens namn överst, som är användarens). Chattkommandon (!fiska, !med …) och platshållarna
+// {namn}/{gåva}/{antal} är svenska i båda språken med flit.
+const PANEL_TILLATET = /![a-zåäö]|\{namn\}|\(åäö /i;
+test('engelska: egenskapspanelen har ingen svensk text kvar för någon katalogwidget', { skip, timeout: 600000 }, async () => {
+  const { context, page, varningar } = await studio('?lang=en&open=layout');
+  try {
+    // Nycklarna läses ur katalogen ("+ Lägg till widget"), och sedan laddas Layout om: medan katalogen
+    // är öppen visas ingen egenskapspanel.
+    await page.waitForFunction(() => !!document.querySelector('.live-layer-add'), null, { timeout: 20000 });
+    await page.evaluate(() => document.querySelector('.live-layer-add').click());
+    await page.waitForFunction(() => document.querySelectorAll('[data-catalog-key]').length > 150, null, { timeout: 20000 });
+    const nycklar = await page.evaluate(() => [...new Set([...document.querySelectorAll('[data-catalog-key]')].map(b => b.dataset.catalogKey))]);
+    await page.goto(`${rigg.bas}/studio.html?lang=en&open=layout`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForFunction(() => !!document.querySelector('.editor-shell') && !!window.VyraWidgets, null, { timeout: 20000 });
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    const fel = [];
+    for (const nyckel of nycklar) {
+      const kvar = await page.evaluate(async ([n, tillatet]) => {
+        state.widgets.length = 0;
+        const w = window.VyraWidgets.create(n);
+        if (!w) return ['(skapades inte)'];
+        w.id = 'sprakprov'; w.x = 120; w.y = 120;
+        state.widgets.push(w); selected = w.id; render();
+        await new Promise(r => setTimeout(r, 350));
+        const p = document.querySelector('.properties');
+        if (!p) return ['(ingen panel)'];
+        p.querySelectorAll('.collapsible, [data-panelram-sektion]').forEach(s => s.classList.add('open'));
+        await new Promise(r => setTimeout(r, 60));
+        const utom = document.documentElement.getAttribute('data-sprak-utom');
+        const ok = new RegExp(tillatet, 'i');
+        const ut = [];
+        const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+        let x;
+        while ((x = tw.nextNode())) {
+          const el = x.nodeType === 3 ? x.parentElement : x;
+          if (!el || el.closest('script,style,textarea') || el.closest(utom)) continue;
+          const texter = x.nodeType === 3 ? [x.nodeValue] : ['placeholder', 'aria-label', 'title'].map(a => x.getAttribute(a)).filter(Boolean);
+          for (const t of texter) {
+            const rad = t.replace(/\s+/g, ' ').trim();
+            if (/[åäöÅÄÖ]/.test(rad) && !ok.test(rad)) ut.push(rad.slice(0, 80));
+          }
+        }
+        return [...new Set(ut)];
+      }, [nyckel, PANEL_TILLATET.source]);
+      if (kvar.length) fel.push(nyckel + ': ' + kvar.join(' | '));
+    }
+    assert.deepEqual(fel, [], 'svensk text kvar i egenskapspanelen på engelska:\n  ' + fel.join('\n  '));
+    assert.deepEqual(varningar, [], 'ingen återkopplingsslinga ska ha lösts ut i panelen');
+  } finally { await context.close() }
+});
+
+test('engelska på telefon: flikarna Layers / Canvas / Properties, och SV återställer dem', { skip, timeout: 120000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${rigg.bas}/studio.html?lang=en&open=layout`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForFunction(() => document.querySelectorAll('.vy-mobilflikar [role="tab"]').length === 3, null, { timeout: 20000 });
+    const flikar = () => page.evaluate(() => [...document.querySelectorAll('.vy-mobilflikar [role="tab"]')].map(f => f.textContent));
+    assert.deepEqual(await flikar(), ['Layers', 'Canvas', 'Properties']);
+    await page.evaluate(() => window.VyraLang.set('sv'));
+    await page.waitForTimeout(300);
+    assert.deepEqual(await flikar(), ['Lager', 'Duk', 'Egenskaper']);
+  } finally { await context.close() }
 });
 
 test('SV i sidhuvudet återställer svenskan utan omladdning', { skip, timeout: 120000 }, async () => {

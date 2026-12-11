@@ -2092,7 +2092,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='ae-d
 // layoutlaget (granskning 2026-10-18 F05). Beror inte pa ordningen: vyra-mobil.js tittar pa #view
 // med en MutationObserver och laser VyraZoom forst nar duken ska anpassas. Stilmallen laddas inte
 // alls i overlay-laget, och skriptet ritar ingenting dar.
-Promise.resolve().then(()=>{if(!new URLSearchParams(location.search).has('overlay')&&!document.querySelector('link[data-vy-mobil]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-mobil.css?v=20261203-1';css.dataset.vyMobil='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-mobil.js?v=20261020-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(!new URLSearchParams(location.search).has('overlay')&&!document.querySelector('link[data-vy-mobil]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-mobil.css?v=20261203-1';css.dataset.vyMobil='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-mobil.js?v=20261211-1';document.body.append(js)});
 // Automationer: tomt lage, "Ny automation" oppnar en dialog i stallet for att lagga in en hardkodad
 // rad, och varje rad gar att andra och ta bort (slutgranskning 2026-10-20 C-005). Ersatter vyns
 // renderare och kedjar bind(); laddas inte alls i overlay-laget.
@@ -2131,3 +2131,8 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widg
 // textfält som är exakt den engelska text fabriken skrev före #883 byts en gång per widget (svDop).
 // Lindar render(), så ordningen mot renderarna spelar ingen roll. Laddas även i overlay-läget.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='svenska-standardtexter.js?v=20261204-1';document.body.append(js)});
+// Sändningens språk (vyra-sprak-sandning.js, 2026-12-11): texten i widgetarna följer studions SV/EN,
+// på duken och i OBS. Studion skriver valet i layouten (state.sandningsSprak), overlayn läser det.
+// Ordlistan laddas först: översättaren minns sina svar, och ett svar före ordlistan vore fel.
+// Laddas även i overlay-läget — det är där tittarna ser texten.
+Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261211-2';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261211-1';document.body.append(js)};document.body.append(ord)});
