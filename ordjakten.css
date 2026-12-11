@@ -33,3 +33,19 @@ html:not(.overlay-output) .editor-shell .properties .oj-hjalp ol{font-size:12.5p
 .properties .oj-format small{display:block;margin:0;color:inherit;overflow-wrap:anywhere}
 html:not(.overlay-output) .editor-shell .properties .oj-format{font-size:12.5px;color:var(--ed-text-2,#cabede)}
 html:not(.overlay-output) .editor-shell .properties .oj-format b{color:var(--ed-text,#f7f2ff)}
+/* MATCHERNA (David 2026-12-11). Ledtrådsraden: ordets rätta platser, med de visade bokstäverna i guld och de dolda som
+   tomma rutor. Topplistan har plats, svit och pil i fasta bredder så att poängen står i en kolumn. Slutställningen
+   har vinnaren i stort. */
+.vyra-ordjakten .oj-ledrad{display:flex;gap:4px;justify-content:center;margin:-6px 0 12px}
+.vyra-ordjakten .oj-ledrad span{width:20px;height:24px;display:grid;place-items:center;border-radius:4px;background:#ffe1a0;color:#3a2a0a;font-size:14px;font-weight:900;line-height:24px}
+.vyra-ordjakten .oj-ledrad span.oj-dold{background:transparent;box-shadow:inset 0 0 0 1px #ffffff33}
+.vyra-ordjakten .oj-topp li{align-items:center}
+.vyra-ordjakten .oj-topp li em{font-style:normal;width:12px;flex:none;color:#a7d6d9;font-variant-numeric:tabular-nums}
+.vyra-ordjakten .oj-topp li span{flex:1;min-width:0}
+.vyra-ordjakten .oj-topp li i{font-style:normal;width:12px;flex:none;font-size:11px;text-align:center}
+.vyra-ordjakten .oj-topp .oj-upp{color:#62d3a2}
+.vyra-ordjakten .oj-topp .oj-ner{color:#ff8a80}
+.vyra-ordjakten .oj-topp .oj-svit{flex:none;font-size:10px;font-weight:700;color:#3a2a0a;background:#ffe1a0;border-radius:8px;padding:0 6px;line-height:16px}
+.vyra-ordjakten .oj-vinnare{font-size:20px;font-weight:900;color:#ffe1a0;text-align:center;margin:12px 0 4px;overflow-wrap:anywhere}
+.vyra-ordjakten.oj-slut .oj-topp{margin-top:8px}
+.vyra-ordjakten .oj-nasta{margin-top:12px;color:#ffe1a0}

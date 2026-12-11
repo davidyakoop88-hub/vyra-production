@@ -990,6 +990,7 @@
     "ojPoang": 100,
     "ojPaus": 8,
     "ojTopp": 3,
+    "ojMatch": 10,
     "createdFrom": "catalog:vyrapaket:ordjakten"
   },
   "catalog:vyrapaket:kulrace": {
