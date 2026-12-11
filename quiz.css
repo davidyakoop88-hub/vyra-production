@@ -76,3 +76,18 @@
 .qz-format{display:flex;flex-direction:column;gap:4px}
 .qz-format small{display:block}
 .qz-format code{display:block;font:500 11px/1.35 ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;color:#e6e8ee;background:#ffffff0a;border:1px solid #ffffff14;border-radius:5px;padding:4px 7px;white-space:pre-wrap;overflow-wrap:anywhere}
+/* RUNDORNA (David 2026-12-11). Topplistan har plats och pil: plats och pil i fast bredd så att poängen står i en
+   kolumn. Under rättningen är listan mindre än i slutställningen. Finalen märks med guld i topp-raden. */
+.vyra-quiz .qz-topp li{align-items:center;gap:8px}
+.vyra-quiz .qz-topp li em{font-style:normal;width:14px;flex:none;opacity:.7;font-variant-numeric:tabular-nums}
+.vyra-quiz .qz-topp li span{flex:1;min-width:0}
+.vyra-quiz .qz-topp li i{font-style:normal;width:12px;flex:none;font-size:11px;text-align:center}
+.vyra-quiz .qz-topp .qz-upp{color:#62d3a2}
+.vyra-quiz .qz-topp .qz-ner{color:#ff8a80}
+.vyra-quiz .qz-topp.qz-pilar{margin-top:10px;gap:3px}
+.vyra-quiz .qz-topp.qz-pilar li,.vyra-quiz .qz-topp.qz-pilar li span,.vyra-quiz .qz-topp.qz-pilar li b,.vyra-quiz .qz-topp.qz-pilar li em{font-size:12px;line-height:16px}
+.vyra-quiz .qz-nasta{color:#ffc86f;font-weight:700}
+.vyra-quiz.qz-final .qz-topprad span:first-child{color:#ffc86f;font-weight:700}
+.vyra-quiz.qz-spelkort .qz-topp .qz-upp{color:#2f7a4c}
+.vyra-quiz.qz-spelkort .qz-topp .qz-ner{color:#b3402f}
+.vyra-quiz.qz-spelkort .qz-nasta,.vyra-quiz.qz-spelkort.qz-final .qz-topprad span:first-child{color:#8a5a12}

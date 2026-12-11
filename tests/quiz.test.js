@@ -23,8 +23,12 @@ function sida(url = 'https://vyralive.app/studio.html?overlay=1') {
   return dom;
 }
 let nr = 0;
-const ny = (extra = {}) => Object.assign(F.create('catalog:vyrapaket:quiz:fragerad'), { id: 'qz-' + (++nr) + '-' + Date.now() }, extra);
+// De äldre proven gäller mekaniken i en runda (paketets tre frågor), utan nytt quiz av sig självt. Rundorna och
+// fortsättningen provas för sig längst ner, med fabrikens standard (ny3).
+const ny = (extra = {}) => Object.assign(F.create('catalog:vyrapaket:quiz:fragerad'), { id: 'qz-' + (++nr) + '-' + Date.now(), qzRundor: 1, qzAuto: false }, extra);
+const ny3 = (extra = {}) => Object.assign(F.create('catalog:vyrapaket:quiz:fragerad'), { id: 'qz3-' + (++nr) + '-' + Date.now() }, extra);
 const T0 = 1_800_000_000_000;
+const kort = f => ({ fas: f.fas, i: f.i, kvar: f.kvar });   // rund-fälten provas för sig
 const chatt = (comment, at, extra = {}) => Object.assign({ type: 'chat', userId: 'u1', nickname: 'Anna', comment, at }, extra);
 
 test('fabriken: tre designer, allmänbildning, inga gåvofält', () => {
@@ -41,7 +45,7 @@ test('tidslinjen: fråga (20 s), rättning (6 s), nästa fråga, slut', () => {
   const dom = sida(), Q = dom.window.VyraQuiz, w = ny();
   try {
     assert.equal(Q.fas(w, 0, T0).fas, 'vila');
-    assert.deepEqual({ ...Q.fas(w, T0, T0 + 1000) }, { fas: 'fraga', i: 0, kvar: 19 });
+    assert.deepEqual(kort(Q.fas(w, T0, T0 + 1000)), { fas: 'fraga', i: 0, kvar: 19 });
     assert.equal(Q.fas(w, T0, T0 + 21000).fas, 'svar');
     assert.equal(Q.fas(w, T0, T0 + 27000).i, 1);
     assert.equal(Q.fas(w, T0, T0 + 3 * 26000 + 1).fas, 'slut');
@@ -306,7 +310,17 @@ test('tittarnamn blir aldrig HTML: "Leder" och slutställningen', () => {
     const S = Date.now() - 22000;                               // fråga 1 rättas
     Q.hantera(w, chatt('!quiz', S, { isModerator: true }));
     Q.hantera(w, chatt(rattBokstav(Q, w, S), S + 500, { nickname: ELAK }));
+    // Under rättningen står topp 3 under svaren (förut: "Leder").
     let box = rita(dom, w);
+    assert.ok(box.querySelector('.qz-topp li'), 'ingen topplista visades — provet mäter ingenting');
+    assert.equal(box.querySelector('.qz-topp img, [onerror]'), null, 'namnet i topplistan blev HTML');
+    assert.equal(box.querySelector('.qz-topp li span').textContent, ELAK);
+    // Under nästa fråga står ledaren i "Leder".
+    const S1 = Date.now() - 27000, u = ny({ qzPaket: 'egna', qzEgna: 'F? | a | b | c | A\nG? | d | e | f | A' });
+    dom.window.state.widgets.push(u);
+    Q.hantera(u, chatt('!quiz', S1, { isModerator: true }));
+    Q.hantera(u, chatt(rattBokstav(Q, u, S1), S1 + 500, { nickname: ELAK }));
+    box = rita(dom, u);
     assert.ok(box.querySelector('.qz-ledare'), 'ingen ledare visades — provet mäter ingenting');
     assert.equal(box.querySelector('.qz-ledare img, [onerror]'), null, 'namnet i "Leder" blev HTML');
     assert.match(box.querySelector('.qz-ledare').textContent, /<img src=x/);
@@ -367,7 +381,7 @@ test('!nästa under svarsfasen: nästa fråga direkt, den överhoppade frågan g
     Q.hantera(w, chatt('!quiz', T0, MOD));
     assert.equal(Q.hantera(w, chatt(rattI(Q, w, T0, 0), T0 + 1000)), 'svar');
     assert.equal(Q.hantera(w, chatt('!nästa', T0 + 5000, MOD)), 'nasta');
-    assert.deepEqual({ ...Q.fas(w, T0, T0 + 5000) }, { fas: 'fraga', i: 1, kvar: 20 }, 'nästa fråga visades inte direkt med full tid');
+    assert.deepEqual(kort(Q.fas(w, T0, T0 + 5000)), { fas: 'fraga', i: 1, kvar: 20 }, 'nästa fråga visades inte direkt med full tid');
     assert.equal(Q.lage(w).start, T0, 's.start får aldrig ändras');
     assert.equal(fasen(Q, w, T0 + 5000 + 26000), 'fraga:2', 'tidslinjen fortsätter inte från hoppet');
     assert.equal(JSON.stringify(Q.poang(w, T0 + 5000 + 21000)), '[]', 'den överhoppade frågan gav poäng');
@@ -385,7 +399,7 @@ test('!nästa under rättningsfasen: nästa fråga, och den rättade frågans po
     Q.hantera(w, chatt(rattI(Q, w, T0, 0), T0 + 1000));
     assert.equal(fasen(Q, w, T0 + 22000), 'svar:0');
     assert.equal(Q.hantera(w, chatt('!nästa', T0 + 22000, { isHost: true })), 'nasta', 'värden ska kunna skriva !nästa');
-    assert.deepEqual({ ...Q.fas(w, T0, T0 + 22000) }, { fas: 'fraga', i: 1, kvar: 20 });
+    assert.deepEqual(kort(Q.fas(w, T0, T0 + 22000)), { fas: 'fraga', i: 1, kvar: 20 });
     const p = Q.poang(w, T0 + 22000);
     assert.equal(p.length, 1, 'poängen för den rättade frågan försvann');
     assert.equal(p[0].p, 100);
@@ -469,7 +483,7 @@ test('hopp: låset gäller efter ett hopp, och hoppen överlever en omladdning',
     assert.deepEqual(visad(rita(dom, w)), fore, 'efter omladdning glömdes hoppet');
     assert.deepEqual([...Q.lage(w).hoppade], [0]);
     assert.equal(Q.lage(w).start, S);
-    assert.deepEqual({ ...Q.fas(w, S + 1, S + 1001) }, { fas: 'fraga', i: 0, kvar: 19 }, 'förskjutningen gäller bara den start den hör till');
+    assert.deepEqual(kort(Q.fas(w, S + 1, S + 1001)), { fas: 'fraga', i: 0, kvar: 19 }, 'förskjutningen gäller bara den start den hör till');
     Q.nollstall(w);
     assert.equal(Q.lage(w).skift, 0);
     assert.deepEqual([...Q.lage(w).hoppade], []);
@@ -539,5 +553,164 @@ test('panelen säger att egna frågor blandas i ny ordning varje omgång (det g�
     const w = ny({ qzPaket: 'egna', qzEgna: EGNA_HOPP });
     assert.notEqual(Q.fragor(w, T0).map(f => f[0]).join(), Q.fragor(w, 0).map(f => f[0]).join(), 'egna frågor blandas inte längre — ändra texten');
     assert.match(panel(dom, w).textContent.replace(/\s+/g, ' '), /3 frågor i omgången\. De blandas i en ny ordning varje omgång\./);
+  } finally { dom.window.close(); }
+});
+
+// ---------- TRE RUNDOR (David 2026-12-11: "spelet tar slut snabbt … folk ska stanna") ----------
+const ratt = (Q, w, start, i) => 'ABC'[Q.alternativ(Q.omgang(w, start)[i], start).findIndex(a => a.ratt)];
+const fel = (Q, w, start, i) => 'ABC'[Q.alternativ(Q.omgang(w, start)[i], start).findIndex(a => !a.ratt)];
+const VARV = 26000;
+
+test('rundorna: fabriken ger tre rundor om fem, lätta frågor först och sedan det svåra paketet i samma ämne', () => {
+  const dom = sida(), Q = dom.window.VyraQuiz;
+  try {
+    const f = F.create('catalog:vyrapaket:quiz:fragerad');
+    assert.deepEqual([f.qzRundor, f.qzPerRunda, f.qzAuto], [3, 5, true]);
+    const pl = Q.plan(ny3(), T0), latta = Q.PAKET.allman.fragor.map(x => x[0]), svara = new Set(Q.PAKET.allmansvar.fragor.map(x => x[0]));
+    assert.deepEqual([...pl.rundor], [5, 5, 5]); assert.equal(pl.svarare, true);
+    assert.deepEqual(pl.fragor.slice(0, 3).map(x => x[0]).sort(), latta.slice().sort(), 'runda 1 börjar med paketets lätta frågor');
+    assert.ok(pl.fragor.slice(3).every(x => svara.has(x[0])), 'resten kommer ur Allmänbildning · svår');
+    assert.equal(new Set(pl.fragor.map(x => x[0])).size, 15, 'ingen fråga två gånger i samma quiz');
+    // Ett svårt paket utan lätt syster: tre rundor ur det, inget "svårare".
+    const h = Q.plan(ny3({ qzPaket: 'historiasvar' }), T0);
+    assert.deepEqual([...h.rundor], [5, 5, 5]); assert.equal(h.svarare, false);
+    // Färre frågor per runda, egna frågor i tre delar, och för få egna för tre rundor.
+    assert.deepEqual([...Q.plan(ny3({ qzPerRunda: 3 }), T0).rundor], [3, 3, 3]);
+    const sju = Array.from({ length: 7 }, (_, k) => `F${k}? | a | b | c | A`).join('\n');
+    assert.deepEqual([...Q.plan(ny3({ qzPaket: 'egna', qzEgna: sju }), T0).rundor], [2, 2, 3]);
+    assert.deepEqual([...Q.plan(ny3({ qzPaket: 'egna', qzEgna: 'F? | a | b | c | A\nG? | a | b | c | A' }), T0).rundor], [2]);
+    // En runda som förut.
+    assert.deepEqual([...Q.plan(ny3({ qzRundor: 1 }), T0).rundor], [3]);
+    // Ett quiz som sparats före rundorna (inget qzRundor) får tre rundor.
+    const gammal = ny3(); delete gammal.qzRundor; delete gammal.qzPerRunda; delete gammal.qzAuto;
+    assert.deepEqual([...Q.plan(gammal, T0).rundor], [5, 5, 5]);
+  } finally { dom.window.close(); }
+});
+
+test('rundorna: tidslinjen har mellanställning före runda 2 och finalen, och quizet tar knappt sju minuter', () => {
+  const dom = sida(), Q = dom.window.VyraQuiz, w = ny3();
+  try {
+    const T = Q.tidslinje(w, T0);
+    assert.equal(T.off[5], 5 * VARV + Q.MELLAN_MS); assert.equal(T.off[10], 10 * VARV + 2 * Q.MELLAN_MS);
+    assert.equal(T.total, 15 * VARV + 2 * Q.MELLAN_MS); assert.equal(T.total, 410000, '6 min 50 s – förut 78 s');
+    const f = (ms) => Q.fas(w, T0, T0 + ms);
+    assert.deepEqual([f(1000).fas, f(1000).runda, f(1000).nr, f(1000).storlek], ['fraga', 0, 0, 5]);
+    assert.deepEqual([f(5 * VARV + 1000).fas, f(5 * VARV + 1000).i, f(5 * VARV + 1000).runda, f(5 * VARV + 1000).kvar], ['mellan', 5, 1, 9]);
+    assert.deepEqual([f(T.off[5] + 500).fas, f(T.off[5] + 500).nr, f(T.off[5] + 500).kvar], ['fraga', 0, 20]);
+    assert.deepEqual([f(T.off[10] - 1).fas, f(T.off[10] - 1).runda], ['mellan', 2]);
+    assert.deepEqual([f(T.off[14] + 21000).fas, f(T.off[14] + 21000).i], ['svar', 14]);
+    assert.equal(f(T.total).fas, 'slut');
+    // Mellanställningen tar inga svar, och !quiz kan inte starta om mitt i den.
+    Q.hantera(w, chatt('!quiz', T0, { isModerator: true }));
+    assert.equal(Q.hantera(w, chatt('A', T0 + 5 * VARV + 2000)), null);
+    assert.equal(Q.hantera(w, chatt('!quiz', T0 + 5 * VARV + 2000, { isModerator: true })), null);
+  } finally { dom.window.close(); }
+});
+
+test('rundorna: finalen ger dubbla poäng', () => {
+  const dom = sida(), Q = dom.window.VyraQuiz, w = ny3({ qzPerRunda: 2 });
+  try {
+    Q.hantera(w, chatt('!quiz', T0, { isModerator: true }));
+    const T = Q.tidslinje(w, T0);
+    assert.deepEqual([...T.pl.rundor], [2, 2, 2]);
+    Q.hantera(w, chatt(ratt(Q, w, T0, 0), T0 + 1000));
+    Q.hantera(w, chatt(ratt(Q, w, T0, 2), T0 + T.off[2] + 1000));
+    Q.hantera(w, chatt(ratt(Q, w, T0, 4), T0 + T.off[4] + 1000));
+    assert.deepEqual([...Q.poang(w, T0 + T.total).map(x => x.p)], [100 + 100 + 2 * 100]);
+  } finally { dom.window.close(); }
+});
+
+test('rundorna i bild: rubriken säger rundan, rättningen visar topp 3 med pilar, mellan rundorna topp 5', () => {
+  const dom = sida(), Q = dom.window.VyraQuiz, w = ny3({ qzPerRunda: 3 });
+  try {
+    dom.window.state.widgets.push(w);
+    const T = Q.tidslinje(w, 1), nu = Date.now();
+    // Starten väljs så att "nu" hamnar i rättningen av fråga 3 (sista frågan i runda 1).
+    const S = nu - (T.off[2] + 22000);
+    Q.hantera(w, chatt('!quiz', S, { isModerator: true }));
+    const svara = (i, uid, namn, ok) => Q.hantera(w, chatt((ok ? ratt : fel)(Q, w, S, i), S + Q.tidslinje(w, S).off[i] + 1000, { userId: uid, nickname: namn }));
+    svara(0, 'a', 'Anna', true); svara(0, 'b', 'Bo', false);
+    svara(1, 'a', 'Anna', false); svara(1, 'b', 'Bo', true);
+    svara(2, 'a', 'Anna', false); svara(2, 'b', 'Bo', true); svara(2, 'c', 'Cilla', true);
+    let box = rita(dom, w);
+    assert.equal(box.querySelector('.qz-topprad span').textContent, 'RUNDA 1 · FRÅGA 3 / 3');
+    const rader = [...box.querySelectorAll('.qz-topp li')].map(li => li.querySelector('span').textContent + (li.querySelector('.qz-upp') ? '▲' : li.querySelector('.qz-ner') ? '▼' : ''));
+    assert.deepEqual(rader, ['Bo▲', 'Anna▼', 'Cilla▲'], 'Bo gick om Anna, Cilla är ny på listan');
+    // Mellanställningen före runda 2.
+    const m = Date.now(); Q.lage(w).skift = (m - S) < Q.tidslinje(w, S).off[3] - 5000 ? Q.tidslinje(w, S).off[3] - 5000 - (m - S) : 0;
+    box = rita(dom, w);
+    assert.equal(box.querySelector('.qz-fraga').textContent, 'Efter runda 1');
+    assert.equal(box.querySelectorAll('.qz-topp li').length, 3);
+    assert.equal(box.querySelector('.qz-nasta').textContent, 'Runda 2: svårare frågor');
+    assert.match(box.querySelector('.qz-klocka').textContent, /^RUNDA 2 OM \d+ S$/);
+    // Finalen.
+    Q.lage(w).skift = Q.tidslinje(w, S).off[6] + 1000 - (Date.now() - S);
+    box = rita(dom, w);
+    assert.equal(box.querySelector('.qz-topprad span').textContent, 'FINAL · FRÅGA 1 / 3');
+    assert.ok(box.querySelector('.vyra-quiz').classList.contains('qz-final'));
+    assert.match(box.querySelector('.qz-tips').textContent, /dubbla poäng/);
+    Q.lage(w).skift = Q.tidslinje(w, S).off[6] - 3000 - (Date.now() - S);
+    assert.equal(rita(dom, w).querySelector('.qz-nasta').textContent, 'Finalen: dubbla poäng på varje fråga');
+  } finally { dom.window.close(); }
+});
+
+test('rundorna: !nästa i slutet av en runda går till mellanställningen, och därifrån till rundans första fråga', () => {
+  const dom = sida(), Q = dom.window.VyraQuiz, w = ny3({ qzPerRunda: 2 });
+  try {
+    Q.hantera(w, chatt('!quiz', T0, { isModerator: true }));
+    const T = Q.tidslinje(w, T0), mod = { isModerator: true };
+    const at1 = T0 + T.off[1] + 21000;                    // rättningen av runda 1:s sista fråga
+    assert.equal(Q.hantera(w, chatt('!nästa', at1, mod)), 'nasta');
+    assert.deepEqual([Q.fas(w, T0, at1).fas, Q.fas(w, T0, at1).i, Q.fas(w, T0, at1).kvar], ['mellan', 2, 10]);
+    assert.equal(Q.hantera(w, chatt('!nästa', at1 + 1000, mod)), 'nasta');
+    assert.deepEqual(kort(Q.fas(w, T0, at1 + 1000)), { fas: 'fraga', i: 2, kvar: 20 });
+    assert.deepEqual([...Q.lage(w).hoppade], [], 'ingen fråga hoppades över innan den rättades');
+  } finally { dom.window.close(); }
+});
+
+test('nytt quiz av sig självt: 15 s efter slutställningen, samma start i varje källa, men inte efter ett tyst quiz', () => {
+  const a = sida(), b = sida(), Qa = a.window.VyraQuiz, Qb = b.window.VyraQuiz;
+  try {
+    const wa = ny3({ id: 'auto', qzPerRunda: 2 }), wb = Object.assign({}, wa);
+    for (const [Q, w] of [[Qa, wa], [Qb, wb]]) { Q.hantera(w, chatt('!quiz', T0, { isModerator: true })); Q.hantera(w, chatt('A', T0 + 1000)); }
+    const T = Qa.tidslinje(wa, T0), ny_ = T0 + T.total + Qa.SLUT_MS;
+    assert.deepEqual([Qa.fas(wa, T0, T0 + T.total + 1000).fas, Qa.fas(wa, T0, T0 + T.total + 1000).kvar], ['slut', 14]);
+    assert.equal(Qa.fortsatt(wa, ny_ - 1), false);
+    // Källa A märker det på klockan, källa B först när nästa chattrad kommer – en halv minut senare.
+    assert.equal(Qa.fortsatt(wa, ny_ + 200), true);
+    Qb.hantera(wb, chatt('B', ny_ + 30000));
+    assert.equal(Qa.lage(wa).start, ny_); assert.equal(Qb.lage(wb).start, ny_);
+    assert.deepEqual([...Qa.omgang(wa, ny_).map(x => x[0])], [...Qb.omgang(wb, ny_).map(x => x[0])], 'samma frågor i samma ordning');
+    // Ingen svarade i det nya quizet utom B:s rad i källa B — i källa A är det tyst: inget tredje quiz.
+    const T2 = Qa.tidslinje(wa, ny_);
+    assert.equal(Qa.fortsatt(wa, ny_ + T2.total + Qa.SLUT_MS + 1), false);
+    assert.equal(Qa.fas(wa, ny_, ny_ + T2.total + Qa.SLUT_MS + 1).kvar, 0, 'slutställningen lovar inget nytt quiz');
+    // Avslaget: inget nytt quiz.
+    const av = ny3({ qzAuto: false, qzPerRunda: 2 });
+    Qa.hantera(av, chatt('!quiz', T0, { isModerator: true })); Qa.hantera(av, chatt('A', T0 + 1000));
+    assert.equal(Qa.fortsatt(av, T0 + T.total + Qa.SLUT_MS + 1), false);
+  } finally { a.window.close(); b.window.close(); }
+});
+
+test('ett quiz som låstes före rundorna spelas som en runda', () => {
+  const lagring = { start: T0, svar: {}, namn: {}, fragor: [['x1', 'F?', ['a', 'b', 'c'], 0, ''], ['x2', 'G?', ['d', 'e', 'f'], 1, '']], lastStart: T0, skift: 0, hoppade: [] };
+  const dom = sida(), Q = dom.window.VyraQuiz, w = ny3({ id: 'gammal' });
+  try {
+    dom.window.localStorage.setItem('vyra-quiz-gammal', JSON.stringify(lagring));
+    assert.deepEqual([...Q.tidslinje(w, T0).pl.rundor], [2]);
+    assert.equal(Q.fas(w, T0, T0 + 2 * VARV).fas, 'slut');
+  } finally { dom.window.close(); }
+});
+
+test('panelen: rundor, frågor per runda, nytt quiz av sig självt, och hur länge en omgång tar', () => {
+  const dom = sida(STUDIO);
+  try {
+    const box = panel(dom, ny3());
+    for (const id of ['qzRundor', 'qzPerRunda', 'qzAuto']) assert.ok(box.querySelector('#' + id), id + ' saknas');
+    assert.equal(box.querySelector('#qzAntal'), null, 'med tre rundor styr "Frågor per runda" antalet');
+    assert.match(box.textContent, /ungefär 7 minuter/);
+    assert.match(box.textContent, /Allmänbildning · svår/);
+    const en = panel(dom, ny3({ qzRundor: 1 }));
+    assert.ok(en.querySelector('#qzAntal')); assert.equal(en.querySelector('#qzPerRunda'), null);
   } finally { dom.window.close(); }
 });

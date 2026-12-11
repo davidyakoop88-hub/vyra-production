@@ -1078,6 +1078,9 @@
     "qzTid": 20,
     "qzPaus": 6,
     "qzPoang": 100,
+    "qzRundor": 3,
+    "qzPerRunda": 5,
+    "qzAuto": true,
     "createdFrom": "catalog:vyrapaket:quiz:fragerad"
   },
   "catalog:vyrapaket:quiz:spelkort": {
@@ -1093,6 +1096,9 @@
     "qzTid": 20,
     "qzPaus": 6,
     "qzPoang": 100,
+    "qzRundor": 3,
+    "qzPerRunda": 5,
+    "qzAuto": true,
     "createdFrom": "catalog:vyrapaket:quiz:spelkort"
   },
   "catalog:vyrapaket:quiz:quizshow": {
@@ -1108,6 +1114,9 @@
     "qzTid": 20,
     "qzPaus": 6,
     "qzPoang": 100,
+    "qzRundor": 3,
+    "qzPerRunda": 5,
+    "qzAuto": true,
     "createdFrom": "catalog:vyrapaket:quiz:quizshow"
   }
 }
