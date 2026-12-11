@@ -19,8 +19,9 @@
 //   * OVERLAYLÄGET (?overlay, OBS-utgången) får ingen VyraLang alls — sändningens språk är ett öppet
 //     produktbeslut (steg 3), och Guardian Emblems sprak(w) ska där bete sig exakt som förut.
 //   * WIDGETINNEHÅLLET rörs inte: sidan anger med data-sprak-utom på <html> vilka delar som är
-//     sändningstext (duken, widgetarna, katalogens förhandsvisningar, egenskapspanelen). De delarna
-//     och allt med data-sprak-orort hoppas över, och vandringen går aldrig ens in i dem.
+//     sändningstext (duken, widgetarna, katalogens förhandsvisningar, widgetens namn i panelen). De
+//     delarna och allt med data-sprak-orort hoppas över, och vandringen går aldrig ens in i dem.
+//     Egenskapspanelen själv är chrome och översätts sedan 2026-12-11 (vyra-sprak-panel-en.js).
 //   * Svenska kostar ingenting: observern kopplas bara in medan engelska är valt.
 (function () {
   'use strict';
@@ -109,6 +110,10 @@
     }
     if (nu !== mal) {
       if (aktuellt === 'en' && (uppgivnaSig.size && uppgivnaSig.has(signatur(p, o.sv)) || slinga(p, o.sv))) return;
+      // ETT VAL UTAN value-ATTRIBUT har sin text som värde: <option>Guld</option> ger select.value
+      // "Guld". Översätts texten byts värdet också, och panelen sparar "Gold" i widgeten — som
+      // svenska sedan inte känner igen. Det svenska värdet skrivs därför in som attribut först.
+      if (aktuellt === 'en' && p.tagName === 'OPTION' && !p.hasAttribute('value')) { skriver = true; p.setAttribute('value', p.value); skriver = false; }
       skriver = true; nod.nodeValue = mal; skriver = false;
     }
   }

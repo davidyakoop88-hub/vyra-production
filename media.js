@@ -2092,7 +2092,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='ae-d
 // layoutlaget (granskning 2026-10-18 F05). Beror inte pa ordningen: vyra-mobil.js tittar pa #view
 // med en MutationObserver och laser VyraZoom forst nar duken ska anpassas. Stilmallen laddas inte
 // alls i overlay-laget, och skriptet ritar ingenting dar.
-Promise.resolve().then(()=>{if(!new URLSearchParams(location.search).has('overlay')&&!document.querySelector('link[data-vy-mobil]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-mobil.css?v=20261203-1';css.dataset.vyMobil='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-mobil.js?v=20261020-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(!new URLSearchParams(location.search).has('overlay')&&!document.querySelector('link[data-vy-mobil]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-mobil.css?v=20261203-1';css.dataset.vyMobil='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-mobil.js?v=20261211-1';document.body.append(js)});
 // Automationer: tomt lage, "Ny automation" oppnar en dialog i stallet for att lagga in en hardkodad
 // rad, och varje rad gar att andra och ta bort (slutgranskning 2026-10-20 C-005). Ersatter vyns
 // renderare och kedjar bind(); laddas inte alls i overlay-laget.
