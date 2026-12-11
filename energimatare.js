@@ -12,6 +12,14 @@
 //
 // NIVÅN ÖVERLEVER EN OMLADDNING. OBS laddar om källor; utan minne hade mätaren hoppat till startnivån.
 // localStorage per widget och flik, med tidpunkten: vid laddning dras tömningen för den tid som gått.
+//
+// NIVÅER — MÄTAREN HÅLLER HELA KVÄLLEN (2026-12-11). Utan nivåer var mätaren full efter en gåvoskur och sedan
+// fanns inget mer att göra. Nu tar en full mätare kvällen till nästa nivå: den börjar om på LYFT_NIVA och töms
+// emSvarare procent fortare per nivå (högst MAX_FAKTOR gånger). Var femte nivå är en BOSS som töms ännu
+// fortare; fylls den är bossen besegrad. Tar energin slut faller mätaren tillbaka en nivå och börjar på
+// FALL_NIVA, så den hittar alltid den nivå chatten orkar hålla — den fastnar aldrig tom på en omöjlig nivå.
+// Kvällens rekord (högsta nivån) och vem som fyllt mest på nivån visas i tipsraden, i tur och ordning.
+// Ett sparat läge äldre än KVALL_GLAPP är en ny kväll: nivå 1 och inget rekord.
 (function () {
   'use strict';
   if (typeof wh !== 'function' || window.VyraEnergimatare) return;
@@ -22,6 +30,8 @@
   const MODELL = Object.fromEntries(MODELLER.map(m => [m[0], { id: m[0], namn: m[1], text: m[2] }]));
   const FARGER = [['#74ddb5', 'Mint'], ['#72d6ff', 'Isblå'], ['#be94f5', 'Lila'], ['#ff93bc', 'Rosa'], ['#f3ce79', 'Guld']];
   const FARSKT_MS = 15000, MAX_PER_GAVA = 50, LAGRING = 'vyra-energi-';
+  const LYFT_NIVA = 35, FALL_NIVA = 50, MAX_FAKTOR = 3, BOSS_VAR = 5, BOSS_FAKTOR = 1.5, FIRA_MS = 5000, ROTERA_MS = 6000,
+    LAG_NIVA = 20, KVALL_GLAPP = 6 * 3600000, MAX_BIDRAG = 500;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const klamp = (v, min, max, f) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
@@ -34,7 +44,10 @@
     foljare: klamp(w.emFoljare, 0, 50, 5),
     chatt: klamp(w.emChatt, 0, 20, 0),
     chattPaus: klamp(w.emChattPaus, 0, 600, 10),
-    tomning: klamp(w.emTomning, 0, 100, 6)       // poäng per minut
+    tomning: klamp(w.emTomning, 0, 100, 6),      // poäng per minut
+    nivaer: w.emNivaer !== false,
+    svarare: klamp(w.emSvarare, 0, 50, 15),      // procent snabbare tömning per nivå
+    boss: w.emBoss !== false
   });
 
   // ---------- ren logik (provas utan DOM i tests/energimatare.test.js) ----------
@@ -62,8 +75,51 @@
     }
     return 0;
   }
-  // Nivån efter tömning under dt millisekunder.
+  // Nivån efter tömning under dt millisekunder (på nivå 1, och utan nivåer).
   const tomt = (niva, r, dt) => klamp(niva - r.tomning * Math.max(0, dt) / 60000, 0, 100, 0);
+  // Bossnivå och tömningstakt (poäng per minut) på nivån steg.
+  const arBoss = (r, steg) => !!(r.nivaer && r.boss && steg % BOSS_VAR === 0);
+  function takt(r, steg) {
+    if (!r.nivaer) return r.tomning;
+    return r.tomning * Math.min(MAX_FAKTOR, 1 + r.svarare / 100 * (Math.max(1, steg) - 1)) * (arBoss(r, steg) ? BOSS_FAKTOR : 1);
+  }
+  // Tömningen från s.at fram till nu, med fall en nivå varje gång energin tar slut ovanför nivå 1. Muterar s.
+  function tomTill(s, r, nu) {
+    for (let varv = 0; varv < 1000; varv++) {
+      const t = takt(r, s.steg), dt = Math.max(0, nu - s.at);
+      if (t <= 0 || dt <= 0) break;
+      const kvar = s.niva - t * dt / 60000;
+      if (kvar > 0 || !r.nivaer || s.steg <= 1) { s.niva = klamp(kvar, 0, 100, 0); break; }
+      const noll = s.at + s.niva / t * 60000;
+      s.steg -= 1; s.niva = FALL_NIVA; s.at = noll; s.bidrag = {};
+      s.hand = { typ: 'fall', steg: s.steg, at: noll };
+    }
+    s.at = Math.max(s.at, nu);
+    return s;
+  }
+  // Fyller på med delta från tittaren vem ({ id, namn } eller null). En full mätare lyfter kvällen en nivå
+  // (högst en per händelse); överskottet följer med. Muterar s.
+  function fyll(s, r, delta, nu, vem) {
+    if (!(delta > 0)) { s.niva = klamp(s.niva + (Number(delta) || 0), 0, 100, s.niva); return s; }
+    if (vem && vem.id) {
+      const b = s.bidrag[vem.id] || (Object.keys(s.bidrag).length < MAX_BIDRAG ? (s.bidrag[vem.id] = { namn: '', p: 0 }) : null);
+      if (b) { b.p += delta; if (vem.namn) b.namn = String(vem.namn).slice(0, 40); }
+    }
+    const ny = s.niva + delta;
+    if (!r.nivaer || ny < 100) { s.niva = klamp(ny, 0, 100, s.niva); return s; }
+    const hjalte = basta(s), boss = arBoss(r, s.steg);
+    s.steg += 1; s.rekord = Math.max(s.rekord || 1, s.steg);
+    s.niva = Math.min(99, LYFT_NIVA + (ny - 100));
+    s.bidrag = {};
+    s.hand = { typ: boss ? 'boss' : 'upp', steg: s.steg, at: nu, hjalte: hjalte ? hjalte.namn : '' };
+    return s;
+  }
+  // Den som fyllt mest på nivån (lika: den som kom först).
+  function basta(s) {
+    let b = null;
+    for (const v of Object.values(s.bidrag || {})) if (v.namn && (!b || v.p > b.p)) b = v;
+    return b;
+  }
   function arFarsk(e, nu) {
     const at = Number(e && (e.at || (e.timestamp && Date.parse(e.timestamp))));
     return !(Number.isFinite(at) && at > 0 && nu - at > FARSKT_MS);
@@ -79,28 +135,46 @@
     const id = String(w.id);
     let s = LAGE.get(id);
     if (!s) {
-      s = { niva: regler(w).start, at: nu, senast: {} };
-      try { const sparat = JSON.parse(localStorage.getItem(LAGRING + id) || 'null'); if (sparat && Number.isFinite(sparat.niva) && Number.isFinite(sparat.at)) { s.niva = sparat.niva; s.at = sparat.at; } } catch (_) {}
+      s = nyKvall(regler(w).start, nu);
+      try {
+        const sp = JSON.parse(localStorage.getItem(LAGRING + id) || 'null');
+        // Ett läge äldre än KVALL_GLAPP är förra kvällen: mätaren börjar om.
+        if (sp && Number.isFinite(sp.niva) && Number.isFinite(sp.at) && nu - sp.at <= KVALL_GLAPP) {
+          s.niva = klamp(sp.niva, 0, 100, s.niva); s.at = Math.min(sp.at, nu);
+          s.steg = Math.round(klamp(sp.steg, 1, 9999, 1)); s.rekord = Math.max(s.steg, Math.round(klamp(sp.rekord, 1, 9999, 1)));
+          if (sp.bidrag && typeof sp.bidrag === 'object') for (const [k, v] of Object.entries(sp.bidrag).slice(0, 20)) if (v && Number.isFinite(v.p)) s.bidrag[k] = { namn: String(v.namn || '').slice(0, 40), p: v.p };
+        }
+      } catch (_) {}
       LAGE.set(id, s);
     }
     // Tömningen fram till nu, lat: samma resultat oavsett hur ofta den räknas.
-    if (STILLA) { s.niva = regler(w).start; s.at = nu; return s; }
-    s.niva = tomt(s.niva, regler(w), nu - s.at); s.at = nu;
-    return s;
+    if (STILLA) { Object.assign(s, nyKvall(regler(w).start, nu)); return s; }
+    return tomTill(s, regler(w), nu);
   }
-  function spara(w) { const s = LAGE.get(String(w.id)); if (!s) return; try { localStorage.setItem(LAGRING + w.id, JSON.stringify({ niva: Math.round(s.niva * 100) / 100, at: s.at })); } catch (_) {} }
-  function andra(w, delta) {
-    const s = lage(w);
-    s.niva = klamp(s.niva + delta, 0, 100, s.niva);
+  function nyKvall(start, nu) { return { niva: start, at: nu, senast: {}, steg: 1, rekord: 1, bidrag: {}, hand: null }; }
+  function spara(w) {
+    const s = LAGE.get(String(w.id)); if (!s) return;
+    // Bara de tio som fyllt mest på nivån sparas: det räcker för "Mest energi" efter en omladdning.
+    const bidrag = Object.fromEntries(Object.entries(s.bidrag || {}).sort((a, b) => b[1].p - a[1].p).slice(0, 10));
+    try { localStorage.setItem(LAGRING + w.id, JSON.stringify({ niva: Math.round(s.niva * 100) / 100, at: s.at, steg: s.steg, rekord: s.rekord, bidrag })); } catch (_) {}
+  }
+  function andra(w, delta, vem, nu = Date.now()) {
+    const s = lage(w, nu);
+    fyll(s, regler(w), delta, nu, vem);
     spara(w); uppdatera(w);
     return s.niva;
   }
   function satt(w, niva) { const s = lage(w); s.niva = klamp(niva, 0, 100, s.niva); spara(w); uppdatera(w); }
+  // "Börja om": startnivån, nivå 1 och ett nytt kvällsrekord.
+  function nollstall(w) { const s = lage(w); Object.assign(s, nyKvall(regler(w).start, Date.now())); spara(w); uppdatera(w); }
 
   // ---------- render ----------
   function tips(w, niva) {
     if (niva <= 0) return 'Energin är slut';
     if (niva >= 100) return 'Full energi!';
+    return grundTips(w);
+  }
+  function grundTips(w) {
     const r = regler(w), delar = [];
     if (r.likes) delar.push('hjärtan'); if (r.gavor) delar.push('gåvor'); if (r.delning) delar.push('delningar');
     if (r.foljare) delar.push('följare'); if (r.chatt) delar.push('chatt');
@@ -108,42 +182,72 @@
     const text = delar.length === 1 ? delar[0] : delar.slice(0, -1).join(', ') + ' och ' + delar[delar.length - 1];
     return text.charAt(0).toUpperCase() + text.slice(1) + ' fyller på';
   }
+  // Tipsraden med nivåerna: firandet eller fallet först, sedan larmet, sedan i tur och ordning (ROTERA_MS)
+  // vad som fyller på, bossen, vem som fyllt mest och kvällens rekord. Ger { text, klass }.
+  function rad(w, s, nu) {
+    const r = regler(w), niva = Math.round(s.niva);
+    if (!r.nivaer) return { text: tips(w, niva), klass: '' };
+    const h = s.hand;
+    if (h && !STILLA && nu - h.at >= 0 && nu - h.at < FIRA_MS) {
+      if (h.typ === 'fall') return { text: 'Energin tog slut – tillbaka till nivå ' + h.steg, klass: 'em-fall' };
+      const vem = h.hjalte ? ' · mest energi: ' + h.hjalte : '';
+      return { text: (h.typ === 'boss' ? 'Bossen besegrad! Nivå ' : 'Nivå ') + h.steg + (h.typ === 'boss' ? '' : '!') + vem, klass: 'em-fira' };
+    }
+    if (niva <= 0) return { text: 'Energin är slut', klass: '' };
+    if (niva < LAG_NIVA && takt(r, s.steg) > 0) return { text: s.steg > 1 ? 'Fyll på – annars faller nivå ' + s.steg : 'Fyll på innan energin tar slut', klass: 'em-lag' };
+    const val = [grundTips(w)];
+    if (arBoss(r, s.steg)) val.push('Bossnivå – fyll den för att besegra bossen');
+    else val.push('Full mätare tar er till nivå ' + (s.steg + 1));
+    const b = basta(s); if (b) val.push('Mest energi på nivån: ' + b.namn);
+    if ((s.rekord || 1) > 1) val.push('Kvällens rekord: nivå ' + s.rekord);
+    return { text: val[STILLA ? 0 : Math.floor(nu / ROTERA_MS) % val.length], klass: '' };
+  }
+  const stegText = (r, steg) => (arBoss(r, steg) ? 'BOSS · ' : 'NIVÅ ') + steg;
   const oldWh = wh;
   wh = function (w) {
     if (!w || w.type !== TYP) return oldWh(w);
     const m = MODELL[w.emModell] ? w.emModell : 'vital', staende = w.emRiktning === 'staende';
-    const niva = Math.round(lage(w).niva);
+    const nu = Date.now(), s = lage(w, nu), r = regler(w), niva = Math.round(s.niva), tr = rad(w, s, nu);
     const valt = !OVERLAY && typeof selected !== 'undefined' && selected === w.id;
     const skala = klamp(w.widgetScale, 0.1, 5, 1) * (klamp(w.width, 60, 900, staende ? 108 : 270) / (staende ? 108 : 270));
     const namn = String(w.emNamn == null ? 'LIVE-ENERGI' : w.emNamn).slice(0, 24) || 'LIVE-ENERGI';
-    return `<div class="widget vyra-energi em-${m}${staende ? ' em-staende' : ''}${niva <= 0 ? ' em-tom' : ''}${valt ? ' selected' : ''}" data-id="${esc(w.id)}" `
+    const klasser = (niva <= 0 ? ' em-tom' : '') + (tr.klass ? ' ' + tr.klass : '') + (arBoss(r, s.steg) ? ' em-boss' : '');
+    return `<div class="widget vyra-energi em-${m}${staende ? ' em-staende' : ''}${klasser}${valt ? ' selected' : ''}" data-id="${esc(w.id)}" `
       + `style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;zoom:${skala.toFixed(3)};z-index:${Number(w.layer) || 1};--energi:${farg(w.emFarg)};--niva:${niva}%">`
-      + `<div class="em-kort"><div class="em-huvud"><span class="em-namn" title="${esc(namn)}">${esc(namn)}</span><span class="em-varde">${niva}%</span></div>`
+      + `<div class="em-kort"><div class="em-huvud"><span class="em-namn" title="${esc(namn)}">${esc(namn)}</span>${r.nivaer ? `<span class="em-steg">${stegText(r, s.steg)}</span>` : ''}<span class="em-varde">${niva}%</span></div>`
       + `<div class="em-spar" role="progressbar" aria-label="${esc(namn)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${niva}"><div class="em-fyll"></div></div>`
-      + `<div class="em-tips">${esc(tips(w, niva))}</div></div>` + (valt ? '<span class="resize-handle">↘</span>' : '') + '</div>';
+      + `<div class="em-tips">${esc(tr.text)}</div></div>` + (valt ? '<span class="resize-handle">↘</span>' : '') + '</div>';
   };
   // Nivån byts på plats utan omritning av hela duken (tömningen tickar varje sekund).
   function uppdatera(w) {
     const rot = document.querySelector(`.vyra-energi[data-id="${String(w.id).replace(/["\\]/g, '\\$&')}"]`);
     if (!rot) return;
-    const niva = Math.round(lage(w).niva);
+    const nu = Date.now(), s = lage(w, nu), r = regler(w), niva = Math.round(s.niva), tr = rad(w, s, nu);
     rot.style.setProperty('--niva', niva + '%');
     rot.classList.toggle('em-tom', niva <= 0);
+    for (const k of ['em-fira', 'em-fall', 'em-lag']) rot.classList.toggle(k, tr.klass === k);
+    rot.classList.toggle('em-boss', arBoss(r, s.steg));
+    const st = rot.querySelector('.em-steg'); if (st) st.textContent = stegText(r, s.steg);
     const v = rot.querySelector('.em-varde'); if (v) v.textContent = niva + '%';
-    const s = rot.querySelector('.em-spar'); if (s) s.setAttribute('aria-valuenow', niva);
-    const t = rot.querySelector('.em-tips'); if (t) t.textContent = tips(w, niva);
+    const sp = rot.querySelector('.em-spar'); if (sp) sp.setAttribute('aria-valuenow', niva);
+    const t = rot.querySelector('.em-tips'); if (t && t.textContent !== tr.text) t.textContent = tr.text;
   }
   setInterval(() => { for (const w of widgetar()) { if (!w.hidden) uppdatera(w); } }, 1000);
   setInterval(() => { for (const w of widgetar()) spara(w); }, 5000);
 
   // ---------- livehändelserna ----------
+  // Tittaren bakom en händelse, för "Mest energi". Namnet är tittarens eget och skrivs alltid escapat.
+  function vemAv(e) {
+    const id = String((e && (e.userId || e.uniqueId || e.username)) || '');
+    return id ? { id, namn: String(e.nickname || e.displayName || e.username || e.uniqueId || '').trim() } : null;
+  }
   window.addEventListener('vyra-live-event', ev => {
     const e = ev && ev.detail, nu = Date.now();
     if (STILLA || !e || !arFarsk(e, nu)) return;
     for (const w of widgetar()) {
       if (w.hidden) continue;
       const s = lage(w, nu), p = poang(regler(w), e, nu, s.senast);
-      if (p > 0) andra(w, p);
+      if (p > 0) andra(w, p, vemAv(e), nu);
     }
   });
 
@@ -175,7 +279,12 @@
       + `</div></div><div class="property-group"><h4>TÖMNING</h4><div id="emBlockTomning"><small class="pk-under">Tömning</small>`
       + tal('emTomning', 'Töms med (poäng per minut)', r.tomning, 0, 100, 0.5, '0 = töms aldrig.')
       + tal('emStart', 'Startnivå', r.start, 0, 100)
-      + `<button type="button" id="emNollstall">Börja om från startnivån</button></div></div>`
+      + `<button type="button" id="emNollstall">Börja om från startnivån och nivå 1</button></div></div>`
+      + `<div class="property-group"><h4>NIVÅER</h4><div id="emBlockNivaer"><small class="pk-under">Nivåer</small>`
+      + `<label><input id="emNivaer" type="checkbox"${r.nivaer ? ' checked' : ''}> Full mätare tar kvällen till nästa nivå</label>`
+      + `<small>Mätaren börjar om på ${LYFT_NIVA} % och töms fortare för varje nivå. Tar energin slut faller den tillbaka en nivå.</small>`
+      + tal('emSvarare', 'Snabbare tömning per nivå (procent)', r.svarare, 0, 50, 1, 'Högst ' + MAX_FAKTOR + ' gånger så snabbt som på nivå 1.')
+      + `<label><input id="emBoss" type="checkbox"${r.boss ? ' checked' : ''}> Var ${BOSS_VAR}:e nivå är en boss som töms fortare</label></div></div>`
       + `<div class="property-group"><h4>TESTA</h4><div id="emBlockTesta"><small class="pk-under">Testa här i studion</small><div class="em-test"><button type="button" data-em-test="10">+10</button> <button type="button" data-em-test="-20">−20</button> <button type="button" data-em-test="tom">Tom</button> <button type="button" data-em-test="full">Full</button></div><small>Bara här i studionfliken. OBS påverkas inte.</small></div></div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${Number(w.width) || (w.emRiktning === 'staende' ? 108 : 270)}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div>`
       + `<button class="delete" id="del">Ta bort</button>`;
@@ -222,13 +331,17 @@
     [['#emLikes', 'emLikes', 0, 20, 1], ['#emGavor', 'emGavor', 0, 10, 0.5], ['#emDelning', 'emDelning', 0, 50, 5], ['#emFoljare', 'emFoljare', 0, 50, 5],
       ['#emChatt', 'emChatt', 0, 20, 0], ['#emChattPaus', 'emChattPaus', 0, 600, 10], ['#emTomning', 'emTomning', 0, 100, 6], ['#emStart', 'emStart', 0, 100, 50]]
       .forEach(([sel, falt, min, max, std]) => { const f = q(sel); if (f) f.onchange = e => satta(falt, klamp(+String(e.target.value).replace(',', '.'), min, max, std), false); });
-    if ((el = q('#emNollstall'))) el.onclick = () => satt(w, regler(w).start);
+    if ((el = q('#emNollstall'))) el.onclick = () => nollstall(w);
+    if ((el = q('#emNivaer'))) el.onchange = e => satta('emNivaer', !!e.target.checked);
+    if ((el = q('#emBoss'))) el.onchange = e => satta('emBoss', !!e.target.checked);
+    if ((el = q('#emSvarare'))) el.onchange = e => satta('emSvarare', klamp(+String(e.target.value).replace(',', '.'), 0, 50, 15), false);
     document.querySelectorAll('[data-em-test]').forEach(b => {
       b.onclick = () => { const v = b.dataset.emTest; if (v === 'tom') satt(w, 0); else if (v === 'full') satt(w, 100); else andra(w, Number(v)); };
     });
   };
 
   function stilla() { STILLA = true; for (const w of widgetar()) { lage(w); uppdatera(w); } return document.querySelectorAll('.vyra-energi').length; }
-  window.VyraEnergimatare = Object.freeze({ typ: TYP, MODELLER, FARGER, regler, poang, tomt, arFarsk, slag, tips, lage, andra, satt, stilla, MAX_PER_GAVA, FARSKT_MS, _lage: LAGE });
+  window.VyraEnergimatare = Object.freeze({ typ: TYP, MODELLER, FARGER, regler, poang, tomt, takt, arBoss, tomTill, fyll, basta, rad, nyKvall, arFarsk, slag, tips, lage, andra, satt, nollstall, stilla,
+    MAX_PER_GAVA, FARSKT_MS, LYFT_NIVA, FALL_NIVA, MAX_FAKTOR, BOSS_VAR, BOSS_FAKTOR, FIRA_MS, ROTERA_MS, LAG_NIVA, KVALL_GLAPP, _lage: LAGE });
   try { if (typeof render === 'function') render(); } catch (_) {}
 })();

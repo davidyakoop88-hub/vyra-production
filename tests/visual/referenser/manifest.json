@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 271,
  "senaste": {
-  "motiv": "Guardian-emblemets banderoll följer nu sändningens språk (vyra-sprak-sandning.js): svensk layout ger BESKYDDARE i stället för OBS-webbläsarens navigator.language (en-US gav GUARDIAN).",
-  "nycklar": 2,
-  "filter": "guardianemblem",
-  "tid": "2026-12-11T17:29:29.773Z"
+  "motiv": "Energimätaren: kortet visar NIVÅ 1 bredvid rubriken",
+  "nycklar": 3,
+  "filter": "energi",
+  "tid": "2026-12-11T21:34:01.575Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
