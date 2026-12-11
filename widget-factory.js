@@ -458,7 +458,7 @@
     }),
     'ordjakten': () => ({
       type: 'templateWordHunt', x: 66, y: 120, width: 300, title: 'Ordjakten',
-      ojRubrik: 'ORDJAKTEN', ojOrd: '', ojBaraEgna: false, ojPoang: 100, ojPaus: 8, ojTopp: 3
+      ojRubrik: 'ORDJAKTEN', ojOrd: '', ojBaraEgna: false, ojPoang: 100, ojPaus: 8, ojTopp: 3, ojMatch: 10
     }),
     // Kulrace (kulrace.js, David 2026-12-08): chatten skriver !med och tävlar med sina profilbilder. 300 bred och
     // 533 hög (banan är 9:16), centrerad i den 432 breda duken med botten ovanför TikToks chattfält.

@@ -221,7 +221,7 @@ test('studion: Ordjakten skriver aldrig om hela layouten när ord löses och byt
       const avatarFore = avatar(), nrFore = VyraOrdjakten.lage(o).nr;
       let sagsLost = false;
       for (let i = 0; i < 3; i += 1) {
-        const ord = VyraOrdjakten.runda(o, VyraOrdjakten.lage(o).nr).ord;
+        const ord = VyraOrdjakten.aktuellRunda(o).ord;
         window.dispatchEvent(new CustomEvent('vyra-live-event', { detail: { type: 'chat', userId: 'oj' + i, nickname: 'OJ' + i, comment: ord, at: Date.now() } }));
         await vanta(200);
         sagsLost = sagsLost || !!document.querySelector('.vyra-ordjakten.oj-lost');

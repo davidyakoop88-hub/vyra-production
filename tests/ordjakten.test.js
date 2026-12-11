@@ -17,7 +17,7 @@ function sida(lagring) {
   if (lagring) for (const [k, v] of Object.entries(lagring)) w.localStorage.setItem(k, v);
   w.eval('var wh=function(){return ""};var render=function(){};var props=function(){return ""};var bind=function(){};var selected=null;var view="editor";');
   w.state = { widgets: [] };
-  w.setTimeout = () => 0;
+  w.setTimeout = () => 0; w.setInterval = () => 0;
   w.eval(fs.readFileSync(path.join(ROOT, 'spelinnehall.js'), 'utf8'));
   w.eval(fs.readFileSync(path.join(ROOT, 'ordjakten.js'), 'utf8'));
   return dom;
@@ -50,7 +50,7 @@ test('första rätta svaret vinner, en gång per ord; versaler, mellanslag och u
   const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
   try {
     dom.window.state.widgets.push(w);
-    const ord = O.runda(w, 0).ord;
+    const ord = O.aktuellRunda(w).ord;
     assert.equal(O.hantera(w, chatt('fel')), null);
     assert.equal(O.hantera(w, chatt('  !' + ord.toLowerCase() + ' ')), 'vinst');
     assert.equal(O.hantera(w, chatt(ord, { userId: 'u2', nickname: 'Leo' })), null, 'två vinnare på samma ord');
@@ -71,7 +71,7 @@ test('bara moderatorer byter ord eller visar lösningen', () => {
     assert.equal(O.lage(w).nr, 1);
     assert.equal(O.hantera(w, chatt('!lösning', { isModerator: true })), 'losning');
     assert.equal(O.lage(w).lost.sjalv, true);
-    assert.equal(O.hantera(w, chatt(O.runda(w, 1).ord)), null, 'inga poäng efter visad lösning');
+    assert.equal(O.hantera(w, chatt(O.aktuellRunda(w).ord)), null, 'inga poäng efter visad lösning');
   } finally { dom.window.close(); }
 });
 
@@ -82,30 +82,42 @@ test('egna ord: säker tolkning, bara egna om valt, listan börjar om', () => {
     assert.equal(JSON.stringify(O.egnaOrd('banan; En frukt\n<script>; x\nÄPPLE;Rött\n;\nA;för kort')), JSON.stringify([['BANAN', 'En frukt'], ['ÄPPLE', 'Rött']]));
     const w = ny({ ojOrd: 'KATT; Ett husdjur\nHUND; Skäller', ojBaraEgna: true });
     assert.equal(O.ordlista(w).length, 2);
-    assert.equal(O.runda(w, 2).ord, 'KATT', 'listan ska börja om');
+    assert.deepEqual([...O.valjOrd(w, 1, []).ord.map(o => o[0])].sort(), ['HUND', 'KATT'], 'två egna ord: en match om två ord');
+    const igen = O.valjOrd(w, 2, ['KATT', 'HUND']);
+    assert.equal(igen.nollstall, true, 'när alla är lösta börjar listan om');
+    assert.equal(igen.ord.length, 2);
     assert.ok(O.ordlista(ny({ ojOrd: 'KATT; x' })).length > 2, 'utan "bara egna" läggs de inbyggda till');
   } finally { dom.window.close(); }
 });
 
-test('läget överlever en omladdning', () => {
+test('läget överlever en omladdning, och ett läge sparat före matcherna börjar en ny match men minns de lösta orden', () => {
   const w = ny();
-  const dom = sida({ ['vyra-ordjakten-' + w.id]: JSON.stringify({ nr: 4, lost: null, poang: { u9: { namn: 'Sara', p: 300 } } }) });
+  const sparat = { m: 3, ord: [['KATT', 'Ett husdjur'], ['BANAN', 'En frukt']], i: 1, nr: 7, tillg: 5, t0: 9, lost: null, slut: null, poang: { u9: { namn: 'Sara', p: 300 } }, fore: [], svit: { uid: 'u9', n: 2 }, losta: ['KATT'] };
+  const dom = sida({ ['vyra-ordjakten-' + w.id]: JSON.stringify(sparat) });
   try {
     dom.window.state.widgets.push(w);
     const s = dom.window.VyraOrdjakten.lage(w);
-    assert.equal(s.nr, 4);
-    assert.equal(s.poang.u9.p, 300);
+    assert.deepEqual([s.m, s.i, s.nr, s.t0, s.poang.u9.p, s.svit.n], [3, 1, 7, 9, 300, 2]);
+    assert.equal(dom.window.VyraOrdjakten.aktuellRunda(w).ord, 'BANAN');
   } finally { dom.window.close(); }
+  const v = ny(), gammal = sida({ ['vyra-ordjakten-' + v.id]: JSON.stringify({ nr: 4, lost: null, poang: { u9: { namn: 'Sara', p: 300 } }, losta: ['BANAN'] }) });
+  try {
+    gammal.window.state.widgets.push(v);
+    const s = gammal.window.VyraOrdjakten.lage(v);
+    assert.deepEqual([s.m, s.i, Object.keys(s.poang).length], [1, 0, 0], 'det gamla läget blir match 1 från noll');
+    assert.deepEqual([...s.losta], ['BANAN']);
+    assert.ok(!s.ord.some(o => o[0] === 'BANAN'), 'ett löst ord kommer inte i den nya matchen');
+  } finally { gammal.window.close(); }
 });
 
 test('renderingen: bokstavsbrickor, topplista, och namn blir aldrig HTML', () => {
   const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
   try {
     dom.window.state.widgets.push(w);
-    O.hantera(w, chatt(O.runda(w, 0).ord, { nickname: '<img src=x onerror=alert(1)>' }));
+    O.hantera(w, chatt(O.aktuellRunda(w).ord, { nickname: '<img src=x onerror=alert(1)>' }));
     const box = dom.window.document.createElement('div'); box.innerHTML = dom.window.wh(w);
     assert.equal(box.querySelector('[onerror]'), null);
-    assert.equal(box.querySelectorAll('.oj-bokstav').length, Array.from(O.runda(w, 0).ord).length);
+    assert.equal(box.querySelectorAll('.oj-bokstav').length, Array.from(O.aktuellRunda(w).ord).length);
     assert.ok(box.querySelector('.vyra-ordjakten.oj-lost'));
     assert.equal(box.querySelectorAll('.oj-topp li').length, 1);
   } finally { dom.window.close(); }
@@ -116,9 +128,9 @@ test('chattrader via live-strömmen: gamla rader räknas inte, dolda widgetar r�
   try {
     dom.window.state.widgets.push(w, dold);
     const skicka = e => dom.window.dispatchEvent(new dom.window.CustomEvent('vyra-live-event', { detail: e }));
-    skicka(chatt(O.runda(w, 0).ord, { at: Date.now() - 60000 }));
+    skicka(chatt(O.aktuellRunda(w).ord, { at: Date.now() - 60000 }));
     assert.equal(O.lage(w).lost, null, 'en gammal chattrad vann');
-    skicka(chatt(O.runda(w, 0).ord));
+    skicka(chatt(O.aktuellRunda(w).ord));
     assert.equal(O.lage(w).lost.namn, 'Anna');
     assert.equal(O.lage(dold).lost, null);
   } finally { dom.window.close(); }
@@ -139,9 +151,10 @@ test('panelen: SÅ FUNKAR DET står överst med fem steg, och reglerna sägs int
     assert.equal(steg.length, 5);
     assert.match(steg[0], /^Ställ widgeten där den syns i bilden\./);
     assert.match(steg[1], /hela ordet i chatten.*inga emojis eller utropstecken efter/);
-    assert.match(steg[2], /^Först med rätt svar får poängen\./);
-    assert.match(steg[3], /moderatorer skriver !nästa för nytt ord och !lösning/);
-    assert.match(steg[4], /^Poängen ligger kvar mellan sändningar\..*Börja om/);
+    assert.match(steg[0], /En match är 10 ord, från korta till långa/);
+    assert.match(steg[2], /^Först med rätt svar får poängen\..*en bokstav på rätt plats var 10:e sekund.*100, 75, 50 och sedan 25 %.*i rad/);
+    assert.match(steg[3], /^Efter sista ordet visas vinnaren och topp 5.*moderatorer skriver !nästa för nytt ord och !lösning/);
+    assert.match(steg[4], /^Matchen ligger kvar mellan sändningar\..*Börja om/);
     assert.equal((box.textContent.match(/!nästa/g) || []).length, 1, 'kommandona ska stå en gång i panelen');
     assert.match(box.textContent, /Inga gåvokrav, inga priser\./);
     assert.ok(box.querySelector('#ojNoll'), 'steg 5 pekar på Börja om-knappen');
@@ -164,45 +177,64 @@ test('inbyggda ord: bara bokstäver, inga dubbletter, ledtråd finns, och de sv�
   } finally { dom.window.close(); }
 });
 
-test('rotation: varv 1 i listans ordning, senare varv blandade men lika i alla källor, aldrig samma ord två gånger i rad', () => {
+test('matchens ord: korta först och långa sist, egna ord först, samma i alla källor, och en ny blandning varje match', () => {
   const a = sida(), b = sida();
   try {
-    const w = ny(), n = a.window.VyraOrdjakten.ordlista(w).length, ord = (d, nr) => d.window.VyraOrdjakten.runda(w, nr).ord;
-    const lista = a.window.VyraOrdjakten.ordlista(w).map(x => x[0]);
-    for (let i = 0; i < n; i++) assert.equal(ord(a, i), lista[i], 'första varvet följer listan');
-    for (const varv of [1, 2, 3]) {
-      const sett = [];
-      for (let i = 0; i < n; i++) sett.push(ord(a, varv * n + i));
-      assert.deepEqual([...sett].sort(), [...lista].sort(), 'varje ord exakt en gång per varv (varv ' + varv + ')');
-      assert.notEqual(sett.join(), lista.join(), 'varv ' + varv + ' ska vara blandat');
-      for (let i = 0; i < n; i++) assert.equal(ord(b, varv * n + i), sett[i], 'två källor ska ge samma ord');
-      assert.notEqual(sett[0], ord(a, varv * n - 1), 'ett nytt varv börjar inte med förra varvets sista ord');
+    const w = ny(), A = a.window.VyraOrdjakten, B = b.window.VyraOrdjakten, len = o => Array.from(o[0]).length;
+    for (const m of [1, 2, 3]) {
+      const x = A.valjOrd(w, m, []).ord, y = B.valjOrd(w, m, []).ord;
+      assert.equal(x.length, 10);
+      assert.deepEqual(JSON.stringify(x), JSON.stringify(y), 'två källor ska välja samma ord');
+      for (let i = 1; i < x.length; i++) assert.ok(len(x[i]) >= len(x[i - 1]), 'orden ska bli längre: ' + x.map(o => o[0]).join());
+      assert.ok(x.filter(o => len(o) <= 5).length >= 3 && x.filter(o => len(o) >= 8).length >= 2, 'korta och långa ord i varje match: ' + x.map(o => o[0]).join());
     }
-    assert.notEqual(Array.from({ length: n }, (_, i) => ord(a, n + i)).join(), Array.from({ length: n }, (_, i) => ord(a, 2 * n + i)).join(), 'varv 2 och 3 ska skilja sig');
+    assert.notEqual(A.valjOrd(w, 1, []).ord.join(), A.valjOrd(w, 2, []).ord.join(), 'match 2 har andra ord');
+    const e = ny({ ojOrd: 'REGNBÅGE; Syns när sol och regn möts\nKO; Säger mu' });
+    const valda = A.valjOrd(e, 1, []).ord.map(o => o[0]);
+    assert.ok(valda.includes('REGNBÅGE') && valda.includes('KO'), 'streamerns egna ord är med');
+    assert.equal(valda[0], 'KO', 'och sorteras på längd med de andra');
   } finally { a.window.close(); b.window.close(); }
 });
 
-test('lösta ord kommer inte igen: nästa ord är alltid olöst, och först när alla är lösta börjar listan om', () => {
+test('lösta ord kommer inte igen: nästa match tar de olösta först, listan börjar om först när de tar slut, och två källor håller jämna steg', () => {
   const a = sida(), b = sida();
   try {
-    const w = ny({ ojOrd: 'KATT; Ett husdjur\nHUND; Skäller\nHÄST; Rids', ojBaraEgna: true });
+    const w = ny({ ojOrd: 'KATT; Ett husdjur\nHUND; Skäller\nHÄST; Rids\nGRIS; Säger nöff', ojBaraEgna: true, ojMatch: 3 });
     a.window.state.widgets.push(w); b.window.state.widgets.push(w);
-    const O = a.window.VyraOrdjakten, P = b.window.VyraOrdjakten, sett = [];
-    const losOchNasta = (D) => { const r = D.runda(w, D.lage(w).nr); D.hantera(w, chatt(r.ord)); D.nasta(w); return r.ord; };
-    // Varv 1: lös alla tre. Varje löst ord ska försvinna ur rotationen.
-    for (let i = 0; i < 3; i++) { sett.push(losOchNasta(O)); losOchNasta(P); }
-    assert.deepEqual([...sett].sort(), ['HUND', 'HÄST', 'KATT'], 'alla tre ord ska komma en gång');
-    assert.equal(O.lage(w).losta.length, 0, 'när alla är lösta börjar listan om');
-    assert.equal(O.lage(w).nr, P.lage(w).nr, 'två OBS-källor ska stå på samma runda');
-    // Lös ett ord och visa ett annat med !lösning: det lösta kommer inte igen, det visade får komma igen.
-    const forsta = losOchNasta(O);
-    const kvar = new Set();
-    for (let i = 0; i < 12; i++) { const r = O.runda(w, O.lage(w).nr); kvar.add(r.ord); O.losning(w); O.nasta(w); }
-    assert.ok(!kvar.has(forsta), 'ett löst ord ska aldrig komma igen förrän alla är lösta');
-    assert.equal(kvar.size, 2, 'de två olösta orden ska fortsätta komma');
-    // Lösta ord överlever en omladdning.
+    const O = a.window.VyraOrdjakten, P = b.window.VyraOrdjakten;
+    let t = Date.now() - 600000;
+    const m1 = [];
+    for (let i = 0; i < 3; i++) {
+      t += 1000;
+      const ord = O.aktuellRunda(w).ord;
+      assert.equal(P.aktuellRunda(w).ord, ord, 'samma ord i båda källorna');
+      assert.equal(O.hantera(w, chatt(ord, { at: t }), t), 'vinst');
+      assert.equal(P.hantera(w, chatt(ord, { at: t }), t), 'vinst');
+      m1.push(ord);
+      t += 9000; O.framat(w, t); P.framat(w, t);
+    }
+    assert.ok(O.lage(w).slut && P.lage(w).slut, 'efter tre ord visas slutställningen');
+    assert.equal(new Set(m1).size, 3);
+    t += 15000; O.framat(w, t); P.framat(w, t);
+    const s = O.lage(w), kvar = ['KATT', 'HUND', 'HÄST', 'GRIS'].find(o => !m1.includes(o));
+    assert.equal(s.m, 2);
+    assert.equal(Object.keys(s.poang).length, 0, 'poängen börjar om varje match');
+    assert.ok(s.ord.some(o => o[0] === kvar), 'det olösta ordet ' + kvar + ' kommer med i match 2');
+    assert.deepEqual([...s.losta], [], 'listan har börjat om');
+    assert.equal(JSON.stringify(s.ord), JSON.stringify(P.lage(w).ord), 'två källor har samma match');
+    // Läget överlever en omladdning.
     const c = sida({ ['vyra-ordjakten-' + w.id]: a.window.localStorage.getItem('vyra-ordjakten-' + w.id) });
-    try { c.window.state.widgets.push(w); assert.deepEqual([...c.window.VyraOrdjakten.lage(w).losta], [forsta]); } finally { c.window.close(); }
+    try { c.window.state.widgets.push(w); assert.equal(JSON.stringify(c.window.VyraOrdjakten.lage(w).ord), JSON.stringify(s.ord)); } finally { c.window.close(); }
+    // Med många ord: inget löst ord kommer igen i nästa match.
+    const lista = O.ordlista(ny()).map(o => o[0]), losta = lista.slice(0, 40);
+    const v = O.valjOrd(ny(), 7, losta);
+    assert.equal(v.nollstall, false);
+    assert.ok(v.ord.every(o => !losta.includes(o[0])));
+    // Två inbyggda ord kvar olösta: listan börjar om, men de två kommer med i matchen.
+    const nastanAlla = lista.filter(o => o !== 'BANAN' && o !== 'FJÄRRKONTROLL');
+    const sist = O.valjOrd(ny(), 9, nastanAlla);
+    assert.equal(sist.nollstall, true);
+    assert.ok(['BANAN', 'FJÄRRKONTROLL'].every(x => sist.ord.some(o => o[0] === x)), sist.ord.map(o => o[0]).join());
   } finally { a.window.close(); b.window.close(); }
 });
 
@@ -215,11 +247,11 @@ function panelen(dom, w) {
 }
 const visat = (dom, w) => { const box = rutan(dom, dom.window.wh(w)); return { bokstaver: [...box.querySelectorAll('.oj-bokstav')].map(b => b.textContent).join(''), tips: box.querySelector('.oj-tips').textContent, titel: box.querySelector('.oj-titel').textContent }; };
 
-test('mitt i rundan: ändrade egna ord byter inte ordet i en löst runda', () => {
+test('mitt i matchen: ändrade egna ord byter inte ordet i en löst runda, och gäller från nästa match', () => {
   const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
   try {
     dom.window.state.widgets.push(w);
-    const fore = O.runda(w, 0);
+    const fore = O.aktuellRunda(w);
     assert.equal(O.hantera(w, chatt(fore.ord)), 'vinst');
     const lost = visat(dom, w);
     assert.equal(lost.bokstaver, fore.ord);
@@ -230,19 +262,25 @@ test('mitt i rundan: ändrade egna ord byter inte ordet i en löst runda', () =>
     assert.equal(efter.bokstaver, fore.ord, 'en löst runda ska visa ordet som spelades, inte ett ospelat ord');
     assert.equal(efter.tips, lost.tips, 'ledtråden ska vara rundans egen');
     assert.deepEqual([...O.lage(w).losta], [fore.ord]);
-    // Nästa runda använder den nya listan.
+    // Resten av matchen spelas med matchens ord; nästa match använder den nya listan.
+    const matchOrd = O.lage(w).ord.map(o => o[0]);
     O.nasta(w);
-    assert.ok(['KATT', 'HUND'].includes(O.aktuellRunda(w).ord), 'ändringen gäller från nästa runda');
+    assert.equal(O.lage(w).m, 1);
+    assert.equal(O.aktuellRunda(w).ord, matchOrd[1], 'matchen fortsätter med sina egna ord');
+    for (let i = 0; i < 20 && O.lage(w).m === 1; i++) O.nasta(w);
+    assert.equal(O.lage(w).m, 2);
+    assert.ok(['KATT', 'HUND'].includes(O.aktuellRunda(w).ord), 'ändringen gäller från nästa match');
   } finally { dom.window.close(); }
 });
 
-test('mitt i rundan: ändrade egna ord i en olöst runda ger samma ord och samma blandning, och det gamla ordet vinner', () => {
+test('mitt i matchen: ändrade egna ord i en olöst runda ger samma ord och samma blandning, och det gamla ordet vinner', () => {
   const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
   try {
     dom.window.state.widgets.push(w);
-    const fore = visat(dom, w), ord = O.runda(w, 0).ord;
+    const fore = visat(dom, w), ord = O.aktuellRunda(w).ord;
     w.ojOrd = 'KATT; Ett husdjur\nHUND; Skäller';
-    assert.equal(O.runda(w, 0).ord, 'KATT', 'provets förutsättning: index 0 pekar nu på ett annat ord');
+    assert.ok(O.valjOrd(w, 1, []).ord.some(o => o[0] === 'KATT') && ord !== 'KATT', 'provets förutsättning: ett nytt val skulle ta med de nya orden');
+    assert.equal(O.aktuellRunda(w).ord, ord, 'matchens ord ligger kvar');
     assert.deepEqual(visat(dom, w), fore, 'samma bokstäver och ledtråd efter ändringen');
     // Läget med rundans ord överlever en omladdning, även när listan har ändrats.
     const c = sida({ ['vyra-ordjakten-' + w.id]: dom.window.localStorage.getItem('vyra-ordjakten-' + w.id) });
@@ -275,7 +313,7 @@ test('bara egna ord utan giltiga egna ord: de inbyggda används, widgeten ritas 
   try {
     dom.window.state.widgets.push(w);
     assert.equal(O.ordlista(w).length, O.ORD.length, 'reserven: de inbyggda orden');
-    assert.equal(O.runda(w, 0).ord, 'BANAN');
+    assert.ok(O.ORD.some(o => o[0] === O.aktuellRunda(w).ord), 'ett inbyggt ord spelas');
     assert.equal(visat(dom, w).bokstaver.length, 5);
     const text = panelen(dom, w).textContent;
     assert.match(text, /Inga giltiga egna ord — de inbyggda orden används tills du lägger till egna\./);
@@ -426,5 +464,168 @@ test('panelen förklarar formatet, och reglerna i texten är de som granskningen
     const manga = Array.from({ length: G.maxAntal + 3 }, (_, i) => 'ORD' + Array.from(String(i), c => 'ABCDEFGHIJ'[c]).join('')).join('\n');
     assert.equal(O.egnaOrd(manga).length, G.maxAntal);
     assert.equal(O.egnaOrd('ÅÄÖ; svensk')[0][0], 'ÅÄÖ');
+  } finally { dom.window.close(); }
+});
+
+// ---------- matcher, ledtrådar, svit och topplista (David 2026-12-11) ----------
+// Hjälpare: en widget med tre egna ord i känd ordning (korta först), och en klocka i chattradernas tid.
+const trio = (extra = {}) => ny(Object.assign({ ojOrd: 'KATT; Ett husdjur\nBANAN; En frukt\nTOMATER; Röda', ojBaraEgna: true, ojMatch: 3 }, extra));
+const anna = { userId: 'u1', nickname: 'Anna' }, bo = { userId: 'u2', nickname: 'Bo', username: 'bo' };
+
+test('ledtrådar: klockan startar vid första chattraden, en bokstav var 10:e sekund, och poängen sjunker 100–75–50–25', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = trio();
+  try {
+    dom.window.state.widgets.push(w);
+    assert.deepEqual([0, 1, 2, 3, 4, 9].map(O.poangAndel), [1, 0.75, 0.5, 0.25, 0.25, 0.25]);
+    assert.equal(O.aktuellRunda(w).ord, 'KATT');
+    // Utan chatt går ingen klocka: ordet ligger kvar hur länge som helst.
+    assert.equal(O.framat(w, Date.now() + 3600e3), false);
+    assert.equal(O.lage(w).t0, null);
+    const T = Date.now() - 30000;
+    O.hantera(w, chatt('hej', Object.assign({ at: T }, bo)), T);
+    assert.equal(O.lage(w).t0, T, 'första chattraden startar klockan');
+    // 25 s senare: två bokstäver visas (KATT har högst två), och rätt svar ger 50 poäng.
+    const box = rutan(dom, dom.window.wh(w));
+    assert.equal(box.querySelectorAll('.oj-ledrad span:not(.oj-dold)').length, 2, 'KATT: högst två ledtrådar');
+    assert.equal(O.hantera(w, chatt('KATT', Object.assign({ at: T + 25000 }, anna)), T + 25000), 'vinst');
+    assert.deepEqual([O.lage(w).lost.h, O.lage(w).lost.p, O.lage(w).poang.u1.p], [2, 50, 50]);
+    // Ledtrådarna sitter på rätt plats och är samma i varje källa.
+    const ord = 'TOMATER', o = O.hintOrdning(ord);
+    assert.deepEqual([...o].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6]);
+    const andra = sida();
+    try { assert.deepEqual([...andra.window.VyraOrdjakten.hintOrdning(ord)], [...o]); } finally { andra.window.close(); }
+  } finally { dom.window.close(); }
+});
+
+test('ingen löser ordet: det visas efter sista ledtråden utan poäng, och nästa ord kommer efter pausen', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = trio();
+  try {
+    dom.window.state.widgets.push(w);
+    const T = Date.now() - 60000;
+    O.hantera(w, chatt('hej', Object.assign({ at: T }, bo)), T);
+    // KATT: två ledtrådar (10 s, 20 s), ordet visas vid 30 s.
+    assert.equal(O.framat(w, T + 29999), false);
+    assert.equal(O.framat(w, T + 30000), true);
+    const s = O.lage(w);
+    assert.deepEqual([s.lost.auto, s.lost.p, s.lost.at, s.i], [true, 0, T + 30000, 0]);
+    assert.equal(rutan(dom, dom.window.wh(w)).querySelector('.oj-besked').textContent, 'Ingen löste det · inga poäng');
+    assert.equal(O.hantera(w, chatt('KATT', Object.assign({ at: T + 31000 }, anna)), T + 31000), null, 'för sent');
+    O.framat(w, T + 38000);
+    assert.deepEqual([s.i, s.lost, s.t0, s.tillg], [1, null, null, T + 38000], 'nästa ord efter 8 s paus, klockan väntar på chatten igen');
+    assert.equal(O.aktuellRunda(w).ord, 'BANAN');
+  } finally { dom.window.close(); }
+});
+
+test('svit: samma tittare flera ord i rad får 25 % extra per ord, syns som "3 i rad", och bryts när någon annan löser', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = ny({ ojMatch: 5 });
+  try {
+    dom.window.state.widgets.push(w);
+    let t = Date.now() - 50000;
+    const los = vem => { t += 1000; const r = O.hantera(w, chatt(O.aktuellRunda(w).ord, Object.assign({ at: t }, vem)), t); const p = O.lage(w).lost.p; t += 8000; return [r, p]; };
+    const flytta = () => O.framat(w, t);
+    assert.deepEqual(los(anna), ['vinst', 100]); flytta();
+    assert.deepEqual(los(anna), ['vinst', 125]); flytta();
+    assert.deepEqual(los(anna), ['vinst', 150]);
+    const box = rutan(dom, dom.window.wh(w));
+    assert.match(box.querySelector('.oj-besked').textContent, /^Anna löste ordet! \+150 · 3 i rad$/);
+    assert.equal(box.querySelector('.oj-topp .oj-svit').textContent, '3 i rad');
+    flytta();
+    assert.deepEqual(los(bo), ['vinst', 100], 'Bo börjar en egen svit'); flytta();
+    assert.deepEqual(los(anna), ['vinst', 100], 'Annas svit bröts');
+    assert.equal(O.lage(w).poang.u1.p, 475);
+    assert.deepEqual([1, 2, 3, 5, 9].map(O.svitFaktor), [1, 1.25, 1.5, 2, 2], 'högst dubbelt');
+  } finally { dom.window.close(); }
+});
+
+test('svit: ett ord som ingen löste bryter sviten', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = trio();
+  try {
+    dom.window.state.widgets.push(w);
+    let t = Date.now() - 100000;
+    O.hantera(w, chatt('KATT', Object.assign({ at: t }, anna)), t);
+    O.framat(w, t += 9000);
+    O.hantera(w, chatt('hej', Object.assign({ at: t }, bo)), t);
+    O.framat(w, t += 40000);
+    assert.equal(O.lage(w).lost.auto, true);
+    O.framat(w, t += 8000);
+    t += 1000;
+    O.hantera(w, chatt('TOMATER', Object.assign({ at: t }, anna)), t);
+    assert.deepEqual([O.lage(w).lost.svit, O.lage(w).lost.p], [1, 100]);
+  } finally { dom.window.close(); }
+});
+
+test('topplistan: efter ett löst ord visar pilar vem som klättrat och vem som tappat', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = trio();
+  try {
+    dom.window.state.widgets.push(w);
+    let t = Date.now() - 30000;
+    const los = vem => { t += 1000; O.hantera(w, chatt(O.aktuellRunda(w).ord, Object.assign({ at: t }, vem)), t); };
+    const rader = () => [...rutan(dom, dom.window.wh(w)).querySelectorAll('.oj-topp li')].map(li => li.querySelector('span').textContent + (li.querySelector('.oj-upp') ? '▲' : li.querySelector('.oj-ner') ? '▼' : ''));
+    los(anna);
+    assert.deepEqual(rader(), ['Anna▲'], 'ny på listan');
+    O.framat(w, t += 8000);
+    assert.deepEqual(rader(), ['Anna'], 'inga pilar medan nästa ord gissas');
+    los(bo);
+    assert.deepEqual(rader(), ['Anna', 'Bo▲']);
+    O.framat(w, t += 8000);
+    los(bo);
+    assert.deepEqual(rader(), ['Bo▲', 'Anna▼'], 'Bo gick om Anna');
+    assert.ok(rutan(dom, dom.window.wh(w)).querySelector('.oj-topp.oj-pilar'));
+  } finally { dom.window.close(); }
+});
+
+test('matchen tar slut: vinnaren och topp 5 visas, och en ny match med nya ord börjar av sig själv', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = trio({ ojMatch: 3 });
+  try {
+    dom.window.state.widgets.push(w);
+    let t = Date.now() - 30000;
+    const los = vem => { t += 1000; O.hantera(w, chatt(O.aktuellRunda(w).ord, Object.assign({ at: t }, vem)), t); O.framat(w, t += 8000); };
+    los(anna); los(bo); los(anna);
+    const s = O.lage(w);
+    assert.equal(s.slut.at, t);
+    const box = rutan(dom, dom.window.wh(w));
+    assert.equal(box.querySelector('.oj-titel').textContent, 'Matchen är slut');
+    assert.equal(box.querySelector('.oj-vinnare').textContent, 'Anna vann matchen!');
+    assert.match(box.querySelector('.oj-nasta').textContent, /^Ny match om \d+ s · alla börjar från noll$/);
+    assert.match(box.querySelector('.oj-meta').textContent, /MATCH 1 · KLAR/);
+    assert.deepEqual([...box.querySelectorAll('.oj-topp li span')].map(x => x.textContent), ['Anna', 'Bo']);
+    // Chatten under slutställningen räknas inte.
+    assert.equal(O.hantera(w, chatt('KATT', Object.assign({ at: t + 1000 }, bo)), t + 1000), null);
+    assert.equal(O.framat(w, t + 14999), false);
+    assert.equal(O.framat(w, t + 15000), true);
+    assert.deepEqual([s.m, s.i, s.slut, Object.keys(s.poang).length, s.tillg], [2, 0, null, 0, t + 15000]);
+    assert.match(rutan(dom, dom.window.wh(w)).querySelector('.oj-meta').textContent, /ORD 1 \/ 3/);
+  } finally { dom.window.close(); }
+});
+
+test('!nästa: hoppar över ordet utan poäng, och i slutställningen börjar nästa match direkt', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten, w = trio();
+  try {
+    dom.window.state.widgets.push(w);
+    const mod = { isModerator: true, userId: 'm1', nickname: 'Mod' };
+    let t = Date.now() - 10000;
+    for (let i = 0; i < 3; i++) assert.equal(O.hantera(w, chatt('!nästa', Object.assign({ at: t += 100 }, mod)), t), 'nasta');
+    assert.ok(O.lage(w).slut, 'tre hoppade ord: matchen är slut');
+    assert.equal(Object.keys(O.lage(w).poang).length, 0);
+    assert.match(rutan(dom, dom.window.wh(w)).querySelector('.oj-besked').textContent, /Ingen löste ett ord/);
+    O.hantera(w, chatt('!nästa', Object.assign({ at: t += 100 }, mod)), t);
+    assert.deepEqual([O.lage(w).m, O.lage(w).i, O.lage(w).slut], [2, 0, null]);
+  } finally { dom.window.close(); }
+});
+
+test('panelen: "Ord per match" sparas inom 3–30', () => {
+  const dom = sida(), w = trio();
+  try {
+    dom.window.state.widgets.push(w);
+    const p = panelen(dom, w);
+    assert.equal(p.querySelector('#ojMatch').value, '3');
+    dom.window.document.body.innerHTML = dom.window.props();
+    dom.window.eval('var save=function(){};var ritaOm=function(){};');
+    dom.window.bind();
+    const el = dom.window.document.querySelector('#ojMatch');
+    el.value = '99'; el.dispatchEvent(new dom.window.Event('change'));
+    assert.equal(w.ojMatch, 30);
+    el.value = '1'; el.dispatchEvent(new dom.window.Event('change'));
+    assert.equal(w.ojMatch, 3);
   } finally { dom.window.close(); }
 });
