@@ -309,10 +309,13 @@ function skapaStreamSessions({ pool }) {
       // synlig for drift i stallet.
       //
       // Andra workspaces paverkas inte - villkoret ar bundet till k.workspace_id.
+      //
+      // `antal` HÅLLS AV `MATERIALIZED` (2026-12-11). Förr stod urvalet i `WHERE id IN (... LIMIT ...
+      // FOR UPDATE SKIP LOCKED)`. Väljer planeraren en nästlad loop körs urvalet om per yttre rad, och
+      // varje omkörning hoppar över raden satsen själv nyss tog och lämnar ut nästa: LIMIT 1 tog två
+      // rader i CI (T8) och tre i ett lokalt prov. I ett materialiserat CTE körs urvalet exakt en gång.
       const q = await c.query(
-        `UPDATE stream_event_outbox SET lease_owner=$1,
-                lease_until = $2::timestamptz + ($3 || ' seconds')::interval
-          WHERE id IN (
+        `WITH valda AS MATERIALIZED (
             SELECT k.id FROM stream_event_outbox k
              WHERE k.published_at IS NULL AND k.parked_at IS NULL
                AND k.next_attempt_at <= $2::timestamptz
@@ -323,7 +326,10 @@ function skapaStreamSessions({ pool }) {
                     AND aldre.id < k.id
                     AND aldre.published_at IS NULL)
              ORDER BY k.id LIMIT $4 FOR UPDATE SKIP LOCKED)
-        RETURNING id, workspace_id, event_id, topic, payload, attempts`,
+         UPDATE stream_event_outbox u SET lease_owner=$1,
+                lease_until = $2::timestamptz + ($3 || ' seconds')::interval
+           FROM valda WHERE u.id = valda.id
+        RETURNING u.id, u.workspace_id, u.event_id, u.topic, u.payload, u.attempts`,
         [jag, tid(), LEASE_SEKUNDER, antal]);
       claimade = q.rows;
       await c.query('COMMIT');

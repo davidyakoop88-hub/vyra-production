@@ -882,3 +882,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Energimätaren: kortet visar NIVÅ 1 bredvid rubriken
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 3 av 191 (filter: energi) — catalog:vyrapaket:energi:arcade, catalog:vyrapaket:energi:minimal, catalog:vyrapaket:energi:vital
+
+## 2026-12-12 — 1 referenser skrivna
+
+- **Motiv:** Bertil-paketet bytte scen från strandkaféet till ett gamer-rum med neonljus (ny grundbild och katalogbild)
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 191 (filter: vyrapaket:bertil) — catalog:vyrapaket:bertil

@@ -1660,6 +1660,42 @@ prov('T8 · en lyckad publicering markerar EXAKT rätt rad', async () => {
   assert.equal(efter[0].lease_owner, null, 'leasen städades inte vid kvittens');
 });
 
+// T8 föll i CI 2026-12-10 med två tagna rader av en. Det berodde på vilken plan Postgres valde, så
+// här tvingas planen fram: utan hash, sort och index återstår en nästlad loop som kör om urvalet.
+prov('T8b · antal håller även när Postgres väljer en nästlad loop', async () => {
+  const { sessioner, pool } = await rigg();
+  await anslut(pool, WS_A); await anslut(pool, WS_B);
+  await sessioner.startaLive({ konto: KONTO, roomId: RUM_1 });
+  assert.equal((await utkorg(pool)).length, 2);
+
+  const AV = ['hashjoin', 'mergejoin', 'hashagg', 'sort', 'indexscan', 'indexonlyscan', 'bitmapscan', 'material'];
+  let tvingade = 0;
+  const tvingad = {
+    query: (...a) => pool.query(...a),
+    connect: async () => {
+      const c = await pool.connect();
+      return {
+        release: () => c.release(),
+        query: async (...a) => {
+          const svar = await c.query(...a);
+          // SET LOCAL gäller bara den här transaktionen och följer inte med anslutningen till poolen.
+          if (a[0] === 'BEGIN') { for (const s of AV) await c.query(`SET LOCAL enable_${s}=off`); tvingade++; }
+          return svar;
+        },
+      };
+    },
+  };
+  const sanda = [];
+  const n = await skapaStreamSessions({ pool: tvingad })
+    .publiceraUtkorg({ workerId: 'w', antal: 1, sand: async r => { sanda.push(r.id); } });
+  assert.equal(tvingade, 1, 'planen tvingades aldrig — provet bevisar då ingenting');
+  assert.equal(n, 1);
+  assert.equal(sanda.length, 1, 'fler rader än antal togs');
+  const efter = await utkorg(pool);
+  assert.equal(efter[1].published_at, null);
+  assert.equal(efter[1].lease_owner, null, 'raden utanför gränsen fick en lease');
+});
+
 prov('T9 · krasch efter leverans ger ompublicering med SAMMA event_id', async () => {
   const { sessioner, pool } = await rigg();
   await anslut(pool, WS_A);
