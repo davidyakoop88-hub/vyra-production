@@ -490,7 +490,8 @@
     'energi': v => ({
       type: 'templateEnergyBar', x: 81, y: 60, width: 270, title: 'Energimätare · ' + v.label,
       emModell: v.modell, emRiktning: 'liggande', emNamn: 'LIVE-ENERGI', emFarg: '#74ddb5',
-      emStart: 50, emLikes: 1, emGavor: 0.5, emDelning: 5, emFoljare: 5, emChatt: 0, emChattPaus: 10, emTomning: 6
+      emStart: 50, emLikes: 1, emGavor: 0.5, emDelning: 5, emFoljare: 5, emChatt: 0, emChattPaus: 10, emTomning: 6,
+      emNivaer: true, emSvarare: 15, emBoss: true
     }),
     'viewershowcase': v => ({
       type: 'templateViewerShowcase', x: 66, y: 110, width: 300, title: 'Tittarfokus · ' + v.label,

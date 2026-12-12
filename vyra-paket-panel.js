@@ -117,7 +117,7 @@
     kontroller: [
       block(1, 'emBlockTesta'),
       { sektion: 2, typ: 'text', falt: 'emNamn', etikett: 'Rubrik', legacyId: '#emNamn' },
-      block(2, 'emBlockFyll'), block(2, 'emBlockTomning'),
+      block(2, 'emBlockFyll'), block(2, 'emBlockTomning'), block(2, 'emBlockNivaer'),
       position,
       { sektion: 5, typ: 'val', falt: 'emModell', etikett: 'Design', legacyId: '#emModell' },
       { sektion: 5, typ: 'val', falt: 'emRiktning', etikett: 'Riktning', legacyId: '#emRiktning' },

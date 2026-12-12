@@ -11,7 +11,7 @@
 .vyra-energi .em-varde{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
 .vyra-energi .em-spar{height:10px;background:#ffffff10;margin-top:9px;border-radius:8px;overflow:hidden;position:relative}
 .vyra-energi .em-fyll{position:absolute;left:0;top:0;bottom:0;width:var(--niva,50%);background:var(--energi);transition:width .35s ease,height .35s ease}
-.vyra-energi .em-tips{font-size:10px;color:#c7b9d2;margin-top:8px}
+.vyra-energi .em-tips{font-size:10px;color:#c7b9d2;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Arcade: kantig, segmenterad, accenten i kanten. */
 .vyra-energi.em-arcade .em-kort{background:#141b27;border:2px solid var(--energi);border-radius:0;box-shadow:3px 3px #29465c}
 .vyra-energi.em-arcade .em-namn{letter-spacing:1px;color:var(--energi)}
@@ -27,12 +27,29 @@
 .vyra-energi.em-staende .em-huvud{flex-direction:column;gap:7px;width:100%}
 .vyra-energi.em-staende .em-namn{font-size:10px;text-align:center;line-height:1.3;white-space:normal;overflow-wrap:anywhere;max-height:2.6em}
 .vyra-energi.em-staende .em-varde{font-size:25px}
-.vyra-energi.em-staende .em-spar{height:112px;width:24px;flex-shrink:0;margin-top:11px;background:#ffffff12}
+/* Pelaren tar det som blir kvar av kortets höjd, så tipsraden (upp till tre rader) och nivåmärket alltid ryms i kortet. */
+.vyra-energi.em-staende .em-spar{height:auto;flex:1 1 0;min-height:48px;width:24px;margin-top:11px;background:#ffffff12}
+.vyra-energi.em-staende .em-huvud,.vyra-energi.em-staende .em-tips{flex-shrink:0}
 .vyra-energi.em-staende .em-fyll{top:auto;right:0;width:100%;height:var(--niva,50%)}
 .vyra-energi.em-staende.em-arcade .em-spar{width:27px;background:repeating-linear-gradient(0deg,#ffffff08 0 10px,transparent 10px 13px)}
 .vyra-energi.em-staende.em-arcade .em-fyll{background:repeating-linear-gradient(0deg,var(--energi) 0 10px,transparent 10px 13px)}
 .vyra-energi.em-staende.em-minimal .em-spar{width:6px}
-.vyra-energi.em-staende .em-tips{font-size:9px;text-align:center;line-height:1.3;margin-top:9px}
+.vyra-energi.em-staende .em-tips{font-size:9px;text-align:center;line-height:1.3;margin-top:9px;white-space:normal;max-height:36px;width:100%}
+/* Nivåerna (2026-12-11): märket bredvid namnet, bossen, firandet, larmet och fallet. */
+.vyra-energi .em-steg{flex-shrink:0;margin-right:auto;padding:0 6px;border:1px solid color-mix(in srgb,var(--energi) 55%,transparent);border-radius:999px;color:var(--energi);font-size:9px;font-weight:800;letter-spacing:.6px;line-height:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vyra-energi.em-arcade .em-steg{border-radius:0;border-width:2px;line-height:13px}
+.vyra-energi.em-minimal .em-steg,.vyra-energi.em-minimal.em-boss .em-steg{border:0;padding:0;background:none;text-shadow:0 1px 6px #0009}
+.vyra-energi.em-boss .em-steg{color:#ffb27a;border-color:#ffb27a99;background:#ff8a4a1f}
+.vyra-energi.em-boss .em-spar{box-shadow:0 0 0 1px #ffb27a66}
+.vyra-energi.em-fira .em-fyll{animation:em-fira 1.1s ease-in-out infinite}
+.vyra-energi.em-fira .em-tips{color:var(--energi);font-weight:700}
+.vyra-energi.em-lag .em-fyll{animation:em-lag 1s ease-in-out infinite}
+.vyra-energi.em-lag .em-tips{color:#ffd29a;font-weight:700}
+.vyra-energi.em-fall .em-tips{color:#ffb2a6;font-weight:700}
+@keyframes em-fira{0%,100%{filter:brightness(1);box-shadow:none}50%{filter:brightness(1.35);box-shadow:0 0 12px var(--energi)}}
+@keyframes em-lag{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.vyra-energi.em-fira .em-fyll,.vyra-energi.em-lag .em-fyll{animation:none}}
+.vyra-energi.em-staende .em-steg{margin-right:0;font-size:8.5px;padding:0 5px}
 /* Tom: röd. */
 .vyra-energi.em-tom .em-fyll{background:#e88181}
 .vyra-energi.em-tom .em-varde{color:#ffb2a6}
