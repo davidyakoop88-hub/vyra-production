@@ -14,15 +14,22 @@ const ROT = path.join(__dirname, '..');
 // full `npm test` kan filen ta längre än så, och då räknades provets gåvor som kvällens historik.
 function rigg({ overlay = false, widgets = [] } = {}) {
   const h = createDom({ url: 'https://vyralive.app/studio.html' + (overlay ? '?overlay=1' : ''), state: { widgets, projectName: 'bp' } });
-  const plays = [];
-  // jsdom spelar ingen video: varje klipp är "laddat", och play() noteras.
+  const plays = [], vilor = [];
+  // jsdom spelar ingen video: varje klipp är "laddat", och play() noteras. Vilo-loopen (.bp-vila) är
+  // ingen kast och räknas för sig, så att plays bara innehåller kastklippen.
   Object.defineProperty(h.window.HTMLMediaElement.prototype, 'readyState', { get() { return 4; }, configurable: true });
+  Object.defineProperty(h.window.HTMLMediaElement.prototype, 'paused', { get() { return this._spelar !== true; }, configurable: true });
   h.window.HTMLMediaElement.prototype.load = function () {};
-  h.window.HTMLMediaElement.prototype.pause = function () {};
-  h.window.HTMLMediaElement.prototype.play = function () { plays.push(this); return (h.blockera ? (h.blockera = false, Promise.reject(new Error('autoplay'))) : Promise.resolve()); };
+  h.window.HTMLMediaElement.prototype.pause = function () { this._spelar = false; };
+  h.window.HTMLMediaElement.prototype.play = function () {
+    if (this.classList.contains('bp-vila')) { vilor.push({ v: this, tid: this.currentTime }); this._spelar = true; return Promise.resolve(); }
+    plays.push(this);
+    if (h.blockera) { h.blockera = false; return Promise.reject(new Error('autoplay')); }
+    this._spelar = true; return Promise.resolve();
+  };
   h.load('gift-scene.js');
   h.load('bertil-paket.js');
-  return { h, plays, BP: h.window.VyraBertilPaket };
+  return { h, plays, vilor, BP: h.window.VyraBertilPaket };
 }
 const ny = (h, over = {}) => ({ ...h.window.VyraWidgets.create('catalog:vyrapaket:bertil'), id: 'bp1', ...over });
 const gava = (over = {}) => ({ type: 'gift', id: 'g' + Math.random(), giftName: 'Rose', giftId: '5655', username: 'alice', count: 1, at: Date.now(), ...over });
@@ -54,15 +61,15 @@ test('streamern kan tömma ett kast, och ett tömt kast kastar inget', () => {
   assert.equal(BP.kastFor(w, gava({ giftName: 'Munk', giftId: '1' })), undefined);
 });
 
-test('alla 16 klipp finns på disk och delas korrekt per språk', () => {
+test('alla 24 klipp finns på disk och delas korrekt per språk', () => {
   const { BP } = rigg();
   const alla = new Set();
   for (const k of BP.KAST) {
-    assert.equal(BP.klipp(k, 'en').length, 3, k + ': engelska ska ha tre repliker');
+    assert.equal(BP.klipp(k, 'en').length, 5, k + ': engelska ska ha fem repliker');
     assert.equal(BP.klipp(k, 'sv').length, 1, k + ': svenska ska ha en replik');
     [...BP.klipp(k, 'en'), ...BP.klipp(k, 'sv')].forEach(f => alla.add(f));
   }
-  assert.equal(alla.size, 16);
+  assert.equal(alla.size, 24);
   for (const f of alla) assert.ok(fs.existsSync(path.join(ROT, f)), f + ' saknas');
   assert.ok(fs.existsSync(path.join(ROT, 'assets/gift-scene/berra-neutral-v2.png')), 'grundbilden saknas');
   assert.ok(fs.existsSync(path.join(ROT, 'assets/gift-scene/bertil-paket-katalog.webp')), 'katalogbilden saknas');
@@ -104,7 +111,34 @@ test('en combo på 55 ger 55 kast, en upprepning och kvällens historik ger inga
   assert.equal(plays.length, 55);
   plays.at(-1).dispatchEvent(new h.window.Event('ended')); await tick();
   assert.equal(BP.iKo(w), 0);
-  assert.equal(new Set(plays.slice(0, 3).map(v => v.src)).size, 3, 'samma engelska replik kom två gånger innan alla tre spelats');
+  assert.equal(new Set(plays.slice(0, 5).map(v => v.src)).size, 5, 'samma engelska replik kom två gånger innan alla fem spelats');
+});
+
+test('Bertil lever mellan kasten: en tyst vilo-loop spelar, pausar under kastet och börjar om efteråt', async () => {
+  assert.ok(fs.existsSync(path.join(ROT, 'assets/gift-scene/idle-loop.mp4')), 'vilo-loopen saknas på disk');
+  const w = { id: 'bp1', type: 'templateBertilPaket', x: 0, y: 0, width: 432, bpGavor: { egg: [{ name: 'Rose', giftId: '5655' }] } };
+  const { h, plays, vilor } = rigg({ overlay: true, widgets: [w] });
+  rita(h);
+  const vila = h.document.querySelector('.vyra-bertil .bp-vard .bp-vila');
+  assert.ok(vila, 'ingen vilo-loop i scenen');
+  assert.equal(vila.parentNode.firstChild, vila, 'vilo-loopen ligger inte underst i lådan');
+  assert.match(vila.src, /assets\/gift-scene\/idle-loop\.mp4$/);
+  assert.equal(vila.muted, true, 'vilo-loopen har ljud');
+  assert.equal(vila.loop, true, 'vilo-loopen loopar inte');
+  assert.equal(vilor.length, 1, 'vilo-loopen startade inte');
+  assert.equal(plays.length, 0, 'vilo-loopen räknades som ett kast');
+
+  rita(h);
+  assert.equal(h.document.querySelectorAll('.bp-vila').length, 1, 'en omritning gav två vilo-loopar');
+  assert.equal(vilor.length, 1, 'en omritning startade om vilo-loopen');
+
+  skicka(h, gava()); await tick();
+  assert.equal(plays.length, 1, 'kastet spelades inte');
+  assert.equal(vila.paused, true, 'vilo-loopen spelade vidare under kastet');
+  vila.currentTime = 4;
+  plays[0].dispatchEvent(new h.window.Event('ended')); await tick();
+  assert.equal(vila.paused, false, 'vilo-loopen kom inte igång efter kastet');
+  assert.equal(vilor.at(-1).tid, 0, 'vilo-loopen började inte om från grundbilden efter kastet');
 });
 
 test('ett klipp som inte startar lägger tillbaka kastet i kön i stället för att tappa det', async () => {

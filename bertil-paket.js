@@ -37,6 +37,10 @@
   const OVERLAY = (typeof VYRA_OVERLAY !== 'undefined' && VYRA_OVERLAY) || /[?&]overlay(=|&|$)/.test(location.search);
   const MAPP = 'assets/gift-scene/';
   const BAKGRUND = MAPP + 'berra-neutral-v2.png';
+  // Levande vila: en tyst loop som börjar och slutar på grundbilden. Den spelar mellan kasten så att
+  // Bertil andas, blinkar och tittar runt i stället för att stå som en stillbild. Går den inte att
+  // spela ligger grundbilden kvar under, som förut.
+  const VILA = MAPP + 'idle-loop.mp4';
   const FARSKT_MS = 15000;
   const DUK_B = 432, FORMAT = 16 / 9;
   const KAST = ['egg', 'icecream', 'melon', 'finale'];
@@ -54,7 +58,7 @@
   function klipp(kast, sprak) {
     const kaos = kast === 'melon' || kast === 'finale';
     if (sprak === 'sv') return [MAPP + kast + (kaos ? '-chaos-sv.mp4' : '-v4.mp4')];
-    return [MAPP + kast + (kaos ? '-chaos-en.mp4' : '-v5-en.mp4'), ...[1, 2].map(n => MAPP + kast + (kaos ? '-chaos-fun' : '-fun') + n + '-en.mp4')];
+    return [MAPP + kast + (kaos ? '-chaos-en.mp4' : '-v5-en.mp4'), ...[1, 2, 3, 4].map(n => MAPP + kast + (kaos ? '-chaos-fun' : '-fun') + n + '-en.mp4')];
   }
   // Widgetens gåvoval, tvättat. En gåva som står under två kast räknas bara under det första.
   function gavor(w) {
@@ -101,7 +105,7 @@
       const s = lagrad(id) || {};
       t = { ko: Array.isArray(s.ko) ? s.ko.filter(r => KAST.includes(r && r.kind) && Number.isSafeInteger(r.count) && r.count > 0) : [],
         seen: new Set(Array.isArray(s.seen) ? s.seen.map(String) : []), streaks: new Map(), historik: {}, videor: new Map(), trasiga: new Set(),
-        spelar: null, vantaTill: 0, status: '', vakt: 0 };
+        spelar: null, vantaTill: 0, status: '', vakt: 0, vila: null };
       LIVE.set(id, t);
     }
     return t;
@@ -131,6 +135,24 @@
     }
     return v;
   }
+  // Vilo-loopen: en per widget, alltid tyst, ligger först i lådan så att kastklippen hamnar ovanpå.
+  function vilaFor(w) {
+    const t = till(w.id);
+    if (!t.vila) {
+      const v = document.createElement('video');
+      v.className = 'bp-video bp-vila'; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+      v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true;
+      v.preload = 'auto'; v.src = VILA;
+      v.onerror = () => { v.hidden = true; };
+      t.vila = v;
+    }
+    return t.vila;
+  }
+  function spelaVila(t, franBorjan) {
+    const v = t.vila; if (!v || v.hidden || t.spelar) return;
+    if (franBorjan) { try { v.currentTime = 0; } catch (_) {} }
+    if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  }
   // Flyttar widgetens videonoder in i den aktuella lådan, synkront efter render() (som hjartmoln.js).
   // I OBS skapas alla klipp för valt språk direkt så att de hinner laddas före första gåvan.
   function koppla() {
@@ -139,7 +161,10 @@
       if (!w || !vard) return;
       const t = till(w.id);
       if (OVERLAY) KAST.forEach(k => klipp(k, rost(w)).forEach(src => videoFor(w, src)));
+      const vila = vilaFor(w);
+      if (vard.firstChild !== vila) vard.prepend(vila);
       t.videor.forEach(v => { if (v.parentNode !== vard) vard.append(v); });
+      spelaVila(t, false);
       visaBanderoll(w, t);
     });
   }
@@ -185,7 +210,10 @@
     const slapp = window.VyraTal && window.VyraTal.duckaLjud ? window.VyraTal.duckaLjud(v, bas) : null;
     if (typeof slapp !== 'function') v.volume = bas;
     let klar = false;
-    const sluta = () => { klar = true; clearTimeout(t.vakt); v.onended = v.onerror = v.onpause = null; try { if (typeof slapp === 'function') slapp(); } catch (_) {} v.pause(); v.muted = true; v.hidden = true; t.spelar = null; };
+    const sluta = () => { klar = true; clearTimeout(t.vakt); v.onended = v.onerror = v.onpause = null; try { if (typeof slapp === 'function') slapp(); } catch (_) {} v.pause(); v.muted = true; v.hidden = true; t.spelar = null;
+      // Kastklippet slutar på grundbilden och vilo-loopen börjar på den: starta om loopen från början så
+      // att övergången blir utan hopp.
+      spelaVila(t, true); };
     // Ett kast som inte kunde spelas klart läggs tillbaka först i kön — det får aldrig försvinna.
     const tillbaka = (orsak, trasig) => {
       if (klar) return; sluta();
@@ -201,6 +229,7 @@
     v.onpause = () => { if (!klar && !v.ended && v.isConnected) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
     t.vakt = setTimeout(() => tillbaka('Klippet stannade', false), ((v.duration || 8) + 3) * 1000);
     v.currentTime = 0; v.hidden = false;
+    if (t.vila) t.vila.pause();
     visaBanderoll(w, t);
     const startfel = () => tillbaka(OVERLAY ? 'Klippet kunde inte starta' : 'Klippet kunde inte starta — tryck Testa igen', false);
     const p = v.play();
