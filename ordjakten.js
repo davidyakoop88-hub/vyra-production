@@ -201,6 +201,14 @@
     s.m = m; s.ord = v.ord.map(o => [o[0], o[1].slice(0, 200)]); s.i = 0; s.tillg = tillg; s.t0 = null;
     s.lost = null; s.slut = null; s.poang = {}; s.fore = []; s.svit = null; s.nr += 1;
   }
+  const AVTRYCK = new Map();   // widget-id → [text, bara egna, avtryck]: granskningen körs bara när texten ändras
+  function egnaAvtryck(w) {
+    const text = String((w && w.ojOrd) || ''), bara = !!(w && w.ojBaraEgna), id = String(w && w.id), c = AVTRYCK.get(id);
+    if (c && c[0] === text && c[1] === bara) return c[2];
+    const v = fro(egnaOrd(text).map(o => o[0]).join('\n') + '|' + (bara ? 1 : 0));
+    AVTRYCK.set(id, [text, bara, v]);
+    return v;
+  }
   function lage(w) {
     const id = String(w.id);
     let s = LAGE.get(id);
@@ -215,18 +223,28 @@
             svit: sp.svit && typeof sp.svit.uid === 'string' && Number.isInteger(sp.svit.n) ? sp.svit : null });
         }
         if (sp && Array.isArray(sp.losta)) s.losta = sp.losta.filter(o => typeof o === 'string').slice(0, 2000);
+        if (sp && Number.isInteger(sp.lista)) s.lista = sp.lista;
       } catch (_) {}
       LAGE.set(id, s);
-      if (!s.ord.length) { nyMatch(w, s, 1, 0); spara(w); }
+      if (!s.ord.length) { nyMatch(w, s, 1, 0); s.lista = egnaAvtryck(w); spara(w); }
     }
+    // NYA EGNA ORD GÄLLER DIREKT (David 2026-12-13: "när jag lägger mina egna ord det funkar inte"). Matchens ord
+    // väljs när matchen börjar, så inklistrade ord syntes först i nästa match — flera minuter senare. Nu bär läget ett
+    // fingeravtryck av streamerns egna ord och "bara egna"; ändras det börjar en ny match direkt, med de egna orden
+    // först. Tittarnas poäng följer med. Varje OBS-källa ser samma inställning och gör samma sak. Ett läge utan
+    // avtryck (sparat före ändringen) får bara avtrycket: en uppdatering startar aldrig om en pågående match, och
+    // de inbyggda orden ingår inte, så en ny innehållsfil gör det inte heller.
+    const avtryck = egnaAvtryck(w);
+    if (s.lista == null) s.lista = avtryck;
+    else if (s.lista !== avtryck) { const p = s.poang; nyMatch(w, s, s.m + 1, 0); s.poang = p; s.lista = avtryck; spara(w); }
     return s;
   }
   function spara(w) {
     const s = LAGE.get(String(w.id)); if (!s) return;
-    try { localStorage.setItem(LAGRING + w.id, JSON.stringify({ m: s.m, ord: s.ord, i: s.i, nr: s.nr, tillg: s.tillg, t0: s.t0, lost: s.lost, slut: s.slut, poang: s.poang, fore: s.fore, svit: s.svit, losta: s.losta })); } catch (_) {}
+    try { localStorage.setItem(LAGRING + w.id, JSON.stringify({ m: s.m, ord: s.ord, i: s.i, nr: s.nr, tillg: s.tillg, t0: s.t0, lost: s.lost, slut: s.slut, poang: s.poang, fore: s.fore, svit: s.svit, losta: s.losta, lista: s.lista })); } catch (_) {}
   }
   // MATCHENS ORD LIGGER I LÄGET (som rundans ord 2026-12-01): orden väljs när matchen börjar och ligger kvar matchen
-  // ut, även över en omladdning. Panelens ändringar gäller från nästa match.
+  // ut, även över en omladdning. Panelens ändringar gäller från nästa match — utom egna ord, som startar en ny match direkt.
   function aktuellRunda(w) {
     const s = lage(w), [ord, ledtrad] = s.ord[s.i];
     return { nr: s.nr, ord, ledtrad, blandat: blanda(ord, s.nr) };
