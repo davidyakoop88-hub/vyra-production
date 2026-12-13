@@ -90,6 +90,42 @@ test('egna ord: säker tolkning, bara egna om valt, listan börjar om', () => {
   } finally { dom.window.close(); }
 });
 
+// David 2026-12-13: "när jag lägger mina egna ord det funkar inte". Matchens ord låg kvar tills matchen var slut, så
+// inklistrade egna ord syntes först i nästa match. Nu börjar en ny match direkt med de egna orden, och poängen följer med.
+test('nya egna ord startar en ny match direkt, poängen följer med', () => {
+  const dom = sida(), O = dom.window.VyraOrdjakten;
+  try {
+    for (const bara of [false, true]) {
+      const w = ny();
+      dom.window.state.widgets.push(w);
+      const s = O.lage(w), m = s.m;
+      s.i = 2; s.poang = { u1: { namn: 'Anna', p: 300 } };
+      w.ojOrd = 'ÄPPLEKAKA; Efterrätt med frukt\nREGNBÅGE; Syns när sol och regn möts'; w.ojBaraEgna = bara;
+      const s2 = O.lage(w);
+      assert.equal(s2.m, m + 1, 'en ny match, bara egna=' + bara);
+      assert.equal(s2.i, 0);
+      assert.ok(s2.ord.some(o => o[0] === 'ÄPPLEKAKA') && s2.ord.some(o => o[0] === 'REGNBÅGE'), 'de egna orden ska vara med i matchen, bara egna=' + bara);
+      assert.equal(s2.poang.u1.p, 300);
+      O.lage(w);
+      assert.equal(O.lage(w).m, m + 1, 'samma ord ska inte starta om matchen');
+      w.ojOrd += '\n';
+      assert.equal(O.lage(w).m, m + 1, 'en tom rad är ingen ny ordlista');
+    }
+  } finally { dom.window.close(); }
+});
+
+test('ett läge sparat före avtrycket startar inte om matchen vid uppdateringen', () => {
+  const w = ny({ ojOrd: 'KATT; Ett husdjur' });
+  const sp = { m: 4, ord: [['KATT', 'Ett husdjur'], ['HUND', 'Skäller']], i: 1, nr: 9, tillg: 0, t0: null, lost: null, slut: null, poang: {}, fore: [], svit: null, losta: [] };
+  const dom = sida({ ['vyra-ordjakten-' + w.id]: JSON.stringify(sp) });
+  try {
+    dom.window.state.widgets.push(w);
+    const s = dom.window.VyraOrdjakten.lage(w);
+    assert.equal(s.m, 4);
+    assert.equal(s.i, 1);
+  } finally { dom.window.close(); }
+});
+
 test('läget överlever en omladdning, och ett läge sparat före matcherna börjar en ny match men minns de lösta orden', () => {
   const w = ny();
   const sparat = { m: 3, ord: [['KATT', 'Ett husdjur'], ['BANAN', 'En frukt']], i: 1, nr: 7, tillg: 5, t0: 9, lost: null, slut: null, poang: { u9: { namn: 'Sara', p: 300 } }, fore: [], svit: { uid: 'u9', n: 2 }, losta: ['KATT'] };
@@ -247,47 +283,38 @@ function panelen(dom, w) {
 }
 const visat = (dom, w) => { const box = rutan(dom, dom.window.wh(w)); return { bokstaver: [...box.querySelectorAll('.oj-bokstav')].map(b => b.textContent).join(''), tips: box.querySelector('.oj-tips').textContent, titel: box.querySelector('.oj-titel').textContent }; };
 
-test('mitt i matchen: ändrade egna ord byter inte ordet i en löst runda, och gäller från nästa match', () => {
+// Regeln ändrades 2026-12-13 (David: "A, gäller direkt"). Förut gällde ändrade egna ord från nästa match; nu börjar en
+// ny match direkt med den nya listan, och tittarnas poäng följer med. De lösta orden minns vi fortfarande.
+test('mitt i matchen: ändrade egna ord i en löst runda startar en ny match direkt med de nya orden', () => {
   const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
   try {
     dom.window.state.widgets.push(w);
     const fore = O.aktuellRunda(w);
     assert.equal(O.hantera(w, chatt(fore.ord)), 'vinst');
-    const lost = visat(dom, w);
-    assert.equal(lost.bokstaver, fore.ord);
-    // Streamern lägger till egna ord och slår på "bara egna" medan lösningen visas.
+    assert.equal(visat(dom, w).titel, 'Ordet var');
     w.ojOrd = 'KATT; Ett husdjur\nHUND; Skäller'; w.ojBaraEgna = true;
     const efter = visat(dom, w);
-    assert.equal(efter.titel, 'Ordet var');
-    assert.equal(efter.bokstaver, fore.ord, 'en löst runda ska visa ordet som spelades, inte ett ospelat ord');
-    assert.equal(efter.tips, lost.tips, 'ledtråden ska vara rundans egen');
-    assert.deepEqual([...O.lage(w).losta], [fore.ord]);
-    // Resten av matchen spelas med matchens ord; nästa match använder den nya listan.
-    const matchOrd = O.lage(w).ord.map(o => o[0]);
-    O.nasta(w);
-    assert.equal(O.lage(w).m, 1);
-    assert.equal(O.aktuellRunda(w).ord, matchOrd[1], 'matchen fortsätter med sina egna ord');
-    for (let i = 0; i < 20 && O.lage(w).m === 1; i++) O.nasta(w);
-    assert.equal(O.lage(w).m, 2);
-    assert.ok(['KATT', 'HUND'].includes(O.aktuellRunda(w).ord), 'ändringen gäller från nästa match');
+    assert.equal(O.lage(w).m, 2, 'en ny match börjar direkt');
+    assert.equal(efter.titel, 'Ordna bokstäverna');
+    assert.ok(['KATT', 'HUND'].includes(O.aktuellRunda(w).ord), 'den nya matchen spelas med de egna orden');
+    assert.equal(O.lage(w).poang.u1.p > 0, true, 'poängen följer med');
+    assert.deepEqual([...O.lage(w).losta], [fore.ord], 'de lösta orden minns vi');
   } finally { dom.window.close(); }
 });
 
-test('mitt i matchen: ändrade egna ord i en olöst runda ger samma ord och samma blandning, och det gamla ordet vinner', () => {
+test('mitt i matchen: ändrade egna ord i en olöst runda byter ordet direkt, och det gamla ordet vinner inte längre', () => {
   const dom = sida(), O = dom.window.VyraOrdjakten, w = ny();
   try {
     dom.window.state.widgets.push(w);
-    const fore = visat(dom, w), ord = O.aktuellRunda(w).ord;
-    w.ojOrd = 'KATT; Ett husdjur\nHUND; Skäller';
-    assert.ok(O.valjOrd(w, 1, []).ord.some(o => o[0] === 'KATT') && ord !== 'KATT', 'provets förutsättning: ett nytt val skulle ta med de nya orden');
-    assert.equal(O.aktuellRunda(w).ord, ord, 'matchens ord ligger kvar');
-    assert.deepEqual(visat(dom, w), fore, 'samma bokstäver och ledtråd efter ändringen');
-    // Läget med rundans ord överlever en omladdning, även när listan har ändrats.
+    const gammalt = O.aktuellRunda(w).ord;
+    w.ojOrd = 'KATT; Ett husdjur\nHUND; Skäller'; w.ojBaraEgna = true;
+    const nytt = O.aktuellRunda(w).ord, nuVisas = visat(dom, w);
+    assert.ok(['KATT', 'HUND'].includes(nytt) && nytt !== gammalt);
+    // Den nya matchen överlever en omladdning: samma ord och samma blandning.
     const c = sida({ ['vyra-ordjakten-' + w.id]: dom.window.localStorage.getItem('vyra-ordjakten-' + w.id) });
-    try { c.window.state.widgets.push(w); assert.deepEqual(visat(c, w), fore, 'samma ord efter omladdning'); } finally { c.window.close(); }
-    assert.equal(O.hantera(w, chatt('KATT', { userId: 'u2' })), null, 'listans nya ord ska inte vinna rundan');
-    assert.equal(O.hantera(w, chatt(ord)), 'vinst', 'rätt gissning på rundans ord ska räknas');
-    assert.deepEqual([...O.lage(w).losta], [ord]);
+    try { c.window.state.widgets.push(w); assert.deepEqual(visat(c, w), nuVisas, 'samma ord efter omladdning'); } finally { c.window.close(); }
+    assert.equal(O.hantera(w, chatt(gammalt, { userId: 'u2' })), null, 'det gamla ordet ska inte vinna');
+    assert.equal(O.hantera(w, chatt(nytt)), 'vinst', 'rätt gissning på det nya ordet ska räknas');
   } finally { dom.window.close(); }
 });
 
