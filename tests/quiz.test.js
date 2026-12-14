@@ -227,6 +227,22 @@ test('två OBS-källor med samma !quiz visar samma fråga', () => {
   } finally { a.window.close(); b.window.close(); }
 });
 
+// 2026-12-14, uppmätt på skrivbordskedjan: VYRA Desktops rader bär ingen `at`, så studion och OBS-källan tog var sin
+// klocka och startade 3,6 s isär — och visade olika första fråga. Samma rad har samma nyckel i varje källa.
+test('studion och OBS visar samma fråga fast samma !quiz-rad kom fram vid olika tider', () => {
+  const a = sida(), b = sida();
+  try {
+    for (const nyckel of [{ id: 1797269167239 }, { eventKey: 'tt-chat-abc' }]) {
+      const S = Date.now() - 4000, wa = ny({ qzPaket: 'allman' }), wb = Object.assign({}, wa);
+      a.window.state.widgets.push(wa); b.window.state.widgets.push(wb);
+      a.window.VyraQuiz.hantera(wa, chatt('!quiz', S + 3626, Object.assign({ isModerator: true }, nyckel)));
+      b.window.VyraQuiz.hantera(wb, chatt('!quiz', S, Object.assign({ isModerator: true }, nyckel)));
+      assert.equal(a.window.VyraQuiz.lage(wa).fragor.map(f => f[0]).join(), b.window.VyraQuiz.lage(wb).fragor.map(f => f[0]).join());
+      assert.deepEqual(visad(rita(a, wa)), visad(rita(b, wb)));
+    }
+  } finally { a.window.close(); b.window.close(); }
+});
+
 test('egna frågor utan giltiga rader: !quiz startar ingen omgång', () => {
   const dom = sida(), Q = dom.window.VyraQuiz, w = ny({ qzPaket: 'egna', qzEgna: 'bara skräp\nF | a | b' });
   try {
@@ -353,6 +369,23 @@ test('en dold widget ignorerar chatten', () => {
     dom.window.dispatchEvent(new dom.window.CustomEvent('vyra-live-event', { detail: chatt('!quiz', Date.now(), { isModerator: true }) }));
     assert.ok(Q.lage(synlig).start > 0, 'den synliga startade inte — provet mäter ingenting');
     assert.equal(Q.lage(dold).start, 0, 'den dolda widgeten startade en omgång');
+  } finally { dom.window.close(); }
+});
+
+// 2026-12-14: VYRA Desktops rader har timestamp som tal och ingen `at`. Date.parse(tal) är NaN, så en gammal !quiz ur
+// historiken släpptes igenom när OBS-källan laddades om, och startade ett eget quiz där.
+test('skrivbordsrader: gammal !quiz ur historiken startar inget, en färsk startar på radens tid', () => {
+  const dom = sida(), Q = dom.window.VyraQuiz;
+  try {
+    const w = ny();
+    dom.window.state.widgets.push(w);
+    const skicka = d => dom.window.dispatchEvent(new dom.window.CustomEvent('vyra-live-event', { detail: d }));
+    const gammal = Date.now() - 3 * 3600000;
+    skicka({ type: 'chatcommand', id: gammal, timestamp: gammal, name: '!quiz', comment: '!quiz', userId: 'm', isModerator: true });
+    assert.equal(Q.lage(w).start, 0, 'en flera timmar gammal !quiz startade quizet');
+    const farsk = Date.now() - 2000;
+    skicka({ type: 'chatcommand', id: farsk, timestamp: farsk, name: '!quiz', comment: '!quiz', userId: 'm', isModerator: true });
+    assert.equal(Q.lage(w).start, farsk, 'omgången startade inte på radens egen tid');
   } finally { dom.window.close(); }
 });
 

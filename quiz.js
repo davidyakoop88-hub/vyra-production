@@ -113,8 +113,9 @@
   // Tre rundor ur ett paket: lätta frågor först (paketet), sedan det svåra paketet i samma ämne (nyckeln + 'svar'),
   // båda blandade ur omgångens start. Ett paket utan svår syster delas i tre. Egna frågor blandas och delas i tre
   // lika delar. Räcker frågorna inte till tre rundor blir det färre: en tom runda finns aldrig.
-  function plan(w, start) {
-    const bland = (l, nyckel) => (start > 0 ? ordna(l, 'quiz#' + nyckel + '#' + start + '#' + l.length) : l);
+  // FRÖET (2026-12-14): blandningen räknas ur `fro` när den finns (chattradens nyckel, se radnyckel()), annars ur start.
+  function plan(w, start, fro) {
+    const f = fro || start, bland = (l, nyckel) => (start > 0 ? ordna(l, 'quiz#' + nyckel + '#' + f + '#' + l.length) : l);
     const R = antalRundor(w);
     if (w && w.qzPaket === 'egna') {
       const l = bland(egnaFragor(w && w.qzEgna), 'egna'), n = l.length;
@@ -133,7 +134,7 @@
     const n = rundor.reduce((x, y) => x + y, 0);
     return { fragor: ko.slice(0, n), rundor, svarare: !!syster && rundor.length > 1 };
   }
-  const fragor = (w, start) => plan(w, start).fragor;
+  const fragor = (w, start, fro) => plan(w, start, fro).fragor;
   // OMGÅNGENS FRÅGOR ÄR LÅSTA (2026-12-01). När en omgång startar sparas dess frågor (text, svar, rätt bokstav) i
   // läget. Ändras egna frågor, paket eller antal i panelen mitt i en omgång byts alltså inte frågan på skärmen, och
   // svaren (nycklade på position i den låsta listan) rättas mot frågorna som faktiskt visades. Panelens ändringar
@@ -209,13 +210,21 @@
   }
 
   // ---------- läget per widget ----------
-  const LAGE = new Map();   // id → { start, svar: {i: {uid: k}}, namn: {uid: namn}, fragor, lastStart, skift: ms, hoppade: [i] }
+  const LAGE = new Map();   // id → { start, svar: {i: {uid: k}}, namn: {uid: namn}, fragor, lastStart, skift: ms, hoppade: [i], radnyckel }
+  // SAMMA FRÅGA I STUDION OCH I OBS (2026-12-14). Blandningen räknades förut ur omgångens start, alltså ur !quiz-radens
+  // `at`. Men den tiden är inte densamma i varje källa: VYRA Desktops händelser bär ingen `at` (sidan tog då sin
+  // egen klocka när den hämtade raden), den lokala strömmen stämplar ankomsten i varje sida för sig, och molnkopian
+  // har molnets tid. Uppmätt på skrivbordskedjan: studion och OBS-källan startade 3,6 s isär och visade olika första
+  // fråga i samma omgång. Nu blandas omgången ur radens LOGISKA nyckel — eventKey, annars id: samma sträng vilken väg
+  // raden än kom (se forstaGangen i live-client.js). Saknar raden nyckel gäller starten som förut.
+  const radnyckel = e => { const k = e && (e.eventKey || e.id); return k === undefined || k === null || k === '' ? '' : 'r' + String(k).slice(0, 160); };
+  const froAv = s => (s && s.radnyckel && s.lastStart === s.start ? s.radnyckel : (s ? s.start : 0));
   const widgetar = () => { try { return (typeof state !== 'undefined' && state && Array.isArray(state.widgets)) ? state.widgets.filter(w => w && w.type === TYP) : []; } catch (_) { return []; } };
   function lage(w) {
     const id = String(w.id);
     let s = LAGE.get(id);
     if (!s) {
-      s = { start: 0, svar: {}, namn: {}, fragor: null, rundor: null, svarare: false, lastStart: 0, skift: 0, hoppade: [] };
+      s = { start: 0, svar: {}, namn: {}, fragor: null, rundor: null, svarare: false, lastStart: 0, skift: 0, hoppade: [], radnyckel: '' };
       try {
         const sp = JSON.parse(localStorage.getItem(LAGRING + id) || 'null');
         if (sp && Number.isFinite(sp.start)) {
@@ -225,6 +234,7 @@
           s.rundor = Array.isArray(sp.rundor) ? sp.rundor : null; s.svarare = !!sp.svarare;
           s.skift = Number.isFinite(sp.skift) && sp.skift > 0 ? sp.skift : 0;
           s.hoppade = Array.isArray(sp.hoppade) ? sp.hoppade.filter(i => Number.isInteger(i) && i >= 0) : [];
+          s.radnyckel = typeof sp.radnyckel === 'string' ? sp.radnyckel.slice(0, 161) : '';
         }
       } catch (_) {}
       LAGE.set(id, s);
@@ -241,7 +251,7 @@
       const rattad = f.fas === 'slut' || i < f.i || (i === f.i && f.fas === 'svar');
       if (!rattad) break;
       if (s.hoppade.includes(i)) continue;
-      const alt = alternativ(lista[i], s.start), rattK = alt.findIndex(a => a.ratt), varde = p * (arFinal(T, i) ? FINAL_GANGER : 1);
+      const alt = alternativ(lista[i], froAv(s)), rattK = alt.findIndex(a => a.ratt), varde = p * (arFinal(T, i) ? FINAL_GANGER : 1);
       for (const [uid, k] of Object.entries(s.svar[i] || {})) if (k === rattK) ut[uid] = (ut[uid] || 0) + varde;
     }
     return Object.entries(ut).map(([uid, p]) => ({ uid, namn: s.namn[uid] || 'Tittare', p })).sort((a, b) => b.p - a.p || a.namn.localeCompare(b.namn, 'sv'));
@@ -255,15 +265,16 @@
   }
   // En omgång utan frågor startar aldrig: den skulle bara visa ett tomt quiz i OBS. Returnerar om den startade.
   // levande: rita bara quizets egna noder (klockan och chatten startar nästa quiz; de får aldrig riva layouten).
-  function starta(w, at, levande) {
-    const start = Number(at) || Date.now(), lista = fragor(w, start);
+  function starta(w, at, levande, nyckel) {
+    const start = Number(at) || Date.now(), fro = nyckel ? String(nyckel) : '', lista = fragor(w, start, fro);
     if (!lista.length) return false;
-    const pl = plan(w, start), s = lage(w);
+    const pl = plan(w, start, fro), s = lage(w);
+    s.radnyckel = fro;
     s.start = start; s.svar = {}; s.namn = {}; s.fragor = lista.map(f => [f[0], f[1], f[2].slice(), f[3], f[4]]); s.rundor = pl.rundor.slice(); s.svarare = pl.svarare;
     s.lastStart = start; s.skift = 0; s.hoppade = []; spara(w); if (levande) ritaLevande(); else ritaOm();
     return true;
   }
-  function nollstall(w) { const s = lage(w); s.start = 0; s.svar = {}; s.namn = {}; s.fragor = null; s.rundor = null; s.svarare = false; s.lastStart = 0; s.skift = 0; s.hoppade = []; spara(w); ritaOm(); }
+  function nollstall(w) { const s = lage(w); s.radnyckel = ''; s.start = 0; s.svar = {}; s.namn = {}; s.fragor = null; s.rundor = null; s.svarare = false; s.lastStart = 0; s.skift = 0; s.hoppade = []; spara(w); ritaOm(); }
   // NYTT QUIZ AV SIG SJÄLVT: när slutställningen har stått i SLUT_MS startar nästa quiz, på en tid som räknas ur
   // förra starten och hoppen — samma i varje OBS-källa, oavsett när den här koden råkar köras. Anropas av klockan och
   // före varje chattrad. Returnerar om ett nytt quiz startade.
@@ -271,7 +282,8 @@
     const s = lage(w);
     if (!s.start || !auto(w) || !nagonSvarade(s)) return false;
     const ny = s.start - (s.skift || 0) + tidslinje(w, s.start).total + SLUT_MS;
-    return nu >= ny ? starta(w, ny, true) : false;
+    // Nästa omgångs frö ärvs ur det här: lika i varje källa som hade samma frö.
+    return nu >= ny ? starta(w, ny, true, s.radnyckel && s.lastStart === s.start ? 'n' + fro(s.radnyckel + '#nasta') : '') : false;
   }
   // !nästa: under frågan eller rättningen → nästa fråga direkt (efter sista: slutställningen). En fråga som hoppas
   // över innan den rättats hamnar i s.hoppade och ger inga poäng; en rättad fråga behåller sin rättning.
@@ -291,11 +303,21 @@
     return nasta ? 'nasta' : 'losning';
   }
   // En chattrad mot en widget, bedömd på radens egen tid. Returnerar vad som hände.
+  // RADENS TID (2026-12-14): `at`, annars `timestamp`. VYRA Desktops rader bär ingen `at`, och deras timestamp är ett
+  // TAL (ms) — Date.parse(tal) blir NaN. Förut sågs de därför som tidlösa: färskhetsspärren nedan släppte igenom dem,
+  // och en OBS-källa som laddades om spelade upp historikens gamla !quiz och startade ett eget quiz (uppmätt: en rad
+  // flera timmar gammal startade quizet i OBS men inte i studion, och de visade olika frågor).
+  function radTid(e) {
+    const a = Number(e && e.at);
+    if (a > 0) return a;
+    const t = e && e.timestamp, n = typeof t === 'number' ? t : Number(t) || Date.parse(t);
+    return n > 0 ? n : NaN;
+  }
   function hantera(w, e, nu) {
-    const t = tolka(e), at = Number(e && e.at) || nu || Date.now();
+    const t = tolka(e), at = radTid(e) || nu || Date.now();
     if (!t) return null;
     fortsatt(w, at);
-    if (t.start) { const f = fas(w, lage(w).start, at); if (f.fas === 'fraga' || f.fas === 'svar' || f.fas === 'mellan') return null; return starta(w, at) ? 'start' : null; }
+    if (t.start) { const f = fas(w, lage(w).start, at); if (f.fas === 'fraga' || f.fas === 'svar' || f.fas === 'mellan') return null; return starta(w, at, false, radnyckel(e)) ? 'start' : null; }
     if (t.nasta || t.losning) return hoppa(w, !!t.nasta, at);
     const s = lage(w), f = fas(w, s.start, at);
     if (f.fas !== 'fraga') return null;
@@ -364,7 +386,7 @@
         return `<div class="qz-fraga">Efter runda ${visa.runda}</div>` + (tio.length ? listan(tio, false) : '<div class="qz-tips">Ingen har poäng ännu – alla kan fortfarande vinna.</div>')
           + `<div class="qz-tips qz-nasta">${nasta ? 'Finalen: dubbla poäng på varje fråga' : 'Runda ' + (visa.runda + 1) + (last(w, s.start) && last(w, s.start).svarare ? ': svårare frågor' : '')}</div>`;
       }
-      const fr = lista[Math.max(0, visa.i)], alt = alternativ(fr, s.start || 0), rattad = visa.fas === 'svar';
+      const fr = lista[Math.max(0, visa.i)], alt = alternativ(fr, s.start ? froAv(s) : 0), rattad = visa.fas === 'svar';
       const antal = Object.keys(s.svar[visa.i] || {}).length;
       return `<div class="qz-fraga">${esc(fr[1])}</div><div class="qz-alt">${alt.map((a, k) => `<div class="qz-rad${rattad ? (a.ratt ? ' qz-ratt' : ' qz-fel') : ''}"><b>${BOKSTAVER[k]}</b><span>${esc(a.text)}</span></div>`).join('')}</div>`
         + `<div class="qz-tips">${visa.fas === 'vila' ? 'En moderator skriver !quiz i chatten för att starta' : rattad ? 'Rätt svar: ' + BOKSTAVER[alt.findIndex(a => a.ratt)] : 'Skriv A, B eller C · ' + (final ? 'dubbla poäng' : 'ett svar per person')}${visa.fas !== 'vila' ? ' · ' + antal + ' svar' : ''}</div>`
@@ -398,7 +420,7 @@
     if (!e) return;
     const typ = String(e.type || '').toLowerCase();
     if (typ !== 'chat' && typ !== 'chatcommand') return;
-    const at = Number(e.at || (e.timestamp && Date.parse(e.timestamp)));
+    const at = radTid(e);
     if (Number.isFinite(at) && at > 0 && Date.now() - at > FARSKT_MS) return;
     for (const w of widgetar()) if (!w.hidden) { try { if (hantera(w, e, Date.now())) ritaLevande(); } catch (_) {} }
   });
@@ -498,7 +520,7 @@
   };
 
   // Stillbild för pixelvakten: första frågan öppen, full tid kvar, inga svar.
-  function stilla() { STILLA = true; for (const w of widgetar()) { const s = lage(w); s.start = 1; s.svar = {}; s.namn = {}; s.fragor = null; s.rundor = null; s.svarare = false; s.lastStart = 0; s.skift = 0; s.hoppade = []; } ritaOm(); return document.querySelectorAll('.vyra-quiz').length; }
+  function stilla() { STILLA = true; for (const w of widgetar()) { const s = lage(w); s.radnyckel = ''; s.start = 1; s.svar = {}; s.namn = {}; s.fragor = null; s.rundor = null; s.svarare = false; s.lastStart = 0; s.skift = 0; s.hoppade = []; } ritaOm(); return document.querySelectorAll('.vyra-quiz').length; }
 
   window.VyraQuiz = Object.freeze({ typ: TYP, DESIGNER, PAKET, INNEHALLSVERSION, GRANSER: Object.freeze({ fraga: EGNA_FRAGA_MAX, svar: EGNA_SVAR_MAX, antal: EGNA_MAX }), egnaFragor, granskaEgna, fragor, plan, omgang, tidslinje, alternativ, fas, tolka, hantera, poang, topp, fortsatt, lage, starta, nollstall, stilla, MELLAN_MS, SLUT_MS, FINAL_GANGER, _lage: LAGE });
   ritaOm();
