@@ -142,6 +142,13 @@ function startLocalServer(root, port = 4173, options = {}) {
     // Gåvan är avslutad (se tiktok-service.js). Bärs bara när fältet finns, som på molnvägen (server/event-bus.js).
     ...(d.repeatEnd != null ? { repeatEnd: !!d.repeatEnd } : {}),
     battleStatus: text(d.battleStatus, 64),
+    // CHATTRADENS TEXT (2026-12-14), samma regel som molnets cleanEvent (server/event-bus.js):
+    // `comment`, och på chattyper faller den tillbaka på `name`, där tiktok-service.js lägger raden.
+    // Utan fältet kom Desktop-chatten fram utan text för varje widget som läser `comment` —
+    // Ordjakten, Quiz och Chattavataren (som MEDVETET aldrig läser namnet) reagerade inte alls,
+    // och OBS-genvägen stoppade sedan molnets kopia, som bar texten, som en dubblett.
+    // Bara chattyper: på allt annat är `name` avsändarens namn, inte en kommentar.
+    comment: text(d.comment || (/^(chat|chatcommand)$/i.test(String(d.type || '')) ? d.name : ''), 500),
     // FÖRDRÖJNINGENS MÄTPUNKTER (2026-12-09), samma namn och gränser som molnets cleanEvent
     // (server/event-bus.js). tiktok-service.js stämplar dem; utan raderna här ströks de ett led senare
     // och latency-probe.js hade ingenting att mäta — samma fälla som giftId i #350.

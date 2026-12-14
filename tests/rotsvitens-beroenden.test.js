@@ -41,6 +41,8 @@ const TILLATNA = {
     'malmotorns rena rakning, utan lagring',
   'server/goal-metrics.js':
     'metriknamn och harledning; ren tabell',
+  'electron-app/local-server':
+    'skrivbordsappens lokala server; bara node-inbyggda moduler, provas for att Desktop-chatten bar comment',
 };
 
 const provfiler = fs.readdirSync(path.join(ROOT, 'tests'))
