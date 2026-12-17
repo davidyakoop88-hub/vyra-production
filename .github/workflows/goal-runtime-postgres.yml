@@ -356,6 +356,10 @@ jobs:
         run: node --test test/mfa-aterstallning-http.test.js
         working-directory: server
 
+      - name: Felsök en kund · diagnos och omstart åt kunden
+        run: node --test test/kundhjalp-http.test.js
+        working-directory: server
+
       # SUPPORTÄRENDEN GER ETT INTERNT MEJL (2026-11-22). Ärendet sparas alltid och mejlet till SUPPORT_INBOX
       # läggs i notification_outbox med kundens svarsadress och tak per timme. Kräver Postgres och Redis.
       - name: Supportärenden — mejlet till supportinkorgen läggs i kön

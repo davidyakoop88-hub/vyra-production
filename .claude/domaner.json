@@ -83,6 +83,7 @@
         "vyra-vyord.js"
       ],
       "tester": [
+        "tests/driftcentral-kundhjalp.test.js",
         "tests/rebind-after-late-scripts.test.js",
         "tests/profilbild-initial.test.js",
         "tests/studio-meny.test.js",
@@ -922,6 +923,7 @@
         "server/login-protection.js",
         "server/session-device.js",
         "server/account-data.js",
+        "server/kundhjalp.js",
         "server/support.js",
         "scripts/revoke-token.js"
       ],

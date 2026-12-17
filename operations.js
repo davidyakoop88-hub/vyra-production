@@ -51,6 +51,40 @@ function kopplaMfaAterstallning(){const form=document.querySelector('#mfaAtersta
     catch(error){form.querySelector('[name=adminKod]').value='';svar.textContent=error.message}
     finally{knapp.disabled=false}}}
 kopplaMfaAterstallning();
+// FELSÖK EN KUND (server/kundhjalp.js). Servern ställer diagnosen och skriver texten; här ritas den
+// bara upp. Allt går genom esc(): namn och felmeddelanden kommer från kunder.
+const NIVAORD={fel:'Fel',varning:'Varning',info:'Info',ok:'OK'};
+function kopplaKundhjalp(){const form=document.querySelector('#kundSok');if(!form)return;
+  const traffar=document.querySelector('#kundTraffar'),svar=document.querySelector('#kundSvar');
+  // Bara det senaste klicket får rita: ett långsamt svar för förra kunden får inte hamna under nästa.
+  let tur=0,timer=null;
+  async function visa(id,not=''){const min=++tur;clearTimeout(timer);svar.setAttribute('aria-busy','true');
+    if(svar.dataset.id!==id){svar.dataset.id=id;svar.innerHTML='<p>Kollar kontot…</p>'}
+    try{const d=await root.VyraAuth.api('/api/admin/kunder/'+encodeURIComponent(id));if(min!==tur)return;
+      const s=d.sammanfattning,nar=new Date(d.kollat).toLocaleTimeString('sv-SE');
+      svar.innerHTML=`<div class="kund-huvud"><h3>${esc(d.kund.tiktok||d.kund.namn||d.kund.epost)}</h3><small>${esc(d.kund.epost)} · kollat ${esc(nar)}</small></div>`
+        +`<div class="kund-dom ${esc(s.niva)}"><p>${esc(s.text)}</p>${s.gor?`<p>${esc(s.gor)}</p>`:''}</div>`
+        +`<ul class="kund-lista">${d.punkter.map(x=>`<li class="${esc(x.niva)}"><span class="niva">${esc(NIVAORD[x.niva]||x.niva)}</span><b>${esc(x.rubrik)}</b><span>${esc(x.text)}${x.gor?`<em>${esc(x.gor)}</em>`:''}</span></li>`).join('')}</ul>`
+        +`<div class="kund-knappar"><button type="button" id="kundOmstart"${s.niva==='ok'?' class="andra"':''}${d.kanStartaOm?'':' disabled'}>Starta om kopplingen</button><button type="button" class="andra" id="kundUppdatera">Kolla igen</button><span id="kundNot" role="status">${esc(not)}</span></div><p class="ops-hjalp kund-forklaring">Omstarten kopplar VYRA till kundens sändning på nytt. Layouten och kontot ändras inte.</p>`;
+      svar.querySelector('#kundUppdatera').onclick=()=>visa(id);
+      svar.querySelector('#kundOmstart').onclick=async event=>{
+        if(d.live&&!root.confirm('Kunden ser ut att vara live. Likes, gåvor och chatt stannar en kort stund medan kopplingen startar om. Fortsätta?'))return;
+        const knapp=event.currentTarget,rad=svar.querySelector('#kundNot');knapp.disabled=true;rad.textContent='Startar om…';
+        try{await root.VyraAuth.api('/api/admin/kunder/'+encodeURIComponent(id)+'/starta-om',{method:'POST',body:'{}'});if(min!==tur)return;
+          rad.textContent='Omstarten är begärd. Kollar igen om 40 sekunder.';timer=setTimeout(()=>visa(id,'Kollat efter omstarten.'),40000)}
+        catch(error){rad.textContent=error.message;knapp.disabled=false}}}
+    catch(error){if(min===tur)svar.innerHTML=`<p>${esc(error.message)}</p>`}
+    finally{if(min===tur)svar.removeAttribute('aria-busy')}}
+  form.onsubmit=async event=>{event.preventDefault();const min=++tur,knapp=form.querySelector('button');clearTimeout(timer);knapp.disabled=true;svar.innerHTML='';delete svar.dataset.id;traffar.textContent='Söker…';
+    try{const out=await root.VyraAuth.api('/api/admin/kunder/sok',{method:'POST',body:JSON.stringify({q:form.elements.q.value})});if(min!==tur)return;
+      const lista=out.kunder||[];
+      if(!lista.length){traffar.textContent='Ingen kund hittades. Prova en del av namnet eller e-posten.';return}
+      traffar.innerHTML=lista.length===1?'':lista.map(k=>`<button type="button" class="kund-traff" data-id="${esc(k.id)}"><b>${esc(k.tiktok?'@'+String(k.tiktok).replace(/^@+/,''):k.namn||k.epost)}</b><small>${esc(k.epost)}</small></button>`).join('');
+      traffar.querySelectorAll('.kund-traff').forEach(b=>b.onclick=()=>{traffar.querySelectorAll('.kund-traff').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));visa(b.dataset.id)});
+      if(lista.length===1)await visa(lista[0].id)}
+    catch(error){if(min===tur)traffar.textContent=error.message}
+    finally{knapp.disabled=false}}}
+kopplaKundhjalp();
 root.addEventListener('vyra-auth-ready',load);root.addEventListener('vyra-auth-ready',laddaVerifieringar);root.addEventListener('vyra-auth-ready',laddaAnvandare)
 // FILEN ANROPADES UTAN ARGUMENT. `root` var undefined, sa sista raden kastade TypeError och
 // supportkon laddades aldrig — den stod kvar pa "Laddar…" for alltid. Incidentformularet
