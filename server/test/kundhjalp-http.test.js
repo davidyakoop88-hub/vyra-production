@@ -4,7 +4,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),net=require('node:net');
 const DB_URL=process.env.TEST_DATABASE_URL||'',REDIS_URL=process.env.REDIS_URL||'redis://127.0.0.1:6379';
 if(DB_URL)process.env.DATABASE_URL=DB_URL;
-process.env.TIKTOK_INGEST_TOKEN=process.env.TIKTOK_INGEST_TOKEN||'prov-ingest-token-0123456789';
+// Egen nyckel, minst 32 tecken som maskinAuth() kräver. En kortare godtas aldrig, och en ärvd från miljön
+// gjorde att provet gick lokalt men inte i CI.
+process.env.TIKTOK_INGEST_TOKEN='kundhjalp-prov-ingest-0123456789abcdef';
 process.env.APP_ENCRYPTION_KEY=process.env.APP_ENCRYPTION_KEY||Buffer.alloc(32,13).toString('base64url');
 let BLOCKED=DB_URL?null:'BLOCKERAT: ingen isolerad Postgres.';
 async function blockerad(){
