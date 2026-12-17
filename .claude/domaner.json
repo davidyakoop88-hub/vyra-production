@@ -969,13 +969,16 @@
         "entitlement-gate.js",
         "entitlement-gate.css",
         "vyra-trial-onboarding.js",
-        "server/billing.js"
+        "server/billing.js",
+        "scripts/synka-paypal.js",
+        "scripts/synka-paypal-jamfor.js"
       ],
       "tester": [
         "tests/pris-och-loften.test.js",
         "tests/ingen-gratis-beta.test.js",
         "tests/browser/trial-onboarding.browser.test.js",
         "server/test/billing.test.js",
+        "server/test/billing-forlangning.test.js",
         "server/test/prenumerationsfalt.test.js",
         "tests/browser/billing-aktivt-abonnemang.browser.test.js",
         "tests/browser/abonnemang-kontroller.browser.test.js"

@@ -116,6 +116,8 @@ function localStatus(fields,cancelAtPeriodEnd){
   }
 }
 
+const hamtaPrenumeration=id=>paypal('GET',`/v1/billing/subscriptions/${encodeURIComponent(id)}`);
+
 async function upsertFromPaypal(c,workspaceId,sub,{cancelAtPeriodEnd}={}){
   const f=prenumerationsfalt(sub);
   const existing=await c.query('SELECT cancel_at_period_end FROM subscriptions WHERE workspace_id=$1',[workspaceId]);
@@ -167,7 +169,7 @@ async function entitlement(pool,workspaceId){
   let q=await pool.query("SELECT plan,status,current_period_end,trial_end,cancel_at_period_end,stripe_subscription_id,provider FROM subscriptions WHERE workspace_id=$1",[workspaceId]);
   let sub=q.rows[0];
   if(sub&&sub.status==='pending'&&sub.provider==='paypal'&&sub.stripe_subscription_id){
-    try{const remote=await paypal('GET',`/v1/billing/subscriptions/${encodeURIComponent(sub.stripe_subscription_id)}`);await upsertFromPaypal(pool,workspaceId,remote);q=await pool.query("SELECT plan,status,current_period_end,trial_end,cancel_at_period_end,stripe_subscription_id,provider FROM subscriptions WHERE workspace_id=$1",[workspaceId]);sub=q.rows[0]}catch(error){console.error(JSON.stringify({level:'warn',event:'billing_pending_sync_failed',workspaceId,message:error.message,at:new Date().toISOString()}))}
+    try{const remote=await hamtaPrenumeration(sub.stripe_subscription_id);await upsertFromPaypal(pool,workspaceId,remote);q=await pool.query("SELECT plan,status,current_period_end,trial_end,cancel_at_period_end,stripe_subscription_id,provider FROM subscriptions WHERE workspace_id=$1",[workspaceId]);sub=q.rows[0]}catch(error){console.error(JSON.stringify({level:'warn',event:'billing_pending_sync_failed',workspaceId,message:error.message,at:new Date().toISOString()}))}
   }
   if(sub&&sub.cancel_at_period_end&&sub.current_period_end&&new Date(sub.current_period_end).getTime()<Date.now()&&['active','trialing','past_due'].includes(sub.status)){
     await pool.query("UPDATE subscriptions SET status='canceled',plan='free',updated_at=now() WHERE workspace_id=$1",[workspaceId]);
@@ -235,12 +237,23 @@ async function queueNotification(c,workspaceId,template,dedupeKey,payload={}){
 // "Säg upp" = suspend hos PayPal, inte cancel. Suspend stoppar dragningarna men går att ångra
 // (activate); cancel är slutgiltigt hos PayPal. Perioden kunden betalat för löper ut lokalt via
 // cancel_at_period_end + current_period_end, och entitlement() stänger dörren när den passerat.
+//
+// SLUTDATUMET HÄMTAS FÖRE SUSPEND (2026-12-17). Radens current_period_end kunde vara provperiodens
+// slut fast kunden betalat flera månader sedan dess (se PAYMENT.SALE.COMPLETED i webhook()). En
+// uppsägning mot det gamla datumet stängde Premium och OBS-länken i samma sekund. PayPal tillfrågas
+// FÖRST: efter en suspend finns inte längre någon nästa dragning att läsa. Svarar PayPal inte avbryts
+// uppsägningen innan något hänt, och kunden kan trycka igen.
 async function setCancellation(pool,workspaceId,cancel){
   const q=await pool.query("SELECT stripe_subscription_id,provider,current_period_end FROM subscriptions WHERE workspace_id=$1 AND status IN ('active','trialing','past_due')",[workspaceId]),rad=q.rows[0];
   if(!rad)throw Object.assign(new Error('Inget aktivt abonnemang finns'),{status:404});
   if(rad.stripe_subscription_id&&rad.provider==='paypal'){
     const id=encodeURIComponent(rad.stripe_subscription_id);
+    const fore=cancel?prenumerationsfalt(await hamtaPrenumeration(rad.stripe_subscription_id)):null;
     await paypal('POST',`/v1/billing/subscriptions/${id}/${cancel?'suspend':'activate'}`,{reason:cancel?'Uppsagt av kunden i VYRA':'Uppsägningen ångrad av kunden i VYRA'});
+    if(fore?.periodEnd){
+      const ny=await pool.query('UPDATE subscriptions SET current_period_end=to_timestamp($1) WHERE workspace_id=$2 RETURNING current_period_end',[fore.periodEnd,workspaceId]);
+      rad.current_period_end=ny.rows[0]?.current_period_end||new Date(fore.periodEnd*1000);
+    }
   }else if(rad.stripe_subscription_id){
     // En Stripe-rad från tiden före bytet. Den ska vara avslutad i Stripe och omkompad före
     // deploy (se filhuvudet) — men om en finns kvar får den inte tyst smita förbi leverantören.
@@ -280,7 +293,17 @@ async function workspaceForSubscription(c,subscriptionId){
 // index.js skickar hela req.headers; Stripe-tiden skickade ett enda huvud. Signaturen
 // (pool, raw, headers) är därför den enda ändringen i index.js.
 async function webhook(pool,raw,headers){
-  const event=await verifyWebhook(headers,raw),c=await pool.connect();
+  const event=await verifyWebhook(headers,raw);
+  // EN DRAGNING FLYTTAR FRAM PERIODEN, MEN SÄGER DET INTE (2026-12-17). Nyttolasten i
+  // PAYMENT.SALE.COMPLETED är ett kvitto utan nästa dragningsdag, och PayPal skickar ingen
+  // BILLING.SUBSCRIPTION-händelse vid en vanlig förnyelse. Raden stod därför kvar på provperiodens
+  // slut för varje betalande kund. Abonnemanget hämtas här, FÖRE transaktionen, så att nätverket inte
+  // håller en databasanslutning. Svarar PayPal inte kastar vi: då gör PayPal om webhooken, och varken
+  // kvittot eller datumet tappas.
+  let betalt=null;
+  if(event.event_type==='PAYMENT.SALE.COMPLETED'&&Number(event.resource?.amount?.total||0)>0&&await workspaceForSubscription(pool,event.resource.billing_agreement_id))
+    betalt=await hamtaPrenumeration(event.resource.billing_agreement_id);
+  const c=await pool.connect();
   try{
     await c.query('BEGIN');
     const inserted=await c.query('INSERT INTO billing_events(stripe_event_id,event_type) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING stripe_event_id',[event.id,event.event_type]);
@@ -308,6 +331,7 @@ async function webhook(pool,raw,headers){
       const amount=Number(resource.amount?.total||0);
       // FORST HAR har nagon faktiskt betalat. Galler bade forsta dragningen efter provperioden
       // och varje fornyelse — Plausible skiljer dem inte at, sa 'betald' ar antal DRAGNINGAR.
+      if(workspaceId&&betalt)await upsertFromPaypal(c,workspaceId,betalt);
       if(workspaceId&&amount>0){await queueNotification(c,workspaceId,'payment_success',`${event.id}:payment_success`,{paypalEventId:event.id,amount});tratt.push('betald')}
     }
     await c.query('COMMIT');
@@ -319,4 +343,4 @@ async function webhook(pool,raw,headers){
   }catch(error){await c.query('ROLLBACK');throw error}finally{c.release()}
 }
 
-module.exports={PLANS,entitlement,usage,checkout,portal,setCancellation,webhook,planFromPlanId,prenumerationsfalt,localStatus,webhookHeaders,overlayPlan,glomOverlayPlan};
+module.exports={hamtaPrenumeration,upsertFromPaypal,planIds,PLANS,entitlement,usage,checkout,portal,setCancellation,webhook,planFromPlanId,prenumerationsfalt,localStatus,webhookHeaders,overlayPlan,glomOverlayPlan};
