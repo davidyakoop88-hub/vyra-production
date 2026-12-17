@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `dcd88cc1`
+Commit: `e2e103a0`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
