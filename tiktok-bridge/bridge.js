@@ -63,6 +63,10 @@ const HEARTBEAT_MS = 5_000;
 const MAX_RECONNECT_MS = 60_000;
 const RECONNECT_BASE_MS = 1_000;
 const DISCORD_ALERT_AFTER_ATTEMPTS = 50;
+// RUMSVAKTEN, se vaktaRum nedan: så länge ska publiken ha varit tyst innan vi frågar TikTok vilket
+// rum som gäller, och så ofta tittar vi. En sändning med liv i frågar aldrig.
+const RUMSVAKT_TYST_MS = Number(process.env.VYRA_RUMSVAKT_TYST_MS) || 120_000;
+const RUMSVAKT_INTERVALL_MS = Number(process.env.VYRA_RUMSVAKT_INTERVALL_MS) || 60_000;
 
 // ---- Pure reconnect/backoff/alert logic — no I/O, no module-level state, fully unit-testable ----
 
@@ -70,6 +74,14 @@ const DISCORD_ALERT_AFTER_ATTEMPTS = 50;
 // cap and there is no attempt limit that stops it, so the bridge never gives up retrying.
 function baseReconnectDelayMs(attempt) {
   return Math.min(MAX_RECONNECT_MS, RECONNECT_BASE_MS * (2 ** Math.min(attempt, 6)));
+}
+
+// Är `funnet` en NYARE sändning än den vi sitter i? TikToks rums-id växer med tiden, så ett lägre
+// id är ett gammalt svar ur en cache — att byta till det hade kastat ut oss ur rätt rum.
+function arNyareRum(funnet, nuvarande) {
+  const a = String(funnet ?? ''), b = String(nuvarande ?? '');
+  if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) return false;
+  return BigInt(a) > BigInt(b);
 }
 
 // ±20% jitter on top of the base delay, so many bridges reconnecting at once don't all retry
@@ -140,6 +152,7 @@ async function postDiscordAlert(payload) {
 }
 
 module.exports = {
+  arNyareRum,
   baseReconnectDelayMs,
   jitteredDelayMs,
   shouldSendCriticalAlert,
@@ -168,6 +181,8 @@ if (require.main === module) {
   let stopping = false;
   let criticalAlertSent = false;
   let aktuelltRum = null;
+  let senasteLivstecken = 0;
+  let rumsvaktTimer = null;
   // Streamerns eget userId, hamtat med fetchRoomInfo vid connect. Se blocket dar det satts.
   let mittAnkarId = '';
   const recentEventKeys = new Map();
@@ -270,6 +285,9 @@ if (require.main === module) {
     // offline. Aldrig fore dedupen: en dubblett som inte skickas ska inte heller spelas in som
     // utgaende, annars ljuger filen om vad molnet faktiskt fick.
     const key = eventKey(type, data, fields), now = Date.now();
+    // Livstecken till rumsvakten, före dedupen: även en dubblett betyder att publiken är kvar.
+    // Tittarräknaren gör det inte — den kan ticka i ett rum som sändaren redan lämnat.
+    if (type !== 'viewer') senasteLivstecken = now;
     for (const [oldKey, at] of recentEventKeys) if (now - at > 120_000) recentEventKeys.delete(oldKey);
     // Dubbletter i egen hink: annars gar det inte att se om gavor tappas i dedupen eller aldrig kom.
     const dubblett = recentEventKeys.has(key);
@@ -307,6 +325,46 @@ if (require.main === module) {
     // state 'paused', sa granssnittet kan saga sanningen utan att nagot ateransluts.
     const beat = () => postJson('/api/heartbeat', { username, roomId, reconnectAttempt, state: sandningsLage });
     beat(); heartbeatTimer = setInterval(beat, HEARTBEAT_MS);
+  }
+
+  // RUMSVAKTEN (2026-12-17): sitter vi kvar i en gammal sändning?
+  //
+  // Uppmätt på ett kundkonto: anslutningen gick tillbaka till gårdagens rum, som TikTok fortfarande
+  // svarade på. När en ny sändning startade i ett NYTT rum kom varken STREAM_END eller en
+  // frånkoppling, så bryggan stod "ansluten" i två timmar medan Top Like, gåvor och TTS var tomma.
+  //
+  // Är publiken tyst frågar vi därför vilket rum som gäller nu. Samma rum: ingenting händer, en lugn
+  // sändning rörs inte. Nyare rum: den gamla sändningen är slut, och vi ansluter om på vanligt vis.
+  // Frågan ställs på en egen instans, eftersom fetchRoomId skriver över rummet på den den anropas på.
+  function vaktaRum(connection, options, riv) {
+    clearInterval(rumsvaktTimer);
+    senasteLivstecken = Date.now();
+    let fragar = false;
+    const timer = rumsvaktTimer = setInterval(async () => {
+      if (stopping || activeConnection !== connection) return clearInterval(timer);
+      if (fragar || Date.now() - senasteLivstecken < RUMSVAKT_TYST_MS) return;
+      fragar = true;
+      try {
+        const rum = await new TikTokLiveConnection(username, options).fetchRoomId();
+        if (stopping || activeConnection !== connection || !arNyareRum(rum, aktuelltRum)) return;
+        clearInterval(timer);
+        console.log(`[bridge] @${username} sänder i ett nytt rum (${rum}), vi satt kvar i ${aktuelltRum} — ansluter om`);
+        // Inget slutbesked härifrån: bara TikToks STREAM_END får avsluta en sändning. Servern
+        // ersätter själv den gamla när det nya rummets start kommer ('ersatt').
+        riv();
+        activeConnection = null;
+        // Den gamla kan stängas först när den nya redan är uppe. Utan lyssnare kan dess sena
+        // STREAM_END eller DISCONNECTED inte avsluta den nya sändningen. ERROR behåller en tom
+        // lyssnare, annars kastar EventEmitter.
+        connection.removeAllListeners();
+        connection.on(ControlEvent.ERROR, () => {});
+        Promise.resolve().then(() => connection.disconnect?.()).catch(() => {});
+        scheduleReconnect('Ny sändning i ett nytt rum');
+      } catch {
+        // TikTok svarade inte. Vi sitter kvar där vi är och frågar igen vid nästa varv.
+      } finally { fragar = false }
+    }, RUMSVAKT_INTERVALL_MS);
+    timer.unref?.();
   }
 
   // LOGGAR VID FORANDRING, inte vid varje handelse.
@@ -803,6 +861,7 @@ if (require.main === module) {
           postDiscordAlert(reconnectSuccessAlertPayload(username, state.roomId, attemptsBeforeSuccess));
         }
         startHeartbeat(state.roomId);
+        vaktaRum(connection, options, rivBoostTimers);
       })
       .catch(err => {
         if (activeConnection === connection) activeConnection = null;
@@ -821,7 +880,7 @@ if (require.main === module) {
 
   async function shutdown(signal) {
     if (stopping) return; stopping = true;
-    clearTimeout(reconnectTimer); clearInterval(heartbeatTimer);
+    clearTimeout(reconnectTimer); clearInterval(heartbeatTimer); clearInterval(rumsvaktTimer);
     try { await activeConnection?.disconnect?.(); } catch {}
     await postJson('/api/disconnect', { reason: signal || 'shutdown' });
     process.exit(0);
