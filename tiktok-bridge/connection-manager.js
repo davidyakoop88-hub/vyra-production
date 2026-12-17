@@ -28,6 +28,23 @@ const crypto = require('crypto');
 const START_STAGGER_MS = 500; // wait between each bridge start — avoids TikTok rate-limiting a burst of connects
 const DEFAULT_MAX_BRIDGES = 5;
 
+// BARA KONTON MED PREMIUM LYSSNAS PA (2026-12-17). Raden i tiktok_connections ligger kvar nar
+// Premium tar slut, och managern fragade bara om den var aktiv: halva flottan gick till konton vars
+// studio och OBS-lank redan var lasta. Regeln ar densamma som dar: overlayPlan() i server/billing.js
+// for planen, entitlement-gate.js for plattformsadmin. Raden rors inte, sa bryggan startar av sig
+// sjalv pa nasta tick nar kunden betalar. server/capacity-gate.js bar samma villkor; provet
+// server/test/lyssna-bara-premium.test.js haller ihop dem.
+const FAR_LYSSNA_SQL = `EXISTS (
+  SELECT 1 FROM workspaces w
+    JOIN users u ON u.id = w.owner_user_id
+    LEFT JOIN subscriptions s ON s.workspace_id = w.id
+   WHERE w.id = tiktok_connections.workspace_id
+     AND (u.is_platform_admin
+       OR (s.plan = 'premium' AND s.status IN ('active','trialing','past_due')
+         AND NOT (s.cancel_at_period_end AND s.current_period_end IS NOT NULL AND s.current_period_end < now()))))`;
+const KONTON_SQL = `SELECT workspace_id, tiktok_username, omstart_begard_at FROM tiktok_connections
+  WHERE active = true AND ${FAR_LYSSNA_SQL} ORDER BY updated_at ASC, workspace_id ASC`;
+
 // Fatala exitkoder fran bryggprocessen (kontraktet agd av livscykel.js). Alla tre ar FAIL-STOP
 // for KONTOT under resten av managerns livstid: ingen respawn, ingen backofftimer. En vanlig
 // restart hade gjort ont varre — 86 flip-floppar generationerna mellan tva deployments, 65
@@ -241,7 +258,7 @@ function createConnectionManager({
   // while later arrivals jumped ahead. Oldest connection first makes the queue fair and repeatable.
   async function syncOnce() {
     if (!pool) throw new Error('connection-manager: pool krävs för syncOnce()');
-    const { rows } = await pool.query('SELECT workspace_id, tiktok_username, omstart_begard_at FROM tiktok_connections WHERE active = true ORDER BY updated_at ASC, workspace_id ASC');
+    const { rows } = await pool.query(KONTON_SQL);
     const wanted = new Map(rows.map(r => [r.workspace_id, r.tiktok_username]));
     // "ANSLUT NU". Servern och managern ar tva olika Railway-tjanster och pratar bara via
     // databasen, sa knappen satter en tidsstampel som vi jamfor mot bryggans startedAt.
@@ -303,7 +320,7 @@ function createConnectionManager({
 
   async function startAll() {
     if (!pool) throw new Error('connection-manager: pool krävs för startAll()');
-    const { rows } = await pool.query('SELECT workspace_id, tiktok_username FROM tiktok_connections WHERE active = true ORDER BY updated_at ASC, workspace_id ASC');
+    const { rows } = await pool.query(KONTON_SQL);
     for (const row of rows) {
       let entry = null;
       try {
@@ -410,7 +427,7 @@ function createHttpHandler({
   };
 }
 
-module.exports = { createConnectionManager, accountKey, DEFAULT_MAX_BRIDGES, createHttpHandler, tokenAccepted };
+module.exports = { createConnectionManager, FAR_LYSSNA_SQL, KONTON_SQL, accountKey, DEFAULT_MAX_BRIDGES, createHttpHandler, tokenAccepted };
 
 // ---- Fleet runtime — only runs when executed directly (`node connection-manager.js`), never on
 // require() (e.g. from tests), matching bridge.js's/server/index.js's same require.main guard.

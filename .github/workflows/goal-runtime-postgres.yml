@@ -137,6 +137,10 @@ jobs:
         run: node --test test/supporter-postgres.test.js
         working-directory: server
 
+      - name: TikTok-tjänsten lyssnar bara på konton med Premium
+        run: node --test test/lyssna-bara-premium.test.js
+        working-directory: server
+
       # Frame shape and the write path. Pure, so it also runs in the main CI job — but the isolation
       # step below only means something if these hold, and a failure here should stop this job too.
       - name: Goal-SSE — absoluta frames, normalisering och skrivvägen
