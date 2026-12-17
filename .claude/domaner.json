@@ -1126,6 +1126,7 @@
         "server/test/musik.test.js",
         "tests/streamdeck-plugin.test.js",
         "tests/browser/streamdeck.browser.test.js",
+        "server/test/lyssna-bara-premium.test.js",
         "server/test/tiktok-connection.test.js",
         "tests/security-headers.test.js",
         "tests/static-cache-headers.test.js",

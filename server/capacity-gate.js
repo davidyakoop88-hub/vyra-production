@@ -23,6 +23,18 @@ const TIKTOK_CAPACITY_LOCK = 8324771;
 // apart silently the way they already had.
 const ACCOUNT_KEY_SQL = "regexp_replace(lower(btrim(tiktok_username)), '^@+', '')";
 
+// Managern startar bara bryggor for konton med Premium (eller plattformsadmin), sa bara de tar en
+// plats. Ordagrant samma villkor som FAR_LYSSNA_SQL i tiktok-bridge/connection-manager.js. Dubblett-
+// kollen nedan ar med flit strangare och raknar alla aktiva rader: kontot kan fa Premium igen.
+const FAR_LYSSNA_SQL = `EXISTS (
+  SELECT 1 FROM workspaces w
+    JOIN users u ON u.id = w.owner_user_id
+    LEFT JOIN subscriptions s ON s.workspace_id = w.id
+   WHERE w.id = tiktok_connections.workspace_id
+     AND (u.is_platform_admin
+       OR (s.plan = 'premium' AND s.status IN ('active','trialing','past_due')
+         AND NOT (s.cancel_at_period_end AND s.current_period_end IS NOT NULL AND s.current_period_end < now()))))`;
+
 // c: a transaction client (must be inside BEGIN — the lock is released at COMMIT/ROLLBACK).
 // Returns { refused: 'duplicate' | 'capacity', ... } or { connection } on success.
 async function decideTikTokCapacity(c, { workspaceId, username, limit }) {
@@ -51,7 +63,7 @@ async function decideTikTokCapacity(c, { workspaceId, username, limit }) {
     }
     const inUse = await c.query(
       `SELECT count(DISTINCT ${ACCOUNT_KEY_SQL})::int AS n
-         FROM tiktok_connections WHERE active=true AND ${ACCOUNT_KEY_SQL} <> ''`);
+         FROM tiktok_connections WHERE active=true AND ${ACCOUNT_KEY_SQL} <> '' AND ${FAR_LYSSNA_SQL}`);
     if (inUse.rows[0].n >= limit) {
       return { refused: 'capacity', inUse: inUse.rows[0].n,
         error: `Alla ${limit} live-platser är upptagna just nu. Prova igen om en stund — en plats frigörs så fort en annan sändning avslutas.` };
@@ -71,4 +83,4 @@ async function decideTikTokCapacity(c, { workspaceId, username, limit }) {
   return { connection: q.rows[0] };
 }
 
-module.exports = { decideTikTokCapacity, TIKTOK_CAPACITY_LOCK, ACCOUNT_KEY_SQL };
+module.exports = { decideTikTokCapacity, TIKTOK_CAPACITY_LOCK, ACCOUNT_KEY_SQL, FAR_LYSSNA_SQL };
