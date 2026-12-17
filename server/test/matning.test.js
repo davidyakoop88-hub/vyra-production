@@ -56,6 +56,8 @@ function rigg({ plausibleFel = false } = {}) {
     }
     if (u.endsWith('/v1/oauth2/token')) return svar({ access_token: 'tok', expires_in: 3600 });
     if (u.endsWith('/v1/notifications/verify-webhook-signature')) return svar({ verification_status: 'SUCCESS' });
+    // Vid en dragning hamtas abonnemanget for att flytta fram perioden (billing.js, 2026-12-17).
+    if (/\/v1\/billing\/subscriptions\/[^/]+$/.test(u)) return svar({ id: 'I-1', custom_id: 'w-1', plan_id: 'P-PROV', status: 'ACTIVE', billing_info: { next_billing_time: '2027-01-14T10:00:00Z' } });
     throw new Error('ovantat anrop: ' + u);
   }
   return { fetch, matta };
