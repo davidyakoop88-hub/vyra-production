@@ -163,6 +163,6 @@ test('cachebustarna höjdes med filerna', () => {
   // 2026-10-23) får höja den utan att det här provet faller.
   const stil = (index.match(/styles\.css\?v=(\d{8})-\d+"/) || [])[1] || '';
   assert.ok(stil >= '20261021', 'styles.css har en äldre cachebust än Håll mig inloggad: ' + stil);
-  assert.match(studio, /auth-client\.js\?v=20261021-\d+"/);
+  assert.match(studio, /auth-client\.js\?v=20261218-\d+"/);
   assert.match(studio, /auth-client\.css\?v=20261021-\d+"/);
 });

@@ -189,4 +189,37 @@ async function startaOm(tx, workspaceId, adminId, nu = Date.now()) {
   });
 }
 
-module.exports = { skapaPuls, pulsNyckel, sok, fakta, diagnos, harPremium, startaOm, sedan };
+// VISA LAYOUT. Kundens layout precis som den är sparad, för Driftcentralen. Bara läsning: svaret
+// har samma form som OBS-länkens (GET /api/overlay-access/<nyckel>), så att studio.html?overlay=1
+// kan rita den med samma kod som i kundens OBS, men utan nyckel och utan livehändelser.
+// Varje visning skrivs i audit_log, så att det i efterhand går att se vem som tittat och när.
+// Har kontot flera layouter väljs den som ändrades senast, om inte admin pekat ut en annan.
+async function layout(pool, workspaceId, overlayId, adminId) {
+  const lista = (await pool.query(`SELECT id, name, version, updated_at,
+      CASE WHEN jsonb_typeof(state->'widgets') = 'array' THEN jsonb_array_length(state->'widgets') ELSE 0 END AS antal
+      FROM overlays WHERE workspace_id = $1 ORDER BY updated_at DESC LIMIT 20`, [workspaceId])).rows;
+  if (!lista.length) {
+    const finns = await pool.query('SELECT 1 FROM workspaces WHERE id = $1', [workspaceId]);
+    return finns.rowCount ? { status: 200, svar: { overlays: [], overlay: null, widgetar: [] } } : { status: 404, error: 'Kontot finns inte' };
+  }
+  const vald = (overlayId && lista.find(o => o.id === overlayId)) || lista[0];
+  if (overlayId && vald.id !== overlayId) return { status: 404, error: 'Layouten finns inte på det här kontot' };
+  const rad = (await pool.query('SELECT id, name, state, version, updated_at FROM overlays WHERE id = $1 AND workspace_id = $2', [vald.id, workspaceId])).rows[0];
+  if (!rad) return { status: 404, error: 'Layouten finns inte på det här kontot' };
+  const widgets = Array.isArray(rad.state && rad.state.widgets) ? rad.state.widgets : [];
+  const widgetar = widgets.filter(w => w && typeof w === 'object').map(w => ({
+    id: String(w.id == null ? '' : w.id).slice(0, 80),
+    typ: String(w.type || '').slice(0, 80),
+    namn: typeof w.title === 'string' && w.title.trim() ? w.title.trim().slice(0, 80) : null,
+    dold: !!w.hidden,
+  }));
+  await pool.query("INSERT INTO audit_log(actor_user_id,action,target_type,target_id,metadata) VALUES($1,'layout_visad_av_admin','workspace',$2,$3::jsonb)",
+    [adminId, String(workspaceId), JSON.stringify({ overlayId: rad.id })]);
+  return { status: 200, svar: {
+    overlays: lista.map(o => ({ id: o.id, name: o.name, antal: Number(o.antal) || 0, updated_at: o.updated_at })),
+    overlay: { id: rad.id, name: rad.name, state: rad.state, version: rad.version, updated_at: rad.updated_at },
+    widgetar,
+  } };
+}
+
+module.exports = { skapaPuls, pulsNyckel, sok, fakta, diagnos, harPremium, startaOm, layout, sedan };

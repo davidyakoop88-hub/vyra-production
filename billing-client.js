@@ -26,6 +26,6 @@
   // igenom till en reserv är en reserv utan huvudväg.
   root.VyraBilling = Object.assign(root.VyraBilling || {}, { open });
 
-  function mount(){if(new URLSearchParams(location.search).has('access')||document.querySelector('.billing-open'))return;const button=document.createElement('button');button.className='billing-open';button.hidden=true;button.onclick=open;document.body.append(button)}
+  function mount(){const sok=new URLSearchParams(location.search);if(sok.has('access')||(sok.get('overlay')==='1'&&sok.has('kundvy'))||document.querySelector('.billing-open'))return;const button=document.createElement('button');button.className='billing-open';button.hidden=true;button.onclick=open;document.body.append(button)}
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',mount);else mount();setTimeout(mount,1000);
 })(typeof window!=='undefined'?window:globalThis);
