@@ -23,7 +23,7 @@ function studio({roll='owner',url='https://vyralive.app/studio.html',lage={aktiv
 test('utan tillgång: ingen banderoll, och ägaren kan ge supporten tillgång i 24 timmar',async()=>{
   const{$,anrop,oppna}=studio();await vanta();
   assert.ok(anrop.includes('GET '+VAG));assert.equal($('.support-banderoll'),null);
-  await oppna();assert.match($('.support-tillgang').textContent,/Låt supporten rätta din layout.*24 timmar/);
+  await oppna();assert.match($('.support-tillgang').textContent,/Låt supporten rätta din layout.*ett dygn/);
   $('.support-tillgang-knapp').click();await vanta();
   assert.ok(anrop.includes('POST '+VAG));
   assert.match($('.support-tillgang').textContent,/Supporten har tillgång till din layout.*Tillgången gäller fram till/);
@@ -32,7 +32,7 @@ test('utan tillgång: ingen banderoll, och ägaren kan ge supporten tillgång i 
 test('med tillgång: ändringarna listas som text, och banderollens knapp tar bort tillgången',async()=>{
   const{$,anrop,oppna,w}=studio({lage:{aktiv:{till:'2026-12-19T12:00:00Z',sedan:'2026-12-18T12:00:00Z'},andringar:[{atgard:'flytta',widget:'<img src=x onerror=1>',created_at:'2026-12-18T13:00:00Z'},{atgard:'visa',widget:'Heart Me Goal',created_at:'2026-12-18T12:30:00Z'}]}});
   await vanta();assert.ok($('.support-banderoll'),'banderollen visas inte medan tillgången gäller');
-  await oppna();const rader=[...w.document.querySelectorAll('.support-andringar li span')].map(s=>s.textContent);
+  await oppna();const rader=[...w.document.querySelectorAll('.support-andringar li > span')].map(s=>s.textContent);
   assert.deepEqual(rader,['Flyttade in i bilden <img src=x onerror=1>','Visade Heart Me Goal']);assert.equal($('.support-andringar img'),null);
   $('.support-banderoll button').click();await vanta();
   assert.ok(anrop.includes('DELETE '+VAG));assert.equal($('.support-banderoll'),null);

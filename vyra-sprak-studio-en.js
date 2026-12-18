@@ -1088,6 +1088,23 @@
     'Konto och säkerhet': 'Account and security',
     'Idé eller önskemål': 'Idea or request',
     'Annat': 'Other',
+    // Supportåtkomst (2026-12-18): rutan under Support, banderollen och kvittona.
+    'Låt supporten rätta din layout': 'Let support fix your layout',
+    'Ber du om hjälp med layouten kan VYRA-supporten rätta den åt dig: visa en dold widget eller flytta in en widget som hamnat utanför bilden. Tillgången gäller i ett dygn och du kan ta bort den när du vill. Allt supporten ändrar visas här.': 'If you ask for help with your layout, VYRA support can fix it for you: show a hidden widget or move a widget that ended up outside the frame back in. Access lasts one day and you can remove it whenever you want. Everything support changes is listed here.',
+    'Ge supporten tillgång i ett dygn': 'Give support access for one day',
+    'Bara kontots ägare kan ge supporten tillgång.': 'Only the account owner can give support access.',
+    'Supporten har tillgång till din layout': 'Support has access to your layout',
+    'Tillgången gäller fram till': 'Access lasts until',
+    '. Om supporten har ändrat något, ladda om studion innan du ändrar layouten själv.': '. If support has changed something, reload the studio before you change the layout yourself.',
+    'Supporten har inte ändrat något ännu.': 'Support has not changed anything yet.',
+    'Ta bort tillgången': 'Remove access',
+    'Visade': 'Showed',
+    'Dolde': 'Hid',
+    'Flyttade in i bilden': 'Moved into the frame',
+    'Ändrade': 'Changed',
+    'VYRA-supporten har tillgång till din layout fram till': 'VYRA support has access to your layout until',
+    'Supporten kan nu rätta din layout i ett dygn': 'Support can now fix your layout for one day',
+    'Supporten har inte längre tillgång till din layout': 'Support no longer has access to your layout',
 
     // ---- Inställningar ----------------------------------------------------------------------------
     'Kontoinställningar': 'Account settings',

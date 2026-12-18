@@ -85,7 +85,7 @@ test('utan supportåtkomst finns inga ändringsknappar, bara hur kunden ger till
     [LAYOUT]:{...layout(OV1,[{id:'1',typ:'templateTopLike',namn:null,dold:false},{id:'2',typ:'templateLastX',namn:null,dold:true}]),supportAtkomst:null}});
   await sok('kund');$('#kundVisaLayout').click();await vanta();
   assert.equal(w.document.querySelectorAll('.kund-atgarder button').length,0);
-  assert.match($('.kund-tillgang').textContent,/bara titta.*Ge supporten tillgång i 24 timmar/);w.close();
+  assert.match($('.kund-tillgang').textContent,/bara titta.*Ge supporten tillgång i ett dygn/);w.close();
 });
 test('med supportåtkomst visas och döljs widgetar, med layoutens version, och fel visas som text',async()=>{
   const s=sida({[SOK]:{kunder:[k('a','k')]},'/api/admin/kunder/a':diagnos(),
