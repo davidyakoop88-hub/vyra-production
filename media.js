@@ -1558,7 +1558,7 @@ Promise.resolve().then(()=>{let motor=document.createElement('script');motor.src
    kvar i session-state.js RETIRED_KEYS enbart for att fortfarande torkas vid kontobyte.
    Felfangsten sitter pa modulnivan i filen, sa den aktiveras av att skriptet laddas. Den samlar
    bara i minnet; ingenting skickas forran anvandaren bifogar tekniska detaljer till ett arende. */
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='support-client.css?v=20261020-27';document.head.append(css);let js=document.createElement('script');js.src='support-client.js?v=20261020-27';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='support-client.css?v=20261218-5';document.head.append(css);let js=document.createElement('script');js.src='support-client.js?v=20261218-4';document.body.append(js)});
 /* LIVE Control Center. Filen och dess CSS fanns i repot sedan forsta produktionsreleasen
    (`8bb0cdf`) och serverades i produktion (200) — men INGENTING laddade dem, sa
    `window.VyraLiveControl` definierades aldrig i korningen. Det ar samma mekanism som en gang

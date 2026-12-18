@@ -84,6 +84,7 @@
       ],
       "tester": [
         "tests/driftcentral-kundhjalp.test.js",
+        "tests/supportatkomst-kund.test.js",
         "tests/rebind-after-late-scripts.test.js",
         "tests/profilbild-initial.test.js",
         "tests/studio-meny.test.js",

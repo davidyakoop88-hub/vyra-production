@@ -1050,3 +1050,17 @@ CREATE TABLE IF NOT EXISTS profilbilder (
   mime      text        NOT NULL,
   hamtad    timestamptz NOT NULL DEFAULT now()
 );
+
+-- SUPPORTÅTKOMST (David 2026-12-18). Kunden ger VYRA-support rätt att rätta sin layout i 24 timmar
+-- och kan ta tillbaka den när som helst. Utan en aktiv rad här kan en plattformsadmin bara TITTA på
+-- layouten (Visa layout i Driftcentralen), aldrig ändra den. Raderna sparas som historik; varje
+-- ändring supporten gör står i audit_log med samma workspace_id.
+CREATE TABLE IF NOT EXISTS support_access (
+  id           uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id uuid        NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  granted_by   uuid        REFERENCES users(id) ON DELETE SET NULL,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  expires_at   timestamptz NOT NULL,
+  revoked_at   timestamptz
+);
+CREATE INDEX IF NOT EXISTS support_access_aktiv_idx ON support_access(workspace_id,expires_at DESC) WHERE revoked_at IS NULL;

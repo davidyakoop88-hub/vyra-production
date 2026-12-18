@@ -64,3 +64,45 @@ test('visa layout utan sparad layout säger det, och ett fel visas som text',asy
   const b=sida({[SOK]:{kunder:[k('a','k')]},'/api/admin/kunder/a':diagnos(),[LAYOUT]:new Error('<b>Plattformsadministratör krävs</b>')});
   await b.sok('kund');b.$('#kundVisaLayout').click();await vanta();assert.equal(b.$('#kundLayout b'),null);assert.match(b.$('#kundLayout').textContent,/Plattformsadministratör krävs/);b.w.close();
 });
+
+// FORMATET FÖLJER LAYOUTEN (2026-12-18). De flesta kör stående 1080 × 1920; en ram i 1920 × 1080
+// visade en stående layout som en remsa i mitten. Ramen och texten följer nu layoutens format.
+test('visa layout ritar stående layouter i 1080 × 1920 och liggande i 1920 × 1080',async()=>{
+  const{$,sok,w}=sida({[SOK]:{kunder:[k('a','k')]},'/api/admin/kunder/a':diagnos(),
+    [LAYOUT]:{...layout(OV1,[{id:'1',typ:'templateTopLike',namn:null,dold:false}]),format:'mobile'},
+    [LAYOUT+'?overlay='+OV2]:{...layout(OV2,[{id:'3',typ:'templateTopGift',namn:null,dold:false}]),format:'widescreen'}});
+  await sok('kund');$('#kundVisaLayout').click();await vanta();
+  const ram=()=>{const f=$('.kund-ram iframe');return[f.getAttribute('width'),f.getAttribute('height')]};
+  assert.deepEqual(ram(),['1080','1920']);assert.match($('#kundLayout .kund-forklaring').textContent,/1080 × 1920/);assert.match($('.kund-layouthuvud').textContent,/Stående/);
+  const val=$('#kundLayoutVal');val.value=OV2;val.dispatchEvent(new w.Event('change'));await vanta();
+  assert.deepEqual(ram(),['1920','1080']);assert.match($('#kundLayout .kund-forklaring').textContent,/1920 × 1080/);assert.match($('.kund-layouthuvud').textContent,/Liggande/);w.close();
+});
+
+// SUPPORTÅTKOMST: utan kundens samtycke finns inga knappar, bara en förklaring. Med samtycke får varje
+// widget Visa i OBS eller Dölj, anropet bär layoutens version, och vyn hämtas igen efteråt.
+test('utan supportåtkomst finns inga ändringsknappar, bara hur kunden ger tillgång',async()=>{
+  const{$,sok,w}=sida({[SOK]:{kunder:[k('a','k')]},'/api/admin/kunder/a':diagnos(),
+    [LAYOUT]:{...layout(OV1,[{id:'1',typ:'templateTopLike',namn:null,dold:false},{id:'2',typ:'templateLastX',namn:null,dold:true}]),supportAtkomst:null}});
+  await sok('kund');$('#kundVisaLayout').click();await vanta();
+  assert.equal(w.document.querySelectorAll('.kund-atgarder button').length,0);
+  assert.match($('.kund-tillgang').textContent,/bara titta.*Ge supporten tillgång i ett dygn/);w.close();
+});
+test('med supportåtkomst visas och döljs widgetar, med layoutens version, och fel visas som text',async()=>{
+  const s=sida({[SOK]:{kunder:[k('a','k')]},'/api/admin/kunder/a':diagnos(),
+    [LAYOUT]:{...layout(OV1,[{id:'1',typ:'templateTopLike',namn:null,dold:false},{id:'2',typ:'templateLastX',namn:null,dold:true}]),supportAtkomst:{till:'2026-12-19T12:00:00Z'}},
+    [LAYOUT+'?overlay='+OV1]:{...layout(OV1,[{id:'1',typ:'templateTopLike',namn:null,dold:false},{id:'2',typ:'templateLastX',namn:null,dold:false}]),supportAtkomst:{till:'2026-12-19T12:00:00Z'}}});
+  const{$,sok,anrop,w}=s,kroppar=[],orig=w.VyraAuth.api;let svar=null;
+  w.VyraAuth.api=async(p,o)=>{if(p.endsWith('/layout/andra')){anrop.push('POST '+p);kroppar.push(JSON.parse(o.body));if(svar)throw svar;return{ok:true,version:4}}return orig(p,o)};
+  await sok('kund');$('#kundVisaLayout').click();await vanta();
+  assert.match($('.kund-tillgang').textContent,/gett supporten tillgång/);
+  const knappar=()=>[...w.document.querySelectorAll('.kund-widgetar li')].map(li=>[...li.querySelectorAll('.kund-atgarder button')].map(b=>b.textContent));
+  assert.deepEqual(knappar(),[['Dölj'],['Visa i OBS']]);
+  w.document.querySelector('li[data-id="2"] [data-atgard="visa"]').click();await vanta(40);
+  assert.deepEqual(kroppar[0],{overlayId:OV1,version:3,widgetId:'2',atgard:'visa'});
+  assert.ok(anrop.includes('GET '+LAYOUT+'?overlay='+OV1),'vyn hämtades inte igen efter ändringen');
+  assert.deepEqual(knappar(),[['Dölj'],['Dölj']]);
+  svar=new Error('<b>Layouten har ändrats</b>');
+  w.document.querySelector('li[data-id="1"] [data-atgard="dolj"]').click();await vanta(40);
+  assert.equal($('.kund-andrafel').textContent,'<b>Layouten har ändrats</b>');assert.equal($('.kund-andrafel b'),null);
+  assert.equal(w.document.querySelector('li[data-id="1"] [data-atgard="dolj"]').disabled,false);w.close();
+});

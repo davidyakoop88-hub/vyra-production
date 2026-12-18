@@ -55,32 +55,71 @@ kopplaMfaAterstallning();
 // bara upp. Allt går genom esc(): namn och felmeddelanden kommer från kunder.
 const NIVAORD={fel:'Fel',varning:'Varning',info:'Info',ok:'OK'};
 // VISA LAYOUT (server/kundhjalp.js layout(), overlay-access.js ?kundvy=). Kundens layout ritas av
-// samma kod som kundens OBS, i en ram i full OBS-storlek (1920 x 1080) som skalas ner till panelen.
-// Bara titta: ingen ändring kan göras härifrån, och livehändelser visas inte.
-const OBS_BREDD=1920,OBS_HOJD=1080;
+// samma kod som kundens OBS, i en ram i kundens OBS-storlek som skalas ner till panelen.
+// FORMATET FÖLJER LAYOUTEN (rättat 2026-12-18): de flesta kör stående 1080 × 1920 för TikTok LIVE,
+// widescreen-layouter 1920 × 1080. Overlayn skalar sin duk (432 × 768 designpixlar) till källan och
+// centrerar den (media.js fitOverlayCanvas), så en liggande ram visade en stående layout som en smal
+// remsa i mitten, och "utanför bilden" mättes mot fel ruta. Nu mäts mot dukens egen rektangel.
+// RÄTTA (supportåtkomst): bara när kunden gett tillgång, en widget i taget, på servern
+// (Kundhjalp.andraWidget). Utan tillgång är vyn bara läsning som förut.
+const OBS_FORMAT={mobile:{b:1080,h:1920},widescreen:{b:1920,h:1080}};
+const DESIGNYTA={mobile:{b:432,h:768},widescreen:{b:768,h:432}};
+const RAM_MAXHOJD=640;
 function widgetnamn(w){if(w.namn)return w.namn;const t=String(w.typ||'').replace(/^template/,'');return t?t.replace(/([a-z])([A-Z])/g,'$1 $2'):'Widget'}
 function kopplaLayoutknapp(svar,id){const knapp=svar.querySelector('#kundVisaLayout'),yta=svar.querySelector('#kundLayout');if(!knapp||!yta)return;let tur=0,iakttagare=null;
   function stang(){tur++;iakttagare?.disconnect();iakttagare=null;yta.replaceChildren();knapp.textContent='Visa layout';knapp.setAttribute('aria-expanded','false')}
-  async function visaLayout(overlayId){const min=++tur;knapp.textContent='Dölj layout';knapp.setAttribute('aria-expanded','true');yta.innerHTML='<p class="ops-hjalp">Hämtar layouten…</p>';
+  async function visaLayout(overlayId){const min=++tur;knapp.textContent='Dölj layout';knapp.setAttribute('aria-expanded','true');if(!yta.querySelector('.kund-ram'))yta.innerHTML='<p class="ops-hjalp">Hämtar layouten…</p>';
     try{const d=await root.VyraAuth.api('/api/admin/kunder/'+encodeURIComponent(id)+'/layout'+(overlayId?'?overlay='+encodeURIComponent(overlayId):''));if(min!==tur)return;
       if(!d.overlay){yta.innerHTML='<p class="ops-hjalp">Kunden har ingen sparad layout ännu.</p>';return}
-      const ws=d.widgetar||[],dolda=ws.filter(w=>w.dold).length;
+      const ws=d.widgetar||[],dolda=ws.filter(w=>w.dold).length,format=d.format==='widescreen'?'widescreen':'mobile',obs=OBS_FORMAT[format],design=DESIGNYTA[format],tillgang=d.supportAtkomst;
+      const state=new Map((d.overlay.state?.widgets||[]).filter(w=>w&&typeof w==='object').map(w=>[String(w.id),w]));
       const valj=d.overlays.length>1?`<label class="kund-layoutval">Layout<select id="kundLayoutVal">${d.overlays.map(o=>`<option value="${esc(o.id)}"${o.id===d.overlay.id?' selected':''}>${esc(o.name)} · ${esc(o.antal)} widgetar</option>`).join('')}</select></label>`:'';
       const src='studio.html?'+new URLSearchParams({overlay:'1',kundvy:id,kundlayout:d.overlay.id});
-      yta.innerHTML=`<div class="kund-layouthuvud"><b>${esc(d.overlay.name)}</b><small>${esc(ws.length)} widgetar${dolda?` · ${esc(dolda)} dold${dolda>1?'a':''}`:''}<span class="kund-utanfor-antal"></span> · ändrad ${esc(new Date(d.overlay.updated_at).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}))}</small>${valj}</div>`
-        +`<div class="kund-ram"><iframe title="Kundens layout" src="${esc(src)}" width="${OBS_BREDD}" height="${OBS_HOJD}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>`
-        +`<p class="ops-hjalp kund-forklaring">Så här ser kundens OBS ut i 1920 × 1080. Rutmönstret är genomskinligt, där syns kundens kamera. Widgetar som väntar på sin första händelse visas ändå, men dolda widgetar syns inte. Livehändelser visas inte, och du kan inte ändra något här.</p>`
-        +(ws.length?`<ul class="kund-widgetar">${ws.map(w=>`<li data-id="${esc(w.id)}"${w.dold?' class="dold"':''}><span>${esc(widgetnamn(w))}</span>${w.dold?'<em class="markering">Dold, syns inte i OBS</em>':''}</li>`).join('')}</ul>`:'<p class="ops-hjalp">Layouten har inga widgetar.</p>');
-      const ram=yta.querySelector('.kund-ram'),frame=ram.querySelector('iframe');const skala=()=>{const k=ram.clientWidth/OBS_BREDD;frame.style.transform=`scale(${k})`;ram.style.height=Math.round(OBS_HOJD*k)+'px'};skala();
+      const lage=tillgang?`<p class="kund-tillgang ja">Kunden har gett supporten tillgång fram till ${esc(new Date(tillgang.till).toLocaleString('sv-SE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}. Du kan visa, dölja och flytta in widgetar här. Ändringen syns direkt i kundens OBS och loggas.</p>`
+        :`<p class="kund-tillgang">Du kan bara titta. Vill du rätta något, be kunden trycka på <b>Ge supporten tillgång i ett dygn</b> under Support i sin studio och visa sedan layouten igen.</p>`;
+      const rad=w=>`<li data-id="${esc(w.id)}"${w.dold?' class="dold"':''}><span>${esc(widgetnamn(w))}</span>${w.dold?'<em class="markering">Dold, syns inte i OBS</em>':''}${tillgang?`<span class="kund-atgarder">${w.dold?'<button data-atgard="visa">Visa i OBS</button>':'<button data-atgard="dolj">Dölj</button>'}</span>`:''}</li>`;
+      yta.innerHTML=`<div class="kund-layouthuvud"><b>${esc(d.overlay.name)}</b><small>${format==='widescreen'?'Liggande':'Stående'} · ${esc(ws.length)} widgetar${dolda?` · ${esc(dolda)} dold${dolda>1?'a':''}`:''}<span class="kund-utanfor-antal"></span> · ändrad ${esc(new Date(d.overlay.updated_at).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}))}</small>${valj}</div>`
+        +`<div class="kund-ram"><iframe title="Kundens layout" src="${esc(src)}" width="${obs.b}" height="${obs.h}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>`
+        +`<p class="ops-hjalp kund-forklaring">Så här ser kundens OBS ut i ${obs.b} × ${obs.h}. Rutmönstret är genomskinligt, där syns kundens kamera. Widgetar som väntar på sin första händelse visas ändå, men dolda widgetar syns inte. Livehändelser visas inte.</p>`+lage
+        +(ws.length?`<ul class="kund-widgetar">${ws.map(rad).join('')}</ul>`:'<p class="ops-hjalp">Layouten har inga widgetar.</p>')+'<p class="kund-andrafel" role="alert"></p>';
+      const ram=yta.querySelector('.kund-ram'),frame=ram.querySelector('iframe');
+      const skala=()=>{const k=Math.min(ram.clientWidth/obs.b,RAM_MAXHOJD/obs.h);frame.style.transform=`scale(${k})`;frame.style.left=Math.max(0,(ram.clientWidth-obs.b*k)/2)+'px';ram.style.height=Math.round(obs.h*k)+'px'};skala();
       iakttagare?.disconnect();iakttagare=typeof ResizeObserver==='function'?new ResizeObserver(skala):null;iakttagare?.observe(ram);
-      /* UTANFÖR BILDEN. OBS visar bara 1920 x 1080. En widget som ritas helt eller delvis utanför syns
-         inte i sändningen, och i ramen ser det ut som att den saknas. När kundvyn ritat klart mäts varje
-         widget (data-id, samma id som i layouten) och raden i listan märks. Bara läsning i ramen. */
+      /* RÄTTA EN WIDGET. Skickar layoutens version: har kunden sparat sedan vyn hämtades svarar servern
+         409 och ingenting skrivs. Efter en rättning hämtas vyn igen, med den nya versionen. */
+      const fel=yta.querySelector('.kund-andrafel');
+      async function andra(li,atgard,extra={}){const knappar=yta.querySelectorAll('.kund-atgarder button');knappar.forEach(b=>b.disabled=true);fel.textContent='';
+        try{await root.VyraAuth.api('/api/admin/kunder/'+encodeURIComponent(id)+'/layout/andra',{method:'POST',body:JSON.stringify({overlayId:d.overlay.id,version:d.overlay.version,widgetId:li.dataset.id,atgard,...extra})});
+          root.toast?.(`${widgetnamn(ws.find(w=>w.id===li.dataset.id)||{})}: ${atgard==='visa'?'visas nu i OBS':atgard==='dolj'?'dold i OBS':'flyttad in i bilden'}`);if(min===tur)await visaLayout(d.overlay.id)}
+        catch(error){if(min!==tur)return;fel.textContent=error.message;knappar.forEach(b=>b.disabled=false)}}
+      yta.querySelectorAll('.kund-atgarder button[data-atgard]').forEach(b=>b.onclick=()=>andra(b.closest('li'),b.dataset.atgard));
+      /* UTANFÖR BILDEN. En widget som ritas helt eller delvis utanför duken syns inte i sändningen, och
+         i ramen ser det ut som att den saknas. När kundvyn ritat klart mäts varje widget (data-id, samma
+         id som i layouten) mot dukens rektangel, och raden i listan märks. Med tillgång får raden en
+         knapp som flyttar in widgeten: närmaste plats där hela widgeten ryms, i layoutens designpixlar. */
       frame.addEventListener('load',()=>{let forsok=0;const mat=()=>{if(min!==tur)return;let doc;try{doc=frame.contentDocument}catch{return}const lage=doc?.documentElement?.dataset.kundvy;
         if(lage!=='klar'){if(lage!=='fel'&&++forsok<40)setTimeout(mat,500);return}
-        setTimeout(()=>{if(min!==tur)return;let utanfor=0;yta.querySelectorAll('.kund-widgetar li:not(.dold)').forEach(li=>{const el=[...doc.querySelectorAll('.widget[data-id]')].find(e=>e.dataset.id===li.dataset.id);if(!el)return;const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
-          const helt=r.right<=0||r.bottom<=0||r.left>=OBS_BREDD||r.top>=OBS_HOJD,delvis=!helt&&(r.left<-2||r.top<-2||r.right>OBS_BREDD+2||r.bottom>OBS_HOJD+2);if(!helt&&!delvis)return;
-          utanfor++;const em=document.createElement('em');em.className='markering';em.textContent=helt?'Utanför bilden, syns inte i OBS':'Delvis utanför bilden';li.classList.add('utanfor');li.append(em)});
+        setTimeout(()=>{if(min!==tur)return;const duk=doc.querySelector('.canvas')?.getBoundingClientRect();if(!duk||!duk.width||!duk.height)return;const s=duk.width/design.b;let utanfor=0;
+          yta.querySelectorAll('.kund-widgetar li:not(.dold)').forEach(li=>{const el=[...doc.querySelectorAll('.widget[data-id]')].find(e=>e.dataset.id===li.dataset.id);if(!el)return;const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+            const helt=r.right<=duk.left||r.bottom<=duk.top||r.left>=duk.right||r.top>=duk.bottom,delvis=!helt&&(r.left<duk.left-2||r.top<duk.top-2||r.right>duk.right+2||r.bottom>duk.bottom+2);if(!helt&&!delvis)return;
+            /* En widget som är större än bilden kan aldrig få plats helt. Syns den redan delvis säger raden
+               det i stället för att erbjuda en flytt som inte kan lyckas. */
+            const forStor=!helt&&(r.width>duk.width+2||r.height>duk.height+2);
+            utanfor++;const em=document.createElement('em');em.className='markering';em.textContent=helt?'Utanför bilden, syns inte i OBS':forStor?'Större än bilden, syns delvis':'Delvis utanför bilden';li.classList.add('utanfor');li.querySelector('span').after(em);
+            const w=state.get(li.dataset.id),atg=li.querySelector('.kund-atgarder');if(!tillgang||!w||!atg||forStor)return;
+            /* Widgeten ritas inte alltid exakt på sina koordinater: vissa har en egen förskjutning eller
+               växer uppåt (Last-X). Flytten räknas därför från var den FAKTISKT ritas: samma förskjutning
+               behålls och den ritade rutan läggs på närmaste plats inom duken. Ryms den inte ens då
+               (bredare eller högre än bilden) ger knappen ingenting och visas inte. */
+            const x0=Number(w.x)||0,y0=Number(w.y)||0,bw=r.width/s,bh=r.height/s,rx=(r.left-duk.left)/s,ry=(r.top-duk.top)/s;
+            let nx=Math.round(x0+Math.min(Math.max(rx,0),Math.max(0,design.b-bw))-rx),ny=Math.round(y0+Math.min(Math.max(ry,0),Math.max(0,design.h-bh))-ry);
+            /* Förskjutningen är inte alltid fast (Last-X ritas längre åt höger ju större x är). Blir platsen
+               orimlig läggs widgeten i stället på närmaste plats inom duken räknat på koordinaterna. */
+            const rimlig=(v,max)=>Number.isFinite(v)&&v>=-max&&v<=max;
+            if(!rimlig(nx,design.b))nx=Math.round(Math.min(Math.max(x0,0),Math.max(0,design.b-bw)));
+            if(!rimlig(ny,design.h))ny=Math.round(Math.min(Math.max(y0,0),Math.max(0,design.h-bh)));
+            if(Math.abs(nx-x0)<1&&Math.abs(ny-y0)<1)return;
+            const b=document.createElement('button');b.dataset.flytta='1';b.textContent='Flytta in i bilden';b.onclick=()=>andra(li,'flytta',{x:nx,y:ny});atg.prepend(b)});
           const sum=yta.querySelector('.kund-utanfor-antal');if(utanfor&&sum)sum.textContent=` · ${utanfor} utanför bilden`},1500)};mat()},{once:true});
       const val=yta.querySelector('#kundLayoutVal');if(val)val.onchange=()=>visaLayout(val.value)}
     catch(error){if(min===tur)yta.innerHTML=`<p>${esc(error.message)}</p>`}}

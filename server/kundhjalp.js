@@ -208,18 +208,111 @@ async function layout(pool, workspaceId, overlayId, adminId) {
   if (!rad) return { status: 404, error: 'Layouten finns inte på det här kontot' };
   const widgets = Array.isArray(rad.state && rad.state.widgets) ? rad.state.widgets : [];
   const widgetar = widgets.filter(w => w && typeof w === 'object').map(w => ({
-    id: String(w.id == null ? '' : w.id).slice(0, 80),
+    id: String(w.id == null ? '' : w.id).slice(0, 160),
     typ: String(w.type || '').slice(0, 80),
     namn: typeof w.title === 'string' && w.title.trim() ? w.title.trim().slice(0, 80) : null,
     dold: !!w.hidden,
   }));
+  const tillgang = await aktivTillgang(pool, workspaceId);
   await pool.query("INSERT INTO audit_log(actor_user_id,action,target_type,target_id,metadata) VALUES($1,'layout_visad_av_admin','workspace',$2,$3::jsonb)",
     [adminId, String(workspaceId), JSON.stringify({ overlayId: rad.id })]);
   return { status: 200, svar: {
     overlays: lista.map(o => ({ id: o.id, name: o.name, antal: Number(o.antal) || 0, updated_at: o.updated_at })),
     overlay: { id: rad.id, name: rad.name, state: rad.state, version: rad.version, updated_at: rad.updated_at },
+    format: formatAv(rad.state),
     widgetar,
+    supportAtkomst: tillgang ? { till: tillgang.expires_at } : null,
   } };
 }
 
-module.exports = { skapaPuls, pulsNyckel, sok, fakta, diagnos, harPremium, startaOm, layout, sedan };
+// ---------------------------------------------------------------------------------------------
+// SUPPORTÅTKOMST (David 2026-12-18). Kunden ger supporten rätt att rätta layouten i 24 timmar.
+//
+// Varför inte "öppna kundens studio": studion håller layouten i localStorage under samma nycklar
+// för alla konton. En admin som öppnade kundens studio i sin egen webbläsare skulle skriva över sin
+// egen lokala layout med kundens, och molnsynken kunde sedan skicka fel layout åt fel håll. Därför
+// görs rättningarna på servern, en widget i taget, med samma sparväg som studion
+// (putOverlayWithGoals: versionskontroll, wipe- och krympvakt, målsynk i en transaktion).
+// ---------------------------------------------------------------------------------------------
+const TILLGANG_TIMMAR = 24;
+// Layoutens designyta. media.js ritar duken i 432 × 768 och skalar; widescreen är samma yta på tvären.
+const DESIGNYTA = { mobile: { b: 432, h: 768 }, widescreen: { b: 768, h: 432 } };
+const formatAv = state => (state && state.layoutFormat === 'widescreen' ? 'widescreen' : 'mobile');
+const widgetNamn = w => (typeof w.title === 'string' && w.title.trim() ? w.title.trim()
+  : String(w.type || 'Widget').replace(/^template/, '').replace(/([a-z])([A-Z])/g, '$1 $2')).slice(0, 80);
+
+async function aktivTillgang(db, workspaceId) {
+  const q = await db.query(`SELECT id, created_at, expires_at FROM support_access
+    WHERE workspace_id = $1 AND revoked_at IS NULL AND expires_at > now() ORDER BY expires_at DESC LIMIT 1`, [workspaceId]);
+  return q.rows[0] || null;
+}
+
+// Kundens vy: pågående tillgång och vad supporten ändrat sedan den gavs.
+async function tillgangForKund(db, workspaceId) {
+  const aktiv = await aktivTillgang(db, workspaceId);
+  const andringar = aktiv ? (await db.query(`SELECT metadata->>'widgetNamn' AS widget, metadata->>'atgard' AS atgard, created_at
+      FROM audit_log WHERE workspace_id = $1 AND action = 'layout_andrad_av_support' AND created_at >= $2
+      ORDER BY created_at DESC LIMIT 20`, [workspaceId, aktiv.created_at])).rows : [];
+  return { aktiv: aktiv ? { till: aktiv.expires_at, sedan: aktiv.created_at } : null, andringar };
+}
+
+async function geTillgang(tx, workspaceId, userId) {
+  return tx(async c => {
+    await c.query('UPDATE support_access SET revoked_at = now() WHERE workspace_id = $1 AND revoked_at IS NULL AND expires_at > now()', [workspaceId]);
+    const rad = (await c.query(`INSERT INTO support_access(workspace_id, granted_by, expires_at)
+      VALUES($1, $2, now() + make_interval(hours => $3)) RETURNING id, created_at, expires_at`, [workspaceId, userId, TILLGANG_TIMMAR])).rows[0];
+    await c.query("INSERT INTO audit_log(workspace_id,actor_user_id,action,target_type,target_id,metadata) VALUES($1,$2,'support_access_granted','workspace',$3,$4::jsonb)",
+      [workspaceId, userId, String(workspaceId), JSON.stringify({ accessId: rad.id, till: rad.expires_at })]);
+    return { till: rad.expires_at, sedan: rad.created_at };
+  });
+}
+
+async function tabortTillgang(tx, workspaceId, userId) {
+  return tx(async c => {
+    const q = await c.query('UPDATE support_access SET revoked_at = now() WHERE workspace_id = $1 AND revoked_at IS NULL AND expires_at > now() RETURNING id', [workspaceId]);
+    if (q.rowCount) await c.query("INSERT INTO audit_log(workspace_id,actor_user_id,action,target_type,target_id,metadata) VALUES($1,$2,'support_access_revoked','workspace',$3,$4::jsonb)",
+      [workspaceId, userId, String(workspaceId), JSON.stringify({ accessId: q.rows[0].id })]);
+    return q.rowCount > 0;
+  });
+}
+
+const ATGARDER = new Set(['visa', 'dolj', 'flytta']);
+
+// En rättning av EN widget. putOverlay är GoalRuntime.putOverlayWithGoals, publicera säger till
+// kundens OBS-källor att ladda om (samma besked som när kunden själv sparar).
+async function andraWidget(pool, d, { putOverlay, publicera }) {
+  const { workspaceId, overlayId, widgetId, atgard, adminId } = d;
+  const version = Number(d.version);
+  if (!ATGARDER.has(atgard) || typeof widgetId !== 'string' || !widgetId || widgetId.length > 160 || !Number.isInteger(version))
+    return { status: 400, error: 'Ogiltig ändring' };
+  const tillgang = await aktivTillgang(pool, workspaceId);
+  if (!tillgang) return { status: 403, error: 'Kunden har inte gett supporten tillgång. Be kunden trycka på "Ge supporten tillgång" under Support i sin studio.' };
+  const rad = (await pool.query('SELECT state, version FROM overlays WHERE id = $1 AND workspace_id = $2', [overlayId, workspaceId])).rows[0];
+  if (!rad) return { status: 404, error: 'Layouten finns inte på det här kontot' };
+  if (rad.version !== version) return { status: 409, error: 'Layouten har ändrats sedan du öppnade den. Visa den igen och försök på nytt.' };
+  const state = JSON.parse(JSON.stringify(rad.state || {}));
+  const widget = Array.isArray(state.widgets) ? state.widgets.find(w => w && w.id === widgetId) : null;
+  if (!widget) return { status: 404, error: 'Widgeten finns inte i layouten' };
+  const fore = { x: widget.x, y: widget.y, dold: !!widget.hidden };
+  if (atgard === 'visa') delete widget.hidden;
+  else if (atgard === 'dolj') widget.hidden = true;
+  else {
+    const yta = DESIGNYTA[formatAv(state)], x = Number(d.x), y = Number(d.y);
+    // En widget kan ritas förskjuten från sina koordinater (egen marginal, växer uppåt), så
+    // koordinaten som lägger den RITADE rutan i bilden kan ligga en bit utanför ytan. Gränsen är
+    // därför en ytas bredd och höjd åt varje håll: nog för varje förskjutning, inte för skräpvärden.
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < -yta.b || y < -yta.h || x > yta.b || y > yta.h) return { status: 400, error: 'Platsen ligger för långt utanför bilden' };
+    widget.x = Math.round(x); widget.y = Math.round(y);
+  }
+  const efter = { x: widget.x, y: widget.y, dold: !!widget.hidden };
+  const ut = await putOverlay(pool, { overlayId, workspaceId, state, expectedVersion: version });
+  if (ut.missing) return { status: 404, error: 'Layouten finns inte på det här kontot' };
+  if (ut.conflict || ut.emptyBlocked || ut.shrinkBlocked) return { status: 409, error: 'Layouten har ändrats sedan du öppnade den. Visa den igen och försök på nytt.' };
+  await pool.query("INSERT INTO audit_log(workspace_id,actor_user_id,action,target_type,target_id,metadata) VALUES($1,$2,'layout_andrad_av_support','overlay',$3,$4::jsonb)",
+    [workspaceId, adminId, overlayId, JSON.stringify({ accessId: tillgang.id, widgetId, widgetNamn: widgetNamn(widget), atgard, fore, efter })]);
+  try { await publicera(workspaceId, { overlayId, revision: ut.overlay.version }); } catch {}
+  return { status: 200, svar: { version: ut.overlay.version } };
+}
+
+module.exports = { skapaPuls, pulsNyckel, sok, fakta, diagnos, harPremium, startaOm, layout, sedan,
+  aktivTillgang, tillgangForKund, geTillgang, tabortTillgang, andraWidget, DESIGNYTA, TILLGANG_TIMMAR };
