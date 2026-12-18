@@ -43,7 +43,9 @@
   const OVERLAY = params.has('overlay');
   // Provriggarnas utvag (tests/helpers/webblasare.js): aldre browserprov mater widgetarnas
   // utseende i overlay utan handelser. Reglen sjalv provas i overlay-aktivering.browser.test.js.
-  const AV = !OVERLAY || window.__vyraVisaUtanAktivering === true;
+  // Visa layout i Driftcentralen (?kundvy=, se overlay-access.js): admin ska se ALLA widgetar dar de
+  // ligger, inte en tom bild i vantan pa handelser som aldrig kommer i den vyn.
+  const AV = !OVERLAY || window.__vyraVisaUtanAktivering === true || (!params.get('access') && /^[0-9a-f-]{36}$/i.test(params.get('kundvy') || ''));
 
   // Boxgame-klockan visar streamerns egen rond, ingen handelse - den star i OBS fran forsta bildrutan.
   // Chattavataren star i vila i OBS fran forsta bildrutan och vantar pa chattens kommandon.

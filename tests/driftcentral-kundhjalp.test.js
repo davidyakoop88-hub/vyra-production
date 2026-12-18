@@ -35,3 +35,32 @@ test('omstarten är avstängd när servern säger det, och fel visas som text, a
   assert.equal(a.$('#kundOmstart').disabled,true);assert.equal(a.$('.kundhjalp img'),null);a.w.close();
   const b=sida({[SOK]:{kunder:[]}});await b.sok('finns ej');assert.match(b.$('#kundTraffar').textContent,/Ingen kund hittades/);b.w.close();
 });
+
+// VISA LAYOUT: kundens layout i en ram, ritad av OBS-sidan i kundvyläge. Ramen pekar på rätt konto
+// och rätt layout, dolda widgetar märks, namnen visas som text och knappen stänger igen.
+const LAYOUT='/api/admin/kunder/a/layout',OV1='11111111-1111-4111-8111-111111111111',OV2='22222222-2222-4222-8222-222222222222';
+const layout=(id,widgetar)=>({overlays:[{id:OV1,name:'Huvud',antal:2,updated_at:'2026-12-17T20:00:00Z'},{id:OV2,name:'Battle',antal:1,updated_at:'2026-12-16T20:00:00Z'}],
+  overlay:{id,name:id===OV1?'Huvud':'Battle',state:{widgets:[]},version:3,updated_at:'2026-12-17T20:00:00Z'},widgetar});
+test('visa layout ritar kundens layout i en ram och märker dolda widgetar',async()=>{
+  const{$,sok,anrop,w}=sida({[SOK]:{kunder:[k('a','k')]},'/api/admin/kunder/a':diagnos(),
+    [LAYOUT]:layout(OV1,[{id:'1',typ:'templateTopLike',namn:'<img src=x onerror=1>',dold:false},{id:'2',typ:'templateLastX',namn:null,dold:true}]),
+    [LAYOUT+'?overlay='+OV2]:layout(OV2,[{id:'3',typ:'templateTopGift',namn:null,dold:false}])});
+  await sok('kund');assert.equal($('#kundVisaLayout').getAttribute('aria-expanded'),'false');
+  $('#kundVisaLayout').click();await vanta();
+  const src=new URL($('.kund-ram iframe').getAttribute('src'),'https://vyralive.app/');
+  assert.equal(src.pathname,'/studio.html');assert.equal(src.searchParams.get('overlay'),'1');assert.equal(src.searchParams.get('kundvy'),'a');assert.equal(src.searchParams.get('kundlayout'),OV1);
+  assert.equal(src.searchParams.has('access'),false);
+  assert.match($('.kund-layouthuvud').textContent,/2 widgetar · 1 dold/);
+  const rader=[...w.document.querySelectorAll('.kund-widgetar li')];
+  assert.equal(rader.length,2);assert.equal($('.kund-widgetar img'),null);assert.equal(rader[0].querySelector('span').textContent,'<img src=x onerror=1>');
+  assert.equal(rader[1].className,'dold');assert.match(rader[1].textContent,/Last X.*Dold, syns inte i OBS/);
+  const val=$('#kundLayoutVal');val.value=OV2;val.dispatchEvent(new w.Event('change'));await vanta();
+  assert.ok(anrop.includes('GET '+LAYOUT+'?overlay='+OV2));assert.equal(new URL($('.kund-ram iframe').getAttribute('src'),'https://x/').searchParams.get('kundlayout'),OV2);
+  $('#kundVisaLayout').click();assert.equal($('.kund-ram'),null);assert.equal($('#kundVisaLayout').getAttribute('aria-expanded'),'false');assert.equal($('#kundVisaLayout').textContent,'Visa layout');w.close();
+});
+test('visa layout utan sparad layout säger det, och ett fel visas som text',async()=>{
+  const a=sida({[SOK]:{kunder:[k('a','k')]},'/api/admin/kunder/a':diagnos(),[LAYOUT]:{overlays:[],overlay:null,widgetar:[]}});
+  await a.sok('kund');a.$('#kundVisaLayout').click();await vanta();assert.match(a.$('#kundLayout').textContent,/ingen sparad layout/);assert.equal(a.$('.kund-ram'),null);a.w.close();
+  const b=sida({[SOK]:{kunder:[k('a','k')]},'/api/admin/kunder/a':diagnos(),[LAYOUT]:new Error('<b>Plattformsadministratör krävs</b>')});
+  await b.sok('kund');b.$('#kundVisaLayout').click();await vanta();assert.equal(b.$('#kundLayout b'),null);assert.match(b.$('#kundLayout').textContent,/Plattformsadministratör krävs/);b.w.close();
+});

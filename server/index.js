@@ -678,8 +678,12 @@ const publicAccess=p.match(/^\/api\/overlay-access\/([^/]+)(?:\/(.*))?$/);if(pub
   // FELSÖK EN KUND (server/kundhjalp.js). Sökningen är en POST för att kundens e-post inte ska hamna i
   // adressen och därmed i åtkomstloggen.
   if(p==='/api/admin/kunder/sok'&&req.method==='POST')return send(res,200,{ok:true,kunder:await Kundhjalp.sok(pool,S.safeText((await body(req,2048)).q,254))});
-  const kundMatch=p.match(/^\/api\/admin\/kunder\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/starta-om)?$/i);
+  const kundMatch=p.match(/^\/api\/admin\/kunder\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/starta-om|\/layout)?$/i);
   if(kundMatch){const workspaceId=kundMatch[1];
+    // VISA LAYOUT: bara läsning, samma form som OBS-länkens svar. Se Kundhjalp.layout.
+    if(kundMatch[2]==='/layout'){if(req.method!=='GET')return send(res,405,{ok:false,error:'Metoden stöds inte'});
+      const vald=u.searchParams.get('overlay');if(vald&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(vald))return send(res,400,{ok:false,error:'Ogiltig layout'});
+      const ut=await Kundhjalp.layout(pool,workspaceId,vald?vald.toLowerCase():null,s.user_id);return send(res,ut.status,ut.error?{ok:false,error:ut.error}:{ok:true,...ut.svar},{'cache-control':'no-store'})}
     if(kundMatch[2]){if(req.method!=='POST')return send(res,405,{ok:false,error:'Metoden stöds inte'});
       const ut=await Kundhjalp.startaOm(tx,workspaceId,s.user_id);return send(res,ut.status,ut.error?{ok:false,error:ut.error}:{ok:true})}
     if(req.method!=='GET')return send(res,405,{ok:false,error:'Metoden stöds inte'});

@@ -54,6 +54,37 @@ kopplaMfaAterstallning();
 // FELSÖK EN KUND (server/kundhjalp.js). Servern ställer diagnosen och skriver texten; här ritas den
 // bara upp. Allt går genom esc(): namn och felmeddelanden kommer från kunder.
 const NIVAORD={fel:'Fel',varning:'Varning',info:'Info',ok:'OK'};
+// VISA LAYOUT (server/kundhjalp.js layout(), overlay-access.js ?kundvy=). Kundens layout ritas av
+// samma kod som kundens OBS, i en ram i full OBS-storlek (1920 x 1080) som skalas ner till panelen.
+// Bara titta: ingen ändring kan göras härifrån, och livehändelser visas inte.
+const OBS_BREDD=1920,OBS_HOJD=1080;
+function widgetnamn(w){if(w.namn)return w.namn;const t=String(w.typ||'').replace(/^template/,'');return t?t.replace(/([a-z])([A-Z])/g,'$1 $2'):'Widget'}
+function kopplaLayoutknapp(svar,id){const knapp=svar.querySelector('#kundVisaLayout'),yta=svar.querySelector('#kundLayout');if(!knapp||!yta)return;let tur=0,iakttagare=null;
+  function stang(){tur++;iakttagare?.disconnect();iakttagare=null;yta.replaceChildren();knapp.textContent='Visa layout';knapp.setAttribute('aria-expanded','false')}
+  async function visaLayout(overlayId){const min=++tur;knapp.textContent='Dölj layout';knapp.setAttribute('aria-expanded','true');yta.innerHTML='<p class="ops-hjalp">Hämtar layouten…</p>';
+    try{const d=await root.VyraAuth.api('/api/admin/kunder/'+encodeURIComponent(id)+'/layout'+(overlayId?'?overlay='+encodeURIComponent(overlayId):''));if(min!==tur)return;
+      if(!d.overlay){yta.innerHTML='<p class="ops-hjalp">Kunden har ingen sparad layout ännu.</p>';return}
+      const ws=d.widgetar||[],dolda=ws.filter(w=>w.dold).length;
+      const valj=d.overlays.length>1?`<label class="kund-layoutval">Layout<select id="kundLayoutVal">${d.overlays.map(o=>`<option value="${esc(o.id)}"${o.id===d.overlay.id?' selected':''}>${esc(o.name)} · ${esc(o.antal)} widgetar</option>`).join('')}</select></label>`:'';
+      const src='studio.html?'+new URLSearchParams({overlay:'1',kundvy:id,kundlayout:d.overlay.id});
+      yta.innerHTML=`<div class="kund-layouthuvud"><b>${esc(d.overlay.name)}</b><small>${esc(ws.length)} widgetar${dolda?` · ${esc(dolda)} dold${dolda>1?'a':''}`:''}<span class="kund-utanfor-antal"></span> · ändrad ${esc(new Date(d.overlay.updated_at).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}))}</small>${valj}</div>`
+        +`<div class="kund-ram"><iframe title="Kundens layout" src="${esc(src)}" width="${OBS_BREDD}" height="${OBS_HOJD}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>`
+        +`<p class="ops-hjalp kund-forklaring">Så här ser kundens OBS ut i 1920 × 1080. Rutmönstret är genomskinligt, där syns kundens kamera. Widgetar som väntar på sin första händelse visas ändå, men dolda widgetar syns inte. Livehändelser visas inte, och du kan inte ändra något här.</p>`
+        +(ws.length?`<ul class="kund-widgetar">${ws.map(w=>`<li data-id="${esc(w.id)}"${w.dold?' class="dold"':''}><span>${esc(widgetnamn(w))}</span>${w.dold?'<em class="markering">Dold, syns inte i OBS</em>':''}</li>`).join('')}</ul>`:'<p class="ops-hjalp">Layouten har inga widgetar.</p>');
+      const ram=yta.querySelector('.kund-ram'),frame=ram.querySelector('iframe');const skala=()=>{const k=ram.clientWidth/OBS_BREDD;frame.style.transform=`scale(${k})`;ram.style.height=Math.round(OBS_HOJD*k)+'px'};skala();
+      iakttagare?.disconnect();iakttagare=typeof ResizeObserver==='function'?new ResizeObserver(skala):null;iakttagare?.observe(ram);
+      /* UTANFÖR BILDEN. OBS visar bara 1920 x 1080. En widget som ritas helt eller delvis utanför syns
+         inte i sändningen, och i ramen ser det ut som att den saknas. När kundvyn ritat klart mäts varje
+         widget (data-id, samma id som i layouten) och raden i listan märks. Bara läsning i ramen. */
+      frame.addEventListener('load',()=>{let forsok=0;const mat=()=>{if(min!==tur)return;let doc;try{doc=frame.contentDocument}catch{return}const lage=doc?.documentElement?.dataset.kundvy;
+        if(lage!=='klar'){if(lage!=='fel'&&++forsok<40)setTimeout(mat,500);return}
+        setTimeout(()=>{if(min!==tur)return;let utanfor=0;yta.querySelectorAll('.kund-widgetar li:not(.dold)').forEach(li=>{const el=[...doc.querySelectorAll('.widget[data-id]')].find(e=>e.dataset.id===li.dataset.id);if(!el)return;const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+          const helt=r.right<=0||r.bottom<=0||r.left>=OBS_BREDD||r.top>=OBS_HOJD,delvis=!helt&&(r.left<-2||r.top<-2||r.right>OBS_BREDD+2||r.bottom>OBS_HOJD+2);if(!helt&&!delvis)return;
+          utanfor++;const em=document.createElement('em');em.className='markering';em.textContent=helt?'Utanför bilden, syns inte i OBS':'Delvis utanför bilden';li.classList.add('utanfor');li.append(em)});
+          const sum=yta.querySelector('.kund-utanfor-antal');if(utanfor&&sum)sum.textContent=` · ${utanfor} utanför bilden`},1500)};mat()},{once:true});
+      const val=yta.querySelector('#kundLayoutVal');if(val)val.onchange=()=>visaLayout(val.value)}
+    catch(error){if(min===tur)yta.innerHTML=`<p>${esc(error.message)}</p>`}}
+  knapp.onclick=()=>knapp.getAttribute('aria-expanded')==='true'?stang():visaLayout(null)}
 function kopplaKundhjalp(){const form=document.querySelector('#kundSok');if(!form)return;
   const traffar=document.querySelector('#kundTraffar'),svar=document.querySelector('#kundSvar');
   // Bara det senaste klicket får rita: ett långsamt svar för förra kunden får inte hamna under nästa.
@@ -65,7 +96,8 @@ function kopplaKundhjalp(){const form=document.querySelector('#kundSok');if(!for
       svar.innerHTML=`<div class="kund-huvud"><h3>${esc(d.kund.tiktok||d.kund.namn||d.kund.epost)}</h3><small>${esc(d.kund.epost)} · kollat ${esc(nar)}</small></div>`
         +`<div class="kund-dom ${esc(s.niva)}"><p>${esc(s.text)}</p>${s.gor?`<p>${esc(s.gor)}</p>`:''}</div>`
         +`<ul class="kund-lista">${d.punkter.map(x=>`<li class="${esc(x.niva)}"><span class="niva">${esc(NIVAORD[x.niva]||x.niva)}</span><b>${esc(x.rubrik)}</b><span>${esc(x.text)}${x.gor?`<em>${esc(x.gor)}</em>`:''}</span></li>`).join('')}</ul>`
-        +`<div class="kund-knappar"><button type="button" id="kundOmstart"${s.niva==='ok'?' class="andra"':''}${d.kanStartaOm?'':' disabled'}>Starta om kopplingen</button><button type="button" class="andra" id="kundUppdatera">Kolla igen</button><span id="kundNot" role="status">${esc(not)}</span></div><p class="ops-hjalp kund-forklaring">Omstarten kopplar VYRA till kundens sändning på nytt. Layouten och kontot ändras inte.</p>`;
+        +`<div class="kund-knappar"><button type="button" id="kundOmstart"${s.niva==='ok'?' class="andra"':''}${d.kanStartaOm?'':' disabled'}>Starta om kopplingen</button><button type="button" class="andra" id="kundVisaLayout" aria-expanded="false">Visa layout</button><button type="button" class="andra" id="kundUppdatera">Kolla igen</button><span id="kundNot" role="status">${esc(not)}</span></div><p class="ops-hjalp kund-forklaring">Omstarten kopplar VYRA till kundens sändning på nytt. Layouten och kontot ändras inte.</p><div id="kundLayout" class="kund-layout" aria-live="polite"></div>`;
+      kopplaLayoutknapp(svar,id);
       svar.querySelector('#kundUppdatera').onclick=()=>visa(id);
       svar.querySelector('#kundOmstart').onclick=async event=>{
         if(d.live&&!root.confirm('Kunden ser ut att vara live. Likes, gåvor och chatt stannar en kort stund medan kopplingen startar om. Fortsätta?'))return;

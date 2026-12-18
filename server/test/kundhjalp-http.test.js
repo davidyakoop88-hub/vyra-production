@@ -82,3 +82,31 @@ prov('utan Premium, utan koppling och okänt konto',async()=>{
   assert.match((await anrop('POST',`/api/admin/kunder/${WS}/starta-om`,admin,{})).d.error,/Inget TikTok-konto/);
   assert.equal((await anrop('GET','/api/admin/kunder/beef0000-0000-4000-8000-00000000ffff',admin)).status,404);
 });
+
+// VISA LAYOUT: bara läsning, bara plattformsadmin, varje visning loggas, och en annan kunds layout
+// går inte att nå genom att byta ?overlay= mot ett id från ett annat konto.
+prov('visa layout: bara admin, samma form som OBS-länken, dolda widgetar märkta och visningen loggad',async()=>{
+  const ANNAN='beef0000-0000-4000-8000-0000000000e5',ANNAN_OV='beef0000-0000-4000-8000-0000000000e6';
+  const state={widgets:[{id:'w1',type:'templateTopLike',title:'Flest hjärtan',x:10,y:20},{id:'w2',type:'templateLastX',hidden:true},{id:'w3',type:'templateCustomText'}],__vyraCloud:{schema:1,storage:{}}};
+  await pool.query('UPDATE overlays SET state=$1::jsonb WHERE id=$2',[JSON.stringify(state),OV]);
+  await pool.query("INSERT INTO workspaces(id,name,owner_user_id) VALUES($1,'annan',$2) ON CONFLICT DO NOTHING",[ANNAN,ADMIN]);
+  await pool.query("INSERT INTO overlays(id,workspace_id,name,state) VALUES($1,$2,'annan','{\"widgets\":[]}') ON CONFLICT DO NOTHING",[ANNAN_OV,ANNAN]);
+  try{
+    assert.equal((await anrop('GET',`/api/admin/kunder/${WS}/layout`,vanlig)).status,403);
+    assert.equal((await anrop('GET',`/api/admin/kunder/${WS}/layout`,{})).status,401);
+    const fore=Number((await pool.query("SELECT count(*) n FROM audit_log WHERE action='layout_visad_av_admin' AND target_id=$1",[WS])).rows[0].n);
+    const r=await anrop('GET',`/api/admin/kunder/${WS}/layout`,admin);
+    assert.equal(r.status,200);
+    assert.equal(r.d.overlay.id,OV);assert.deepEqual(r.d.overlay.state,state);
+    assert.deepEqual(r.d.overlays.map(o=>[o.id,o.antal]),[[OV,3]]);
+    assert.deepEqual(r.d.widgetar,[{id:'w1',typ:'templateTopLike',namn:'Flest hjärtan',dold:false},{id:'w2',typ:'templateLastX',namn:null,dold:true},{id:'w3',typ:'templateCustomText',namn:null,dold:false}]);
+    assert.equal(Number((await pool.query("SELECT count(*) n FROM audit_log WHERE action='layout_visad_av_admin' AND target_id=$1 AND actor_user_id=$2",[WS,ADMIN])).rows[0].n),fore+1);
+    assert.equal((await anrop('GET',`/api/admin/kunder/${WS}/layout?overlay=${ANNAN_OV}`,admin)).status,404);
+    assert.equal((await anrop('GET',`/api/admin/kunder/${WS}/layout?overlay=inte-ett-id`,admin)).status,400);
+    assert.equal((await anrop('POST',`/api/admin/kunder/${WS}/layout`,admin,{})).status,405);
+    assert.equal((await anrop('GET','/api/admin/kunder/beef0000-0000-4000-8000-0000000000ff/layout',admin)).status,404);
+    // Ingenting ändrades av att admin tittade.
+    const efter=(await pool.query('SELECT state,version FROM overlays WHERE id=$1',[OV])).rows[0];
+    assert.deepEqual(efter.state,state);
+  }finally{await pool.query('DELETE FROM workspaces WHERE id=$1',[ANNAN])}
+});

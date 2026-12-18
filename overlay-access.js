@@ -1,6 +1,15 @@
 (function(root){
   'use strict';
   const params=new URLSearchParams(location.search),access=params.get('access');
+  /* VISA LAYOUT I DRIFTCENTRALEN (operations.js, server/kundhjalp.js layout()). En plattformsadmin
+     tittar pa en kunds layout: samma ritning som kundens OBS, men layouten hamtas med adminens egen
+     inloggning i stallet for en OBS-nyckel. Bara i overlaylaget och bara utan nyckel. Ingen
+     handelsestrom oppnas, sa varken kundens eller adminens livehandelser hamnar har, och apply()
+     projicerar i minnet precis som en OBS-lank: ingenting skrivs, varken hos kunden eller i adminens
+     egen webblasare. */
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const kundvy=!access&&params.get('overlay')==='1'&&UUID.test(params.get('kundvy')||'')?params.get('kundvy'):null;
+  const kundlayout=UUID.test(params.get('kundlayout')||'')?params.get('kundlayout'):null;
   let viewerStartad=false;
   function api(path,options){return root.VyraAuth.api(path,options)}
   /* EN SPARRAD LANK FAR INTE LIGGA KVAR I KOPIERINGSFALTET (F10, 2026-10-18). Ratan lank lever i
@@ -55,7 +64,8 @@
      och filen bar redan en kommentar om att malruntimen LANAR strommen just for att undvika det.
      Flaggan satts FORE anropet: startViewer ar async, sa tva synkrona anrop hinner annars bada
      forbi en kontroll som laser ett varde som satts efter. */
-  function mount(){if(access){if(viewerStartad)return;viewerStartad=true;return startViewer()}if(document.querySelector('.oa-open'))return;const button=document.createElement('button');button.className='oa-open';button.hidden=true;button.onclick=openManager;document.body.append(button);stamAvVidStart(0)}
+  async function startKundvy(){document.documentElement.dataset.kundvy='1';try{const fraga=kundlayout?`?overlay=${encodeURIComponent(kundlayout)}`:'';const svar=await fetch(`/api/admin/kunder/${encodeURIComponent(kundvy)}/layout${fraga}`,{cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer'});const data=await svar.json().catch(()=>({}));if(!svar.ok)throw Error(data.error||'Layouten kunde inte hämtas');if(!data.overlay)throw Error('Kunden har ingen sparad layout');await apply(data.overlay.state);document.documentElement.dataset.kundvy='klar'}catch(error){document.documentElement.dataset.kundvy='fel';const ruta=document.createElement('div');ruta.style.cssText='font:500 15px system-ui;color:#fff;background:#170b20;padding:18px;border:1px solid #8d3cff;border-radius:12px';ruta.textContent=error.message;document.body.replaceChildren(ruta)}}
+  function mount(){if(kundvy){if(viewerStartad)return;viewerStartad=true;return startKundvy()}if(access){if(viewerStartad)return;viewerStartad=true;return startViewer()}if(document.querySelector('.oa-open'))return;const button=document.createElement('button');button.className='oa-open';button.hidden=true;button.onclick=openManager;document.body.append(button);stamAvVidStart(0)}
   /* Den fordrojda monteringen ar BORTTAGEN. Den kom in i forsta commiten utan motivering, och
      matningen visar att den inte behovs i nagot lage:
        Studio-laget      knappen finns anda, och overlever alla vybyten (uppmatt 1 st genom fyra byten)
