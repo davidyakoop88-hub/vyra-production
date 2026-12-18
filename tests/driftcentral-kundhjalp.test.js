@@ -106,3 +106,30 @@ test('med supportåtkomst visas och döljs widgetar, med layoutens version, och 
   assert.equal($('.kund-andrafel').textContent,'<b>Layouten har ändrats</b>');assert.equal($('.kund-andrafel b'),null);
   assert.equal(w.document.querySelector('li[data-id="1"] [data-atgard="dolj"]').disabled,false);w.close();
 });
+
+// LEDIG PLATS: "Flytta in i bilden" lägger inte widgeten ovanpå en annan widget.
+const overlappar=(a,o,m=0)=>Math.min(a.x+a.b+m,o.x+o.b)-Math.max(a.x-m,o.x)>0&&Math.min(a.y+a.h+m,o.y+o.h)-Math.max(a.y-m,o.y)>0;
+test('ledig plats: utan hinder läggs widgeten på närmaste plats inom bilden',()=>{
+  const{w}=sida({});const p=w.VyraLedigPlats({mal:{x:-50,y:800,b:100,h:60},hinder:[],yta:{b:432,h:768}});
+  assert.deepEqual({x:p.x,y:p.y,fri:p.fri},{x:0,y:708,fri:true});w.close();
+});
+test('ledig plats: står en annan widget där väljs närmaste lediga plats',()=>{
+  const{w}=sida({});const yta={b:432,h:768},hinder=[{x:0,y:0,b:200,h:200},{x:180,y:40,b:120,h:120}];
+  const mal={x:150,y:-30,b:100,h:80},p=w.VyraLedigPlats({mal,hinder,yta});
+  const ny={x:p.x,y:p.y,b:mal.b,h:mal.h};assert.equal(p.fri,true);
+  for(const o of hinder)assert.ok(!overlappar(ny,o),`hamnade ovanpå ${JSON.stringify(o)}: ${JSON.stringify(ny)}`);
+  assert.ok(ny.x>=0&&ny.y>=0&&ny.x+ny.b<=yta.b&&ny.y+ny.h<=yta.h,'utanför bilden');
+  // Närmast: ingen ledig plats på rutnätet ligger närmare målet (klämt in i bilden: 150,0).
+  const avst=Math.hypot(p.x-150,p.y-0);
+  for(let y=0;y<=yta.h-mal.h;y+=4)for(let x=0;x<=yta.b-mal.b;x+=4){if(Math.hypot(x-150,y)>=avst)continue;assert.ok(hinder.some(o=>overlappar({x,y,b:mal.b,h:mal.h},o)),`${x},${y} var ledig och närmare`)}
+  w.close();
+});
+test('ledig plats: kant i kant med en annan widget är ledigt',()=>{
+  const{w}=sida({});const p=w.VyraLedigPlats({mal:{x:22,y:800,b:410,h:40},hinder:[{x:60,y:420,b:159,h:308}],yta:{b:432,h:768}});
+  assert.deepEqual({x:p.x,y:p.y,fri:p.fri},{x:22,y:728,fri:true});w.close();
+});
+test('ledig plats: är bilden full väljs platsen som överlappar minst',()=>{
+  const{w}=sida({});const yta={b:432,h:768},hinder=[{x:0,y:0,b:432,h:700},{x:0,y:700,b:380,h:68}];
+  const p=w.VyraLedigPlats({mal:{x:100,y:100,b:100,h:50},hinder,yta});
+  assert.equal(p.fri,false);assert.ok(p.x>=300&&p.y>=690,`valde inte den minst täckta hörnan: ${p.x},${p.y}`);w.close();
+});
