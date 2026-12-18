@@ -110,3 +110,70 @@ prov('visa layout: bara admin, samma form som OBS-länken, dolda widgetar märkt
     assert.deepEqual(efter.state,state);
   }finally{await pool.query('DELETE FROM workspaces WHERE id=$1',[ANNAN])}
 });
+
+prov('supportåtkomst: kunden ger och tar tillbaka, admin rättar bara med tillgång, versionen och loggen följer',async()=>{
+  const ANNAN='beef0000-0000-4000-8000-0000000000e7',ANNAN_OV='beef0000-0000-4000-8000-0000000000e8';
+  const state={widgets:[{id:'w1',type:'templateTopLike',title:'Flest hjärtan',x:10,y:20},{id:'w2',type:'templateLastX',hidden:true,x:30,y:40},{id:'w3',type:'templateCustomText',x:900,y:880}],__vyraCloud:{schema:1,storage:{}}};
+  await pool.query('UPDATE overlays SET state=$1::jsonb,version=7 WHERE id=$2',[JSON.stringify(state),OV]);
+  await pool.query("INSERT INTO workspaces(id,name,owner_user_id) VALUES($1,'annan',$2) ON CONFLICT DO NOTHING",[ANNAN,ADMIN]);
+  await pool.query("INSERT INTO overlays(id,workspace_id,name,state) VALUES($1,$2,'annan','{\"widgets\":[{\"id\":\"w2\"}]}') ON CONFLICT DO NOTHING",[ANNAN_OV,ANNAN]);
+  const andra=(kropp,vem=admin)=>anrop('POST',`/api/admin/kunder/${WS}/layout/andra`,vem,{overlayId:OV,version:7,...kropp});
+  const las=async()=>(await pool.query('SELECT state,version FROM overlays WHERE id=$1',[OV])).rows[0];
+  try{
+    // Utan kundens samtycke: bara titta.
+    let r=await andra({widgetId:'w2',atgard:'visa'});
+    assert.equal(r.status,403);assert.match(r.d.error,/inte gett supporten tillgång/);
+    assert.deepEqual((await las()).state,state);
+    assert.equal((await anrop('GET',`/api/admin/kunder/${WS}/layout`,admin)).d.supportAtkomst,null);
+    // Kunden ser läget; admin är inte medlem och kan inte ge sig själv tillgång.
+    r=await anrop('GET',`/api/workspaces/${WS}/support-access`,vanlig);
+    assert.equal(r.status,200);assert.equal(r.d.aktiv,null);
+    assert.equal((await anrop('POST',`/api/workspaces/${WS}/support-access`,admin,{})).status,403);
+    assert.equal((await anrop('POST',`/api/workspaces/${WS}/support-access`,{},{})).status,401);
+    // Kunden ger tillgång i 24 timmar.
+    r=await anrop('POST',`/api/workspaces/${WS}/support-access`,vanlig,{});
+    assert.equal(r.status,201);
+    const timmar=(new Date(r.d.aktiv.till)-Date.now())/3600000;assert.ok(timmar>23.9&&timmar<=24,'tillgången ska gälla i 24 timmar, var '+timmar);
+    const vy=(await anrop('GET',`/api/admin/kunder/${WS}/layout`,admin)).d;
+    assert.ok(vy.supportAtkomst&&vy.supportAtkomst.till);assert.equal(vy.format,'mobile');
+    // Kunden själv kan inte använda adminrutten.
+    assert.equal((await andra({widgetId:'w2',atgard:'visa'},vanlig)).status,403);
+    // Visa en dold widget: bara den ändras, versionen räknas upp.
+    r=await andra({widgetId:'w2',atgard:'visa'});
+    assert.equal(r.status,200);assert.equal(r.d.version,8);
+    let nu=await las();assert.equal(nu.version,8);
+    assert.deepEqual(nu.state.widgets.map(w=>[w.id,!!w.hidden,w.x,w.y]),[['w1',false,10,20],['w2',false,30,40],['w3',false,900,880]]);
+    // Gammal version skriver ingenting.
+    r=await andra({widgetId:'w1',atgard:'dolj'});
+    assert.equal(r.status,409);assert.equal((await las()).version,8);
+    // Flytta in: längre bort än en designyta (432 × 768) åt något håll nekas, innanför sparas avrundat.
+    assert.equal((await andra({version:8,widgetId:'w3',atgard:'flytta',x:500,y:100})).status,400);
+    assert.equal((await andra({version:8,widgetId:'w3',atgard:'flytta',x:-433,y:100})).status,400);
+    assert.equal((await andra({version:8,widgetId:'w3',atgard:'flytta',x:10,y:'x'})).status,400);
+    r=await andra({version:8,widgetId:'w3',atgard:'flytta',x:200.4,y:700.6});
+    assert.equal(r.status,200);nu=await las();
+    assert.deepEqual([nu.state.widgets[2].x,nu.state.widgets[2].y,nu.version],[200,701,9]);
+    // Okänd widget, okänd åtgärd, annan kunds layout.
+    assert.equal((await andra({version:9,widgetId:'finns-inte',atgard:'visa'})).status,404);
+    assert.equal((await andra({version:9,widgetId:'w1',atgard:'radera'})).status,400);
+    assert.equal((await anrop('POST',`/api/admin/kunder/${WS}/layout/andra`,admin,{overlayId:ANNAN_OV,version:1,widgetId:'w2',atgard:'dolj'})).status,404);
+    assert.equal((await anrop('GET',`/api/admin/kunder/${WS}/layout/andra`,admin)).status,405);
+    // Kunden ser vad supporten gjort, nyast först.
+    r=await anrop('GET',`/api/workspaces/${WS}/support-access`,vanlig);
+    assert.deepEqual(r.d.andringar.map(a=>[a.atgard,a.widget]),[['flytta','Custom Text'],['visa','Last X']]);
+    const logg=(await pool.query("SELECT metadata FROM audit_log WHERE workspace_id=$1 AND action='layout_andrad_av_support' AND actor_user_id=$2 ORDER BY id",[WS,ADMIN])).rows;
+    assert.equal(logg.length,2);assert.deepEqual([logg[1].metadata.fore,logg[1].metadata.efter],[{x:900,y:880,dold:false},{x:200,y:701,dold:false}]);
+    // Kunden tar tillbaka tillgången: admin kan bara titta igen.
+    r=await anrop('DELETE',`/api/workspaces/${WS}/support-access`,vanlig,{});
+    assert.equal(r.status,200);assert.equal(r.d.borttagen,true);
+    assert.equal((await andra({version:9,widgetId:'w1',atgard:'dolj'})).status,403);
+    assert.equal((await las()).version,9);
+    const handelser=(await pool.query("SELECT action FROM audit_log WHERE workspace_id=$1 AND actor_user_id=$2 AND action LIKE 'support_access_%' ORDER BY id",[WS,KUND])).rows.map(x=>x.action);
+    assert.deepEqual(handelser,['support_access_granted','support_access_revoked']);
+    // En utgången tillgång räknas inte.
+    await anrop('POST',`/api/workspaces/${WS}/support-access`,vanlig,{});
+    await pool.query("UPDATE support_access SET expires_at=now()-interval '1 minute' WHERE workspace_id=$1 AND revoked_at IS NULL",[WS]);
+    assert.equal((await andra({version:9,widgetId:'w1',atgard:'dolj'})).status,403);
+    assert.equal((await anrop('GET',`/api/workspaces/${WS}/support-access`,vanlig)).d.aktiv,null);
+  }finally{await pool.query('DELETE FROM workspaces WHERE id=$1',[ANNAN]);await pool.query('DELETE FROM audit_log WHERE workspace_id=$1',[WS]);await pool.query('DELETE FROM support_access WHERE workspace_id=$1',[WS])}
+});
