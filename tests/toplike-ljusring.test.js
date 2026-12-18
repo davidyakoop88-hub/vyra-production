@@ -118,6 +118,8 @@ test('ett listbyte spelar ingen omkörning och ingen NY ETTA-banderoll', () => {
   assert.equal(el.querySelector('.tl-pil'), null);
   satt('coins', ['Bo', 'Cia', 'Anna']);
   assert.match(el.querySelector('.tl-banderoll').textContent, /NY ETTA!\s*Bo/, 'inom samma lista syns omkörningen som förut');
+  satt('points', ['Cia', 'Bo', 'Anna']);
+  assert.equal(el.querySelector('.tl-banderoll'), null, 'förra listans banderoll följer inte med till nästa lista');
 });
 
 // 2026-11-19, uppmätt med riktig TikTok-trafik: ett namn som måste krympas fick synken att gå varje

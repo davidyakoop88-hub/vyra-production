@@ -177,7 +177,8 @@
       }
       tl.querySelectorAll('.tl-antal').forEach(a => {
         if (a.dataset.egenIkon === undefined) a.dataset.egenIkon = a.getAttribute('data-ikon') || '';
-        const ikon = lista.ikon === null ? a.dataset.egenIkon : lista.ikon;
+        // "Ingen" ikon i panelen gäller alla listor; annars hjärtlistan panelens ikon, de andra listans tecken.
+        const ikon = lista.ikon === null || a.dataset.egenIkon === '' ? a.dataset.egenIkon : lista.ikon;
         if (a.getAttribute('data-ikon') !== ikon) a.setAttribute('data-ikon', ikon);
         const utan = a.textContent.replace(/^[♥●◆]\s*/, '');
         if (utan !== a.textContent) a.textContent = utan;
@@ -189,6 +190,7 @@
     // Ett listbyte är ingen omkörning: hjärtlistans etta som inte leder mynten är ingen "NY ETTA!".
     const bytteLista = (rot.__tlnLista || '') !== (rot.dataset.cycleMode || '');
     rot.__tlnLista = rot.dataset.cycleMode || '';
+    if (bytteLista) tl.querySelectorAll('.tl-banderoll').forEach(b => b.remove());   // förra listans etta
     if (bytteLista || !animera || !forra || forra.join('\n') === ordning.join('\n')) return;
     ordning.forEach((namn, i) => {
       if (!namn) return;
