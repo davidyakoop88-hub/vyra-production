@@ -619,11 +619,22 @@
   // knows what this source has already handled — so a reload re-counted the whole rolling buffer
   // into the localStorage day buckets. It goes through ingest() now like every other source of
   // events; the vyra-live-event listener below then receives whatever survives the gate.
+  //
+  // VÄNTA IN ingest (2026-12-14). Svarade hämtningen innan live-client.js hunnit sätta
+  // VyraLive.ingest föll varje händelse till record() FÖRBI spärren — och live-client levererade
+  // sedan samma händelser en gång till. UPPMÄTT: en like om 9 visade 18 i en OBS-källa som
+  // öppnades efter den, och Period "Idag" växte 9 → 18 → 27 för varje omladdning av OBS-källan.
+  // record() direkt bara när ingen live-client dyker upp alls (då kommer inget dubbelt).
+  const vantaPaIngest = (gor, kvar = 100) => {
+    if (typeof window.VyraLive?.ingest === 'function') return gor(window.VyraLive.ingest);
+    if (kvar <= 0) return gor(null);
+    setTimeout(() => vantaPaIngest(gor, kvar - 1), 100);
+  };
   fetch('/api/events?after=0').then(r => r.json()).then(d => {
-    (d.events || []).forEach(event => {
-      if (typeof window.VyraLive?.ingest === 'function') window.VyraLive.ingest(event);
+    vantaPaIngest(ingest => (d.events || []).forEach(event => {
+      if (ingest) ingest(event);
       else record(event);
-    });
+    }));
   }).catch(() => {});
   addEventListener('vyra-live-event', e => record(e.detail || {}));
   // vyra-stor-avatar.js: profilsidans 1080 px-bild ersätter 72 px-eventbilden i registret, så nästa
