@@ -163,7 +163,7 @@ test('fabriken: varje läge har en egen katalognyckel, och pall behåller den ur
   const h = rigg();
   const skapa = k => h.window.VyraWidgets.create(k);
   assert.equal(skapa('catalog:toplike:ljusring').tlnLage, 'pall');
-  for (const l of ['liggande', 'staende', 'vanster', 'hoger']) {
+  for (const l of ['vanster', 'hoger']) {
     const w = skapa('catalog:toplike:ljusring:' + l);
     assert.equal(w.tlnLage, l);
     assert.equal(w.skin, 'ljusring');
@@ -172,6 +172,26 @@ test('fabriken: varje läge har en egen katalognyckel, och pall behåller den ur
   assert.equal(skapa('catalog:toplike:ljusring:pall').tlnLage, 'pall');
   assert.throws(() => skapa('catalog:toplike:ljusring:snett'), /okänt led/);
   assert.throws(() => skapa('catalog:toplike:voltage:liggande'), /okänt led/, 'bara Neonramar tar ett andra led');
+});
+
+// LIGGANDE OCH STÅENDE ÄR BORTTAGNA (David 2026-12-19: "ta bort de från vyra"). De gamla nycklarna ger en
+// Neonramar på pall, inte ett fel, och en sparad widget i ett av lägena ritas som pall.
+test('Liggande och Stående finns inte längre: gamla nycklar och sparade widgetar blir pall', () => {
+  const h = rigg();
+  const T = h.window.VyraTopLikeLjusringTabeller;
+  assert.equal(JSON.stringify(Object.keys(T.LAGEN)), JSON.stringify(['pall', 'vanster', 'hoger']));
+  for (const l of ['liggande', 'staende']) {
+    const w = h.window.VyraWidgets.create('catalog:toplike:ljusring:' + l);
+    assert.equal(w.tlnLage, 'pall', l);
+    assert.equal(w.x, 40, l);
+    assert.equal(w.width, 350, l);
+    const tl = nod(W({ tlnLage: l })).querySelector(':scope > .tl');
+    assert.ok(tl.classList.contains('lage-pall') && !tl.classList.contains('lage-' + l), l + ' ska ritas som pall');
+  }
+  // Panelens "Läge" byggs ur samma tabell, så valen där är bara de tre.
+  assert.match(fs.readFileSync(path.join(ROT, 'toplike-ljusring-panel.js'), 'utf8'), /falt: 'tlnLage', etikett: 'Läge', alternativ: alt\(LAGEN\)/);
+  const css = fs.readFileSync(path.join(ROT, 'toplike-ljusring.css'), 'utf8');
+  assert.doesNotMatch(css, /lage-(liggande|staende)/, 'stilen för de borttagna lägena ska vara borta');
 });
 
 test('fabrikens lägen är panelens lägen', () => {
@@ -184,10 +204,9 @@ test('fabrikens lägen är panelens lägen', () => {
 
 test('katalogen: ett kort per läge utom Liggande och Stående, och miniatyren centreras i sin ruta', () => {
   const js = fs.readFileSync(path.join(ROT, 'toplike-ljusring.js'), 'utf8');
-  // David 2026-12-19: "ta bort den stående och liggande". Korten är borta, lägena finns kvar i panelen.
+  // David 2026-12-19: "ta bort den stående och liggande" — korten är borta, och lägena med dem.
   assert.match(js, /KORT_LAGEN\.map\(/);
   assert.match(js, /const KORT_LAGEN = Object\.freeze\(\['pall', 'vanster', 'hoger'\]\);/);
-  assert.match(fs.readFileSync(path.join(ROT, 'toplike-ljusring-panel.js'), 'utf8'), /liggande: 'Liggande', staende: 'Stående'/);
   assert.match(js, /const nyckelFor = l => 'catalog:toplike:' \+ SKIN \+ \(l === 'pall' \? '' : ':' \+ l\);/);
   assert.doesNotMatch(js, /21 ramar, 5 lägen/, 'det gamla samlingskortet ska vara borta');
   // Roten är absolut placerad; utan centreringen ritas designen förskjuten och klippt i kortet.
@@ -204,7 +223,7 @@ test('fabriken: vänster sida står vid vänsterkanten och höger sida slutar in
   assert.equal(hoger.x, 164);
   assert.equal(hoger.width, 248, 'sidorna är 248 px breda, inte pallens 350');
   assert.ok(hoger.x + hoger.width <= 432 - 20, 'höger sida slutar 20 px från högerkanten');
-  for (const k of ['catalog:toplike:ljusring', 'catalog:toplike:ljusring:liggande', 'catalog:toplike:ljusring:staende']) assert.equal(skapa(k).x, 40, k);
+  assert.equal(skapa('catalog:toplike:ljusring').x, 40);
 });
 
 // VAL PÅ GALLERIETS SCEN (David 2026-11-11): ramarna och modellerna beskrivs för katalog-scen.js.
@@ -212,7 +231,7 @@ test('scenens val: 21 ramar eller 12 fyrkantiga modeller, och bara kända värde
   const h = rigg();
   const kalla = (h.window.VyraKatalogScenVal || []).find(k => k.id === 'neonramar');
   assert.ok(kalla, 'Neonramar ska beskriva sina val för galleriets scen');
-  const w = h.window.VyraWidgets.create('catalog:toplike:ljusring:liggande');
+  const w = h.window.VyraWidgets.create('catalog:toplike:ljusring:vanster');
   assert.equal(kalla.passar(w), true);
   assert.equal(kalla.passar(h.window.VyraWidgets.create('catalog:toplike:voltage')), false);
   const rund = kalla.grupper(w);

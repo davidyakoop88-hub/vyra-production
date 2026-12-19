@@ -76,7 +76,7 @@
   // katalogen med sina nycklar; i Lista syns alla som förut.
   //
   // Kort i samma grupp med OLIKA undertext är egna designer, inte varianter — Neonramarnas fem lägen
-  // ("Neonramar · Pall", "Neonramar · Liggande" …) har var sitt kort även här.
+  // ("Neonramar · Pall", "Neonramar · Vänster sida" …) har var sitt kort även här.
   const kortNamn = k => (k.querySelector(':scope > span:not(.btn) b, :scope > b')?.textContent || '').trim();
   const kortUnder = k => (k.querySelector(':scope > span:not(.btn) small')?.textContent || '').trim();
   function designerI(kort) {

@@ -32,11 +32,11 @@
       text-shadow: 0 0 4px #000, 0 0 10px rgba(0, 0, 0, .8), 0 2px 5px #000; zoom: var(--tl-zoom, 1); }
     .tln .p1 .tl-placering { font-size: 54px; }
     /* Luft mellan placeringssiffran (som sticker ner under ramen) och namnet. */
-    /* Siffran bredvid fotot i alla lägen (David 2026-11-10: "lägga den foto på sidan"). Stående: mitt för fotot.
-       Pall och liggande: vid ramens vänstra nederkant, så att den inte går in i grannramen. */
-    .tln .lage-staende .tl-placering { bottom: auto; top: 50%; left: -1.05em; translate: 0 -50%; }
-    .tln .lage-pall .tl-placering, .tln .lage-liggande .tl-placering { bottom: 4%; left: 6%; translate: -50% 0; }
-    .tln .lage-pall .tl-text, .tln .lage-liggande .tl-text, .tln .lage-staende .tl-text { padding-top: 0; }
+    /* Siffran bredvid fotot i alla lägen (David 2026-11-10: "lägga den foto på sidan").
+       Pall: vid ramens vänstra nederkant, så att den inte går in i grannramen.
+       Lägena Liggande och Stående är borttagna ur VYRA (David 2026-12-19); en sparad widget i dem ritas som pall. */
+    .tln .lage-pall .tl-placering { bottom: 4%; left: 6%; translate: -50% 0; }
+    .tln .lage-pall .tl-text { padding-top: 0; }
     /* Sidolistorna: siffran står bredvid ramen, inte under (David 2026-11-10: "lägg de siffror på sidan inte under foto
        så det inte blir så mycket mellanrum"). Vänster sida: till vänster om ramen. Höger sida: till höger. */
     .tln .lage-vanster .tl-plats { padding-left: 1.1em; } .tln .lage-hoger .tl-plats { padding-right: 1.1em; }
@@ -57,12 +57,6 @@
     .tln .lage-pall.antal-5 .tl-lista { gap: 8px; } .tln .lage-pall.antal-5 .p1 { --s: 280px; }
     .tln .lage-pall.antal-5 .p2, .tln .lage-pall.antal-5 .p3 { --s: 210px; } .tln .lage-pall.antal-5 .p4, .tln .lage-pall.antal-5 .p5 { --s: 160px; }
     .tln .lage-pall.antal-5 .tl-namn { font-size: 26px; } .tln .lage-pall.antal-5 .tl-antal { font-size: 28px; }
-    /* liggande */
-    .tln .lage-liggande .tl-lista { align-items: flex-start; gap: 14px; } .tln .lage-liggande .tl-plats { --s: 200px; }
-    .tln .lage-liggande.antal-3 .tl-plats { --s: 280px; } .tln .lage-liggande .tl-namn { font-size: 28px; } .tln .lage-liggande .tl-antal { font-size: 30px; }
-    /* stående */
-    .tln .lage-staende .tl-lista { flex-direction: column; align-items: center; gap: 22px; } .tln .lage-staende .tl-plats { --s: 210px; }
-    .tln .lage-staende.antal-5 .tl-plats { --s: 170px; } .tln .lage-staende .tl-namn { margin-top: 10px; }
     /* vänster och höger sida */
     .tln .lage-vanster .tl-lista, .tln .lage-hoger .tl-lista { flex-direction: column; align-items: stretch; gap: 16px; }
     .tln .lage-vanster .tl-plats, .tln .lage-hoger .tl-plats { --s: 190px; width: 620px; display: flex; align-items: center; gap: 26px; }
@@ -80,14 +74,14 @@
        och en mörk platta bakom namn och antal, så att texten syns mot alla bakgrunder. */
     .tln .tl-namn { font-size: 40px !important; -webkit-text-stroke-width: 4px; }
     .tln .lage-pall .p1 .tl-namn, .tln .lage-vanster .p1 .tl-namn, .tln .lage-hoger .p1 .tl-namn { font-size: 50px !important; }
-    .tln .lage-pall.antal-5 .tl-namn, .tln .lage-liggande.antal-5 .tl-namn { font-size: 30px !important; }
+    .tln .lage-pall.antal-5 .tl-namn { font-size: 30px !important; }
     .tln .tl.platta .tl-text { display: inline-block; max-width: 100%; margin-top: 12px; padding: 8px 18px 10px; border-radius: 16px;
       background: rgba(8, 4, 16, .78); border: 2px solid color-mix(in srgb, var(--tl-farg) 70%, transparent);
       box-shadow: 0 0 18px color-mix(in srgb, var(--tl-farg) 45%, transparent), inset 0 0 12px rgba(0, 0, 0, .6); }
     .tln .tl.platta .tl-namn { margin-top: 0; }
     /* Textrutan får vara lite bredare än ramen (utom i trånga topp 5-pallen); längre namn krymps i rita(). */
-    .tln .lage-pall .tl-text, .tln .lage-liggande .tl-text, .tln .lage-staende .tl-text { max-width: calc(var(--s) + 40px) !important; margin-left: -20px; margin-right: -20px; }
-    .tln .lage-pall.antal-5 .tl-text, .tln .lage-liggande.antal-5 .tl-text { max-width: calc(var(--s) + 6px) !important; margin-left: -3px; margin-right: -3px; }
+    .tln .lage-pall .tl-text { max-width: calc(var(--s) + 40px) !important; margin-left: -20px; margin-right: -20px; }
+    .tln .lage-pall.antal-5 .tl-text { max-width: calc(var(--s) + 6px) !important; margin-left: -3px; margin-right: -3px; }
     .tln .tl.platta.lage-vanster .tl-text, .tln .tl.platta.lage-hoger .tl-text { margin-top: 0; }
     /* NAMNSTILAR (David 2026-11-10: "hitta lösningar till mig") — sex sätt att få namnet tydligt utan ruta. */
     .tln .namnstil-moln .tl-text { background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(0,0,0,.85), rgba(0,0,0,.55) 55%, transparent 80%); padding: 10px 26px; }

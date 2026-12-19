@@ -34,7 +34,10 @@
     duo: { namn: 'Duo', kod: true, band: [0.80, 0.845], farg: '#2fc8ff' }
   });
 
-  const LAGEN = { pall: 'Pall', liggande: 'Liggande', staende: 'Stående', vanster: 'Vänster sida', hoger: 'Höger sida' };
+  // Liggande och Stående är borttagna ur VYRA (David 2026-12-19: "ta bort de från vyra"). En sparad widget
+  // som står i något av dem ritas som pall: toplike-ljusring.js val() faller tillbaka på STANDARD när värdet
+  // inte finns här. Widgeten muteras inte.
+  const LAGEN = { pall: 'Pall', vanster: 'Vänster sida', hoger: 'Höger sida' };
   const FYRMODELLER = { neon: 'Neon', horn: 'Hörn', diamant: 'Diamant', teknik: 'Teknik', regnbage: 'Regnbåge', glas: 'Glas',
     metall: 'Metall', cyber: 'Cyber', pixel: 'Pixel', elektrisk: 'Elektrisk', polaroid: 'Polaroid', kristall: 'Kristall' };
   const NAMNSTILAR = { skugga: 'Skugga', moln: 'Moln', band: 'Band', kontur: 'Kontur i färg', guld: 'Guld', versaler: 'Versaler', '3d': '3D' };

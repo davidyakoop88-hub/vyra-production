@@ -261,8 +261,8 @@ function scaleThumbnailToFit(thumb) {
   const widget = inner && inner.firstElementChild;
   if (!widget) return;
   const w = widget.offsetWidth || 300, h = widget.offsetHeight || 150;
-  // Luften runt motivet ar 16 px om kortet inte sager annat (data-owg-luft). Neonramar i staende lage ar
-  // 1:3 i en liggande ruta: med 16 px luft tackte den 21 % av bildytan, med 8 px ryms hela och tacker 23 %.
+  // Luften runt motivet ar 16 px om kortet inte sager annat (data-owg-luft). Ett hogt motiv i en
+  // liggande ruta (forr Neonramar i staende lage, 1:3) ryms helt med 8 px luft i stallet for 16.
   const luft = Number(thumb.dataset.owgLuft) || 16;
   const scale = Math.min((thumb.clientWidth - luft) / w, (thumb.clientHeight - luft) / h, 1);
   inner.style.transform = `translate(-50%,-50%) scale(${scale})`;
