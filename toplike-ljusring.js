@@ -42,6 +42,10 @@
   const tal = (w, k, min, max) => { const v = Number(falt(w, k)); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : STANDARD[k]; };
   const farg = (w, k) => /^#[0-9a-f]{3,8}$/i.test(String(falt(w, k))) ? falt(w, k) : '';
   const antal = w => Math.max(1, Math.min(5, Math.round(Number(w && w.likeCount) || 3)));
+  // Listorna i Växla mellan listor (media.js updateRankingCycles): rubrik och ikon efter antalet.
+  // Hjärtan behåller panelens egen ikon (null).
+  const LISTOR = Object.freeze({ likes: { rubrik: 'FLEST HJÄRTAN', ikon: null }, coins: { rubrik: 'FLEST MYNT', ikon: '●' },
+    points: { rubrik: 'FLEST POÄNG', ikon: '◆' } });
 
   // Google-typsnitten laddas först när de väljs (studion laddar redan Inter/Manrope därifrån).
   const laddade = new Set();
@@ -160,10 +164,34 @@
       if (f && img && img.getAttribute('src') && f.getAttribute('src') !== img.getAttribute('src')) f.setAttribute('src', img.getAttribute('src'));
       ordning.push(dold ? '' : namn);
     });
+    // VÄXLA MELLAN LISTOR: media.js visaRankingSteg() skriver listans tal med listans tecken först
+    // ("● 82 400") och sätter rotens data-cycle-mode. Här byts rubriken och ikonen efter antalet i
+    // stället, och tecknet tas bort ur talet (annars "● 82 400 ❤" under rubriken FLEST HJÄRTAN).
+    const lista = LISTOR[rot.dataset.cycleMode];
+    if (lista) {
+      const r = tl.querySelector('.tl-rubrik');
+      if (r && r.dataset.lista !== rot.dataset.cycleMode) {
+        const ord = lista.rubrik.split(' '), sista = ord.pop();
+        r.innerHTML = `${ord.length ? esc(ord.join(' ')) + ' ' : ''}<span>${esc(sista)}</span>`;
+        r.dataset.lista = rot.dataset.cycleMode;
+      }
+      tl.querySelectorAll('.tl-antal').forEach(a => {
+        if (a.dataset.egenIkon === undefined) a.dataset.egenIkon = a.getAttribute('data-ikon') || '';
+        // "Ingen" ikon i panelen gäller alla listor; annars hjärtlistan panelens ikon, de andra listans tecken.
+        const ikon = lista.ikon === null || a.dataset.egenIkon === '' ? a.dataset.egenIkon : lista.ikon;
+        if (a.getAttribute('data-ikon') !== ikon) a.setAttribute('data-ikon', ikon);
+        const utan = a.textContent.replace(/^[♥●◆]\s*/, '');
+        if (utan !== a.textContent) a.textContent = utan;
+      });
+    }
     passaNamn(tl);
     const forra = rot.__tlnOrdning;
     rot.__tlnOrdning = ordning;
-    if (!animera || !forra || forra.join('\n') === ordning.join('\n')) return;
+    // Ett listbyte är ingen omkörning: hjärtlistans etta som inte leder mynten är ingen "NY ETTA!".
+    const bytteLista = (rot.__tlnLista || '') !== (rot.dataset.cycleMode || '');
+    rot.__tlnLista = rot.dataset.cycleMode || '';
+    if (bytteLista) tl.querySelectorAll('.tl-banderoll').forEach(b => b.remove());   // förra listans etta
+    if (bytteLista || !animera || !forra || forra.join('\n') === ordning.join('\n')) return;
     ordning.forEach((namn, i) => {
       if (!namn) return;
       const p = platser[i], j = forra.indexOf(namn);

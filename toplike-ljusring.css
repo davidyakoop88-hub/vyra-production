@@ -264,3 +264,17 @@
     .tln .tl-enkel-golv.enkel-duo { background: radial-gradient(ellipse, #2fc8ff, transparent 70%); filter: blur(5px); }
     .tln .tl-ring .tl-enkel { animation: none; } .tln .levande-snurra .tl-vrid > .tl-enkel { animation: tln-runt 14s linear infinite; }
     .tln .tl-enkel-tumme { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+
+/* Växla mellan listor (media.js updateRankingCycles sätter .tl-byt/.tl-in och data-tl-byter på roten): samma ton
+   ut och in som toplike-studio.css ger de andra topplistorna, här på det synliga lagret. Pallen från mitten och
+   utåt. Bara under ett listbyte ([data-tl-byter]): media.js tlEntre sätter .tl-in även vid första ritningen, och
+   där har Neonramar sin egen Inträdeseffekt. */
+.widget.tln[data-tl-byter].tl-byt .tl-rubrik, .widget.tln[data-tl-byter].tl-byt .tl-plats { animation: tl-ton-ut .35s ease-out both; animation-delay: var(--tl-steg, 0s); }
+.widget.tln[data-tl-byter].tl-in .tl-rubrik, .widget.tln[data-tl-byter].tl-in .tl-plats { animation: tl-ton-in .4s ease-out both; animation-delay: var(--tl-steg, 0s); }
+/* Myntens och poängens tecken är små bredvid hjärtat: lite större, på samma linje. */
+.tln .tl-antal[data-ikon="●"]::after, .tln .tl-antal[data-ikon="◆"]::after { font-size: 1.25em; line-height: 0; vertical-align: -.05em; }
+.tln .tl-plats.p2 { --tl-steg: .08s; } .tln .tl-plats.p3 { --tl-steg: .16s; } .tln .tl-plats.p4 { --tl-steg: .24s; } .tln .tl-plats.p5 { --tl-steg: .32s; }
+.tln .lage-pall .tl-plats.p2, .tln .lage-pall .tl-plats.p3 { --tl-steg: .15s; }
+@media (prefers-reduced-motion: reduce) {
+  .widget.tln[data-tl-byter] .tl-rubrik, .widget.tln[data-tl-byter] .tl-plats { animation: none !important; }
+}
