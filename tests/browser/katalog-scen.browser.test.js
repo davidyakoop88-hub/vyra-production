@@ -225,8 +225,10 @@ test('Top Like, Top Coins och Top Points är en design med en växel', { skip, t
     assert.equal(start.namn, 'Spänning', 'en design med varianter heter som designen');
     assert.ok(start.synliga.every(k => !/templateTop(Coins|Points)/.test(k)), 'från start visar remsan Top Like-varianten');
     assert.match(start.raknare, new RegExp('av ' + start.synliga.length + '$'), 'räknaren räknar designer, inte kort');
-    // Neonramarnas lägen har olika undertext och är egna designer, inte varianter.
-    assert.equal(start.synliga.filter(k => /^catalog:toplike:ljusring/.test(k)).length, 5);
+    // Neonramarnas lägen har olika undertext och är egna designer, inte varianter. Tre kort sedan
+    // 2026-12-19: Pall, Vänster sida och Höger sida (Liggande och Stående togs bort ur katalogen).
+    assert.deepEqual(start.synliga.filter(k => /^catalog:toplike:ljusring/.test(k)).sort(),
+      ['catalog:toplike:ljusring', 'catalog:toplike:ljusring:hoger', 'catalog:toplike:ljusring:vanster']);
 
     await page.locator('.kat-scen-varianter button', { hasText: 'Flest mynt' }).click();
     await page.waitForFunction(() => window.VyraKatalogScen.vald().kort === 'catalog:ranking:templateTopCoins:voltage', null, { timeout: 5000 });
@@ -341,10 +343,10 @@ test('Neonramar: ramen väljs på scenen och följer med till layouten och teste
     assert.equal((await las()).synlig, false, 'Voltage har inga val och ska inte visa raden');
 
     await page.evaluate(() => {
-      const kort = document.querySelector('.widget-catalog [data-tln-skapa="liggande"]');
+      const kort = document.querySelector('.widget-catalog [data-tln-skapa="vanster"]');
       kort.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
-    await page.locator('.widget-catalog [data-tln-skapa="liggande"]').click();
+    await page.locator('.widget-catalog [data-tln-skapa="vanster"]').click();
     // 15 s, inte 5: på en belastad CI-löpare tog valraden och scenens tumnagel över 5 s att rita
     // (2026-12-03 och igen 2026-12-04, #884). Lokalt tar båda under en sekund.
     await page.waitForFunction(() => !document.querySelector('.kat-scen-val').hidden, null, { timeout: 15000 });
@@ -362,7 +364,7 @@ test('Neonramar: ramen väljs på scenen och följer med till layouten och teste
     await page.waitForFunction(() => /Guld · 8 av 21/.test(document.querySelector('.kat-scen-valnamn')?.textContent || ''), null, { timeout: 5000 });
     await page.waitForFunction(() => { const t = document.querySelector('.kat-scen-kort .owg-thumb'); return /ram-8-ring/.test((t && (t.shadowRoot || t).querySelector('.tl-ram-ring')?.getAttribute('src')) || ''); }, null, { timeout: 5000 });
     assert.equal(await page.evaluate(() => state.widgets.length), fore, 'att välja en ram får inte lägga till något');
-    assert.deepEqual(await page.evaluate(() => window.VyraKatalogScen.val('catalog:toplike:ljusring:liggande')), { tlnRam: 'guld' });
+    assert.deepEqual(await page.evaluate(() => window.VyraKatalogScen.val('catalog:toplike:ljusring:vanster')), { tlnRam: 'guld' });
 
     // ▶ Testa widget spelar med den valda ramen.
     await page.click('.kat-scen [data-kat-gor="testa"]');
@@ -382,8 +384,8 @@ test('Neonramar: ramen väljs på scenen och följer med till layouten och teste
     await page.click('.kat-scen [data-kat-gor="lagg"]');
     await page.waitForFunction(() => !!selected, null, { timeout: 5000 });
     const lagd = await page.evaluate(() => { const w = liveWidget(selected); return { skin: w.skin, lage: w.tlnLage, ram: w.tlnRam, form: w.tlnForm, fyr: w.tlnFyr }; });
-    assert.deepEqual(lagd, { skin: 'ljusring', lage: 'liggande', ram: 'guld', form: 'fyrkant', fyr: 'diamant' });
-    assert.equal(await page.evaluate(() => '__katScenVal' in document.querySelector('.widget-catalog [data-tln-skapa="liggande"]')), false);
+    assert.deepEqual(lagd, { skin: 'ljusring', lage: 'vanster', ram: 'guld', form: 'fyrkant', fyr: 'diamant' });
+    assert.equal(await page.evaluate(() => '__katScenVal' in document.querySelector('.widget-catalog [data-tln-skapa="vanster"]')), false);
 
     // Ett kodklick på kortet (utan scenens val) ger standardramen, som förut.
     await page.evaluate(() => { selected = null; document.querySelector('.widget-catalog [data-tln-skapa="pall"]').click(); });

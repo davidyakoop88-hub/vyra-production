@@ -182,9 +182,12 @@ test('fabrikens lägen är panelens lägen', () => {
   assert.deepEqual(iFabrik, iPanel);
 });
 
-test('katalogen: ett kort per läge, och miniatyren centreras i sin ruta', () => {
+test('katalogen: ett kort per läge utom Liggande och Stående, och miniatyren centreras i sin ruta', () => {
   const js = fs.readFileSync(path.join(ROT, 'toplike-ljusring.js'), 'utf8');
-  assert.match(js, /Object\.keys\(LAGEN\)\.map\(/);
+  // David 2026-12-19: "ta bort den stående och liggande". Korten är borta, lägena finns kvar i panelen.
+  assert.match(js, /KORT_LAGEN\.map\(/);
+  assert.match(js, /const KORT_LAGEN = Object\.freeze\(\['pall', 'vanster', 'hoger'\]\);/);
+  assert.match(fs.readFileSync(path.join(ROT, 'toplike-ljusring-panel.js'), 'utf8'), /liggande: 'Liggande', staende: 'Stående'/);
   assert.match(js, /const nyckelFor = l => 'catalog:toplike:' \+ SKIN \+ \(l === 'pall' \? '' : ':' \+ l\);/);
   assert.doesNotMatch(js, /21 ramar, 5 lägen/, 'det gamla samlingskortet ska vara borta');
   // Roten är absolut placerad; utan centreringen ritas designen förskjuten och klippt i kortet.
