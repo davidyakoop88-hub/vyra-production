@@ -15,7 +15,7 @@ let harness = null;
 function rigg() {
   if (harness) return harness;
   const h = createDom({ state: { widgets: [], projectName: 'toplike-ljusring' } });
-  for (const f of ['overlay-sanitize.js', 'toplike-design.js', 'topcoins-v2.js', 'toppoints-v2.js', 'toplike-studio.js', 'ranking-sixpack.js', 'toplike-ljusring-panel.js', 'toplike-ljusring.js']) h.load(f);
+  for (const f of ['vyra-panelregister.js', 'overlay-sanitize.js', 'toplike-design.js', 'topcoins-v2.js', 'toppoints-v2.js', 'toplike-studio.js', 'ranking-sixpack.js', 'toplike-ljusring-panel.js', 'toplike-ljusring.js']) h.load(f);
   h.window.dispatchEvent(new h.window.Event('load'));
   harness = h;
   return h;
@@ -80,6 +80,46 @@ test('omkörningen syns: pil på den som klättrar och banderoll när ettan byts
   assert.ok(pil, 'den som klättrade till ettan ska få en pil');
   assert.equal(pil.textContent, '▲ 2');
   assert.match(el.querySelector('.tl-banderoll').textContent, /NY ETTA!\s*Cia/);
+});
+
+// VÄXLA MELLAN LISTOR (David 2026-12-18, "lägg en till alla modeller"). Neonramar saknade valet i panelen,
+// och påtvingad växling bytte bara talen: rubriken stod kvar på FLEST HJÄRTAN och ikonen blev "● 82 400 ❤".
+test('Växla mellan listor: panelen har valet, och rubrik och ikon följer listan', () => {
+  const h = rigg();
+  const post = h.window.VyraPanelregister.hitta({ type: 'templateTopLike', skin: 'ljusring' });
+  const falt = JSON.parse(JSON.stringify(post.kontroller.filter(k => k.sektion === 6).map(k => k.falt).filter(Boolean)));
+  assert.deepEqual([...falt], ['rankingCycle', 'cycleLikes', 'cycleCoins', 'cyclePoints', 'cycleSeconds']);
+  const el = nod(W({ rankingCycle: true }));
+  const rader = el.querySelectorAll('.tln-data .toplike-row');
+  // Som media.js visaRankingSteg(): tecknet först i talet och listan på roten.
+  const steg = (lista, tecken) => { rader.forEach((r, i) => { r.querySelector('em').textContent = tecken + ' ' + (900 - i * 100); }); el.dataset.cycleMode = lista; h.window.VyraTopLikeLjusring.synka(el, true); };
+  steg('coins', '●');
+  const rubrik = el.querySelector('.tl-rubrik'), antal = el.querySelector('.tl-antal');
+  assert.equal(rubrik.textContent, 'FLEST MYNT');
+  assert.equal(rubrik.querySelector('span').textContent, 'MYNT', 'sista ordet bär ramens färg');
+  assert.equal(antal.textContent, '900', 'tecknet ska bort ur talet');
+  assert.equal(antal.getAttribute('data-ikon'), '●');
+  steg('points', '◆');
+  assert.equal(rubrik.textContent, 'FLEST POÄNG');
+  assert.equal(antal.getAttribute('data-ikon'), '◆');
+  steg('likes', '♥');
+  assert.equal(rubrik.textContent, 'FLEST HJÄRTAN');
+  assert.equal(antal.getAttribute('data-ikon'), '❤', 'hjärtlistan behåller panelens egen ikon');
+  assert.equal(antal.textContent, '900');
+});
+
+test('ett listbyte spelar ingen omkörning och ingen NY ETTA-banderoll', () => {
+  const h = rigg(), el = nod(W({ rankingCycle: true }));
+  const rader = el.querySelectorAll('.tln-data .toplike-row');
+  const satt = (lista, namn) => { namn.forEach((n, i) => { rader[i].querySelector('strong').textContent = n; }); el.dataset.cycleMode = lista; h.window.VyraTopLikeLjusring.synka(el, true); };
+  satt('likes', ['Anna', 'Bo', 'Cia']);
+  satt('coins', ['Cia', 'Anna', 'Bo']);
+  assert.equal(el.querySelector('.tl-banderoll'), null, 'myntlistans etta är ingen ny etta i hjärtlistan');
+  assert.equal(el.querySelector('.tl-pil'), null);
+  satt('coins', ['Bo', 'Cia', 'Anna']);
+  assert.match(el.querySelector('.tl-banderoll').textContent, /NY ETTA!\s*Bo/, 'inom samma lista syns omkörningen som förut');
+  satt('points', ['Cia', 'Bo', 'Anna']);
+  assert.equal(el.querySelector('.tl-banderoll'), null, 'förra listans banderoll följer inte med till nästa lista');
 });
 
 // 2026-11-19, uppmätt med riktig TikTok-trafik: ett namn som måste krympas fick synken att gå varje
@@ -271,7 +311,7 @@ test('texten växer med 1/sqrt(skala) under 100 %, högst 1,8 gånger, och inte 
 // märka det på den ritade roten och lägga sitt omslag ytterst igen.
 test('en Neonram-widget som ritas utan omslaget läker kedjan: omslaget läggs ytterst igen', async () => {
   const h = createDom({ state: { widgets: [], projectName: 'toplike-ljusring-lakning' } });
-  for (const f of ['overlay-sanitize.js', 'toplike-design.js', 'topcoins-v2.js', 'toppoints-v2.js', 'toplike-studio.js', 'ranking-sixpack.js', 'toplike-ljusring-panel.js', 'toplike-ljusring.js']) h.load(f);
+  for (const f of ['vyra-panelregister.js', 'overlay-sanitize.js', 'toplike-design.js', 'topcoins-v2.js', 'toppoints-v2.js', 'toplike-studio.js', 'ranking-sixpack.js', 'toplike-ljusring-panel.js', 'toplike-ljusring.js']) h.load(f);
   h.window.dispatchEvent(new h.window.Event('load'));
   h.window.console.warn = () => {};
   const forbi = h.document.createElement('script');
@@ -293,7 +333,7 @@ test('en Neonram-widget som ritas utan omslaget läker kedjan: omslaget läggs y
 // sitter på det), handtaget kvar, och Neonramarnas synliga lager i stället för den vanliga listan.
 test('en ritad Neonram-rot utan sitt synliga lager lagas på plats, med samma element och handtag', async () => {
   const h = createDom({ state: { widgets: [], projectName: 'toplike-ljusring-plats' } });
-  for (const f of ['overlay-sanitize.js', 'toplike-design.js', 'topcoins-v2.js', 'toppoints-v2.js', 'toplike-studio.js', 'ranking-sixpack.js', 'toplike-ljusring-panel.js', 'toplike-ljusring.js']) h.load(f);
+  for (const f of ['vyra-panelregister.js', 'overlay-sanitize.js', 'toplike-design.js', 'topcoins-v2.js', 'toppoints-v2.js', 'toplike-studio.js', 'ranking-sixpack.js', 'toplike-ljusring-panel.js', 'toplike-ljusring.js']) h.load(f);
   h.window.dispatchEvent(new h.window.Event('load'));
   h.window.console.warn = () => {};
   const w = W({ id: 'tln-plats' });
