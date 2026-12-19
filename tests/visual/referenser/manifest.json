@@ -6,7 +6,7 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 271,
+ "antal": 269,
  "senaste": {
   "motiv": "Bertil-paketet bytte scen från strandkaféet till ett gamer-rum med neonljus (ny grundbild och katalogbild)",
   "nycklar": 1,
@@ -976,14 +976,6 @@
   },
   "catalog:toplike:ljusring:hoger": {
    "matt": "263x276",
-   "fyllnad": 100
-  },
-  "catalog:toplike:ljusring:liggande": {
-   "matt": "348x185",
-   "fyllnad": 100
-  },
-  "catalog:toplike:ljusring:staende": {
-   "matt": "263x422",
    "fyllnad": 100
   },
   "catalog:toplike:ljusring:vanster": {

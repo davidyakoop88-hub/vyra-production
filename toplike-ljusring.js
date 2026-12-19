@@ -3,8 +3,8 @@
 
   // TOP LIKE · NEONRAMAR (skin 'ljusring', katalognyckel catalog:toplike:ljusring).
   // Byggd tillsammans med David på lekplatsen 2026-11-10 (G:\widget-lekplats) och flyttad hit "som den är":
-  // hans 18 utklippta neonramar + 3 enkla ramar i kod, 12 fyrkantiga modeller, fem lägen (pall, liggande,
-  // stående, vänster och höger sida), namnstilar, glans, levande ram, lutning/vridning och synliga omkörningar.
+  // hans 18 utklippta neonramar + 3 enkla ramar i kod, 12 fyrkantiga modeller, tre lägen (pall, vänster
+  // och höger sida; liggande och stående togs bort 2026-12-19), namnstilar, glans, levande ram, lutning/vridning och synliga omkörningar.
   //
   // TVÅ LAGER I SAMMA ROT.
   //   .tln-data  dolda, vanliga Top Like-rader (.toplike-row med strong/small/em/img). Det är DEM
@@ -356,6 +356,7 @@
   }));
 
   const nyckelFor = l => 'catalog:toplike:' + SKIN + (l === 'pall' ? '' : ':' + l);
+  const KORT_LAGEN = Object.freeze(['pall', 'vanster', 'hoger']);
   function katalog() {
     const sec = document.querySelector('.widget-catalog section[data-rk6-katalog]');
     // ranking-sixpack.js bygger sektionen i SIN bind, som ligger utanför vår och körs efter den: finns den inte
@@ -367,7 +368,8 @@
     // ETT KORT PER LÄGE (David 2026-11-11). Förut fanns ett enda kort, och de fyra andra lägena syntes
     // först i panelen efter att widgeten lagts till. Pall behåller den ursprungliga nyckeln, så att
     // sparade länkar och referensbilden gäller; övriga lägen bär läget som nyckelns andra led.
-    g.innerHTML = '<h5>Neonramar</h5>' + Object.keys(LAGEN).map(l => '<button type="button" data-tln-skapa="' + l + '" data-catalog-key="' + nyckelFor(l) + '">'
+    // Liggande och Stående är borttagna ur VYRA sedan 2026-12-19 (David: "ta bort de från vyra").
+    g.innerHTML = '<h5>Neonramar</h5>' + KORT_LAGEN.map(l => '<button type="button" data-tln-skapa="' + l + '" data-catalog-key="' + nyckelFor(l) + '">'
       + '<i class="rk6-kort-ikon">❤</i><span><b>Flest hjärtan</b><small>Neonramar · ' + esc(LAGEN[l]) + '</small></span></button>').join('');
     sec.append(g);
     g.querySelectorAll('[data-tln-skapa]').forEach(b => {
@@ -385,7 +387,7 @@
     bind = f;
   }
 
-  window.VyraTopLikeLjusring = Object.freeze({ nyckelFor, tillatnaVal, SKIN, RAMAR, LAGEN, FYRMODELLER, NAMNSTILAR, TYPSNITT, STANDARD, innehall, omslut, synka, antal });
+  window.VyraTopLikeLjusring = Object.freeze({ nyckelFor, KORT_LAGEN, tillatnaVal, SKIN, RAMAR, LAGEN, FYRMODELLER, NAMNSTILAR, TYPSNITT, STANDARD, innehall, omslut, synka, antal });
 
   install();
   installBind();

@@ -556,13 +556,14 @@ REGI['catalog:vyrapaket:fiska'] = {
 //
 // Neonramar (2026-11-10, Davids val): "Texten krymper mindre än ramarna" — texten zoomas med
 // 1/sqrt(skala), så att namnen går att läsa i liten storlek. Vid 50 % blir bredden 0,707 i stället
-// för 0,5. Ett katalogkort per läge sedan 2026-11-11: samma val gäller alla fem.
+// för 0,5. Ett katalogkort per läge sedan 2026-11-11: samma val gäller alla. Liggande och Stående
+// har inget kort sedan 2026-12-19, så de står inte i kartan och inte här.
 //
 // LISTAN BOR HÄR, INTE I PROVEN. storlek-matning tar var sjätte nyckel (index % 6), så vilka nycklar
 // den mäter flyttar sig varje gång katalogen växer. När listan bara fanns i design-vid-storlek gick
 // storlek-matning grön tills #769 och #770 sköt in Neonramars lägen i dess sjättedel — och föll då
 // på main för en ändring som inte rörde Neonramar.
-const LIKFORMIG_MED = Object.freeze(Object.fromEntries(['', ':liggande', ':staende', ':vanster', ':hoger']
+const LIKFORMIG_MED = Object.freeze(Object.fromEntries(['', ':vanster', ':hoger']
   .map(l => ['catalog:toplike:ljusring' + l, Object.freeze({ tlnTextVaxer: false })])));
 
 module.exports = { nycklar, kravNycklar, GOLV, ALERTS, KARTA, UTAN_REFERENS, utanReferens, REGI, LIKFORMIG_MED };

@@ -22,7 +22,10 @@
   // sadan efterhandsratt, sa listorna maste anda halla samma sex nya ID:n som de tva filerna ovan.
   // Neonramarnas lägen (toplike-ljusring-panel.js LAGEN). Står här också, eftersom fabriken ska kunna
   // avvisa en okänd nyckel utan att panelfilen är laddad; tests/toplike-ljusring.test.js håller dem lika.
-  const NEONRAM_LAGEN = new Set(['pall', 'liggande', 'staende', 'vanster', 'hoger']);
+  const NEONRAM_LAGEN = new Set(['pall', 'vanster', 'hoger']);
+  // Liggande och Stående är borttagna (David 2026-12-19). Deras gamla nycklar ger pall i stället för ett fel,
+  // så att en sparad länk eller ett äldre anrop fortfarande skapar en Neonramar.
+  const NEONRAM_PENSION = Object.freeze({ liggande: 'pall', staende: 'pall' });
   // Var sidolägena läggs på den 432 px breda duken. Sidorna är 248 px breda: vänster sida 20 px från
   // vänsterkanten, höger sida 20 px från högerkanten (164 + 248 = 412). Övriga lägen behåller x 40.
   // Bredden står med: designen ritas i sin egen bredd (max-content), och de 350 px som pall har stämmer
@@ -844,8 +847,9 @@
       // NEONRAMAR har ett kort per läge: catalog:toplike:ljusring (pall, den ursprungliga nyckeln) och
       // catalog:toplike:ljusring:<läge>. Inget annat Top Like-tema tar ett andra led.
       if (parts[1] !== undefined) {
-        if (parts[0] !== 'ljusring' || !NEONRAM_LAGEN.has(parts[1])) throw new Error('catalog:toplike:' + parts.join(':') + ' — okänt led "' + parts[1] + '"');
-        return ['toplike.theme', { theme: parts[0], lage: parts[1] }];
+        const lage = parts[0] === 'ljusring' ? (NEONRAM_PENSION[parts[1]] || parts[1]) : null;
+        if (!NEONRAM_LAGEN.has(lage)) throw new Error('catalog:toplike:' + parts.join(':') + ' — okänt led "' + parts[1] + '"');
+        return ['toplike.theme', { theme: parts[0], lage }];
       }
       return ['toplike.theme', { theme: parts[0] }];
     },
