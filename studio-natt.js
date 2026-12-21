@@ -110,7 +110,7 @@
   // så att startens omritningar inte hinner ladda demon flera gånger.
   // tests/browser/hem-telefon-en-laddning.browser.test.js räknar laddningarna och videohämtningarna.
   const FLYTTA = typeof Element !== 'undefined' && typeof Element.prototype.moveBefore === 'function';
-  let parkering = null, skarmObs = null, laddTimer = 0;
+  let parkering = null, skarmObs = null, laddTimer = 0, vilar = false;
   function parkera() {
     if (!parkering || !parkering.isConnected) {
       parkering = document.createElement('div');
@@ -166,7 +166,7 @@
     laddaTelefon(ram);
   }
   function laddaTelefon(ram) {
-    if (ram.dataset.laddad) return;
+    if (ram.dataset.laddad || vilar) return;
     ram.dataset.laddad = '1';
     const skarm = ram.parentElement;
     // Overlayn ritas i samma bredd som startsidans telefon (320 px, skalad upp till skärmen) och
@@ -313,7 +313,7 @@
     laddaNytt(ram);
   }
   function laddaNytt(ram) {
-    if (ram.dataset.laddad) return;
+    if (ram.dataset.laddad || vilar) return;
     ram.dataset.laddad = '1';
     skalaNytt();
     if (nyttObs) nyttObs.disconnect();
@@ -374,6 +374,49 @@
     visaNytt(+b.dataset.hemNyttVal);
     nyttVidare();
   });
+
+  // DEMORNA VILAR NÄR INGEN TITTAR (David 2026-12-21: "bygg och mät minnesförbättringarna").
+  // Uppmätt i VYRA Desktop, tre gåvoskurar à 90 s med vila emellan (2 650 gåvor):
+  //   Inställningar, inga demor ............ webbläsardelen 183–187 MB, helt platt genom alla gåvor
+  //   Hem med båda demorna, INGA gåvor ...... 246 → 300–352 MB, och den gungar så länge demorna går
+  // Gåvorna kostar alltså ingenting – det är de två demorna på Hem som äter minne och processor. Och
+  // under en sändning står appen ofta kvar på Hem bakom OBS, där ingen ser dem. När fönstret varit dolt
+  // (minimerat, eller helt täckt på Windows) i VILA_MS stängs bägge ramarna; när det syns igen laddas
+  // de på nytt och börjar om. Ett snabbt alt-tab laddar inget om. tests/browser/hem-demo-vilar.browser.test.js
+  const VILA_MS = 20000;
+  let vilaTimer = 0;
+  function vila() {
+    vilaTimer = 0;
+    if (!document.hidden) return;
+    const stang = (sel, stopp) => {
+      const ram = document.querySelector('#view ' + sel + '[data-laddad]');
+      if (!ram) return false;
+      stopp();
+      ram.src = 'about:blank';
+      delete ram.dataset.laddad;
+      return true;
+    };
+    const tel = stang('[data-hem-ram]', () => {
+      stoppaSlinga();
+      if (skarmObs) { skarmObs.disconnect(); skarmObs = null; }
+      // Telefonen säger aldrig LIVE med en tom skärm: raden kommer tillbaka när demon svarat.
+      const topp = document.querySelector('#view [data-hem-topp]'); if (topp) topp.hidden = true;
+    });
+    const ny = stang('[data-hem-nytt-ram]', () => {
+      clearTimeout(nyttTimer); nyttTimer = 0;
+      if (nyttObs) { nyttObs.disconnect(); nyttObs = null; }
+    });
+    vilar = tel || ny;
+  }
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(vilaTimer); vilaTimer = 0;
+    if (document.hidden) { vilaTimer = setTimeout(vila, VyraNattVilaMs()); return; }
+    if (!vilar) return;
+    vilar = false;
+    telefon();
+    nytt();
+  });
+  const VyraNattVilaMs = () => Number(window.VyraNatt && window.VyraNatt.vilaMs) > 0 ? Number(window.VyraNatt.vilaMs) : VILA_MS;
 
   function flode() {
     const nod = document.querySelector('#view [data-hem-flode]');
