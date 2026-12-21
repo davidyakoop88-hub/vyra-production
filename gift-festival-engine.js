@@ -251,7 +251,9 @@ function setOptions(next={}){if(!next||typeof next!=='object')return{...options}
  for(const k of ['primary','secondary'])if(validColor(next[k]))options[k]=next[k].toLowerCase();if(['classic','willow','sparkle'].includes(next.style))options.style=next.style;
  const tm=tema();let hi=0;for(const e of skal){const f=e.typ==='sol'?tm.sol:tm.hj[(hi++)%tm.hj.length];e.farg=f;for(const q of e.p)q.farg=f}return{...options}}
 if(options.customPalette)setOptions({});
-return{ready,render,renderStill,duration:()=>duration,toppen:()=>Math.min(duration,Math.max(...skal.map(e=>e.at))+TOPP_EFTER),setQuality(v){requested=Math.max(1,Math.min(128,Number(v)|0))},setOptions,getOptions:()=>({...options}),
+/* SKOTT (2026-12-21, David: "ljudet ska följa med för varje gång den flyger en raket"): när varje raket
+   lyfter och när den slår ut, i programmets egna sekunder. Duken spelar vissling och smäll per raket efter dem. */
+return{ready,render,renderStill,duration:()=>duration,skott:()=>skal.map(e=>({upp:Math.max(0,e.at-e.flyg),small:e.at})),toppen:()=>Math.min(duration,Math.max(...skal.map(e=>e.at))+TOPP_EFTER),setQuality(v){requested=Math.max(1,Math.min(128,Number(v)|0))},setOptions,getOptions:()=>({...options}),
  inspect:()=>({motor:'festival',theme,mode,duration,seed,variantIndex:variant,stride,skal:skal.length,partiklar:skal.reduce((n,e)=>n+e.p.length,0),typer:skal.map(e=>e.typ)}),
  maxParticles:()=>skal.reduce((n,e)=>n+e.p.length,0)};
 }

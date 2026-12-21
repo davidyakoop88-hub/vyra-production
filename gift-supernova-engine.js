@@ -163,11 +163,18 @@ function mount(group,w,combo,giftImage,profileImage,palette,namn,tempo=1){
  const fart=Math.min(2.5,Math.max(.4,Number(w.fwPlaySpeed)||1))*Math.min(2,Math.max(1,Number(tempo)||1)),langd=typeof renderer.duration==='function'?renderer.duration():duration(combo);
  if(mode(combo)==='1'){canvas.dataset.fwShape=['heart','smile','star'][sequence.single%3];sequence.single++}
  sequences.set(key,sequence);
- const started=performance.now(),item={renderer,canvas,unsubscribe:null};mounted.set(group,item);
+ const started=performance.now(),item={renderer,canvas,unsubscribe:null,skott:typeof renderer.skott==='function'?renderer.skott():null};mounted.set(group,item);
+ // LJUD PER RAKET (2026-12-21): varje raket som lyfter ger group.__fwLjud('launch'), varje som slår ut 'burst' —
+ // samma signaler som November- och raketsidorna skickar. Tiden är programmets (fart och köns tempo ingår),
+ // så ljudet följer bilden. gift-fireworks.js sätter __fwLjud efter mount; utan den spelas inget.
+ let ljudTid=-Infinity;
+ const ljud=elapsed=>{if(!item.skott||typeof group.__fwLjud!=='function')return;
+  for(const s of item.skott){if(s.upp>ljudTid&&s.upp<=elapsed)group.__fwLjud('launch');if(s.small>ljudTid&&s.small<=elapsed)group.__fwLjud('burst')}
+  ljudTid=elapsed};
  const reduced=root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const paint=now=>{
   if(!group.isConnected||w.hidden||group.closest('.widget-hidden')){dispose(group);return}
-  const elapsed=(now-started)/1000*fart;if(elapsed>=langd){dispose(group);return}
+  const elapsed=(now-started)/1000*fart;try{ljud(Math.min(elapsed,langd))}catch(_){}if(elapsed>=langd){dispose(group);return}
   renderer.setQuality(Math.max(1,Math.ceil(mounted.size*2180/2500)));
   if(reduced)renderer.renderStill(ctx,960,800);else renderer.render(ctx,960,800,elapsed,mode(combo));
  };
@@ -183,5 +190,5 @@ function preview(e,w,palette){
 root.addEventListener('vyra-session-ended',()=>{for(const group of mounted.keys())dispose(group);sequences.clear()});
 // glom: tar bort en widgets sekvensräknare (vilken form nästa enkla fyrverkeri får). ▶ Testa widget spelar
 // en klon med eget id och lämnar inget efter sig vid ■ (vyra-fyrverkeri-panel.js).
-root.VyraSupernova={create,mount,preview,dispose,duration,toppen,active:()=>mounted.size,glom:key=>sequences.delete(key)};
+root.VyraSupernova={create,mount,preview,dispose,duration,toppen,harSkott:group=>!!mounted.get(group)?.skott,active:()=>mounted.size,glom:key=>sequences.delete(key)};
 })(window);

@@ -441,8 +441,11 @@ function fwSlapperIgenom(w,d){
    Nu: ett uppskjutningsvissel nar raketen lyfter och EN small nar den slar ut.
      - November: sidan i ramen skickar en signal per raket ('firework-sound' launch/burst i app.js);
        widget.js skickar den vidare hit (VyraFireworks.ljudSignal), sa ljudet foljer varje raket.
-     - Duk och CSS: visslet direkt, smallen nar raketen nar sin forsta small (samma entre som
-       tiderFor och ▶ Testa widget raknar med).
+     - Duk (2026-12-21, David: "ljudet ska folja med for varje gang den flyger en raket"): motorn
+       skickar launch/burst per raket ur sitt eget program (gift-supernova-engine.js mount).
+     - CSS: en vissling och en small per raket i kombon (1, 3 eller 7), pa samma tider som
+       buildComboRockets ritar dem (fwSkott).
+     - Saknas motorns tider faller duken tillbaka till ett vissel direkt och en small vid entren.
    SPARR: en kombo pa x100 skjuter 100 raketer. Samma ljud startas hogst en gang per 180 ms (vissel)
    respektive 120 ms (small), annars blir det ett brus i stallet for fyrverkeri.
    Duckas medan nagon talar (§14). Ett gavoljud hor ihop med sin effekt i TID och far darfor aldrig
@@ -462,17 +465,28 @@ function fwLjud(typ,w,lista){const bas=fwLjudBas(w,typ);if(!(bas>0)||typeof Audi
   const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});if(lista)lista.push(a);return a}catch(_){return null}}
 /* Bada ljuden for EN tandning pa noden e (.gift-fireworks-fx). Returnerar en stoppfunktion
    (▶ Testa widgets ■ och stadning). */
-function fwSpelaLjud(w,d,e){const lista=[];let timer=0,stoppad=false;
+/* CSS-temanas raketer: samma antal och tider som buildComboRockets, i ms fran start. */
+function fwSkott(w,d){const s=fwSequence(w,fwStyrkaOf(d,w),fwTempoOf(d)),combo=fwStyrkaOf(d,w),count=combo>=100?7:combo>=10?3:1;
+ const waves=[...s.level.points,[0,0,s.level.lead]],ut=[];
+ for(let i=0;i<count;i++){const delay=Number(waves[i]&&waves[i][2])||0;ut.push({upp:delay*1000,small:Math.max(FW_INTRO[fwIntroOf(w)],(delay+s.flight)*1000)})}
+ return ut}
+function fwSpelaLjud(w,d,e){const lista=[],timers=[];let stoppad=false;
+ const vid=(ms,fn)=>{if(!(ms>0))fn();else timers.push(setTimeout(()=>{if(!stoppad)fn()},ms))};
+ const signal=typ=>{const ljud={launch:'upp',burst:'small'}[typ];if(ljud&&!stoppad)fwLjud(ljud,w,lista)};
  /* Gåvoraketer signalerar också per raket sedan livet 2026-12-09 (assets/gift-fireworks-raketer/app.js).
     Saknas ramen av någon anledning faller ljudet tillbaka till en vissling och en smäll. */
  const ram=(fwNovember(w)||fwRaketer(w))&&e&&e.querySelectorAll?[...e.querySelectorAll('iframe')].pop():null;
  /* Bara de tva ljuden: November-sidan skickar aven 'stop' nar den rensas, och det ar ingen small. */
- if(ram)ram.__fwLjud=typ=>{const ljud={launch:'upp',burst:'small'}[typ];if(ljud&&!stoppad)fwLjud(ljud,w,lista)};
+ const duk=fwCanvas(w)&&e&&e.querySelectorAll?[...e.querySelectorAll('.fw-event')].pop():null;
+ if(ram)ram.__fwLjud=signal;
  else if(fwNovember(w)){}
+ else if(duk&&window.VyraSupernova?.harSkott?.(duk))duk.__fwLjud=signal;
+ else if(!fwCanvas(w)){let skott=[];try{skott=fwSkott(w,d||{})}catch(_){}
+  for(const s of skott){vid(s.upp,()=>fwLjud('upp',w,lista));vid(s.small,()=>fwLjud('small',w,lista))}}
  else{fwLjud('upp',w,lista);
   let entre=1400;try{entre=window.VyraFireworks.tiderFor(w,d).entre}catch(_){}
-  timer=setTimeout(()=>{if(!stoppad)fwLjud('small',w,lista)},Math.max(0,entre))}
- return()=>{stoppad=true;clearTimeout(timer);lista.forEach(a=>{try{a.pause()}catch(_){}})}}
+  vid(Math.max(0,entre),()=>fwLjud('small',w,lista))}
+ return()=>{stoppad=true;timers.forEach(clearTimeout);if(duk)duk.__fwLjud=null;lista.forEach(a=>{try{a.pause()}catch(_){}})}}
 const fwSedda=new Map(),FW_SPARR_MS=1500;
 function fwRedanTand(d){
   const id=d&&d.id;if(!id)return false;
