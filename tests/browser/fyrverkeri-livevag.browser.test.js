@@ -263,7 +263,9 @@ test('Gift Fireworks: storlek, entré, hastighet, final, grindar, filer och ljud
     assert.equal((await spela({ fwFinal: 500 }, { coins: 500 })).niva, 'show', 'Final vid 500 gör samma gåva till en final');
 
     // Grindarna, filerna och ljudet går genom livetriggern (en widget i layouten).
-    const live = (patch, gavor) => page.evaluate(([patch, gavor]) => {
+    // Dukens ljud följer motorns raketer (2026-12-21): visslingen kommer när första raketen lyfter, inte
+    // samtidigt med triggern. Ljudmätningarna väntar därför `vanta` ms innan de räknar.
+    const live = (patch, gavor, vanta = 0) => page.evaluate(async ([patch, gavor, vanta]) => {
       window.dispatchEvent(new Event('vyra-session-ended'));
       // Varje mätning utgår från samma läge: standardgränserna, en fil och inget ljud, plus ändringen.
       const w = liveWidget('fw-a'); Object.assign(w, { fwMin: 1, fwExcludeAnon: false, fwLanes: 1, fwSound: false }, patch);
@@ -273,10 +275,11 @@ test('Gift Fireworks: storlek, entré, hastighet, final, grindar, filer och ljud
       window.Audio = function (src) { const a = new A(src); a.play = () => Promise.resolve(); ljud.push(a); return a; };
       try {
         const svar = gavor.map(g => window.triggerGiftFireworks(g));
+        if (vanta) await new Promise(r => setTimeout(r, vanta));
         return { svar, tanda: document.querySelectorAll('.canvas [data-id="fw-a"] .fw-event').length, vantar: window.VyraFireworks.pending(),
           ljud: ljud.map(a => Math.round(a.volume * 100)) };
       } finally { window.Audio = A; window.dispatchEvent(new Event('vyra-session-ended')); }
-    }, [patch, gavor]);
+    }, [patch, gavor, vanta]);
     assert.deepEqual((await live({ fwMin: 1 }, [gava('m1', { coins: 5 })])).tanda, 1, 'kontrollmätning: 5 mynt tänder med Minsta gåva 1');
     assert.deepEqual((await live({ fwMin: 10 }, [gava('m2', { coins: 5 })])).tanda, 0, 'Minsta gåva 10 släpper inte igenom 5 mynt');
     assert.deepEqual((await live({ fwExcludeAnon: false }, [gava('a1', { isAnonymous: true })])).tanda, 1, 'kontrollmätning: en anonym gåva tänder');
@@ -285,8 +288,9 @@ test('Gift Fireworks: storlek, entré, hastighet, final, grindar, filer och ljud
     const tva = await live({ fwLanes: 2 }, [gava('f3'), gava('f4', { username: 'Bo' })]);
     assert.deepEqual([en.tanda, en.vantar], [1, 1], 'Samtidiga fyrverkerier 1: den andra gåvan väntar');
     assert.deepEqual([tva.tanda, tva.vantar], [2, 0], 'Samtidiga fyrverkerier 2: båda spelar');
-    assert.deepEqual((await live({ fwSound: true, fwVolume: 20 }, [gava('l1')])).ljud, [20], 'Ljud på med Volym 20 %');
-    assert.deepEqual((await live({ fwSound: false, fwVolume: 20 }, [gava('l2')])).ljud, [], 'Ljud av: inget ljud');
+    const pa = (await live({ fwSound: true, fwVolume: 20 }, [gava('l1')], 3000)).ljud;
+    assert.ok(pa.length >= 2 && pa.every(v => v === 20), `Ljud på med Volym 20 %: vissling och smäll per raket på 20 (${pa})`);
+    assert.deepEqual((await live({ fwSound: false, fwVolume: 20 }, [gava('l2')], 3000)).ljud, [], 'Ljud av: inget ljud');
     assert.deepEqual(fel, [], 'inga sidfel');
   } finally {
     await page.close();
