@@ -46,7 +46,7 @@ test('svenska är standard, även i en engelsk webbläsare', async () => {
   assert.equal(w.VyraLang.current(), 'sv');
   assert.equal(w.document.documentElement.lang, 'sv');
   assert.match(w.document.querySelector('h1').textContent, /När gåvan landar/);   // startsidan 2026-12-01: ny hjälterubrik
-  assert.equal(w.document.title, 'VYRA — overlays som gör din LIVE till en show');
+  assert.equal(w.document.title, 'VYRA — overlays och gåvoeffekter för TikTok LIVE');
 });
 
 test('?lang=en översätter text, attribut och titel och sparar valet', async () => {
@@ -85,10 +85,10 @@ test('text som ett skript skriver efteråt översätts, och svenska återställs
   const h1Sv = 'När gåvan landar ser hela LIVE:n det';
   w.VyraLang.set('sv');
   assert.equal(d.querySelector('h1').textContent.replace(/\s+/g, ' ').trim(), h1Sv);
-  assert.equal(d.title, 'VYRA — overlays som gör din LIVE till en show');
+  assert.equal(d.title, 'VYRA — overlays och gåvoeffekter för TikTok LIVE');
   assert.equal(p.textContent, 'Fel e-post eller lösenord');
   w.VyraLang.set('en');
-  assert.equal(d.title, 'VYRA — overlays that turn your LIVE into a show');
+  assert.equal(d.title, 'VYRA — overlays and gift alerts for TikTok LIVE');
   assert.equal(w.localStorage.getItem('vyra-sprak'), 'en');
 });
 

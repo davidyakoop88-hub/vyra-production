@@ -2,22 +2,20 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://vyralive.app/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
-    <loc>https://vyralive.app/privacy.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://vyralive.app/terms.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <loc>https://vyralive.app/galleri.html</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://vyralive.app/spotify-hjalp.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://vyralive.app/privacy.html</loc>
+  </url>
+  <url>
+    <loc>https://vyralive.app/terms.html</loc>
   </url>
 </urlset>
