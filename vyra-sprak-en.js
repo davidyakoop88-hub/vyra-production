@@ -141,6 +141,14 @@
     // ---- startsidan 2026-11-22 (Webbdesignern) ------------------------------------------------
     'VYRA — overlays som gör din LIVE till en show': 'VYRA — overlays that turn your LIVE into a show',
     'VYRA — overlays för LIVE Streaming': 'VYRA — overlays for LIVE Streaming',
+    // ---- sökord 2026-12-21: titel och beskrivningar säger TikTok LIVE, det folk söker på --------
+    'VYRA — overlays och gåvoeffekter för TikTok LIVE': 'VYRA — overlays and gift alerts for TikTok LIVE',
+    'Gåvoeffekter, topplistor och mål som overlay för din TikTok LIVE — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning. 3 dagar gratis, därefter 15 USD/månad.':
+      'Gift alerts, leaderboards and goals as an overlay for your TikTok LIVE — right in OBS, Streamlabs and TikTok LIVE Studio. No coding. 3 days free, then 15 USD/month.',
+    'Gåvoeffekter, topplistor och mål som overlay för din TikTok LIVE — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning.':
+      'Gift alerts, leaderboards and goals as an overlay for your TikTok LIVE — right in OBS, Streamlabs and TikTok LIVE Studio. No coding.',
+    "Galleriet — widgetdesigner och overlays för TikTok LIVE · VYRA": "Gallery — widget designs and overlays for TikTok LIVE · VYRA",
+    "Bläddra bland VYRA:s widgetdesigner för TikTok LIVE: gåvor, topplistor, mål, fans, battle, chatt och spel. Varje design har en egen länk.": "Browse VYRA widget designs for TikTok LIVE: gifts, leaderboards, goals, fans, battle, chat and games. Every design has its own link.",
     'Gåvoeffekter, topplistor och mål för din LIVE Streaming — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning. 3 dagar gratis, därefter 15 USD/månad.':
       'Gift effects, leaderboards and goals for your LIVE Streaming — right in OBS, Streamlabs and TikTok LIVE Studio. No coding. 3 days free, then 15 USD/month.',
     'Gåvoeffekter, topplistor och mål för din LIVE Streaming — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning.':
