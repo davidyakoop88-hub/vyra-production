@@ -28,7 +28,9 @@
   // (kontrollerat 2026-11-12). I produktion svarar Caddy numera själv med 404 och 404.html, så
   // den här vägen nås bara bakom servrar som fortfarande faller tillbaka på index.html
   // (server.ps1, provriggar) — reserven ser då ut som 404-sidan.
-  if (!/^\/(index\.html)?$/.test(location.pathname) && location.protocol !== 'file:') {
+  // en.html är samma framsida på engelska, genererad ur index.html (scripts/engelsk-startsida.js) och
+  // laddar därför samma skript: den är en riktig adress, inte en okänd.
+  if (!/^\/(index\.html|en\.html)?$/.test(location.pathname) && location.protocol !== 'file:') {
     document.title = 'Sidan finns inte · VYRA';
     const robots = document.createElement('meta');
     robots.name = 'robots'; robots.content = 'noindex';

@@ -36,7 +36,13 @@
   const SPRAK = ['sv', 'en'];
   const ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
 
+  // EN SIDA PÅ ETT BESTÄMT SPRÅK (2026-12-21). en.html är startsidan redan översatt, med egen adress så
+  // att Google kan indexera den (scripts/engelsk-startsida.js). Den sidan ÄR engelska: sparat val och
+  // ?lang gäller inte där. Väljaren byter sida i stället för att översätta på plats (gaTillSprak).
+  const SIDANS_SPRAK = document.documentElement.getAttribute('data-sprak-sida');
+
   function lasVal() {
+    if (SPRAK.includes(SIDANS_SPRAK)) { try { localStorage.setItem(NYCKEL, SIDANS_SPRAK); } catch (_) {} return SIDANS_SPRAK; }
     try {
       const q = new URLSearchParams(location.search).get('lang');
       if (q && SPRAK.includes(q)) { try { localStorage.setItem(NYCKEL, q); } catch (_) {} return q; }
@@ -252,6 +258,21 @@
     try { window.dispatchEvent(new CustomEvent('vyra-sprak', { detail: { sprak } })); } catch (_) {}
   }
 
+  // HAR SIDAN EN EGEN ADRESS PÅ DET SPRÅKET (<link rel=alternate hreflang>) går väljaren dit, så att
+  // det bara finns en engelsk startsida och den är den Google ser. Sökvägen tas ur länken men inte
+  // värden: lokalt och i skrivbordsappen stannar man på samma server. Svarar true om sidan byts.
+  function gaTillSprak(sprak) {
+    if (!SPRAK.includes(sprak) || sprak === aktuellt) return false;
+    const lank = document.querySelector('link[rel="alternate"][hreflang="' + sprak + '"]');
+    if (!lank) return false;
+    let mal;
+    try { mal = new URL(lank.getAttribute('href'), location.href).pathname; } catch (_) { return false; }
+    if (!mal || mal === location.pathname || (mal === '/' && /\/index\.html$/.test(location.pathname))) return false;
+    try { localStorage.setItem(NYCKEL, sprak); } catch (_) {}
+    location.assign(mal + location.hash);
+    return true;
+  }
+
   // SV | EN-väljaren ritas där sidan har en plats för den ([data-sprakval]).
   function ritaVal() {
     document.querySelectorAll('[data-sprakval]').forEach(plats => {
@@ -259,7 +280,7 @@
       plats.setAttribute('role', 'group');
       plats.setAttribute('aria-label', 'Språk');
       plats.innerHTML = '<button type="button" data-sprak="sv" lang="sv">SV</button><button type="button" data-sprak="en" lang="en">EN</button>';
-      plats.addEventListener('click', e => { const b = e.target.closest('button[data-sprak]'); if (b) valj(b.dataset.sprak); });
+      plats.addEventListener('click', e => { const b = e.target.closest('button[data-sprak]'); if (b && !gaTillSprak(b.dataset.sprak)) valj(b.dataset.sprak); });
     });
     if (!document.getElementById('vyra-sprak-stil')) {
       const s = document.createElement('style');

@@ -20,6 +20,9 @@ const ROOT = path.join(__dirname, '..');
 // scripts/ ar inte anvandarvand Studio-yta.
 const FILER = fs.readdirSync(ROOT)
   .filter(f => (f.endsWith('.js') || f.endsWith('.html')) && fs.statSync(path.join(ROOT, f)).isFile())
+  // En sida som ar ENGELSK med flit (data-sprak-sida="en": en.html, genererad ur index.html av
+  // scripts/engelsk-startsida.js) ska ha engelsk text. Dess kalla, index.html, skannas som vanligt.
+  .filter(f => !(f.endsWith('.html') && /<html\b[^>]*\bdata-sprak-sida="en"/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))))
   .sort();
 
 function utanKommentarer(kalla, fil) {

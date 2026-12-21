@@ -48,6 +48,7 @@
         "galleri.css",
         "galleri.js",
         "index.html",
+        "en.html",
         "landing-telefon.js",
         "landing-telefon.css",
         "landing-natt.js",
@@ -144,6 +145,7 @@
         "tests/browser/slutgranskning-c-medel.browser.test.js",
         "tests/browser/slutgranskning-c-andra.browser.test.js",
         "tests/sprak-sv-en.test.js",
+        "tests/engelsk-startsida.test.js",
         "tests/sprak-studio.test.js",
         "tests/browser/sprak-studio.browser.test.js",
         "tests/browser/startsida-telefon.browser.test.js"
