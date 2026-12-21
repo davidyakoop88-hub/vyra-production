@@ -1486,6 +1486,7 @@
     [/^God dag, (.+)$/, 'Good afternoon, $1'],
     [/^(\d+) valda$/, '$1 selected'],
     [/^Ansluten som (.+)$/, 'Connected as $1'],
+    [/^Kontakten med VYRA tappad · försök (\d+)$/, 'Lost contact with VYRA · attempt $1'],
     [/^Inte ansluten — (.+)$/, 'Not connected — $1'],
     [/^TikTok-konto sparat · (.+)$/, 'TikTok account saved · $1'],
     [/^Sök bland (\d+) gåvor …$/, 'Search $1 gifts …'],
@@ -1686,6 +1687,29 @@
   // overview-premium.js ritar Hem, studio-natt.js lägesraden och flikraden på telefon.
   Object.assign(text, {
     'Du är inte live just nu': 'You are not live right now',
+    // Fördröjning och kontakt i lägesraden (studio-natt.js 1b, 2026-12-21).
+    'fördröjning': 'delay',
+    'Fördröjning mäts vid första gåvan': 'Delay is measured at the first gift',
+    'Var tiden går': 'Where the time goes',
+    'Snabbt': 'Fast', 'Okej': 'Okay', 'Långsamt': 'Slow',
+    'Gåvan når VYRA efter': 'The gift reaches VYRA after',
+    'Hämta VYRA Desktop': 'Get VYRA Desktop',
+    'TikTok → VYRA': 'TikTok → VYRA',
+    'Genom VYRA-molnet': 'Through the VYRA cloud',
+    'Molnet → den här datorn': 'Cloud → this computer',
+    'VYRA Desktop → studion': 'VYRA Desktop → studio',
+    'Väntar sedan i widgetarnas kö': 'Then waits in the widget queue',
+    'Widgetar som visar en gåva i taget låter nästa vänta. Det är inte nätet.':
+      'Widgets that show one gift at a time make the next one wait. That is not the network.',
+    'Det mesta av tiden går innan gåvan når VYRA. Det är TikToks leverans eller nätet hos bryggan — inget i studion ändrar det.':
+      'Most of the time passes before the gift reaches VYRA. That is TikTok\'s delivery or the bridge\'s network — nothing in the studio changes it.',
+    'Molnet är långsamt just nu. Det brukar gå över av sig självt; håller det i sig, säg till oss.':
+      'The cloud is slow right now. It usually passes on its own; if it persists, let us know.',
+    'Det mesta av tiden går mellan molnet och den här datorn. Med VYRA Desktop på samma dator som OBS går gåvorna den kortaste vägen.':
+      'Most of the time is spent between the cloud and this computer. With VYRA Desktop on the same computer as OBS, gifts take the shortest path.',
+    'VYRA Desktop svarar långsamt. Starta om appen om det håller i sig.': 'VYRA Desktop is responding slowly. Restart the app if it persists.',
+    'Kontakten med VYRA tappad · försöker igen': 'Lost contact with VYRA · retrying',
+    'Kontakten tappad': 'Contact lost',
     'Du sänder nu': 'You are streaming now',
     'sänder': 'streaming',
     'Snabbval': 'Shortcuts',

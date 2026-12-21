@@ -104,6 +104,7 @@
   --natt-lila: #8a4dff;           /* bara som ljus i bakgrunden */
   --natt-guld: #f2b84b;           /* väntar / provperiod */
   --natt-gron: #3ddc97;           /* online, ansluten */
+  --natt-orange: #ff8a3d;         /* något är fel nu: långsam fördröjning, tappad kontakt — aldrig LIVE-rosa */
   --natt-gron-ljus: #9ff0c4;
 
   --natt-knapp: linear-gradient(180deg, #3a3241 0%, #241e2a 55%, #1b161f 100%);

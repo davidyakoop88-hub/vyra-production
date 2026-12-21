@@ -36,6 +36,91 @@
     return nummer.filter(n => { try { return Date.now() - Number(localStorage.getItem('vyra-scene-heartbeat-' + n) || 0) < 6000; } catch (_) { return false; } }).sort((a, b) => a - b);
   }
 
+  /* ---- 1b. Fördröjning och kontakt (2026-12-21) ------------------------------------------------
+     David: "bygg fördröjningsmåttet och anslutningsstatusen". Två saker i lägesraden:
+       * Hur lång tid en gåva tar från TikTok hit, just nu: medianen av de senaste händelserna ur
+         latency-probe.js (VyraFordrojning.nu). Ett tryck visar var tiden går, sträcka för sträcka,
+         och vad man kan göra åt den största. Ingen siffra visas innan något faktiskt mätts.
+       * Att kontakten med VYRA tappats (VyraLive.strom, molnets händelseström). Då kommer inga
+         gåvor fram, och det ska stå i klartext i stället för att studion bara blir tyst. Ett kort
+         nätverksblink (< 2 s) syns inte: EventSource tar sig tillbaka själv, och en varning som
+         blinkar till lär en att sluta läsa den. */
+  const TAPP_GRACE_MS = 2000, SNABB_MS = 1500, OKEJ_MS = 4000;
+  let rutaOppen = false, tappTimer = 0;
+  const sek = ms => {
+    const s = ms / 1000;
+    if (ms < 100) return '<0,1 s';
+    return (s >= 10 ? s.toFixed(0) : s.toFixed(1)).replace('.', ',') + ' s';
+  };
+  function stromNu() {
+    try { return window.VyraLive && typeof window.VyraLive.strom === 'function' ? window.VyraLive.strom() : null; } catch (_) { return null; }
+  }
+  function fordrojningNu() {
+    try { return window.VyraFordrojning && typeof window.VyraFordrojning.nu === 'function' ? window.VyraFordrojning.nu() : null; } catch (_) { return null; }
+  }
+  function tappText(st) {
+    if (!st || (st.lage !== 'ateransluter' && st.lage !== 'avbruten')) return '';
+    if (Date.now() - Number(st.sedan || 0) < TAPP_GRACE_MS) return '';
+    return st.forsok > 1 ? `Kontakten med VYRA tappad · försök ${st.forsok}` : 'Kontakten med VYRA tappad · försöker igen';
+  }
+  // Sträckorna i den ordning en gåva färdas. Desktop-vägen (lokal) har ingen molnsträcka.
+  function strackor(f) {
+    const d = f.delar || {}, ut = [];
+    if (d.tiktok != null) ut.push(['tiktok', 'TikTok → VYRA', d.tiktok]);
+    if (d.lokal != null) ut.push(['lokal', 'VYRA Desktop → studion', d.lokal]);
+    else {
+      if (d.moln != null) ut.push(['moln', 'Genom VYRA-molnet', d.moln]);
+      if (d.ut != null) ut.push(['ut', 'Molnet → den här datorn', d.ut]);
+    }
+    return ut;
+  }
+  const RAD = {
+    tiktok: 'Det mesta av tiden går innan gåvan når VYRA. Det är TikToks leverans eller nätet hos bryggan — inget i studion ändrar det.',
+    moln: 'Molnet är långsamt just nu. Det brukar gå över av sig självt; håller det i sig, säg till oss.',
+    ut: 'Det mesta av tiden går mellan molnet och den här datorn. Med VYRA Desktop på samma dator som OBS går gåvorna den kortaste vägen.',
+    lokal: 'VYRA Desktop svarar långsamt. Starta om appen om det håller i sig.'
+  };
+  function fordrojningHtml(f, live) {
+    if (!f || !f.antal || f.ms == null) {
+      return live ? '<span class="natt-lage-fordrojning natt-lage-fordrojning-tom"><i></i>Fördröjning mäts vid första gåvan</span>' : '';
+    }
+    const niva = f.ms <= SNABB_MS ? 'snabb' : f.ms <= OKEJ_MS ? 'okej' : 'langsam';
+    const ord = { snabb: 'snabbt', okej: 'okej', langsam: 'långsamt' }[niva];
+    const delar = strackor(f);
+    const storst = delar.length > 1 && niva !== 'snabb' ? delar.reduce((a, b) => (b[2] > a[2] ? b : a)) : null;
+    const rader = delar.map(([k, namn, ms]) => `<li${storst && storst[0] === k ? ' class="storst"' : ''}><span>${namn}</span><b>${sek(ms)}</b></li>`).join('');
+    const ko = f.ko != null && f.koAntal
+      ? `<p class="natt-fordrojning-ko"><span>Väntar sedan i widgetarnas kö</span><b>+${sek(f.ko)}</b></p>`
+        + '<p class="natt-fordrojning-not">Widgetar som visar en gåva i taget låter nästa vänta. Det är inte nätet.</p>'
+      : '';
+    const rad = storst ? `<p class="natt-fordrojning-rad">${RAD[storst[0]]}</p>`
+      + (storst[0] === 'ut' ? '<button type="button" class="natt-fordrojning-knapp" data-ladda-desktop>Hämta VYRA Desktop</button>' : '') : '';
+    const matt = f.antal === 1 ? 'Mätt på den första händelsen.' : `Median av de senaste ${f.antal} händelserna.`;
+    return `<button type="button" class="natt-lage-fordrojning natt-niva-${niva}" data-natt-fordrojning aria-expanded="${rutaOppen}" aria-controls="nattFordrojningRuta"`
+      + ` aria-label="Fördröjning ${sek(f.ms)}, ${ord}. Visa var tiden går"><i></i><b>${sek(f.ms)}</b><span class="natt-lage-fordrojning-ord">fördröjning</span></button>`
+      + `<div class="natt-fordrojning-ruta" id="nattFordrojningRuta" role="dialog" aria-label="Var tiden går"${rutaOppen ? '' : ' hidden'}>`
+      + `<p class="natt-fordrojning-rubrik"><span>Var tiden går</span><em class="natt-niva-${niva}">${ord[0].toUpperCase() + ord.slice(1)}</em></p>`
+      + (rader ? `<ol title="${matt}">${rader}</ol>` : '')
+      + `<p class="natt-fordrojning-total"><span>Gåvan når VYRA efter</span><b>${sek(f.ms)}</b></p>`
+      + ko + rad
+      + '</div>';
+  }
+  // Rutan hänger under siffran man tryckte på (dator), eller under hela sidhuvudet (telefon).
+  function placeraRuta() {
+    const ruta = document.querySelector('.natt-fordrojning-ruta'), knapp = document.querySelector('[data-natt-fordrojning]');
+    if (!ruta || ruta.hidden || !knapp) return;
+    if (SMAL.matches) {
+      const h = document.querySelector('main>header');
+      ruta.style.left = ''; ruta.style.top = (h ? Math.round(h.getBoundingClientRect().bottom) + 8 : 72) + 'px';
+    } else { ruta.style.top = ''; ruta.style.left = Math.max(0, knapp.offsetLeft - 8) + 'px'; }
+  }
+  function planeraTapp() {
+    clearTimeout(tappTimer);
+    const st = stromNu();
+    if (st && (st.lage === 'ateransluter' || st.lage === 'avbruten')) tappTimer = setTimeout(lagesrad, TAPP_GRACE_MS + 50);
+    lagesrad();
+  }
+
   /* ---- 1. Lägesraden ------------------------------------------------------------------------- */
   let senastRad = '';
   function lagesrad() {
@@ -54,10 +139,13 @@
     const scenText = scener.length
       ? (scener.length === 1 ? `Scen ${scener[0]} öppen i OBS` : `Scen ${scener.slice(0, -1).join(', ')} och ${scener[scener.length - 1]} öppna i OBS`)
       : '';
+    const tapp = tappText(stromNu());
+    if (tapp) rutaOppen = false;
     const html = `<span class="natt-lage-markor"><i></i>${live ? 'LIVE' : 'OFFLINE'}</span>`
       + `<span class="natt-lage-text">${live ? 'Du sänder nu' : 'Du är inte live just nu'}</span>`
+      + (tapp ? `<span class="natt-lage-tapp" role="alert" title="${esc(tapp)}"><i></i><span class="natt-lage-tapp-lang">${esc(tapp)}</span><span class="natt-lage-tapp-kort">Kontakten tappad</span></span>` : fordrojningHtml(fordrojningNu(), live))
       + (scenText ? `<span class="natt-lage-scen"><i></i>${esc(scenText)}</span>` : '');
-    if (html !== senastRad) { rad.innerHTML = html; senastRad = html; }
+    if (html !== senastRad) { rad.innerHTML = html; senastRad = html; placeraRuta(); }
     rot.classList.toggle('natt-live', live);
   }
 
@@ -526,6 +614,24 @@
     if (SMAL.addEventListener) SMAL.addEventListener('change', efterRender);
     addEventListener('vyra-live-tillstand', liveAndrat);
     addEventListener('vyra-auth-local', kontoRad);
+    addEventListener('vyra-fordrojning', lagesrad);
+    addEventListener('vyra-strom', planeraTapp);
+    addEventListener('vyra-session-ended', () => { rutaOppen = false; lagesrad(); });
+    // Rutan med sträckorna: knappen växlar, Escape och ett klick utanför stänger.
+    document.addEventListener('click', e => {
+      const knapp = e.target.closest && e.target.closest('[data-natt-fordrojning]');
+      if (knapp) {
+        rutaOppen = !rutaOppen; senastRad = ''; lagesrad();
+        const ny = document.querySelector('[data-natt-fordrojning]'); if (ny) ny.focus();
+        return;
+      }
+      if (rutaOppen && !(e.target.closest && e.target.closest('.natt-fordrojning-ruta'))) { rutaOppen = false; senastRad = ''; lagesrad(); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !rutaOppen) return;
+      rutaOppen = false; senastRad = ''; lagesrad();
+      const k = document.querySelector('[data-natt-fordrojning]'); if (k) k.focus();
+    });
     setTimeout(kontoRad, 6000);
     setInterval(() => { if (!document.hidden) liveAndrat(); }, 5000);
   }

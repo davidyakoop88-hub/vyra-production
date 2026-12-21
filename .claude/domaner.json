@@ -1303,6 +1303,7 @@
       ],
       "tester": [
         "tests/latency-probe.test.js",
+        "tests/fordrojning-och-kontakt.test.js",
         "tests/ci-artifact-budget.test.js",
         "tests/browser/laddningskapplopning.browser.test.js",
         "tests/statistics-diagram-lasbart.test.js"
