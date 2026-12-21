@@ -91,12 +91,21 @@ function panel(extra = {}) {
   return { h, run };
 }
 
+/* Vänta tills ljuden faktiskt spelats i stället för en fast tid: under last i CI (jsdom, parallella
+   sviter) kommer timrarna sent, och en fast väntan blir då ett slumpfel. Gränsen ligger långt efter
+   sista smällen, och den extra stunden efteråt fångar ljud som kommer för många. */
+async function vantaPaLjud(h, antal, langd) {
+  const grans = Date.now() + langd + 4000;
+  while (h.window.__ljud.length < antal && Date.now() < grans) await new Promise(r => setTimeout(r, 25));
+  await new Promise(r => setTimeout(r, 250));
+}
+
 test('CSS-tema: en x10 med tre raketer ger tre visslingar och tre smällar', async () => {
   const { h, run } = panel();
   run(`window.__langd = VyraFireworks.tiderFor(state.widgets[0], { combo: 10 }).entre;
        triggerGiftFireworks({ id: 'g10', combo: 10, username: 'a', giftName: 'Rose' })`);
   assert.equal(h.window.__ljud.length, 1, 'första raketen visslar direkt, resten när de lyfter');
-  await new Promise(r => setTimeout(r, h.window.__langd + 150));
+  await vantaPaLjud(h, 6, h.window.__langd);
   const namn = h.window.__ljud.map(a => a.src.replace(/^.*\//, ''));
   assert.equal(namn.filter(n => n === 'uppskjutning.mp3').length, 3, namn.join(', '));
   assert.equal(namn.filter(n => n === 'small.mp3').length, 3, namn.join(', '));
@@ -106,7 +115,7 @@ test('CSS-tema: en enkel gåva är fortfarande en vissling och en smäll', async
   const { h, run } = panel();
   run(`window.__langd = VyraFireworks.tiderFor(state.widgets[0], { combo: 1 }).entre;
        triggerGiftFireworks({ id: 'g1', combo: 1, username: 'a', giftName: 'Rose' })`);
-  await new Promise(r => setTimeout(r, h.window.__langd + 150));
+  await vantaPaLjud(h, 2, h.window.__langd);
   assert.deepEqual(Array.from(h.window.__ljud, a => a.src.replace(/^.*\//, '')), ['uppskjutning.mp3', 'small.mp3']);
 });
 
@@ -115,4 +124,18 @@ test('duktema i livet: ljudet kopplas till motorns signal per raket', () => {
   assert.match(src, /VyraSupernova\?\.harSkott\?\.\(duk\)\)duk\.__fwLjud=signal/, 'duken får ingen ljudkoppling per raket');
   const motorn = fs.readFileSync(path.join(ROOT, 'gift-supernova-engine.js'), 'utf8');
   assert.match(motorn, /group\.__fwLjud\('launch'\)[\s\S]*group\.__fwLjud\('burst'\)/);
+});
+
+test('en raket som lyfter sent får ändå sin vissling — glappet gäller bara mellan gåvor', async () => {
+  /* Fångat 2026-12-21: x10 gav två visslingar av tre när effektens start höll tråden en halv sekund.
+     Raket 2 (450 ms) kom då sent, tätt inpå raket 3 (900 ms), och glappet mot staplade GÅVOR slukade
+     den. Här skjuts timrarna upp på samma sätt, utan att lita på att maskinen råkar vara långsam. */
+  const { h, run } = panel();
+  run(`const orig = window.setTimeout;
+       window.setTimeout = (fn, ms, ...a) => orig(fn, ms > 0 && ms < 900 ? 880 : ms, ...a);
+       window.__langd = VyraFireworks.tiderFor(state.widgets[0], { combo: 10 }).entre;
+       triggerGiftFireworks({ id: 'sen', combo: 10, username: 'a', giftName: 'Rose' })`);
+  await vantaPaLjud(h, 6, h.window.__langd);
+  const namn = h.window.__ljud.map(a => a.src.replace(/^.*\//, ''));
+  assert.equal(namn.filter(n => n === 'uppskjutning.mp3').length, 3, namn.join(', '));
 });

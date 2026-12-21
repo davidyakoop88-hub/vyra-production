@@ -452,15 +452,19 @@ function fwSlapperIgenom(w,d){
    koas bakom en uppslasning - det sanker sig i stallet. Fail-open: saknas vyra-tal.js spelar det pa
    sin basvolym. play() kan nekas (autoplay i editorn utan gest) - det fangas tyst, animationen ar
    det som syns och far aldrig falla for att ljudet nekades. */
-const FW_LJUD={upp:'assets/sounds/fyrverkeri/uppskjutning.mp3',small:'assets/sounds/fyrverkeri/small.mp3'},FW_LJUD_GLAPP={upp:180,small:120},fwLjudSenast={upp:0,small:0};
+const FW_LJUD={upp:'assets/sounds/fyrverkeri/uppskjutning.mp3',small:'assets/sounds/fyrverkeri/small.mp3'},FW_LJUD_GLAPP={upp:180,small:120},fwLjudSenast={upp:0,small:0},fwLjudAv={upp:null,small:null};
 /* TVA REGLAGE (David 2026-12-10: "man vill hoja eller sanka ljudet pa bada"): visslingen (fwVolumeUpp) och
    explosionen (fwVolumeSmall) har var sin volym, 0-100. En widget sparad innan dess bar bara fwVolume,
    som da galler for bada tills ett reglage rors. */
 const FW_LJUD_FALT={upp:'fwVolumeUpp',small:'fwVolumeSmall'};
 function fwVolymOf(w,typ){const v=Number(w?.[FW_LJUD_FALT[typ]]??w?.fwVolume??60);return Number.isFinite(v)?Math.min(100,Math.max(0,v)):60}
 const fwLjudBas=(w,typ)=>w&&w.fwSound!==false?fwVolymOf(w,typ)/100:0;
-function fwLjud(typ,w,lista){const bas=fwLjudBas(w,typ);if(!(bas>0)||typeof Audio!=='function')return null;
- const nu=Date.now();if(nu-fwLjudSenast[typ]<FW_LJUD_GLAPP[typ])return null;fwLjudSenast[typ]=nu;
+/* Glappet hindrar ett brus av samtidiga ljud: flera gavor pa en gang, eller November-sidans manga
+   samtidiga raketer. Det galler INTE mellan en CSS-gavas egna, i forvag planerade raketer (planerad
+   + samma ljudlista): de ligger 450 ms isar, men tar effektens start en halv sekund pa en belastad
+   streamdator kommer timrarna sent och tatt, och da slukade glappet en raketvissling (2026-12-21). */
+function fwLjud(typ,w,lista,planerad){const bas=fwLjudBas(w,typ);if(!(bas>0)||typeof Audio!=='function')return null;
+ const nu=Date.now(),egen=planerad&&lista&&fwLjudAv[typ]===lista;if(!egen&&nu-fwLjudSenast[typ]<FW_LJUD_GLAPP[typ])return null;fwLjudSenast[typ]=nu;fwLjudAv[typ]=lista||null;
  try{const a=new Audio(FW_LJUD[typ]);if(!window.VyraTal?.duckaLjud?.(a,bas))a.volume=bas;a.currentTime=0;
   const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});if(lista)lista.push(a);return a}catch(_){return null}}
 /* Bada ljuden for EN tandning pa noden e (.gift-fireworks-fx). Returnerar en stoppfunktion
@@ -482,7 +486,7 @@ function fwSpelaLjud(w,d,e){const lista=[],timers=[];let stoppad=false;
  else if(fwNovember(w)){}
  else if(duk&&window.VyraSupernova?.harSkott?.(duk))duk.__fwLjud=signal;
  else if(!fwCanvas(w)){let skott=[];try{skott=fwSkott(w,d||{})}catch(_){}
-  for(const s of skott){vid(s.upp,()=>fwLjud('upp',w,lista));vid(s.small,()=>fwLjud('small',w,lista))}}
+  for(const s of skott){vid(s.upp,()=>fwLjud('upp',w,lista,true));vid(s.small,()=>fwLjud('small',w,lista,true))}}
  else{fwLjud('upp',w,lista);
   let entre=1400;try{entre=window.VyraFireworks.tiderFor(w,d).entre}catch(_){}
   vid(Math.max(0,entre),()=>fwLjud('small',w,lista))}
