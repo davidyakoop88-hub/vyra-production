@@ -18,13 +18,26 @@
       c. en gåva som väntat längre än MAX_ALDER_MS spelas inte alls. En sammanslagen gåva räknas från
          den SENASTE i högen — förr kastades en ny gåva för att en gammal låg i samma hög.
    4. En pågående raketserie (Gåvoraketer, 0,5 s per raket) skyndar på så fort någon väntar
-      (VyraFireworks.skynda). Live 2026-12-10 höll en serie ×100 kön i drygt 50 s. */
+      (VyraFireworks.skynda). Live 2026-12-10 höll en serie ×100 kön i drygt 50 s.
+   5. FYRVERKERIET STARTAR VID FÖRSTA TAPPET (användarens beslut 2026-12-21). Förut väntade det på
+      gåvostreakens slutframe, alltså tills tittaren slutat tappa och TikTok skickat repeatEnd: en
+      enstaka Rose ca 1 s, en kombo lika länge som tappandet plus TikToks väntan. Nu köas streakens
+      första frame (live-client.js `vyra-gava-tidig`) direkt, med ETT taps värde. När slutframen
+      kommer (samma streakId) VÄXER fyrverkeriet:
+        a. står det fortfarande i kön byts det mot slutsumman — ett fyrverkeri, i full storlek;
+        b. har det redan spelat köas slutsumman som en större smäll efter, om streaken blev större
+           än första tappet (en enstaka gåva spelas alltså bara en gång);
+        c. slogs det ihop med samma avsändares andra gåvor i en lång kö läggs bara resten till;
+        d. stoppades det av widgetens minsta gåvovärde prövas slutsumman som en vanlig gåva.
+      Gåvan RÄKNAS fortfarande bara en gång, på slutframen: det här är bara visning. */
 (function (root) {
   'use strict';
   const TYPER = new Set(['gift', 'gift_combo', 'giftcombo']);
   const NODBROMS = 200;
   const KO_TRYCK = 5, MAX_TEMPO = 2, MAX_ALDER_MS = 60000, MARGINAL_MS = 100;
   const ko = [], aktiva = new Map();
+  // streakId -> { post, tidig, lage: 'koad' | 'spelad' | 'avvisad', at }. Se punkt 5 ovan.
+  const STREAK_MINNE_MS = 300000, STREAK_MAX = 300, streaks = new Map();
   let generation = 0, sekvens = 0, forsok = null, kastade = 0, forsenade = 0, ihopslagna = 0;
   // Samma klocka som renderaren (dataset.release/expires), så kön och filerna inte kan glida isär.
   const nu = () => Date.now();
@@ -86,9 +99,11 @@
         bokaForsok(); return;
       }
       const tempo = tempoFor(ko.length);
-      const ursprung = ko.shift().jobb;
+      const post = ko.shift(), ursprung = post.jobb;
       const jobb = tempo > 1 ? { ...ursprung, __tempo: tempo } : ursprung;
-      if (root.triggerGiftFireworks(jobb) === false) continue;
+      const spelade = root.triggerGiftFireworks(jobb) !== false;
+      markeraStreaks(post, spelade ? 'spelad' : 'avvisad');
+      if (!spelade) continue;
       const id = ++sekvens, g = generation;
       aktiva.set(id, root.setTimeout(() => klar(id, g), startavstandMs(jobb)));
     }
@@ -105,20 +120,70 @@
       aktiva.set(id, root.setTimeout(() => klar(id, g), Math.max(0, kvar) + MARGINAL_MS));
     }
   }
+  // Svarar med kö-posten gåvan hamnade i (null om den kastades), så en streak kan hitta tillbaka.
   function koa(jobb) {
     if (ko.length >= KO_TRYCK) {
       const vem = avsandare(jobb), fore = vem && ko.find(p => avsandare(p.jobb) === vem);
-      if (fore) { fore.jobb = slaIhop(fore.jobb, jobb); fore.koad = nu(); ihopslagna += 1; nasta(); return; }
+      if (fore) { fore.jobb = slaIhop(fore.jobb, jobb); fore.koad = nu(); ihopslagna += 1; nasta(); return fore; }
     }
     if (ko.length >= NODBROMS) {
       kastade += 1;
       try { root.console.warn(`[VYRA gift-fireworks] kön är full (${NODBROMS}), kastade ${kastade} gåvor`) } catch (_) {}
+      return null;
+    }
+    const post = { jobb, koad: nu() };
+    ko.push(post); nasta();
+    return post;
+  }
+
+  // ---- Punkt 5: första tappet och slutframen ----
+  function markeraStreaks(post, lage) {
+    post.lage = lage;
+    if (!post.streaks) return;
+    for (const id of post.streaks) { const s = streaks.get(id); if (s && s.post === post) s.lage = lage; }
+  }
+  function rensaStreaks() {
+    const grans = nu() - STREAK_MINNE_MS;
+    for (const [id, s] of streaks) if (s.at < grans || streaks.size > STREAK_MAX) streaks.delete(id); else break;
+  }
+  function tidigGava(e) {
+    if (!e || typeof e !== 'object' || !e.streakId) return;
+    const id = String(e.streakId);
+    if (streaks.has(id)) return;
+    const tidig = { ...e, type: 'gift' };
+    const post = koa(tidig);
+    if (!post) return;
+    rensaStreaks();
+    // Posten kan redan ha startat (koa startar direkt när en plats är ledig): då står utfallet på posten.
+    const startad = !ko.includes(post);
+    streaks.set(id, { post, tidig, lage: startad ? (post.lage || 'spelad') : 'koad', at: nu() });
+    if (!startad) (post.streaks || (post.streaks = [])).push(id);
+  }
+  // Det slutframen tillför utöver första tappet: summan minus tappet, antalet minus tappets.
+  function resten(slut, tidig) {
+    const v = (varde(slut) || 0) - (varde(tidig) || 0), n = antal(slut) - antal(tidig);
+    if (!(v > 0) && !(n > 0)) return null;
+    const ut = { ...slut, combo: Math.max(1, n) };
+    delete ut.repeatcount; delete ut.count; delete ut.value; delete ut.diamondCount;
+    if (v > 0) { ut.diamonds = v; ut.coins = v; }
+    return ut;
+  }
+  function slutGava(e) {
+    const id = e.streakId != null && String(e.streakId), s = id && streaks.get(id);
+    if (!s) { koa(e); return; }
+    streaks.delete(id);
+    if (s.lage === 'avvisad') { koa(e); return; }
+    if (s.lage === 'koad' && ko.includes(s.post)) {
+      if (s.post.jobb === s.tidig) { s.post.jobb = e; s.post.koad = nu(); }
+      else { const r = resten(e, s.tidig); if (r) { s.post.jobb = slaIhop(s.post.jobb, r); s.post.koad = nu(); } }
+      if (s.post.streaks) s.post.streaks = s.post.streaks.filter(x => x !== id);
       return;
     }
-    ko.push({ jobb, koad: nu() }); nasta();
+    // Redan spelat: slutsumman som större smäll, men bara om streaken blev större än första tappet.
+    if (resten(e, s.tidig)) koa(e);
   }
   function glom() {
-    generation += 1; ko.length = 0;
+    generation += 1; ko.length = 0; streaks.clear();
     for (const timer of aktiva.values()) root.clearTimeout(timer);
     aktiva.clear();
     if (forsok !== null) root.clearTimeout(forsok);
@@ -127,8 +192,9 @@
   const tidigareRoute = root.routeLiveBattleEvent;
   root.routeLiveBattleEvent = function (event = {}) {
     if (typeof tidigareRoute === 'function') tidigareRoute(event);
-    if (event && typeof event === 'object' && TYPER.has(String(event.type || '').toLowerCase())) koa(event);
+    if (event && typeof event === 'object' && TYPER.has(String(event.type || '').toLowerCase())) slutGava(event);
   };
+  root.addEventListener('vyra-gava-tidig', ev => { try { tidigGava(ev && ev.detail); } catch (err) { root.console?.warn?.('[VYRA gift-fireworks]', err); } });
   root.addEventListener('vyra-session-ended', glom);
   root.VyraSessionState?.registerTeardown?.('gift-fireworks-session', glom);
   root.VyraGiftFireworks = {
