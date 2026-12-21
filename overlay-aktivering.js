@@ -271,7 +271,7 @@
   }
 
   // GÅVAN SYNS VID FÖRSTA TAPPET (2026-10-26). En gåvostreaks första frame (live-client.js
-  // visaGavostreak) tänder bara de widgetar som visar den: Last-X och Hjärtan & moln. Topplistor,
+  // visaGavostreak) tänder bara de widgetar som visar den: Last-X, Hjärtan & moln och Gift Fireworks. Topplistor,
   // Top Gift och mål får sitt värde först med slutframens `gift` och väntar på den — tändes de av
   // streakstarten hade de stått tomma i OBS tills summan kom.
   // SPOTIFY SPELAR UTAN ATT NÅGON CHATTAR (2026-11-07). Låtönskningar väntar annars på första chatten,
@@ -284,7 +284,9 @@
     const ids = widgetar().filter(w => w && w.type === 'templateSongRequests' && w.latKalla === 'spotify' && w.id != null && !aktiverad(w)).map(w => w.id);
     if (ids.length) aktivera(ids);
   }
-  const TIDIGA = new Set(['templateLastX', 'templateHeartCloud']);
+  // Gift Fireworks sedan 2026-12-21: fyrverkeriet startar vid första tappet (gift-fireworks-session.js
+  // punkt 5), så widgeten måste vara tänd då — annars spelade raketen i en dold widget.
+  const TIDIGA = new Set(['templateLastX', 'templateHeartCloud', 'templateGiftFireworks']);
   function taTidig(e) {
     if (!e || typeof e !== 'object') return;
     const ids = widgetar().filter(w => w && TIDIGA.has(w.type) && !aktiverad(w) && aktiverarSlag(w, e, 'gift')).map(w => w.id);

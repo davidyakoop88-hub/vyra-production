@@ -92,10 +92,11 @@ test('Last-X visar gifterkortet på starten, och aktiveringen tänder bara de wi
   const lx = las('last-x-alerts.js');
   assert.match(lx, /addEventListener\('vyra-gava-tidig'[^\n]*showLastX\('gifter'/, 'Last-X lyssnar inte på gåvostarten');
   const akt = las('overlay-aktivering.js');
-  assert.match(akt, /TIDIGA = new Set\(\['templateLastX', 'templateHeartCloud'\]\)/);
+  assert.match(akt, /TIDIGA = new Set\(\['templateLastX', 'templateHeartCloud', 'templateGiftFireworks'\]\)/);
   assert.match(akt, /addEventListener\('vyra-gava-tidig', ev => taTidig\(/);
   assert.match(las('hjartmoln.js'), /addEventListener\('vyra-gava-tidig'/, 'Hjärtan & moln startar inte på gåvostarten');
-  // Fyrverkerier och bubblor skalas efter gåvans TOTALA värde (fwMin/fwFinal) — de stannar på slutframen.
-  for (const f of ['gift-fireworks-session.js', 'gift-bubbles-session.js'])
-    assert.doesNotMatch(las(f), /vyra-gava-tidig/, `${f} ska vänta på slutsumman: storleken räknas på totalen`);
+  // Gift Fireworks startar vid första tappet och växer på slutframen (användarens beslut 2026-12-21,
+  // tests/gift-fireworks-forsta-tappet.test.js). Bubblorna skalas fortfarande efter TOTALA värdet.
+  assert.match(las('gift-fireworks-session.js'), /addEventListener\('vyra-gava-tidig'/, 'Gift Fireworks startar inte på gåvostarten');
+  assert.doesNotMatch(las('gift-bubbles-session.js'), /vyra-gava-tidig/, 'gift-bubbles-session.js ska vänta på slutsumman: storleken räknas på totalen');
 });
