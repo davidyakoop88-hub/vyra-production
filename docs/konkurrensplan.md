@@ -67,7 +67,9 @@ Uppmätt genom att köra `baseReconnectDelayMs()` och `jitteredDelayMs()` direkt
 Konkurrenten lovar *"usually within seconds"*. Avståndet är alltså en halv minut — kännbart vid
 sändningsstart, men inte den avgrund fem minuter hade varit.
 
-**Vad som kan göras:** sänk `MAX_RECONNECT_MS` för **verifierade** konton. 60 s → 15 s ger ~7,5 s i
+**Gjort 2026-12-22 (David):** `MAX_RECONNECT_MS` är 15 s för alla konton som lyssnas på (bara Premium, så flottan är liten). "Anslut nu" fanns redan i studion.
+
+**Ursprungligt förslag:** sänk `MAX_RECONNECT_MS` för **verifierade** konton. 60 s → 15 s ger ~7,5 s i
 snitt och som mest 18 s, alltså "inom sekunder" på riktigt.
 
 Ett verifierat konto försvarar tätare pollning: det är bevisligen någons eget, till skillnad från

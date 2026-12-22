@@ -60,7 +60,12 @@ const INSPELNING = process.env.VYRA_INSPELNING === '1';
 const INSPELNING_KATALOG = process.env.VYRA_INSPELNING_KATALOG || path.join(__dirname, 'inspelningar');
 const INSPELNING_MAX_MB = Number(process.env.VYRA_INSPELNING_MAX_MB) || 50;
 const HEARTBEAT_MS = 5_000;
-const MAX_RECONNECT_MS = 60_000;
+// 15 s, inte 60 (David 2026-12-22). Bryggan försöker om i evighet mot ett konto som inte sänder, och
+// med 60 s tak kom anslutningen i snitt ~30 s och som mest 72 s efter att sändningen startat.
+// Konkurrenterna ansluter "within seconds". Med 15 s blir det ~7,5 s i snitt och som mest 18 s.
+// Bara Premium-konton lyssnas på (connection-manager.js) och flottan är liten, så det blir högst
+// ett par försök i sekunden totalt mot TikTok. Studions "Anslut nu" tar bort även den väntan.
+const MAX_RECONNECT_MS = 15_000;
 const RECONNECT_BASE_MS = 1_000;
 const DISCORD_ALERT_AFTER_ATTEMPTS = 50;
 // RUMSVAKTEN, se vaktaRum nedan: så länge ska publiken ha varit tyst innan vi frågar TikTok vilket
@@ -70,7 +75,7 @@ const RUMSVAKT_INTERVALL_MS = Number(process.env.VYRA_RUMSVAKT_INTERVALL_MS) || 
 
 // ---- Pure reconnect/backoff/alert logic — no I/O, no module-level state, fully unit-testable ----
 
-// 1s, 2s, 4s, 8s, 16s, 32s, then capped at 60s forever after — the schedule never grows past the
+// 1s, 2s, 4s, 8s, then capped at 15s forever after — the schedule never grows past the
 // cap and there is no attempt limit that stops it, so the bridge never gives up retrying.
 function baseReconnectDelayMs(attempt) {
   return Math.min(MAX_RECONNECT_MS, RECONNECT_BASE_MS * (2 ** Math.min(attempt, 6)));

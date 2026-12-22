@@ -2,14 +2,14 @@
 // "ANSLUT NU" — sandaren ber om en omedelbar anslutning i stallet for att vanta ut cykeln.
 //
 // VARFOR DEN BEHOVS. bridge.js ger aldrig upp mot ett konto som inte sander: den forsoker igen
-// efter 1, 2, 4, 8, 16, 32 och sedan 60 sekunder i evighet. Uppmatt 2026-09-18 blir vantevardet
-// nar sandningen startar ~30 s och varsta fallet 72 s. Konkurrenten lovar "usually within
-// seconds". Knappen ar for den som inte vill vanta ut cykeln.
+// efter 1, 2, 4, 8 och sedan 15 sekunder i evighet (60 s fore 2026-12-22, da blev vantevardet
+// ~30 s och varsta fallet 72 s). Nu ~7,5 s i snitt och som mest 18 s. Knappen ar for den som
+// inte vill vanta ut cykeln.
 //
 // Servern och managern ar TVA OLIKA Railway-tjanster och pratar bara via databasen. Knappen
 // satter darfor en tidsstampel i tiktok_connections; managern ser den pa sin nasta tick (15 s)
 // och startar om just den bryggan. En omstart nollstaller bryggans egen forsoksraknare, sa
-// nasta anslutningsforsok sker efter en sekund i stallet for sextio.
+// nasta anslutningsforsok sker direkt i stallet for efter upp till femton sekunder.
 const test = require('node:test'), assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { createConnectionManager } = require('../connection-manager');

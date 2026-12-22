@@ -2,16 +2,16 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const B=require('../bridge');
 
-test('reconnect backoff follows 1s,2s,4s,8s,16s,32s then caps at 60s and never gives up',()=>{
+test('reconnect backoff follows 1s,2s,4s,8s then caps at 15s and never gives up',()=>{
   assert.equal(B.baseReconnectDelayMs(0),1000);
   assert.equal(B.baseReconnectDelayMs(1),2000);
   assert.equal(B.baseReconnectDelayMs(2),4000);
   assert.equal(B.baseReconnectDelayMs(3),8000);
-  assert.equal(B.baseReconnectDelayMs(4),16000);
-  assert.equal(B.baseReconnectDelayMs(5),32000);
-  assert.equal(B.baseReconnectDelayMs(6),60000);
-  assert.equal(B.baseReconnectDelayMs(50),60000);
-  assert.equal(B.baseReconnectDelayMs(10_000),60000);
+  assert.equal(B.baseReconnectDelayMs(4),15000);
+  assert.equal(B.baseReconnectDelayMs(5),15000);
+  assert.equal(B.baseReconnectDelayMs(6),15000);
+  assert.equal(B.baseReconnectDelayMs(50),15000);
+  assert.equal(B.baseReconnectDelayMs(10_000),15000);
 });
 
 test('jitter stays within +-20% of the base delay',()=>{
