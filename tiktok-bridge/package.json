@@ -16,6 +16,6 @@
     "tiktok-live-connector": "^2.5.0"
   },
   "overrides": {
-    "axios": "^1.20.0"
+    "axios": "^1.22.0"
   }
 }
