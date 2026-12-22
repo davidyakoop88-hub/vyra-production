@@ -14,8 +14,9 @@
     // Den nya startsidan 2026-12-01: telefonen, kvällen och avslutningen.
     'När gåvan landar': 'When the gift lands',
     'ser hela LIVE:n det': 'your whole LIVE sees it',
-    'VYRA lägger gåvoeffekter, topplistor och mål ovanpå din LIVE Streaming. Du väljer design i webbläsaren, lägger en länk i OBS, och sedan händer det av sig självt.':
-      'VYRA puts gift effects, leaderboards and goals on top of your LIVE Streaming. You pick a design in the browser, add one link in OBS, and from then on it runs by itself.',
+    // Ingressen står i två delar: på telefon visas bara första meningen, direkt under rubriken (landing-natt.css).
+    'VYRA lägger gåvoeffekter, topplistor och mål ovanpå din LIVE Streaming.': 'VYRA puts gift effects, leaderboards and goals on top of your LIVE Streaming.',
+    'Du väljer design i webbläsaren, lägger en länk i OBS, och sedan händer det av sig självt.': 'You pick a design in the browser, add one link in OBS, and from then on it runs by itself.',
     'Se vad som händer under en kväll': 'See what happens during an evening',
     // Startsidan 2026-12-02 (förslaget "start-l"): menyn överst, gaming overlay och Action & Event-kedjan.
     'Startsidan': 'Home page',

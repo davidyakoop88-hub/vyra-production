@@ -703,3 +703,25 @@ body.natt-startsida .hero-mobil{zoom:1;transform:scale(var(--tsk,1));transform-o
 body.natt-startsida .natt-avatar-skarm{position:relative;width:min(100%,calc(78svh * 9 / 16));aspect-ratio:9/16;border-radius:var(--natt-radie-scen,34px);overflow:hidden;background:#afafaf;margin:0 auto}
 body.natt-startsida .natt-avatar-skarm video{display:block;width:100%;height:100%;object-fit:contain;background:#afafaf}
 body.natt-startsida .natt-avatar-bild figcaption span{display:block}
+
+/* ---- Heron på telefon, 2026-12-22 (David: "bygg alla tre") ---- */
+/* Vad VYRA är stod på telefon först under demotelefonen och kvällens steg, en hel skärm ner. Den som
+   kommer från TikTok såg rubriken och knappen men inte vad de köpte. Nu står ingressens första mening
+   direkt under rubriken; andra meningen (länken i OBS) visar kvällens första steg ändå.
+   Villkoren under knappen stod på tre egna rader nästan lika stora som brödtexten och tävlade med
+   knappen. Nu står pris och förnyelse på en rad med en mittpunkt och länken under, i 14 px (F29:
+   förnyelsevillkoret får aldrig bli mindre än så).
+   Platsen som villkoren lämnar tar ingressen, så telefonen börjar fortfarande på första skärmen
+   (framsida-konto-yta.browser.test.js, F33 och F33b). */
+@media (max-width:900px){
+  body.natt-startsida .hero .lead{grid-row:2;margin:12px 0 0;font-size:16px;line-height:1.4;color:var(--natt-dov)}
+  body.natt-startsida .hero .lead-mer{display:none}
+  body.natt-startsida .hero-erbjudande{grid-row:3}
+  body.natt-startsida .steg-rubrik{grid-row:4}
+  body.natt-startsida .hero-mobil-scen{grid-row:5}
+  body.natt-startsida .steg-prickar{grid-row:6}
+  body.natt-startsida .steg-rad{grid-row:7}
+  body.natt-startsida .hero-villkor{font-size:14px;column-gap:6px;justify-content:flex-start}
+  body.natt-startsida .hero-villkor > i:first-of-type{display:inline}
+  body.natt-startsida .hero-villkor > span{flex-basis:auto}
+}
