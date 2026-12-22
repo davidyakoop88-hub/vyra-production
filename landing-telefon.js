@@ -42,6 +42,8 @@
     while (ko.length) ram.contentWindow.postMessage(ko.shift(), root.location.origin);
     // Heronslingan börjar först nu, i 19:55-läget, så att hela uppbyggnaden syns i telefonen.
     if (!lugn) heroBorja();
+    // Startades demon med ett tryck när kvällen redan tagit över telefonen spelas stegen som står i raden.
+    if (kvallMobil) { spelat = null; spela(iRad || steg[0]); }
     // REDUCERAD RÖRELSE. Overlayn visar en widget först när den fått sin första händelse
     // (overlay-aktivering.js), och utan slingan kommer ingen — telefonen blev en tom silhuett. Första
     // widgeten (Top Like) läggs dit en gång och står stilla; stegen fungerar som vanligt när man
@@ -49,7 +51,24 @@
     if (lugn && !stillbild) { stillbild = true; STEG.toplike(); }
   });
   function laddaRam() { if (ram && !ram.src) ram.src = ram.getAttribute('data-src'); }
-  if (doc.readyState === 'complete') setTimeout(laddaRam, 300);
+  // STILLBILD TILLS TRYCK PÅ TELEFON (David 2026-12-22, ersätter beslutet 2026-12-03 att en widget ska
+  // spela direkt). Demon är hela studionära: på en mobil med strypt processor låste den sidan 1,2–1,6 s
+  // (längsta uppgift 0,6–0,8 s) medan besökaren försökte trycka på Testa 3 dagar gratis; utan demon
+  // ~0. På smal skärm visar telefonen därför en stillbild av Top Like (samma läge som heron börjar i)
+  // och laddar demon först när någon trycker på telefonen eller på ett steg i kvällen. Dator som förut.
+  var stillbildEl = $('[data-telefon-stillbild]'), spelaKnapp = $('[data-telefon-spela]');
+  var vantarPaTryck = !!(stillbildEl && root.matchMedia && root.matchMedia('(max-width: 900px)').matches);
+  function startaDemo() {
+    if (!vantarPaTryck) return;
+    vantarPaTryck = false;
+    telefon.classList.add('telefon-startad');
+    if (spelaKnapp) spelaKnapp.hidden = true;
+    laddaRam();
+  }
+  if (vantarPaTryck) {
+    telefon.classList.add('telefon-stillbild-lage');
+    telefon.addEventListener('click', startaDemo);
+  } else if (doc.readyState === 'complete') setTimeout(laddaRam, 300);
   else root.addEventListener('load', function () { setTimeout(laddaRam, 300); });
 
   // ---- TikTok-lagret ---------------------------------------------------------------------------------
@@ -210,6 +229,8 @@
   }
   function liveSvar(id) {
     if (!vantarLive || vantarLive.id !== id) return;
+    // Stillbilden ligger kvar tills demon visar en widget, så att telefonen aldrig står tom emellan.
+    telefon.classList.add('telefon-spelar');
     var f = vantarLive.sedan, w = vantarLive.widget; vantarLive = null;
     sattLive(true);
     visaNamn(w);
@@ -373,6 +394,13 @@
   }, { threshold: [0, 0.35] }).observe(heroYta);
   // Tills demon är redo och svarat står telefonen i 19:55-läget, även vid reducerad rörelse.
   sattLive(false);
+  // Stillbilden: telefonen är live med Top Like, som heron börjar i. Chatten och hjärtana lever.
+  if (vantarPaTryck) {
+    stillbildEl.src = stillbildEl.getAttribute(en() ? 'data-en' : 'data-sv');
+    stillbildEl.hidden = false;
+    if (spelaKnapp) spelaKnapp.hidden = false;
+    sattLive(true); visaNamn('toplike'); sattTittare('toplike'); chattFor('toplike'); chattrad('@mira', t('likes'), true);
+  }
 
   // Kvällens steg styr telefonen.
   //   Dator: stegen står under varandra och telefonen följer med bredvid. Ett steg spelas när det
@@ -389,6 +417,8 @@
   function spela(x) {
     if (!x) return;
     steg.forEach(function (y) { y.classList.toggle('aktiv', y === x); });
+    // Utan demo visar telefonen stillbilden; stegen spelas när någon tryckt igång den.
+    if (vantarPaTryck) return;
     if (spelat === x) return;
     spelat = x;
     var f = STEG[x.getAttribute('data-steg')]; if (f) f();
@@ -443,7 +473,7 @@
     root.addEventListener('resize', kollaKvall);
     kollaKvall();
     // Ett tryck på ett steg som sticker in från kanten rullar fram det.
-    steg.forEach(function (x) { x.addEventListener('click', function () { x.scrollIntoView({ behavior: lugn ? 'auto' : 'smooth', block: 'nearest', inline: 'start' }); }); });
+    steg.forEach(function (x) { x.addEventListener('click', function () { startaDemo(); x.scrollIntoView({ behavior: lugn ? 'auto' : 'smooth', block: 'nearest', inline: 'start' }); }); });
   } else if (root.IntersectionObserver) {
     var obs = new root.IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { spelat = null; spela(e.target); } });

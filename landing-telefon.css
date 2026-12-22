@@ -127,3 +127,12 @@ body.ny-startsida .slut-fragor dd{margin:0;color:var(--ns-dov);font-size:15px;li
   body.ny-startsida .ljus i:nth-child(1){left:88%}
   body.ny-startsida .ljus i:nth-child(2){left:112%}
 }
+
+/* Stillbild tills tryck på telefon (landing-telefon.js, David 2026-12-22). Bilden ligger där demoramen
+   ligger, under TikTok-lagret, och tonar bort när demon visar sin första widget. */
+body.ny-startsida .telefon-stillbild{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .4s}
+body.ny-startsida .telefon-spelar .telefon-stillbild{opacity:0}
+body.ny-startsida .telefon-stillbild-lage .hero-mobil{cursor:pointer}
+body.ny-startsida .telefon-spela{position:absolute;left:50%;top:66%;transform:translateX(-50%);z-index:5;white-space:nowrap;
+  font:600 14px/1 var(--natt-font);color:var(--natt-text);padding:11px 16px;border:0;border-radius:12px;
+  background:var(--natt-knapp);box-shadow:var(--natt-knapp-skugga);cursor:pointer}
