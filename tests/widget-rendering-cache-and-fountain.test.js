@@ -449,7 +449,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // placering (F01); action-runtime.js star kvar. action-runtime.js och action-event.js gick vidare
   // till 20261031-gavovideo nar Action-funktionen "Spela gavans animation" kom (Top Gift, PR 719).
   // action-runtime.js gick vidare till 20261116-1 nar kon fick prioritet (prioritet:'hog').
-  assert.match(media, /action-options\.js\?v=20261018-1/, 'action-options.js cachebustades inte for F01');
+  assert.match(media, /action-options\.js\?v=20261222-1/, 'action-options.js cachebustades inte for F01');
   // ... och till 20261116-2 nar battle-paketens klipp fick ersatt-gruppen (ett nytt klipp byter ut det forra).
   // 20261118-1: poangreskontran halls i minnet och skrivs ner hogst fyra ganger i sekunden.
   assert.match(media, /action-runtime\.js\?v=20261118-1/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
@@ -493,7 +493,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261203-9: en status (meningen i rubriken, räknarremsan borttagen), en Media-kolumn i stället
   // för fyra tomma kryssrutekolumner, skärmen på en rad, inga emojis i Events, och "Koppla Event"
   // som primärknapp när det finns Actions men inga Events.
-  assert.match(media, /action-event\.js\?v=20261203-9/, 'action-event.js cachebustades inte');
+  assert.match(media, /action-event\.js\?v=20261222-1/, 'action-event.js cachebustades inte');
   // action-logg.js 20261203-3: tomläget länkar till testläget i stället för att säga "under Avancerat".
   assert.match(media, /action-logg\.js\?v=20261203-3/, 'action-logg.js cachebustades inte');
   // action-event.css fick NY-etiketten 2026-10-14 och foljer sin fil.

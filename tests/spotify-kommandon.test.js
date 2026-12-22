@@ -295,7 +295,7 @@ test('fyll(): standardsvaret, {låt}/{lat}/{song} och ett vanligt svar', () => {
 
 // ---- Spotify-sidan --------------------------------------------------------------------------------
 
-const SIDAN = '<article class="card spotify-card"><div class="spotify-connect"><small id="spotifyStatus"></small><button id="spotifyConnect"></button></div><h3>Musikåtgärder</h3><div class="music-rules"><article><code>!song</code><small>Visa aktuell låt i chatten</small></article><article><code>!skip</code><small>Moderatorer kan byta låt</small></article><article><b>Gåva → låt</b><small>Spela vald låt vid gåva</small></article></div></article>';
+const SIDAN = '<article class="card spotify-card"><div class="spotify-connect"><small id="spotifyStatus"></small><button id="spotifyConnect"></button></div><h3>Musikåtgärder</h3><div class="music-rules"><article><code>!song</code><small>Visa aktuell låt i overlayn</small></article><article><code>!skip</code><small>Moderatorer kan byta låt</small></article><article><b>Gåva → låt</b><small>Spela vald låt vid gåva</small></article></div></article>';
 
 test('Spotify-sidan: rutorna säger Aktiv när Spotify är anslutet, och gåva → låt sparas och testas', async () => {
   const extras = { commands: [{ cmd: '!song', reply: 'Visar låten som spelas på Spotify', on: true }] };
