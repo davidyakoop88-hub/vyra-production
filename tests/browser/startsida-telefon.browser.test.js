@@ -122,6 +122,17 @@ test('chatten i telefonen skriver på engelska när sidan är på engelska', { s
   } finally { await ctx.close() }
 });
 
+// STILLBILD TILLS TRYCK (David 2026-12-22): på smal skärm laddas demon först när någon trycker på
+// telefonen. Prov som gäller layouten väntar på stillbilden; prov som gäller demon trycker igång den.
+async function stillbildRedo(page) {
+  await page.waitForFunction(() => { const b = document.querySelector('[data-telefon-stillbild]'); return b && !b.hidden && b.complete && b.naturalWidth > 0; }, null, { timeout: 20000 });
+}
+async function tryckIgangDemon(page) {
+  await stillbildRedo(page);
+  await page.tap('.hero-mobil');
+  await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+}
+
 // GRANSKNINGEN 2026-12-03, åttonde varvet: på 390 × 664 tog telefon, Prova själv, prickarna och
 // stegraden 669 px (Prova själv är borttagen sedan 2026-12-03; kravet gäller fortfarande), så när raden stod i nederkant låg telefonens överkant (@dinkanal, LIVE) mot
 // skärmkanten. Allt ska rymmas med minst 16 px luft ovanför telefonen och 8 px under raden, och
@@ -132,7 +143,7 @@ test('telefon: telefonen, prickarna och stegraden ryms på 390 × 664 med luft o
     const page = await ctx.newPage();
     await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
     await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
-    await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+    await stillbildRedo(page);
     const m = await page.evaluate(() => {
       const tel = document.querySelector('.hero-mobil').getBoundingClientRect();
       const rad = document.querySelector('[data-steg-rad]').getBoundingClientRect();
@@ -157,7 +168,7 @@ test('telefon: telefonen står still medan man sveper mellan kvällens steg', { 
     const page = await ctx.newPage();
     await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
     await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
-    await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+    await tryckIgangDemon(page);
     await page.evaluate(() => { const r = document.querySelector('.hero-mobil').getBoundingClientRect(); scrollBy({ top: r.top - 12, behavior: 'instant' }); });
     await page.waitForTimeout(600);
     const lagen = [];
@@ -384,7 +395,8 @@ for (const [namn, vy] of [['dator', { viewport: { width: 1440, height: 900 } }],
       const page = await ctx.newPage();
       await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
       await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
-      await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+        if (namn === 'telefon') await tryckIgangDemon(page);
+      else await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
       const demo = page.frame({ url: /overlay=1/ });
       await demo.waitForFunction(() => { const tl = document.querySelector('.canvas > .vyra-toplike'); return tl && tl.getClientRects().length && +getComputedStyle(tl).opacity > 0.5 && document.documentElement.classList.contains('vyra-demo-fokus'); }, null, { timeout: 30000, polling: 20 });
       const m = await demo.evaluate(() => new Promise(klar => {
@@ -412,7 +424,7 @@ test('telefon: menyns Widgetar visar telefonen överst utan en bit av villkorsl�
     const page = await ctx.newPage();
     await page.route(/\/api\/|tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
     await page.goto(`${bas}/index.html`, { waitUntil: 'load' });
-    await page.waitForSelector('[data-telefon].telefon-redo', { timeout: 40000 });
+    await stillbildRedo(page);
     await page.click('[data-natt-meny]');
     // Vänta tills glidningen är KLAR (scrollend). Förut lämnade villkoret ett löfte till
     // waitForFunction med polling, och ett löfte räknas som sant direkt: provet väntade bara 250 ms

@@ -221,38 +221,48 @@ test('F33 · på telefon visar första skärmen produkten — bilden börjar på
 });
 
 // DAVID 2026-12-03 ("fixa så de syns"): på iPhone 14 (390 × 664) började telefonen under första
-// skärmen — man såg rubrik och text men aldrig en widget utan att rulla. Nu ska rubriken, knappen
-// "Testa 3 dagar gratis" och telefonen med en widget som spelar stå på första skärmen. Utan
-// reducerad rörelse, så att heron spelar som för en besökare.
-test('F33b · på 390 × 664 och 360 × 740 syns rubriken, Testa 3 dagar gratis och en widget som spelar i telefonen',
+// skärmen — man såg rubrik och text men aldrig en widget utan att rulla. Rubriken, knappen
+// "Testa 3 dagar gratis" och telefonen med en widget ska stå på första skärmen.
+// DAVID 2026-12-22 ("Stillbild tills tryck"): demon låste en strypt mobil i 1,2–1,6 s medan
+// besökaren försökte trycka på knappen. På telefon visar den därför en stillbild av Top Like och
+// laddar demon först vid tryck. Provet kräver nu: stillbildens topplista på första skärmen, ingen
+// begäran från demoramen före trycket, och en widget som spelar efter trycket.
+test('F33b · på 390 × 664 och 360 × 740 syns rubriken, Testa 3 dagar gratis och Top Like i telefonen; demon spelar efter tryck',
   { skip, timeout: 150000 }, async () => {
   const brott = [];
   for (const vy of [{ width: 390, height: 664 }, { width: 360, height: 740 }]) {
-    const context = await browser.newContext({ viewport: vy });
+    const context = await browser.newContext({ viewport: vy, hasTouch: true });
     const page = await context.newPage();
+    const vid = `${vy.width}×${vy.height}`;
     try {
+      let demoAnrop = 0;
+      page.on('request', r => { if (r.frame() !== page.mainFrame()) demoAnrop++; });
       await page.route(/tiktokcdn\.com/, r => r.fulfill({ status: 404, body: '' }));
       await page.goto(`${rigg.bas}/index.html`, { waitUntil: 'load' });
-      // Heron går live när demoramen svarat att widgeten syns (landing-telefon.js gaLive).
-      await page.waitForFunction(() => /LIVE/.test(document.querySelector('[data-telefon-status]').textContent), null, { timeout: 60000, polling: 200 });
+      await page.waitForFunction(() => { const b = document.querySelector('[data-telefon-stillbild]'); return b && !b.hidden && b.complete && b.naturalWidth > 0; }, null, { timeout: 20000 });
       await page.waitForTimeout(1500);
       const m = await page.evaluate(() => {
         const r = s => document.querySelector(s).getBoundingClientRect();
-        const ram = document.querySelector('[data-telefon-ram]'), d = ram.contentDocument, rr = ram.getBoundingClientRect();
-        const k = rr.width / d.documentElement.clientWidth;
-        const w = [...d.querySelectorAll('.canvas > .widget')].find(x => x.getClientRects().length && getComputedStyle(x).display !== 'none' && +getComputedStyle(x).opacity > 0.5);
-        const wb = w && w.getBoundingClientRect();
+        const b = r('[data-telefon-stillbild]');
+        // Topplistan i stillbilden (assets/startsida/telefon-stillbild-*.webp) slutar vid 65 % av bildens höjd.
         return { y: scrollY, h1: Math.round(r('.hero h1').bottom), knapp: Math.round(r('.hero [data-prova-gratis]').bottom),
           bildT: Math.round(r('.hero-mobil').top), bildB: Math.round(r('.hero-mobil').width),
-          widget: wb ? { top: Math.round(rr.top + wb.top * k), bottom: Math.round(rr.top + wb.bottom * k) } : null };
+          lista: Math.round(b.top + b.height * 0.65), live: document.querySelector('[data-telefon-status]').textContent };
       });
-      const vid = `${vy.width}×${vy.height}`;
       if (m.y !== 0) brott.push(`${vid}: sidan rullade av sig själv (${m.y})`);
       if (m.h1 > vy.height) brott.push(`${vid}: rubriken slutar på y=${m.h1}, under första skärmen`);
       if (m.knapp > vy.height) brott.push(`${vid}: Testa 3 dagar gratis slutar på y=${m.knapp}, under första skärmen`);
       if (m.bildB < 200) brott.push(`${vid}: telefonen är ${m.bildB} px bred (minst 200)`);
-      if (!m.widget) brott.push(`${vid}: ingen widget syns i telefonen`);
-      else if (m.widget.top < m.bildT || m.widget.bottom > vy.height) brott.push(`${vid}: widgeten står på y=${m.widget.top}–${m.widget.bottom}, inte inom första skärmen`);
+      if (m.lista > vy.height) brott.push(`${vid}: topplistan i stillbilden slutar på y=${m.lista}, under första skärmen`);
+      if (!/LIVE/.test(m.live)) brott.push(`${vid}: telefonen står "${m.live}" i stället för LIVE med stillbilden`);
+      if (demoAnrop) brott.push(`${vid}: demoramen gjorde ${demoAnrop} anrop före trycket`);
+
+      await page.tap('.hero-mobil');
+      const spelar = await page.waitForFunction(() => {
+        const ram = document.querySelector('[data-telefon-ram]'), d = ram.contentDocument;
+        return !!(d && [...d.querySelectorAll('.canvas > .widget')].find(x => x.getClientRects().length && getComputedStyle(x).display !== 'none' && +getComputedStyle(x).opacity > 0.5));
+      }, null, { timeout: 60000, polling: 200 }).then(() => true, () => false);
+      if (!spelar) brott.push(`${vid}: ingen widget spelar i telefonen efter trycket`);
     } finally { await context.close() }
   }
   assert.deepEqual(brott, [], 'första skärmen på telefon:\n  ' + brott.join('\n  '));
