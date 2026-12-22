@@ -73,6 +73,13 @@
       ersatter: ['.ws-tabs', '#tcAvatar', '#tpAvatar', '.pro-frame-picker'],
       arv: ['highlight', 'text', 'fontFamily'],
       kontroller: [
+        // VÄXLINGEN STÅR ÖVERST (David 2026-12-22): förr låg den sist under Animation och hittades inte.
+        // media.js bygger kontrollerna och kör växlingen; toplike-ljusring.js synka() byter rubrik och ikon.
+        { sektion: 2, typ: 'kryss', falt: 'rankingCycle', etikett: 'Växla mellan listor', legacyId: '#rankingCycle' },
+        { sektion: 2, typ: 'kryss', falt: 'cycleLikes', etikett: 'Lista: hjärtan', legacyId: '#cycleLikes', om: cykel },
+        { sektion: 2, typ: 'kryss', falt: 'cycleCoins', etikett: 'Lista: mynt', legacyId: '#cycleCoins', om: cykel },
+        { sektion: 2, typ: 'kryss', falt: 'cyclePoints', etikett: 'Lista: poäng', legacyId: '#cyclePoints', om: cykel },
+        { sektion: 2, typ: 'tal', falt: 'cycleSeconds', etikett: 'Tid per lista (sekunder)', legacyId: '#cycleSeconds', om: cykel },
         { sektion: 2, typ: 'text', falt: 'templateTitle', etikett: 'Rubrik', legacyId: '#likeTitle' },
         { sektion: 2, typ: 'kryss', falt: 'showTitle', etikett: 'Visa rubrik', legacyId: '#likeShowTitle' },
         { sektion: 2, typ: 'tal', falt: 'likeCount', etikett: 'Antal personer', enhet: 'st', legacyId: '#likeCount' },
@@ -103,14 +110,6 @@
         { sektion: 5, typ: 'tal', falt: 'tlnVrid', etikett: 'Vridning', min: -30, max: 30, steg: 1, enhet: '°', standard: 0 },
         { sektion: 5, typ: 'tal', falt: 'opacity', etikett: 'Opacitet', enhet: '%', legacyId: '#wsOpacity' },
         { sektion: 6, typ: 'std-entre' },
-        // VÄXLA MELLAN LISTOR (David 2026-12-18: "lägg en till alla modeller"). Samma fem kontroller som de
-        // sju andra topplistemodellerna (vyra-ranking-panel.js); media.js bygger dem (cycleRankingProps) och
-        // kör växlingen (updateRankingCycles). toplike-ljusring.js synka() byter rubrik och ikon efter listan.
-        { sektion: 6, typ: 'kryss', falt: 'rankingCycle', etikett: 'Växla mellan listor', legacyId: '#rankingCycle' },
-        { sektion: 6, typ: 'kryss', falt: 'cycleLikes', etikett: 'Lista: hjärtan', legacyId: '#cycleLikes', om: cykel },
-        { sektion: 6, typ: 'kryss', falt: 'cycleCoins', etikett: 'Lista: mynt', legacyId: '#cycleCoins', om: cykel },
-        { sektion: 6, typ: 'kryss', falt: 'cyclePoints', etikett: 'Lista: poäng', legacyId: '#cyclePoints', om: cykel },
-        { sektion: 6, typ: 'tal', falt: 'cycleSeconds', etikett: 'Tid per lista', enhet: 's', legacyId: '#cycleSeconds', om: cykel },
         { sektion: 7, typ: 'std-aterstall' }
       ],
       utseendeFalt: [...FALT, 'opacity', 'entranceAnimation', 'entranceDuration']
