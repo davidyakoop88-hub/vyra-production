@@ -8,21 +8,26 @@
 // här stoppas ingenting: lagret VISAR vad som skyms, och förslaget är bara ett förslag.
 //
 // SOM TTLIVE (David 2026-12-22: "placera inte allt över allt … tänk på hur ttlive har placerat
-// dem, så gör vi samma"). TTLive visar sina widgetar i en telefonram (ttlive.app/widgetkarten.php
-// och "Phone view" på ttlive.app, hämtade 2026-12-22) och varje sorts widget har sin plats:
-//   - topplistorna (Most Popular) uppe till vänster, direkt under profilraden
+// dem, så gör vi samma"). Varje sorts widget har sin plats. Mätt 2026-12-22 i TTLives telefonvy
+// (ttlive.app, "Phone view"), widgetkarten.php och deras guide till Auto Setting; andelar av duken,
+// det SYNLIGA innehållet och inte den streckade rutan runt det:
+//   - topplistorna (Most Popular) till vänster, från profilraden och nedåt
 //   - Top Gift uppe till höger
-//   - Battle Board och MVP uppe i mitten
-//   - Goal och Daily Goals längs högerkanten
+//   - Battle Board uppe i mitten
+//   - MVP i mitten, runt 35 % ned (inte uppe vid profilraden)
+//   - Daily Goals (gåvor att samla) uppe till höger, Goal längs högerkanten från 25 %
+//   - Spotify till höger, från 21 %
+//   - Interaction (ny följare med mera) i mitten uppe, runt 22 % ned
+//   - Level Up i mitten nedtill. Hos TTLive går den in över kommentarerna; här stannar den ovanför
+//   - Team Honor (vår Fannivå 50) mitt i bilden
 //   - Like Hearts i högra spalten ned mot botten, bredvid kommentarerna
-//   - aviseringar (Interaction, Level Up) i mitten
 // Samma platser används här. Förslaget för en widget som skyms är dess plats enligt listan
 // (HEMMA), och är den upptagen den närmaste fria. En widget som inte får plats någonstans står
 // kvar och raden säger det — den packas aldrig in någon annanstans.
 //
-// YTORNA ÄR UPPMÄTTA ur TTLives telefonvy, som andelar av duken: profilraden de översta 12 %,
-// kommentarerna 61–91 % från 9 % in till 58 % av bredden, raden längst ned från 91 %, och 9 % på
-// var sida som TTLive streckar som "Cut off on phones (edge)" — telefoner med annan form skär bort
+// YTORNA ÄR TTLIVES EGNA TAL, lästa i deras studio 2026-12-22 (ritningen är 900 × 1600): profilraden
+// ned till 192, kommentarerna 992–1448 från 81 till 541, raden längst ned från 1448, och 81 på var
+// sida som TTLive streckar som "Cut off on phones (edge)" — telefoner med annan form skär bort
 // kanterna. Bara Mobil 9:16: i Dator 16:9 ligger tittarens gränssnitt annorlunda.
 //
 // ALDRIG I SÄNDNINGEN. Lagret och förslagen finns bara i editorn (.editor-shell, och inte när
@@ -32,24 +37,30 @@
 
   var ZONER = [
     { id: 'topp', namn: 'Profil, tittare och topplistor', x: 0, y: 0, b: 1, h: 0.12 },
-    { id: 'kant-v', namn: 'Skärs av i vissa telefoner', x: 0, y: 0.12, b: 0.09, h: 0.79 },
-    { id: 'kant-h', namn: 'Skärs av i vissa telefoner', x: 0.91, y: 0.12, b: 0.09, h: 0.79 },
-    { id: 'kommentarer', namn: 'Kommentarer', x: 0.09, y: 0.61, b: 0.49, h: 0.30 },
-    { id: 'botten', namn: 'Kommentarsfält och gåvoknapp', x: 0, y: 0.91, b: 1, h: 0.09 }
+    { id: 'kant-v', namn: 'Skärs av i vissa telefoner', x: 0, y: 0.12, b: 0.09, h: 0.785 },
+    { id: 'kant-h', namn: 'Skärs av i vissa telefoner', x: 0.91, y: 0.12, b: 0.09, h: 0.785 },
+    { id: 'kommentarer', namn: 'Kommentarer', x: 0.09, y: 0.62, b: 0.511, h: 0.285 },
+    { id: 'botten', namn: 'Kommentarsfält och gåvoknapp', x: 0, y: 0.905, b: 1, h: 0.095 }
   ];
   // HEMMA: var varje sorts widget hör hemma, som hos TTLive. ax/ay är en punkt på duken (andelar),
   // jx/jy vilken punkt på widgeten som ska ligga där (0 vänster/över, 0.5 mitten, 1 höger/under).
-  var SAKER = { v: 0.09, h: 0.91, u: 0.12, n: 0.91 };  // insidan av kanterna, profilraden och botten
+  var SAKER = { v: 0.09, h: 0.91, u: 0.12, n: 0.905, k: 0.62 };  // insidan av kanterna, profilraden och botten; k = där kommentarerna börjar
   var HEMMA = [
     { namn: 'topplista', ax: SAKER.v, ay: SAKER.u, jx: 0, jy: 0,
-      typer: /^template(TopLike|TopCoins|TopPoints|TopStreak|TopShare|TopGifter|PgPodium|LastX|MostPopular)/ },
+      typer: /^template(TopLike|TopCoins|TopPoints|TopStreak|TopShare|TopGifter|PgPodium|PgStreak|LastX|MostPopular)/ },
     { namn: 'toppgava', ax: SAKER.h, ay: SAKER.u, jx: 1, jy: 0, typer: /^template(TopGift|GiftJar)/ },
-    { namn: 'battle', ax: 0.5, ay: SAKER.u, jx: 0.5, jy: 0, typer: /^template(Battle|Mvp|Pk)/ },
+    { namn: 'mvp', ax: 0.5, ay: 0.35, jx: 0.5, jy: 0.5, typer: /^template(BattleMvp|Mvp)/ },
+    { namn: 'battle', ax: 0.5, ay: SAKER.u, jx: 0.5, jy: 0, typer: /^template(Battle|Pk)/ },
+    { namn: 'dagsmal', ax: SAKER.h, ay: SAKER.u, jx: 1, jy: 0, typer: /^template(GiftCampaign|DailyGoal)/ },
     { namn: 'mal', ax: SAKER.h, ay: 0.25, jx: 1, jy: 0,
-      typer: /^template(HeartGoal|PgGoal|SocialGoal|EnergyBar|GiftCampaign|DailyGoal|Goal)/ },
+      typer: /^template(HeartGoal|PgGoal|SocialGoal|EnergyBar|Goal)/ },
+    { namn: 'musik', ax: SAKER.h, ay: 0.21, jx: 1, jy: 0, typer: /^templateSongRequests/ },
     { namn: 'hjartan', ax: SAKER.h, ay: SAKER.n, jx: 1, jy: 1, typer: /^template(LikeFountain|HeartCloud|LikeHearts)/ },
-    { namn: 'avisering', ax: 0.5, ay: 0.36, jx: 0.5, jy: 0.5,
-      typer: /^template(FollowerAlert|FanLevel|GifterLevel|GuardianEmblem|LevelUp|Interaction)/ }
+    // Fannivå 50 före nivåerna: samma början på namnet, men en stor tavla mitt i bilden.
+    { namn: 'tavla', ax: 0.5, ay: (SAKER.u + SAKER.k) / 2, jx: 0.5, jy: 0.5, typer: /^templateFanLevel50/ },
+    { namn: 'niva', ax: 0.5, ay: SAKER.k, jx: 0.5, jy: 1, typer: /^template(FanLevel|GifterLevel|LevelUp)/ },
+    { namn: 'avisering', ax: 0.5, ay: 0.22, jx: 0.5, jy: 0.5,
+      typer: /^template(FollowerAlert|GuardianEmblem|Interaction)/ }
   ];
   function hemFor(typ) {
     for (var i = 0; i < HEMMA.length; i++) if (HEMMA[i].typer.test(String(typ || ''))) return HEMMA[i];
@@ -217,10 +228,28 @@
   // krockade inte, men MAYA-rutan låg ovanpå Toppgåva). Därför unionen av barnens rutor som syns,
   // utan handtagen. `ox/oy` är var det synliga börjar i förhållande till rotens läge; den förskjutningen
   // skalas med widgeten när den krymps.
-  function synligRuta(el, c, skalaDuk) {
+  //
+  // I VILA, INTE MITT I INFLYGNINGEN (uppmätt 2026-12-22). Varje render spelar om inflygningen, och
+  // Top Gift mättes då 226 px bred i stället för 264: den la sig 24 px in under kanten. Ändliga
+  // animationer ställs därför i slutläget medan måtten tas och sedan tillbaka, i samma steg, så det
+  // syns aldrig. Oändliga (glöd, svävning) har inget slut och lämnas.
+  function iVila(el, mat) {
+    var flyttade = [];
+    try {
+      (typeof el.getAnimations === 'function' ? el.getAnimations({ subtree: true }) : []).forEach(function (a) {
+        var slut = a.effect && a.effect.getComputedTiming().endTime;
+        if (a.playState !== 'running' || !Number.isFinite(slut) || a.currentTime === null) return;
+        flyttade.push([a, a.currentTime]);
+        a.currentTime = slut;
+      });
+      return mat();
+    } finally { flyttade.forEach(function (p) { try { p[0].currentTime = p[1]; } catch (e) {} }); }
+  }
+  function synligRuta(el, c, skalaDuk) { return iVila(el, function () { return synligRutaNu(el, c, skalaDuk); }); }
+  function synligRutaNu(el, c, skalaDuk) {
     var cr = c.getBoundingClientRect(), u = null;
     el.querySelectorAll('*').forEach(function (n) {
-      if (n.closest('[data-vyra-handle]')) return;
+      if (n.closest('[data-vyra-handle],.resize-handle')) return;
       var r = n.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) return;
       var cs = getComputedStyle(n);
@@ -272,25 +301,60 @@
 
   var senaste = [];
 
+  function widgetMed(id) { return state.widgets.filter(function (x) { return x.id === id; })[0]; }
+  function matt() { var m = {}; matWidgetar().forEach(function (x) { m[x.id] = x; }); return m; }
+
+  // Svarar med hur många som flyttas. Krymps någon sker flytten strax efteråt (se vantaPa).
   function tillamp(lista) {
     if (typeof state === 'undefined' || !Array.isArray(state.widgets) || !lista.length) return 0;
-    var valda = lista.filter(function (f) { return !f.ingenPlats; }), n = 0;
+    var valda = lista.filter(function (f) { return !f.ingenPlats && widgetMed(f.id); });
     // Först storleken. Krympningen går genom w.widgetScale, samma fält som Storlek-reglaget och
     // hörnhandtagen. Alla widgetar skalar inte läget likadant (de flesta med zoom på roten, några
     // inuti), så läget räknas inte ut i förväg: storleken ritas, sedan mäts var det SYNLIGA hamnade.
-    var skalade = false;
+    var fore = matt(), krympta = [];
     valda.forEach(function (f) {
-      var w = state.widgets.filter(function (x) { return x.id === f.id; })[0];
-      if (!w || !(f.skala > 0 && f.skala < 1)) return;
+      var w = widgetMed(f.id), m = fore[f.id];
+      if (!m || !(f.skala > 0 && f.skala < 1)) return;
       var s0 = Number(w.widgetScale) > 0 ? Number(w.widgetScale) : 1;
+      krympta.push({ id: f.id, forr: w.widgetScale, b: m.b * f.skala, h: m.h * f.skala });
       w.widgetScale = Math.round(s0 * f.skala * 1000) / 1000;
-      skalade = true;
     });
-    if (skalade && typeof render === 'function') render();
-    var mat = {};
-    matWidgetar().forEach(function (m) { mat[m.id] = m; });
+    if (!krympta.length) { flytta(valda); return valda.length; }
+    if (typeof render === 'function') render();
+    vantaPa(krympta, 0, function (ejKlara) {
+      flytta(valda.filter(function (f) { return ejKlara.indexOf(f.id) < 0; }));
+    });
+    return valda.length;
+  }
+
+  // KRYMPT ÄR INTE RITAT. Podiet, vändkortet och målet ritar sitt innehåll en bildruta efter
+  // render(), och storleken sätts också då. Mättes de direkt fanns bara hörnhandtaget (22 px) att
+  // mäta, och hela widgeten flyttades ut ur duken (uppmätt 2026-12-22: podiet till x -343). Därför
+  // väntar flytten tills det synliga har den storlek krympningen ska ge. Blir en widget aldrig det
+  // får den tillbaka sin storlek och står kvar: hellre orörd än utanför bilden.
+  var VANTA = 30, FORSOK = 25;
+  function vantaPa(krympta, n, klar) {
+    setTimeout(function () {
+      var nu = matt();
+      var ejKlara = krympta.filter(function (k) {
+        var m = nu[k.id];
+        return !m || Math.abs(m.b / k.b - 1) > 0.08 || Math.abs(m.h / k.h - 1) > 0.08;
+      });
+      if (ejKlara.length && n < FORSOK) { vantaPa(krympta, n + 1, klar); return; }
+      ejKlara.forEach(function (k) {
+        var w = widgetMed(k.id);
+        if (!w) return;
+        if (k.forr === undefined) delete w.widgetScale; else w.widgetScale = k.forr;
+      });
+      klar(ejKlara.map(function (k) { return k.id; }));
+      if (ejKlara.length && typeof render === 'function') render();
+    }, VANTA);
+  }
+
+  function flytta(valda) {
+    var mat = matt(), n = 0;
     valda.forEach(function (f) {
-      var w = state.widgets.filter(function (x) { return x.id === f.id; })[0], m = mat[f.id];
+      var w = widgetMed(f.id), m = mat[f.id];
       if (!w || !m) return;
       // Flytta så att det synliga börjar i f.x/f.y. Hur mycket det synliga rör sig per enhet x mäts
       // i stället för att antas: zoom på roten ger m.z, en widget som skalar inuti flyttas 1:1.
@@ -301,7 +365,6 @@
     });
     if (n && typeof save === 'function') save();       // save() noterar i VyraHistorik: Ångra fungerar
     if (n && typeof render === 'function') render();
-    return n;
   }
 
   function stada(c) {
@@ -434,8 +497,12 @@
 
   // Efter varje render (noderna byts ut) och efter observerarna som sätter formatet, samma skäl
   // som efterObservers i widget-grans.js.
-  var koad = false;
+  // En gång till strax efteråt: det som ritas en bildruta efter render (PG-widgetarna) finns inte
+  // vid första mätningen, och skymdes det sa raden ingenting.
+  var koad = false, efter = 0;
   function senare() {
+    clearTimeout(efter);
+    efter = setTimeout(function () { try { uppdatera(); } catch (e) {} }, 150);
     if (koad) return;
     koad = true;
     setTimeout(function () { koad = false; try { uppdatera(); } catch (e) {} }, 0);

@@ -8,8 +8,16 @@ const L = require('../vyra-tiktok-lager.js');
 const DUK = { bredd: 432, hojd: 768 };
 const fri = (r, duk = DUK) => L.zonerI(duk).every(z => L.overlapp(r, z) === 0);
 
-// Ytorna är TTLives telefonvy: profilraden 0–12 %, kanterna 9 % på var sida, kommentarerna
-// 61–91 % från 9 till 58 % av bredden, raden längst ned från 91 %.
+// Ytorna är TTLives egna tal (900 × 1600): profilraden till 192, kanterna 81 på var sida,
+// kommentarerna 992–1448 från 81 till 541, raden längst ned från 1448.
+test('ytorna ar TTLives egna matt', () => {
+  const z = id => L.zonerI({ bredd: 900, hojd: 1600 }).find(z => z.id === id);
+  const nara = (a, b) => assert.ok(Math.abs(a - b) <= 1, `${a} mot ${b}`);
+  const k = z('kommentarer');
+  nara(z('topp').h, 192); nara(z('kant-v').b, 81); nara(z('kant-h').x, 819); nara(z('botten').y, 1448);
+  nara(k.x, 81); nara(k.x + k.b, 541); nara(k.y, 992); nara(k.y + k.h, 1448);
+});
+
 test('en widget innanfor kanterna och ovanfor kommentarerna far inget forslag', () => {
   assert.deepEqual(L.forslag([{ id: 'a', x: 60, y: 120, b: 200, h: 150 }], DUK), []);
 });
@@ -31,14 +39,27 @@ test('Top Gift gar hem uppe till hoger', () => {
   assert.ok(Math.abs(f.x + 150 - 0.91 * 432) <= 8 && Math.abs(f.y - 0.12 * 768) <= 8, `${f.x},${f.y}`);
 });
 
-test('Battle gar hem uppe i mitten', () => {
-  const [f] = L.forslag([{ id: 'b', typ: 'templateBattleMvp', x: 60, y: 600, b: 300, h: 150 }], DUK);
-  assert.ok(Math.abs(f.x + 150 - 216) <= 8 && Math.abs(f.y - 0.12 * 768) <= 8, `${f.x},${f.y}`);
+// Varje sort skickas från samma skymda läge och ska hamna på sin egen plats (mätt hos TTLive 2026-12-22).
+// px/py är punkten på widgeten (0 vänster/över, 0.5 mitten, 1 höger/under), ax/ay var på duken.
+for (const [typ, b, h, px, ax, py, ay] of [
+  ['templateBattleBoard', 300, 150, 0.5, 0.5, 0, 0.12],
+  ['templateBattleMvp', 300, 150, 0.5, 0.5, 0.5, 0.35],
+  ['templateGiftCampaign', 120, 180, 1, 0.91, 0, 0.12],
+  ['templateSocialGoal', 120, 180, 1, 0.91, 0, 0.25],
+  ['templateSongRequests', 200, 90, 1, 0.91, 0, 0.21],
+  ['templateFollowerAlert', 220, 120, 0.5, 0.5, 0.5, 0.22],
+  ['templateGifterLevel', 220, 150, 0.5, 0.5, 1, 0.62],
+  ['templateFanLevel', 220, 150, 0.5, 0.5, 1, 0.62],
+  ['templateFanLevel50', 240, 340, 0.5, 0.5, 0.5, 0.37]
+]) test(`${typ} gar hem till sin plats`, () => {
+  const [f] = L.forslag([{ id: 'w', typ, x: 60, y: 600, b, h }], DUK);
+  assert.ok(Math.abs(f.x + px * b - ax * 432) <= 8 && Math.abs(f.y + py * h - ay * 768) <= 8, `${f.x},${f.y}`);
+  assert.ok(fri({ x: f.x, y: f.y, b, h }));
 });
 
 test('hjartan gar hem i hogra spalten ned mot botten, bredvid kommentarerna', () => {
   const [f] = L.forslag([{ id: 'h', typ: 'templateLikeFountain', x: 0, y: 400, b: 120, h: 220 }], DUK);
-  assert.ok(Math.abs(f.x + 120 - 0.91 * 432) <= 8 && Math.abs(f.y + 220 - 0.91 * 768) <= 8, `${f.x},${f.y}`);
+  assert.ok(Math.abs(f.x + 120 - 0.91 * 432) <= 8 && Math.abs(f.y + 220 - 0.905 * 768) <= 8, `${f.x},${f.y}`);
 });
 
 test('ar hemmaplatsen upptagen tas narmaste fria, och de krockar inte', () => {
@@ -78,7 +99,7 @@ test('ytorna ar andelar och foljer dukens storlek', () => {
 
 // NÅGOT MINDRE, INTE MYCKET (aldrig under 80 %).
 test('far den inte plats i full storlek blir den lite mindre, aldrig under 80 %', () => {
-  // Fria fältet ovanför kommentarerna: 354 × 376 px. 400 px hög ryms först i 90 %.
+  // Fria fältet ovanför kommentarerna: 354 × 384 px. 400 px hög ryms först i 90 %.
   const w = { id: 'a', x: 60, y: 500, b: 200, h: 400 };
   const [f] = L.forslag([w], DUK);
   assert.ok(f.skala < 1 && f.skala >= 0.8, `skala ${f.skala}`);

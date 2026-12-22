@@ -229,3 +229,34 @@ test('fem widgetar: hemmaplatser, ingen krock, inget packas in', { skip, timeout
     for (const s of ut.skalor) assert.ok(s >= 0.799, `skala ${s}`);
   } finally { await context.close() }
 });
+
+// KRYMPT MEN INTE RITAT (uppmätt 2026-12-22). Podiet, vändkortet och målet ritar sitt innehåll en
+// bildruta efter render(). Flytten mätte då bara hörnhandtaget och la podiet på x -343, helt utanför
+// duken. Provet kräver att det synliga ligger på duken och att inget skyms efteråt.
+const NYCKLAR = Object.keys(require('../fixtures/widget-defaults.snapshot.json'));
+for (const type of ['templatePgPodium', 'templatePgStreak', 'templatePgGoal']) {
+  test(`${type}: krymps och hamnar pa duken, inte utanfor`, { skip, timeout: 120000 }, async () => {
+    const { context, page } = await editorn([]);
+    try {
+      // Katalogens egen widget, inte bara typen: storleken avgör om den behöver krympas.
+      await page.evaluate(async ({ type, nycklar }) => {
+        const w = nycklar.map(k => { try { return window.VyraWidgets.create(k) } catch (_) { return null } }).find(x => x && x.type === type);
+        Object.assign(w, { id: 'p', x: 40, y: 520 });
+        state.widgets = [w]; render();
+        await new Promise(r => setTimeout(r, 1500));
+      }, { type, nycklar: NYCKLAR });
+      const krymps = await page.evaluate(() => window.VyraTikTokLager.aktuella().map(f => f.skala));
+      if (type !== 'templatePgStreak') assert.ok(krymps[0] < 1, 'provet kräver att widgeten krymps');
+      await page.click('[data-tiktok-placera]');
+      await page.waitForTimeout(2000);
+      const m = await page.evaluate(() => {
+        const c = document.querySelector('.editor-shell .canvas').getBoundingClientRect();
+        const r = document.querySelector('.canvas .widget[data-id="p"] .pgw').getBoundingClientRect();
+        return { v: r.left - c.left, t: r.top - c.top, h: c.right - r.right, n: c.bottom - r.bottom,
+          skyms: window.VyraTikTokLager.aktuella().map(f => f.skyms) };
+      });
+      for (const k of ['v', 't', 'h', 'n']) assert.ok(m[k] >= -1, `${type} ligger utanför duken: ${JSON.stringify(m)}`);
+      assert.deepEqual(m.skyms, []);
+    } finally { await context.close() }
+  });
+}
