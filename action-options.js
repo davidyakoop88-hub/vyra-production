@@ -423,7 +423,7 @@
     },
     validate(modal, types) {
       if (types.includes('webhook') && !varde(modal, 'aoWebhook').trim()) return 'Ange en webhook-URL';
-      if (types.includes('chat') && !varde(modal, 'aoChat').trim()) return 'Skriv chattmeddelandet';
+      if (types.includes('chat') && !varde(modal, 'aoChat').trim()) return 'Skriv texten till chattbubblan';
       if (types.includes('tts') && !varde(modal, 'aoTts').trim()) return 'Skriv texten som ska läsas upp';
       if (types.includes('animation') && modal.querySelector('#aoAnimation') && !varde(modal, 'aoAnimation')) return 'Välj en animation ur biblioteket';
       if (types.includes('goal') && !varde(modal, 'aoGoalWidget')) return 'Välj vilket mål som ska styras';

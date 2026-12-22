@@ -47,7 +47,7 @@
     { id: 'gaming', namn: 'Gaming overlay', besk: 'Kameraram, spelram och widgetar i ett tema', ord: ['spel', 'tema', 'teman', 'battle royale', 'militär', 'storstad', 'pixelvärld'], mal: { extra: 'gaming' } },
     { id: 'actions', namn: 'Action & Event', besk: 'Vad som händer när en gåva kommer in', ord: ['regel', 'regler', 'automation', 'automatik', 'trigger', 'scen'], mal: { extra: 'actions' } },
     { id: 'streamdeck', namn: 'Stream Deck', besk: 'Dina actions på fysiska knappar', ord: ['knappar', 'elgato'], mal: { extra: 'streamdeck' } },
-    { id: 'chatbot', namn: 'Chatbot', besk: 'Svar och kommandon i chatten', ord: ['bot', 'kommandon', 'kommando', 'chatt'], mal: { extra: 'chatbot' } },
+    { id: 'chatbot', namn: 'Chatbot', besk: 'Kommandon i chatten, svar i overlayn', ord: ['bot', 'kommandon', 'kommando', 'chatt'], mal: { extra: 'chatbot' } },
     { id: 'packages', namn: 'Vip-widget', besk: 'Färdiga paket med videoeffekter', ord: ['vip-paket', 'paket', 'vip', 'effekter'], mal: { view: 'packages' } },
     { id: 'soundAlerts', namn: 'Sound Alerts', besk: 'Ljud som spelas när något händer', ord: ['ljudeffekter', 'ljud', 'larm'], mal: { extra: 'soundAlerts' } },
     { id: 'ttsChat', namn: 'TTS Chat', besk: 'Läser upp chatten med en röst', ord: ['uppläsning', 'tts', 'röst', 'röster', 'läs upp'], mal: { extra: 'ttsChat' } },
