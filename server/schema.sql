@@ -13,6 +13,13 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until timestamptz;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at timestamptz;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS deletion_requested_at timestamptz;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_platform_admin boolean NOT NULL DEFAULT false;
+-- KUNDNUMMER: sex siffror som kunden kan läsa upp för supporten (visas som VY-123456). Det är ingen
+-- hemlighet och ger aldrig tillgång till något. Räknaren sprids ut över 100000-999999 med ett primtal som
+-- saknar gemensam faktor med 900000: varje nummer blir unikt utan att avslöja hur många kunder VYRA har.
+CREATE SEQUENCE IF NOT EXISTS kundnummer_seq;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS kundnummer integer NOT NULL
+  DEFAULT (100000 + (nextval('kundnummer_seq') * 7368787) % 900000)::integer;
+CREATE UNIQUE INDEX IF NOT EXISTS users_kundnummer_idx ON users(kundnummer);
 CREATE TABLE IF NOT EXISTS auth_tokens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   purpose text NOT NULL CHECK(purpose IN ('verify_email','reset_password')),
