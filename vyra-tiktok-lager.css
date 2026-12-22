@@ -15,8 +15,6 @@ html.overlay-output :is(.tiktok-lager, .tiktok-forslag, .tiktok-rad, .tiktok-sky
     radial-gradient(circle at 34px 12px,rgba(255,255,255,.2) 11px,transparent 12px),
     radial-gradient(circle at 72px 12px,rgba(255,255,255,.28) 11px,transparent 12px)}
 .tiktok-zon-topp > span{bottom:auto;top:52px;right:auto;left:12px}
-.tiktok-zon-gavor::before{content:"";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:72%;height:30px;
-  border-radius:15px;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.05))}
 .tiktok-zon-kommentarer::before{content:"";position:absolute;left:10px;right:24px;top:14px;bottom:10px;
   background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 9px,transparent 9px 16px,
     rgba(255,255,255,.1) 16px 25px,transparent 25px 36px);
@@ -28,6 +26,13 @@ html.overlay-output :is(.tiktok-lager, .tiktok-forslag, .tiktok-rad, .tiktok-sky
     radial-gradient(circle at 54px 15px,rgba(255,46,99,.45) 14px,transparent 15px),
     radial-gradient(circle at 93px 15px,rgba(255,255,255,.2) 14px,transparent 15px)}
 .tiktok-zon-botten > span{right:auto;left:16px;bottom:auto;top:50%;transform:translateY(-50%)}
+
+/* Kanterna: inget av TikToks gränssnitt, men telefoner med annan form skär bort dem. Streckade som
+   hos TTLive, utan grå yta, och etiketten på högkant. */
+.tiktok-zon-kant-v,.tiktok-zon-kant-h{outline:0;background:repeating-linear-gradient(135deg,rgba(255,77,109,.22) 0 2px,transparent 2px 7px)}
+.tiktok-zon-kant-v > span,.tiktok-zon-kant-h > span{left:50%;right:auto;top:50%;bottom:auto;white-space:nowrap;
+  transform:translate(-50%,-50%) rotate(-90deg);color:rgba(255,160,178,.85)}
+.tiktok-zon-kant-h > span{transform:translate(-50%,-50%) rotate(90deg)}
 
 /* Den som skyms: orange ram, samma färg som "något är fel nu" i resten av studion. */
 .tiktok-skymd{position:absolute;z-index:41;box-sizing:border-box;pointer-events:none;

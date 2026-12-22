@@ -7,15 +7,23 @@
 // sedan 2026-09-26 är fri placering ("att man stoppar widget flytta vart man vill är problem"), så
 // här stoppas ingenting: lagret VISAR vad som skyms, och förslaget är bara ett förslag.
 //
-// FÖRSLAGET ÄR NÄRMASTE FRIA PLATS, INTE EN FAST PLATS. För varje widget som skyms letas den plats
-// upp som ligger närmast där streamern själv lade den, utan att röra TikToks ytor eller en annan
-// widget. Den egna kompositionen står alltså kvar så långt det går. Får widgeten inte plats någon
-// stans (för stor) föreslås platsen där minst av den skyms, och förslaget säger det.
+// SOM TTLIVE (David 2026-12-22: "placera inte allt över allt … tänk på hur ttlive har placerat
+// dem, så gör vi samma"). TTLive visar sina widgetar i en telefonram (ttlive.app/widgetkarten.php
+// och "Phone view" på ttlive.app, hämtade 2026-12-22) och varje sorts widget har sin plats:
+//   - topplistorna (Most Popular) uppe till vänster, direkt under profilraden
+//   - Top Gift uppe till höger
+//   - Battle Board och MVP uppe i mitten
+//   - Goal och Daily Goals längs högerkanten
+//   - Like Hearts i högra spalten ned mot botten, bredvid kommentarerna
+//   - aviseringar (Interaction, Level Up) i mitten
+// Samma platser används här. Förslaget för en widget som skyms är dess plats enligt listan
+// (HEMMA), och är den upptagen den närmaste fria. En widget som inte får plats någonstans står
+// kvar och raden säger det — den packas aldrig in någon annanstans.
 //
-// YTORNA ÄR UPPSKATTADE ur TikTok LIVE i telefonen (stående 1080 × 1920), som andelar av duken så
-// att de gäller i alla upplösningar. De är inte uppmätta pixel för pixel och TikTok flyttar saker
-// mellan versioner — justera ZONER här om något sitter fel. Bara Mobil 9:16: i Dator 16:9 ser
-// tittaren bilden i liggande läge där gränssnittet ligger annorlunda.
+// YTORNA ÄR UPPMÄTTA ur TTLives telefonvy, som andelar av duken: profilraden de översta 12 %,
+// kommentarerna 61–91 % från 9 % in till 58 % av bredden, raden längst ned från 91 %, och 9 % på
+// var sida som TTLive streckar som "Cut off on phones (edge)" — telefoner med annan form skär bort
+// kanterna. Bara Mobil 9:16: i Dator 16:9 ligger tittarens gränssnitt annorlunda.
 //
 // ALDRIG I SÄNDNINGEN. Lagret och förslagen finns bara i editorn (.editor-shell, och inte när
 // sidan är overlay-utdata), samma regel som widget-grans.js markering.
@@ -23,22 +31,40 @@
   'use strict';
 
   var ZONER = [
-    { id: 'topp', namn: 'Profil, tittare och topplistor', x: 0, y: 0, b: 1, h: 0.13 },
-    { id: 'gavor', namn: 'Gåvobanderoller', x: 0, y: 0.50, b: 0.62, h: 0.10 },
-    { id: 'kommentarer', namn: 'Kommentarer', x: 0, y: 0.60, b: 0.72, h: 0.30 },
-    { id: 'botten', namn: 'Kommentarsfält och gåvoknapp', x: 0, y: 0.90, b: 1, h: 0.10 }
+    { id: 'topp', namn: 'Profil, tittare och topplistor', x: 0, y: 0, b: 1, h: 0.12 },
+    { id: 'kant-v', namn: 'Skärs av i vissa telefoner', x: 0, y: 0.12, b: 0.09, h: 0.79 },
+    { id: 'kant-h', namn: 'Skärs av i vissa telefoner', x: 0.91, y: 0.12, b: 0.09, h: 0.79 },
+    { id: 'kommentarer', namn: 'Kommentarer', x: 0.09, y: 0.61, b: 0.49, h: 0.30 },
+    { id: 'botten', namn: 'Kommentarsfält och gåvoknapp', x: 0, y: 0.91, b: 1, h: 0.09 }
   ];
+  // HEMMA: var varje sorts widget hör hemma, som hos TTLive. ax/ay är en punkt på duken (andelar),
+  // jx/jy vilken punkt på widgeten som ska ligga där (0 vänster/över, 0.5 mitten, 1 höger/under).
+  var SAKER = { v: 0.09, h: 0.91, u: 0.12, n: 0.91 };  // insidan av kanterna, profilraden och botten
+  var HEMMA = [
+    { namn: 'topplista', ax: SAKER.v, ay: SAKER.u, jx: 0, jy: 0,
+      typer: /^template(TopLike|TopCoins|TopPoints|TopStreak|TopShare|TopGifter|PgPodium|LastX|MostPopular)/ },
+    { namn: 'toppgava', ax: SAKER.h, ay: SAKER.u, jx: 1, jy: 0, typer: /^template(TopGift|GiftJar)/ },
+    { namn: 'battle', ax: 0.5, ay: SAKER.u, jx: 0.5, jy: 0, typer: /^template(Battle|Mvp|Pk)/ },
+    { namn: 'mal', ax: SAKER.h, ay: 0.25, jx: 1, jy: 0,
+      typer: /^template(HeartGoal|PgGoal|SocialGoal|EnergyBar|GiftCampaign|DailyGoal|Goal)/ },
+    { namn: 'hjartan', ax: SAKER.h, ay: SAKER.n, jx: 1, jy: 1, typer: /^template(LikeFountain|HeartCloud|LikeHearts)/ },
+    { namn: 'avisering', ax: 0.5, ay: 0.36, jx: 0.5, jy: 0.5,
+      typer: /^template(FollowerAlert|FanLevel|GifterLevel|GuardianEmblem|LevelUp|Interaction)/ }
+  ];
+  function hemFor(typ) {
+    for (var i = 0; i < HEMMA.length; i++) if (HEMMA[i].typer.test(String(typ || ''))) return HEMMA[i];
+    return null;
+  }
   var STEG = 8;             // samma rutnät som snappen
   var MARGINAL = 4;         // luft mellan en flyttad widget och det den undviker
   var TOLERANS = 4;         // så mycket får en widget röra en yta innan den räknas som skymd
   var HELSKARM = 0.7;       // täcker en widget så här mycket av duken är den en effekt, inte en ruta
   var NYCKEL = 'vyra-editor-tiktok-lager';
-  // MINDRE FÖR ATT FÅ PLATS (David 2026-12-22: "om man minskar storlekar kommer allt vara synligt?").
-  // Det fria fältet är bara knappt halva skärmen, så med flera widgetar räcker det inte att flytta.
-  // En widget som inte får plats provas i 90, 80 och 70 %. Lägre än 70 % går vi inte: en topplista
-  // med fem rader blir då svår att läsa i telefonen, och då är det ärligare att säga att den inte
-  // får plats. Bara färdiga kompositioner (klass 'fast') krymps; egen text och media har riktiga mått.
-  var SKALOR = [1, 0.9, 0.8, 0.7];
+  // NÅGOT MINDRE FÖR ATT FÅ PLATS, INTE MYCKET. En widget som inte får plats provas i 90 och 80 %. Lägre går vi inte (kvalitetskontrollen 2026-12-22): katalogens text är redan 12 px på
+  // duken, 30 px i 1080-bilden — mindre än TikToks egna kommentarer — och i 70 % blev en topplista
+  // med fem rader svår att läsa i telefonen. Får den inte plats ändå är svaret en kompaktare design
+  // eller färre widgetar, inte en mindre. Bara färdiga kompositioner (klass 'fast') krymps.
+  var SKALOR = [1, 0.9, 0.8];
 
   function zonerI(duk) {
     return ZONER.map(function (z) {
@@ -61,7 +87,7 @@
 
   function arHelskarm(ruta, duk) { return ruta.b * ruta.h >= HELSKARM * duk.bredd * duk.hojd; }
 
-  // REN RÄKNING, provas utan DOM. `widgetar` är [{id, x, y, b, h, skalbar}] i dukens pixlar (det som
+  // REN RÄKNING, provas utan DOM. `widgetar` är [{id, typ, x, y, b, h, skalbar}] i dukens pixlar (det som
   // syns). Svarar med ett förslag per widget som skyms: {id, x, y, skala, skyms: [zonnamn], trangt,
   // ingenPlats}. `skala` < 1 betyder att widgeten också ska bli så mycket mindre.
   function forslag(widgetar, duk) {
@@ -75,9 +101,11 @@
       if (traff.length) skymda.push({ w: w, traff: traff }); else hinder.push(w);
     });
     // Bästa platsen för en widget i en viss storlek, givet de hinder som finns just nu.
-    var packa = false;
     function bastaPlats(w, sk) {
       var bast = null, b = w.b * sk, h = w.h * sk;
+      // Målet: widgetens hemmaplats om den sorten har en, annars där streamern själv lade den.
+      var hem = hemFor(w.typ);
+      var mx = hem ? hem.ax * duk.bredd - hem.jx * b : w.x, my = hem ? hem.ay * duk.hojd - hem.jy * h : w.y;
       var maxX = Math.max(0, duk.bredd - b), maxY = Math.max(0, duk.hojd - h);
       for (var y = 0; y <= maxY + 0.01; y += STEG) {
         for (var x = 0; x <= maxX + 0.01; x += STEG) {
@@ -86,9 +114,7 @@
           for (var i = 0; i < zoner.length; i++) stra += overlapp(r, zoner[i]);
           for (var j = 0; j < hinder.length; j++) stra += overlapp(r, utvidga(hinder[j], MARGINAL));
           // Skymd yta väger alltid tyngre än avståndet: en fri plats långt bort slår en nära som skyms.
-          // PACKA: när det är trångt läggs varje widget så högt och långt till vänster som går, som
-          // böcker i en hylla. Då ryms fler än när var och en söker sin egen närmaste plats.
-          var poang = stra * 1e6 + (packa ? r.y * 2 + r.x : Math.hypot(r.x - w.x, r.y - w.y));
+          var poang = stra * 1e6 + Math.hypot(r.x - mx, r.y - my);
           if (!bast || poang < bast.poang) bast = { x: r.x, y: r.y, b: b, h: h, poang: poang, stra: stra, skala: sk };
         }
       }
@@ -119,7 +145,7 @@
     });
     // ANDRA VARVET, störst först: den stora har minst val, den lilla får plats i det som blir över.
     // TRÄNGT = ALLA LITE MINDRE, INTE NÅGRA MYCKET MINDRE. Varvet körs med ett tak för storleken,
-    // 100 % först. Får inte alla en fri plats provas taket 90, 80 och 70 %. Annars fick de första
+    // 100 % först. Får inte alla en fri plats provas taket 90 och 80 %. Annars fick de första
     // full storlek och de sista blev för små eller fick ingen plats alls — en ojämn layout som inte
     // ser gjord ut. Det största tak där alla får plats vinner; går det inte, det med flest fria.
     flyttas.sort(function (a, b) { return b.w.b * b.w.h - a.w.b * a.w.h; });
@@ -150,22 +176,18 @@
       }
       return { kvar: Object.keys(kvarId).length, varv: varv };
     }
-    // Först närmast egen plats, i full storlek och sedan mindre. Får inte alla plats så, packas de.
-    // Det som vinner: flest fria, sedan störst storlek, sedan närmast egen plats.
-    [false, true].forEach(function (lage) {
-      packa = lage;
-      SKALOR.forEach(function (tak) {
-        if (bastVarv && bastVarv.kvar === 0) return;
-        var v = ettVarv(tak);
-        if (!bastVarv || v.kvar < bastVarv.kvar) bastVarv = v;
-      });
+    // Full storlek först, sedan 90 och 80 %. Det som vinner: flest fria, sedan störst storlek. Ingen
+    // packning: får en widget inte plats står den kvar (David: "placera inte allt över allt").
+    SKALOR.forEach(function (tak) {
+      if (bastVarv && bastVarv.kvar === 0) return;
+      var v = ettVarv(tak);
+      if (!bastVarv || v.kvar < bastVarv.kvar) bastVarv = v;
     });
-    packa = false;
     if (bastVarv) ut = ut.concat(bastVarv.varv);
     return ut;
   }
 
-  var api = { ZONER: ZONER, SKALOR: SKALOR, zonerI: zonerI, overlapp: overlapp, skymsAv: skymsAv, forslag: forslag, arHelskarm: arHelskarm };
+  var api = { ZONER: ZONER, HEMMA: HEMMA, hemFor: hemFor, SKALOR: SKALOR, zonerI: zonerI, overlapp: overlapp, skymsAv: skymsAv, forslag: forslag, arHelskarm: arHelskarm };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.VyraTikTokLager = api;
   if (typeof document === 'undefined') return;
@@ -222,7 +244,7 @@
       var T = root.VyraTransform;
       var skalbar = !!w && !!T && typeof T.klass === 'function' && T.klass(w) === 'fast';
       var v = synligRuta(el, c, sd);
-      ut.push({ id: el.dataset.id, x: v.x, y: v.y, b: v.b, h: v.h, ox: v.x - x * z, oy: v.y - y * z, z: z, skalbar: skalbar });
+      ut.push({ id: el.dataset.id, typ: w ? w.type : null, x: v.x, y: v.y, b: v.b, h: v.h, ox: v.x - x * z, oy: v.y - y * z, z: z, skalbar: skalbar });
     });
     return ut;
   }
@@ -252,24 +274,29 @@
 
   function tillamp(lista) {
     if (typeof state === 'undefined' || !Array.isArray(state.widgets) || !lista.length) return 0;
+    var valda = lista.filter(function (f) { return !f.ingenPlats; }), n = 0;
+    // Först storleken. Krympningen går genom w.widgetScale, samma fält som Storlek-reglaget och
+    // hörnhandtagen. Alla widgetar skalar inte läget likadant (de flesta med zoom på roten, några
+    // inuti), så läget räknas inte ut i förväg: storleken ritas, sedan mäts var det SYNLIGA hamnade.
+    var skalade = false;
+    valda.forEach(function (f) {
+      var w = state.widgets.filter(function (x) { return x.id === f.id; })[0];
+      if (!w || !(f.skala > 0 && f.skala < 1)) return;
+      var s0 = Number(w.widgetScale) > 0 ? Number(w.widgetScale) : 1;
+      w.widgetScale = Math.round(s0 * f.skala * 1000) / 1000;
+      skalade = true;
+    });
+    if (skalade && typeof render === 'function') render();
     var mat = {};
     matWidgetar().forEach(function (m) { mat[m.id] = m; });
-    var n = 0;
-    lista.forEach(function (f) {
-      if (f.ingenPlats) return;
-      var w = state.widgets.filter(function (x) { return x.id === f.id; })[0];
-      var m = mat[f.id];
+    valda.forEach(function (f) {
+      var w = state.widgets.filter(function (x) { return x.id === f.id; })[0], m = mat[f.id];
       if (!w || !m) return;
-      // Krympningen går genom w.widgetScale, samma fält som Storlek-reglaget och hörnhandtagen.
-      // `zoom` skalar både läget och storleken, så läget räknas om i den NYA zoomen.
-      var sk = f.skala > 0 && f.skala < 1 ? f.skala : 1, z = m.z * sk;
-      if (sk < 1) {
-        var s0 = Number(w.widgetScale) > 0 ? Number(w.widgetScale) : 1;
-        w.widgetScale = Math.round(s0 * sk * 1000) / 1000;
-      }
-      // f.x/f.y är var det SYNLIGA ska börja; roten ligger förskjutningen (krympt lika mycket) före.
-      w.x = Math.round((f.x - (m.ox || 0) * sk) / z);
-      w.y = Math.round((f.y - (m.oy || 0) * sk) / z);
+      // Flytta så att det synliga börjar i f.x/f.y. Hur mycket det synliga rör sig per enhet x mäts
+      // i stället för att antas: zoom på roten ger m.z, en widget som skalar inuti flyttas 1:1.
+      var x0 = Number(w.x) || 0, y0 = Number(w.y) || 0, per = m.z > 0 ? m.z : 1;
+      w.x = Math.round(x0 + (f.x - m.x) / per);
+      w.y = Math.round(y0 + (f.y - m.y) / per);
       n++;
     });
     if (n && typeof save === 'function') save();       // save() noterar i VyraHistorik: Ångra fungerar
@@ -350,7 +377,7 @@
     if (flyttbara.length) text += ' · ' + t('streckade rutor visar förslag');
     var mindre = flyttbara.filter(function (f) { return f.skala < 1; }).length;
     if (mindre) text += ' · ' + mindre + ' ' + t(mindre === 1 ? 'blir mindre för att få plats' : 'blir mindre för att få plats');
-    if (fasta) text += ' · ' + fasta + ' ' + t(fasta === 1 ? 'får inte plats fritt – gör den mindre' : 'får inte plats fritt – gör dem mindre');
+    if (fasta) text += ' · ' + fasta + ' ' + t(fasta === 1 ? 'får inte plats – välj en mindre design eller dölj den' : 'får inte plats – välj mindre designer eller färre widgetar');
     r.querySelector('p').textContent = text;
     var knapp = r.querySelector('button');
     if (knapp) {

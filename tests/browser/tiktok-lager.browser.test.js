@@ -43,9 +43,10 @@ test.after(async () => {
 });
 
 
-// Top Gift följer sin width (se snapp-provet). y=520 lägger den under kommentarerna.
-const SKYMD = { id: 's1', type: 'templateTopGift', x: 30, y: 520, width: 160 };
-const FRI = { id: 'f1', type: 'templateTopGift', x: 250, y: 110, width: 160 };
+// Top Gift följer sin width (se snapp-provet). y=520 lägger den under kommentarerna; FRI står
+// innanför kanterna (9 %) och under profilraden (12 %).
+const SKYMD = { id: 's1', type: 'templateTopGift', x: 60, y: 520, width: 110 };
+const FRI = { id: 'f1', type: 'templateTopGift', x: 200, y: 110, width: 100 };
 
 async function editorn(widgets, vy = { width: 1440, height: 1000 }) {
   const context = await browser.newContext({ viewport: vy });
@@ -79,14 +80,14 @@ test('lagret visas, den skymda markeras och far ett forslag, den fria far inget'
   try {
     const m = await las(page);
     assert.equal(m.lager, true, 'TikTok-lagret ritades inte');
-    assert.equal(m.zoner, 4);
+    assert.equal(m.zoner, 5);
     assert.deepEqual(m.skymda, ['s1']);
     assert.deepEqual(m.forslag, ['s1']);
-    assert.match(m.rad, /1 widget skyms av TikTok/);
+    assert.match(m.rad, /1 widget skyms av TikTok i sändningen/);
     assert.equal(m.knapp, 'Placera rätt');
     assert.deepEqual(m.vaxel, { pa: 'true', av: false });
     // Inget flyttas utan klick.
-    assert.deepEqual(m.pos.s1, [30, 520]);
+    assert.deepEqual(m.pos.s1, [60, 520]);
     // Lagret tar inga klick: widgeten under ska ga att ta tag i.
     const pe = await page.evaluate(() => getComputedStyle(document.querySelector('[data-tiktok-lager]')).pointerEvents);
     assert.equal(pe, 'none');
@@ -99,8 +100,8 @@ test('Placera ratt flyttar till en fri plats, och Angra tar tillbaka det', { ski
     await page.click('[data-tiktok-placera]');
     await page.waitForTimeout(500);
     const m = await las(page);
-    assert.notDeepEqual(m.pos.s1, [30, 520], 'widgeten flyttades inte');
-    assert.deepEqual(m.pos.f1, [250, 110], 'den fria widgeten ska sta still');
+    assert.notDeepEqual(m.pos.s1, [60, 520], 'widgeten flyttades inte');
+    assert.deepEqual(m.pos.f1, [200, 110], 'den fria widgeten ska sta still');
     assert.deepEqual(m.skymda, [], 'den skyms fortfarande efter flytten');
     assert.equal(m.rad, null, 'raden ska forsvinna nar inget skyms');
     // Flytten krockar inte med den fria widgeten.
@@ -114,7 +115,7 @@ test('Placera ratt flyttar till en fri plats, och Angra tar tillbaka det', { ski
     await page.evaluate(() => document.querySelector('.editor-toolbar [data-angra]').click());
     await page.waitForTimeout(500);
     const efter = await las(page);
-    assert.deepEqual(efter.pos.s1, [30, 520], 'Ångra tog inte tillbaka flytten');
+    assert.deepEqual(efter.pos.s1, [60, 520], 'Ångra tog inte tillbaka flytten');
   } finally { await context.close() }
 });
 
@@ -126,7 +127,7 @@ test('klick pa den streckade rutan flyttar just den widgeten', { skip, timeout: 
     await page.click('[data-tiktok-forslag="s1"] button');
     await page.waitForTimeout(500);
     const m = await las(page);
-    assert.notDeepEqual(m.pos.s1, [30, 520], 'widgeten flyttades inte');
+    assert.notDeepEqual(m.pos.s1, [60, 520], 'widgeten flyttades inte');
     assert.deepEqual(m.skymda, [], 'den skyms fortfarande');
     // Det SYNLIGA hamnade där rutan stod (förslaget räknar synliga rutor, inte roten).
     const synlig = await page.evaluate(() => {
@@ -183,10 +184,10 @@ test('i overlay-utdata ritas varken lager, forslag eller rad', { skip, timeout: 
   } finally { await context.close() }
 });
 
-// FLERA WIDGETAR (David 2026-12-22: "om man minskar storlekar kommer allt vara synligt?"). Fem
-// riktiga widgetar varav fyra under TikToks ytor: efter Placera alla rätt skyms ingen, ingen
-// hamnar i en annan (synliga rutor, inte rotarna) och ingen är mindre än 70 %.
-test('fem widgetar: alla far plats, ingen krock och ingen under 70 %', { skip, timeout: 120000 }, async () => {
+// SOM TTLIVE (David 2026-12-22: "placera inte allt över allt"). Fem widgetar i katalogens storlek:
+// de som får plats går till sin sorts plats eller närmast fria, ingen hamnar i en annan, de som inte
+// får plats står kvar, och ingen blir mindre än 80 %.
+test('fem widgetar: hemmaplatser, ingen krock, inget packas in', { skip, timeout: 120000 }, async () => {
   const FEM = [
     { id: 'a', type: 'templateTopLike', x: 20, y: 20 },
     { id: 'b', type: 'templateTopGift', x: 30, y: 470, width: 170 },
@@ -197,13 +198,14 @@ test('fem widgetar: alla far plats, ingen krock och ingen under 70 %', { skip, t
   const { context, page } = await editorn(FEM);
   try {
     const fore = await las(page);
-    assert.ok(fore.skymda.length >= 4, `skymda fore: ${fore.skymda}`);
-    await page.click('[data-tiktok-placera]');
-    await page.waitForTimeout(800);
+    const forslag = await page.evaluate(() => window.VyraTikTokLager.aktuella());
+    const stannar = forslag.filter(f => f.ingenPlats).map(f => f.id);
+    if (forslag.some(f => !f.ingenPlats)) { await page.click('[data-tiktok-placera]'); await page.waitForTimeout(800); }
     const m = await las(page);
-    assert.deepEqual(m.skymda, [], 'nagon skyms fortfarande');
+    for (const id of stannar) assert.deepEqual(m.pos[id], fore.pos[id], `${id} flyttades fast den inte fick plats`);
+    for (const id of m.skymda) assert.ok(stannar.includes(id), `${id} flyttades men skyms fortfarande`);
     const ut = await page.evaluate(() => {
-      const c = document.querySelector('.editor-shell .canvas').getBoundingClientRect();
+      const c = document.querySelector('.editor-shell .canvas').getBoundingClientRect(), s = getEditorCanvasScale() || 1;
       const rutor = [...document.querySelectorAll('.canvas .widget[data-id]')].map(el => {
         let u = null;
         el.querySelectorAll('*').forEach(n => {
@@ -217,12 +219,13 @@ test('fem widgetar: alla far plats, ingen krock och ingen under 70 %', { skip, t
       const krock = [];
       for (let i = 0; i < rutor.length; i++) for (let j = i + 1; j < rutor.length; j++) {
         const a = rutor[i], b = rutor[j];
-        const yta = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
-        if (yta > 16) krock.push(`${a.id}/${b.id}:${Math.round(yta)}`);
+        const yta = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)) / (s * s);
+        if (yta > 16) krock.push(`${a.id}/${b.id}`);
       }
       return { krock, skalor: state.widgets.map(w => Number(w.widgetScale) || 1) };
     });
-    assert.deepEqual(ut.krock, []);
-    for (const s of ut.skalor) assert.ok(s >= 0.699, `skala ${s}`);
+    // Krock räknas bara mellan widgetar som flyttades: de som står kvar låg där streamern lade dem.
+    assert.deepEqual(ut.krock.filter(k => k.split('/').every(id => !stannar.includes(id))), []);
+    for (const s of ut.skalor) assert.ok(s >= 0.799, `skala ${s}`);
   } finally { await context.close() }
 });
