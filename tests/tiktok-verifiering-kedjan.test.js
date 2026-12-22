@@ -142,7 +142,7 @@ test('ANSLUT NU: knappen finns, är bunden och når servern', () => {
   const live = las('studio-live.js');
   assert.match(live, /anslutNu/, 'knappen är inte bunden — då gör den ingenting vid klick');
   assert.match(live, /VyraLive\.anslutNu/, 'klicket leder inte till något anrop');
-  assert.match(las('live-client.js'), /anslutNu\s*:\s*async/, 'VyraLive saknar anslutNu');
+  assert.equal((las('live-client.js').match(/\banslutNu,konto,/g) || []).length, 2, 'VyraLive måste ha anslutNu i BÅDA lägena, webb och app');
   assert.match(las('server/index.js'), /tiktok-connection\\\/anslut-nu/, 'rutten saknas i servern');
 });
 
