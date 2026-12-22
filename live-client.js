@@ -571,6 +571,18 @@ if(!localRuntime){
   // sat on their placeholder data and only the auto-play flip animation moved.
   let stream = null, streamGeneration = 0, onLiveMessage = null, tappad = false;
   let forsok = 0, ateranslutTimer = null;
+  // STRÖMMENS LÄGE (2026-12-21, David: "anslutningsstatusen"). Studion stod tyst när strömmen till
+  // molnet föll: inga gåvor, och inget som sa varför. Läget är det EventSource själv rapporterar —
+  // 'ansluten' efter open, 'ateransluter' när webbläsaren redan försöker igen, 'avbruten' när den
+  // gett upp och vår backoff väntar, 'ingen' utan arbetsyta. studio-natt.js ritar det i sidhuvudet.
+  let stromLage = 'ingen', stromSedan = Date.now(), stromNasta = 0;
+  function satStrom(lage, nasta = 0) {
+    if (lage === stromLage && nasta === stromNasta) return;
+    if (lage !== stromLage) stromSedan = Date.now();
+    stromLage = lage; stromNasta = nasta;
+    try { dispatchEvent(new CustomEvent('vyra-strom', { detail: strom() })) } catch (_) {}
+  }
+  function strom() { return { lage: stromLage, sedan: stromSedan, forsok, nasta: stromNasta } }
   // Namngiven callback med generationsvakt. Bada behovs: en anonym pil kan inte tas bort med
   // removeEventListener, och close() garanterar inte att redan kolagda meddelanden uteblir - sa
   // vakten sitter i callbacken, inte i strommen.
@@ -584,12 +596,14 @@ if(!localRuntime){
     if (ateranslutTimer) { clearTimeout(ateranslutTimer); ateranslutTimer = null }
     forsok = 0;
     stream = null; onLiveMessage = null; activeUsers.clear();
+    satStrom('ingen');
   }
   function openStream() {
     const id = workspaceId();
     if (!id || stream) return;
     const mine = streamGeneration;
     stream = new EventSource(`/api/workspaces/${id}/events/stream`);
+    if (stromLage === 'avbruten') satStrom('ateransluter');
     onLiveMessage = message => {
       if (mine !== streamGeneration) return;
       let payload;
@@ -607,9 +621,10 @@ if(!localRuntime){
     // OBS-widgetarna — som har egen backoff i base-widget.js — fortsatte som vanligt. TTS-chatten
     // och Spotify-kommandona körs bara i studion och tystnade därför efter första deployen
     // (David 2026-10-24: "funkade en gång"). Samma backoff som widgetarna: 1 s, 2 s, 4 s … högst 30 s.
-    stream.addEventListener('open', () => { if (mine === streamGeneration) forsok = 0 });
+    stream.addEventListener('open', () => { if (mine === streamGeneration) { forsok = 0; satStrom('ansluten') } });
     stream.onerror = () => {
       tappad = true;
+      if (mine === streamGeneration && stream && stream.readyState !== EventSource.CLOSED) satStrom('ateransluter');
       if (mine !== streamGeneration || !stream || stream.readyState !== EventSource.CLOSED) return;
       try { stream.close() } catch (_) {}
       stream = null;
@@ -619,8 +634,10 @@ if(!localRuntime){
   function planeraAteranslutning(mine) {
     if (ateranslutTimer) return;
     const vanta = Math.min(30000, 1000 * 2 ** forsok++);
+    satStrom('avbruten', Date.now() + vanta);
     ateranslutTimer = setTimeout(() => { ateranslutTimer = null; if (mine === streamGeneration) openStream() }, vanta);
   }
+  window.VyraLive.strom = strom;
   window.VyraSessionState?.registerTeardown?.('live-client', closeStream);
   addEventListener('vyra-session-ended', closeStream);
   addEventListener('vyra-auth-ready', openStream);

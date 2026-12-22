@@ -112,6 +112,63 @@ html:not(.overlay-output) .natt-lage-scen { display: inline-flex; align-items: c
 html:not(.overlay-output) .natt-lage-scen i { width: 7px; height: 7px; border-radius: 50%; background: var(--natt-gron); box-shadow: 0 0 8px rgba(61, 220, 151, .8); }
 html:not(.overlay-output) .natt-lage-text { overflow: hidden; text-overflow: ellipsis; }
 html:not(.overlay-output).natt-live .natt-lage-markor i { background: #fff; animation: nattBlink 1.6s steps(2) infinite; }
+
+/* FÖRDRÖJNING OCH KONTAKT (studio-natt.js 1b, 2026-12-21). Siffran är det man läser; ordet efter
+   den är dovt. Pricken bär nivån: grön under 1,5 s, guld upp till 4 s, orange däröver. Orange och
+   inte neon: neon är LIVE-märket bredvid, och ett problem får inte se ut som en del av det. Tappad
+   kontakt är orange av samma skäl — guld är provperiodens och Anslut-knappens "väntar". */
+html:not(.overlay-output) .natt-lage { position: relative; }
+html:not(.overlay-output) .natt-lage-fordrojning {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px 4px 9px; border: 0; border-radius: var(--natt-radie-xs);
+  background: var(--natt-yta-3); box-shadow: var(--natt-overkant); color: var(--natt-dov); font: inherit; cursor: pointer;
+}
+html:not(.overlay-output) button.natt-lage-fordrojning::after {
+  content: ""; width: 5px; height: 5px; margin: -3px 1px 0 2px; border: solid var(--natt-svag); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s ease;
+}
+html:not(.overlay-output) button.natt-lage-fordrojning[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
+html:not(.overlay-output) .natt-lage-fordrojning b { color: var(--natt-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+html:not(.overlay-output) .natt-lage-fordrojning i { width: 7px; height: 7px; border-radius: 50%; background: var(--natt-svag); }
+html:not(.overlay-output) .natt-niva-snabb { --niva: var(--natt-gron); }
+html:not(.overlay-output) .natt-niva-okej { --niva: var(--natt-guld); }
+html:not(.overlay-output) .natt-niva-langsam { --niva: var(--natt-orange); }
+html:not(.overlay-output) .natt-lage-fordrojning[class*="natt-niva-"] i { background: var(--niva); }
+html:not(.overlay-output) .natt-lage-fordrojning.natt-niva-langsam b { color: var(--natt-orange); }
+html:not(.overlay-output) button.natt-lage-fordrojning:hover,
+html:not(.overlay-output) button.natt-lage-fordrojning[aria-expanded="true"] { background: var(--natt-yta-4); }
+html:not(.overlay-output) button.natt-lage-fordrojning:focus-visible { outline: 2px solid var(--natt-text); outline-offset: 1px; }
+html:not(.overlay-output) .natt-lage-fordrojning-tom { cursor: default; background: transparent; box-shadow: none; color: var(--natt-svag); }
+html:not(.overlay-output) .natt-lage:has(.natt-lage-tapp) .natt-lage-text { display: none; }
+html:not(.overlay-output) .natt-lage-tapp-kort { display: none; }
+html:not(.overlay-output) .natt-lage-tapp {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--natt-radie-xs);
+  color: var(--natt-orange); font-weight: 600; background: rgba(255, 138, 61, .12); box-shadow: inset 0 0 0 1px rgba(255, 138, 61, .35);
+}
+html:not(.overlay-output) .natt-lage-tapp i { width: 7px; height: 7px; border-radius: 50%; background: var(--natt-orange); animation: nattBlink 1.6s steps(2) infinite; }
+
+html:not(.overlay-output) .natt-fordrojning-ruta {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; width: 320px; padding: 14px 16px;
+  white-space: normal; font-size: var(--natt-text-sm); line-height: 1.45; color: var(--natt-dov);
+  background: var(--natt-toast-yta); border-radius: var(--natt-radie-md); box-shadow: var(--natt-toast-skugga);
+}
+html:not(.overlay-output) .natt-fordrojning-ruta[hidden] { display: none; }
+html:not(.overlay-output) .natt-fordrojning-ruta p { margin: 0; }
+html:not(.overlay-output) .natt-fordrojning-rubrik { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px !important; color: var(--natt-text); font-weight: 600; font-size: var(--natt-text-md); }
+html:not(.overlay-output) .natt-fordrojning-rubrik em { font-style: normal; font-size: var(--natt-text-xs); font-weight: 700; color: var(--niva); padding: 2px 7px; border-radius: var(--natt-radie-xs); background: var(--natt-yta-3); }
+html:not(.overlay-output) .natt-fordrojning-ruta ol { list-style: none; margin: 0; padding: 0; }
+html:not(.overlay-output) .natt-fordrojning-ruta li,
+html:not(.overlay-output) .natt-fordrojning-total,
+html:not(.overlay-output) .natt-fordrojning-ko { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+html:not(.overlay-output) .natt-fordrojning-ruta li.storst { color: var(--natt-text); }
+html:not(.overlay-output) .natt-fordrojning-ruta li.storst b { color: var(--natt-orange); }
+html:not(.overlay-output) .natt-fordrojning-ruta b { color: var(--natt-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+html:not(.overlay-output) .natt-fordrojning-total { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--natt-kant-stark); color: var(--natt-text); font-weight: 600; }
+html:not(.overlay-output) .natt-fordrojning-ko { margin-top: 2px; }
+html:not(.overlay-output) .natt-fordrojning-rad { margin-top: 10px !important; padding-top: 10px; border-top: 1px solid var(--natt-kant); color: var(--natt-text); }
+html:not(.overlay-output) .natt-fordrojning-knapp {
+  margin-top: 10px; width: 100%; min-height: 36px; border: 0; border-radius: var(--natt-radie-sm); cursor: pointer;
+  background: var(--natt-knapp); box-shadow: var(--natt-knapp-skugga); color: var(--natt-text); font: 600 var(--natt-text-sm) var(--natt-font);
+}
+html:not(.overlay-output) .natt-fordrojning-not { margin-top: 2px !important; font-size: var(--natt-text-xs); color: var(--natt-svag); }
 @keyframes nattBlink { 50% { opacity: .3; } }
 
 /* Sidhuvudets knappar: mörka, upphöjda, samma som resten. studio.css sätter lila ram och glöd på
@@ -430,6 +487,13 @@ html:not(.overlay-output) .natt-flikar { display: none; }
   html:not(.overlay-output) main > header > .natt-lage.natt-lage { flex: none; min-width: max-content; }
   html:not(.overlay-output) .natt-lage-markor { padding: 5px 9px 5px 8px; letter-spacing: .1em; }
   html:not(.overlay-output) .natt-lage-text, html:not(.overlay-output) .natt-lage-scen { display: none; }
+  /* Telefonen: bara siffran och pricken. Rutan och tappvarningen går över hela bredden under huvudet. */
+  html:not(.overlay-output) .natt-lage-fordrojning-tom { display: none; }
+  html:not(.overlay-output) .natt-lage { position: static; }
+  html:not(.overlay-output) .natt-fordrojning-ruta { position: fixed; left: 12px; right: 12px; width: auto; }
+  html:not(.overlay-output) .natt-lage-tapp { font-size: 12.5px; }
+  html:not(.overlay-output) .natt-lage-tapp-lang { display: none; }
+  html:not(.overlay-output) .natt-lage-tapp-kort { display: inline; }
   html:not(.overlay-output) main > header > div:not(.head-actions):not(.natt-lage) { flex: 1 1 0; overflow: hidden; }
   /* Sidans rubrik står stort i vyn; i ett smalt huvud blev den bara en avklippt bokstav. Noden står kvar för skärmläsare. */
   html:not(.overlay-output) main > header > div:not(.head-actions):not(.natt-lage) { flex: 0 0 0; }
@@ -473,6 +537,7 @@ html:not(.overlay-output) .natt-flikar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html:not(.overlay-output).natt-live .natt-lage-markor i { animation: none; }
+  html:not(.overlay-output) .natt-lage-tapp i { animation: none; }
   html:not(.overlay-output) .hem-telefon-skal { transform: none; }
 }
 

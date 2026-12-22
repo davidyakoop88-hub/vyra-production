@@ -43,6 +43,47 @@
   //               gåva, mätt på exakt samma gåvor och samma klocka — före och efter i ett och samma tal.
   let genvag = { lokal: tomt(), molnSenare: tomt() };
 
+  // JUST NU (2026-12-21, David: "bygg fördröjningsmåttet"). Snitten ovan gäller hela sessionen och
+  // syns bara i konsolen. Studions sidhuvud vill veta hur det är NU: medianen av de senaste FONSTER
+  // händelserna, per sträcka. Median, inte snitt — en enda gåva som fastnade i TikTok ska inte få
+  // en hel sändning att se långsam ut. Samma regel som raden ovan: bara millisekunder, inga namn.
+  const FONSTER = 20;
+  let senaste = [], koSenaste = [], senastAt = 0, meddelaTimer = 0;
+  const rimligt = ms => Number.isFinite(ms) && ms >= 0 && ms <= RIMLIGT_MS;
+  function median(lista) {
+    const v = lista.filter(Number.isFinite).sort((a, b) => a - b);
+    if (!v.length) return null;
+    const m = v.length >> 1;
+    return Math.round(v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2);
+  }
+  function minns(lista, post) { lista.push(post); if (lista.length > FONSTER) lista.shift() }
+  function nu() {
+    const del = k => median(senaste.map(p => p[k]));
+    return { antal: senaste.length, ms: median(senaste.map(p => p.total)), senastAt,
+      delar: { tiktok: del('tiktok'), moln: del('moln'), ut: del('ut'), lokal: del('lokal') },
+      ko: median(koSenaste), koAntal: koSenaste.length };
+  }
+  // Högst en händelse var 250:e ms: en gåvoskur ska inte rita om sidhuvudet tjugo gånger.
+  function meddela() {
+    if (meddelaTimer) return;
+    meddelaTimer = root.setTimeout(() => {
+      meddelaTimer = 0;
+      try { root.dispatchEvent(new root.CustomEvent('vyra-fordrojning', { detail: nu() })) } catch (_) {}
+    }, 250);
+  }
+  // En post per händelse: varje sträcka som gick att mäta, och totalen från TikTok (eller, utan
+  // TikToks stämpel, från bryggan) fram till den här sidan. glove hålls tillbaka med flit (se nedan).
+  function postNu(event, delar) {
+    if (String(event && event.type) === 'glove') return;
+    const p = {};
+    for (const [k, ms] of Object.entries(delar)) if (rimligt(ms)) p[k] = ms;
+    const total = (p.tiktok || 0) + (p.lokal != null ? p.lokal : (p.moln || 0) + (p.ut || 0));
+    const harVag = p.lokal != null || p.ut != null || p.moln != null;
+    p.total = harVag ? total : (rimligt(delar.nat) ? delar.nat : NaN);
+    if (!Number.isFinite(p.total)) return;
+    minns(senaste, p); senastAt = Date.now(); meddela();
+  }
+
   function mat(m, ms) {
     if (!Number.isFinite(ms) || ms < 0 || ms > RIMLIGT_MS) return;
     m.n += 1; m.summa += ms; m.max = Math.max(m.max, ms);
@@ -59,6 +100,7 @@
       const tAt = Number(event.tiktokAt), bAt = Number(event.bryggaAt);
       if (bAt > 0) mat(genvag.lokal, Date.now() - bAt);
       if (tAt > 0 && bAt > 0 && String(event.type) !== 'glove') mat(strackor.tiktok, bAt - tAt);
+      postNu(event, { tiktok: tAt > 0 && bAt > 0 ? bAt - tAt : NaN, lokal: bAt > 0 ? Date.now() - bAt : NaN });
       if (typeof tidigareRoute === 'function') return tidigareRoute(event);
       return;
     }
@@ -72,6 +114,9 @@
     if (tiktokAt > 0 && bryggaAt > 0 && String(event.type) !== 'glove') mat(strackor.tiktok, bryggaAt - tiktokAt);
     if (bryggaAt > 0 && serverAt > 0) mat(strackor.moln, serverAt - bryggaAt);
     if (serverAt > 0) mat(strackor.ut, tid - serverAt);
+    postNu(event, { tiktok: tiktokAt > 0 && bryggaAt > 0 ? bryggaAt - tiktokAt : NaN,
+      moln: bryggaAt > 0 && serverAt > 0 ? serverAt - bryggaAt : NaN,
+      ut: serverAt > 0 ? tid - serverAt : NaN, nat: Number.isFinite(at) && at > 0 ? tid - at : NaN });
     if (typeof tidigareRoute === 'function') return tidigareRoute(event);
   };
 
@@ -87,6 +132,8 @@
       const koadAt = Date.now();
       return urPush(function () {
         mat(ko, Date.now() - koadAt);
+        const vantat = Date.now() - koadAt;
+        if (rimligt(vantat)) { minns(koSenaste, vantat); meddela() }
         return run();
       }, duration, priority);
     };
@@ -119,18 +166,22 @@
     try { root.clearInterval(timer) } catch (_) {}
     try { root.removeEventListener('vyra-dubblett-stoppad', dubblett) } catch (_) {}
     nat = tomt(); ko = tomt(); senasteRad = ''; strackor = { tiktok: tomt(), moln: tomt(), ut: tomt() }; genvag = { lokal: tomt(), molnSenare: tomt() };
+    senaste = []; koSenaste = []; senastAt = 0;
+    if (meddelaTimer) { try { root.clearTimeout(meddelaTimer) } catch (_) {} meddelaTimer = 0 }
   }
   try { root.VyraSessionState && root.VyraSessionState.registerTeardown &&
         root.VyraSessionState.registerTeardown('latency-probe', riv) } catch (_) {}
   try { root.addEventListener('vyra-session-ended', riv) } catch (_) {}
 
   root.VyraFordrojning = {
+    // Läget just nu, för studions sidhuvud (studio-natt.js): median av de senaste händelserna.
+    nu,
     rapport: () => ({
       nat: { antal: nat.n, snitt: snitt(nat), max: nat.max },
       ko: { antal: ko.n, snitt: snitt(ko), max: ko.max },
       strackor: Object.fromEntries(Object.entries(strackor).map(([k, m]) => [k, { antal: m.n, snitt: snitt(m), max: m.max }])),
       genvag: Object.fromEntries(Object.entries(genvag).map(([k, m]) => [k, { antal: m.n, snitt: snitt(m), max: m.max }]))
     }),
-    glom: () => { nat = tomt(); ko = tomt(); senasteRad = ''; strackor = { tiktok: tomt(), moln: tomt(), ut: tomt() }; genvag = { lokal: tomt(), molnSenare: tomt() } }
+    glom: () => { senaste = []; koSenaste = []; senastAt = 0; nat = tomt(); ko = tomt(); senasteRad = ''; strackor = { tiktok: tomt(), moln: tomt(), ut: tomt() }; genvag = { lokal: tomt(), molnSenare: tomt() } }
   };
 })(window);
