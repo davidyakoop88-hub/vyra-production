@@ -254,7 +254,15 @@
   });
   window.addEventListener('vyra-session-state', () => { try { tillampa(); } catch (_) {} });
   if (DEMO) {
-    try { window.parent.addEventListener('vyra-sprak', () => { if (tillampa() && typeof window.render === 'function') { try { window.render(); } catch (_) {} } }); } catch (_) {}
+    // Lyssnaren sitter på FÖRÄLDERNS fönster och håller därmed hela demons sida vid liv. Den måste
+    // tas bort när demon lämnar ramen, annars blev varje stängd demo kvar i minnet: ~8 MB och ~3 000
+    // noder per gång Hem laddade om telefonen och Nytt (uppmätt 2026-12-21, fyra varv i rad).
+    try {
+      const foralder = window.parent;
+      const lyss = () => { if (tillampa() && typeof window.render === 'function') { try { window.render(); } catch (_) {} } };
+      foralder.addEventListener('vyra-sprak', lyss);
+      window.addEventListener('pagehide', () => { try { foralder.removeEventListener('vyra-sprak', lyss); } catch (_) {} }, { once: true });
+    } catch (_) {}
   }
 
   function start() {
