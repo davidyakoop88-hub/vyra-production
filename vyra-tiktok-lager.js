@@ -30,8 +30,15 @@
   ];
   var STEG = 8;             // samma rutnät som snappen
   var MARGINAL = 4;         // luft mellan en flyttad widget och det den undviker
+  var TOLERANS = 4;         // så mycket får en widget röra en yta innan den räknas som skymd
   var HELSKARM = 0.7;       // täcker en widget så här mycket av duken är den en effekt, inte en ruta
   var NYCKEL = 'vyra-editor-tiktok-lager';
+  // MINDRE FÖR ATT FÅ PLATS (David 2026-12-22: "om man minskar storlekar kommer allt vara synligt?").
+  // Det fria fältet är bara knappt halva skärmen, så med flera widgetar räcker det inte att flytta.
+  // En widget som inte får plats provas i 90, 80 och 70 %. Lägre än 70 % går vi inte: en topplista
+  // med fem rader blir då svår att läsa i telefonen, och då är det ärligare att säga att den inte
+  // får plats. Bara färdiga kompositioner (klass 'fast') krymps; egen text och media har riktiga mått.
+  var SKALOR = [1, 0.9, 0.8, 0.7];
 
   function zonerI(duk) {
     return ZONER.map(function (z) {
@@ -54,60 +61,111 @@
 
   function arHelskarm(ruta, duk) { return ruta.b * ruta.h >= HELSKARM * duk.bredd * duk.hojd; }
 
-  // REN RÄKNING, provas utan DOM. `widgetar` är [{id, x, y, b, h}] i dukens pixlar (det som syns).
-  // Svarar med ett förslag per widget som skyms: {id, x, y, skyms: [zonnamn], trangt}.
+  // REN RÄKNING, provas utan DOM. `widgetar` är [{id, x, y, b, h, skalbar}] i dukens pixlar (det som
+  // syns). Svarar med ett förslag per widget som skyms: {id, x, y, skala, skyms: [zonnamn], trangt,
+  // ingenPlats}. `skala` < 1 betyder att widgeten också ska bli så mycket mindre.
   function forslag(widgetar, duk) {
     var zoner = zonerI(duk), ut = [];
     var skymda = [], hinder = [];
     widgetar.forEach(function (w) {
       if (!(w.b > 0 && w.h > 0) || arHelskarm(w, duk)) return;
-      var traff = zoner.filter(function (z) { return overlapp(w, z) > 0; });
+      // Några pixlar glöd över kanten är inte "skymd": de synliga rutorna rör sig med animationerna,
+      // och utan marginalen bytte en widget mellan skymd och fri för varje ritning.
+      var traff = zoner.filter(function (z) { return overlapp(w, utvidga(z, -TOLERANS)) > 0; });
       if (traff.length) skymda.push({ w: w, traff: traff }); else hinder.push(w);
     });
-    // Bästa platsen för en widget, givet de hinder som finns just nu.
-    function bastaPlats(w) {
-      var bast = null;
-      var maxX = Math.max(0, duk.bredd - w.b), maxY = Math.max(0, duk.hojd - w.h);
+    // Bästa platsen för en widget i en viss storlek, givet de hinder som finns just nu.
+    var packa = false;
+    function bastaPlats(w, sk) {
+      var bast = null, b = w.b * sk, h = w.h * sk;
+      var maxX = Math.max(0, duk.bredd - b), maxY = Math.max(0, duk.hojd - h);
       for (var y = 0; y <= maxY + 0.01; y += STEG) {
         for (var x = 0; x <= maxX + 0.01; x += STEG) {
-          var r = { x: Math.min(x, maxX), y: Math.min(y, maxY), b: w.b, h: w.h };
+          var r = { x: Math.min(x, maxX), y: Math.min(y, maxY), b: b, h: h };
           var stra = 0;
           for (var i = 0; i < zoner.length; i++) stra += overlapp(r, zoner[i]);
           for (var j = 0; j < hinder.length; j++) stra += overlapp(r, utvidga(hinder[j], MARGINAL));
           // Skymd yta väger alltid tyngre än avståndet: en fri plats långt bort slår en nära som skyms.
-          var poang = stra * 1e6 + Math.hypot(r.x - w.x, r.y - w.y);
-          if (!bast || poang < bast.poang) bast = { x: r.x, y: r.y, poang: poang, stra: stra };
+          // PACKA: när det är trångt läggs varje widget så högt och långt till vänster som går, som
+          // böcker i en hylla. Då ryms fler än när var och en söker sin egen närmaste plats.
+          var poang = stra * 1e6 + (packa ? r.y * 2 + r.x : Math.hypot(r.x - w.x, r.y - w.y));
+          if (!bast || poang < bast.poang) bast = { x: r.x, y: r.y, b: b, h: h, poang: poang, stra: stra, skala: sk };
         }
       }
       return bast;
     }
+    // Största storleken som får en helt fri plats; annars den minsta, där minst skyms.
+    function bastaForslag(w, tak) {
+      var skalor = w.skalbar === false ? [1] : SKALOR.filter(function (k) { return k <= (tak || 1); }), sista = null;
+      for (var i = 0; i < skalor.length; i++) {
+        sista = bastaPlats(w, skalor[i]);
+        if (sista && sista.stra === 0) return sista;
+      }
+      return sista;
+    }
     function skymd(r) { var n = 0; for (var k = 0; k < zoner.length; k++) n += overlapp(r, zoner[k]); return n; }
     function namnFor(s) { return s.traff.map(function (z) { return z.namn; }); }
 
-    // FÖRSTA VARVET: de som inte får plats någonstans står kvar. De blir hinder innan någon annan
-    // flyttas, annars kunde en flyttad widget hamna rakt ovanpå en som inte går att flytta.
-    // "Ingen plats" = bästa platsen skyms nästan lika mycket som den nuvarande; att flytta den vore oro.
+    // FÖRSTA VARVET: de som inte får plats någonstans, ens i minsta storleken, står kvar. De blir
+    // hinder innan någon annan flyttas, annars kunde en flyttad widget hamna rakt ovanpå en som inte
+    // går att flytta. "Ingen plats" = bästa platsen skyms nästan lika mycket som den nuvarande.
     var flyttas = [];
     skymda.forEach(function (s) {
-      var b = bastaPlats(s.w);
+      var b = bastaForslag(s.w);
       if (b && b.stra > 0 && b.stra > skymd(s.w) * 0.6) {
         hinder.push(s.w);
-        ut.push({ id: s.w.id, x: s.w.x, y: s.w.y, skyms: namnFor(s), trangt: true, ingenPlats: true });
+        ut.push({ id: s.w.id, x: s.w.x, y: s.w.y, skala: 1, skyms: namnFor(s), trangt: true, ingenPlats: true });
       } else flyttas.push(s);
     });
     // ANDRA VARVET, störst först: den stora har minst val, den lilla får plats i det som blir över.
+    // TRÄNGT = ALLA LITE MINDRE, INTE NÅGRA MYCKET MINDRE. Varvet körs med ett tak för storleken,
+    // 100 % först. Får inte alla en fri plats provas taket 90, 80 och 70 %. Annars fick de första
+    // full storlek och de sista blev för små eller fick ingen plats alls — en ojämn layout som inte
+    // ser gjord ut. Det största tak där alla får plats vinner; går det inte, det med flest fria.
     flyttas.sort(function (a, b) { return b.w.b * b.w.h - a.w.b * a.w.h; });
-    flyttas.forEach(function (s) {
-      var w = s.w, bast = bastaPlats(w);
-      if (!bast) return;
-      var fx = Math.round(bast.x), fy = Math.round(bast.y);
-      hinder.push({ id: w.id, x: fx, y: fy, b: w.b, h: w.h });
-      ut.push({ id: w.id, x: fx, y: fy, skyms: namnFor(s), trangt: bast.stra > 0 });
+    // FÅR DEN INTE EN FRI PLATS STÅR DEN KVAR. Ett "minst skymt" läge ovanpå en annan widget var
+    // värre än att lämna den: två widgetar i varandra syns sämre än en under kommentarerna.
+    var fasta = hinder.slice(), bastVarv = null;
+    // Ett varv med ett givet tak. De som blir kvar står där de står, och då får ingen annan ha
+    // landat där: varvet körs om med dem som hinder från början, tills inga nya blir kvar.
+    function ettVarv(tak) {
+      var kvarId = {}, varv;
+      for (var forsok = 0; forsok < 6; forsok++) {
+        hinder = fasta.slice();
+        flyttas.forEach(function (s) { if (kvarId[s.w.id]) hinder.push(s.w); });
+        varv = [];
+        var nya = 0;
+        flyttas.forEach(function (s) {
+          var w = s.w, bast = kvarId[w.id] ? null : bastaForslag(w, tak);
+          if (!bast || bast.stra > 0) {
+            if (!kvarId[w.id]) { kvarId[w.id] = 1; nya++; }
+            varv.push({ id: w.id, x: w.x, y: w.y, skala: 1, skyms: namnFor(s), trangt: true, ingenPlats: true });
+            return;
+          }
+          var fx = Math.round(bast.x), fy = Math.round(bast.y);
+          hinder.push({ id: w.id, x: fx, y: fy, b: bast.b, h: bast.h });
+          varv.push({ id: w.id, x: fx, y: fy, skala: bast.skala, skyms: namnFor(s), trangt: false });
+        });
+        if (!nya) break;
+      }
+      return { kvar: Object.keys(kvarId).length, varv: varv };
+    }
+    // Först närmast egen plats, i full storlek och sedan mindre. Får inte alla plats så, packas de.
+    // Det som vinner: flest fria, sedan störst storlek, sedan närmast egen plats.
+    [false, true].forEach(function (lage) {
+      packa = lage;
+      SKALOR.forEach(function (tak) {
+        if (bastVarv && bastVarv.kvar === 0) return;
+        var v = ettVarv(tak);
+        if (!bastVarv || v.kvar < bastVarv.kvar) bastVarv = v;
+      });
     });
+    packa = false;
+    if (bastVarv) ut = ut.concat(bastVarv.varv);
     return ut;
   }
 
-  var api = { ZONER: ZONER, zonerI: zonerI, overlapp: overlapp, skymsAv: skymsAv, forslag: forslag, arHelskarm: arHelskarm };
+  var api = { ZONER: ZONER, SKALOR: SKALOR, zonerI: zonerI, overlapp: overlapp, skymsAv: skymsAv, forslag: forslag, arHelskarm: arHelskarm };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.VyraTikTokLager = api;
   if (typeof document === 'undefined') return;
@@ -132,14 +190,39 @@
     return G && typeof G.skalanFor === 'function' ? G.skalanFor(el) : 1;
   }
 
-  // Vad som SYNS av varje widget, i dukens pixlar. `zoom` skalar både läget och storleken
-  // (se widget-grans.js skalanFor), så båda multipliceras med den.
+  // Vad som SYNS av varje widget, i dukens pixlar. Roten är inte måttet: Top Like har tom luft runt
+  // listan, och Top Coins namnruta ritas UTANFÖR sin rot (uppmätt 2026-12-22 med fem widgetar: rotarna
+  // krockade inte, men MAYA-rutan låg ovanpå Toppgåva). Därför unionen av barnens rutor som syns,
+  // utan handtagen. `ox/oy` är var det synliga börjar i förhållande till rotens läge; den förskjutningen
+  // skalas med widgeten när den krymps.
+  function synligRuta(el, c, skalaDuk) {
+    var cr = c.getBoundingClientRect(), u = null;
+    el.querySelectorAll('*').forEach(function (n) {
+      if (n.closest('[data-vyra-handle]')) return;
+      var r = n.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      var cs = getComputedStyle(n);
+      if (cs.visibility === 'hidden' || cs.display === 'contents') return;
+      if (!u) u = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      else { u.l = Math.min(u.l, r.left); u.t = Math.min(u.t, r.top); u.r = Math.max(u.r, r.right); u.b = Math.max(u.b, r.bottom); }
+    });
+    if (!u) { var rr = el.getBoundingClientRect(); u = { l: rr.left, t: rr.top, r: rr.right, b: rr.bottom }; }
+    return { x: (u.l - cr.left - c.clientLeft) / skalaDuk, y: (u.t - cr.top - c.clientTop) / skalaDuk,
+      b: (u.r - u.l) / skalaDuk, h: (u.b - u.t) / skalaDuk };
+  }
+
   function matWidgetar() {
-    var ut = [];
+    var ut = [], c = duken();
+    if (!c) return ut;
+    var sd = typeof getEditorCanvasScale === 'function' ? (getEditorCanvasScale() || 1) : 1;
     document.querySelectorAll('.editor-shell .canvas .widget[data-id]').forEach(function (el) {
       var z = skala(el), x = parseFloat(el.style.left), y = parseFloat(el.style.top);
       if (!Number.isFinite(x) || !Number.isFinite(y) || !el.offsetWidth) return;
-      ut.push({ id: el.dataset.id, x: x * z, y: y * z, b: el.offsetWidth * z, h: el.offsetHeight * z, z: z });
+      var w = typeof state !== 'undefined' && Array.isArray(state.widgets) ? state.widgets.filter(function (x) { return x.id === el.dataset.id; })[0] : null;
+      var T = root.VyraTransform;
+      var skalbar = !!w && !!T && typeof T.klass === 'function' && T.klass(w) === 'fast';
+      var v = synligRuta(el, c, sd);
+      ut.push({ id: el.dataset.id, x: v.x, y: v.y, b: v.b, h: v.h, ox: v.x - x * z, oy: v.y - y * z, z: z, skalbar: skalbar });
     });
     return ut;
   }
@@ -177,8 +260,16 @@
       var w = state.widgets.filter(function (x) { return x.id === f.id; })[0];
       var m = mat[f.id];
       if (!w || !m) return;
-      w.x = Math.round(f.x / m.z);
-      w.y = Math.round(f.y / m.z);
+      // Krympningen går genom w.widgetScale, samma fält som Storlek-reglaget och hörnhandtagen.
+      // `zoom` skalar både läget och storleken, så läget räknas om i den NYA zoomen.
+      var sk = f.skala > 0 && f.skala < 1 ? f.skala : 1, z = m.z * sk;
+      if (sk < 1) {
+        var s0 = Number(w.widgetScale) > 0 ? Number(w.widgetScale) : 1;
+        w.widgetScale = Math.round(s0 * sk * 1000) / 1000;
+      }
+      // f.x/f.y är var det SYNLIGA ska börja; roten ligger förskjutningen (krympt lika mycket) före.
+      w.x = Math.round((f.x - (m.ox || 0) * sk) / z);
+      w.y = Math.round((f.y - (m.oy || 0) * sk) / z);
       n++;
     });
     if (n && typeof save === 'function') save();       // save() noterar i VyraHistorik: Ångra fungerar
@@ -227,8 +318,10 @@
       g.className = 'tiktok-forslag' + (f.trangt ? ' trangt' : '');
       g.setAttribute('data-tiktok-forslag', f.id);
       g.style.left = f.x + 'px'; g.style.top = f.y + 'px';
-      g.style.width = m.b + 'px'; g.style.height = m.h + 'px';
-      var etikett = f.trangt ? t('Får inte plats helt — här skyms minst') : t('Flytta hit');
+      var sk = f.skala > 0 ? f.skala : 1;
+      g.style.width = (m.b * sk) + 'px'; g.style.height = (m.h * sk) + 'px';
+      var procent = sk < 1 ? ' · ' + Math.round(sk * 100) + ' %' : '';
+      var etikett = (f.trangt ? t('Får inte plats helt — här skyms minst') : t('Flytta hit')) + procent;
       g.innerHTML = '<button type="button"></button>';
       var b = g.querySelector('button');
       b.textContent = etikett;
@@ -255,6 +348,8 @@
     r.innerHTML = '<p></p>' + (flyttbara.length ? '<button type="button" data-tiktok-placera></button>' : '');
     var text = n + ' ' + t(n === 1 ? 'widget skyms av TikTok i sändningen' : 'widgetar skyms av TikTok i sändningen');
     if (flyttbara.length) text += ' · ' + t('streckade rutor visar förslag');
+    var mindre = flyttbara.filter(function (f) { return f.skala < 1; }).length;
+    if (mindre) text += ' · ' + mindre + ' ' + t(mindre === 1 ? 'blir mindre för att få plats' : 'blir mindre för att få plats');
     if (fasta) text += ' · ' + fasta + ' ' + t(fasta === 1 ? 'får inte plats fritt – gör den mindre' : 'får inte plats fritt – gör dem mindre');
     r.querySelector('p').textContent = text;
     var knapp = r.querySelector('button');

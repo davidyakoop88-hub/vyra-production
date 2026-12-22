@@ -2019,6 +2019,7 @@
     'streckade rutor visar förslag': 'dashed boxes show suggestions',
     'får inte plats fritt – gör den mindre': "doesn't fit anywhere free – make it smaller",
     'får inte plats fritt – gör dem mindre': "don't fit anywhere free – make them smaller",
+    'blir mindre för att få plats': 'gets smaller to fit',
     'Placera rätt': 'Place correctly',
     'Placera alla rätt': 'Place all correctly',
     'TikTok-lagret finns för Mobil 9:16': 'The TikTok layer is for Mobile 9:16',

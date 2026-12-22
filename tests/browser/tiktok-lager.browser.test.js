@@ -126,7 +126,20 @@ test('klick pa den streckade rutan flyttar just den widgeten', { skip, timeout: 
     await page.click('[data-tiktok-forslag="s1"] button');
     await page.waitForTimeout(500);
     const m = await las(page);
-    assert.deepEqual(m.pos.s1, [mal.x, mal.y]);
+    assert.notDeepEqual(m.pos.s1, [30, 520], 'widgeten flyttades inte');
+    assert.deepEqual(m.skymda, [], 'den skyms fortfarande');
+    // Det SYNLIGA hamnade där rutan stod (förslaget räknar synliga rutor, inte roten).
+    const synlig = await page.evaluate(() => {
+      const c = document.querySelector('.editor-shell .canvas').getBoundingClientRect(), s = getEditorCanvasScale() || 1;
+      let t = Infinity, l = Infinity;
+      document.querySelectorAll('.canvas .widget[data-id="s1"] *').forEach(n => {
+        if (n.closest('[data-vyra-handle]')) return;
+        const r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
+        t = Math.min(t, r.top); l = Math.min(l, r.left);
+      });
+      return { x: (l - c.left) / s, y: (t - c.top) / s };
+    });
+    assert.ok(Math.abs(synlig.x - mal.x) <= 2 && Math.abs(synlig.y - mal.y) <= 2, `${JSON.stringify(synlig)} mot ${mal.x},${mal.y}`);
   } finally { await context.close() }
 });
 
@@ -167,5 +180,49 @@ test('i overlay-utdata ritas varken lager, forslag eller rad', { skip, timeout: 
     }, SKYMD);
     assert.equal(m.overlay, true);
     assert.equal(m.n, 0, 'TikTok-lagret hamnade i sandningen');
+  } finally { await context.close() }
+});
+
+// FLERA WIDGETAR (David 2026-12-22: "om man minskar storlekar kommer allt vara synligt?"). Fem
+// riktiga widgetar varav fyra under TikToks ytor: efter Placera alla rätt skyms ingen, ingen
+// hamnar i en annan (synliga rutor, inte rotarna) och ingen är mindre än 70 %.
+test('fem widgetar: alla far plats, ingen krock och ingen under 70 %', { skip, timeout: 120000 }, async () => {
+  const FEM = [
+    { id: 'a', type: 'templateTopLike', x: 20, y: 20 },
+    { id: 'b', type: 'templateTopGift', x: 30, y: 470, width: 170 },
+    { id: 'c', type: 'templateTopCoins', x: 200, y: 560 },
+    { id: 'd', type: 'templateTopGift', x: 250, y: 330, width: 150 },
+    { id: 'e', type: 'templateTopPoints', x: 10, y: 640 },
+  ];
+  const { context, page } = await editorn(FEM);
+  try {
+    const fore = await las(page);
+    assert.ok(fore.skymda.length >= 4, `skymda fore: ${fore.skymda}`);
+    await page.click('[data-tiktok-placera]');
+    await page.waitForTimeout(800);
+    const m = await las(page);
+    assert.deepEqual(m.skymda, [], 'nagon skyms fortfarande');
+    const ut = await page.evaluate(() => {
+      const c = document.querySelector('.editor-shell .canvas').getBoundingClientRect();
+      const rutor = [...document.querySelectorAll('.canvas .widget[data-id]')].map(el => {
+        let u = null;
+        el.querySelectorAll('*').forEach(n => {
+          if (n.closest('[data-vyra-handle]')) return;
+          const r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
+          u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) }
+                : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        });
+        return { id: el.dataset.id, ...u };
+      });
+      const krock = [];
+      for (let i = 0; i < rutor.length; i++) for (let j = i + 1; j < rutor.length; j++) {
+        const a = rutor[i], b = rutor[j];
+        const yta = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+        if (yta > 16) krock.push(`${a.id}/${b.id}:${Math.round(yta)}`);
+      }
+      return { krock, skalor: state.widgets.map(w => Number(w.widgetScale) || 1) };
+    });
+    assert.deepEqual(ut.krock, []);
+    for (const s of ut.skalor) assert.ok(s >= 0.699, `skala ${s}`);
   } finally { await context.close() }
 });
