@@ -2006,6 +2006,24 @@
     'Fjäril': 'Butterfly',
     'Stjärnklar': 'Starry',
     'Enhörning': 'Unicorn',
+    // TikTok-lagret (vyra-tiktok-lager.js)
+    'Profil, tittare och topplistor': 'Profile, viewers and rankings',
+    'Gåvobanderoller': 'Gift banners',
+    'Kommentarer': 'Comments',
+    'Kommentarsfält och gåvoknapp': 'Comment field and gift button',
+    'Flytta hit': 'Move here',
+    'Får inte plats helt — här skyms minst': "Doesn't fully fit — least covered here",
+    'Skyms av': 'Covered by',
+    'widget skyms av TikTok i sändningen': 'widget is covered by TikTok in the stream',
+    'widgetar skyms av TikTok i sändningen': 'widgets are covered by TikTok in the stream',
+    'streckade rutor visar förslag': 'dashed boxes show suggestions',
+    'får inte plats fritt – gör den mindre': "doesn't fit anywhere free – make it smaller",
+    'får inte plats fritt – gör dem mindre': "don't fit anywhere free – make them smaller",
+    'Placera rätt': 'Place correctly',
+    'Placera alla rätt': 'Place all correctly',
+    'TikTok-lagret finns för Mobil 9:16': 'The TikTok layer is for Mobile 9:16',
+    'Dölj TikToks knappar och kommentarer': "Hide TikTok's buttons and comments",
+    'Visa TikToks knappar och kommentarer': "Show TikTok's buttons and comments",
   });
 
   Object.assign(bas.text, text);

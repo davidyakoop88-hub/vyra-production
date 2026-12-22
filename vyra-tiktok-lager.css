@@ -1,0 +1,56 @@
+/* TikTok-lagret i editorn (vyra-tiktok-lager.js). Bara i editorn: aldrig i overlay-utdata. */
+html.overlay-output :is(.tiktok-lager, .tiktok-forslag, .tiktok-rad, .tiktok-skymd){display:none!important}
+
+/* Ovanpå widgetarna, som TikToks gränssnitt ligger ovanpå sändningen. Klick går rakt igenom. */
+.tiktok-lager{position:absolute;inset:0;z-index:40;pointer-events:none}
+.tiktok-zon{position:absolute;box-sizing:border-box;background:rgba(5,4,7,.38);
+  outline:1px dashed rgba(255,255,255,.22);outline-offset:-1px}
+.tiktok-zon > span{position:absolute;right:6px;bottom:4px;font:600 9px/1.2 Manrope,system-ui,sans-serif;
+  letter-spacing:.02em;color:rgba(245,241,247,.72);text-shadow:0 1px 2px #000}
+/* Skisser av det som faktiskt ligger där, så ytan känns igen och inte bara är en grå låda. */
+.tiktok-zon-topp::before{content:"";position:absolute;left:10px;top:14px;width:118px;height:32px;border-radius:16px;
+  background:rgba(255,255,255,.16)}
+.tiktok-zon-topp::after{content:"";position:absolute;right:12px;top:18px;width:84px;height:24px;
+  background:radial-gradient(circle at 12px 12px,rgba(255,255,255,.2) 11px,transparent 12px),
+    radial-gradient(circle at 34px 12px,rgba(255,255,255,.2) 11px,transparent 12px),
+    radial-gradient(circle at 72px 12px,rgba(255,255,255,.28) 11px,transparent 12px)}
+.tiktok-zon-topp > span{bottom:auto;top:52px;right:auto;left:12px}
+.tiktok-zon-gavor::before{content:"";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:72%;height:30px;
+  border-radius:15px;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.05))}
+.tiktok-zon-kommentarer::before{content:"";position:absolute;left:10px;right:24px;top:14px;bottom:10px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 9px,transparent 9px 16px,
+    rgba(255,255,255,.1) 16px 25px,transparent 25px 36px);
+  -webkit-mask:linear-gradient(90deg,#000 55%,transparent);mask:linear-gradient(90deg,#000 55%,transparent)}
+.tiktok-zon-botten::before{content:"";position:absolute;left:10px;top:50%;transform:translateY(-50%);width:52%;height:30px;
+  border-radius:15px;background:rgba(255,255,255,.16)}
+.tiktok-zon-botten::after{content:"";position:absolute;right:10px;top:50%;transform:translateY(-50%);width:108px;height:30px;
+  background:radial-gradient(circle at 15px 15px,rgba(255,255,255,.2) 14px,transparent 15px),
+    radial-gradient(circle at 54px 15px,rgba(255,46,99,.45) 14px,transparent 15px),
+    radial-gradient(circle at 93px 15px,rgba(255,255,255,.2) 14px,transparent 15px)}
+.tiktok-zon-botten > span{right:auto;left:16px;bottom:auto;top:50%;transform:translateY(-50%)}
+
+/* Den som skyms: orange ram, samma färg som "något är fel nu" i resten av studion. */
+.tiktok-skymd{position:absolute;z-index:41;box-sizing:border-box;pointer-events:none;
+  border:2px solid var(--natt-orange,#ff8a3d);border-radius:6px}
+
+/* Förslaget: en streckad ruta där widgeten skulle få plats. Klick flyttar dit. */
+.tiktok-forslag{position:absolute;z-index:41;box-sizing:border-box;margin:0;padding:0;
+  border:2px dashed var(--natt-gron,#3ddc97);border-radius:8px;background:rgba(61,220,151,.08);
+  pointer-events:none;display:grid;place-items:center}
+.tiktok-forslag:has(button:hover){background:rgba(61,220,151,.18)}
+.tiktok-forslag > button{pointer-events:auto;margin:0;padding:6px 11px;border:1px solid rgba(61,220,151,.6);border-radius:6px;
+  background:#0b1a13;color:var(--natt-gron-ljus,#9ff0c4);font:700 11px/14px Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.tiktok-forslag > button:hover{background:#123222;color:#fff}
+.tiktok-forslag.trangt{border-color:var(--natt-guld,#f2b84b);background:rgba(242,184,75,.08)}
+.tiktok-forslag.trangt > button{color:var(--natt-guld,#f2b84b);border-color:rgba(242,184,75,.6);background:#1d1608;
+  white-space:normal;text-align:center;max-width:90%}
+
+/* Raden flyter längst ned i arbetsytan och följer med när man rullar. */
+.workarea .tiktok-rad{position:sticky;bottom:12px;z-index:60;display:flex;align-items:center;gap:12px;width:min(640px,calc(100% - 24px));margin:0 auto 12px;
+  box-shadow:0 12px 28px -10px rgba(0,0,0,.9);padding:8px 8px 8px 12px;
+  box-sizing:border-box;border:1px solid rgba(255,138,61,.5);border-radius:8px;background:#1f1209}
+.tiktok-rad p{flex:1;margin:0;color:#ffc59e;font:600 12px/16px Manrope,system-ui,sans-serif}
+.tiktok-rad button{flex:none;padding:7px 12px;border:0;border-radius:6px;background:var(--natt-knapp-rosa,#ff2e63);color:#fff;
+  font:700 12px/14px Manrope,system-ui,sans-serif;cursor:pointer}
+.tiktok-rad button:hover{filter:brightness(1.1)}
+.vy-kontroll button.tiktok-vaxel:disabled{opacity:.45;cursor:not-allowed}
