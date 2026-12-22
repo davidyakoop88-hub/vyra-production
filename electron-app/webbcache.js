@@ -27,16 +27,16 @@ function skapaWebbcache(katalog, { tak = TAK } = {}) {
       if (meta.p !== p || meta.summa !== summa(body)) return null;
       const nu = new Date();
       fs.promises.utimes(fil(p, '.bin'), nu, nu).catch(() => {});   // senast använd, se stada()
-      return { type: meta.type, etag: meta.etag, search: meta.search, body };
+      return { type: meta.type, etag: meta.etag, search: meta.search, t: meta.t || 0, klar: !!meta.klar, body };
     } catch { return null; }
   }
 
   let ordning = Promise.resolve();
-  function spara(p, search, { type, etag, body }) {
+  function spara(p, search, { type, etag, body, klar = false }) {
     // I tur och ordning: två skrivningar av samma fil får inte blanda ihop innehåll och uppgifter.
     ordning = ordning.then(async () => {
       await fs.promises.mkdir(katalog, { recursive: true });
-      const uppgifter = JSON.stringify({ p, search, type, etag: etag || '', summa: summa(body) });
+      const uppgifter = JSON.stringify({ p, search, type, etag: etag || '', klar, t: Date.now(), summa: summa(body) });
       for (const [andelse, data] of [['.bin', body], ['.json', uppgifter]]) {
         await fs.promises.writeFile(fil(p, andelse) + '.tmp', data);
         await fs.promises.rename(fil(p, andelse) + '.tmp', fil(p, andelse));

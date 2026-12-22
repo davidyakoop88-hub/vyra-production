@@ -505,6 +505,8 @@ function startLocalServer(root, port = 4173, options = {}) {
       const upstream = await fetch(adress, { redirect: 'follow', headers, signal: avbryt.signal });
       if (upstream.status === 304) return { status: 304 };
       if (!upstream.ok || !upstream.body) throw Object.assign(new Error('upstream ' + upstream.status), { status: upstream.status });
+      // Ett nät som kräver inloggning svarar med sin egen sida på allt. Den får aldrig sparas som en fil.
+      if (/^text\/html/i.test(upstream.headers.get('content-type') || '') && cachebar(new URL(adress).pathname)) throw new Error('webbsida i stället för fil');
       const bitar = [];
       for await (const bit of upstream.body) {
         bitar.push(bit); clearTimeout(vakt); vakt = setTimeout(() => avbryt.abort(), 15000);
@@ -513,11 +515,22 @@ function startLocalServer(root, port = 4173, options = {}) {
         etag: upstream.headers.get('etag') || '', body: Buffer.concat(bitar) };
     } finally { clearTimeout(vakt); }
   }
+  // En ny ?v= som hämtas mitt under en utläggning kan besvaras av den gamla servern. Därför frågas en
+  // sparad version om EN gång till, tidigast tio minuter senare och i bakgrunden: sidan väntar aldrig.
+  const KONTROLL_EFTER_MS = options.cacheKontrollMs ?? 10 * 60 * 1000;
+  function bekrafta(p, sok, sparad) {
+    if (sparad.klar || Date.now() - sparad.t < KONTROLL_EFTER_MS) return;
+    hamtaFranMolnet(cloudOrigin + p + sok, sparad.etag ? { 'if-none-match': sparad.etag } : {}, 20000).then(svar => {
+      const samma = svar.status === 304 || svar.body.equals(sparad.body);
+      if (!samma) statiskCache.delete(p + sok);
+      return disk.spara(p, sok, samma ? { ...sparad, klar: true } : svar);
+    }).catch(() => {});
+  }
   async function hamtaViaDisk(p, search) {
     // En sida är samma fil oavsett parametrar, och de bär kontot (?profile=): de sparas aldrig.
     const sok = /\.html$/i.test(p) ? '' : (search || '');
     const sparad = await disk.las(p);
-    if (sparad && sparad.search === sok && versionerad(p, sok)) return sparad;
+    if (sparad && sparad.search === sok && versionerad(p, sok)) { bekrafta(p, sok, sparad); return sparad; }
     try {
       const svar = await hamtaFranMolnet(cloudOrigin + p + (search || ''),
         sparad && sparad.etag && sparad.search === sok ? { 'if-none-match': sparad.etag } : {}, sparad ? 5000 : 20000);
