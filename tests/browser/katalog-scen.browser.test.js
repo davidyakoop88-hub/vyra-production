@@ -319,6 +319,34 @@ test('Quiz, Hjärtan & moln, Energimätare och Viewer Showcase spelar på scenen
   } finally { await page.close(); }
 });
 
+// VAD SCENEN VISADE NÄR NEONRAMAR-PROVET FÖLL (2026-12-22). Provet har fallit fem gånger i CI sedan 2026-12-11,
+// alltid på en av väntningarna nedan och alltid efter hela 15 s: två gånger syntes ingen valrad (rad 352),
+// två gånger syntes raden men scenen ritade ingen ram (rad 354). Lokalt har det inte gått att få fram
+// (22 laddningar, även med processorn strypt 5×). Det är alltså inte långsamhet. En längre väntan hjälper
+// inte; det som saknas är vad sidan faktiskt visade. Faller provet igen står svaret i felmeddelandet.
+async function vantaPaScenen(page, villkor, vad) {
+  try { await page.waitForFunction(villkor, null, { timeout: 15000 }); }
+  catch (e) {
+    const lage = await page.evaluate(() => {
+      const aktiv = document.querySelector('.widget-catalog .kat-scen-aktiv'), rad = document.querySelector('.kat-scen-val');
+      const t = document.querySelector('.kat-scen-kort .owg-thumb'), rot = t && (t.shadowRoot || t);
+      let direkt = null;
+      try { const k = document.querySelector('.widget-catalog [data-tln-skapa="vanster"]'); direkt = /\btln\b/.test(wh(overlayPreviewWidget(k))); } catch (x) { direkt = 'fel: ' + x.message; }
+      return {
+        aktivtKort: aktiv ? aktiv.dataset.catalogKey : null,
+        raderISidan: document.querySelectorAll('.kat-scen-val').length,
+        radDold: rad ? rad.hidden : null, radSignatur: rad ? rad.dataset.signatur || '' : null,
+        scenensRot: rot ? ((rot.querySelector('.owg-thumb-inner > *') || {}).className || 'tom') : 'ingen miniatyr',
+        scenenHarTln: !!(rot && rot.querySelector('.tln')), scenenArBild: !!(rot && rot.querySelector('.owg-thumb-inner > img')),
+        whYttersta: typeof wh === 'function' ? (wh.__vyraYtter ?? 'utan rang') : typeof wh,
+        whGerTlnNu: direkt, widgetar: state.widgets.length,
+        neonkort: document.querySelectorAll('.widget-catalog [data-tln-skapa]').length
+      };
+    }).catch(x => ({ kundeInteLasa: x.message }));
+    throw new Error('Neonramar: ' + vad + ' kom aldrig. Sidan visade: ' + JSON.stringify(lage));
+  }
+}
+
 // VAL PÅ SCENEN: Neonramarnas 21 ramar och 12 fyrkantiga modeller väljs under scenen (David 2026-11-11).
 test('Neonramar: ramen väljs på scenen och följer med till layouten och testet', { skip, timeout: 180000 }, async () => {
   const page = await oppna();
@@ -349,9 +377,9 @@ test('Neonramar: ramen väljs på scenen och följer med till layouten och teste
     await page.locator('.widget-catalog [data-tln-skapa="vanster"]').click();
     // 15 s, inte 5: på en belastad CI-löpare tog valraden och scenens tumnagel över 5 s att rita
     // (2026-12-03 och igen 2026-12-04, #884). Lokalt tar båda under en sekund.
-    await page.waitForFunction(() => !document.querySelector('.kat-scen-val').hidden, null, { timeout: 15000 });
+    await vantaPaScenen(page, () => !document.querySelector('.kat-scen-val').hidden, 'valraden visas');
     // Scenens tumnagel ritas efter valraden; på en långsam CI-löpare var ringen ännu inte där (2026-12-03).
-    await page.waitForFunction(() => { const t = document.querySelector('.kat-scen-kort .owg-thumb'); return !!(t && (t.shadowRoot || t).querySelector('.tl-ram-ring')?.getAttribute('src')); }, null, { timeout: 15000 });
+    await vantaPaScenen(page, () => { const t = document.querySelector('.kat-scen-kort .owg-thumb'); return !!(t && (t.shadowRoot || t).querySelector('.tl-ram-ring')?.getAttribute('src')); }, 'scenen ritar ramen');
     const start = await las();
     assert.deepEqual(start.vaxel, ['Rund*', 'Fyrkant']);
     assert.equal(start.antal, 21, 'alla 21 ramarna ska gå att välja');
