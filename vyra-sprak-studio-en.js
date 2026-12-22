@@ -255,13 +255,13 @@
     'för att välja vad som ska spela ljudet.': 'to choose what should play the sound.',
     'Läser upp tittarnas chattkommentarer automatiskt med en riktig röst — molnröster ingår i Premium utan extra kostnad (kvinnlig och manlig svensk röst, ingen installation krävs). Du styr vem som får använda det, vilka kommentarer som läses (alla, eller bara de som börjar med t.ex. "!tts"), spamskydd och om det ska kosta poäng.':
       'Reads viewers\' chat comments aloud automatically with a real voice — cloud voices are included in Premium at no extra cost (female and male Swedish voice, no installation needed). You control who may use it, which comments are read (all, or only those starting with e.g. "!tts"), spam protection and whether it should cost points.',
-    'Skapa egna chattkommandon (t.ex. "!discord" → svarar med din Discord-länk) och automatiska modereringsregler.': 'Create your own chat commands (e.g. "!discord" → replies with your Discord link) and automatic moderation rules.',
+    'Skapa egna chattkommandon (t.ex. "!discord" → svarar med din Discord-länk) och automatiska modereringsregler. Svaret visas som en bubbla i overlayn, det skrivs inte i TikTok-chatten.': 'Create your own chat commands (e.g. "!discord" → replies with your Discord link) and automatic moderation rules. The reply is shown as a bubble in the overlay, it is not posted in the TikTok chat.',
     'Poängsystem': 'Points system',
     'Tittare tjänar poäng automatiskt bara genom att vara aktiva (gåvor, delningar, likes, tid i chatten). Poängen kan spenderas på events du skapar (t.ex. TTS eller en overlay-effekt) och ger tittarna nivåer ju mer de tjänat totalt.':
       'Viewers earn points automatically just by being active (gifts, shares, likes, time in the chat). The points can be spent on events you create (e.g. TTS or an overlay effect) and give viewers levels the more they have earned in total.',
     '📍 Action & Event → Avancerat → Poängsystem': '📍 Action & Event → Advanced → Points system',
-    'Koppla ditt Spotify-konto oberoende av TikTok LIVE. Visa vilken låt som spelas i chatten med "!song", låt moderatorer byta låt med "!skip", eller koppla en gåva till att spela en specifik låt.':
-      'Connect your Spotify account independently of TikTok LIVE. Show which song is playing in the chat with "!song", let moderators skip songs with "!skip", or link a gift to playing a specific song.',
+    'Koppla ditt Spotify-konto oberoende av TikTok LIVE. Visa vilken låt som spelas i overlayn med "!song", låt moderatorer byta låt med "!skip", eller koppla en gåva till att spela en specifik låt.':
+      'Connect your Spotify account independently of TikTok LIVE. Show which song is playing in the overlay with "!song", let moderators skip songs with "!skip", or link a gift to playing a specific song.',
     'Vip-paket': 'VIP packs',
     'Färdiga, tema-paketerade video-effekter (t.ex. Pink Princess, Royal Ruby) du kan lägga direkt på din overlay-canvas — praktiskt för battle-boosts och liknande visuella effekter.':
       'Ready-made, themed video effects (e.g. Pink Princess, Royal Ruby) you can put straight on your overlay canvas — handy for battle boosts and similar visual effects.',
@@ -463,7 +463,7 @@
     'Spelar en videofil i overlayn.': 'Plays a video file in the overlay.',
     'Visar användarens namn och din text.': 'Shows the user’s name and your text.',
     'Läser upp en text med röst.': 'Reads a text aloud.',
-    'Skickar ett meddelande i chatten.': 'Sends a message in the chat.',
+    'Visar en bubbla i overlayn. Skrivs inte i TikTok-chatten.': 'Shows a bubble in the overlay. It is not posted in the TikTok chat.',
     'Byter till en scen i OBS.': 'Switches to a scene in OBS.',
     'Visar en källa i OBS.': 'Shows a source in OBS.',
     'Skickar eventets data till en URL.': 'Sends the event’s data to a URL.',
@@ -495,7 +495,7 @@
     'Exempel: Tack för {giftname}!': 'Example: Thanks for {giftname}!',
     'Läs text (TTS)': 'Read text (TTS)',
     'Exempel: Välkommen {username}!': 'Example: Welcome {username}!',
-    'Skicka chattmeddelande': 'Send chat message',
+    'Visa chattbubbla': 'Show chat bubble',
     'Exempel: Välkommen till sändningen!': 'Example: Welcome to the stream!',
     'Aktivera OBS-källa': 'Enable OBS source',
     'Exempel: Kamera 2': 'Example: Camera 2',
@@ -831,7 +831,7 @@
     'Ingen gåva hittades. Sök på namn eller pris, t.ex. 100.': 'No gift found. Search by name or price, e.g. 100.',
     'För felsökning: kö, fördröjning och skydd mot överbelastning.': 'For troubleshooting: queue, latency and overload protection.',
     'Musikåtgärder': 'Music actions',
-    'Visa aktuell låt i chatten': 'Show the current song in the chat',
+    'Visa aktuell låt i overlayn': 'Show the current song in the overlay',
     'Moderatorer kan byta låt': 'Moderators can skip songs',
     'Gåva → låt': 'Gift → song',
     'Spela vald låt vid gåva': 'Play a chosen song on a gift',
@@ -1475,7 +1475,7 @@
 
   // Texter med ett värde i (namn, antal, tider). Prövas i ordning efter de exakta träffarna.
   const monster = [
-    // En Action med flera typer beskrivs som "Skicka "…" · Läs upp "…"" i EN textnod (action-event.js,
+    // En Action med flera typer beskrivs som "Visa "…" · Läs upp "…"" i EN textnod (action-event.js,
     // describeType). Varje del översätts för sig med samma ordlista och mönster.
     [/^(?:Skicka|Läs upp|Visa|Spela|Byt|Aktivera|Anropa|Sätt|Nollställ|Styr) .* · .+$/,
       m => m.split(' · ').map(del => (window.VyraLang && window.VyraLang.t ? window.VyraLang.t(del) : del)).join(' · ')],
@@ -1556,7 +1556,7 @@
     // Citatet är användarens egen text, men Chatbotens tre färdiga kommandon har svenska standardsvar
     // som finns i ordlistan ovan. Dem översätts; allt annat citeras som det är.
     [/^Läs upp "(.+)"$/, (m, t) => 'Read aloud "' + (bas.text[t] || t) + '"'],
-    [/^Skicka "(.+)"$/, (m, t) => 'Send "' + (bas.text[t] || t) + '"'],
+    [/^Visa "(.+)"$/, (m, t) => 'Show "' + (bas.text[t] || t) + '"'],
     [/^Byt till scen (.+)$/, 'Switch to scene $1'],
     [/^Aktivera källa (.+)$/, 'Enable source $1'],
     [/^Visa overlay (.+)$/, 'Show overlay $1'],
