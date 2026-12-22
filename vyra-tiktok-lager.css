@@ -58,4 +58,12 @@ html.overlay-output :is(.tiktok-lager, .tiktok-forslag, .tiktok-rad, .tiktok-sky
 .tiktok-rad button{flex:none;padding:7px 12px;border:0;border-radius:6px;background:var(--natt-knapp-rosa,#ff2e63);color:#fff;
   font:700 12px/14px Manrope,system-ui,sans-serif;cursor:pointer}
 .tiktok-rad button:hover{filter:brightness(1.1)}
-.vy-kontroll button.tiktok-vaxel:disabled{opacity:.45;cursor:not-allowed}
+.tiktok-vaxel-plats{display:inline-flex;align-items:center}
+/* Samma knapp som Bakgrund och Testevent bredvid (verktygsradens tema), bara ikonen. */
+.tiktok-vaxel-plats button.tiktok-vaxel{display:inline-grid;place-items:center;min-width:34px;padding-left:8px;padding-right:8px}
+.tiktok-vaxel-plats button.tiktok-vaxel svg{width:16px;height:16px;display:block}
+.tiktok-vaxel-plats button.tiktok-vaxel:disabled{opacity:.45;cursor:not-allowed}
+/* I zoomrutan (smal verktygsrad) ser den ut som snapp-knappen bredvid: lila när den är på. */
+.vy-kontroll .tiktok-vaxel-plats button.tiktok-vaxel{height:26px;min-width:30px;padding:0 7px}
+.vy-kontroll .tiktok-vaxel-plats button.tiktok-vaxel[aria-pressed="true"]{border-color:#cd55f4;background:linear-gradient(180deg,#a734e8,#7a1fb5);color:#fff}
+.vy-kontroll .tiktok-vaxel-plats button.tiktok-vaxel svg{width:14px;height:14px}

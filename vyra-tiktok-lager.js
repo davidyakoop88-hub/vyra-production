@@ -391,14 +391,25 @@
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/>' +
     '<path d="M9 6.5h6M9 15.5h4M9 18h3"/></svg>';
 
+  var SMAL_RAD = 450;  // px: verktygsraden är 364 vid 1024 och 510 vid 1280
+  function placeraVaxel(plats, box) {
+    var rad = box.parentNode;
+    if (!rad || !plats) return;
+    if (rad.clientWidth && rad.clientWidth < SMAL_RAD) { if (plats.parentNode !== box) box.append(plats); }
+    else if (plats.parentNode !== rad || plats.nextElementSibling !== box) rad.insertBefore(plats, box);
+  }
+
   function monteraVaxel(c) {
-    var box = document.querySelector('[data-vy-kontroll]');
+    // PLATSEN FÖLJER VERKTYGSRADENS BREDD (slutgranskning N-C-003: högst två rader vid 1280 och
+    // 1440, tre vid 1024). Bred rad: efter Bakgrund och Testevent — i zoomrutan bröt den raden till
+    // tre vid 1280. Smal rad (1024): i zoomrutan, som där står ensam på sin rad med plats över.
+    var box = document.querySelector('.editor-shell .editor-toolbar [data-vy-kontroll]');
     if (!box) return;
-    var knapp = box.querySelector('[data-tiktok-vaxel]');
+    var knapp = document.querySelector('.editor-shell .editor-toolbar [data-tiktok-vaxel]');
     if (!knapp) {
       knapp = document.createElement('button');
       knapp.type = 'button';
-      knapp.className = 'snapp-vaxel tiktok-vaxel';
+      knapp.className = 'tiktok-vaxel';
       knapp.setAttribute('data-tiktok-vaxel', '');
       knapp.innerHTML = IKON;
       knapp.onclick = function () {
@@ -406,8 +417,11 @@
         try { localStorage.setItem(NYCKEL, String(pa)); } catch (e) {}
         uppdatera();
       };
-      box.append(knapp);
+      var plats = document.createElement('span');
+      plats.className = 'tiktok-vaxel-plats';
+      plats.append(knapp);
     }
+    placeraVaxel(knapp.parentNode, box);
     var ok = mobil(c);
     knapp.disabled = !ok;
     knapp.setAttribute('aria-pressed', String(pa && ok));
@@ -431,12 +445,18 @@
     root.render = function () { var r = forra.apply(this, arguments); senare(); return r; };
   }
   root.addEventListener('vyra:layout-format', senare);
+  // Verktygsraden bryts om när fönstret ändrar bredd: knappen följer med (se placeraVaxel).
+  root.addEventListener('resize', function () {
+    var box = document.querySelector('.editor-shell .editor-toolbar [data-vy-kontroll]');
+    var k = document.querySelector('.editor-shell .editor-toolbar [data-tiktok-vaxel]');
+    if (box && k) placeraVaxel(k.parentNode, box);
+  });
   // Draget flyttar noden utan render: räkna om när det släpps.
   document.addEventListener('pointerup', function (e) {
     if (e.target && e.target.closest && e.target.closest('.editor-shell .canvas')) setTimeout(senare, 50);
   }, true);
   var vy = document.getElementById('view');
-  if (vy) new MutationObserver(function () { if (!document.querySelector('[data-tiktok-vaxel]')) senare(); })
+  if (vy) new MutationObserver(function () { if (!document.querySelector('.editor-toolbar [data-tiktok-vaxel]')) senare(); })
     .observe(vy, { childList: true, subtree: true });
 
   root.VyraTikTokLager.uppdatera = uppdatera;
