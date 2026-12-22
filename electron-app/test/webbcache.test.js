@@ -130,3 +130,23 @@ test('en hämtning som bryts mitt i sparas inte och ger den hela filen från dis
   lage.svara = () => new Response(new ReadableStream({ async start(c) { c.enqueue(new TextEncoder().encode('hal')); await vanta(50); c.error(new Error('bröts')); } }), { status: 200 });
   for (let i = 0; i < 2; i++) await korning(dir, async h => assert.equal((await h('/assets/v.webm')).text, 'hela filen'));
 });
+
+// EN NY KUND PÅ ETT DÅLIGT NÄT har ingenting sparat, och det finns ingen kopia i appen: ett brutet anrop
+// måste göras om. Uppmätt 2026-12-23 med vart tredje anrop brutet: studion startade inte alls.
+test('en fil som aldrig sparats hämtas om när nätet bryts, men en borttagen fil frågas bara om en gång', async t => {
+  const dir = temp(t), { anrop, lage } = moln(t);
+  let kvar = 4;
+  lage.svara = () => { if (kvar-- > 0) throw new Error('bruten'); return svar('kod', '"1"'); };
+  await korning(dir, async h => assert.equal((await h('/media.js?v=1')).text, 'kod'));
+  assert.equal(anrop.length, 5);
+  lage.svara = () => new Response('', { status: 404 });
+  await korning(dir, async h => assert.equal((await h('/assets/finns-inte.png')).status, 404));
+  assert.equal(anrop.length, 6);
+});
+test('en ny version hämtas om innan den gamla används', async t => {
+  const dir = temp(t), { lage } = moln(t);
+  lage.svara = () => svar('ett', '"1"');
+  await korning(dir, h => h('/media.js?v=1'));
+  let kvar = 2; lage.svara = () => { if (kvar-- > 0) throw new Error('bruten'); return svar('två', '"2"'); };
+  await korning(dir, async h => assert.equal((await h('/media.js?v=2')).text, 'två'));
+});

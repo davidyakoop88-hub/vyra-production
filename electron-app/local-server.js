@@ -526,14 +526,27 @@ function startLocalServer(root, port = 4173, options = {}) {
       return disk.spara(p, sok, samma ? { ...sparad, klar: true } : svar);
     }).catch(() => {});
   }
+  async function medOmforsok(hamta, forsok) {
+    const start = Date.now();
+    for (let i = 1; ; i++) {
+      try { return await hamta(); } catch (err) {
+        const borta = err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429;
+        if (borta || i >= forsok || Date.now() - start > 30000) throw err;
+        await new Promise(klar => setTimeout(klar, 200 * i));
+      }
+    }
+  }
   async function hamtaViaDisk(p, search) {
     // En sida är samma fil oavsett parametrar, och de bär kontot (?profile=): de sparas aldrig.
     const sok = /\.html$/i.test(p) ? '' : (search || '');
     const sparad = await disk.las(p);
     if (sparad && sparad.search === sok && versionerad(p, sok)) { bekrafta(p, sok, sparad); return sparad; }
     try {
-      const svar = await hamtaFranMolnet(cloudOrigin + p + (search || ''),
-        sparad && sparad.etag && sparad.search === sok ? { 'if-none-match': sparad.etag } : {}, sparad ? 5000 : 20000);
+      // Samma version finns redan: en fråga räcker. Finns bara en äldre, eller ingenting alls, görs ett
+      // brutet anrop om, för studion startar inte om en enda av dess filer uteblir.
+      const samma = sparad && sparad.search === sok;
+      const svar = await medOmforsok(() => hamtaFranMolnet(cloudOrigin + p + (search || ''),
+        samma && sparad.etag ? { 'if-none-match': sparad.etag } : {}, sparad ? 5000 : 20000), samma ? 1 : sparad ? 3 : 6);
       if (svar.status === 304) return sparad;
       disk.spara(p, sok, svar);
       return svar;
@@ -566,7 +579,7 @@ function startLocalServer(root, port = 4173, options = {}) {
   // sjalv ('namn.js?v=…'). Nar den lokala Studion sen oppnas svarar servern ur minnet.
   async function forvarm() {
     if (!cloudOrigin) return { filer: 0 };
-    const html = await (await fetch(cloudOrigin + '/studio.html', { signal: AbortSignal.timeout(8000) })).text();
+    const html = (await medOmforsok(() => hamtaFranMolnet(cloudOrigin + '/studio.html', {}, 8000), 6)).body.toString('utf8');
     const ko = new Set(), sedda = new Set();
     const lagg = u => {
       try {
