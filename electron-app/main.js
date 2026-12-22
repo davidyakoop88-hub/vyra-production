@@ -44,7 +44,8 @@ log('main.js starting, isPackaged =', app.isPackaged, 'log at', logPath);
 
 function appRoot() {
   // Dev: electron-app/ sits inside the repo, the actual app files are one level up.
-  // Packaged: electron-builder copied them into resources/app via extraResources.
+  // Packaged: resources/app bar BARA Stream Deck-pluginet (extraResources). Studion hamtas fran molnet
+  // och sparas pa disk nar den anvands, se webbcache.js.
   return app.isPackaged ? path.join(process.resourcesPath, 'app') : path.join(__dirname, '..');
 }
 
@@ -358,7 +359,9 @@ app.whenReady().then(async () => {
       // Lases vid varje event, av samma skal som kakan: grinden har inte svarat nar servern startar.
       cloudIdentity: () => ({workspaceId: cloudWorkspaceId}),
       // Anvandardata hor hemma i userData, aldrig i installationskatalogen. Se local-server.js.
-      dataDir: app.getPath('userData')
+      dataDir: app.getPath('userData'),
+      // Studions filer sparas har nar de anvands (webbcache.js); ingen webbkopia foljer med appen.
+      cacheDir: path.join(app.getPath('userData'), 'webbcache')
     });
     log('local server listening on', PORT, 'root =', appRoot());
     // Hamtar Studions filer till minnet medan molnets inloggningssteg pagar (se statisk-cache i

@@ -119,20 +119,15 @@ test('Elgatos Windows-katalog byggs ur APPDATA, och saknas den ges tom sträng',
 //
 // UNDERSÖKNINGEN RÄTTADE ETT ANTAGANDE HÄR (#428). Det låg nära till hands att lägga mappen i
 // `build.files`. Det hade varit fel: den listan styr vad som hamnar i ASAR-ARKIVET, och ett
-// arkiv går inte att kopiera en mapp ur. `extraResources` sveper i stället hela repotroten med
-// `**/*` och en EXKLUDERINGSLISTA — mappen följer alltså med av sig själv, och det som kan gå
-// fel är att någon lägger till en exkludering. Det är precis det provet nedan vaktar.
-test('streamdeck-plugin är inte utesluten ur paketeringen', () => {
+// arkiv går inte att kopiera en mapp ur. `extraResources` lägger den i resources/app i stället.
+// Sedan 2026-12-22 är pluginet det ENDA som ligger där: webbkopian är borta.
+test('streamdeck-plugin följer med i paketet', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   const res = (pkg.build.extraResources || [])[0];
   assert.ok(res, 'extraResources saknas helt — ingenting ur repotroten följer med');
   assert.equal(res.from, '..', 'extraResources sveper inte längre repotroten');
 
-  const uteslutna = (res.filter || []).filter(m => m.startsWith('!')).map(m => m.slice(1));
-  for (const m of uteslutna) {
-    assert.ok(!/^streamdeck-plugin(\/|$|\*)/.test(m),
-      `"${m}" utesluter pluginet ur paketet — synkningen hittar då ingen källa på användarens dator`);
-  }
+  assert.ok((res.filter || []).includes('streamdeck-plugin/**/*'), 'pluginet följer inte med — synkningen hittar då ingen källa på användarens dator');
 });
 
 test('pluginmappen som synkningen letar efter finns på den plats paketeringen lägger den', () => {
