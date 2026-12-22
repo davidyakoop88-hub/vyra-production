@@ -134,13 +134,16 @@ function vantaPaVerifiering(b,text){
   clearTimeout(verifieringsvakt);
   let forsok=0;
   const aterstall=()=>{if(b&&b.isConnected){b.disabled=false;b.textContent=text}};
+  // Kontot läses ur MOLNET (VyraLive.konto): appens egen status vet inget om verifieringen. Det
+  // första svaret är läget INNAN, så ett konto som redan var verifierat inte räknas som klart direkt.
+  const fore=VyraLive.konto().then(k=>k.verifierad,()=>'');
   const tick=async()=>{
     forsok+=1;
-    let d=null;try{d=await VyraLive.status()}catch(_){}
-    if(d&&d.connection&&d.connection.verifierad){
-      paint(d);aterstall();
+    let k=null;try{k=await VyraLive.konto()}catch(_){}
+    if(k&&k.verifierad&&k.verifierad!==await fore){
+      VyraLive.status().then(paint).catch(()=>{});aterstall();
       document.querySelector('#connectModal')?.close();
-      note('TikTok-kontot @'+String(d.connection.username||'').replace(/^@/,'')+' är verifierat och kopplat');
+      note('TikTok-kontot @'+String(k.username||'').replace(/^@/,'')+' är verifierat och kopplat');
       return}
     if(forsok>=40){aterstall();note('Ingen verifiering kom in. Avbröt du i webbläsaren? Försök igen.');return}
     verifieringsvakt=setTimeout(tick,3000);
