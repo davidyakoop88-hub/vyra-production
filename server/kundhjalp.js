@@ -9,6 +9,7 @@
 // PULSEN är det enda nya som sparas: när varje händelsetyp senast kom in och när TTS-ljud senast
 // hämtades. Bara klockslag, aldrig tittarnamn eller chattext. Den ligger i Redis och kostar högst en
 // skrivning per typ och tio sekunder. Ett fel här får aldrig stoppa en händelse.
+const { kundnummer, lasKundnummer } = require('./support');
 const PULS_TTL = 30 * 24 * 3600, GLES_MS = 10000;
 const MINUT = 60000, TYST_VARNING = 2 * MINUT, TYST_FEL = 5 * MINUT, OBS_UPPE = 2 * MINUT;
 const pulsNyckel = workspaceId => 'vyra:puls:' + workspaceId;
@@ -41,24 +42,25 @@ function skapaPuls(anslut, nu = Date.now) {
 
 const likeSakert = s => s.replace(/[\\%_]/g, '\\$&');
 
-// E-post, TikTok-namn eller visningsnamn. Exakta träffar först.
+// E-post, TikTok-namn, visningsnamn eller kundnummer (VY-123456). Exakta träffar först.
 async function sok(pool, text) {
   const q = String(text || '').trim().toLowerCase().replace(/^@+/, '');
   if (q.length < 2) return [];
   const r = await pool.query(
-    `SELECT w.id, u.email, u.display_name, t.tiktok_username
+    `SELECT w.id, u.email, u.display_name, u.kundnummer, t.tiktok_username
        FROM workspaces w JOIN users u ON u.id = w.owner_user_id
        LEFT JOIN tiktok_connections t ON t.workspace_id = w.id
       WHERE lower(u.email) LIKE $2 OR lower(u.display_name) LIKE $2
          OR regexp_replace(lower(t.tiktok_username), '^@+', '') LIKE $2
-      ORDER BY (lower(u.email) = $1 OR regexp_replace(lower(coalesce(t.tiktok_username,'')), '^@+', '') = $1) DESC, u.email, w.id
-      LIMIT 12`, [q, '%' + likeSakert(q) + '%']);
-  return r.rows.map(x => ({ id: x.id, epost: x.email, namn: x.display_name, tiktok: x.tiktok_username || null }));
+         OR u.kundnummer = $3
+      ORDER BY (u.kundnummer = $3) IS TRUE DESC, (lower(u.email) = $1 OR regexp_replace(lower(coalesce(t.tiktok_username,'')), '^@+', '') = $1) DESC, u.email, w.id
+      LIMIT 12`, [q, '%' + likeSakert(q) + '%', lasKundnummer(q)]);
+  return r.rows.map(x => ({ id: x.id, epost: x.email, namn: x.display_name, tiktok: x.tiktok_username || null, kundnummer: kundnummer(x.kundnummer) }));
 }
 
 async function fakta(pool, workspaceId, { puls, obsRader }) {
   const en = async sql => (await pool.query(sql, [workspaceId])).rows[0] || null;
-  const konto = await en(`SELECT w.id, u.id user_id, u.email, u.display_name, u.is_platform_admin, u.disabled_at, u.deletion_requested_at,
+  const konto = await en(`SELECT w.id, u.id user_id, u.email, u.display_name, u.kundnummer, u.is_platform_admin, u.disabled_at, u.deletion_requested_at,
       u.email_verified_at FROM workspaces w JOIN users u ON u.id = w.owner_user_id WHERE w.id = $1`);
   if (!konto) return null;
   const [abonnemang, tiktok, sandning, lank, layout, studiofel] = await Promise.all([
@@ -165,7 +167,7 @@ function diagnos(f, nu = Date.now()) {
   const vikt = x => Math.min(ordning[x.niva], 2);
   punkter.sort((x, z) => vikt(x) - vikt(z));
   return {
-    kund: { id: k.id, epost: k.email, namn: k.display_name, tiktok: handtag || null }, live,
+    kund: { id: k.id, epost: k.email, namn: k.display_name, tiktok: handtag || null, kundnummer: kundnummer(k.kundnummer) }, live,
     sammanfattning: varst.length ? { niva: varst[0].niva, text: varst[0].text, gor: varst[0].gor } : { niva: 'ok', text: 'Inget fel hittat på VYRA:s sida.', gor: live ? 'Be kunden kolla ljudet och källan i OBS, och att rätt widget är synlig.' : 'Kolla igen när kunden är live, då syns mer.' },
     punkter, kanStartaOm: kopplad && (premium || !!k.is_platform_admin), kollat: new Date(nu).toISOString()
   };

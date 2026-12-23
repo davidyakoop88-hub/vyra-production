@@ -151,7 +151,7 @@ function kopplaKundhjalp(){const form=document.querySelector('#kundSok');if(!for
     if(svar.dataset.id!==id){svar.dataset.id=id;svar.innerHTML='<p>Kollar kontot…</p>'}
     try{const d=await root.VyraAuth.api('/api/admin/kunder/'+encodeURIComponent(id));if(min!==tur)return;
       const s=d.sammanfattning,nar=new Date(d.kollat).toLocaleTimeString('sv-SE');
-      svar.innerHTML=`<div class="kund-huvud"><h3>${esc(d.kund.tiktok||d.kund.namn||d.kund.epost)}</h3><small>${esc(d.kund.epost)} · kollat ${esc(nar)}</small></div>`
+      svar.innerHTML=`<div class="kund-huvud"><h3>${esc(d.kund.tiktok||d.kund.namn||d.kund.epost)}</h3><small>${d.kund.kundnummer?esc(d.kund.kundnummer)+' · ':''}${esc(d.kund.epost)} · kollat ${esc(nar)}</small></div>`
         +`<div class="kund-dom ${esc(s.niva)}"><p>${esc(s.text)}</p>${s.gor?`<p>${esc(s.gor)}</p>`:''}</div>`
         +`<ul class="kund-lista">${d.punkter.map(x=>`<li class="${esc(x.niva)}"><span class="niva">${esc(NIVAORD[x.niva]||x.niva)}</span><b>${esc(x.rubrik)}</b><span>${esc(x.text)}${x.gor?`<em>${esc(x.gor)}</em>`:''}</span></li>`).join('')}</ul>`
         +`<div class="kund-knappar"><button type="button" id="kundOmstart"${s.niva==='ok'?' class="andra"':''}${d.kanStartaOm?'':' disabled'}>Starta om kopplingen</button><button type="button" class="andra" id="kundVisaLayout" aria-expanded="false">Visa layout</button><button type="button" class="andra" id="kundUppdatera">Kolla igen</button><span id="kundNot" role="status">${esc(not)}</span></div><p class="ops-hjalp kund-forklaring">Omstarten kopplar VYRA till kundens sändning på nytt. Layouten och kontot ändras inte.</p><div id="kundLayout" class="kund-layout" aria-live="polite"></div>`;
