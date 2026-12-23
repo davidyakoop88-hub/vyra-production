@@ -290,8 +290,13 @@
     try { if (typeof render === 'function') render(); } catch (_) {}
   }
   install();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => install(), { once: true });
-  document.addEventListener('load', e => { if (e.target && e.target.tagName === 'SCRIPT') install(true); }, true);
+  // LYSSNAREN SIST I KÖN (2026-12-23). Den registrerades förut direkt, och den här filen kan köra före
+  // toplike-ljusring.js (rang 3.5). Då låg vår lyssnare före deras: vid nästa sena skript lade vi oss ytterst
+  // redan ovanpå rang 3, rang 3.5 släpptes aldrig in igen och Voltage ritades utanpå neonramen (galleriets scen).
+  // Vid DOMContentLoaded har alla vanliga skript i studio.html registrerat sina, så då hamnar vår sist.
+  const lyssna = () => document.addEventListener('load', e => { if (e.target && e.target.tagName === 'SCRIPT') install(true); }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { lyssna(); install(); }, { once: true });
+  else lyssna();
   addEventListener('load', () => install(), { once: true });
 
   window.VyraBildrad = Object.freeze({ FALT, BILD, RAD, RIKTNINGAR, PODIUM_MAX, kontroller, utoka, gruppFor, rkKompakt, bildFaktor, radTillagg, riktning, markera, rkGrupp, mvpGrupp });
