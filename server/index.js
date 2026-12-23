@@ -118,7 +118,7 @@ function buildTestEvent(rawType,overrides={},now=Date.now()){
 // kommer utan username och far inte krava ett.
 // 'superfan' tillkom 2026-10-12 (#361 fynd 2): super fan-entrén ur BARRAGE. Den bar en PERSON och
 // kraver darfor username, precis som 'guardian'.
-const TIKTOK_INGEST_TYPES=new Set(['gift','streakstart','like','likes','chat','follow','share','member','subscribe','viewer','battle','glove','guardian','superfan','subscriberemote','fanlevelup','battle_mvp','envelope','chatcommand']),TIKTOK_ROOM_TYPES=new Set(['viewer','battle','glove'])
+const TIKTOK_INGEST_TYPES=new Set(['gift','streakstart','like','likes','chat','follow','share','member','subscribe','viewer','battle','glove','guardian','superfan','subscriberemote','fanlevelup','battle_mvp','envelope','chatcommand','matchscore']),TIKTOK_ROOM_TYPES=new Set(['viewer','battle','glove','matchscore'])
 // KISTAN FÅR KOMMA UTAN AVSÄNDARE (uppmätt 2026-10-11, sändningen jrofficialswe): TikToks
 // envelopeInfo bar inget sendUserName, bryggan skickade username '' och molnet svarade 400 på
 // alla tio kistorna — de nådde aldrig overlayn. En kista identifieras av kistaId; avsändarnamnet
@@ -196,6 +196,10 @@ const ingestEvent=createEventIngest({pool,eventBus,goalRuntime:GoalRuntime,goalS
 // `gift` får röra. Annars räknades streaken två gånger. Egen hink: en streakstorm kan aldrig äta den
 // budget de riktiga gåvorna lever på.
 const TIKTOK_STREAK_RATE_LIMIT=100;
+// MATCHENS POÄNG (2026-12-23, tiktok-bridge/matchpuls.js): en gång i sekunden under en match. Den går rakt
+// till overlayn som ett eget meddelandeslag och sparas aldrig, varken i strömmen, i mål eller i statistik:
+// nästa tal ersätter det förra, och i historiken hade den trängt undan gåvorna. Egen hink av samma skäl.
+const TIKTOK_MATCHPOANG_RATE_LIMIT=10;
 async function ingestTikTokEvent(workspaceId,payload){
   if(String(payload?.type||'').toLowerCase()==='streakstart'){
     if(await rateLimiter.exceeded(`tiktok-ingest-streak:${workspaceId}`,TIKTOK_STREAK_RATE_LIMIT,TIKTOK_INGEST_RATE_WINDOW_SECONDS))
@@ -205,6 +209,14 @@ async function ingestTikTokEvent(workspaceId,payload){
     const raw=await eventBus.publish(workspaceId,{...payload,serverAt:Date.now()});
     if(!raw.duplicate)lastTikTokEventAt=Date.now();
     return raw;
+  }
+  if(String(payload?.type||'').toLowerCase()==='matchscore'){
+    if(await rateLimiter.exceeded(`tiktok-ingest-matchpoang:${workspaceId}`,TIKTOK_MATCHPOANG_RATE_LIMIT,TIKTOK_INGEST_RATE_WINDOW_SECONDS))
+      throw Object.assign(new Error(`För många matchpoäng för denna workspace (max ${TIKTOK_MATCHPOANG_RATE_LIMIT}/sekund)`),{status:429});
+    validateTikTokIngestPayload(payload);
+    if(!await GoalSse.publishMatchpoang(eventBus,workspaceId,payload))throw Object.assign(new Error('Ogiltig matchpoäng'),{status:400});
+    lastTikTokEventAt=Date.now();
+    return{duplicate:false};
   }
   if(String(payload?.type||'').toLowerCase()==='chatcommand'){
     if(await rateLimiter.exceeded(`tiktok-ingest-kommando:${workspaceId}`,TIKTOK_KOMMANDO_RATE_LIMIT,TIKTOK_INGEST_RATE_WINDOW_SECONDS))

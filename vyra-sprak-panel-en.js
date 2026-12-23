@@ -1045,6 +1045,14 @@
     'Ronden': 'The round',
     'Spelar de sista 10 sekunderna. Ersätter den pågående ronden, även i OBS. Tryck Återställ efteråt för din rondlängd.': 'Plays the last 10 seconds. Replaces the current round, in OBS too. Press Reset afterwards for your round length.',
     'Starta ronden': 'Start the round',
+    // Matchpoäng (battle-poang.js, 2026-12-23).
+    'MATCHPOÄNG': 'BATTLE SCORE', 'POÄNG OCH TID': 'SCORE AND TIME', 'Matchpoäng': 'Battle score', 'Matchpoäng skapad': 'Battle score created',
+    'Din och motståndarens poäng under en battle': 'Your score and your opponent’s during a battle',
+    'Spelar en låtsasmatch här i studion. OBS påverkas inte.': 'Plays a pretend battle here in the studio. OBS is not affected.',
+    'Syns i OBS bara under en match.': 'Only shown in OBS during a battle.',
+    'Båda poängen': 'Both scores', 'Bara motståndarens poäng': 'Opponent’s score only', 'Tidens utseende': 'Time style',
+    'Mörk bricka': 'Dark badge', 'Ljus bricka': 'Light badge', 'Liten klocka': 'Small clock', 'Streck emellan': 'Divider lines',
+    'Tidens färg': 'Time color', 'Din färg': 'Your color', 'Motståndarens färg': 'Opponent’s color',
     // Gåvotimern (gavotimer.js, 2026-12-23).
     'GÅVOTIMER': 'GIFT TIMER', 'Gåvotimer': 'Gift timer', 'GÅVOR GER MER TID': 'GIFTS ADD TIME',
     'Gåvotimer · Klassisk röd': 'Gift timer · Classic red', 'Gåvotimer · Bläddersiffror': 'Gift timer · Flip clock', 'Gåvotimer · Bara siffror': 'Gift timer · Digits only',

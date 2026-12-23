@@ -1,0 +1,28 @@
+/* MATCHPOÄNG (battle-poang.js): din poäng, tiden och motståndarens poäng på en rad, bara siffror. Förlaga:
+   H:/hogsta-nivan/battle/battle-rad-4.png, nummer 3 (Lutande), Davids val 2026-12-23. Måtten är ritade i
+   360 px bredd; --bp-z skalar allt med widgetens bredd. --bp-vi, --bp-de och --bp-tid är användarens färger. */
+.widget.vyra-battlepoang{position:absolute;box-sizing:border-box;overflow:visible}
+.widget.vyra-battlepoang{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-width:0!important}
+.vyra-battlepoang .bp-rad{zoom:var(--bp-z,1);width:360px;height:64px;box-sizing:border-box;padding:0 6px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
+  font-family:"Archivo","Segoe UI",sans-serif;font-weight:900;font-stretch:70%;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;
+  -webkit-text-stroke:3px #07080d;paint-order:stroke fill;filter:drop-shadow(0 2px 3px #000a)}
+.vyra-battlepoang .bp-tal{font-size:48px;transform:skewX(-12deg)}
+.vyra-battlepoang .bp-vi{color:var(--bp-vi);text-align:right}
+.vyra-battlepoang .bp-de{color:var(--bp-de);text-align:left}
+.vyra-battlepoang .bp-tid{color:var(--bp-tid);font-size:25px;font-weight:700;font-stretch:90%;display:flex;align-items:center;justify-content:center;gap:6px}
+/* Allt sätts om: den gemensamma regeln för `b` i widgetar krymper annars tiden. */
+.vyra-battlepoang .bp-tid b{display:inline;margin:0;font:inherit;font-stretch:inherit;font-variant-numeric:tabular-nums;letter-spacing:0;color:inherit}
+.vyra-battlepoang.bp-utan-tid .bp-tid{visibility:hidden}
+/* Tidens fyra utseenden (Davids val 2026-12-23: användaren väljer själv, H:/hogsta-nivan/battle/battle-tid.png). */
+.vyra-battlepoang.bp-stil-mork .bp-tid{background:#07080d;border-radius:99px;padding:6px 12px;font-size:23px;-webkit-text-stroke:0}
+.vyra-battlepoang.bp-stil-ljus .bp-tid{background:var(--bp-tid);color:var(--bp-tidtext);border-radius:8px;padding:6px 10px;font-size:23px;font-weight:800;-webkit-text-stroke:0}
+.vyra-battlepoang.bp-stil-klocka .bp-tid svg{width:22px;height:22px;overflow:visible}
+.vyra-battlepoang.bp-stil-streck .bp-tid{position:relative;padding:4px 14px}
+.vyra-battlepoang.bp-stil-streck .bp-tid::before,.vyra-battlepoang.bp-stil-streck .bp-tid::after{content:"";position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--bp-tid);box-shadow:0 0 0 1.5px #07080d}
+.vyra-battlepoang.bp-stil-streck .bp-tid::before{left:0}
+.vyra-battlepoang.bp-stil-streck .bp-tid::after{right:0}
+/* Bara motståndarens poäng: tiden och deras tal, mitt i widgeten. */
+.vyra-battlepoang.bp-bara-de .bp-rad{display:flex;justify-content:center;gap:16px}
+.vyra-battlepoang.bp-bara-de .bp-vi{display:none}
+.vyra-battlepoang.bp-dold .bp-rad{opacity:0;visibility:hidden}
+@media(prefers-reduced-motion:no-preference){.vyra-battlepoang .bp-rad{transition:opacity .5s ease,visibility .5s}}
