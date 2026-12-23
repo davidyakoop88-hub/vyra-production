@@ -110,6 +110,8 @@
     if (falt.type && !/^(text|search)$/.test(falt.type) && falt.tagName !== 'TEXTAREA') return false;
     if (falt.closest('[hidden]')) return false;       // pt/pv, panelens dolda speglar
     if (!falt.offsetParent && falt.tagName !== 'TEXTAREA') return false;
+    // Talfält med decimalkomma är textfält (inputmode decimal): en emoji där gör talet oläsbart.
+    if (/^(decimal|numeric)$/.test(falt.getAttribute('inputmode') || '')) return false;
     const etikett = etikettFor(falt);
     if (!etikett) return false;                       // utan etikett vet vi inte vad fältet är
     // Ett fält som bara bär ett tal (Top Gifts exempelvärde "Mynt") har ingen nytta av en emoji, och en

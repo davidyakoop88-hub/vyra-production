@@ -73,6 +73,20 @@
     utseendeFalt: ['boxAlertSkala', ...ENTREFALT, ...TEXTFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Gåvotimer (gavotimer.js) ----------------------------------------------------------------------
+  R.definiera({
+    typ: 'templateGiftTimer',
+    kontroller: [
+      knapp(1, 'gtTesta', '▶ Testa widget'), info(1, 'gtTestaInfo'),
+      block(2, 'gtBlockTid'), block(2, 'gtBlockGavor'),
+      position,
+      { sektion: 5, typ: 'val', falt: 'gtModell', etikett: 'Utseende', legacyId: '#gtModell' },
+      { sektion: 5, typ: 'farg', falt: 'gtFarg', etikett: 'Sifferfärg', legacyId: '#gtFarg' },
+      bakgrund, entre, aterstall,
+    ],
+    utseendeFalt: ['gtFarg', ...ENTREFALT, ...BAKGRUNDSFALT],
+  });
+
   // ---- Social-alert (social-alert.js) ---------------------------------------------------------------
   R.definiera({
     typ: 'templateSocialAlert',
