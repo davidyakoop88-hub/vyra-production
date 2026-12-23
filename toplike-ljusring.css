@@ -116,19 +116,19 @@
     .tln .tl-plats.klattrar .tl-ring { animation: tln-blixt 1.4s ease-out; }
     @keyframes tln-blixt { 0% { filter: brightness(2.6) drop-shadow(0 0 30px var(--tl-farg)); scale: 1.18; }
       35% { filter: brightness(1.8) drop-shadow(0 0 22px var(--tl-farg)); scale: 1.12; } 100% { filter: none; scale: 1; } }
-    .tln .tln-pil { position: absolute; left: 50%; top: -.2em; translate: -50% 0; z-index: 6; pointer-events: none; white-space: nowrap;
+    .tln .tl-pil { position: absolute; left: 50%; top: -.2em; translate: -50% 0; z-index: 6; pointer-events: none; white-space: nowrap;
       font: 900 56px/1 var(--tl-font, system-ui); color: #5dff8f; -webkit-text-stroke: 4px rgba(4, 20, 8, .95); paint-order: stroke fill;
       text-shadow: 0 0 14px #5dff8f, 0 3px 6px #000; animation: tln-pil 2.2s ease-out forwards; zoom: var(--tl-zoom, 1); }
     @keyframes tln-pil { 0% { opacity: 0; transform: translateY(30px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1.15); }
       70% { opacity: 1; transform: translateY(-40px) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(.9); } }
     .tln .tl-plats.ny-in { animation: tln-ny-in .8s cubic-bezier(.2,1.4,.4,1); }
     @keyframes tln-ny-in { from { opacity: 0; transform: scale(.3); } }
-    .tln .tln-banderoll { position: absolute; left: 50%; top: 0; translate: -50% -78%; z-index: 10; pointer-events: none; text-align: center; white-space: nowrap;
+    .tln .tl-banderoll { position: absolute; left: 50%; top: 0; translate: -50% -24%; z-index: 10; pointer-events: none; text-align: center; white-space: nowrap;
       padding: 18px 46px 22px; border-radius: 24px; background: linear-gradient(180deg, rgba(20, 10, 40, .92), rgba(8, 4, 18, .92));
-      box-shadow: 0 0 0 4px var(--tl-farg), 0 0 50px var(--tl-farg), 0 10px 30px #000; animation: tln-banderoll 3.2s ease-in-out forwards; zoom: var(--tl-zoom, 1); }
-    .tln .tln-banderoll b { display: block; font: 900 72px/1 var(--tl-font, system-ui); color: #ffd84a; -webkit-text-stroke: 4px #2a1600; paint-order: stroke fill;
+      box-shadow: 0 0 0 4px var(--tl-farg), 0 0 50px var(--tl-farg), 0 10px 30px #000; animation: tln-banderoll 3.2s ease-in-out forwards; zoom: calc(var(--tl-zoom, 1) * .8); }
+    .tln .tl-banderoll b { display: block; font: 900 72px/1 var(--tl-font, system-ui); color: #ffd84a; -webkit-text-stroke: 4px #2a1600; paint-order: stroke fill;
       text-shadow: 0 0 20px #ffb800, 0 4px 8px #000; letter-spacing: .04em; }
-    .tln .tln-banderoll span { display: block; margin-top: 8px; font: 900 48px/1.1 var(--tl-font, system-ui); color: #fff; -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
+    .tln .tl-banderoll span { display: block; margin-top: 8px; font: 900 48px/1.1 var(--tl-font, system-ui); color: #fff; -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
     @keyframes tln-banderoll { 0% { opacity: 0; transform: scale(.2) rotate(-8deg); } 12% { opacity: 1; transform: scale(1.12) rotate(2deg); }
       20% { transform: scale(1) rotate(0); } 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.85) translateY(-30px); } }
     /* LUTNING OCH VRIDNING (David 2026-11-10: "vrida på profilbilden lutning höger och vänster").
