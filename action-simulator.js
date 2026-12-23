@@ -55,6 +55,58 @@
     return true;
   }
 
+  // MÅNGA PÅ EN GÅNG (2026-12-23). En händelse i taget visar inte vad som händer när fem följer samtidigt och
+  // gåvorna regnar: köer, väntetider och alarm som ligger på varandra. Samma väg som knapparna ovan, i följd.
+  //   * `__massa` håller testet borta från det som sparas: poängen (points-system.js), dagshistoriken bakom
+  //     topplistorna (live-leaderboard.js), "Bästa tid att gå live" (stream-time-analytics.js) och körloggens
+  //     60 rader (action-logg.js), som annars hade trängt ut streamerns riktiga händelser.
+  //   * Testnamnen tas bort ur studions topplistor en stund efter testet.
+  //   * Är streamern live måste man trycka två gånger: egna Actions spelas upp på riktigt.
+  const NAMN = ['Test1', 'Test2', 'Test3', 'Test4', 'Test5', 'Test6', 'Test7', 'Test8'];
+  const vem = i => ({ username: NAMN[i % NAMN.length], name: NAMN[i % NAMN.length] });
+  const like = i => ({ type: 'likes', ...vem(i), count: 15 });
+  const folj = i => ({ type: 'follow', ...vem(i) });
+  const dela = i => ({ type: 'share', ...vem(i) });
+  function gava(i) {
+    const valj = document.querySelector('#aeSimGift'), namn = valj?.value || 'Rose';
+    const coins = (valj?.value && Number(valj.selectedOptions[0]?.dataset.coins)) || 1;
+    return { type: 'gift', ...vem(i), giftName: namn, gift: namn, coins, diamonds: coins, count: 1 };
+  }
+  const MANGD = [
+    ['5 följare på 2 sekunder', 5, 400, folj],
+    ['10 gåvor på 5 sekunder', 10, 500, gava],
+    ['300 likes på 5 sekunder', 20, 250, like],
+    ['Fullt ös i 20 sekunder', 60, 333, i => [like, folj, gava, like, dela, gava][i % 6](i)]
+  ];
+  let korning = null;
+  const arLive = () => { try { return !!window.VyraLiveSession?.runtime?.()?.aktivSession?.() } catch { return false } };
+  const visaMangd = text => { const el = document.querySelector('#aeSimMangdStatus'); if (el) el.textContent = text; const s = document.querySelector('#aeSimStopp'); if (s) s.hidden = !korning };
+  function mangdKlar(stoppad) {
+    if (!korning) return;
+    const k = korning; clearInterval(k.ur); korning = null;
+    visaMangd(`${stoppad ? 'Stoppat' : 'Klart'}: ${k.skickade} händelser skickade, ${k.spelade} actions startade.`
+      + (k.vilade ? ` ${k.vilade} hoppades över på grund av väntetid.` : '')
+      + (k.stangd ? ` ${k.stangd} stoppades: skärmen är inte öppen i OBS.` : ''));
+    setTimeout(() => { if (!korning) NAMN.forEach(n => { try { window.VyraLeaderboard?.remove?.(n) } catch { /* listan är inte laddad */ } }) }, 8000);
+  }
+  function mangd(nr) {
+    if (korning) return;
+    const [, antal, takt, gor] = MANGD[nr];
+    korning = { skickade: 0, spelade: 0, vilade: 0, stangd: 0, ur: 0 };
+    const steg = () => {
+      if (!korning) return;
+      if (!skicka({ ...gor(korning.skickade), __massa: true })) { mangdKlar(true); return }
+      korning.skickade++;
+      if (korning.skickade >= antal) { mangdKlar(false); return }
+      visaMangd(`${korning.skickade} av ${antal} skickade…`);
+    };
+    korning.ur = setInterval(steg, takt);
+    steg();
+  }
+  addEventListener('vyra-mangdtest-rad', e => {
+    if (korning) (e.detail || []).forEach(rad => rad.actions.forEach(a => { if (a.skal === 'scen-offline') korning.stangd++; else if (a.skal) korning.vilade++; else korning.spelade++ }));
+  });
+
   function render() {
     const ankare = document.querySelector('[data-ae-advanced-body]') || document.querySelector('.ae-timers-overview') || document.querySelector('.ae-scenes-overview') || document.querySelector('.ae-steps');
     if (!ankare || document.querySelector('.ae-simulator')) return;
@@ -73,7 +125,14 @@
         <button type="button" data-sim-typ="sticker">Simulera Fan Club-sticker</button>
         <button type="button" data-sim-typ="kommando">Simulera Kommando !hype</button>
       </div>
-      <small class="ae-sim-hint">De tre sista finns för att emote-, sticker- och kommandotriggarna annars inte går att prova utan en riktig tittare som gör just den saken.</small>`;
+      <small class="ae-sim-hint">De tre sista finns för att emote-, sticker- och kommandotriggarna annars inte går att prova utan en riktig tittare som gör just den saken.</small>
+      <div class="ae-sim-rad ae-sim-extra ae-sim-mangd">
+        <strong>Många på en gång</strong>
+        ${MANGD.map(([etikett], i) => `<button type="button" data-sim-mangd="${i}">${etikett}</button>`).join('')}
+        <button type="button" id="aeSimStopp" hidden>Stoppa</button>
+        <span id="aeSimMangdStatus" role="status"></span>
+      </div>
+      <small class="ae-sim-hint">Visar hur sändningen klarar en rusning. Testet räknas inte i poäng, statistik eller körlogg. Gåvan är den du valt ovan, annars Rose.</small>`;
     if (ankare.matches('[data-ae-advanced-body]')) ankare.append(section);
     else ankare.after(section); // äldre testskal
 
@@ -81,6 +140,19 @@
       const [etikett, event] = KNAPPAR[+btn.dataset.sim];
       if (skicka(event)) window.toast?.(etikett + ' skickat');
     });
+
+    section.querySelectorAll('[data-sim-mangd]').forEach(btn => btn.onclick = () => {
+      if (korning) return;
+      if (arLive() && btn.dataset.saker !== '1') {
+        btn.dataset.saker = '1'; setTimeout(() => { delete btn.dataset.saker }, 5000);
+        visaMangd('Du är live. Tryck en gång till för att köra testet i sändningen.');
+        return;
+      }
+      delete btn.dataset.saker;
+      mangd(+btn.dataset.simMangd);
+    });
+    section.querySelector('#aeSimStopp').onclick = () => mangdKlar(true);
+    if (korning) visaMangd('Testet pågår…');
 
     const valj = section.querySelector('#aeSimGift');
     section.querySelector('#aeSimGiftBtn').onclick = () => {

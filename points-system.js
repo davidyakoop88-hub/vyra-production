@@ -15,6 +15,7 @@
 
   addEventListener('vyra-live-event', e => {
     const ev = e.detail || {};
+    if (ev.__massa) return;   // mängdtestet i simulatorn ger inga poäng
     const type = String(ev.type || ev.event || '').toLowerCase();
     const username = ev.username || ev.uniqueId || ev.user;
     if (!username || !window.VyraPoints) return;

@@ -47,6 +47,8 @@
       },
       klar(){
         if(!post.events.length)return;
+        // Mängdtestet (action-simulator.js) räknar själv; dess rader får inte tränga ut riktiga händelser ur loggen.
+        if(payload.__massa){dispatchEvent(new CustomEvent('vyra-mangdtest-rad',{detail:post.events}));return}
         const lista=las();lista.unshift(post);skriv(lista);
         rita();
       },
