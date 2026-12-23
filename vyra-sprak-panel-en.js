@@ -189,6 +189,7 @@
     'Visa procent': 'Show percent',
     'Visa antal': 'Show count',
     'Tid per lista': 'Time per list',
+    'Tid per lista (sekunder)': 'Time per list (seconds)',
     'Antal personer': 'Number of people',
     'Visa profilbilder': 'Show profile pictures',
     'Visa placeringar': 'Show positions',

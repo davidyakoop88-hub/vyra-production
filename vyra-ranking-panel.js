@@ -109,6 +109,12 @@
     const ids = EGNA_ID[typ];
     const kontroller = [
       // 2 · Innehåll
+      // VÄXLINGEN STÅR ÖVERST (David 2026-12-22): förr låg den sist under Animation och hittades inte.
+      { sektion: 2, typ: 'kryss', falt: 'rankingCycle', etikett: 'Växla mellan listor', legacyId: '#rankingCycle' },
+      { sektion: 2, typ: 'kryss', falt: 'cycleLikes', etikett: 'Lista: hjärtan', legacyId: '#cycleLikes', om: cykel },
+      { sektion: 2, typ: 'kryss', falt: 'cycleCoins', etikett: 'Lista: mynt', legacyId: '#cycleCoins', om: cykel },
+      { sektion: 2, typ: 'kryss', falt: 'cyclePoints', etikett: 'Lista: poäng', legacyId: '#cyclePoints', om: cykel },
+      { sektion: 2, typ: 'tal', falt: 'cycleSeconds', etikett: 'Tid per lista (sekunder)', legacyId: '#cycleSeconds', om: cykel },
       { sektion: 2, typ: 'text', falt: 'templateTitle', etikett: 'Rubrik', legacyId: ids.rubrik, om: visaRubrik },
       { sektion: 2, typ: 'kryss', falt: 'showTitle', etikett: 'Visa rubrik', legacyId: ids.visaRubrik },
       { sektion: 2, typ: 'tal', falt: 'likeCount', etikett: 'Antal personer', enhet: 'st', legacyId: ids.antal },
@@ -142,13 +148,8 @@
       { sektion: 5, typ: 'knapp', id: 'profilram', legacyId: '.pro-frame-picker', etikett: 'Profilram' },
       { sektion: 5, typ: 'tal', falt: 'opacity', etikett: 'Opacitet', enhet: '%', legacyId: '#wsOpacity' },
       { sektion: 5, typ: 'std-bakgrund', om: harEgenBakgrund },
-      // 6 · Animation. Listväxlingen (förr bara i Top Like) finns nu i alla tre typerna.
+      // 6 · Animation
       { sektion: 6, typ: 'std-entre' },
-      { sektion: 6, typ: 'kryss', falt: 'rankingCycle', etikett: 'Växla mellan listor', legacyId: '#rankingCycle' },
-      { sektion: 6, typ: 'kryss', falt: 'cycleLikes', etikett: 'Lista: hjärtan', legacyId: '#cycleLikes', om: cykel },
-      { sektion: 6, typ: 'kryss', falt: 'cycleCoins', etikett: 'Lista: mynt', legacyId: '#cycleCoins', om: cykel },
-      { sektion: 6, typ: 'kryss', falt: 'cyclePoints', etikett: 'Lista: poäng', legacyId: '#cyclePoints', om: cykel },
-      { sektion: 6, typ: 'tal', falt: 'cycleSeconds', etikett: 'Tid per lista', enhet: 's', legacyId: '#cycleSeconds', om: cykel },
       // 7 · Återställ utseende
       { sektion: 7, typ: 'std-aterstall' },
     ];
@@ -225,7 +226,7 @@
         kryss('cycleLikes', w.cycleLikes !== false, 'Lista: hjärtan'),
         kryss('cycleCoins', w.cycleCoins !== false, 'Lista: mynt'),
         kryss('cyclePoints', w.cyclePoints !== false, 'Lista: poäng'),
-        `<label class="range-label">Tid per lista <b>${w.cycleSeconds || 4} s</b><input id="cycleSeconds" type="range" min="2" max="15" value="${w.cycleSeconds || 4}"></label>`);
+        `<label>Tid per lista (sekunder)<input id="cycleSeconds" type="number" min="2" max="600" step="1" value="${w.cycleSeconds || 4}"></label>`);
     }
     return `<div class="property-group pr-rk-tillagg" hidden>${delar.join('')}</div>`;
   }

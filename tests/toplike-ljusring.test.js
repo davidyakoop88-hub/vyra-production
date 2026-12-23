@@ -87,7 +87,7 @@ test('omkörningen syns: pil på den som klättrar och banderoll när ettan byts
 test('Växla mellan listor: panelen har valet, och rubrik och ikon följer listan', () => {
   const h = rigg();
   const post = h.window.VyraPanelregister.hitta({ type: 'templateTopLike', skin: 'ljusring' });
-  const falt = JSON.parse(JSON.stringify(post.kontroller.filter(k => k.sektion === 6).map(k => k.falt).filter(Boolean)));
+  const falt = JSON.parse(JSON.stringify(post.kontroller.filter(k => /^(rankingCycle|cycle)/.test(k.falt || '')).map(k => k.falt)));
   assert.deepEqual([...falt], ['rankingCycle', 'cycleLikes', 'cycleCoins', 'cyclePoints', 'cycleSeconds']);
   const el = nod(W({ rankingCycle: true }));
   const rader = el.querySelectorAll('.tln-data .toplike-row');
