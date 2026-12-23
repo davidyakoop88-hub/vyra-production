@@ -1,0 +1,147 @@
+// FÄRDIGT UPPLÄGG (2026-12-23): hela sändningen med ett klick, i tre stilar. Platserna är Davids: topplistan
+// (Top Like som växlar med Top Coins) till vänster, Top Gift till höger, Top Streak under och ett stående
+// likemål nere till höger — samma rutor som guiden i vyra-tiktok-lager.js.
+//
+// SKRIVER ALDRIG ÖVER KUNDENS LAYOUT. En sort som redan finns i layouten hoppas över; bara det som saknas
+// läggs till. Enda undantaget är widgetar som ett upplägg lagt in och som ingen har rört sedan dess: de byts
+// när man väljer en annan stil. "Orörd" avgörs mot en nybyggd widget, så minsta ändring gör den till kundens.
+// Allt läggs in med ETT save(), så Ångra i Layout tar bort hela upplägget på en gång.
+//
+// MÅTTEN är uppmätta i studion efter det som syns (inte widgetens ruta) på duken 432 × 768.
+(function (root) {
+  'use strict';
+  var VAXLA = { rankingCycle: true, cycleLikes: true, cycleCoins: true, cyclePoints: false, cycleSeconds: 15 };
+  var MAL = 'catalog:socialgoal:likes:heart-tower:portrait', MAL_PLATS = { x: 941, y: 1462, widgetScale: 0.331, textScale: 2 };
+  var SORTER = { topplista: 'templateTopLike', toppgava: 'templateTopGift', streak: 'templateTopStreak', likemal: 'templateSocialGoal' };
+  var STILAR = [
+    { id: 'neon', namn: 'Neon', om: 'Blå neonringar och en stor Top Gift med krona.', delar: {
+      topplista: ['catalog:toplike:ljusring:vanster', Object.assign({ x: 144, y: 270, widgetScale: 0.381 }, VAXLA)],
+      toppgava: ['catalog:topgift:premium:neon', { x: 408, y: 162, widgetScale: 0.667 }],
+      streak: ['catalog:topstreak', { x: 702, y: 835, widgetScale: 0.392 }],
+      likemal: [MAL, MAL_PLATS]
+    } },
+    { id: 'guld', namn: 'Guld', om: 'Kransar i olika färger och tunna guldlinjer. Tar minst plats.', delar: {
+      topplista: ['catalog:toplike:prism-vertical', Object.assign({ x: 50, y: 106, widgetScale: 0.925 }, VAXLA)],
+      toppgava: ['catalog:topgift:premium:royal', { x: 627, y: 228, widgetScale: 0.437 }],
+      streak: ['catalog:topstreak:design:2', { x: 533, y: 639, widgetScale: 0.495 }],
+      likemal: [MAL, MAL_PLATS]
+    } },
+    { id: 'fokus', namn: 'Fokus', om: 'Guldkransar och gåvan stor i en ruta.', delar: {
+      topplista: ['catalog:toplike:basic-v2', Object.assign({ x: 66, y: 158, widgetScale: 0.612 }, VAXLA)],
+      toppgava: ['catalog:topgift:premium:fokus', { x: 633, y: 244, widgetScale: 0.429 }],
+      streak: ['catalog:topstreak:design:3', { x: 652, y: 734, widgetScale: 0.427 }],
+      likemal: [MAL, MAL_PLATS]
+    } }
+  ];
+
+  function skapa(stil, sort) {
+    var d = stil.delar[sort];
+    return Object.assign(root.VyraWidgets.create(d[0]), d[1], { upplagg: stil.id });
+  }
+  function hittaStil(id) { return STILAR.filter(function (s) { return s.id === id; })[0]; }
+  function utanId(w) {
+    var o = {};
+    Object.keys(w).sort().forEach(function (k) { if (k !== 'id') o[k] = w[k]; });
+    return JSON.stringify(o);
+  }
+  function ororda(w) {
+    var stil = w && hittaStil(w.upplagg);
+    if (!stil) return false;
+    return Object.keys(SORTER).some(function (sort) { return SORTER[sort] === w.type && utanId(skapa(stil, sort)) === utanId(w); });
+  }
+  // Fristående widgetar (egen länk) och speltemats delar hör inte till layouten på duken.
+  function iLayouten(w) { return !!w && !root.VyraWidgets.isStandalone(w) && !w.spelTema; }
+  function arSort(w, sort) {
+    return w.type === SORTER[sort] && (sort !== 'likemal' || !w.goalKind || w.goalKind === 'likes');
+  }
+
+  // Ren uträkning: den nya listan, vad som lades till och vad kunden redan hade.
+  function planera(widgets, id) {
+    var stil = hittaStil(id);
+    if (!stil) return null;
+    var kvar = widgets.filter(function (w) { return !(iLayouten(w) && ororda(w)); });
+    var nya = [], hade = [];
+    Object.keys(SORTER).forEach(function (sort) {
+      if (kvar.some(function (w) { return iLayouten(w) && arSort(w, sort); })) hade.push(sort);
+      else nya.push(skapa(stil, sort));
+    });
+    return { widgets: kvar.concat(nya), nya: nya, hade: hade };
+  }
+
+  root.VyraUpplagg = { STILAR: STILAR, SORTER: SORTER, planera: planera };
+  if (typeof module === 'object' && module.exports) { module.exports = root.VyraUpplagg; return; }
+  if (typeof document === 'undefined') return;
+
+  var t = function (s) { return root.VyraLang && typeof root.VyraLang.t === 'function' ? root.VyraLang.t(s) : s; };
+  function iEditorn() {
+    return !document.documentElement.classList.contains('overlay-output') && typeof view !== 'undefined' && view === 'editor';
+  }
+  function mobil() {
+    var c = document.querySelector('.editor-shell .canvas');
+    return !c || (c.dataset.layoutFormat || 'mobile') === 'mobile';
+  }
+
+  function laggTill(id) {
+    if (!mobil()) return null;
+    var plan = planera(state.widgets, id);
+    if (!plan) return null;
+    if (!plan.nya.length) { root.toast && root.toast(t('Du har redan alla fyra widgetarna. Inget ändrades.')); return plan; }
+    state.widgets = plan.widgets;
+    selected = null;
+    save(); render();
+    if (root.toast) root.toast(t(plan.hade.length
+      ? 'Det som saknades är tillagt. Dina egna widgetar är orörda.'
+      : 'Upplägget är tillagt. Tryck Ångra om du vill ha det som förut.'));
+    return plan;
+  }
+
+  function oppna() {
+    var gammal = document.querySelector('.upplagg-ruta');
+    if (gammal) gammal.remove();
+    var ok = mobil();
+    var ruta = document.createElement('dialog');
+    ruta.className = 'upplagg-ruta';
+    ruta.setAttribute('aria-labelledby', 'upplagg-rubrik');
+    ruta.innerHTML = '<header><h2 id="upplagg-rubrik"></h2><button type="button" class="upplagg-stang">×</button></header><p class="upplagg-intro"></p>' +
+      '<div class="upplagg-stilar">' + STILAR.map(function (s) {
+        return '<button type="button" class="upplagg-stil" data-upplagg="' + s.id + '"><img src="assets/upplagg/' + s.id + '.webp?v=1" alt="" width="432" height="622"><b></b><span></span></button>';
+      }).join('') + '</div>';
+    ruta.querySelector('h2').textContent = t('Färdigt upplägg');
+    ruta.querySelector('.upplagg-stang').setAttribute('aria-label', t('Stäng'));
+    ruta.querySelector('.upplagg-intro').textContent = t(ok
+      ? 'Välj en stil så läggs topplista, Top Gift, Top Streak och likemål på plats. Det du redan har gjort rörs inte, och allt går att flytta efteråt.'
+      : 'Färdiga upplägg finns för Mobil 9:16. Byt format högst upp i Layout.');
+    ruta.querySelectorAll('.upplagg-stil').forEach(function (k, i) {
+      k.querySelector('b').textContent = STILAR[i].namn;
+      k.querySelector('span').textContent = t(STILAR[i].om);
+      k.disabled = !ok;
+      k.onclick = function () { ruta.close(); laggTill(STILAR[i].id); };
+    });
+    ruta.querySelector('.upplagg-stang').onclick = function () { ruta.close(); };
+    ruta.addEventListener('click', function (e) { if (e.target === ruta) ruta.close(); });
+    ruta.addEventListener('close', function () { ruta.remove(); });
+    document.body.append(ruta);
+    ruta.showModal();
+  }
+
+  // Knappen står över "+ Lägg till widget". lagerlista.js bygger om panelen vid varje ritning.
+  function montera() {
+    if (!iEditorn()) return;
+    var under = document.querySelector('.editor-shell .elements > #toggleWidgetCatalog');
+    if (!under) return;
+    var k = under.parentNode.querySelector(':scope > .upplagg-knapp');
+    if (!k) {
+      k = document.createElement('button');
+      k.type = 'button';
+      k.className = 'upplagg-knapp';
+      k.textContent = t('Färdigt upplägg');
+      k.onclick = oppna;
+    }
+    if (k.nextElementSibling !== under) under.before(k);
+  }
+  var vy = document.querySelector('#view') || document.body;
+  if (vy) new MutationObserver(montera).observe(vy, { childList: true, subtree: true });
+  montera();
+  root.VyraUpplagg.laggTill = laggTill;
+  root.VyraUpplagg.oppna = oppna;
+})(typeof window !== 'undefined' ? window : globalThis);
