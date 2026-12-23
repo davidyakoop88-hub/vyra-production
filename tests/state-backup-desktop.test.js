@@ -181,3 +181,25 @@ for (const [namn, url, knappar, saknas] of [
     s.close();
   });
 }
+
+test('webben: importen från knappen frågar först och går att ångra', async () => {
+  const s = studio({ url: WEB }), d = s.w.document;
+  s.w.VyraBackup.injectSettings();
+  assert.equal(d.querySelector('#vbAngra').hidden, true, 'inget att ångra från början');
+  const fil = { text: async () => JSON.stringify({ widgets: [{ id: 'ny1', title: 'Ny' }, { id: 'ny2' }] }) };
+  const klar = s.w.VyraBackup.valjImport(fil);
+  await flush();
+  assert.equal(s.restored.length, 0, 'läste in utan att fråga');
+  assert.match(d.querySelector('.vb-fil').textContent, /Du kan ångra tills du laddar om sidan/);
+  d.querySelector('.vb-fil form').dispatchEvent(new s.w.Event('submit', { cancelable: true }));
+  await klar;
+  assert.equal(s.restored.length, 1);
+  d.querySelector('.vb-settings').remove();
+  s.w.VyraBackup.injectSettings();
+  assert.equal(d.querySelector('#vbAngra').hidden, false);
+  d.querySelector('#vbAngra').click();
+  await flush();
+  assert.equal(s.restored.length, 2);
+  assert.ok(!JSON.stringify(s.restored[1]).includes('ny1'), 'ångra la inte tillbaka den gamla studion');
+  s.close();
+});

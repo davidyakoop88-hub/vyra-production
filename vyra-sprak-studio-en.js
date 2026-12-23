@@ -576,6 +576,25 @@
     'Valfri Fan Club-sticker': 'Any Fan Club sticker',
     'Valfri subscriber-emote': 'Any subscriber emote',
     'Utan extra villkor': 'No extra condition',
+    'Vila under battle': 'Pause during battle',
+    'Spara din studio': 'Save your studio',
+    'Lösenord (valfritt)': 'Password (optional)',
+    'Visa lösenordet': 'Show password',
+    'Med lösenord kan ingen annan öppna filen. Glömmer du det går filen inte att öppna, inte ens för oss.': 'With a password nobody else can open the file. If you forget it, the file cannot be opened, not even by us.',
+    'Spara fil': 'Save file',
+    'Filen är låst': 'The file is locked',
+    'Fel lösenord, eller så är filen skadad': 'Wrong password, or the file is damaged',
+    'Läs in studion': 'Load studio',
+    'Läs in': 'Load',
+    'Sparad': 'Saved',
+    'Egna ljud, bilder, videor och typsnitt': 'Your own sounds, images, videos and fonts',
+    'Din nuvarande studio ersätts. Du kan ångra tills du laddar om sidan.': 'Your current studio is replaced. You can undo until you reload the page.',
+    'Din nuvarande studio ersätts. Den sparas först i versionshistoriken.': 'Your current studio is replaced. It is saved in the version history first.',
+    'Vilar under battle': 'Pauses during battle',
+    'Kör under battle': 'Runs during battle',
+    'Hoppa över när en högre nivå spelas': 'Skip when a higher level plays',
+    'Har du flera nivåer spelas då bara den högsta som gåvan når.': 'If you have several levels, only the highest one the gift reaches is played.',
+    'Hoppades över: en högre nivå spelades': 'Skipped: a higher level was played',
     'Okänd trigger': 'Unknown trigger',
     'Alla följare': 'All followers',
     'Alla prenumeranter': 'All subscribers',
@@ -1159,7 +1178,7 @@
     'Säkerhet': 'Security',
     'Dina uppgifter': 'Your data',
     'Exportera och importera studion': 'Export and import the studio',
-    'Layouten med widgets och Action & Event sparas i en JSON-fil. Läs in filen på en annan dator, eller spara den som egen kopia. Automatisk versionshistorik finns i VYRA Desktop.': 'The layout with widgets and Action & Event is saved in a JSON file. Load the file on another computer, or keep it as your own copy. Automatic version history is available in VYRA Desktop.',
+    'Allt i en fil: layouten, Action & Event och dina egna ljud, bilder, videor och typsnitt. Läs in filen på en annan dator, eller spara den som egen kopia. Automatisk versionshistorik finns i VYRA Desktop.': 'Everything in one file: the layout, Action & Event and your own sounds, images, videos and fonts. Load the file on another computer, or keep it as your own copy. Automatic version history is available in VYRA Desktop.',
     'Exportera fil': 'Export file',
     'Importera fil': 'Import file',
 
@@ -1175,7 +1194,7 @@
     'Versionshistorik': 'Version history',
     'Skapa version nu': 'Create version now',
     'Laddar versioner…': 'Loading versions…',
-    'Automatisk backup körs efter ändringar och högst var femte minut. De 20 senaste versionerna sparas.': 'Automatic backup runs after changes and at most every five minutes. The 20 latest versions are kept.',
+    'Automatisk backup körs efter ändringar och högst var femte minut. De 20 senaste versionerna sparas. Exportera tar även med dina egna ljud, bilder, videor och typsnitt.': 'Automatic backup runs after changes and at most every five minutes. The 20 latest versions are kept. Export also includes your own sounds, images, videos and fonts.',
     'Senaste version': 'Latest version',
     'Tidigare version': 'Earlier version',
     'Återställ': 'Restore',
@@ -1399,7 +1418,7 @@
     'Vad är VYRA-röster i TTS Chat?': 'What are VYRA voices in TTS Chat?',
     'Sju egna röster som körs på VYRA:s server: NST och Alma på svenska, och Kristin, Cori, John och Bryce på engelska. De ingår utan extra kostnad, är märkta "VYRA-röst" i röstlistan och läser upp automatiskt om de vanliga molnrösterna inte svarar — så att det inte blir tyst mitt i en sändning.': 'Seven voices of our own that run on VYRA\'s server: NST and Alma in Swedish, and Kristin, Cori, John and Bryce in English. They are included at no extra cost, marked "VYRA voice" in the voice list, and read aloud automatically if the regular cloud voices do not respond — so it never goes silent in the middle of a broadcast.',
     'Kan jag spara mina Actions och Events om jag byter dator?': 'Can I save my Actions and Events if I change computer?',
-    'Ja. Under Action & Event → Avancerat → Backup exporterar du allt till en fil, även dina egna ljud, bilder och videor, och läser in den på den nya datorn. Dina inställningar synkas dessutom via molnet när du loggar in.': 'Yes. Under Action & Event → Advanced → Backup you export everything to a file, including your own sounds, images and videos, and load it on the new computer. Your settings also sync through the cloud when you log in.',
+    'Ja. Under Inställningar exporterar du hela studion till en fil: layouten, Action & Event och dina egna ljud, bilder, videor och typsnitt. Läs in filen på den nya datorn. Dina inställningar synkas dessutom via molnet när du loggar in.': 'Yes. In Settings you export the whole studio to one file: the layout, Action & Event and your own sounds, images, videos and fonts. Load the file on the new computer. Your settings also sync through the cloud when you log in.',
     'Battle': 'Battle',
     'En peppande alert när matchen börjar och när ni tar ledningen, ett firande när ni vinner och ett lugnt tack när ni förlorar.': 'A rousing alert when the match starts and when you take the lead, a celebration when you win and a calm thank-you when you lose.',
     // Action & Event · Körlogg (action-logg.js, 2026-11-16)
@@ -1442,8 +1461,10 @@
     'Importera': 'Import',
     'Ångra senaste import': 'Undo last import',
     'Importera automatik': 'Import automation',
-    'Det här är en layoutfil från Inställningar. Bara automatiken läses in; egna ljud, bilder och videor finns inte i den filen.':
-      'This is a layout file from Settings. Only the automation is loaded; your own sounds, images and videos are not in that file.',
+    'Det här är en layoutfil från Inställningar. Bara automatiken läses in.':
+      'This is a layout file from Settings. Only the automation is loaded.',
+    'Det här är en layoutfil från Inställningar. Bara automatiken läses in; inga egna ljud, bilder eller videor följde med i filen.':
+      'This is a layout file from Settings. Only the automation is loaded; no sounds, images or videos of your own came with the file.',
     'Läggs till bredvid det du redan har. Inget befintligt ändras.': 'Added next to what you already have. Nothing existing is changed.',
     'Ersätt allt': 'Replace everything',
     'Läser in…': 'Loading…',
@@ -1482,6 +1503,8 @@
 
   // Texter med ett värde i (namn, antal, tider). Prövas i ordning efter de exakta träffarna.
   const monster = [
+    [/^Sparat: (\d+) widgets(?: och (\d+) (?:egen fil|egna filer))?(?:\. (\d+) filer var för stora och följde inte med)?$/, (_, w, f, s) => `Saved: ${w} widgets` + (f ? ` and ${f} of your own files` : '') + (s ? `. ${s} files were too large and were left out` : '')],
+    [/^(\d+) widgets importerades och (\d+) (?:egen fil|egna filer)$/, (_, w, f) => `${w} widgets imported with ${f} of your own files`],
     // En Action med flera typer beskrivs som "Visa "…" · Läs upp "…"" i EN textnod (action-event.js,
     // describeType). Varje del översätts för sig med samma ordlista och mönster.
     [/^(?:Skicka|Läs upp|Visa|Spela|Byt|Aktivera|Anropa|Sätt|Nollställ|Styr) .* · .+$/,

@@ -460,7 +460,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // och till 20261116-1 nar handleEvent borjade skriva korloggen (action-logg.js) och respektera
   // huvudbrytaren "Aktiverad", och till 20261116-2 nar slumpvalet slutade upprepa sig (valjSlump),
   // och till 20261116-3 nar eventpanelen fick triggern "Handelse i en battle" (action-battle.js).
-  assert.match(media, /action-event-advanced\.js\?v=20261116-3/, 'action-event-advanced.js cachebustades inte for battle-triggern');
+  assert.match(media, /action-event-advanced\.js\?v=20261223-1/, 'action-event-advanced.js cachebustades inte for battle-triggern');
   for (const fil of ['action-media', 'action-scenes', 'action-simulator']) {
     assert.match(media, new RegExp(`${fil}\\.js\\?v=20260916-facit`), `${fil}.js cachebustades inte for facit-ombyggnaden`);
   }
@@ -495,7 +495,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // som primärknapp när det finns Actions men inga Events.
   assert.match(media, /action-event\.js\?v=20261222-1/, 'action-event.js cachebustades inte');
   // action-logg.js 20261203-3: tomläget länkar till testläget i stället för att säga "under Avancerat".
-  assert.match(media, /action-logg\.js\?v=20261203-3/, 'action-logg.js cachebustades inte');
+  assert.match(media, /action-logg\.js\?v=20261223-1/, 'action-logg.js cachebustades inte');
   // action-event.css fick NY-etiketten 2026-10-14 och foljer sin fil.
   // ... och 2026-10-18 `.scenplacerad` for alerten (F01).
   // ... och 2026-10-20 fast rubrik/fotrad och fällbara avancerade val i Ny Action (F35).
@@ -510,7 +510,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // ... och 2026-12-03 (20261203-2) startpaketet i tomläget är en textlänk `.ae-paket-lank`, inte en knapp.
   // ... och 2026-12-03 (20261203-3) statusmeningen, "Aktiverad" på en rad, skärmcellen på en rad och
   // raderna som kort på telefon.
-  assert.match(media, /action-event\.css\?v=20261203-3/, 'action-event.css cachebustades inte');
+  assert.match(media, /action-event\.css\?v=20261223-1/, 'action-event.css cachebustades inte');
   // goal-client.js fick ett tyst nollställningsläge för actionen "Styr ett mål"; den laddas
   // från studio.html, inte från media.js.
   assert.match(read('studio.html'), /goal-client\.js\?v=20261223-1/, 'goal-client.js cachebustades inte');

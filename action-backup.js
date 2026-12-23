@@ -71,6 +71,8 @@
   // Tar både den här backupen och layoutfilen från Inställningar (state-backup.js), där
   // automatiken ligger som en sträng under __vyraBackup.storage. Kastar med en mening som kan
   // visas för användaren.
+  // Layoutfilen bär alla kundens filer sedan 2026-12-23. Här tas bara de som actionsen pekar på.
+  const mediaUr=(m,actions)=>{const ut={};for(const id of actions.flatMap(mediaId))if(m?.[id]?.data)ut[id]=m[id];return ut};
   function tolka(text){
     let data;
     try{data=JSON.parse(text)}catch{throw new Error('Filen är inte en VYRA-backup')}
@@ -81,7 +83,7 @@
     const inbaddad=data?.__vyraBackup?.storage?.[KEY];
     if(typeof inbaddad==='string'){
       let s;try{s=JSON.parse(inbaddad)}catch{throw new Error('Automatiken i layoutfilen är skadad')}
-      return{actions:lista(s.actions),events:lista(s.events),timers:lista(s.timers),media:{},skapad:data.__vyraBackup.createdAt?new Date(data.__vyraBackup.createdAt).toISOString():'',kalla:'layout'};
+      return{actions:lista(s.actions),events:lista(s.events),timers:lista(s.timers),media:mediaUr(data.__vyraBackup.media,lista(s.actions)),skapad:data.__vyraBackup.createdAt?new Date(data.__vyraBackup.createdAt).toISOString():'',kalla:'layout'};
     }
     if(Array.isArray(data?.widgets))throw new Error('Layoutfilen innehåller ingen automatik');
     throw new Error('Filen är inte en VYRA-backup');
@@ -139,7 +141,7 @@
     vard.innerHTML=`<div class="ae-modal ae-modal-backup"><div>
       <header><h3>Importera automatik</h3><button type="button" class="ae-ik ae-ik--stang" data-backup-stang title="Stäng" aria-label="Stäng"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
       <p class="ae-backup-sammanfattning">Filen innehåller ${esc(delar.join(', '))}.${datum}</p>
-      ${fil.kalla==='layout'?'<p class="ae-backup-not">Det här är en layoutfil från Inställningar. Bara automatiken läses in; egna ljud, bilder och videor finns inte i den filen.</p>':''}
+      ${fil.kalla==='layout'?`<p class="ae-backup-not">Det här är en layoutfil från Inställningar. Bara automatiken läses in${antalMedia?'':'; inga egna ljud, bilder eller videor följde med i filen'}.</p>`:''}
       <ul class="ae-backup-val">
         <li><div><b>Lägg till</b><p>Läggs till bredvid det du redan har. Inget befintligt ändras.</p></div><button type="button" data-backup-lage="lagg-till">Lägg till</button></li>
         <li><div><b>Ersätt allt</b><p>Dina nuvarande ${nu.actions.length} actions och ${nu.events.length} events tas bort. Du kan ångra tills du laddar om sidan.</p></div><button type="button" data-backup-lage="ersatt">Ersätt allt</button></li>
@@ -165,7 +167,8 @@
     input.value='';
     if(!fil)return;
     const r=new FileReader();
-    r.onload=()=>{try{fraga(tolka(String(r.result)))}catch(err){window.toast?.(err.message)}};
+    // En fil från Inställningar kan vara låst med lösenord (state-backup.js).
+    r.onload=async()=>{try{const text=await(window.VyraBackup?.oppnaText?.(String(r.result))??String(r.result));if(text!=null)fraga(tolka(text))}catch(err){window.toast?.(err.message)}};
     r.onerror=()=>window.toast?.('Filen kunde inte läsas');
     r.readAsText(fil);
   }

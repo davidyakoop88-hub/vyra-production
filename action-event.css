@@ -178,8 +178,8 @@
 .ae-modal-action .ae-fns legend{padding:0 6px;font-size:11px;color:#c7a6e0}
 .ae-modal-action .ae-fn{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:start;gap:16px;padding:9px 0;border-bottom:1px solid #1e1222}
 .ae-modal-action .ae-fn:last-child{border-bottom:0}
-.ae-modal-action .ae-check,.ae-modal-action label.ae-check{display:flex;align-items:center;gap:9px;margin:0;font-size:12.5px;color:#eee;cursor:pointer}
-.ae-modal-action .ae-check input[type=checkbox]{flex:none;width:16px;height:16px;margin:0;accent-color:#c64dea}
+.ae-modal label.ae-check,.ae-modal-action .ae-check,.ae-modal-action label.ae-check{display:flex;align-items:center;gap:9px;margin:0;font-size:12.5px;color:#eee;cursor:pointer}
+.ae-modal label.ae-check input[type=checkbox],.ae-modal-action .ae-check input[type=checkbox]{flex:none;width:16px;height:16px;margin:0;accent-color:#c64dea}
 .ae-modal-action .ae-fn-slot{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
 .ae-modal-action .ae-fn-slot[hidden]{display:none}
 .ae-modal-action .ae-fn-slot input:not([type=checkbox]):not([type=range]):not([type=color]),
