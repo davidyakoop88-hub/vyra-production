@@ -207,7 +207,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // Bumpad 2026-10-15: familjen 'spellayout' (spelteman). BARA widget-factory.js andrades av de
   // befintliga filerna; spellayout.js/.css är nya och laddas med egna strängar.
   // Bumpad 2026-11-12: nyckeln catalog:giftfireworks:november (november-fyrverkeriet som egen design).
-  assert.match(studio, /widget-factory\.js\?v=20261208-1/);
+  assert.match(studio, /widget-factory\.js\?v=20261223-1/);
   // 20261012-1: Gift Campaigns rakning nollstalls i Studios minne vid live:start (#271).
   // 20261020-26: kampanjen räknar på gåvan som valts i flikraden (giftMatch), även med ändrat visningsnamn.
   // 20261021-13: en gåva till en annan värd (tillVarden:false) tar inte Top Gift.
@@ -513,7 +513,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   assert.match(media, /action-event\.css\?v=20261203-3/, 'action-event.css cachebustades inte');
   // goal-client.js fick ett tyst nollställningsläge för actionen "Styr ett mål"; den laddas
   // från studio.html, inte från media.js.
-  assert.match(read('studio.html'), /goal-client\.js\?v=20260916-facit/, 'goal-client.js cachebustades inte');
+  assert.match(read('studio.html'), /goal-client\.js\?v=20261223-1/, 'goal-client.js cachebustades inte');
   // Grannarna i samma laddningslista ar ororda och ska INTE ha bumpats med.
   // De tva filer panellagningen rorde. En bump utan andring ar en gratis omladdning; en andring
   // utan bump ar en tyst gammal fil som fortsatter riva panelen vid varje tangenttryck.

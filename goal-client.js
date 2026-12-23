@@ -281,6 +281,8 @@
       read: widgetId => store.get(widgetId) || null,
       subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn) },
       patchBaseline, patchTarget, reset,
+      // Hämtar serverns tal nu. Gåvotimern ankrar på det när ronden startar (gavotimer.js).
+      refresh: () => loadSnapshot(),
       isReady: () => ready
     };
   }

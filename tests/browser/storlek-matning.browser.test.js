@@ -267,7 +267,7 @@ const LIB = () => {
     return { finns: true, fel, info, bilder, klippt, fonter, handtag, text: synligText(el), cls: String(el.className),
       kompakt: /\b(rk-kompakt|rk6-kompakt|lv-kompakt)\b/.test(el.className),
       rk6vb: /\brk6-kompakt\b/.test(el.className) ? parseFloat(getComputedStyle(el).getPropertyValue('--rk6-vb')) || 0 : 0,
-      v: r.left, h: r.right, o: r.top, u: r.bottom, b: r.width / k, hh: r.height / k, mx: r.left + r.width / 2, my: r.top + r.height / 2,
+      v: r.left, h: r.right, o: r.top, u: r.bottom, b: r.width / k, hh: r.height / k, mx: r.left + r.width / 2, my: r.top + r.height / 2, duk: (d => ({ x: d.left, y: d.top }))(window.__kanvas().getBoundingClientRect()),
       ow: el.offsetWidth, oh: el.offsetHeight, z, ts, sx: t.sx, sy: t.sy, visB: el.offsetWidth * z * ts, visH: el.offsetHeight * z * ts,
       pw: +((document.querySelector('#propWidth') || {}).value), ph: +((document.querySelector('#propHeight') || {}).value),
       pwDis: !!(document.querySelector('#propWidth') || {}).disabled, phDis: !!(document.querySelector('#propHeight') || {}).disabled,
@@ -401,7 +401,10 @@ async function matNyckel(nyckel) {
             info.add(`${namn}: textens läsbarhetsgolv (12 synliga px) ändrar layouten — X ${(e.b / f.b).toFixed(3)} Y ${(e.hh / f.hh).toFixed(3)}`);
             if (Math.sign(e.b - f.b) !== Math.sign(pct - 100)) fel.push(`${namn}: storleken gick åt fel håll (${f.b.toFixed(0)} -> ${e.b.toFixed(0)})`);
           } else if (Math.abs(e.b / f.b - pct / 100) > 0.02 || Math.abs(e.hh / f.hh - pct / 100) > 0.02) fel.push(`${namn}: X ${(e.b / f.b).toFixed(3)} Y ${(e.hh / f.hh).toFixed(3)}, väntade ${pct / 100} (kompakt ${f.kompakt}->${e.kompakt} ${e.cls})`);
-          if (Math.abs(e.mx - f.mx) > 2 || (!e.kompakt && !golv(f, e) && Math.abs(e.my - f.my) > 2)) fel.push(`${namn}: mitten flyttade sig (${(e.mx - f.mx).toFixed(1)}, ${(e.my - f.my).toFixed(1)})`);
+          // Mitten mäts mot DUKEN, inte fönstret. Uppmätt 2026-12-23: arbetsytans rullning gick från 50 till
+          // 4 px mellan mätningarna och provet sa "46,4 px", fast widgeten stod still på duken (0,4 px).
+          const dx = (e.mx - e.duk.x) - (f.mx - f.duk.x), dy = (e.my - e.duk.y) - (f.my - f.duk.y);
+          if (Math.abs(dx) > 2 || (!e.kompakt && !golv(f, e) && Math.abs(dy) > 2)) fel.push(`${namn}: mitten flyttade sig (${dx.toFixed(1)}, ${dy.toFixed(1)})`);
           if (Math.abs(e.pw - e.visB) > 1 || Math.abs(e.ph - e.visH) > 1) fel.push(`${namn}: fälten ${e.pw}x${e.ph}, ritat ${e.visB.toFixed(0)}x${e.visH.toFixed(0)}`);
           if (pct !== 100) tillOverlay.push([namn, e.w, e]);
           else tillOverlay.push(['normal', e.w, e]);

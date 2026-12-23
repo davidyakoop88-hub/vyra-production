@@ -1045,6 +1045,15 @@
     'Ronden': 'The round',
     'Spelar de sista 10 sekunderna. Ersätter den pågående ronden, även i OBS. Tryck Återställ efteråt för din rondlängd.': 'Plays the last 10 seconds. Replaces the current round, in OBS too. Press Reset afterwards for your round length.',
     'Starta ronden': 'Start the round',
+    // Gåvotimern (gavotimer.js, 2026-12-23).
+    'GÅVOTIMER': 'GIFT TIMER', 'Gåvotimer': 'Gift timer', 'GÅVOR GER MER TID': 'GIFTS ADD TIME',
+    'Gåvotimer · Klassisk röd': 'Gift timer · Classic red', 'Gåvotimer · Bläddersiffror': 'Gift timer · Flip clock', 'Gåvotimer · Bara siffror': 'Gift timer · Digits only',
+    'Nedräkning · gåvor ger mer tid': 'Countdown · gifts add time', 'Gåvotimer skapad': 'Gift timer created',
+    'Klassisk röd': 'Classic red', 'Bläddersiffror': 'Flip clock', 'Bara siffror': 'Digits only', 'Sifferfärg': 'Digit color',
+    'Visar en gåva här i studion. Tiden ändras inte.': 'Shows a gift here in the studio. The time does not change.',
+    'Starttid, timmar': 'Start time, hours', 'Starttid, minuter': 'Start time, minutes', 'Starta om': 'Restart',
+    'Sekunder per mynt': 'Seconds per coin', 'Längsta tid totalt (timmar)': 'Longest total time (hours)',
+    '0 = ingen gräns. Gåvor till medvärdar räknas inte.': '0 = no limit. Gifts to co-hosts are not counted.',
     'Rondlängd (minuter)': 'Round length (minutes)',
     'Rond nummer': 'Round number',
     'OBS-länken följer ronden. Start, paus och återställ syns där efter några sekunder, och båda visar samma sekund.': 'The OBS link follows the round. Start, pause and reset show there after a few seconds, and both show the same second.',
@@ -1470,6 +1479,8 @@
     [/^Nytt i VYRA, (\d+) nyheter? du inte sett$/, (m, n) => 'New in VYRA, ' + n + (n === '1' ? ' update' : ' updates') + " you haven't seen"],
     [/^(\d+) paket$/, (m, n) => n + (n === '1' ? ' pack' : ' packs')],
     [/^Gåvokampanj med (\d+) gåvor$/, 'Gift campaign with $1 gifts'],
+    [/^Gåvorna har gett ([\d:]+)$/, 'Gifts have added $1'],
+    [/^Ros: (\S+) · 100 mynt: (\S+) · 1 000 mynt: (\S+)$/, 'Rose: $1 · 100 coins: $2 · 1,000 coins: $3'],
     [/^Sociala konton · (\d+) · (.+)$/, (m, n, namn) => med(m, 'Social accounts · ' + n + ' · ', namn)],
     // SAMMANSATTA NAMN — sist, efter allt annat: "Givarpallen · Förgyllt lejon · live". Varje led slås
     // upp för sig, och står ett enda led kvar på svenska lämnas hela namnet orört (ingen halvöversättning).
