@@ -29,6 +29,9 @@
       if (!t.enabled) return;
       const intervalMs = Math.max(1, Number(t.intervalMinutes) || 10) * 60000;
       const last = t.lastRun || liveSince;
+      // VILA UNDER BATTLE (2026-12-23), valt per timer. `lastRun` rörs inte: timern kör vid första slaget efter
+      // matchen i stället för att hoppa över ett helt varv.
+      if (t.pausaVidBattle && window.VyraActionBattle?.pagar?.()) return;
       if (now - last >= intervalMs) {
         t.lastRun = now;
         changed = true;
@@ -39,6 +42,7 @@
     if (changed) setState(state);
   }
   setInterval(tick, 10000);
+  window.VyraActionTimers = { tick };
 
   // Lokal kopia av ikonerna i action-event.js (filerna delar inte scope). Samma färgkodade
   // cirklar som raderna där: röd papperskorg för Ta bort, neutralt kryss för Stäng.
@@ -59,7 +63,7 @@
       // med timers men utan `actions` fällde HELA Automatik-vyn med "Cannot read properties of
       // undefined (reading 'length')" — uppmätt 2026-09-16. Guarden kostar ingenting.
       const action = (state.actions || []).find(a => a.id === t.actionId);
-      return `<article class="${t.enabled ? '' : 'off'}"><i>⏱</i><span><b>Var ${t.intervalMinutes} min</b><small>→ ${action ? action.name : 'Ingen Action vald'}</small></span><button data-toggle-timer="${t.id}">${t.enabled ? 'Aktiv' : 'Pausad'}</button><button type="button" class="ae-ik ae-ik--radera" data-delete-timer="${t.id}" title="Ta bort timer" aria-label="Ta bort timer">${IKON.radera}</button></article>`;
+      return `<article class="${t.enabled ? '' : 'off'}"><i>⏱</i><span><b>Var ${t.intervalMinutes} min</b><small>→ ${action ? action.name : 'Ingen Action vald'}</small></span><button data-battle-timer="${t.id}" aria-pressed="${!!t.pausaVidBattle}">${t.pausaVidBattle ? 'Vilar under battle' : 'Kör under battle'}</button><button data-toggle-timer="${t.id}">${t.enabled ? 'Aktiv' : 'Pausad'}</button><button type="button" class="ae-ik ae-ik--radera" data-delete-timer="${t.id}" title="Ta bort timer" aria-label="Ta bort timer">${IKON.radera}</button></article>`;
     }).join('');
     section.innerHTML = `<header><h3>Timer</h3><span>${(state.timers || []).length} timers</span></header><p class="ae-timer-hint">Kör en Action med jämna mellanrum medan du är live. Timern börjar räkna när TikTok-anslutningen blir aktiv.</p><button id="newAeTimer" class="primary">＋ Ny Timer</button><div class="ae-list">${rows || '<p data-tom="automatik-timers">Inga timers ännu. Skapa en som kör en Action på schema.</p>'}</div>`;
     if (anchor.matches('[data-ae-advanced-body]')) anchor.append(section);
@@ -74,12 +78,12 @@
       const state = getState();
       if (!(state.actions || []).length) { window.toast?.('Skapa en Action först'); return; }
       const modal = document.querySelector('#aeModal');
-      modal.innerHTML = `<div class="ae-modal"><div><header><h3>Ny Timer</h3><button type="button" class="ae-ik ae-ik--stang" data-close-ae title="Stäng" aria-label="Stäng">${IKON.stang}</button></header><label>Intervall (minuter)<input id="aeTimerInterval" type="number" min="1" max="600" value="10"></label><label>Kör denna Action<select id="aeTimerActionId">${(state.actions || []).map(a => `<option value="${a.id}">${a.name}</option>`).join('')}</select></label><footer><button data-close-ae>Avbryt</button><button id="saveAeTimer" class="primary">Spara Timer</button></footer></div></div>`;
+      modal.innerHTML = `<div class="ae-modal"><div><header><h3>Ny Timer</h3><button type="button" class="ae-ik ae-ik--stang" data-close-ae title="Stäng" aria-label="Stäng">${IKON.stang}</button></header><label>Intervall (minuter)<input id="aeTimerInterval" type="number" min="1" max="600" value="10"></label><label>Kör denna Action<select id="aeTimerActionId">${(state.actions || []).map(a => `<option value="${a.id}">${a.name}</option>`).join('')}</select></label><label class="ae-check"><input id="aeTimerBattle" type="checkbox"> Vila under battle</label><footer><button data-close-ae>Avbryt</button><button id="saveAeTimer" class="primary">Spara Timer</button></footer></div></div>`;
       modal.querySelectorAll('[data-close-ae]').forEach(x => x.onclick = () => { modal.innerHTML = '' });
       modal.querySelector('#saveAeTimer').onclick = () => {
         const s = getState();
         s.timers = s.timers || [];
-        s.timers.push({ id: 't' + Date.now(), enabled: true, intervalMinutes: +modal.querySelector('#aeTimerInterval').value, actionId: modal.querySelector('#aeTimerActionId').value });
+        s.timers.push({ id: 't' + Date.now(), enabled: true, intervalMinutes: +modal.querySelector('#aeTimerInterval').value, actionId: modal.querySelector('#aeTimerActionId').value, pausaVidBattle: modal.querySelector('#aeTimerBattle').checked });
         setState(s);
         modal.innerHTML = '';
         rerender();
@@ -90,6 +94,12 @@
       const s = getState();
       const t = (s.timers || []).find(x => x.id === b.dataset.toggleTimer);
       if (t) t.enabled = !t.enabled;
+      setState(s); rerender();
+    });
+    document.querySelectorAll('[data-battle-timer]').forEach(b => b.onclick = () => {
+      const s = getState();
+      const t = (s.timers || []).find(x => x.id === b.dataset.battleTimer);
+      if (t) t.pausaVidBattle = !t.pausaVidBattle;
       setState(s); rerender();
     });
     document.querySelectorAll('[data-delete-timer]').forEach(b => b.onclick = () => {
