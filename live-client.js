@@ -101,16 +101,41 @@ function byggLiveTillstand(d,{lage='webb',online=null,aktivSession=null}={}){
   const server=lage==='webb'
     ?{namn:'MOLNET',text:d&&d.molnFel?'Svarar inte':'Svarar',varning:!!(d&&d.molnFel)}
     :{namn:'SERVER',text:online===false?'Offline':online?'Online':'Kontrollerar…',varning:online===false};
-  return{lage,konto,connector,live:aktivSession?'aktiv':'inte aktiv',connectorText,text,gron:connector==='ansluten',klass,server};
+  // PÅGÅENDE SÄNDNING (David live 2026-12-24: "OFFLINE" i sidhuvudet i 30 minuter medan gåvorna kom
+  // in). live:start skickas EN gång, så den som öppnar appen mitt i en sändning får det aldrig. Appens
+  // egen anslutning säger däremot "ansluten" bara medan händelser verkligen kommer (local-server.js
+  // MOLN_LEVER_MS), och det räcker som bevis för att man sänder.
+  const live=!!aktivSession||(lage!=='webb'&&connector==='ansluten');
+  return{lage,konto,connector,live:live?'aktiv':'inte aktiv',connectorText,text,gron:connector==='ansluten',klass,server};
 }
 const liveLage={status:null,online:null};
 function aktivLiveSession(){try{return window.VyraLiveSession?.runtime?.().aktivSession()||null}catch{return null}}
 // d skickas med när anroparen målar ett eget mellanläge (studio-live.js: "Ansluter…" under ett
 // tryck); annars gäller senaste statussvaret.
-function liveTillstand(d){return byggLiveTillstand(d===undefined?liveLage.status:d,{lage:localRuntime?'desktop':'webb',online:liveLage.online,aktivSession:aktivLiveSession()})}
+// WEBBLÄGET, samma lucka: servern svarar med den pågående sändningen i statusanropet, och en färsk
+// händelse från TikTok räcker också. Beskedet är BARA läget som visas. Det matas aldrig in som ett
+// live:start: den signalen nollställer topplistorna, och en öppnad flik är ingen ny sändning.
+const LIVE_BEVIS_MS=120000,liveBevis={session:null,handelse:0,slut:0,timer:null};
+function pagaendeSandning(){return liveBevis.session||(liveBevis.handelse&&Date.now()-liveBevis.handelse<LIVE_BEVIS_MS?'handelser':null)}
+function noteraHandelse(e){
+  if(localRuntime||!e||e.__simulerad||e.__test||e.type==='streamdeck'||/^test-/.test(String(e.id||'')))return;
+  const at=Number(e.at),nu=klocka.serverNu();
+  // Omspelade och eftersläntrande händelser: äldre än fönstret, eller från före slutbeskedet.
+  if(!(at>0)||nu-at>LIVE_BEVIS_MS||at<=liveBevis.slut)return;
+  liveBevis.handelse=Date.now();
+  if(!liveBevis.timer)liveBevis.timer=setTimeout(function kolla(){
+    const kvar=LIVE_BEVIS_MS-(Date.now()-liveBevis.handelse);
+    if(liveBevis.handelse&&kvar>0){liveBevis.timer=setTimeout(kolla,kvar+50);return}
+    liveBevis.timer=null;liveBevis.handelse=0;meddelaLiveTillstand();
+  },LIVE_BEVIS_MS+50);
+  meddelaLiveTillstand();
+}
+function glomSandning(){liveBevis.session=null;liveBevis.handelse=0;if(liveBevis.timer){clearTimeout(liveBevis.timer);liveBevis.timer=null}}
+function liveTillstand(d){return byggLiveTillstand(d===undefined?liveLage.status:d,{lage:localRuntime?'desktop':'webb',online:liveLage.online,aktivSession:aktivLiveSession()||(localRuntime?null:pagaendeSandning())})}
 let senasteLiveTillstand='';
 function meddelaLiveTillstand(){const m=liveTillstand(),k=JSON.stringify(m);if(k!==senasteLiveTillstand){senasteLiveTillstand=k;dispatchEvent(new CustomEvent('vyra-live-tillstand',{detail:m}))}return m}
-addEventListener('vyra-live-session',()=>meddelaLiveTillstand());
+addEventListener('vyra-live-session',h=>{if(h&&h.detail&&h.detail.event==='live:end'){glomSandning();liveBevis.slut=klocka.serverNu()}meddelaLiveTillstand()});
+addEventListener('vyra-session-ended',glomSandning);
 // KLIENTGRANSEN FOR #133. Bade `coins` och `diamonds` satts till samma tal, och `diamonds`
 // vinner nar bada finns. Sedan steg 2 laser konsumenterna `diamonds` forst och `coins` bara som
 // reserv for en aldre .exe — `coins` skrivs fortfarande, eftersom cachad widgetkod i OBS kan
@@ -417,6 +442,7 @@ function ingest(e,frameId){
   if(e&&e.type==='livesession'){window.VyraLiveSession?.runtime?.().behandla(e);return}
   if(!gateFor().accept(frameId||e?.id))return;
   if(!forstaGangen(e))return;
+  noteraHandelse(e);
   normalizeCloudFields(e);
   normalizeUserFlags(e);
   // Skarpa profilbilder: byter 72 px-avataren mot profilsidans 1080 px när den är känd, annars
@@ -544,7 +570,9 @@ if(!localRuntime){
   const LOKAL_OMFORSOK_MS=30000;let lokalTimer=null;
   window.VyraSessionState?.registerTeardown?.('live-client-lokal',()=>{if(lokalTimer){clearTimeout(lokalTimer);lokalTimer=null}if(lokal){try{lokal.close()}catch(_){}lokal=null}});
   window.VyraLive={
-    status:async()=>{let d;try{const r=await cloud('GET');d=shape(r.connection,{verifieringKravs:!!r.verifieringKravs})}
+    status:async()=>{let d;try{const r=await cloud('GET');d=shape(r.connection,{verifieringKravs:!!r.verifieringKravs});
+      // Saknas fältet (flaggan av på servern) vet vi inget och rör inget.
+      if(r&&'session'in r)liveBevis.session=(r.session&&r.session.sessionId)||null}
       // molnFel bara när ett anrop faktiskt gjordes och föll — utan arbetsyta är det inget molnfel.
       catch{d={ok:true,localRuntime:false,cloud:true,molnFel:!!workspaceId(),connection:{connected:false,state:'idle'}}}
       liveLage.status=d;meddelaLiveTillstand();return d},
@@ -563,7 +591,7 @@ if(!localRuntime){
     // nasta tick. Det ar alltsa inte ett omedelbart svar om att anslutningen lyckats — bara att
     // begaran tagits emot. Klienten far inte pasta mer an sa.
     anslutNu,konto,
-    disconnect:async()=>shape((await cloud('DELETE')).connection),
+    disconnect:async()=>{const d=shape((await cloud('DELETE')).connection);glomSandning();return d},
     // TESTEVENT I WEBBLÄGET (F03). Molnet har POST /api/test/event/:workspaceId: samma
     // eventBus/SSE-väg som riktiga händelser, men ingen skrivning till Postgres, så mål rörs inte.
     // VyraAuth.api skickar X-VYRA-CSRF, som den gemensamma sessionsraden kräver för POST.

@@ -964,7 +964,11 @@ const publicAccess=p.match(/^\/api\/overlay-access\/([^/]+)(?:\/(.*))?$/);if(pub
       return send(res,403,{ok:false,error:'Behorighet saknas'});
     if(req.method==='GET'){const q=await pool.query('SELECT tiktok_username,active,updated_at,verifierad_at,visningsnamn,avatar_url FROM tiktok_connections WHERE workspace_id=$1',[workspaceId]);
       // verifieringKravs foljer med sa klienten kan dolja fritextfaltet utan att gissa serverns lage.
-      return send(res,200,{ok:true,connection:q.rows[0]||null,verifieringKravs:TIKTOK_VERIFIERING_KRAVS})}
+      const svar={ok:true,connection:q.rows[0]||null,verifieringKravs:TIKTOK_VERIFIERING_KRAVS};
+      // PAGAENDE SANDNING. live:start gar ut en enda gang, sa den som oppnar Studion mitt i en sandning
+      // maste fa veta det har. Faller fragan utelamnas faltet: klienten ror da inget.
+      if(process.env.VYRA_SANDNINGSIDENTITET==='1'){try{svar.session=await StreamSessions.aktivSession({workspaceId})}catch(_){}}
+      return send(res,200,svar)}
     if(req.method==='PUT'){const d=await body(req,4096),username=S.normalizeTikTokUsername(d.username);
       // FLAGGAN. Nar den ar satt finns bara EN vag in i tiktok_connections: en verifierad
       // TikTok-inloggning. Spärren sitter HÄR och inte bara i UI:t — ett dolt formularfalt ar
