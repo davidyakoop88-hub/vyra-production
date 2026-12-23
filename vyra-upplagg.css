@@ -1,0 +1,38 @@
+/* Färdigt upplägg (vyra-upplagg.js). Bara studion. */
+html:not(.overlay-output) .elements > .upplagg-knapp{
+  display:flex;align-items:center;flex:none;margin:0 0 8px;padding:9px 11px;font:inherit;font-size:12px;font-weight:600;text-align:left;cursor:pointer;
+  color:var(--text-primary);background:transparent;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);
+}
+html:not(.overlay-output) .elements > .upplagg-knapp:hover{background:rgba(255,255,255,.06)}
+html:not(.overlay-output) :is(.upplagg-knapp,.upplagg-stil,.upplagg-stang):focus-visible{outline:2px solid var(--border-active);outline-offset:2px}
+
+.upplagg-ruta{
+  width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:20px;overflow:auto;
+  color:var(--text-primary);background:#131017;border:1px solid var(--border-subtle);border-radius:14px;
+}
+.upplagg-ruta::backdrop{background:rgba(4,3,6,.72)}
+.upplagg-ruta header{display:flex;align-items:center;justify-content:space-between}
+.upplagg-ruta h2{margin:0;font-size:18px;font-weight:650}
+.upplagg-stang{width:32px;height:32px;padding:0;font-size:20px;line-height:1;color:var(--text-secondary);background:transparent;border:0;cursor:pointer}
+.upplagg-intro{text-align:left;margin:6px 0 16px;max-width:62ch;font-size:13px;line-height:1.5;color:var(--text-secondary)}
+.upplagg-stilar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.upplagg-stil{
+  display:flex;flex-direction:column;gap:4px;padding:8px;font:inherit;text-align:left;cursor:pointer;
+  color:inherit;background:transparent;border:1px solid var(--border-subtle);border-radius:10px;
+}
+.upplagg-stil:hover:not(:disabled){border-color:var(--border-active);background:rgba(255,255,255,.04)}
+.upplagg-stil:disabled{opacity:.45;cursor:default}
+.upplagg-stil img{display:block;width:100%;height:auto;margin-bottom:6px;border-radius:6px;background:#07060a}
+.upplagg-stil b{font-size:14px;font-weight:650}
+.upplagg-stil span{font-size:12px;line-height:1.45;color:var(--text-secondary)}
+@media (max-width:560px){
+  .upplagg-ruta{padding:16px}
+  .upplagg-stilar{grid-template-columns:1fr;gap:8px}
+  .upplagg-stil{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 14px}
+  .upplagg-stil img{grid-row:1 / 3;margin:0}
+  .upplagg-stil b{align-self:end;padding-top:12px}
+}
+/* Telefonens lagerpanel är låg: knappen står på raden med antalet widgetar i stället för att ta en egen rad
+   från listan (då gick den understa raden inte att dra till). */
+html.vy-mobil:not(.overlay-output) .elements:has(> .upplagg-knapp){position:relative}
+html.vy-mobil:not(.overlay-output) .elements > .upplagg-knapp{position:absolute;top:0;right:10px;z-index:1;width:auto;margin:0;padding:0 12px}

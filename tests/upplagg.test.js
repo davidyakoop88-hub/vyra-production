@@ -1,0 +1,48 @@
+'use strict';
+// Färdigt upplägg (vyra-upplagg.js, 2026-12-23): lägger till det som saknas och skriver aldrig över kundens layout.
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
+globalThis.VyraWidgets = require('../widget-factory.js');
+const U = require('../vyra-upplagg.js');
+const typer = l => l.map(w => w.type);
+
+test('alla tre stilarna lagger in de fyra sorterna och har en bild', () => {
+  assert.deepEqual(U.STILAR.map(s => s.id), ['neon', 'guld', 'fokus']);
+  for (const s of U.STILAR) {
+    const p = U.planera([], s.id);
+    assert.deepEqual(typer(p.widgets), Object.values(U.SORTER));
+    assert.equal(p.hade.length, 0);
+    assert.equal(new Set(p.widgets.map(w => w.id)).size, 4);
+    assert.ok(p.widgets[0].rankingCycle && p.widgets[0].cycleLikes && p.widgets[0].cycleCoins, 'topplistan vaxlar');
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'upplagg', s.id + '.webp')));
+  }
+});
+
+test('kundens widgetar star kvar ororda och bara det som saknas laggs till', () => {
+  const egen = Object.freeze(Object.assign(VyraWidgets.create('catalog:toplike:voltage'), { x: 5, y: 6 }));
+  const annan = Object.freeze({ id: 'text1', type: 'text', x: 1 });
+  const p = U.planera(Object.freeze([egen, annan]), 'guld');
+  assert.equal(p.widgets[0], egen); assert.equal(p.widgets[1], annan);
+  assert.deepEqual(p.hade, ['topplista']);
+  assert.deepEqual(typer(p.nya), ['templateTopGift', 'templateTopStreak', 'templateSocialGoal']);
+});
+
+test('ett foljarmal, en fristaende widget och speltemats topplista raknas inte som kundens', () => {
+  const foljar = VyraWidgets.create('catalog:socialgoal:followers:crown-tower:portrait');
+  const fri = VyraWidgets.create('catalog:topgift:premium:neon', { placement: 'standalone' });
+  const spel = Object.assign(VyraWidgets.create('catalog:toplike:voltage'), { spelTema: 'x' });
+  const p = U.planera([foljar, fri, spel], 'neon');
+  assert.deepEqual(p.hade, []); assert.equal(p.widgets.length, 7);
+});
+
+test('byte av stil byter bara ororda delar', () => {
+  const forst = U.planera([], 'neon').widgets;
+  const byte = U.planera(forst, 'fokus');
+  assert.equal(byte.widgets.length, 4); assert.ok(byte.widgets.every(w => w.upplagg === 'fokus'));
+  const andrad = forst.map((w, i) => i === 1 ? Object.assign({}, w, { x: w.x + 1 }) : w);
+  const p = U.planera(andrad, 'fokus');
+  assert.equal(p.widgets[0], andrad[1], 'den flyttade Top Gift ar kundens nu');
+  assert.deepEqual(p.hade, ['toppgava']); assert.equal(p.widgets.length, 4);
+});
+
+test('en okand stil gor ingenting', () => assert.equal(U.planera([], 'finns-inte'), null));
