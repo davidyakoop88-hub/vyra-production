@@ -510,7 +510,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // ... och 2026-12-03 (20261203-2) startpaketet i tomläget är en textlänk `.ae-paket-lank`, inte en knapp.
   // ... och 2026-12-03 (20261203-3) statusmeningen, "Aktiverad" på en rad, skärmcellen på en rad och
   // raderna som kort på telefon.
-  assert.match(media, /action-event\.css\?v=20261203-3/, 'action-event.css cachebustades inte');
+  assert.match(media, /action-event\.css\?v=20261223-1/, 'action-event.css cachebustades inte');
   // goal-client.js fick ett tyst nollställningsläge för actionen "Styr ett mål"; den laddas
   // från studio.html, inte från media.js.
   assert.match(read('studio.html'), /goal-client\.js\?v=20261223-1/, 'goal-client.js cachebustades inte');

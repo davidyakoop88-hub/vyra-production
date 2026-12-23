@@ -44,7 +44,7 @@
   //    kommer från TikTok. Det som går över taket släpps tyst (en varning i konsolen).
   // Ingen annan konkurrent har ledningstriggers alls (BetterTok: bara start/vinst/förlust) — just
   // för att de är svåra att göra lugna. Talen är inställbara för proven via `stall`.
-  const GRANSER={HALL_MS:3000,MELLAN_MS:15000,TAK_PER_MIN:20};
+  const GRANSER={HALL_MS:3000,MELLAN_MS:15000,TAK_PER_MIN:20,TYST_MS:360000};
   let match=null;            // {id, ledare, kandidat, timer, senast:{leder,efter}, scoreUs, scoreThem}
   const avslutade=new Map(); // battleId -> ms
   const sedda=new Map();     // event-id -> ms
@@ -92,6 +92,7 @@
       // Laddades sidan mitt i en match är starten redan förbi.
       if(!(kvar>0&&kvar<MATCH_SEK-SLUT_SEK))ut.push({handelse:'start'});
     }else if(!match.id&&bid)match.id=bid;
+    match.sett=nu();
     if(us!=null)match.scoreUs=us;
     if(them!=null)match.scoreThem=them;
     folj(match);
@@ -153,7 +154,11 @@
     return true;
   }
 
-  root.VyraActionBattle={HANDELSER,GRANSER,tolka,hantera,koppla,
+  // Pågår en match? Slutsignalen kan utebli (tappad anslutning), och då låg `match` kvar för alltid. Hörs inget
+  // om matchen på TYST_MS räknas den som slut: en match är 5 min och starten skickas om och om igen under den.
+  const pagar=()=>!!match&&nu()-(match.sett||0)<GRANSER.TYST_MS;
+
+  root.VyraActionBattle={HANDELSER,GRANSER,pagar,tolka,hantera,koppla,
     lage:()=>match?{id:match.id,ledare:match.ledare,kandidat:match.kandidat,scoreUs:match.scoreUs,scoreThem:match.scoreThem}:null,
     stall(o){Object.assign(GRANSER,o||{})},
     nollstall(){if(match?.timer)clearTimeout(match.timer);match=null;avslutade.clear();sedda.clear();skickade=[]}};
