@@ -121,12 +121,13 @@
       case'avstangt':return'Eventet är avstängt';
       case'pausad':return'Automatiken är pausad';
       case'behorighet':return'Tittaren hade inte behörighet för eventet';
+      case'hogre':return'Hoppades över: en högre nivå spelades';
       case'villkor':return rad.villkor?`Matchade inte villkoret "${rad.villkor}"`:'Matchade inte villkoret';
       case'poang':return'Tittaren hade inte tillräckligt med poäng';
       default:return'';
     }
   }
-  const NIVA={kordes:'ok',stoppad:'nej',avstangt:'av',pausad:'av',behorighet:'av',villkor:'av',poang:'nej'};
+  const NIVA={kordes:'ok',stoppad:'nej',avstangt:'av',pausad:'av',behorighet:'av',villkor:'av',hogre:'av',poang:'nej'};
   function postStatus(post){
     if(post.events.some(r=>r.actions.some(a=>!a.skal)))return'ok';
     if(post.events.some(r=>NIVA[r.utfall]==='nej'))return'nej';
