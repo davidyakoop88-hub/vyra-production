@@ -333,7 +333,7 @@ test('studio.html laddar registret och ramen före panelordningen, med cachebust
   assert.ok(glove > reg && glove > testspel && glove < ordning, 'Glove Snipe-paketens poster laddas efter registret och testmotorn, före panelordningen');
   // Egen texts post (vyra-egen-panel.js, PR 16) på samma sätt. 20261019-2 för de tio familjefilerna ovan: Lager visas
   // igen (PR 16, vyra-lager.js skriver z-index = lagret på lådan).
-  const egen = plats('vyra-egen-panel.js', '20261204-11');  // 20261107-11: textraden (Rubrik, Stil, Placering, Hastighet) · 20261020-14: Egen bild/video, Låtönskningar och Skattkistan i ramen (B-013)
+  const egen = plats('vyra-egen-panel.js', '20261223-1');  // 20261107-11: textraden (Rubrik, Stil, Placering, Hastighet) · 20261020-14: Egen bild/video, Låtönskningar och Skattkistan i ramen (B-013)
   assert.ok(egen > reg && egen > testspel && egen < ordning, 'Egen texts post laddas efter registret och testmotorn, före panelordningen');
   // De sista gamla panelerna (vyra-paket-panel.js, 2026-12-04): Hjärtan & moln, Boxgame, Social-alert och VYRA-paketen.
   const paket = plats('vyra-paket-panel.js', '20261223-1');

@@ -1593,7 +1593,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='batt
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='latency-probe.js?v=20261209-1';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-packages.js?v=20261119-1';document.body.append(js)});
 
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='custom-widgets.js?v=20261204-13';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='custom-widgets.js?v=20261223-1';document.body.append(js)});
 
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sound-alerts.js?v=20261121-1';document.body.append(js)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='chatbot-overlay.css?v=1';document.head.append(css);let js=document.createElement('script');js.src='chatbot-overlay.js?v=1';document.body.append(js)});

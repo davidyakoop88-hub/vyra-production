@@ -43,6 +43,7 @@
       // textSpeed saknas (custom-widgets.js vtrFart).
       { sektion: 2, typ: 'text', kalla: 'egen', falt: 'textLabel', etikett: 'Rubrik', legacyId: '#ctwLabel' },
       { sektion: 2, typ: 'text', kalla: 'egen', falt: 'customText', etikett: 'Meddelande', legacyId: '#ctwText' },
+      { sektion: 2, typ: 'val', falt: 'prTextFalt', etikett: 'Lägg in live-namn', legacyId: '#ctwFalt' },
       { sektion: 2, typ: 'kryss', falt: 'textScrollEndless', etikett: 'Rulla oändligt', legacyId: '#ctwEndless' },
       { sektion: 2, typ: 'val', falt: 'textSpeed', etikett: 'Hastighet', legacyId: '#ctwFart', om: rullar },
       // 3 · Storlek och placering — Placering flyttar raden Överst eller Under övre delen, över dukens bredd.
