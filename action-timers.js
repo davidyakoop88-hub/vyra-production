@@ -18,6 +18,8 @@
   addEventListener('vyra-server-status', e => { if (e.detail?.connection?.connected && !liveSince) liveSince = Date.now(); });
   addEventListener('vyra-server-offline', () => { liveSince = null; });
 
+  const PAUS_EFTER_BATTLE = 30000; // vinnaren firas: timern ska inte köra rakt in i det
+
   function tick() {
     if (!liveSince) return;
     const state = getState();
@@ -29,9 +31,9 @@
       if (!t.enabled) return;
       const intervalMs = Math.max(1, Number(t.intervalMinutes) || 10) * 60000;
       const last = t.lastRun || liveSince;
-      // VILA UNDER BATTLE (2026-12-23), valt per timer. `lastRun` rörs inte: timern kör vid första slaget efter
+      // VILA UNDER BATTLE (2026-12-23), valt per timer. `lastRun` rörs inte: timern kör strax efter
       // matchen i stället för att hoppa över ett helt varv.
-      if (t.pausaVidBattle && window.VyraActionBattle?.pagar?.()) return;
+      if (t.pausaVidBattle && window.VyraActionBattle?.pagar?.(PAUS_EFTER_BATTLE)) return;
       if (now - last >= intervalMs) {
         t.lastRun = now;
         changed = true;

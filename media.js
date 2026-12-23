@@ -1509,7 +1509,7 @@ const campaignPickerBind=bind;bind=function(){campaignPickerBind();if(view!=='ed
    media.js alls, sa den ivriga laddningen nar bara studio.html. */
 
 const bottomDeleteBind=bind;bind=function(){bottomDeleteBind();if(view!=='editor')return;let panel=document.querySelector('.properties'),button=panel?.querySelector('#del');if(button){button.classList.add('delete-at-bottom');panel.append(button)}};
-Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261223-1'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261222-1','action-logg.js?v=20261223-1','action-snabbstart.js?v=20261203-1','action-backup.js?v=20261223-1','action-battle.js?v=20261223-1','action-event-advanced.js?v=20261223-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261109-2','action-runtime.js?v=20261118-1'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
+Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261223-1'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261222-1','action-logg.js?v=20261223-1','action-snabbstart.js?v=20261203-1','action-backup.js?v=20261223-2','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261223-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261109-2','action-runtime.js?v=20261118-1'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261222-1';document.body.append(js)});
 /* profile-frames-premium.js raderades 2026-08-18: sjalvdeklarerat dott mellansteg vars bindare saknade typvakt och kunde kapa Gift/Alert-familjens picker vid bind() utan render. CSS-filen LEVER — dess .pro-frame-picker-regler stylar dagens ws-picker (button img 58px slar .ws-frame-swatch img 38px) och foljer inte med i raderingen. */
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='profile-frames-premium.css?v=9';document.head.append(css)});
@@ -1532,7 +1532,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='live
 // whole zero-state feature was inert in the browser while every code path still looked correct.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='live-zero-state.js?v=20261202-1';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='stream-time-analytics.js?v=20261012-diamonds';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-timers.js?v=20261223-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-timers.js?v=20261223-2';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-simulator.js?v=20260916-facit';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='points-system.js?v=20261012-diamonds';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='obs-client.js?v=20260731-1';document.body.append(js)});
@@ -1542,7 +1542,7 @@ Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='styl
    ligger i repot, deployas, och stylar precis de klasser skriptet bygger (.vb-modal, .vb-settings,
    .vb-actions, .vb-versions) - men ingen laddade den, sa sakerhetskopiedialogen renderades ostylad.
    Samma par-monster som grannarna ovan anvander. */
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='state-backup.css?v=20261018-1';document.head.append(css);let js=document.createElement('script');js.src='state-backup.js?v=20261223-1';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='state-backup.css?v=20261223-2';document.head.append(css);let js=document.createElement('script');js.src='state-backup.js?v=20261223-2';document.body.append(js)});
 /* Fan Level Up:s trigger. Laddas efter media.js sa routeLiveBattleEvent finns att skriva om, och
    den slar upp triggerFanLevelUp vid ANROPET - runtime-controls.js byter ut funktionen mot en koad
    variant en stund efter start. */

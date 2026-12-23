@@ -16,12 +16,13 @@ async function flik(timer) {
   w.dispatchEvent(new w.CustomEvent('vyra-server-status', { detail: { connection: { connected: true } } }));
   return { w, korda, fram: min => { nu += min * 60000 }, slag: async () => { w.VyraActionTimers.tick(); await new Promise(r => setTimeout(r, 20)) } };
 }
-test('timern väntar under matchen och kör en gång direkt efter', async () => {
+test('timern väntar under matchen och kör en gång en halv minut efter', async () => {
   const f = await flik({ pausaVidBattle: true });
   f.fram(4); f.w.VyraActionBattle.tolka(battle('battle_started', 'b1'));
   f.fram(2); await f.slag(); assert.deepEqual(f.korda, []);
   f.w.VyraActionBattle.tolka(battle('battle_finished', 'b2'));
-  await f.slag(); assert.deepEqual(f.korda, ['a1']);
+  f.fram(0.4); await f.slag(); assert.deepEqual(f.korda, [], 'körde rakt in i vinstfirandet');
+  f.fram(0.2); await f.slag(); assert.deepEqual(f.korda, ['a1']);
   await f.slag(); assert.deepEqual(f.korda, ['a1'], 'körde två gånger');
 });
 test('utan valet kör timern under match som förut', async () => {

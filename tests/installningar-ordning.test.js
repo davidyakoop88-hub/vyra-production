@@ -29,7 +29,7 @@ test('state-backup.js lämnar filer i formatet "vyra-state" till VyraStateSync',
   assert.ok(i > 0);
   const kropp = js.slice(i, js.indexOf('\n', i));
   assert.match(kropp, /VyraStateSync\?\.isSnapshot\(data\)/, 'importFile känner inte igen det äldre formatet');
-  assert.ok(kropp.indexOf('isSnapshot') < kropp.indexOf('validate(data)'),
+  assert.ok(kropp.indexOf('isSnapshot') < kropp.indexOf('importData(data)'),
     'formatkollen måste komma före validate(), annars blir den gamla filen "Ogiltig VYRA-fil"');
 });
 

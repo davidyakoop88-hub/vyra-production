@@ -167,7 +167,8 @@
     input.value='';
     if(!fil)return;
     const r=new FileReader();
-    r.onload=()=>{try{fraga(tolka(String(r.result)))}catch(err){window.toast?.(err.message)}};
+    // En fil från Inställningar kan vara låst med lösenord (state-backup.js).
+    r.onload=async()=>{try{const text=await(window.VyraBackup?.oppnaText?.(String(r.result))??String(r.result));if(text!=null)fraga(tolka(text))}catch(err){window.toast?.(err.message)}};
     r.onerror=()=>window.toast?.('Filen kunde inte läsas');
     r.readAsText(fil);
   }
