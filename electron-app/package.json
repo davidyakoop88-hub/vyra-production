@@ -32,6 +32,7 @@
       "local-server.js",
       "tiktok-service.js",
       "tiktok-fields.js",
+      "matchpuls.js",
       "obs-service.js",
       "streamdeck-sync.js",
       "updater.js",

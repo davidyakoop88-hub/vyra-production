@@ -31,6 +31,7 @@ const { TikTokLiveConnection, WebcastEvent, ControlEvent } = require('tiktok-liv
 const { HttpsProxyAgent } = require('https-proxy-agent');
 const path = require('path');
 const N = require('./normalizer');
+const { skapaMatchpuls } = require('./matchpuls');
 const Inspelare = require('./inspelare');
 const { createProxyManager } = require('./proxy-manager');
 const { skapaLivscykel } = require('./livscykel');
@@ -544,6 +545,11 @@ if (require.main === module) {
     // gangerna. Se ligaFields i normalizer.js. #367
     connection.on(WebcastEvent.LINK_MIC_BATTLE, data => sendEvent('battle',
       { ...N.battleFields(data, mittAnkarId), ...N.ligaFields(data, mittAnkarId) }, data));
+    // MATCHPOANGEN UNDER MATCHEN — se matchpuls.js. Egen typ, hogst en gang i sekunden, bara till
+    // widgeten Matchpoang. Bada kallorna: starten ger 0-0 och tiden, armelistan ger de lopande talen.
+    const matchpuls = skapaMatchpuls({ skicka: (falt, data) => sendEvent('matchscore', falt, data) });
+    for (const kalla of ['LINK_MIC_BATTLE', 'LINK_MIC_ARMIES'])
+      connection.on(WebcastEvent[kalla], data => matchpuls.taEmot(data, mittAnkarId));
 
     // ---- multiplikatorfonstret (Boosting Glove) ------------------------------------------------
     // Klientsidan har redan hela vagen: media.js tander Glove Snipe pa `glove` i typen och laser
@@ -562,6 +568,7 @@ if (require.main === module) {
     // sandning — rivBoostTimers anropas darfor nar anslutningen tas ner.
     const boostTimers = new Set();
     function rivBoostTimers() {
+      matchpuls.stoppa();
       for (const t of boostTimers) clearTimeout(t);
       boostTimers.clear();
     }

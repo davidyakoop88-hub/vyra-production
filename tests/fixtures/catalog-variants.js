@@ -36,6 +36,8 @@ const CONTRACT = [
   { name: 'Gåvotimer · Klassisk röd', key: 'catalog:vyrapaket:timer:led' },
   { name: 'Gåvotimer · Bläddersiffror', key: 'catalog:vyrapaket:timer:flip' },
   { name: 'Gåvotimer · Bara siffror', key: 'catalog:vyrapaket:timer:ren' },
+  // Matchpoäng (battle-poang.js): din och motståndarens poäng under en battle.
+  { name: 'Matchpoäng', key: 'catalog:vyrapaket:matchpoang' },
   { name: 'Ordjakten', key: 'catalog:vyrapaket:ordjakten' },
   { name: 'Kulrace', key: 'catalog:vyrapaket:kulrace' },
   { name: 'Dragkamp', key: 'catalog:vyrapaket:dragkamp' },

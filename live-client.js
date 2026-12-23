@@ -421,6 +421,9 @@ function ingest(e,frameId){
   if(window.VyraStorAvatar)window.VyraStorAvatar.forbattra(e);
   // Streakens första frame: bara de visuella alerterna, aldrig räknarna. Se visaGavostreak ovan.
   if(e&&e.type==='streakstart'){visaGavostreak(e);return}
+  // MATCHENS POÄNG från appens egen anslutning (matchpuls.js). Kommer varje sekund och gäller bara widgeten
+  // Matchpoäng (battle-poang.js): aldrig vyra-live-event, aldrig MVP, Actions eller statistik.
+  if(e&&e.type==='matchscore'){dispatchEvent(new CustomEvent('vyra-matchpoang',{detail:e}));return}
   if(e&&e.type==='gift'&&e.streakId&&streakVisad(e.streakId))e.streakVisad=true;
   // TESTHANDELSER NAR ALDRIG SANDNINGENS RAKNARE (Davids regel 2026-10-21: inga exempelnamn i OBS).
   // Simulatorns `__simulerad`, `__test`-anrop och serverns testevent (`id: test-...`, POST
@@ -623,6 +626,8 @@ if(!localRuntime){
       ingest(payload, message.lastEventId);
     };
     stream.addEventListener('live', onLiveMessage);
+    // Matchens poäng från molnet: eget meddelandeslag (server/goal-sse.js), samma signal som ovan.
+    stream.addEventListener('matchpoang', m => { if (mine !== streamGeneration) return; try { dispatchEvent(new CustomEvent('vyra-matchpoang', { detail: JSON.parse(m.data) })) } catch (_) {} });
     // Ateranslutning efter ett tapp = mat om klockan (en sovande dator kan ha stallts om). Forsta
     // oppningen behover ingen egen skur: den vid sidladdningen pagar redan.
     stream.addEventListener('open', () => { if (mine !== streamGeneration || !tappad) return; tappad = false; klocka.nollstall(); klocka.skur(KLOCK_URL) });

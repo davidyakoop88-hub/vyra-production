@@ -20,7 +20,7 @@ const {CircuitBreaker}=require('./observability');
 // 'streakstart' tillkom 2026-10-26: en gåvostreaks FÖRSTA frame, skickad direkt så att alerten syns vid
 // första tappet. Ett rent visningsbesked — goal-ingest.js och index.js räknar det aldrig i mål, poäng,
 // nivåer eller statistik; slutframen kommer som 'gift' precis som förut. Bär en person.
-const ALLOWED=new Set(['gift','streakstart','like','follow','share','subscribe','chat','battle','viewer','member','glove','guardian','superfan','subscriberemote','fanlevelup','battle_mvp','envelope','streamdeck']);
+const ALLOWED=new Set(['gift','streakstart','like','follow','share','subscribe','chat','battle','viewer','member','glove','guardian','superfan','subscriberemote','fanlevelup','battle_mvp','envelope','matchscore','streamdeck']);
 // `member` STOD HAR fram till 2026-09-06 och doptes om till 'viewer'. Foljden: klientens
 // liveEventTriggers grenar pa gift/follow/member/join/share/likes/chat — och 'viewer' matchar
 // INGEN av dem, sa varken member- eller join-triggern kunde fyra pa molnvagen. Uppmatt i en skarp

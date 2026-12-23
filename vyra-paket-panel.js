@@ -87,6 +87,23 @@
     utseendeFalt: ['gtFarg', ...ENTREFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Matchpoäng (battle-poang.js) — bara siffror: ingen Bakgrund --------------------------------------
+  R.definiera({
+    typ: 'templateBattleScore',
+    kontroller: [
+      knapp(1, 'bpfTesta', '▶ Testa widget'), info(1, 'bpfTestaInfo'),
+      info(2, 'bpfInfo'),
+      { sektion: 2, typ: 'val', falt: 'bpfVisa', etikett: 'Visa', legacyId: '#bpfVisa' },
+      position,
+      { sektion: 5, typ: 'val', falt: 'bpfTidStil', etikett: 'Tidens utseende', legacyId: '#bpfTidStil' },
+      { sektion: 5, typ: 'farg', falt: 'bpfVi', etikett: 'Din färg', legacyId: '#bpfVi' },
+      { sektion: 5, typ: 'farg', falt: 'bpfDe', etikett: 'Motståndarens färg', legacyId: '#bpfDe' },
+      { sektion: 5, typ: 'farg', falt: 'bpfTid', etikett: 'Tidens färg', legacyId: '#bpfTid' },
+      entre, aterstall,
+    ],
+    utseendeFalt: ['bpfTidStil', 'bpfVi', 'bpfDe', 'bpfTid', ...ENTREFALT],
+  });
+
   // ---- Social-alert (social-alert.js) ---------------------------------------------------------------
   R.definiera({
     typ: 'templateSocialAlert',
