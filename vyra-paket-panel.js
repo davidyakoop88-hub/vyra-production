@@ -87,6 +87,52 @@
     utseendeFalt: ['gtFarg', ...ENTREFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Namnskylt (namnskylt.js) — egen in- och utgång: ingen Bakgrund och ingen Entré ----------------------
+  R.definiera({
+    typ: 'templateNameplate',
+    kontroller: [
+      knapp(1, 'nspTesta', '▶ Testa widget'), info(1, 'nspTestaInfo'),
+      info(2, 'nspInfo'),
+      { sektion: 2, typ: 'kryss', falt: 'nspSuperfan', etikett: 'Superfans', legacyId: '#nspSuperfan' },
+      { sektion: 2, typ: 'kryss', falt: 'nspPren', etikett: 'Prenumeranter', legacyId: '#nspPren' },
+      { sektion: 2, typ: 'kryss', falt: 'nspMod', etikett: 'Moderatorer', legacyId: '#nspMod' },
+      { sektion: 2, typ: 'kryss', falt: 'nspFan', etikett: 'Fan Club', legacyId: '#nspFan' },
+      { sektion: 2, typ: 'kryss', falt: 'nspAlla', etikett: 'Alla andra tittare', legacyId: '#nspAlla' },
+      info(2, 'nspPrenInfo'),
+      { sektion: 2, typ: 'tal', falt: 'nspSekunder', etikett: 'Skylten syns i sekunder', legacyId: '#nspSekunder' },
+      { sektion: 2, typ: 'val', falt: 'nspPaus', etikett: 'Samma person igen efter', legacyId: '#nspPaus' },
+      { sektion: 2, typ: 'text', falt: 'nspText', etikett: 'Text under namnet', legacyId: '#nspText' },
+      { sektion: 2, typ: 'text', falt: 'nspHalsning', etikett: 'Hälsning i stilen Välkommen', legacyId: '#nspHalsning' },
+      position,
+      { sektion: 5, typ: 'val', falt: 'nspStil', etikett: 'Stil', legacyId: '#nspStil' },
+      { sektion: 5, typ: 'farg', falt: 'nspFargSuperfan', etikett: 'Superfans färg', legacyId: '#nspFargSuperfan' },
+      { sektion: 5, typ: 'farg', falt: 'nspFargPren', etikett: 'Prenumeranters färg', legacyId: '#nspFargPren' },
+      { sektion: 5, typ: 'farg', falt: 'nspFargMod', etikett: 'Moderatorers färg', legacyId: '#nspFargMod' },
+      { sektion: 5, typ: 'farg', falt: 'nspFargFan', etikett: 'Fan Clubs färg', legacyId: '#nspFargFan' },
+      { sektion: 5, typ: 'farg', falt: 'nspFargAlla', etikett: 'Andra tittares färg', legacyId: '#nspFargAlla' },
+      { sektion: 6, typ: 'kryss', falt: 'nspEffekter', etikett: 'Gnistor och hjärtan', legacyId: '#nspEffekter' },
+      aterstall,
+    ],
+    utseendeFalt: ['nspStil', 'nspFargSuperfan', 'nspFargPren', 'nspFargMod', 'nspFargFan', 'nspFargAlla', 'nspEffekter'],
+  });
+
+  // ---- Matchpoäng (battle-poang.js) — bara siffror: ingen Bakgrund --------------------------------------
+  R.definiera({
+    typ: 'templateBattleScore',
+    kontroller: [
+      knapp(1, 'bpfTesta', '▶ Testa widget'), info(1, 'bpfTestaInfo'),
+      info(2, 'bpfInfo'),
+      { sektion: 2, typ: 'val', falt: 'bpfVisa', etikett: 'Visa', legacyId: '#bpfVisa' },
+      position,
+      { sektion: 5, typ: 'val', falt: 'bpfTidStil', etikett: 'Tidens utseende', legacyId: '#bpfTidStil' },
+      { sektion: 5, typ: 'farg', falt: 'bpfVi', etikett: 'Din färg', legacyId: '#bpfVi' },
+      { sektion: 5, typ: 'farg', falt: 'bpfDe', etikett: 'Motståndarens färg', legacyId: '#bpfDe' },
+      { sektion: 5, typ: 'farg', falt: 'bpfTid', etikett: 'Tidens färg', legacyId: '#bpfTid' },
+      entre, aterstall,
+    ],
+    utseendeFalt: ['bpfTidStil', 'bpfVi', 'bpfDe', 'bpfTid', ...ENTREFALT],
+  });
+
   // ---- Social-alert (social-alert.js) ---------------------------------------------------------------
   R.definiera({
     typ: 'templateSocialAlert',

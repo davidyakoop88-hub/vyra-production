@@ -107,6 +107,6 @@ test('kopplingarna finns: ingest anropar modulen, registren lyssnar, loader och 
   assert.match(media, /live-client\.js\?v=20261223-20/);
   assert.match(media, /live-leaderboard\.js\?v=20261223-1/);
   assert.match(media, /playground-widgets\.js\?v=20261204-15/);
-  assert.match(las('studio.html'), /media\.js\?v=20261223-20/);
+  assert.match(las('studio.html'), /media\.js\?v=20261223-21/);
   assert.ok(JSON.stringify(JSON.parse(las('.claude/domaner.json'))).includes('"vyra-stor-avatar.js"'));
 });

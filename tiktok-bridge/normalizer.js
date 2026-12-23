@@ -618,6 +618,8 @@ function battleProbe(data){
 // 'guardian_entrance'. Den bar en PERSON och hor darfor inte hemma i TIKTOK_ROOM_TYPES.
 // 'superfan' tillkom 2026-10-12 (#361 fynd 2): super fan-entrén, samma BARRAGE-ror. Ocksa en person.
 const TILL_MOLNET=new Set(['gift','streakstart','like','likes','follow','share','member','subscribe','viewer','battle','glove','guardian','superfan','subscriberemote','fanlevelup','battle_mvp','envelope',
+  // matchscore (2026-12-23): matchens poang en gang i sekunden, se matchpuls.js. Egen hink i molnet.
+  'matchscore',
   // chatcommand (rader som börjar med "!") sedan 2026-09-27: molnet räknar dem i en EGEN hink
   // (server/index.js TIKTOK_KOMMANDO_RATE_LIMIT), så de kan inte svälta gåvorna. Vanlig chatt sedan
   // 2026-10-22 på samma sätt (TIKTOK_CHATT_RATE_LIMIT) — utan den var TTS Chat tyst i webbversionen.

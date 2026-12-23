@@ -1191,5 +1191,40 @@
     "gtBasEpok": null,
     "gtBasMynt": 0,
     "gtAnkare": 0
+  },
+  "catalog:vyrapaket:matchpoang": {
+    "type": "templateBattleScore",
+    "x": 66,
+    "y": 60,
+    "width": 300,
+    "title": "Matchpoäng",
+    "bpfVisa": "bada",
+    "bpfTidStil": "mork",
+    "bpfVi": "",
+    "bpfDe": "",
+    "bpfTid": ""
+  },
+  "catalog:vyrapaket:namnskylt": {
+    "type": "templateNameplate",
+    "x": 51,
+    "y": 560,
+    "width": 330,
+    "title": "Namnskylt",
+    "nspStil": "sned",
+    "nspSuperfan": true,
+    "nspPren": true,
+    "nspMod": true,
+    "nspFan": true,
+    "nspAlla": false,
+    "nspFargSuperfan": "",
+    "nspFargPren": "",
+    "nspFargMod": "",
+    "nspFargFan": "",
+    "nspFargAlla": "",
+    "nspSekunder": 5,
+    "nspPaus": "30",
+    "nspText": "",
+    "nspHalsning": "",
+    "nspEffekter": true
   }
 }
