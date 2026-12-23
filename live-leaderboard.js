@@ -277,7 +277,7 @@
       t.lastLikeAt = Date.now();
       rord(true, t.present === false);
       t.present = true;
-      recordDaily(username, t.name, t.profileImage, count, 0);
+      if (!e.__massa) recordDaily(username, t.name, t.profileImage, count, 0);
     }
     if (type === 'gift' || type === 'gift_combo' || type === 'giftcombo') {
       // MEDVARDSGAVOR RAKNAS INTE. I ett flervardsrum gar en del gavor till en medvard, och de ar
@@ -294,7 +294,7 @@
       rord(t.present === false, true);
       t.present = true;
       updateTopGift(e, t);
-      recordDaily(username, t.name, t.profileImage, 0, diamonds);
+      if (!e.__massa) recordDaily(username, t.name, t.profileImage, 0, diamonds);
     }
   }
 

@@ -104,9 +104,9 @@ test('kopplingarna finns: ingest anropar modulen, registren lyssnar, loader och 
   const media = las('media.js');
   assert.match(media, /setAttribute\('src','vyra-stor-avatar\.js\?v=20261018-1'\)/);
   assert.match(media, /cloud-fields\.js\?v=20261011-1/);
-  assert.match(media, /live-client\.js\?v=20261222-1/);
-  assert.match(media, /live-leaderboard\.js\?v=20261202-1/);
+  assert.match(media, /live-client\.js\?v=20261223-1/);
+  assert.match(media, /live-leaderboard\.js\?v=20261223-1/);
   assert.match(media, /playground-widgets\.js\?v=20261204-15/);
-  assert.match(las('studio.html'), /media\.js\?v=20261223-11/);
+  assert.match(las('studio.html'), /media\.js\?v=20261223-13/);
   assert.ok(JSON.stringify(JSON.parse(las('.claude/domaner.json'))).includes('"vyra-stor-avatar.js"'));
 });

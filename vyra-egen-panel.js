@@ -83,6 +83,13 @@
     kontroller: [
       // 2 · Innehåll
       { sektion: 2, typ: 'media', medietyp, falt: 'mediaMeta', lagring: 'meta', etikett: medietyp === 'video' ? 'Video' : 'Bild' },
+      // Egen video tar upp till tio videor (custom-widgets.js cvFiler). Nästa rad visas först när den förra är vald.
+      ...(medietyp === 'video' ? Array.from({ length: 9 }, (_, i) => i + 2).map(n => ({
+        sektion: 2, typ: 'media', medietyp, falt: 'mediaMeta' + n, lagring: 'meta', etikett: 'Video ' + n,
+        om: w => !!w && !!(w['mediaMeta' + n] || w[n === 2 ? 'mediaMeta' : 'mediaMeta' + (n - 1)]),
+      })).concat({ sektion: 2, typ: 'val', falt: 'videoOrdning', etikett: 'Ordning', standard: 'tur',
+        alternativ: [['tur', 'I tur och ordning'], ['slump', 'Slumpad ordning']],
+        om: w => !!w && Array.from({ length: 9 }, (_, i) => w['mediaMeta' + (i + 2)]).filter(Boolean).length + (w.mediaMeta ? 1 : 0) > 2 }) : []),
       { sektion: 2, typ: 'val', falt: 'mediaFit', etikett: 'Anpassning', legacyId: '#cwFit' },
       // 3 · Storlek och placering
       { sektion: 3, typ: 'std-position' },

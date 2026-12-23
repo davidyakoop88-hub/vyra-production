@@ -335,6 +335,7 @@
 .ae-sim-rad button{border:1px solid #553060;background:#1b1021;color:#eee;padding:9px 12px;border-radius:7px;font-size:12px;cursor:pointer}
 .ae-sim-rad button:hover{border-color:#ff5dc8}
 .ae-sim-extra{margin-top:10px;padding-top:10px;border-top:1px solid #241528}
+.ae-sim-mangd strong{flex-basis:100%;font-size:12px;color:#eee}#aeSimMangdStatus{font-size:12px;color:#d9c7dd}
 .ae-sim-hint{display:block;margin-top:8px;font-size:10.5px;color:#8e7a95;line-height:1.5}
 .ae-scenes-intro{margin:0 0 12px;font-size:12px;color:#a58ea9;line-height:1.6;max-width:820px}
 /* Rummets katalog: rätt namn och värde, men inte sedd i en sändning — därför inte grön. */
