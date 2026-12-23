@@ -50,7 +50,8 @@
   // Boxgame-klockan visar streamerns egen rond, ingen handelse - den star i OBS fran forsta bildrutan.
   // Chattavataren star i vila i OBS fran forsta bildrutan och vantar pa chattens kommandon.
   // Ringkungen star med sina regler ("Sa spelar du") fran forsta bildrutan: reglerna ar inbjudan (David 2026-12-10).
-  const UNDANTAG = new Set(['templateCustomText', 'templateCustomImage', 'templateCustomVideo', 'templateBoxgameClock', 'templateGiftTimer', 'templateSocialAlert', 'templateChatAvatar', 'templateViewerShowcase', 'templateEnergyBar', 'templateWordHunt', 'templateQuiz', 'templateBoxingRing']);
+  // Matchpoangen doljer sig sjalv utanfor en match (battle-poang.js) och maste synas fran forsta poangen.
+  const UNDANTAG = new Set(['templateCustomText', 'templateCustomImage', 'templateCustomVideo', 'templateBoxgameClock', 'templateGiftTimer', 'templateBattleScore', 'templateSocialAlert', 'templateChatAvatar', 'templateViewerShowcase', 'templateEnergyBar', 'templateWordHunt', 'templateQuiz', 'templateBoxingRing']);
   const NYCKEL = 'vyra-aktiverade-widgetar';
   // Utan sandningsidentitet (lokalt lage, flaggan av) finns ingen live:start som nollstaller.
   // Da galler aktiveringen hogst en arbetsdag.

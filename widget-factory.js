@@ -428,6 +428,11 @@
       gtModell: v.modell, gtFarg: '', gtStartMin: 60, gtSekPerMynt: 1, gtMaxTim: 0,
       gtAktiv: false, gtKor: false, gtSlut: 0, gtKvarMs: 0, gtTillagtMs: 0, gtBasEpok: null, gtBasMynt: 0, gtAnkare: 0
     }),
+    // Matchpoäng (battle-poang.js): din poäng, tiden och motståndarens poäng på en rad. Syns i OBS bara under en match.
+    'matchpoang': () => ({
+      type: 'templateBattleScore', x: 66, y: 60, width: 300, title: 'Matchpoäng',
+      bpfVisa: 'bada', bpfTidStil: 'mork', bpfVi: '', bpfDe: '', bpfTid: ''
+    }),
     // Bertil paket (bertil-paket.js): gåvoscen över hela duken (432 × 768). Davids förval (2026-11-02):
     // Munk kastar ägg, Mishka Bear glass, Twinkling Star vattenmelon och Corgi allt på en gång. Id:n
     // uppmätta i inspelade sändningar (Mishka Bear och Twinkling Star finns i flera versioner); Munk
@@ -925,6 +930,7 @@
       if (parts[0] === 'dragkamp') return ['dragkamp', {}];
       if (parts[0] === 'fiska') return ['fiska', {}];
       if (parts[0] === 'ringkung') return ['ringkung', {}];
+      if (parts[0] === 'matchpoang') return ['matchpoang', {}];
       if (parts[0] === 'timer') {
         const namn = { led: 'Klassisk röd', flip: 'Bläddersiffror', ren: 'Bara siffror' };
         if (!namn[parts[1]]) throw new Error('Okänt utseende för Gåvotimern "' + parts[1] + '" — giltiga: led, flip, ren');

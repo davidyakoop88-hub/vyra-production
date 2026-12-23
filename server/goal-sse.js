@@ -208,6 +208,13 @@ data: ${JSON.stringify(ram)}
     return ram ? `event: showcase\ndata: ${JSON.stringify(ram)}\n\n` : null;
   }
 
+  // MATCHENS POANG (bryggan -> OBS, tiktok-bridge/matchpuls.js). Samma regler: eget meddelandeslag, ingen
+  // `id:`-rad, och en vitlista av falt. Nasta tal ersatter det forra, sa det finns inget att spela upp igen.
+  if (item.matchpoang && typeof item.matchpoang === 'object') {
+    const ram = matchpoangRam(item.matchpoang);
+    return ram ? `event: matchpoang\ndata: ${JSON.stringify(ram)}\n\n` : null;
+  }
+
   if (item.event && typeof item.event === 'object' && item.streamId) {
     return `id: ${item.streamId}\nevent: live\ndata: ${JSON.stringify(item.event)}\n\n`;
   }
@@ -299,6 +306,24 @@ async function publishShowcase(eventBus, workspaceId, d) {
   return true;
 }
 
+// Matchens poang: matchens id, tva heltal och sekunder kvar. Allt annat faller bort.
+function matchpoangRam(d) {
+  if (!d || typeof d !== 'object') return null;
+  const battleId = typeof d.battleId === 'string' && /^[A-Za-z0-9_-]{1,160}$/.test(d.battleId) ? d.battleId : null;
+  const tal = v => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) && n >= 0 && n <= 1e12 ? Math.floor(n) : null; };
+  const scoreUs = tal(d.scoreUs), scoreThem = tal(d.scoreThem), kvar = Math.round(Number(d.remainingSec));
+  if (!battleId || scoreUs == null || scoreThem == null) return null;
+  return { battleId, scoreUs, scoreThem, ...(kvar > 0 && kvar <= 3600 ? { remainingSec: kvar } : {}) };
+}
+// Pub/sub, aldrig xAdd - samma regel som konfig och testspel.
+async function publishMatchpoang(eventBus, workspaceId, d) {
+  const ram = matchpoangRam(d);
+  if (!ram) return false;
+  const client = await eventBus.connect();
+  await client.publish(eventBus.channel(workspaceId), JSON.stringify({ matchpoang: ram }));
+  return true;
+}
+
 // Publishes on the workspace channel — the same one raw events use, so one subscription per
 // connection carries both. Refuses an invalid frame instead of putting it on the channel: every
 // subscriber would have to drop it anyway, and it would be indistinguishable from a real one in a
@@ -312,4 +337,5 @@ async function publish(eventBus, workspaceId, update) {
 }
 
 module.exports = { FIELDS, buildFrame, visibleTo, isGoalMessage, frameEnvelope, sseChunk, publish,
-  publishKonfig, publishTestspel, testspelRam, publishSpotify, spotifyRam, publishShowcase, showcaseRam };
+  publishKonfig, publishTestspel, testspelRam, publishSpotify, spotifyRam, publishShowcase, showcaseRam,
+  publishMatchpoang, matchpoangRam };
