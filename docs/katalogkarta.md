@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `093c9f49`
+Commit: `961e8177`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **207** |
-| Sektioner | 37 |
-| Med katalognyckel | 207 / 207 |
-| Med shadow DOM-miniatyr | 169 / 207  ⚠️ |
-| Ritar sin design | 207 / 207 |
+| Kort totalt | **208** |
+| Sektioner | 38 |
+| Med katalognyckel | 208 / 208 |
+| Med shadow DOM-miniatyr | 170 / 208  ⚠️ |
+| Ritar sin design | 208 / 208 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -63,6 +63,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | GIVARPALLEN · VARJE RAM SEPARAT | 13 | 13/13 | 0/13 ⚠️ | 13/13 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | BOXGAME | 1 | 1/1 | 1/1 | 1/1 | 2026-10-25 | [#706](https://github.com/davidyakoop88-hub/vyra-production/pull/706) |
 | GÅVOTIMER | 3 | 3/3 | 3/3 | 3/3 | 2026-12-23 | — |
+| MATCHPOÄNG | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
 | HJÄRTAN & MOLN | 9 | 9/9 | 9/9 | 9/9 | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
 | BERTIL PAKET | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
 | CHATTAVATAR | 4 | 4/4 | 4/4 | 4/4 | 2026-12-23 | — |
@@ -367,6 +368,12 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Gåvotimer · Klassisk röd | `catalog:vyrapaket:timer:led` | ✓ | ✓ | 2026-12-23 | — |
 | Gåvotimer · Bläddersiffror | `catalog:vyrapaket:timer:flip` | ✓ | ✓ | 2026-12-23 | — |
 | Gåvotimer · Bara siffror | `catalog:vyrapaket:timer:ren` | ✓ | ✓ | 2026-12-23 | — |
+
+### MATCHPOÄNG
+
+| Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
+|---|---|---|---|---|---|
+| Matchpoäng | `catalog:vyrapaket:matchpoang` | ✓ | ✓ | 2026-12-23 | — |
 
 ### HJÄRTAN & MOLN
 
