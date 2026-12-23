@@ -120,3 +120,12 @@ test('synligt fönster, bakgrundsflik på hemsidan och overlay får inget extra 
   await vanta(1600);
   for (const lat of alla) assert.deepEqual(lat(), []);
 });
+
+test('ett osynligt visningsnamn ersätts av användarnamnet, alla andra namn rörs inte', () => {
+  const k = klient(), namn = [];
+  k.w.addEventListener('vyra-live-event', e => namn.push(e.detail.name));
+  const in_ = name => k.w.VyraLive.ingest({ type: 'member', id: 'm' + Math.random(), name, username: 'anna_1', at: Date.now() });
+  const osynliga = ['\ufff4\ufff4 \ufff4', '\u3164', '\u200b\u200d', '\u2800'], synliga = ['.', '🔥', 'زينب', '꧁𓊈𒆜zεuš♛𒆜𓊉꧂', '🤙🏼Pachi', '1'];
+  [...osynliga, ...synliga].forEach(in_);
+  assert.deepEqual(namn, [...osynliga.map(() => 'anna_1'), ...synliga]);
+});

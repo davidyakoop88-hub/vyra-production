@@ -431,6 +431,13 @@ function forstaGangen(e){
   if(logiskaSedda.size>LOGISK_MAX)logiskaSedda.delete(logiskaSedda.keys().next().value);
   return true;
 }
+// NAMN SOM INTE SYNS (David live 2026-12-24: "Välkommen !"). TikTok tillåter visningsnamn som bara är
+// osynliga eller oritbara tecken (kvällens var U+FFF4). Då visas användarnamnet, som alltid är läsbart.
+const OSYNLIGT=/[\s\p{C}\p{Default_Ignorable_Code_Point}\u2800\uFFFD]/gu;
+function synligtNamn(e){
+  if(!e||!e.name||!e.username)return;
+  if(!String(e.name).replace(OSYNLIGT,''))e.name=String(e.username);
+}
 function ingest(e,frameId){
   // SANDNINGSBESKED AR INTE LIVEEVENT. `live:start`/`live:end` kommer pa samma kanal som gavor och
   // likes (publishInternal lagger dem i samma strom), men de ar KONTROLLbesked: de ska aldrig
@@ -443,6 +450,7 @@ function ingest(e,frameId){
   if(!gateFor().accept(frameId||e?.id))return;
   if(!forstaGangen(e))return;
   noteraHandelse(e);
+  synligtNamn(e);
   normalizeCloudFields(e);
   normalizeUserFlags(e);
   // Skarpa profilbilder: byter 72 px-avataren mot profilsidans 1080 px när den är känd, annars
