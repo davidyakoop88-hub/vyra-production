@@ -139,8 +139,10 @@ function liveEventTriggers(e){let t=String(e.type||e.event||'').toLowerCase().re
   if(first){activeUsers.add(String(username).toLowerCase());out.push(['firstActivity',payload])}
   if(t==='gift'||t==='giftcombo'){const giftPayload={...payload,value:payload.gift};out.push(['gift',giftPayload],['giftCoins',giftPayload]);if(payload.count>1||t==='giftcombo')out.push(['giftCombo',giftPayload])}
   else if(t==='follow')out.push(['follow',{...payload,isFollower:true}]);
-  else if(t==='member'||t==='subscribe'||t==='subscription')out.push(['member',{...payload,isSubscriber:true}]);
-  else if(t==='join'||t==='roomuser')out.push(['join',payload]);
+  // TikToks 'member' ar att nagon GAR IN i rummet, inte en prenumeration. Den fyrade triggern
+  // "Prenumererar" vid varje intrade medan "Gar med i liven" aldrig fyrade.
+  else if(t==='subscribe'||t==='subscription')out.push(['member',{...payload,isSubscriber:true}]);
+  else if(t==='member'||t==='join'||t==='roomuser')out.push(['join',payload]);
   // SUPER FAN-ENTRÉN (#361 fynd 2). Bryggan skickar typen 'superfan' ur TikToks BARRAGE, med nivån i
   // fanClubLevel — den landar i payload.teamLevel ovan, sa teamnivåfiltret i Actions fungerar direkt.
   else if(t==='superfan')out.push(['superfan',payload]);
@@ -282,7 +284,8 @@ function recordSeenUser(e){
 function normalizeUserFlags(e){
   const t=String(e.type||e.event||'').toLowerCase().replace(/[\s_-]/g,'');
   e.isFollower=!!e.isFollower||t==='follow';
-  e.isSubscriber=!!(e.isSubscriber||e.isMember)||t==='member'||t==='subscribe'||t==='subscription';
+  // 'member' star inte med: det ar ett intrade i rummet, och varje tittare hade blivit prenumerant.
+  e.isSubscriber=!!(e.isSubscriber||e.isMember)||t==='subscribe'||t==='subscription';
   e.isModerator=!!e.isModerator;
   const topGifter=window.VyraLeaderboard?.getTop('diamonds',1)[0];
   e.isTopGifter=!!e.isTopGifter||(!!e.username&&!!topGifter&&String(topGifter.username||'').toLowerCase()===String(e.username).toLowerCase());

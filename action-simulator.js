@@ -14,7 +14,7 @@
   const KNAPPAR = [
     ['Simulera Follow', { type: 'follow', username: 'TestFollower', name: 'TestFollower' }],
     ['Simulera Share', { type: 'share', username: 'TestSharer', name: 'TestSharer' }],
-    ['Simulera Subscribe', { type: 'member', username: 'TestSubscriber', name: 'TestSubscriber' }],
+    ['Simulera Subscribe', { type: 'subscribe', username: 'TestSubscriber', name: 'TestSubscriber' }],
     ['Simulera 15 Likes', { type: 'likes', username: 'TestLiker', name: 'TestLiker', count: 15 }]
   ];
 

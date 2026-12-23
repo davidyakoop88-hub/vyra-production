@@ -118,9 +118,9 @@
     if (t === 'like' || t === 'likes') return 'like';
     if (t === 'follow') return 'follow';
     if (t === 'share') return 'share';
-    if (t === 'member' || t === 'subscribe' || t === 'subscription') return 'member';
+    if (t === 'subscribe' || t === 'subscription') return 'member';
     if (t === 'chat' || t === 'comment' || t === 'chatcommand' || t === 'command') return 'chat';
-    if (t === 'join' || t === 'roomuser') return 'join';
+    if (t === 'member' || t === 'join' || t === 'roomuser') return 'join'; // TikToks 'member' = gar in i rummet
     if (t === 'guardian') return 'guardian';
     if (t === 'superfan') return 'superfan';
     if (t === 'fanlevelup') return 'fanlevel';
