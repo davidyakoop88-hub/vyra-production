@@ -153,10 +153,24 @@ function hemNytt() {
   </section>`;
 }
 
+// Det KOPPLADE kontot först. state.tiktok är namnet som en gång skrevs för hand och ligger kvar i
+// layouten: den som verifierat ett nytt konto såg det gamla här (David 2026-12-22).
+const hemTiktok = konto => String(konto || state.tiktok || '').replace(/^@/, '');
+function hemTiktokChip() {
+  const { tiktokLive, konto } = hemLive(), namn = hemTiktok(konto), pa = namn || tiktokLive;
+  const text = namn ? '@' + namn : tiktokLive ? 'sänder' : '';
+  return `<span class="${pa ? 'pa' : 'av'}" data-hem-tiktok><i></i><b>TikTok</b>${text ? `<em>${hemEsc(text)}</em>` : ''}${pa ? '' : '<button type="button" data-hem-anslut>Anslut</button>'}</span>`;
+}
+// Bara kortet byts: en omritad vy hade laddat om telefonen och Nytt.
+addEventListener('vyra-live-tillstand', () => {
+  const kort = document.querySelector('#view [data-hem-tiktok]');
+  if (kort) kort.outerHTML = hemTiktokChip();
+});
+
 window.VyraPremiumHome = home = function () {
-  const { live, tiktokLive, konto, desktopIgang } = hemLive();
+  const { live, konto, desktopIgang } = hemLive();
   const desk = hemDesktop();
-  const tiktok = state.tiktok ? String(state.tiktok) : (konto ? String(konto) : '');
+  const tiktok = hemTiktok(konto);
   const widgetAntal = Array.isArray(state.widgets) ? state.widgets.length : 0;
   const synliga = Array.isArray(state.widgets) ? state.widgets.filter(w => !w.hidden).length : 0;
   const { halsning, namn } = hemHalsning();
@@ -212,7 +226,7 @@ window.VyraPremiumHome = home = function () {
       <p class="hem-ingress">${text}</p>
       <div class="hem-cta">${cta}</div>
       <div class="live-status hem-koppl">
-        ${chip(tiktok || tiktokLive ? 'pa' : 'av', 'TikTok', tiktok ? '@' + tiktok.replace(/^@/, '') : (tiktokLive ? 'sänder' : ''), tiktok || tiktokLive ? '' : '<button type="button" data-hem-anslut>Anslut</button>')}
+        ${hemTiktokChip()}
         ${chip(desk || desktopIgang ? 'pa' : 'av', 'VYRA Desktop', desktopText, desk || desktopIgang ? '' : '<button type="button" data-ladda-desktop>Ladda ner</button>')}
         ${chip(widgetAntal ? 'pa' : 'av', 'Overlay', overlayText, widgetAntal ? '' : '<button type="button" data-hem-ga="view:overlay">Välj</button>')}
         ${chip(online ? 'pa' : 'av', 'OBS', online ? `${online} ${online === 1 ? 'scen öppen' : 'scener öppna'}` : 'ingen scen öppen')}

@@ -463,6 +463,19 @@ function ingest(e,frameId){
   if(typeof routeLiveBattleEvent==='function'){try{routeLiveBattleEvent(e)}catch(err){console.error('[VYRA live] widgetkedjan kastade, Actions kors anda',err)}}
   if(window.VyraActionEvent)liveEventTriggers(e).forEach(([trigger,payload])=>window.VyraActionEvent.handleEvent(trigger,payload));
 }
+// TIKTOK-KONTOT I MOLNET, SAMMA FÖR WEBBEN OCH APPEN (2026-12-22). Appens VyraLive saknade anslutNu,
+// så knappen svarade "VyraLive.anslutNu is not a function". Och appens /api/status bär ingen
+// verifiering, så väntan på TikTok slutade alltid med "Ingen verifiering kom in", även när den lyckats.
+const kontoId=()=>window.VyraAuth?.lastDetail?.()?.workspaces?.[0]?.id||null;
+const anslutNu=async()=>{const id=kontoId();
+  if(!id)throw Error('Logga in för att ansluta');
+  return await window.VyraAuth.api(`/api/workspaces/${id}/tiktok-connection/anslut-nu`,{method:'POST',body:'{}'})};
+// `verifierad` är tidsstämpeln, inte ja/nej: byter ett redan verifierat konto handtag är det bara den
+// som skiljer den nya verifieringen från den gamla.
+const konto=async()=>{const id=kontoId();
+  if(!id)throw Error('Logga in på ditt VYRA-konto för att verifiera TikTok');
+  const c=(await window.VyraAuth.api(`/api/workspaces/${id}/tiktok-connection`,{method:'GET'})).connection;
+  return{username:c&&c.active?c.tiktok_username:'',verifierad:c&&c.active&&c.verifierad_at||''}};
 // Webblaget (ingen VYRA Desktop): anslutningen registreras i molnet istallet for att oppnas harifran.
 // PUT lagger raden i tiktok_connections; tiktok-bridge/connection-manager.js ser den och startar en
 // bridge-process pa servern som skickar events till /api/events/tiktok/:workspaceId. Sjalva event-
@@ -543,9 +556,7 @@ if(!localRuntime){
     // ANSLUT NU. Servern svarar 202 och skriver en tidsstampel; bryggmanagern ser den pa sin
     // nasta tick. Det ar alltsa inte ett omedelbart svar om att anslutningen lyckats — bara att
     // begaran tagits emot. Klienten far inte pasta mer an sa.
-    anslutNu:async()=>{const id=workspaceId();
-      if(!id)throw Error('Logga in för att ansluta');
-      return await window.VyraAuth.api(`/api/workspaces/${id}/tiktok-connection/anslut-nu`,{method:'POST',body:'{}'})},
+    anslutNu,konto,
     disconnect:async()=>shape((await cloud('DELETE')).connection),
     // TESTEVENT I WEBBLÄGET (F03). Molnet har POST /api/test/event/:workspaceId: samma
     // eventBus/SSE-väg som riktiga händelser, men ingen skrivning till Postgres, så mål rörs inte.
@@ -646,7 +657,7 @@ if(!localRuntime){
 
   dispatchEvent(new CustomEvent('vyra-cloud-live-ready'));return}
 const API='/api';let last=Number(sessionStorage.getItem('vyra-last-live-event')||0),online=false;async function json(url,options){const t0=Date.now();let r=await fetch(API+url,{cache:'no-store',headers:{'Content-Type':'application/json'},...options});klocka.matt(t0,Date.now(),r&&r.headers&&typeof r.headers.get==='function'?r.headers.get('date'):null);let d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'Serverfel '+r.status);return d}async function status(){try{let d=await json('/status');liveLage.status=d;liveLage.online=true;if(!online){online=true;klocka.nollstall();emit('vyra-server-status',d)}meddelaLiveTillstand();return d}catch(e){liveLage.online=false;if(online){online=false;emit('vyra-server-offline',{error:e.message})}meddelaLiveTillstand();throw e}}
-let pollTimer=null,pollGeneration=0,pollStopped=false;async function poll(){const mine=pollGeneration;try{let d=await json('/events?after='+last);if(mine!==pollGeneration)return;for(let e of d.events||[]){last=Math.max(last,Number(e.id)||0);sessionStorage.setItem('vyra-last-live-event',last);ingest(e)}}catch{}finally{if(mine===pollGeneration&&!pollStopped)pollTimer=setTimeout(poll,650)}}function stopPolling(){pollGeneration+=1;pollStopped=true;if(pollTimer)clearTimeout(pollTimer);pollTimer=null}function startPolling(){if(!pollStopped&&pollTimer)return;pollStopped=false;pollGeneration+=1;poll()}window.VyraLive={status,tillstand:liveTillstand,byggTillstand:byggLiveTillstand,connect:username=>json('/connect',{method:'POST',body:JSON.stringify({username})}),disconnect:()=>json('/disconnect',{method:'POST',body:'{}'}),send:event=>json('/events',{method:'POST',body:JSON.stringify(event)}),on(fn){listeners.add(fn);return()=>listeners.delete(fn)},mapEvent:liveEventTriggers,ingest,serverNu:klocka.serverNu,alder:klocka.alder,klocka:klocka.info,stop:stopPolling,start:startPolling,isStopped:()=>pollStopped,
+let pollTimer=null,pollGeneration=0,pollStopped=false;async function poll(){const mine=pollGeneration;try{let d=await json('/events?after='+last);if(mine!==pollGeneration)return;for(let e of d.events||[]){last=Math.max(last,Number(e.id)||0);sessionStorage.setItem('vyra-last-live-event',last);ingest(e)}}catch{}finally{if(mine===pollGeneration&&!pollStopped)pollTimer=setTimeout(poll,650)}}function stopPolling(){pollGeneration+=1;pollStopped=true;if(pollTimer)clearTimeout(pollTimer);pollTimer=null}function startPolling(){if(!pollStopped&&pollTimer)return;pollStopped=false;pollGeneration+=1;poll()}window.VyraLive={status,tillstand:liveTillstand,byggTillstand:byggLiveTillstand,connect:username=>json('/connect',{method:'POST',body:JSON.stringify({username})}),disconnect:()=>json('/disconnect',{method:'POST',body:'{}'}),send:event=>json('/events',{method:'POST',body:JSON.stringify(event)}),on(fn){listeners.add(fn);return()=>listeners.delete(fn)},mapEvent:liveEventTriggers,ingest,serverNu:klocka.serverNu,alder:klocka.alder,klocka:klocka.info,stop:stopPolling,start:startPolling,isStopped:()=>pollStopped,anslutNu,konto,
 // Aven i skrivbordslaget gar verifieringen via MOLNET: det ar molnets tiktok_connections som bar
 // handtagslaset, och den lokala servern har varken sessionen eller tabellen. Saknas inloggningen
 // sags det rakt ut i stallet for att knappen tyst inte gor nagot.
