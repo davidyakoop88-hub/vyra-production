@@ -430,7 +430,7 @@
     }),
     // Namnskylt (namnskylt.js): en skylt när någon kommer in. Vanliga tittare är av från början.
     'namnskylt': () => ({
-      type: 'templateNameplate', x: 51, y: 560, width: 330, title: 'Namnskylt',
+      type: 'templateNameplate', x: 51, y: 330, width: 330, title: 'Namnskylt',
       nspStil: 'sned', nspSuperfan: true, nspPren: true, nspMod: true, nspFan: true, nspAlla: false,
       nspFargSuperfan: '', nspFargPren: '', nspFargMod: '', nspFargFan: '', nspFargAlla: '',
       nspSekunder: 5, nspPaus: '30', nspText: '', nspHalsning: '', nspEffekter: true
