@@ -95,6 +95,6 @@ test('i datorformat gar det inte att valja, och rutan sager varfor', { skip, tim
     assert.equal(await page.locator('[data-upplagg]:disabled').count(), 3);
     assert.match(await page.textContent('.upplagg-intro'), /Mobil 9:16/);
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('.upplagg-ruta').count(), 0);
+    await page.waitForSelector('.upplagg-ruta', { state: 'detached', timeout: 5000 });
   } finally { await context.close() }
 });

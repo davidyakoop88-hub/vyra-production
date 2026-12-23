@@ -1,6 +1,6 @@
 /* Färdigt upplägg (vyra-upplagg.js). Bara studion. */
 html:not(.overlay-output) .elements > .upplagg-knapp{
-  flex:none;margin:0 0 8px;padding:9px 11px;font:inherit;font-size:12px;font-weight:600;text-align:left;cursor:pointer;
+  display:flex;align-items:center;flex:none;margin:0 0 8px;padding:9px 11px;font:inherit;font-size:12px;font-weight:600;text-align:left;cursor:pointer;
   color:var(--text-primary);background:transparent;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);
 }
 html:not(.overlay-output) .elements > .upplagg-knapp:hover{background:rgba(255,255,255,.06)}
@@ -26,6 +26,13 @@ html:not(.overlay-output) :is(.upplagg-knapp,.upplagg-stil,.upplagg-stang):focus
 .upplagg-stil b{font-size:14px;font-weight:650}
 .upplagg-stil span{font-size:12px;line-height:1.45;color:var(--text-secondary)}
 @media (max-width:560px){
-  .upplagg-stilar{grid-template-columns:1fr}
-  .upplagg-stil img{width:120px}
+  .upplagg-ruta{padding:16px}
+  .upplagg-stilar{grid-template-columns:1fr;gap:8px}
+  .upplagg-stil{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 14px}
+  .upplagg-stil img{grid-row:1 / 3;margin:0}
+  .upplagg-stil b{align-self:end;padding-top:12px}
 }
+/* Telefonens lagerpanel är låg: knappen står på raden med antalet widgetar i stället för att ta en egen rad
+   från listan (då gick den understa raden inte att dra till). */
+html.vy-mobil:not(.overlay-output) .elements:has(> .upplagg-knapp){position:relative}
+html.vy-mobil:not(.overlay-output) .elements > .upplagg-knapp{position:absolute;top:0;right:10px;z-index:1;width:auto;margin:0;padding:0 12px}
