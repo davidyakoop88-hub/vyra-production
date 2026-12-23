@@ -29,22 +29,28 @@ function boot() {
 
 const triggrarFor = (mapEvent, e) => mapEvent(e).map(([namn]) => namn);
 
-test('en medlem som gar in ger triggern member', () => {
-  const mapEvent = boot();
-  const t = triggrarFor(mapEvent, { type: 'member', username: 'lisa' });
-  assert.ok(t.includes('member'),
-    'member-triggern fyrar inte — Actions med "Ny medlem" ar doda. Fick: ' + t.join(', '));
+// TikToks `member` ar att nagon GAR IN i rummet. Den tolkades som en prenumeration fram till
+// 2026-12-23: "Prenumererar" fyrade vid varje intrade och "Gar med i liven" aldrig.
+test('en tittare som gar in ger triggern join, inte prenumerationen', () => {
+  const t = triggrarFor(boot(), { type: 'member', username: 'lisa' });
+  assert.ok(t.includes('join'), '"Gar med i liven" fyrar inte vid ett intrade. Fick: ' + t.join(', '));
+  assert.ok(!t.includes('member'), '"Prenumererar" fyrar nar en vanlig tittare gar in');
 });
 
-test('typen member far INTE dopas om pa vagen — da matchar ingen gren', () => {
-  // Regressionsvakten mot aliaset. `viewer` ar rumsuppdateringen (ett ANTAL), `member` ar en
-  // PERSON. Slas de ihop finns ingen gren som fangar personen.
+test('en riktig prenumeration ger fortfarande triggern member', () => {
   const mapEvent = boot();
-  const somViewer = triggrarFor(mapEvent, { type: 'viewer', username: 'lisa', count: 12 });
-  assert.ok(!somViewer.includes('member'),
-    'typen viewer ger member-triggern — da skulle varje rumsuppdatering rakna som ett intrade');
-  const somMember = triggrarFor(mapEvent, { type: 'member', username: 'lisa' });
-  assert.ok(somMember.includes('member'), 'member ger inte member-triggern');
+  for (const type of ['subscribe', 'subscription']) {
+    const par = mapEvent({ type, username: 'lisa' });
+    const m = par.find(([namn]) => namn === 'member');
+    assert.ok(m, type + ' ger inte prenumerationstriggern');
+    assert.equal(m[1].isSubscriber, true);
+    assert.ok(!par.some(([namn]) => namn === 'join'), type + ' raknas som ett intrade');
+  }
+});
+
+test('viewer (ett antal) ar varken ett intrade eller en prenumeration', () => {
+  const t = triggrarFor(boot(), { type: 'viewer', username: 'lisa', count: 12 });
+  assert.ok(!t.includes('member') && !t.includes('join'), 'varje rumsuppdatering raknas som en person');
 });
 
 test('likes-triggern bar bryggans points som totallikecount', () => {
@@ -262,4 +268,36 @@ test('superfan är valbar i Action & Event och har ett namn i listan', () => {
   assert.ok(namn.includes('superfan'), `superfan saknas bland triggrarna: ${namn.join(', ')}`);
   const ae = fs2.readFileSync(path2.join(__dirname, '..', 'action-event.js'), 'utf8');
   assert.match(ae, /superfan:'Super Fan går med'/, 'triggern saknar namn i Event-listan');
+});
+
+// ---- intradet genom hela klienten: flaggorna som Points och TTS laser ------------------------------
+test('ett intrade gor ingen till prenumerant for Points och TTS, en prenumeration gor det', () => {
+  const browser = createBrowser({ hostname: 'vyralive.app' });
+  browser.load('session-state.js');
+  browser.sandbox.VyraAuth = { lastDetail: () => ({ workspaces: [{ id: 'ws-A' }] }) };
+  browser.load('cloud-fields.js');
+  browser.load('live-client.js');
+  const kod = fs2.readFileSync(path2.join(__dirname, '..', 'live-client.js'), 'utf8');
+  const i = kod.indexOf('function normalizeUserFlags(e){'), slut = kod.indexOf('\n}', i);
+  const flagga = new Function('window', kod.slice(i, slut + 2) + ';return normalizeUserFlags')({});
+  assert.equal(flagga({ type: 'member', username: 'lisa' }).isSubscriber, false, 'varje tittare som gar in blir prenumerant');
+  assert.equal(flagga({ type: 'member', username: 'lisa', isSubscriber: true }).isSubscriber, true, 'en kand prenumerant tappas');
+  assert.equal(flagga({ type: 'subscribe', username: 'lisa' }).isSubscriber, true);
+});
+
+test('live-kontroll och simulatorn skiljer pa intrade och prenumeration', () => {
+  const las = f => fs2.readFileSync(path2.join(__dirname, '..', f), 'utf8');
+  const lc = las('live-control.js'), i = lc.indexOf('function mapTrigger(e){'), slut = lc.indexOf('\n', i);
+  const karta = new Function(lc.slice(i, slut) + ';return mapTrigger')();
+  assert.equal(karta({ type: 'member', username: 'a' }).trigger, 'join');
+  assert.equal(karta({ type: 'subscribe', username: 'a' }).trigger, 'member');
+  assert.match(las('action-simulator.js'), /\['Simulera Subscribe', \{ type: 'subscribe'/);
+});
+
+test('en Prenumererar-widget vacks inte av att en vanlig tittare gar in', () => {
+  const oa = fs2.readFileSync(path2.join(__dirname, '..', 'overlay-aktivering.js'), 'utf8');
+  const i = oa.indexOf('function slag(e) {'), slut = oa.indexOf('\n  }', i);
+  const slag = new Function(oa.slice(i, slut + 4) + ';return slag')();
+  assert.equal(slag({ type: 'member' }), 'join');
+  assert.equal(slag({ type: 'subscribe' }), 'member');
 });
