@@ -1,0 +1,56 @@
+/* GÅVOTIMER (gavotimer.js): nedräkning som gåvor förlänger. Tre utseenden ur Davids val 2026-12-23
+   (H:/timer-forslag/digitala.png): led = sjusegmentsdisplay, flip = bläddersiffror, ren = bara siffror.
+   Måtten är ritade i 560 px bredd; --gt-z skalar allt med widgetens bredd. --gt-farg är siffrornas färg. */
+.widget.vyra-gavotimer{position:absolute;box-sizing:border-box;overflow:visible;isolation:isolate}
+.widget.vyra-gavotimer{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-width:0!important}
+.vyra-gavotimer .gt-vard{zoom:var(--gt-z,1);width:560px;color:#fff;font-family:Bahnschrift,"Archivo","Segoe UI",sans-serif;line-height:1}
+
+/* Gåvoraden har alltid sin plats, så att siffrorna står still när en gåva kommer. */
+.vyra-gavotimer .gt-gava{height:56px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:28px;font-weight:600;white-space:nowrap;opacity:0;text-shadow:0 2px 6px #000a,0 0 2px #000a}
+.vyra-gavotimer .gt-gava.gt-syns{opacity:1}
+.vyra-gavotimer .gt-gava img{height:50px;width:50px;object-fit:contain;flex:none}
+.vyra-gavotimer .gt-gava .gt-plus{font-size:28px;font-weight:700;color:#fff;flex:none}
+.vyra-gavotimer .gt-gava .gt-namn{font-size:28px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;line-height:1.3;min-width:0}
+
+/* 1 · Klassisk röd */
+.vyra-gavotimer .gt-led{position:relative;box-sizing:border-box;width:560px;padding:24px 30px;border-radius:20px;background:linear-gradient(#1b1c22,#07080b);border:2px solid #3b3e49;box-shadow:0 14px 30px #0008,inset 0 2px 0 #ffffff24,inset 0 0 40px #000}
+.vyra-gavotimer .gt-led::after{content:"";position:absolute;inset:3px 3px 54% 3px;border-radius:17px 17px 60px 60px;background:linear-gradient(#ffffff1c,#fff0);pointer-events:none}
+.vyra-gavotimer .gt-led svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--gt-farg) 65%,transparent))}
+.vyra-gavotimer .gt-led polygon{fill:color-mix(in srgb,var(--gt-farg) 13%,#0b0b0e)}
+.vyra-gavotimer .gt-led polygon.gt-tand,.vyra-gavotimer .gt-led rect{fill:var(--gt-farg)}
+
+/* 2 · Bläddersiffror */
+.vyra-gavotimer .gt-flip{display:flex;justify-content:space-between;width:560px}
+.vyra-gavotimer .gt-par{display:flex;gap:6px}
+.vyra-gavotimer .gt-kort{position:relative;width:84px;height:128px;border-radius:12px;box-shadow:0 10px 20px #0007;perspective:420px}
+.vyra-gavotimer .gt-halva{position:absolute;left:0;right:0;height:64px;overflow:hidden;text-align:center;font-style:normal;font-size:104px;font-weight:700;color:var(--gt-farg);backface-visibility:hidden}
+.vyra-gavotimer .gt-halva.gt-upp{top:0;line-height:130px;border-radius:12px 12px 0 0;background:linear-gradient(#383a44,#2c2e36);box-shadow:inset 0 1px 0 #ffffff38;transform-origin:50% 100%}
+.vyra-gavotimer .gt-halva.gt-ner{bottom:0;line-height:2px;border-radius:0 0 12px 12px;background:linear-gradient(#24262d,#1f2127);transform-origin:50% 0}
+.vyra-gavotimer .gt-kort::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:#0b0c10;z-index:3}
+.vyra-gavotimer .gt-blad{z-index:2}
+.vyra-gavotimer .gt-blad.gt-upp{transform:rotateX(-90deg)}
+.vyra-gavotimer .gt-etikett{font-size:17px;letter-spacing:.12em;text-align:center;margin-top:12px;color:#e8e3ef;font-weight:600;text-shadow:0 1px 4px #000}
+
+/* 3 · Bara siffror */
+.vyra-gavotimer .gt-ren{text-align:center;font-size:146px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--gt-farg);text-shadow:0 4px 18px #000b,0 1px 3px #000;white-space:nowrap}
+.vyra-gavotimer .gt-rad{height:8px;border-radius:8px;background:#0007;margin:16px 10px 0;overflow:hidden}
+.vyra-gavotimer .gt-rad div{height:100%;border-radius:8px;background:var(--gt-farg);transform-origin:0 50%}
+
+@keyframes gt-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gt-fall{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes gt-res{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+@keyframes gt-noll{50%{opacity:.35}}
+@media(prefers-reduced-motion:no-preference){
+  .vyra-gavotimer .gt-gava{transition:opacity .35s ease}
+  .vyra-gavotimer .gt-gava.gt-syns{animation:gt-in .35s ease-out}
+  .vyra-gavotimer .gt-blad.gt-upp{animation:gt-fall .22s ease-in both}
+  .vyra-gavotimer .gt-blad.gt-ner{animation:gt-res .22s .22s ease-out both}
+  .vyra-gavotimer .gt-rad div{transition:transform .4s linear}
+  .vyra-gavotimer.gt-slut .gt-led svg,.vyra-gavotimer.gt-slut .gt-flip,.vyra-gavotimer.gt-slut .gt-ren{animation:gt-noll 1.6s ease-in-out 5}
+}
+
+/* Panelen i studion */
+.gt-panel .gt-paneltid{font-family:Bahnschrift,"Archivo","Segoe UI",sans-serif;font-size:34px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;margin:2px 0 10px}
+.gt-panel .gt-knappar{display:flex;gap:8px;margin-bottom:10px}
+.gt-panel .gt-knappar button{flex:1;min-width:0}
+.gt-panel .gt-primar{font-weight:700}

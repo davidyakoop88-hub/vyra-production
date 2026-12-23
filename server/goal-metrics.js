@@ -27,7 +27,7 @@ function goalKind(value) {
   return canonical;
 }
 
-// Only these two widget types are goals. Everything else returns null, which is what stops an
+// Only these widget types have a counter. Everything else returns null, which is what stops an
 // arbitrary widget id from ever creating a runtime row.
 function metricForWidget(widget) {
   const type = widget && widget.type;
@@ -35,6 +35,8 @@ function metricForWidget(widget) {
   // inte TikTok-likes. Metriken matas aldrig av contributionsFor() — se heart-me-goal.js.
   if (type === 'templateHeartGoal') return 'unique_gift_senders';
   if (type === 'templateSocialGoal') return goalKind(widget.goalKind);
+  // Gåvotimern (gavotimer.js) räknar tid ur diamanterna: varje gåva exakt en gång, även medan OBS laddas om.
+  if (type === 'templateGiftTimer') return 'diamonds';
   return null;
 }
 

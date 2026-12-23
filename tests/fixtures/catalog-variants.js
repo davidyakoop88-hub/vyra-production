@@ -32,6 +32,10 @@ const CONTRACT = [
   { name: 'Energimätare · Vital', key: 'catalog:vyrapaket:energi:vital' },
   { name: 'Energimätare · Arcade', key: 'catalog:vyrapaket:energi:arcade' },
   { name: 'Energimätare · Minimal', key: 'catalog:vyrapaket:energi:minimal' },
+  // Gåvotimer (gavotimer.js): en nyckel per utseende.
+  { name: 'Gåvotimer · Klassisk röd', key: 'catalog:vyrapaket:timer:led' },
+  { name: 'Gåvotimer · Bläddersiffror', key: 'catalog:vyrapaket:timer:flip' },
+  { name: 'Gåvotimer · Bara siffror', key: 'catalog:vyrapaket:timer:ren' },
   { name: 'Ordjakten', key: 'catalog:vyrapaket:ordjakten' },
   { name: 'Kulrace', key: 'catalog:vyrapaket:kulrace' },
   { name: 'Dragkamp', key: 'catalog:vyrapaket:dragkamp' },
