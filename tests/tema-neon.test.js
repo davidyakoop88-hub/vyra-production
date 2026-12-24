@@ -1,10 +1,11 @@
 'use strict';
-// TEMAT GREKISK NEON (vyra-tema-neon.js, vyra-tema-fontan.js, vyra-tema-neon-panel.js, 2026-12-24).
+// TEMANA GREKISK NEON OCH KUNGLIGT BLÅ (vyra-tema-neon.js, vyra-tema-fontan.js, vyra-tema-neon-panel.js, 2026-12-24).
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { createDom, closeAll } = require('./helpers/dom-harness.js');
 const ROT = path.join(__dirname, '..'), las = f => fs.readFileSync(path.join(ROT, f), 'utf8');
 const VyraWidgets = require('../widget-factory.js');
+const TEMAN = { grekisk: 'Tema · Grekisk neon', kung: 'Tema · Kungligt blå' };
 const DELAR = ['topplista', 'toppgava', 'streak', 'mvp', 'fyrverkeri', 'fontan'];
 test.afterEach(async () => { await new Promise(setImmediate); closeAll(); });
 
@@ -18,13 +19,16 @@ function boot(widgets) {
 }
 
 test('alla sex delar har vyraTema, egen nyckel och samma bilder på disk', () => {
-  for (const d of DELAR) {
-    const w = VyraWidgets.create('catalog:tema:grekisk:' + d);
-    assert.equal(w.vyraTema, 'grekisk'); assert.equal(w.createdFrom, 'catalog:tema:grekisk:' + d);
+  for (const t of Object.keys(TEMAN)) for (const d of DELAR) {
+    const w = VyraWidgets.create(`catalog:tema:${t}:${d}`);
+    assert.equal(w.vyraTema, t); assert.equal(w.createdFrom, `catalog:tema:${t}:${d}`);
+    if (w.title.includes('·')) assert.ok(w.title.endsWith(TEMAN[t].split('· ')[1]), w.title);
   }
   assert.throws(() => VyraWidgets.create('catalog:tema:grekisk:annat')); assert.throws(() => VyraWidgets.create('catalog:tema:rosa:mvp'));
-  for (const f of ['vyra-tema-neon.css', 'vyra-tema-fontan.js'])
-    for (const m of las(f).matchAll(/assets\/tema\/grekisk\/[\w-]+\.webp/g)) assert.ok(fs.existsSync(path.join(ROT, m[0])), m[0]);
+  // Fontänen och fyrverkeriet sätter ihop namnen själva.
+  for (const n of ['hjarta-1', 'hjarta-2', 'fjaril-1', 'fjaril-2', 'sten', 'ring-1', 'ring-2']) assert.ok(fs.existsSync(path.join(ROT, 'assets/tema/kung', n + '.webp')), n);
+  for (const f of ['vyra-tema-neon.css'])
+    for (const m of las(f).matchAll(/assets\/tema\/(?:grekisk|kung)\/[\w-]+\.webp/g)) assert.ok(fs.existsSync(path.join(ROT, m[0])), m[0]);
 });
 
 test('talen är korta och avrundas nedåt, och läses ur alla format listorna skriver', () => {
@@ -34,11 +38,11 @@ test('talen är korta och avrundas nedåt, och läses ur alla format listorna sk
   assert.deepEqual(['🔥leo', 'محمد', '  ', '_7x'].map(bokstav), ['L', 'م', '', '7']);
 });
 
-test('temat ritar sin egen rot med livekrokarna, och en widget utan tema går orörd genom kedjan', () => {
-  const h = boot([]), W = k => Object.assign(VyraWidgets.create('catalog:tema:grekisk:' + k), { id: 'a' });
+for (const TEMA of Object.keys(TEMAN)) test(TEMA + ': temat ritar sin egen rot med livekrokarna, och en widget utan tema går orörd genom kedjan', () => {
+  const h = boot([]), W = k => Object.assign(VyraWidgets.create(`catalog:tema:${TEMA}:${k}`), { id: 'a' });
   const dom = html => { const d = h.document.createElement('div'); d.innerHTML = html; return d; };
   const lista = dom(h.html(W('topplista')));
-  assert.equal(lista.querySelectorAll('.widget').length, 1);
+  assert.equal(lista.querySelectorAll('.widget').length, 1); assert.equal(lista.querySelector('.widget').dataset.tema, TEMA);
   assert.equal(lista.querySelectorAll('.vyra-toplike .toplike-row strong').length, 3);
   for (const s of ['.vyra-flip', '.vyra-gift-face img', '.vyra-profile-face img', '.topgift-copy strong', '.topgift-copy em'])
     assert.ok(dom(h.html(W('toppgava'))).querySelector('.vyra-topgift ' + s), s);
@@ -60,8 +64,8 @@ test('panelen för MVP öppnas utan fel, och temat visar visningsnamnet', () => 
 const sov = ms => new Promise(r => setTimeout(r, ms));
 function duk(h) { h.run(`document.querySelector('#view').innerHTML='<div class="editor-shell"><div class="canvas">'+state.widgets.map(wh).join('')+'</div></div>';`); }
 
-test('en tittare utan bild ärver aldrig förra personens ansikte, varken i listorna eller i temat', async () => {
-  const tema = ['topplista', 'toppgava', 'streak', 'mvp'].map((d, i) => Object.assign(VyraWidgets.create('catalog:tema:grekisk:' + d), { id: 't' + i, rankingCycle: false }));
+for (const TEMA of Object.keys(TEMAN)) test(TEMA + ': en tittare utan bild ärver aldrig förra personens ansikte, varken i listorna eller i temat', async () => {
+  const tema = ['topplista', 'toppgava', 'streak', 'mvp'].map((d, i) => Object.assign(VyraWidgets.create(`catalog:tema:${TEMA}:${d}`), { id: 't' + i, rankingCycle: false }));
   const vanlig = Object.assign(VyraWidgets.create('catalog:toplike:prism-vertical'), { id: 'vanlig' });
   const h = boot([...tema, vanlig]);
   // jsdom saknar fetch: utan den stannar live-leaderboard.js innan den börjar lyssna.
@@ -108,12 +112,12 @@ test('ett namn med html i blir text', () => {
   assert.equal(d.querySelector('#x'), null); assert.equal(d.querySelector('[onerror]'), null);
 });
 
-test('fyrverkeriet: temats sida, temats tider, och originalets orörda', () => {
-  const app = las('assets/tema/grekisk/fyrverkeri.js');
+for (const TEMA of Object.keys(TEMAN)) test(TEMA + ' fyrverkeriet: temats sida, temats tider, och originalets orörda', () => {
+  const app = las(`assets/tema/${TEMA}/fyrverkeri.js`);
   assert.match(app, /SAMLA_TILL=2\.2;/); assert.match(app, /const NAMN_KVAR=2\.6,NAMN_UT=\.5;/);
   for (const f of [/fetch\(/, /XMLHttpRequest/, /new Audio/, /AudioContext/, /parent\./, /localStorage/, /innerHTML/]) assert.doesNotMatch(app, f);
-  assert.match(las('assets/tema/grekisk/fyrverkeri.html'), /ljud\.js"><\/script>\s*<script src="fyrverkeri\.js/);
-  for (const [w, sida] of [[VyraWidgets.create('catalog:tema:grekisk:fyrverkeri'), 'assets/tema/grekisk/fyrverkeri.html'], [VyraWidgets.create('catalog:giftfireworks:raketer'), 'assets/gift-fireworks-raketer/widget.html']]) {
+  assert.match(las(`assets/tema/${TEMA}/fyrverkeri.html`), /ljud\.js"><\/script>\s*<script src="fyrverkeri\.js/);
+  for (const [w, sida] of [[VyraWidgets.create(`catalog:tema:${TEMA}:fyrverkeri`), `assets/tema/${TEMA}/fyrverkeri.html`], [VyraWidgets.create('catalog:giftfireworks:raketer'), 'assets/gift-fireworks-raketer/widget.html']]) {
     const h = boot([w]);
     h.run(`document.querySelector('#view').innerHTML='<div class="editor-shell"><div class="canvas">'+state.widgets.map(wh).join('')+'</div></div>';`);
     h.window.triggerGiftFireworks({ id: 'g', combo: 1, username: 'Nova', __test: true });
@@ -124,8 +128,8 @@ test('fyrverkeriet: temats sida, temats tider, och originalets orörda', () => {
   }
 });
 
-test('fontänen: färska likes ger hjärtan, historik och andra händelser ger inga', () => {
-  const w = Object.assign(VyraWidgets.create('catalog:tema:grekisk:fontan'), { id: 'f' }), h = boot([w]), F = h.window.VyraTemaFontan;
+for (const TEMA of Object.keys(TEMAN)) test(TEMA + ' fontänen: färska likes ger hjärtan, historik och andra händelser ger inga', () => {
+  const w = Object.assign(VyraWidgets.create(`catalog:tema:${TEMA}:fontan`), { id: 'f' }), h = boot([w]), F = h.window.VyraTemaFontan;
   const sand = d => h.window.dispatchEvent(new h.window.CustomEvent('vyra-live-event', { detail: d }));
   sand({ type: 'gift', count: 5 }); sand({ type: 'like', count: 5, at: Date.now() - 60000 });
   assert.equal(F.antal('f'), 0);
@@ -146,10 +150,18 @@ test('varje del har exakt en panelpost, och de vanliga widgetarna behåller sin'
   assert.ok(filer.includes('vyra-tema-neon-panel.js') && html.indexOf('vyra-tema-neon-panel.js') < html.indexOf('vyra-panelordning.js'));
   filer.forEach(f => h.load(f));
   const R = h.window.VyraPanelregister;
-  for (const d of DELAR) {
-    const w = VyraWidgets.create('catalog:tema:grekisk:' + d), p = R.hitta(w);
-    assert.ok(p, d); assert.equal(p.marke(w), 'Tema · Grekisk neon'); assert.equal(p.katalognyckel(w), w.createdFrom);
+  for (const t of Object.keys(TEMAN)) for (const d of DELAR) {
+    const w = VyraWidgets.create(`catalog:tema:${t}:${d}`), p = R.hitta(w);
+    assert.ok(p, d); assert.equal(p.marke(w), TEMAN[t]); assert.equal(p.katalognyckel(w), w.createdFrom);
   }
   for (const k of ['catalog:topgift:premium:neon', 'catalog:topstreak', 'catalog:likefountain', 'catalog:giftfireworks:raketer', 'catalog:battlemvp:celebration:gold-ribbon'])
-    assert.notEqual(R.hitta(VyraWidgets.create(k)).marke(VyraWidgets.create(k)), 'Tema · Grekisk neon', k);
+    assert.doesNotMatch(R.hitta(VyraWidgets.create(k)).marke(VyraWidgets.create(k)), /^Tema · /, k);
+});
+
+test('Kungligt blå: kronan sitter bara på 1:an och MVP, fjärilsringen på resten', () => {
+  const css = las('vyra-tema-neon.css');
+  assert.match(css, /\.tn-mvp\[data-tema=kung\],\.vyra-tema-neon\[data-tema=kung\] \.tn-rad:first-child\{--ram:url\(assets\/tema\/kung\/ring-1\.webp\)/);
+  assert.match(css, /\[data-tema=kung\] \.tn-rad\{--ram:url\(assets\/tema\/kung\/ring-2\.webp\)/);
+  // Profilbilden i fyrverkeriet har ingen ram.
+  assert.doesNotMatch(las('assets/tema/kung/fyrverkeri.js'), /ring-/);
 });

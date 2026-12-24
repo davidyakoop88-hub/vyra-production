@@ -168,6 +168,12 @@ const CONTRACT = [
   { name: 'Grekisk neon · mvp', key: 'catalog:tema:grekisk:mvp' },
   { name: 'Grekisk neon · fyrverkeri', key: 'catalog:tema:grekisk:fyrverkeri' },
   { name: 'Grekisk neon · fontan', key: 'catalog:tema:grekisk:fontan' },
+  { name: 'Kungligt blå · topplista', key: 'catalog:tema:kung:topplista' },
+  { name: 'Kungligt blå · toppgava', key: 'catalog:tema:kung:toppgava' },
+  { name: 'Kungligt blå · streak', key: 'catalog:tema:kung:streak' },
+  { name: 'Kungligt blå · mvp', key: 'catalog:tema:kung:mvp' },
+  { name: 'Kungligt blå · fyrverkeri', key: 'catalog:tema:kung:fyrverkeri' },
+  { name: 'Kungligt blå · fontan', key: 'catalog:tema:kung:fontan' },
 ];
 
 module.exports = { CONTRACT };

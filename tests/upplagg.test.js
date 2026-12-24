@@ -7,11 +7,11 @@ const U = require('../vyra-upplagg.js');
 const typer = l => l.map(w => w.type);
 
 test('stilarna lagger in sina sorter och har en bild', () => {
-  assert.deepEqual(U.STILAR.map(s => s.id), ['grekisk', 'neon', 'guld', 'fokus']);
+  assert.deepEqual(U.STILAR.map(s => s.id), ['grekisk', 'kung', 'neon', 'guld', 'fokus']);
   for (const s of U.STILAR) {
     const p = U.planera([], s.id);
     assert.deepEqual(typer(p.widgets), Object.keys(U.SORTER).filter(k => s.delar[k]).map(k => U.SORTER[k]));
-    assert.equal(p.widgets.length, s.id === 'grekisk' ? 6 : 4);
+    assert.equal(p.widgets.length, s.id === 'grekisk' || s.id === 'kung' ? 6 : 4);
     assert.equal(p.hade.length, 0);
     assert.equal(new Set(p.widgets.map(w => w.id)).size, p.widgets.length);
     assert.ok(p.widgets[0].rankingCycle && p.widgets[0].cycleLikes && p.widgets[0].cycleCoins, 'topplistan vaxlar');
@@ -56,7 +56,7 @@ test('temat byts ut helt mot en annan stil, aven nar MVP:n har visat en vinnare'
 });
 
 test('en genomkord sandning gor inte Top Gift och Top Streak till kundens egna', () => {
-  for (const [fran, till] of [['neon', 'grekisk'], ['grekisk', 'neon']]) {
+  for (const [fran, till] of [['neon', 'grekisk'], ['grekisk', 'neon'], ['grekisk', 'kung'], ['kung', 'grekisk']]) {
     const w = U.planera([], fran).widgets.map(x => {
       const y = Object.assign({}, x);
       if (y.type === 'templateTopGift') Object.assign(y, { dataName: 'Nova', dataValue: 500, profileImage: 'x.jpg', giftImage: 'g.png', giftName: 'Rose' });

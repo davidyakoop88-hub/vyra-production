@@ -1,4 +1,4 @@
-/* Temat Grekisk neon (vyra-tema-neon.js). --s är en enhet i widgetens egna mått, --u en 42-del av topplistans bredd.
+/* Temana Grekisk neon och Kungligt blå (vyra-tema-neon.js). --s är en enhet i widgetens egna mått, --u en 42-del av topplistans bredd.
    Roten slår familjeklassernas !important (studio.css .vyra-topgift, .vyra-streak, .battle-mvp). */
 .widget.vyra-tema-neon{display:block!important;min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;padding:0!important;margin:0!important;
   background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;overflow:visible!important;transform:none!important;filter:none!important;animation:none!important;
@@ -110,4 +110,35 @@ html.overlay-output .vyra-tema-neon.tn-fontan .tn-still{display:none}
 .widget.tn-fyrverkeri{pointer-events:none!important}
 .widget.tn-fyrverkeri>.resize-handle{pointer-events:auto}
 
+/* KUNGLIGT BLÅ. Kronramen (ring-1) till 1:an och MVP, fjärilsringen (ring-2) till de andra. Kronramens öppning är 40 % av
+   bilden och fjärilsringens 50 %, därav måtten på .tn-l. .tn-lo är ett ljus som sveper över guldet. */
+@property --tn-v{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes tn-varv{to{--tn-v:360deg}}@keyframes tn-glans{0%,35%{background-position:130% 0}80%,100%{background-position:-30% 0}}
+.vyra-tema-neon[data-tema=kung],.vyra-tema-neon[data-tema=kung] .tn-rad{--ram:url(assets/tema/kung/ring-2.webp);--matt:-52%;--djup:#050d2e;--talfarg:#fff;--neon:#d99a1e}
+.vyra-tema-neon.tn-mvp[data-tema=kung],.vyra-tema-neon[data-tema=kung] .tn-rad:first-child{--ram:url(assets/tema/kung/ring-1.webp);--matt:-77%}
+.widget.vyra-tema-neon[data-tema=kung] :is(.tn-txt,.tn-tal){-webkit-text-stroke-color:#050d2e}
+.widget.vyra-tema-neon[data-tema=kung] :is(.tn-bo,.tn-krans){display:none}
+.widget.vyra-tema-neon[data-tema=kung] .tn-l{inset:var(--matt)}
+.widget.vyra-tema-neon[data-tema=kung] .tn-m{background-image:var(--ram);animation:none;filter:drop-shadow(0 0 calc(1*var(--s)) #2a1400c0)}
+.widget.vyra-tema-neon[data-tema=kung] .tn-lo{-webkit-mask-image:var(--ram);mask-image:var(--ram);mix-blend-mode:screen;background:conic-gradient(from var(--tn-v,0deg),#fff0 0 70%,#fff0c090 86%,#fff0 100%);animation:tn-varv 5s linear infinite}
+.widget.vyra-tema-neon[data-tema=kung] .tn-lo b{display:none}
+.widget.vyra-tema-neon[data-tema=kung]:is(.tn-mvp,.tn-lista) :is(.tn-hel,.tn-rad:first-child) .tn-lo{background:linear-gradient(115deg,#fff0 42%,#ffe9b058 50%,#fff0 58%) 160% 0/300% 100% no-repeat;animation:tn-glans 4.5s ease-in-out infinite}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad{height:calc(18.6*var(--u))}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:first-child{margin-top:calc(6*var(--u))}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:nth-child(2){margin-top:calc(1.6*var(--u))}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-portratt{scale:1}
+.widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-ring{--d:10.85;inset:19%}
+.widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-l{inset:-50.8%}.widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:first-child .tn-l{inset:-74.5%}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-bricka{left:calc(3.4*var(--u));top:calc(12.2*var(--u));width:calc(5.6*var(--u));height:calc(5.6*var(--u));box-sizing:border-box;font-size:calc(3.7*var(--u));background:radial-gradient(circle at 40% 30%,#1c46d8,#04104a 70%);border:calc(.42*var(--u)) solid #e2ab3a;border-radius:50%}
+/* Kronan säger redan att det är 1:an. Alla andra platser har fjärilsringen och sin siffra. */
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:first-child .tn-bricka{display:none}
+.vyra-tema-neon.tn-lista[data-tema=kung]:not([data-ikon=mynt],[data-ikon=stjarna]) .tn-ikon{background-image:url(assets/tema/kung/ikon-hjarta.webp)}
+.vyra-tema-neon.tn-gava[data-tema=kung] .tn-ring{--d:68}.vyra-tema-neon.tn-gava[data-tema=kung] .tn-plak{margin-top:calc(5*var(--s))}
+.vyra-tema-neon.tn-combo[data-tema=kung] .tn-ring{--d:54}.vyra-tema-neon.tn-combo[data-tema=kung] .tn-rad2{margin-top:calc(-4*var(--s))}
+.widget.vyra-tema-neon.tn-combo[data-tema=kung] .tn-x{color:#eaf7ff}
+.vyra-tema-neon.tn-mvp[data-tema=kung] .tn-ring{--d:64}.vyra-tema-neon.tn-mvp[data-tema=kung] .tn-plak{margin-top:calc(21*var(--s))}
+.widget.vyra-tema-neon.tn-mvp[data-tema=kung] .tn-namn2{max-width:calc(184*var(--s))}
+.vyra-tema-neon.tn-mvp.mvp-active[data-tema=kung] .tn-ring{animation:tn-kron .8s cubic-bezier(.2,1.3,.35,1) both}@keyframes tn-kron{from{opacity:0;transform:translateY(-30%) scale(.4)}}
+
+@media(prefers-reduced-motion:reduce){.widget.vyra-tema-neon[data-tema=kung] .tn-lo{display:none}}
 @media(prefers-reduced-motion:reduce){.widget.vyra-tema-neon .tn-syn *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}

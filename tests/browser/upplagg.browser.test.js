@@ -92,18 +92,18 @@ test('i datorformat gar det inte att valja, och rutan sager varfor', { skip, tim
   try {
     await page.evaluate(() => { document.querySelector('.canvas').dataset.layoutFormat = 'desktop' });
     await page.click('.upplagg-knapp');
-    assert.equal(await page.locator('[data-upplagg]:disabled').count(), 4);
+    assert.equal(await page.locator('[data-upplagg]:disabled').count(), 5);
     assert.match(await page.textContent('.upplagg-intro'), /Mobil 9:16/);
     await page.keyboard.press('Escape');
     await page.waitForSelector('.upplagg-ruta', { state: 'detached', timeout: 5000 });
   } finally { await context.close() }
 });
 
-test('Grekisk neon: sex widgetar som gar att klicka pa under fyrverkeriet, och ett byte tar bort alla', { skip, timeout: 120000 }, async () => {
+for (const TEMA of ['grekisk', 'kung']) test(TEMA + ': sex widgetar som gar att klicka pa under fyrverkeriet, och ett byte tar bort alla', { skip, timeout: 120000 }, async () => {
   const { context, page } = await studion([]);
   try {
-    await valj(page, 'grekisk');
-    assert.deepEqual((await sorter(page)).map(r => r[1]), Array(6).fill('grekisk'));
+    await valj(page, TEMA);
+    assert.deepEqual((await sorter(page)).map(r => r[1]), Array(6).fill(TEMA));
     // Fyrverkeriet tacker hela duken overst: ett klick ska traffa widgeten under, inte fyrverkeriet.
     for (const [krok, typ] of [['.vyra-toplike', 'templateTopLike'], ['.vyra-topgift', 'templateTopGift'], ['.vyra-streak', 'templateTopStreak']]) {
       const p = await page.evaluate(k => { const r = document.querySelector('.canvas ' + k).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 3] }, krok);
