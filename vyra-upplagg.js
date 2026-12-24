@@ -1,4 +1,4 @@
-// FÄRDIGT UPPLÄGG (2026-12-23): hela sändningen med ett klick, i fyra stilar. Platserna är Davids: topplistan
+// FÄRDIGT UPPLÄGG (2026-12-23): hela sändningen med ett klick, i fem stilar. Platserna är Davids: topplistan
 // (Top Like som växlar med Top Coins) till vänster, Top Gift till höger, Top Streak under och ett stående
 // likemål nere till höger — samma rutor som guiden i vyra-tiktok-lager.js.
 //
@@ -14,11 +14,12 @@
   var MAL = 'catalog:socialgoal:likes:heart-tower:portrait', MAL_PLATS = { x: 941, y: 1462, widgetScale: 0.331, textScale: 2 };
   var SORTER = { topplista: 'templateTopLike', toppgava: 'templateTopGift', streak: 'templateTopStreak', likemal: 'templateSocialGoal',
     mvp: 'templateBattleMvp', fyrverkeri: 'templateGiftFireworks', fontan: 'templateLikeFountain' };
-  // Temat Grekisk neon (vyra-tema-neon.js): sex widgetar med samma utseende. Platserna står i widget-factory.js TEMA_DELAR.
-  var GREKISK = {};
-  ['topplista', 'toppgava', 'streak', 'mvp', 'fyrverkeri', 'fontan'].forEach(function (d) { GREKISK[d] = ['catalog:tema:grekisk:' + d, {}]; });
+  // Temana Grekisk neon och Kungligt blå (vyra-tema-neon.js): sex widgetar med samma utseende. Platserna står i widget-factory.js TEMA_DELAR.
+  var GREKISK = {}, KUNG = {};
+  ['topplista', 'toppgava', 'streak', 'mvp', 'fyrverkeri', 'fontan'].forEach(function (d) { GREKISK[d] = ['catalog:tema:grekisk:' + d, {}]; KUNG[d] = ['catalog:tema:kung:' + d, {}]; });
   var STILAR = [
     { id: 'grekisk', namn: 'Grekisk neon', om: 'Sex widgetar med samma utseende: även MVP, gåvofyrverkeri och hjärtfontän.', delar: GREKISK },
+    { id: 'kung', namn: 'Kungligt blå', om: 'Sex widgetar i safirblått och guld, med krona till 1:an och fjärilar runt de andra.', delar: KUNG },
     { id: 'neon', namn: 'Neon', om: 'Blå neonringar och en stor Top Gift med krona.', delar: {
       topplista: ['catalog:toplike:ljusring:vanster', Object.assign({ x: 144, y: 270, widgetScale: 0.381 }, VAXLA)],
       toppgava: ['catalog:topgift:premium:neon', { x: 408, y: 162, widgetScale: 0.667 }],

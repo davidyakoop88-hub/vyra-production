@@ -1,13 +1,14 @@
 (function () {
   'use strict';
-  // TEMAT GREKISK NEON — panelposterna och testadaptern (ritningen: vyra-tema-neon.js, fontänen: vyra-tema-fontan.js).
+  // TEMANA GREKISK NEON OCH KUNGLIGT BLÅ — panelposterna och testadaptern (ritningen: vyra-tema-neon.js, fontänen: vyra-tema-fontan.js).
   // Laddas TIDIGT, före vyra-panelordning.js, som läser registret. De vanliga posterna svarar null för en widget
   // med vyraTema, så de här gäller ensamma. Färger och typsnitt saknas med flit: temat är gjort för att hänga ihop.
   const R = window.VyraPanelregister;
   if (!R || typeof R.definiera !== 'function') return;
 
-  const NYCKEL = 'tema:grekisk', KATALOG = 'catalog:tema:grekisk:';
-  const modell = w => (w && w.vyraTema === 'grekisk' ? NYCKEL : null);
+  const TEMAN = { grekisk: 'Tema · Grekisk neon', kung: 'Tema · Kungligt blå' };
+  const tema = w => (w && Object.hasOwn(TEMAN, w.vyraTema || '') ? w.vyraTema : null);
+  const modell = w => (tema(w) ? 'tema:' + tema(w) : null);
   const cykel = w => !!(w && w.rankingCycle);
   const live = etikett => ({ sektion: 2, kalla: 'live', typ: 'text', etikett });
   const position = { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] };
@@ -15,7 +16,7 @@
 
   function post(typ, del, rubrik, test, kontroller, mer) {
     R.definiera(Object.assign({
-      typ, modell, galler: [NYCKEL], rubrik: () => rubrik, marke: () => 'Tema · Grekisk neon', katalognyckel: () => KATALOG + del, test,
+      typ, modell, galler: Object.keys(TEMAN).map(t => 'tema:' + t), rubrik: () => rubrik, marke: w => TEMAN[tema(w)] || '', katalognyckel: w => 'catalog:tema:' + tema(w) + ':' + del, test,
       utanText: true, arv: [], kontroller: [...kontroller, position, aterstall], utseendeFalt: ['opacity']
     }, mer));
   }

@@ -53,9 +53,9 @@ function fwNovemberTider(w,combo){const n=Math.max(1,combo),sista=(n-1)*FW_NOV.s
 const fwRaketer=w=>w?.fwTheme==='raketer';
 const fwInbaddad=w=>fwNovember(w)||fwRaketer(w);
 const FW_RAK={start:.8,avstand:.5,flyg:.95,topp:.24,samla:1.65,kvar:1.25,ut:.4,framme:.6};
-/* Temat Grekisk neon (vyra-tema-neon.js) har en egen sida med lugnare slut: assets/tema/grekisk/fyrverkeri.js,
+/* Temana (vyra-tema-neon.js) har varsin sida med lugnare slut: assets/tema/<tema>/fyrverkeri.js,
    där SAMLA_TILL, NAMN_KVAR och NAMN_UT ska vara samma tal som här (tests/tema-neon.test.js). */
-const FW_RAK_TEMA={grekisk:{...FW_RAK,samla:2.2,kvar:2.6,ut:.5}};
+const FW_RAK_TEMA={grekisk:{...FW_RAK,samla:2.2,kvar:2.6,ut:.5}};FW_RAK_TEMA.kung=FW_RAK_TEMA.grekisk;
 const fwTemaOf=w=>w&&Object.hasOwn(FW_RAK_TEMA,w.vyraTema||'')?w.vyraTema:'';
 const fwRakFor=w=>FW_RAK_TEMA[fwTemaOf(w)]||FW_RAK;
 function fwRaketerTider(w,combo){const R=fwRakFor(w),n=Math.max(1,combo),namn=R.start+(n-1)*R.avstand+R.flyg+R.topp+R.samla;

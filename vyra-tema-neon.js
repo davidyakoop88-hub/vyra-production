@@ -1,9 +1,9 @@
 (function () {
   'use strict';
-  // TEMAT GREKISK NEON (2026-12-24): ETT tema där topplistan, Top Gift, Top Streak, Matchens MVP, gåvofyrverkeriet
-  // och hjärtfontänen har samma ringar, färger och text. Kunden väljer temat i "Färdigt upplägg" (vyra-upplagg.js).
+  // TEMANA GREKISK NEON OCH KUNGLIGT BLÅ (2026-12-24): i ETT tema har topplistan, Top Gift, Top Streak, Matchens MVP, gåvofyrverkeriet
+  // och hjärtfontänen samma stil, färger och text. Kunden väljer temat i "Färdigt upplägg" (vyra-upplagg.js).
   //
-  // EN VANLIG WIDGET MED FÄLTET vyraTema:'grekisk'. Typ, livefält och paneler är de vanliga; bara ritningen är temats.
+  // EN VANLIG WIDGET MED FÄLTET vyraTema ('grekisk' eller 'kung'). Typ, livefält och paneler är de vanliga; bara ritningen är temats.
   // En widget utan fältet går genom kedjan orörd. Fyrverkeriet ritas av gift-fireworks.js (egen sida i ramen) och
   // fontänen av vyra-tema-fontan.js; den här filen har rot(), text och ringar för de fyra andra.
   //
@@ -14,7 +14,9 @@
   // Värdena hämtas ur kedjans egen HTML, så demonollningen i sändningen är samma som i de andra designerna.
   if (window.VyraTemaNeon) return;
 
-  const TEMA = 'grekisk';
+  // Temana delar all kod; utseendet står i vyra-tema-neon.css (data-tema). mvpNamn = bredden MVP:ns namn får, av 140.
+  // I Kungligt blå är ramarna olika med flit (David): kronan till 1:an och MVP, fjärilsringen till de andra.
+  const TEMAN = { grekisk: { mvpNamn: 132 }, kung: { mvpNamn: 184 } };
   // 3.7: utanför toplike-ljusring.js (3.5) och spellayout.js (3), innanför vyra-bildrad.js (4).
   const RANG = 3.7;
   const TYPSNITT = 'https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@800&display=swap';
@@ -46,13 +48,13 @@
   }
 
   // ---------- roten ----------
-  const arTema = w => !!(w && w.vyraTema === TEMA && Object.hasOwn(RITA, w.type));
+  const arTema = w => !!(w && Object.hasOwn(TEMAN, w.vyraTema || '') && Object.hasOwn(RITA, w.type));
   // Byggs från grunden (som spellayout.js rot): familjeklassernas !important-regler i kedjans rot hör inte hit.
   function rot(w, klass, bas, extra, attr) {
     const bredd = Math.max(40, num(w.width, bas)), zoom = Math.min(5, Math.max(0.1, num(w.widgetScale, 1) || 1));
     const stil = `${w.hidden ? 'display:none!important;' : ''}left:${num(w.x, 0)}px;top:${num(w.y, 0)}px;width:${bredd}px;`
       + `opacity:${num(w.opacity, 100) / 100};z-index:${num(w.layer, 1)};zoom:${zoom};--s:${(bredd / bas).toFixed(4)}px;${extra || ''}`;
-    return `<div class="widget vyra-tema-neon ${klass}${w.hidden ? ' widget-hidden' : ''}${arVald(w) ? ' selected' : ''}" data-id="${esc(w.id)}" data-tema="${TEMA}"${attr || ''} style="${stil}">`;
+    return `<div class="widget vyra-tema-neon ${klass}${w.hidden ? ' widget-hidden' : ''}${arVald(w) ? ' selected' : ''}" data-id="${esc(w.id)}" data-tema="${esc(w.vyraTema)}"${attr || ''} style="${stil}">`;
   }
   const handtag = w => (arVald(w) ? '<span class="resize-handle">↘</span>' : '');
   const ring = (bild, namn, klass) => `<div class="tn-ring"><i class="tn-f ${klass || ''}"><span class="tn-bok">${esc(bokstav(namn))}</span>`
@@ -107,7 +109,7 @@
     templateLikeFountain(w) {
       const F = window.VyraTemaFontan;
       return rot(w, 'tn-fontan', 432, `height:${Math.round(Math.max(40, num(w.width, 432)) * 288 / 432)}px!important;`)
-        + `<div class="tn-syn">${iOverlay() ? '' : (F ? F.stillbild() : '')}<canvas class="tn-duk"></canvas></div>${handtag(w)}</div>`;
+        + `<div class="tn-syn">${iOverlay() ? '' : (F ? F.stillbild(w.vyraTema) : '')}<canvas class="tn-duk"></canvas></div>${handtag(w)}</div>`;
     }
   };
 
@@ -222,11 +224,11 @@
     'tn-mvp'(r) {
       const namn = text(r.querySelector('h2')), n = r.querySelector('.tn-namn2');
       visaBild(r.querySelector('.tn-foto'), namn);
-      passa(n, namn, () => 132 * r.clientWidth / 140, utfyllnad(n));
+      passa(n, namn, () => TEMAN[r.dataset.tema].mvpNamn * r.clientWidth / 140, utfyllnad(n));
     }
   };
   function synka(r) {
-    for (const k of Object.keys(SYNK)) if (r.classList.contains(k)) { try { SYNK[k](r); } catch (e) { if (!r.__tnFelat) { r.__tnFelat = true; console.warn('[VYRA] Temat Grekisk neon:', e); } } }
+    for (const k of Object.keys(SYNK)) if (r.classList.contains(k)) { try { SYNK[k](r); } catch (e) { if (!r.__tnFelat) { r.__tnFelat = true; console.warn('[VYRA] Temat:', e); } } }
   }
 
   // ---------- bevakning ----------
@@ -299,7 +301,7 @@
     if (fel) { lakningar++; install(true, true); }
   }
 
-  window.VyraTemaNeon = { TEMA, arTema, kortTal, lasTal, bokstav, synka };
+  window.VyraTemaNeon = { TEMAN, arTema, kortTal, lasTal, bokstav, synka };
   install();
   document.addEventListener('load', e => { if (e.target && e.target.tagName === 'SCRIPT') install(true); }, true);
   if (document.body) bevaka(); else addEventListener('DOMContentLoaded', bevaka, { once: true });

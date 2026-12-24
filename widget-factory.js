@@ -337,6 +337,11 @@
     fyrverkeri: { type: 'templateGiftFireworks', x: 0, y: 0, width: 432, title: 'Gåvofyrverkeri · Grekisk neon', fwTheme: 'raketer', fwMin: 1, layer: 5 },
     fontan: { type: 'templateLikeFountain', x: 0, y: 480, width: 432, title: 'Hjärtfontän · Grekisk neon', layer: 1 }
   };
+  // Kungligt blå: samma delar och platser, utom det här. Ramarna är större, så Top Gift och Top Streak ligger högre och MVP lägre.
+  const KUNG_DELAR = {
+    topplista: { accent: '#e2ab3a' }, toppgava: { y: 96, accent: '#e2ab3a' }, streak: { y: 262, accent: '#e2ab3a' },
+    mvp: { y: 498, mvpColor: '#e2ab3a' }, fyrverkeri: {}, fontan: {}
+  };
   const BUILD = {
     'video': v => ({ type: 'video', x: 40, y: 180, title: v.title, value: v.value, src: v.src }),
     'spellayout': v => {
@@ -410,6 +415,7 @@
     // TEMAT GREKISK NEON (2026-12-24, vyra-tema-neon.js): sex widgetar med samma utseende. Vanliga typer med
     // vyraTema; läggs in tillsammans från "Färdigt upplägg" (vyra-upplagg.js), på de platser David godkänt.
     'tema.grekisk': v => Object.assign({}, TEMA_DELAR[v.del], { vyraTema: 'grekisk' }),
+    'tema.kung': v => Object.assign({}, TEMA_DELAR[v.del], KUNG_DELAR[v.del], { title: TEMA_DELAR[v.del].title.replace('Grekisk neon', 'Kungligt blå'), vyraTema: 'kung' }),
     'giftfireworks.raketer': () => ({
       type: 'templateGiftFireworks', x: 36, y: 64, width: 360, title: 'Gåvofyrverkeri · Gåvoraketer',
       fwTheme: 'raketer', fwMin: 1
@@ -1013,9 +1019,9 @@
     },
     // catalog:skattkista:kista och catalog:skattkista:pill. Okänd design är ett fel, inte en tyst kista.
     'tema': parts => {
-      if (parts[0] !== 'grekisk') throw new Error(`Okänt tema: ${parts[0]}`);
+      if (parts[0] !== 'grekisk' && parts[0] !== 'kung') throw new Error(`Okänt tema: ${parts[0]}`);
       if (!Object.hasOwn(TEMA_DELAR, parts[1] || '')) throw new Error(`Okänd temadel: ${parts[1]}`);
-      return ['tema.grekisk', { del: parts[1] }];
+      return ['tema.' + parts[0], { del: parts[1] }];
     },
     'skattkista': parts => {
       if (parts[0] !== 'kista' && parts[0] !== 'pill') throw new Error(`Okänd skattkistedesign: ${parts[0]}`);
