@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 269,
+ "antal": 273,
  "senaste": {
-  "motiv": "Bertil-paketet bytte scen från strandkaféet till ett gamer-rum med neonljus (ny grundbild och katalogbild)",
+  "motiv": "Matchpoäng (catalog:vyrapaket:matchpoang) saknar referensbild och håller alla PR röda",
   "nycklar": 1,
-  "filter": "vyrapaket:bertil",
-  "tid": "2026-12-12T18:21:32.437Z"
+  "filter": "matchpoang",
+  "tid": "2026-12-23T23:52:49.866Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1088,6 +1088,22 @@
   },
   "catalog:vyrapaket:ringkung": {
    "matt": "360x547",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:timer:flip": {
+   "matt": "300x121",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:timer:led": {
+   "matt": "300x125",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:timer:ren": {
+   "matt": "300x128",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:matchpoang": {
+   "matt": "300x54",
    "fyllnad": 100
   }
  }

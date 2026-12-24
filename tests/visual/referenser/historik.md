@@ -888,3 +888,15 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Bertil-paketet bytte scen från strandkaféet till ett gamer-rum med neonljus (ny grundbild och katalogbild)
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 191 (filter: vyrapaket:bertil) — catalog:vyrapaket:bertil
+
+## 2026-12-23 — 3 referenser skrivna
+
+- **Motiv:** Gåvotimer: tre nya katalognycklar catalog:vyrapaket:timer
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 3 av 192 (filter: vyrapaket:timer) — catalog:vyrapaket:timer:flip, catalog:vyrapaket:timer:led, catalog:vyrapaket:timer:ren
+
+## 2026-12-23 — 1 referenser skrivna
+
+- **Motiv:** Matchpoäng (catalog:vyrapaket:matchpoang) saknar referensbild och håller alla PR röda
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 193 (filter: matchpoang) — catalog:vyrapaket:matchpoang

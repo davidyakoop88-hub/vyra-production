@@ -223,6 +223,10 @@
       if (w.type === 'templateViewerShowcase') return ut;
       // ENERGIMÄTAREN (energimatare.js): tre fasta modeller med läsbara tabellsiffror; namnet har eget fält.
       if (w.type === 'templateEnergyBar') return ut;
+      // GÅVOTIMERN (gavotimer.js): siffrornas form är själva utseendet.
+      if (w.type === 'templateGiftTimer') return ut;
+      // MATCHPOÄNG (battle-poang.js): siffrorna krymper själva för att rymmas på raden.
+      if (w.type === 'templateBattleScore') return ut;
       // ORDJAKTEN (ordjakten.js): bokstavsbrickor med fast storlek; rubriken har eget fält.
       if (w.type === 'templateWordHunt') return ut;
       // QUIZ (quiz.js): tre fasta designer; rubriken har eget fält.

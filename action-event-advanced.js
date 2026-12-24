@@ -346,7 +346,7 @@
       const d=p.querySelector('#aeTriggerDetails');
       d.innerHTML=
         v==='chatCommand'?'<label>Vad är kommandot?<input id="aeAdvancedValue" placeholder="!kommando" value="'+attr(sparatVarde)+'"></label><small class="ae-hjalp">Kommandon bör börja med ! eller /</small>':
-        v==='giftCoins'?'<label class="ae-inline">Minsta coin-värde<input id="aeAdvancedValue" type="number" min="1" value="'+(Number(sparatVarde)||1)+'"></label>':
+        v==='giftCoins'?'<label class="ae-inline">Minsta coin-värde<input id="aeAdvancedValue" type="number" min="1" value="'+(Number(sparatVarde)||1)+'"></label><label class="ae-check"><input id="aeHoppaVidHogre" type="checkbox"'+(e.hoppaVidHogre?' checked':'')+'> Hoppa över när en högre nivå spelas</label><small class="ae-hjalp">Har du flera nivåer spelas då bara den högsta som gåvan når.</small>':
         v==='likes'?'<label class="ae-inline">Minsta antal likes<input id="aeAdvancedValue" type="number" min="1" value="'+(Number(sparatVarde)||15)+'"></label>':
         v==='gift'?'<label>Välj gåva<div class="ae-picker-row"><input id="aeAdvancedValue" placeholder="Exempel: Rose" value="'+attr(sparatVarde)+'"><button type="button" id="aeChooseGift">🎁 Välj gåva</button></div></label>':
         v==='chat'?'<label>Textfilter (valfritt)<input id="aeAdvancedValue" placeholder="Lämna tomt för alla kommentarer" value="'+attr(sparatVarde)+'"></label>':
@@ -400,6 +400,7 @@
         // faltet, och sound-alerts.js skriver det. Utan spegling tappar ett event sitt villkor sa
         // fort den har filen inte ar laddad.
         condition:rent,
+        hoppaVidHogre:!!p.querySelector('#aeHoppaVidHogre')?.checked,
         teamLevel:+p.querySelector('#aeTeamLevel').value||0,
         pointsCost:+p.querySelector('#aePointsCost').value||0,
         minPointsLevel:+p.querySelector('#aeMinPointsLevel').value||0,
@@ -557,12 +558,21 @@
     return valt;
   }
   const TRIGGERNAMN=Object.fromEntries(triggers);
+  const actionIdn=e=>e.allActionIds?.length?e.allActionIds:e.randomActionIds?.length?e.randomActionIds:[e.actionId];
+  const kanSpelas=(s,id,payload)=>{const a=(s.actions||[]).find(x=>x.id===id);return!!a&&(!window.VyraActionEvent?.kanKora||window.VyraActionEvent.kanKora(a,payload).ok)};
   function handleEvent(trigger,payload={}){
     if(payload.__test!==true&&window.VyraAutomationMaster&&!window.VyraAutomationMaster.farKora())return;
     const s=JSON.parse(readExtra(KEY)||'{"actions":[],"events":[]}');
     const lyssnare=(s.events||[]).filter(e=>(e.advancedTrigger||e.trigger)===trigger);
     const logg=lyssnare.length?window.VyraActionLogg?.borja(trigger,TRIGGERNAMN[trigger]||trigger,payload):null;
     const pausad=payload.__test!==true&&s.actionsEnabled===false;
+    // BARA HÖGSTA NIVÅN (2026-12-23). Alla coin-nivåer gåvan når spelades: 1 000 coins körde både videon för
+    // 100 och den för 1 000. Ett event med `hoppaVidHogre` viker sig nu för en högre nivå, men bara för en som
+    // verkligen kan spela (på, rätt tittare, inte i cooldown) — annars hade en stor gåva kunnat ge ingenting.
+    // Räknas ut FÖRE loopen: den första actionen som körs ändrar cooldown för de andra. Utan krysset är
+    // allt som förut; startpaketet "Tacka för gåvor" bygger på att tack och animation spelas ihop.
+    const niva=e=>Number(e.triggerValue||e.condition)||0;
+    const hogsta=trigger!=='giftCoins'||pausad||!lyssnare.some(e=>e.hoppaVidHogre)?0:Math.max(0,...lyssnare.filter(e=>e.enabled&&!e.pointsCost&&villkoretTraffar(e,payload)&&allowed(e,payload)&&actionIdn(e).some(id=>kanSpelas(s,id,payload))).map(niva));
     lyssnare.forEach(e=>{
       const rad=logg?.event(e)||null;
       if(!e.enabled)return rad?.utfall('avstangt');
@@ -572,6 +582,7 @@
       // "ingen behorighet".
       if(!villkoretTraffar(e,payload))return rad?.utfall('villkor');
       if(!allowed(e,payload))return rad?.utfall('behorighet');
+      if(e.hoppaVidHogre&&niva(e)<hogsta)return rad?.utfall('hogre');
       const hitta=id=>(s.actions||[]).find(x=>x.id===id);
       const ids=e.allActionIds?.length?e.allActionIds:e.randomActionIds?.length?[valjSlump(e,id=>{const a=hitta(id);return!!a&&(!window.VyraActionEvent?.kanKora||window.VyraActionEvent.kanKora(a,payload).ok)})]:[e.actionId];
       const domar=ids.map(id=>{const a=hitta(id);return{id,a,dom:window.VyraActionEvent?.kanKora?window.VyraActionEvent.kanKora(a,payload):{ok:!!a,skal:a?'':'saknas',scen:Number(a?.scene?.number)||1,kvar:0}}});

@@ -69,6 +69,7 @@
 
   addEventListener('vyra-live-event', e => {
     const ev = e.detail || {};
+    if (ev.__massa) return;   // mängdtestet i simulatorn är ingen riktig aktivitet
     const type = String(ev.type || ev.event || '').toLowerCase();
     let score = 0;
     if (type === 'like' || type === 'likes' || type.includes('tap')) score = Number(ev.count || ev.likes || ev.value) || 1;

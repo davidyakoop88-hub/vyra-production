@@ -101,6 +101,28 @@ html:not(.overlay-output) main > header h1#title { font: 600 15px var(--natt-fon
 html:not(.overlay-output) body:has(#view .hem-topp) main > header h1#title {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
+/* SMALT FÖNSTER (David live 2026-12-24): appen brevid LIVE Studio är ofta 800–1180 px. Fördröjningsrutan låg då
+   ovanpå rubriken och språkvalet, och anslutningsknappen bröts på tre rader och stack upp ur huvudet.
+   Rubriken står redan i menyn och på sidan, så den ger plats; noden är kvar för skärmläsare. */
+html:not(.overlay-output) main > header h1#title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 768px) and (max-width: 1180px) {
+  html:not(.overlay-output) main > header { gap: 10px; padding: 0 16px; }
+  html:not(.overlay-output) main > header h1#title { position: absolute; width: 1px; height: 1px; clip: rect(0 0 0 0); }
+  html:not(.overlay-output) .natt-lage { flex-shrink: 0; gap: 8px; }
+  html:not(.overlay-output) .natt-lage-text, html:not(.overlay-output) .natt-lage-fordrojning-ord { display: none; }
+  html:not(.overlay-output) main > header .head-actions { min-width: 0; flex-wrap: nowrap; }
+  html:not(.overlay-output) main > header .head-actions > * { flex-shrink: 0; white-space: nowrap; }
+  html:not(.overlay-output) main > header .head-actions .connection { flex-shrink: 1; min-width: 0; overflow: hidden; }
+  html:not(.overlay-output) main > header .head-actions .connection span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+/* Länkfältet i Layout stack ut under högerpanelen i smalt fönster. */
+@media (min-width: 768px) and (max-width: 1399px) {
+  html:not(.overlay-output) body:has(.editor-shell) .overlay-link-bar :is(div, input, select) { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+}
+/* Smalast: knapparna visar bara sin ikon. Texten finns kvar i noden, så skärmläsaren läser den. */
+@media (min-width: 768px) and (max-width: 960px) {
+  html:not(.overlay-output):not(#natt) main > header .head-actions > :is(button, a):has(> svg):not(.connection) { font-size: 0 !important; gap: 0 !important; padding-inline: 10px !important; }
+}
 html:not(.overlay-output) .natt-lage { display: flex; align-items: center; gap: 14px; flex: 0 1 auto; min-width: 0; font-size: 13.5px; color: var(--natt-dov); white-space: nowrap; }
 html:not(.overlay-output) .natt-lage-markor {
   display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 8px;
@@ -1007,3 +1029,14 @@ html:not(.overlay-output) .toast::before {
 
 /* Inställningar: "Hantera abonnemang" var den enda sekundärknappen i normal vikt. Bara stilen. */
 html:not(.overlay-output) #view .settings-page #hanteraAbonnemang { font-weight: 600; }
+
+/* ---- Ny version finns (vyra-ny-version.js) ---------------------------------------------------- */
+html:not(.overlay-output):not(#natt) .ny-version {
+  position: fixed; right: 20px; bottom: 20px; z-index: 1200; display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px;
+  background: var(--natt-toast-yta); border-radius: var(--natt-radie-md); box-shadow: var(--natt-toast-skugga); color: var(--natt-text); font: 500 13.5px var(--natt-font);
+}
+html:not(.overlay-output):not(#natt) .ny-version button { border: 0; font: 600 13px var(--natt-font); cursor: pointer; }
+html:not(.overlay-output):not(#natt) .ny-version-knapp { padding: 7px 14px; border-radius: var(--natt-radie-xs); background: var(--natt-neon); color: #fff; }
+html:not(.overlay-output):not(#natt) .ny-version-knapp:disabled { opacity: .6; cursor: default; }
+html:not(.overlay-output):not(#natt) .ny-version-stang { width: 28px; height: 28px; padding: 0; background: none; color: var(--natt-dov); font-size: 18px !important; }
+html.vy-mobil:not(.overlay-output):not(#natt) .ny-version { right: 12px; left: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }

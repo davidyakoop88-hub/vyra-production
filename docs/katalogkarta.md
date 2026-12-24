@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `2d08fff1`
+Commit: `18900562`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **204** |
-| Sektioner | 36 |
-| Med katalognyckel | 204 / 204 |
-| Med shadow DOM-miniatyr | 166 / 204  ⚠️ |
-| Ritar sin design | 204 / 204 |
+| Kort totalt | **208** |
+| Sektioner | 38 |
+| Med katalognyckel | 208 / 208 |
+| Med shadow DOM-miniatyr | 170 / 208  ⚠️ |
+| Ritar sin design | 208 / 208 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -40,9 +40,9 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Sektion | Kort | Nyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|---|
-| TOPPLISTA · SAMMA DESIGN FÖR FLEST HJÄRTAN, FLEST MYNT OCH FLEST POÄNG | 18 | 18/18 | 18/18 | 18/18 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| VYRA TOPPCOMBO | 4 | 4/4 | 0/4 ⚠️ | 4/4 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 18 RÖRLIGA DESIGNER | 18 | 18/18 | 9/18 ⚠️ | 18/18 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| TOPPLISTA · SAMMA DESIGN FÖR FLEST HJÄRTAN, FLEST MYNT OCH FLEST POÄNG | 18 | 18/18 | 18/18 | 18/18 | 2026-12-23 | — |
+| VYRA TOPPCOMBO | 4 | 4/4 | 0/4 ⚠️ | 4/4 | 2026-12-23 | — |
+| FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 18 RÖRLIGA DESIGNER | 18 | 18/18 | 9/18 ⚠️ | 18/18 | 2026-12-23 | — |
 | FANNIVÅ 50 · MILSTOLPE | 1 | 1/1 | 1/1 | 1/1 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | FYRVERKERI & BUBBLOR · 4 DESIGNER | 4 | 4/4 | 4/4 | 4/4 | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | EGET INNEHÅLL | 3 | 3/3 | 3/3 | 3/3 | 2026-11-07 | [#739](https://github.com/davidyakoop88-hub/vyra-production/pull/739) |
@@ -59,19 +59,21 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | NY GÅVONIVÅ · VARJE MODELL SEPARAT | 9 | 9/9 | 9/9 | 9/9 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | NY FANNIVÅ · 14 MODELLER | 14 | 14/14 | 14/14 | 14/14 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 | HEART ME-MÅL · VARJE TEMA SEPARAT | 12 | 12/12 | 12/12 | 12/12 | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| TOPPGÅVA · DESIGNVAL | 4 | 4/4 | 1/4 ⚠️ | 4/4 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| TOPPGÅVA · DESIGNVAL | 4 | 4/4 | 1/4 ⚠️ | 4/4 | 2026-12-23 | — |
 | GIVARPALLEN · VARJE RAM SEPARAT | 13 | 13/13 | 0/13 ⚠️ | 13/13 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | BOXGAME | 1 | 1/1 | 1/1 | 1/1 | 2026-10-25 | [#706](https://github.com/davidyakoop88-hub/vyra-production/pull/706) |
+| GÅVOTIMER | 3 | 3/3 | 3/3 | 3/3 | 2026-12-23 | — |
+| MATCHPOÄNG | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
 | HJÄRTAN & MOLN | 9 | 9/9 | 9/9 | 9/9 | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
-| BERTIL PAKET | 1 | 1/1 | 1/1 | 1/1 | 2026-12-10 | — |
-| CHATTAVATAR | 4 | 4/4 | 4/4 | 4/4 | 2026-12-10 | — |
+| BERTIL PAKET | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
+| CHATTAVATAR | 4 | 4/4 | 4/4 | 4/4 | 2026-12-23 | — |
 | TITTARFOKUS | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#742](https://github.com/davidyakoop88-hub/vyra-production/pull/742) |
 | ENERGIMÄTARE | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
-| ORDJAKTEN | 1 | 1/1 | 1/1 | 1/1 | 2026-12-10 | — |
-| KULRACE | 1 | 1/1 | 1/1 | 1/1 | 2026-12-10 | — |
-| DRAGKAMP | 1 | 1/1 | 1/1 | 1/1 | 2026-12-10 | — |
-| RINGKUNGEN | 1 | 1/1 | 1/1 | 1/1 | 2026-12-10 | — |
-| FISKA | 1 | 1/1 | 1/1 | 1/1 | 2026-12-10 | — |
+| ORDJAKTEN | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
+| KULRACE | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
+| DRAGKAMP | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
+| RINGKUNGEN | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
+| FISKA | 1 | 1/1 | 1/1 | 1/1 | 2026-12-23 | — |
 | QUIZ | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
 | SOCIALA KONTON | 2 | 2/2 | 2/2 | 2/2 | 2026-10-25 | [#707](https://github.com/davidyakoop88-hub/vyra-production/pull/707) |
 | SKATTKISTA · LIVE | 2 | 2/2 | 2/2 | 2/2 | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
@@ -83,44 +85,44 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Flest hjärtan | `catalog:toplike:voltage` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Flest hjärtan | `catalog:toplike:voltage` | ✓ | ✓ | 2026-12-23 | — |
 | Flest mynt | `catalog:ranking:templateTopCoins:voltage` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Flest poäng | `catalog:ranking:templateTopPoints:voltage` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Flest hjärtan | `catalog:toplike:basic-v2` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Flest hjärtan | `catalog:toplike:basic-v2` | ✓ | ✓ | 2026-12-23 | — |
 | Flest mynt | `catalog:ranking:templateTopCoins:basic-v2` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Flest poäng | `catalog:ranking:templateTopPoints:basic-v2` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Flest hjärtan | `catalog:toplike:prism-vertical` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Flest hjärtan | `catalog:toplike:prism-vertical` | ✓ | ✓ | 2026-12-23 | — |
 | Flest mynt | `catalog:ranking:templateTopCoins:prism-vertical` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Flest poäng | `catalog:ranking:templateTopPoints:prism-vertical` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Flest hjärtan | `catalog:toplike:prism-horizontal` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Flest hjärtan | `catalog:toplike:prism-horizontal` | ✓ | ✓ | 2026-12-23 | — |
 | Flest mynt | `catalog:ranking:templateTopCoins:prism-horizontal` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Flest poäng | `catalog:ranking:templateTopPoints:prism-horizontal` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Flest hjärtan | `catalog:toplike:metall` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Flest hjärtan | `catalog:toplike:metall` | ✓ | ✓ | 2026-12-23 | — |
 | Flest mynt | `catalog:ranking:templateTopCoins:metall` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Flest poäng | `catalog:ranking:templateTopPoints:metall` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Flest hjärtan | `catalog:toplike:ljusring` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Flest hjärtan | `catalog:toplike:ljusring:vanster` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Flest hjärtan | `catalog:toplike:ljusring:hoger` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Flest hjärtan | `catalog:toplike:ljusring` | ✓ | ✓ | 2026-12-23 | — |
+| Flest hjärtan | `catalog:toplike:ljusring:vanster` | ✓ | ✓ | 2026-12-23 | — |
+| Flest hjärtan | `catalog:toplike:ljusring:hoger` | ✓ | ✓ | 2026-12-23 | — |
 
 ### VYRA TOPPCOMBO
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Vändkort | `catalog:topstreak` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Toppcombo · Design 1 | `catalog:topstreak:design:1` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Toppcombo · Design 2 | `catalog:topstreak:design:2` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Toppcombo · Design 3 | `catalog:topstreak:design:3` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Vändkort | `catalog:topstreak` | — ⚠️ | ✓ | 2026-12-23 | — |
+| Toppcombo · Design 1 | `catalog:topstreak:design:1` | — ⚠️ | ✓ | 2026-12-23 | — |
+| Toppcombo · Design 2 | `catalog:topstreak:design:2` | — ⚠️ | ✓ | 2026-12-23 | — |
+| Toppcombo · Design 3 | `catalog:topstreak:design:3` | — ⚠️ | ✓ | 2026-12-23 | — |
 
 ### FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 18 RÖRLIGA DESIGNER
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Kronring | `catalog:socialgoal:followers:crown-orbit:circle` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Kronskena | `catalog:socialgoal:followers:crown-rail:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Krontorn | `catalog:socialgoal:followers:crown-tower:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Hjärtring | `catalog:socialgoal:likes:heart-orbit:circle` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Hjärtskena | `catalog:socialgoal:likes:heart-rail:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Hjärttorn | `catalog:socialgoal:likes:heart-tower:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Kronring | `catalog:socialgoal:followers:crown-orbit:circle` | ✓ | ✓ | 2026-12-23 | — |
+| Kronskena | `catalog:socialgoal:followers:crown-rail:landscape` | ✓ | ✓ | 2026-12-23 | — |
+| Krontorn | `catalog:socialgoal:followers:crown-tower:portrait` | ✓ | ✓ | 2026-12-23 | — |
+| Hjärtring | `catalog:socialgoal:likes:heart-orbit:circle` | ✓ | ✓ | 2026-12-23 | — |
+| Hjärtskena | `catalog:socialgoal:likes:heart-rail:landscape` | ✓ | ✓ | 2026-12-23 | — |
+| Hjärttorn | `catalog:socialgoal:likes:heart-tower:portrait` | ✓ | ✓ | 2026-12-23 | — |
 | Diamantring | `catalog:socialgoal:diamonds:diamond-orbit:circle` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Diamantskena | `catalog:socialgoal:diamonds:diamond-rail:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Diamanttorn | `catalog:socialgoal:diamonds:diamond-tower:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
@@ -330,9 +332,9 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Toppgåva · Design 1 | `catalog:topgift:premium:neon` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Toppgåva · Design 2 | `catalog:topgift:premium:royal` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Toppgåva · Design 3 | `catalog:topgift:premium:fokus` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Toppgåva · Design 1 | `catalog:topgift:premium:neon` | — ⚠️ | ✓ | 2026-12-23 | — |
+| Toppgåva · Design 2 | `catalog:topgift:premium:royal` | — ⚠️ | ✓ | 2026-12-23 | — |
+| Toppgåva · Design 3 | `catalog:topgift:premium:fokus` | ✓ | ✓ | 2026-12-23 | — |
 | Toppgåva · Design 4 | `catalog:ranking:templateTopCoins:signal-orbit` | — ⚠️ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 
 ### GIVARPALLEN · VARJE RAM SEPARAT
@@ -359,6 +361,20 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 |---|---|---|---|---|---|
 | Boxgame-klocka | `catalog:boxgame` | ✓ | ✓ | 2026-10-25 | [#706](https://github.com/davidyakoop88-hub/vyra-production/pull/706) |
 
+### GÅVOTIMER
+
+| Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
+|---|---|---|---|---|---|
+| Gåvotimer · Klassisk röd | `catalog:vyrapaket:timer:led` | ✓ | ✓ | 2026-12-23 | — |
+| Gåvotimer · Bläddersiffror | `catalog:vyrapaket:timer:flip` | ✓ | ✓ | 2026-12-23 | — |
+| Gåvotimer · Bara siffror | `catalog:vyrapaket:timer:ren` | ✓ | ✓ | 2026-12-23 | — |
+
+### MATCHPOÄNG
+
+| Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
+|---|---|---|---|---|---|
+| Matchpoäng | `catalog:vyrapaket:matchpoang` | ✓ | ✓ | 2026-12-23 | — |
+
 ### HJÄRTAN & MOLN
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
@@ -377,13 +393,13 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Bertil paket | `catalog:vyrapaket:bertil` | ✓ | ✓ | 2026-12-10 | — |
+| Bertil paket | `catalog:vyrapaket:bertil` | ✓ | ✓ | 2026-12-23 | — |
 
 ### CHATTAVATAR
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Chattavatar | `catalog:vyrapaket:chattavatar` | ✓ | ✓ | 2026-12-10 | — |
+| Chattavatar | `catalog:vyrapaket:chattavatar` | ✓ | ✓ | 2026-12-23 | — |
 | Chattavatar 2 · helkropp | `catalog:vyrapaket:chattavatar:2` | ✓ | ✓ | 2026-12-04 | [#886](https://github.com/davidyakoop88-hub/vyra-production/pull/886) |
 | Chattavatar 3 · flanell | `catalog:vyrapaket:chattavatar:3` | ✓ | ✓ | 2026-12-04 | [#886](https://github.com/davidyakoop88-hub/vyra-production/pull/886) |
 | Chattavatar 4 · svart klänning | `catalog:vyrapaket:chattavatar:4` | ✓ | ✓ | 2026-12-04 | [#886](https://github.com/davidyakoop88-hub/vyra-production/pull/886) |
@@ -408,31 +424,31 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Ordjakten | `catalog:vyrapaket:ordjakten` | ✓ | ✓ | 2026-12-10 | — |
+| Ordjakten | `catalog:vyrapaket:ordjakten` | ✓ | ✓ | 2026-12-23 | — |
 
 ### KULRACE
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Kulrace | `catalog:vyrapaket:kulrace` | ✓ | ✓ | 2026-12-10 | — |
+| Kulrace | `catalog:vyrapaket:kulrace` | ✓ | ✓ | 2026-12-23 | — |
 
 ### DRAGKAMP
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Dragkamp | `catalog:vyrapaket:dragkamp` | ✓ | ✓ | 2026-12-10 | — |
+| Dragkamp | `catalog:vyrapaket:dragkamp` | ✓ | ✓ | 2026-12-23 | — |
 
 ### RINGKUNGEN
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Ringkungen | `catalog:vyrapaket:ringkung` | ✓ | ✓ | 2026-12-10 | — |
+| Ringkungen | `catalog:vyrapaket:ringkung` | ✓ | ✓ | 2026-12-23 | — |
 
 ### FISKA
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Fiska | `catalog:vyrapaket:fiska` | ✓ | ✓ | 2026-12-10 | — |
+| Fiska | `catalog:vyrapaket:fiska` | ✓ | ✓ | 2026-12-23 | — |
 
 ### QUIZ
 

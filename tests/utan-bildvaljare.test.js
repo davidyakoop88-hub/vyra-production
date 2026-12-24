@@ -76,7 +76,8 @@ test('ingen registerpost har exempeldata eller en bildväljare för profil eller
 test('mediaväljaren finns kvar för Egen bild och Egen video', () => {
   const R = register();
   const media = R.poster().flatMap(p => (p.kontroller || []).filter(k => k.typ === 'media').map(k => p.typ + ':' + k.falt));
-  assert.deepEqual(JSON.parse(JSON.stringify(media.sort())), ['templateCustomImage:mediaMeta', 'templateCustomVideo:mediaMeta']);
+  assert.deepEqual(JSON.parse(JSON.stringify(media.sort())), ['templateCustomImage:mediaMeta', 'templateCustomVideo:mediaMeta',
+    ...Array.from({ length: 9 }, (_, i) => 'templateCustomVideo:mediaMeta' + (i + 2))].sort());   // Egen video tar upp till tio videor
   // Video per nivå byggs av vyra-alert-panel.js med vyra-mediaval.js — inte en profilbild, och står kvar.
   assert.match(las('vyra-alert-panel.js'), /M\.falt\(\{ w, falt: 'levelVideo' \+ niva, typ: 'video'/);
 });

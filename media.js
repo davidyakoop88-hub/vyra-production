@@ -1276,7 +1276,7 @@ const battleMvpProps=props;props=function(){let w=liveWidget(selected);if(!w||w.
 const battleMvpBind=bind;bind=function(){battleMvpBind();if(view!=='editor')return;let w=liveWidget(selected);if(!w||w.type!=='templateBattleMvp')return;let set=(id,key,num=false)=>{let el=document.querySelector(id);if(!el)return;const las=e=>num?+e.target.value:e.target.value;el.oninput=e=>vyraLivePatch(w,el,key,las(e));el.onchange=e=>{w[key]=las(e);save();vyraRenderKeepingPanel()}};set('#mvpLabel','mvpLabel');set('#mvpName','mvpName');set('#mvpScore','mvpScore',true);set('#mvpCoinSymbol','mvpCoinSymbol');set('#mvpProfile','profileImage');set('#mvpStyle','mvpStyle');set('#mvpColor','mvpColor');set('#mvpColor2','mvpColor2');set('#mvpDuration','mvpDuration',true);bkBind(w);let style=document.querySelector('#mvpStyle'),coins=document.querySelector('#mvpShowCoins');if(style)style.value=w.mvpStyle||'inferno';if(coins)coins.onchange=e=>{w.mvpShowCoins=e.target.checked;save();render()};let test=document.querySelector('#testBattleMvp');if(test)test.onclick=()=>triggerBattleMvp({name:w.mvpName,score:w.mvpScore,profileImage:w.profileImage})};
 const mvpCoinsProps=props;props=function(){let html=mvpCoinsProps(),w=liveWidget(selected);if(!w||w.type!=='templateBattleMvp'||w.mvpFrame)return html;return html.replace('<label>Poäng<input id="mvpScore"','<div class="switch-row three"><label><input id="mvpShowLabelMain" type="checkbox" '+(w.mvpShowLabel===false?'':'checked')+'> MVP</label><label><input id="mvpShowNameMain" type="checkbox" '+(w.mvpShowName===false?'':'checked')+'> Namn</label><label><input id="mvpShowCoins" type="checkbox" '+(w.mvpShowCoins===true?'checked':'')+'> Coins</label></div><label>Myntsymbol<input id="mvpCoinSymbol" value="'+(w.mvpCoinSymbol||'●')+'" maxlength="3"></label><label>Mynt<input id="mvpScore"')};
 const mvpVisibilityBind=bind;bind=function(){mvpVisibilityBind();if(view!=='editor')return;let w=liveWidget(selected);if(!w||w.type!=='templateBattleMvp')return;[['#mvpShowLabelMain','mvpShowLabel'],['#mvpShowNameMain','mvpShowName']].forEach(([id,key])=>{let el=document.querySelector(id);if(el)el.onchange=e=>{w[key]=e.target.checked;save();render()}})};
-function liveLayerName(w){let names={templateTopLike:'Flest hjärtan',templateTopCoins:'Flest mynt',templateTopPoints:'Flest poäng',templateTopGift:'Toppgåva',templateTopStreak:'Toppcombo',templateGiftCampaign:'Gåvokampanj',templateHeartGoal:'Heart Me-mål',templateLikeFountain:'Hjärtfontän',templateFanLevel:'Ny fannivå',templateGifterLevel:'Ny gåvonivå',templateSocialGoal:w.goalKind==='likes'?'Hjärtmål':w.goalKind==='diamonds'?'Diamantmål':'Följarmål',templateFollowerAlert:'Ny följare',templateBattleMvp:'Matchens MVP',templateGiftFireworks:'Gåvofyrverkeri',templateGiftBubbles:'Gåvobubblor',templateHeartFireworks:'Hjärtfyrverkeri',templateBoxgameClock:'Boxgame-klocka',templateSocialAlert:'Sociala konton',templateHeartCloud:'Hjärtan & moln',templateLastGifter:'Last Gifter',templateLastLiker:'Last Liker',templateLastSharer:'Last Sharer',templateLastSubscriber:'Last Subscriber',templateCustomText:'Egen text',templateCustomImage:'Egen bild',templateCustomVideo:'Egen video',video:w.title||'Video'};return names[w.type]||w.title||w.type||'Widget'}
+function liveLayerName(w){let names={templateTopLike:'Flest hjärtan',templateTopCoins:'Flest mynt',templateTopPoints:'Flest poäng',templateTopGift:'Toppgåva',templateTopStreak:'Toppcombo',templateGiftCampaign:'Gåvokampanj',templateHeartGoal:'Heart Me-mål',templateLikeFountain:'Hjärtfontän',templateFanLevel:'Ny fannivå',templateGifterLevel:'Ny gåvonivå',templateSocialGoal:w.goalKind==='likes'?'Hjärtmål':w.goalKind==='diamonds'?'Diamantmål':'Följarmål',templateFollowerAlert:'Ny följare',templateBattleMvp:'Matchens MVP',templateGiftFireworks:'Gåvofyrverkeri',templateGiftBubbles:'Gåvobubblor',templateHeartFireworks:'Hjärtfyrverkeri',templateBoxgameClock:'Boxgame-klocka',templateGiftTimer:'Gåvotimer',templateBattleScore:'Matchpoäng',templateSocialAlert:'Sociala konton',templateHeartCloud:'Hjärtan & moln',templateLastGifter:'Last Gifter',templateLastLiker:'Last Liker',templateLastSharer:'Last Sharer',templateLastSubscriber:'Last Subscriber',templateCustomText:'Egen text',templateCustomImage:'Egen bild',templateCustomVideo:'Egen video',video:w.title||'Video'};return names[w.type]||w.title||w.type||'Widget'}
 function mountLiveLayers(){if(view!=='editor')return;let host=document.querySelector('.elements');if(!host)return;host.querySelector('.live-layer-panel')?.remove();host.querySelector('#toggleWidgetCatalog')?.remove();let panel=document.createElement('section');panel.className='live-layer-panel';panel.innerHTML=`<header><div><b>LIVE-LAGER</b><span>${state.widgets.length} ${state.widgets.length===1?'sak sparad':'saker sparade'} i din live</span></div></header><div class="live-layer-list">${state.widgets.length?state.widgets.map(w=>`<article class="${selected===w.id?'active':''} ${w.hidden?'is-hidden':''}" data-layer-id="${w.id}"><button class="layer-select" type="button"><i>${w.type==='video'?'▶':'◇'}</i><span><b>${liveLayerName(w)}</b><small>${w.hidden?'Dold':'Synlig'}</small></span></button><button class="layer-eye" type="button">${w.hidden?'○ Dold':'● Synlig'}</button><button class="layer-delete vw-ik vw-ik--radera vw-ik--trang" type="button" title="Ta bort permanent" aria-label="Ta bort permanent">${VW_IK.radera}</button></article>`).join(''):'<p>Inga widgets har lagts till ännu.</p>'}</div>`;host.prepend(panel);/* Knappen ar ett DIREKT barn till .elements, inte ett barn till panelen — bara sa kan   den bottenjusteras med margin-top:auto i sidopanelens flexkolumn. */let laggTill=document.createElement('button');laggTill.id='toggleWidgetCatalog';laggTill.className='live-layer-add';laggTill.type='button';laggTill.textContent='+ Lägg till widget';host.append(laggTill);panel.querySelectorAll('[data-layer-id]').forEach((row,i)=>{let w=state.widgets[i];if(!w)return;row.querySelector('.layer-select').onclick=()=>{selected=w.id;render()};row.querySelector('.layer-eye').onclick=()=>{w.hidden=!w.hidden;save();render();toast(w.hidden?liveLayerName(w)+' är dold för publiken men kvar i lager':liveLayerName(w)+' är synlig för publiken')};row.querySelector('.layer-delete').onclick=()=>{let name=liveLayerName(w),removed=state.widgets[i];state.widgets=state.widgets.filter(x=>x!==removed);/* AVSIKTEN MASTE FOLJA MED TILL SYNKEN. Uppmatt 2026-10-10 i Davids Studio: den har knappen tog bort widgeten lokalt men satte aldrig __vyraUserRemovedWidget — bara raderingsknappen i egenskapspanelen (studio.js #del) gjorde det. Serverns krympvakt (goal-runtime.js shrinkBlocked) sag da "farre widgets an molnet" utan allowWidgetLoss och svarade 409 pa varje sparning, var tredje sekund, med synkbanderollen tillbaka efter varje val. Anvandaren kunde inte ta bort en enda widget harifran. */window.__vyraUserRemovedWidget=true;if(!state.widgets.length)window.__vyraUserEmptiedWidgets=true;if(selected===removed.id)selected=null;save();render();toast(name+' borttagen')}});laggTill.addEventListener('click',()=>go('overlay'))}
 const liveLayerBind=bind;bind=function(){liveLayerBind();mountLiveLayers()};
 const liveVisibilityWh=wh;wh=function(w){let html=liveVisibilityWh(w);if(w.hidden){html=html.replace('class="widget ','class="widget widget-hidden ');html=html.replace('style="','style="display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;')}return html};
@@ -1477,7 +1477,7 @@ document.addEventListener('load',e=>{
 //
 // onload racker inte som halsotecken: ett skript som KASTAR under korning utloser onload anda.
 // Darfor kontrolleras VyraLive, inte bara att filen kom fram.
-Promise.resolve().then(()=>{const doda=skal=>{console.error('VYRA: TikTok-anslutningen kunde inte laddas -',skal);if(typeof toast==='function')toast('TikTok-anslutningen kunde inte laddas. Ladda om sidan.')};let falt=document.createElement('script');falt.src='cloud-fields.js?v=20261011-1';falt.onerror=()=>doda('cloud-fields.js gick inte att hamta');falt.onload=()=>{if(!window.VyraCloudFields)return doda('cloud-fields.js kastade under korning');let live=document.createElement('script');live.src='live-client.js?v=20261222-1';live.onerror=()=>doda('live-client.js gick inte att hamta');live.onload=()=>{if(!window.VyraLive)return doda('live-client.js kastade under korning');let ui=document.createElement('script');ui.src='studio-live.js?v=20261222-1';ui.onerror=()=>doda('studio-live.js gick inte att hamta');document.body.append(ui)};document.body.append(live)};document.body.append(falt)});
+Promise.resolve().then(()=>{const doda=skal=>{console.error('VYRA: TikTok-anslutningen kunde inte laddas -',skal);if(typeof toast==='function')toast('TikTok-anslutningen kunde inte laddas. Ladda om sidan.')};let falt=document.createElement('script');falt.src='cloud-fields.js?v=20261011-1';falt.onerror=()=>doda('cloud-fields.js gick inte att hamta');falt.onload=()=>{if(!window.VyraCloudFields)return doda('cloud-fields.js kastade under korning');let live=document.createElement('script');live.src='live-client.js?v=20261224-2';live.onerror=()=>doda('live-client.js gick inte att hamta');live.onload=()=>{if(!window.VyraLive)return doda('live-client.js kastade under korning');let ui=document.createElement('script');ui.src='studio-live.js?v=20261224-1';ui.onerror=()=>doda('studio-live.js gick inte att hamta');document.body.append(ui)};document.body.append(live)};document.body.append(falt)});
 const campaignPickerBind=bind;bind=function(){campaignPickerBind();if(view!=='editor')return;let w=liveWidget(selected);if(!w||w.type!=='templateGiftCampaign')return;/* En valjare, ett stalle. Har lag tre bind-omslag runt samma knapp: det har som SKAPAR den, plus tva byte-identiska som markte om den och kopplade den till openPagedGiftPicker. Omslagen kor innerst-forst, sa det sista vann alltid - anvandaren fick redan den sidindelade valjaren over hela listan, och den inbyggda 150-modalen som byggdes har hann aldrig anvandas. Bada ar borttagna; knappen kopplas nu direkt dar den skapas. Loopen foljer campaignGiftCount(w) och inte 4: panelen erbjuder upp till sex gavor, och gava 5 och 6 fick annars ingen knapp alls medan deras sokvagsfalt lamnades synligt. */for(let i=0;i<campaignGiftCount(w);i++){let input=document.querySelector('#giftImage'+i),group=input?.closest('.campaign-gift-editor');if(!group||group.querySelector('.open-gift-picker'))continue;let button=document.createElement('button');button.type='button';button.className='open-gift-picker';button.textContent='Öppna alla '+campaignGiftList().length+' gifts';input.closest('label').style.display='none';group.prepend(button);button.onclick=()=>openPagedGiftPicker(w,i)}};
 
 
@@ -1509,7 +1509,7 @@ const campaignPickerBind=bind;bind=function(){campaignPickerBind();if(view!=='ed
    media.js alls, sa den ivriga laddningen nar bara studio.html. */
 
 const bottomDeleteBind=bind;bind=function(){bottomDeleteBind();if(view!=='editor')return;let panel=document.querySelector('.properties'),button=panel?.querySelector('#del');if(button){button.classList.add('delete-at-bottom');panel.append(button)}};
-Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261203-3'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261222-1','action-logg.js?v=20261203-3','action-snabbstart.js?v=20261203-1','action-backup.js?v=20261116-1','action-battle.js?v=20261116-2','action-event-advanced.js?v=20261116-3','gavovideo.js?v=20261031-1','topgift-video.js?v=20261109-2','action-runtime.js?v=20261118-1'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
+Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261223-2'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261222-1','action-logg.js?v=20261223-2','action-snabbstart.js?v=20261203-1','action-backup.js?v=20261223-2','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261223-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261109-2','action-runtime.js?v=20261223-1'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261222-1';document.body.append(js)});
 /* profile-frames-premium.js raderades 2026-08-18: sjalvdeklarerat dott mellansteg vars bindare saknade typvakt och kunde kapa Gift/Alert-familjens picker vid bind() utan render. CSS-filen LEVER — dess .pro-frame-picker-regler stylar dagens ws-picker (button img 58px slar .ws-frame-swatch img 38px) och foljer inte med i raderingen. */
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='profile-frames-premium.css?v=9';document.head.append(css)});
@@ -1526,23 +1526,23 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra
 Promise.resolve().then(()=>{let js=document.createElement('script');js.setAttribute('src','vyra-stor-avatar.js?v=20261018-1');document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='gift-alert-chrome.js?v=20260807-frameless';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widget-background.js?v=1';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='live-leaderboard.js?v=20261202-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='live-leaderboard.js?v=20261223-1';document.body.append(js)});
 // Own loader line, not a second string on the one above: `js.src=a,b` parses as `(js.src=a),b`, so
 // the comma-operator version assigned live-leaderboard.js and dropped this file on the floor — the
 // whole zero-state feature was inert in the browser while every code path still looked correct.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='live-zero-state.js?v=20261202-1';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='stream-time-analytics.js?v=20261012-diamonds';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-timers.js?v=20260916-facit';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-simulator.js?v=20260916-facit';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='points-system.js?v=20261012-diamonds';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='stream-time-analytics.js?v=20261223-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-timers.js?v=20261223-2';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-simulator.js?v=20261223-20';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='points-system.js?v=20261223-1';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='obs-client.js?v=20260731-1';document.body.append(js)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='tts-chat.css?v=20260923-readable';document.head.append(css);let js=document.createElement('script');js.src='tts-chat.js?v=20261117-1';document.body.append(js)});
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='guide.css?v=20261020-6';document.head.append(css);let js=document.createElement('script');js.src='guide.js?v=20261222-1';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='guide.css?v=20261020-6';document.head.append(css);let js=document.createElement('script');js.src='guide.js?v=20261223-1';document.body.append(js)});
 /* Stilmallen laddas har, inte bara skriptet. Den har raden saknade sin css-halva: state-backup.css
    ligger i repot, deployas, och stylar precis de klasser skriptet bygger (.vb-modal, .vb-settings,
    .vb-actions, .vb-versions) - men ingen laddade den, sa sakerhetskopiedialogen renderades ostylad.
    Samma par-monster som grannarna ovan anvander. */
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='state-backup.css?v=20261018-1';document.head.append(css);let js=document.createElement('script');js.src='state-backup.js?v=20261203-1';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='state-backup.css?v=20261223-2';document.head.append(css);let js=document.createElement('script');js.src='state-backup.js?v=20261223-2';document.body.append(js)});
 /* Fan Level Up:s trigger. Laddas efter media.js sa routeLiveBattleEvent finns att skriva om, och
    den slar upp triggerFanLevelUp vid ANROPET - runtime-controls.js byter ut funktionen mot en koad
    variant en stund efter start. */
@@ -1558,7 +1558,7 @@ Promise.resolve().then(()=>{let motor=document.createElement('script');motor.src
    kvar i session-state.js RETIRED_KEYS enbart for att fortfarande torkas vid kontobyte.
    Felfangsten sitter pa modulnivan i filen, sa den aktiveras av att skriptet laddas. Den samlar
    bara i minnet; ingenting skickas forran anvandaren bifogar tekniska detaljer till ett arende. */
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='support-client.css?v=20261218-5';document.head.append(css);let js=document.createElement('script');js.src='support-client.js?v=20261218-4';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='support-client.css?v=20261223-1';document.head.append(css);let js=document.createElement('script');js.src='support-client.js?v=20261223-1';document.body.append(js)});
 /* LIVE Control Center. Filen och dess CSS fanns i repot sedan forsta produktionsreleasen
    (`8bb0cdf`) och serverades i produktion (200) — men INGENTING laddade dem, sa
    `window.VyraLiveControl` definierades aldrig i korningen. Det ar samma mekanism som en gang
@@ -1568,7 +1568,7 @@ Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='styl
    Skriptet ensamt racker inte. Vyn ritas av en klicklyssnare pa [data-extra="liveControl"], och
    den knappen fanns inte i sidomenyn — en laddad fil utan ingang ar fortfarande onabar. Knappen
    ligger darfor i studio.html, under Insikter. */
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='live-control.css?v=20261117-1';document.head.append(css);let pr=document.createElement('script');pr.src='vyra-problem.js?v=20261119-1';pr.async=false;document.body.append(pr);let js=document.createElement('script');js.src='live-control.js?v=20261117-1';js.async=false;document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='live-control.css?v=20261117-1';document.head.append(css);let pr=document.createElement('script');pr.src='vyra-problem.js?v=20261119-1';pr.async=false;document.body.append(pr);let js=document.createElement('script');js.src='live-control.js?v=20261224-1';js.async=false;document.body.append(js)});
 /* Gifter Level Up:s trigger, samma monster som fan-level-session.js. */
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='gifter-level-session.js?v=20261118-1';document.body.append(js)});
 /* Gifter/Fan Level Up i liten storlek: namnplatta, minsta textstorlek och kompaktlage. */
@@ -1590,10 +1590,10 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='batt
 /* Fordrojningsmatningen laddas SIST med flit: den som lindar routeLiveBattleEvent sist blir yttersta
    lagret och far eventet forst, vilket ar precis nar natverkstiden ska stampas. Laddades den tidigare
    skulle den mata efter att de fyra sessionsfilerna redan kort. Se latency-probe.js for varfor. */
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='latency-probe.js?v=20261209-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='latency-probe.js?v=20261224-1';document.body.append(js)});Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra-ny-version.js?v=20261224-1';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-packages.js?v=20261119-1';document.body.append(js)});
 
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='custom-widgets.js?v=20261204-13';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='custom-widgets.js?v=20261223-2';document.body.append(js)});
 
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sound-alerts.js?v=20261121-1';document.body.append(js)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='chatbot-overlay.css?v=1';document.head.append(css);let js=document.createElement('script');js.src='chatbot-overlay.js?v=1';document.body.append(js)});
@@ -1917,7 +1917,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-mvp-celebratio
 
 // Supernova shares the VFX ticker; load its dependencies before the fireworks entry point.
 Promise.resolve().then(()=>{
-  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261210-1','gift-fireworks-session.js?v=20261210-1','gift-supernova-panel.js?v=20261210-1'];
+  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261224-1','gift-fireworks-session.js?v=20261210-1','gift-supernova-panel.js?v=20261210-1'];
   const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};
   next(0);
 });
@@ -1950,6 +1950,18 @@ Promise.resolve().then(()=>{
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-boxgame]')){let css=document.createElement('link');css.rel='stylesheet';css.href='boxgame-klocka.css?v=20261025-1';css.dataset.boxgame='1';document.head.append(css)}
   const s=document.createElement('script');s.src='boxgame-klocka.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda boxgame-klocka.js');document.body.append(s);
+});
+
+// Gåvotimer - nedräkning som gåvor förlänger, tre utseenden (gavotimer.js).
+Promise.resolve().then(()=>{
+  if(!document.querySelector('link[data-gavotimer]')){let css=document.createElement('link');css.rel='stylesheet';css.href='gavotimer.css?v=20261223-1';css.dataset.gavotimer='1';document.head.append(css)}
+  const s=document.createElement('script');s.src='gavotimer.js?v=20261223-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda gavotimer.js');document.body.append(s);
+});
+
+// Matchpoäng - din poäng, tiden och motståndarens poäng på en rad under en battle (battle-poang.js).
+Promise.resolve().then(()=>{
+  if(!document.querySelector('link[data-battle-poang]')){let css=document.createElement('link');css.rel='stylesheet';css.href='battle-poang.css?v=20261223-1';css.dataset.battlePoang='1';document.head.append(css)}
+  const s=document.createElement('script');s.src='battle-poang.js?v=20261223-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda battle-poang.js');document.body.append(s);
 });
 
 // Hjärtan & moln - transparenta hjärt- och molneffekter som spelas vid likes, gåvor eller följare (hjartmoln.js).
@@ -2024,7 +2036,7 @@ Promise.resolve().then(()=>{
 // Katalogens ordning - utgångna kort bort, sektionerna i grupper med flikar (katalog-ordning.js, David 2026-11-03).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-katalog-ordning]')){let css=document.createElement('link');css.rel='stylesheet';css.href='katalog-ordning.css?v=20261107-1';css.dataset.katalogOrdning='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='katalog-ordning.js?v=20261204-13';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-ordning.js');document.body.append(s);
+  const s=document.createElement('script');s.src='katalog-ordning.js?v=20261223-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-ordning.js');document.body.append(s);
 });
 
 // Galleriet i Overlay-vyn - familjelista, scen och remsa i stallet for en lang lista (katalog-scen.js, David 2026-11-11).
@@ -2068,7 +2080,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-fl50]')){const
 // inte pa ordningen: overlay-dolda.js fragar DOM:en efter varje render med en MutationObserver.
 // Aktiveringsregeln (overlay-aktivering.js: dold i sandningen tills forsta riktiga handelsen) laddas
 // FORE vakten, sa att vaktens forsta svep redan vet vilka widgetar som vantar.
-Promise.resolve().then(()=>{let a=document.createElement('script');a.src='overlay-aktivering.js?v=20261218-1';const sen=()=>{let js=document.createElement('script');js.src='overlay-dolda.js?v=20261021-1';document.body.append(js)};a.onload=sen;a.onerror=sen;document.body.append(a)});
+Promise.resolve().then(()=>{let a=document.createElement('script');a.src='overlay-aktivering.js?v=20261223-20';const sen=()=>{let js=document.createElement('script');js.src='overlay-dolda.js?v=20261021-1';document.body.append(js)};a.onload=sen;a.onerror=sen;document.body.append(a)});
 // ▶ Testa widget aven i OBS, bara nar ingen sandning pagar (overlay-testspel.js). Eget meddelandeslag, aldrig en livehandelse.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-testspel.js?v=20261021-5';document.body.append(js)});
 
@@ -2104,7 +2116,7 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // Bildstorlek, Radavstånd och Riktning i Ranking, Battle MVP och Top Gifter Podium (2026-10-23).
 // Lägger reglagen i familjernas panelposter och märker widgetens rotnod ytterst i wh-kedjan; en
 // orörd widget får ingen klass och ritas exakt som förut. Laddas även i overlay-laget.
-Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-bildrad.css?v=20261023-1';css.dataset.vyBildrad='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-bildrad.js?v=20261204-13';document.body.append(js)});
+Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-bildrad.css?v=20261023-1';css.dataset.vyBildrad='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-bildrad.js?v=20261223-1';document.body.append(js)});
 // Sidomenyns grupper, Hitta (Ctrl/Cmd K) och Nytt i VYRA (studio-meny.js, 2026-12-02). Flyttar menyns
 // befintliga knappar in i nya grupper och bevakar sena knappar med en MutationObserver, sa ordningen
 // i svansen spelar ingen roll. Varken skriptet eller stilmallen laddas i overlay-laget.
@@ -2112,7 +2124,7 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // Studions skal i nattpaletten (studio-natt.js, 2026-12-02): lägesraden i sidhuvudet, Hem-sidans knappar
 // och telefonens flikrad. Stilmallen länkas sist i studio.html; saknas länken läggs den till här.
 // Varken skriptet eller stilmallen laddas i overlay-läget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let lank=()=>{if(!document.querySelector('link[data-studio-natt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-natt.css?v=20261206-1';css.dataset.studioNatt='1';document.head.append(css)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lank,{once:true});else lank();let js=document.createElement('script');js.src='studio-natt.js?v=20261206-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let lank=()=>{if(!document.querySelector('link[data-studio-natt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-natt.css?v=20261224-2';css.dataset.studioNatt='1';document.head.append(css)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lank,{once:true});else lank();let js=document.createElement('script');js.src='studio-natt.js?v=20261206-1';document.body.append(js)});
 // Markeringen pa duken (2026-12-02): drag inom den valdas ram, Alt-klick till widgeten under,
 // piltangenter, den valda overst i editorn, X/Y i synliga px och rullning till handtagen.
 // Bara editorn: i overlay-laget laddas den inte alls.
@@ -2135,4 +2147,4 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sven
 // på duken och i OBS. Studion skriver valet i layouten (state.sandningsSprak), overlayn läser det.
 // Ordlistan laddas först: översättaren minns sina svar, och ett svar före ordlistan vore fel.
 // Laddas även i overlay-läget — det är där tittarna ser texten.
-Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261211-4';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261211-1';document.body.append(js)};document.body.append(ord)});
+Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-2';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261211-1';document.body.append(js)};document.body.append(ord)});

@@ -4,6 +4,7 @@ const { TikTokLiveConnection, WebcastEvent, ControlEvent } = require('tiktok-liv
 
 const { text, number, avatarOf, identityOf, baseUser, arVarden, arGuardianEntrance, fansUppgradering, superfanFields,
   battleStatusAv, mvpFields, envelopeFields } = require('./tiktok-fields');
+const { skapaMatchpuls } = require('./matchpuls');
 
 // Samma tider som tiktok-bridge/normalizer.js (STREAK_TYST_MS, STREAK_GLOMS_MS).
 const STREAK_TYST_MS = 10000, STREAK_GLOMS_MS = 120000;
@@ -201,6 +202,10 @@ function createTikTokService({ onStatus, onEvent, log = () => {} }) {
       const mvp = mvpFields(data, mittAnkarId);
       if (mvp) emit('battle_mvp', mvp, data);
     });
+    // MATCHPOANGEN UNDER MATCHEN — samma typ och samma fil som bryggan (matchpuls.js).
+    const matchpuls = skapaMatchpuls({ skicka: (falt, data) => { if (activeConnection === connection) emit('matchscore', falt, data); } });
+    for (const kalla of ['LINK_MIC_BATTLE', 'LINK_MIC_ARMIES'])
+      connection.on(WebcastEvent[kalla], data => matchpuls.taEmot(data, mittAnkarId));
     // SKATTKISTAN — samma typ och samma fält som bryggan (tiktok-fields.js envelopeFields).
     connection.on(WebcastEvent.ENVELOPE, data => {
       const kista = envelopeFields(data);

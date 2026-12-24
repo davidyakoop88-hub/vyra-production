@@ -368,6 +368,12 @@ jobs:
         run: node --test test/kundhjalp-http.test.js
         working-directory: server
 
+      # KUNDNUMMER (2026-12-23). Att varje nytt konto får ett eget nummer, att databasen vägrar en
+      # dubblett och att sökningen hittar numret avgörs av Postgres, inte av JavaScript.
+      - name: Kundnummer — unika och sökbara
+        run: node --test test/kundnummer.test.js
+        working-directory: server
+
       # SUPPORTÄRENDEN GER ETT INTERNT MEJL (2026-11-22). Ärendet sparas alltid och mejlet till SUPPORT_INBOX
       # läggs i notification_outbox med kundens svarsadress och tak per timme. Kräver Postgres och Redis.
       - name: Supportärenden — mejlet till supportinkorgen läggs i kön

@@ -143,6 +143,10 @@ function startLocalServer(root, port = 4173, options = {}) {
     // Gåvan är avslutad (se tiktok-service.js). Bärs bara när fältet finns, som på molnvägen (server/event-bus.js).
     ...(d.repeatEnd != null ? { repeatEnd: !!d.repeatEnd } : {}),
     battleStatus: text(d.battleStatus, 64),
+    // MATCHPOÄNGEN (typen matchscore, matchpuls.js). Bara på den typen.
+    ...(String(d.type || '') === 'matchscore'
+      ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)) }
+      : {}),
     // CHATTRADENS TEXT (2026-12-14), samma regel som molnets cleanEvent (server/event-bus.js):
     // `comment`, och på chattyper faller den tillbaka på `name`, där tiktok-service.js lägger raden.
     // Utan fältet kom Desktop-chatten fram utan text för varje widget som läser `comment` —
@@ -197,6 +201,9 @@ function startLocalServer(root, port = 4173, options = {}) {
     let id = Date.now();
     while (events.length && events[events.length - 1].id >= id) id++;
     const event = { id, ...d, timestamp: id };
+    // Matchens poäng kommer varje sekund och är värdelös en sekund senare: den går ut direkt men sparas
+    // inte i kön, annars hade en kväll med matcher trängt ut kvällens gåvor ur den.
+    if (d.type === 'matchscore') { if (franAnslutningen) skickaLokalt(event); speglaTillMolnet(event); return { ok: true, event }; }
     events.push(event);
     while (events.length > 5000) events.shift();
     // `event`, inte `d`: molnet kraver ett id (server/event-bus.js:49) och `event` bar bade
@@ -340,6 +347,8 @@ function startLocalServer(root, port = 4173, options = {}) {
     'battle_mvp',
     // envelope (skattkistan) tillkom 2026-09-27, samtidigt i molnet och i tiktok-service.js.
     'envelope',
+    // matchscore (2026-12-23): matchens poang en gang i sekunden, se matchpuls.js.
+    'matchscore',
     // chatcommand (rader som börjar med utropstecken) samma dag: molnet räknar dem i en egen
     // takthink, så de kan inte tränga undan gåvorna. Vanlig chatt stannar hemma som förut.
     'chatcommand']);

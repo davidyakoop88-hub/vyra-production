@@ -127,7 +127,7 @@
     <button class="primary" id="brandKitSave">Spara färgschema</button>
   </dialog>
   <div class="toast"></div>
-  <script src="vyra-sprak-en.js?v=20261211-1"></script><script src="vyra-sprak-studio-en.js?v=20261222-2"></script><script src="vyra-sprak-panel-en.js?v=20261222-1"></script><script src="vyra-sprak.js?v=20261211-2"></script>
+  <script src="vyra-sprak-en.js?v=20261211-1"></script><script src="vyra-sprak-studio-en.js?v=20261224-1"></script><script src="vyra-sprak-panel-en.js?v=20261223-2"></script><script src="vyra-sprak.js?v=20261211-2"></script>
   <!-- Ägaren av aktiv sessionsstate. Måste ligga först: studio.js läser sitt state ur den, och
        extras.js cachar sitt vid load — båda före auth hinner svara. -->
   <script src="session-state.js?v=20261117-1"></script>
@@ -165,23 +165,23 @@
   <script src="performance-wizard.js?v=20261020-1"></script>
   <link rel="stylesheet" href="performance-runtime.css?v=20260919-1">
   <script src="performance-runtime.js?v=20260919-1"></script>
-  <link rel="stylesheet" href="statistics-live.css?v=20261101-1">
+  <link rel="stylesheet" href="statistics-live.css?v=20261223-1">
   <script src="statistics-supporter.js?v=20261101-1"></script>
-  <script src="statistics-live.js?v=20261101-1"></script>
+  <script src="statistics-live.js?v=20261224-1"></script>
   <link rel="stylesheet" href="battle-analytics.css?v=20261101-1">
   <script src="battle-analytics-model.js?v=20261101-1"></script>
   <script src="battle-analytics.js?v=20261101-1"></script>
   <link rel="stylesheet" href="social-goals-v2.css?v=20260919-9">
   <script src="assets/gifts/gifts-manifest.js?v=20260724-events"></script>
   <script src="gift-event-images.js?v=20261121-3"></script>
-  <script src="widget-factory.js?v=20261208-1"></script>
+  <script src="widget-factory.js?v=20261223-2"></script>
   <script src="standalone-links.js?v=20261018-state"></script>
   <script src="overlay-sanitize.js?v=20260803-sanitize"></script>
   <script src="event-dedupe.js?v=20260803-dedupe"></script>
   <script src="toplike-design.js?v=20261204-13"></script>
   <!-- Malruntimen: efter sessionsagaren den fragar om lage, fore media.js som renderar malen. -->
-  <script src="goal-client.js?v=20260916-facit"></script>
-  <script src="media.js?v=20261222-5"></script>
+  <script src="goal-client.js?v=20261223-1"></script>
+  <script src="media.js?v=20261224-3"></script>
   <link rel="stylesheet" href="topcoins-v2.css?v=20261021-7">
   <script src="topcoins-v2.js?v=20261204-13"></script>
   <!-- Top Points fyra designer. EFTER media.js: modulen lindar wh/props/bind som media.js definierar,
@@ -221,6 +221,9 @@
   <!-- TikTok-lagret: TikToks egna ytor ovanpå duken och "Placera rätt". Efter widget-grans.js (mått). -->
   <link rel="stylesheet" href="vyra-tiktok-lager.css?v=2">
   <script src="vyra-tiktok-lager.js?v=3"></script>
+  <!-- Färdigt upplägg: hela sändningen med ett klick. Efter TikTok-lagret (samma platser). -->
+  <link rel="stylesheet" href="vyra-upplagg.css?v=1">
+  <script src="vyra-upplagg.js?v=1"></script>
   <script src="vyra-proportioner.js?v=20261204-11"></script>
   <script src="vyra-rotation.js?v=20261019-1"></script>
   <!-- Vagen till skrivbordsappen. Delegerad lyssnare pa document, sa aven vyer som ritas om
@@ -230,10 +233,10 @@
        jamfor nodens text exakt. Se filens huvudkommentar. -->
   <script src="vyra-tomma-handlingar.js?v=3"></script>
   <script src="vyra-tom-widget.js?v=20261021-1"></script>
-  <script src="vyra-textgrupp.js?v=20261108-71"></script>
+  <script src="vyra-textgrupp.js?v=20261223-2"></script>
   <script src="vyra-dra-text.js?v=1"></script>
   <script src="vyra-bildfalt.js?v=20261020-23"></script>
-  <script src="vyra-emoji.js?v=20261204-11"></script>
+  <script src="vyra-emoji.js?v=20261223-1"></script>
   <script src="vyra-exempeldata.js?v=20261019-1"></script>
   <!-- Mediaväljaren (Välj bild/video, Använd automatisk). Panelramen bygger den för kontroller av
        typen media; ingen familj använder den än. -->
@@ -255,8 +258,8 @@
   <script src="vyra-fontan-panel.js?v=20261204-13"></script>
   <script src="vyra-fl50-panel.js?v=20261204-13"></script>
   <script src="vyra-glove-panel.js?v=20261204-13"></script>
-  <script src="vyra-egen-panel.js?v=20261204-11"></script>
-  <script src="vyra-paket-panel.js?v=20261209-1"></script>
+  <script src="vyra-egen-panel.js?v=20261223-2"></script>
+  <script src="vyra-paket-panel.js?v=20261223-2"></script>
   <script src="vyra-panelordning.js?v=20261019-1"></script>
   <!-- Talformatet i panelens värden (decimalkomma, mellanslag före enheten). Efter alla panelfiler. -->
   <script src="vyra-talformat.js?v=20261021-7"></script>
@@ -266,7 +269,7 @@
   <!-- FORE overlay-access.js: den ropar pa VyraLiveSession.runtime() redan i sin bootstrap, och
        en kalla som oppnas mitt i en sandning maste fa snapshotet fore forsta SSE-ramen. -->
   <script src="live-session-client.js?v=20260825-1"></script>
-  <script src="overlay-access.js?v=20261218-1"></script>
+  <script src="overlay-access.js?v=20261223-1"></script>
   <script src="overlay-matning.js?v=20261119-1"></script>
   <!-- Sist: exporterar/importerar hela Studio-state som JSON mellan datorer. Ritar inget i
        overlay-läge, och rör ingen annan fil. -->
@@ -289,7 +292,7 @@
   <script src="vyra-hig.js?v=20261112-1"></script>
   <!-- Nattpaletten (2026-12-02): studions ram enligt mockupen David godkände. SIST av stilmallarna,
        efter HIG-lagret. Rör aldrig overlay-utgången eller widgetar — se filens huvudkommentar. -->
-  <link rel="stylesheet" href="studio-natt.css?v=20261206-1" data-studio-natt>
+  <link rel="stylesheet" href="studio-natt.css?v=20261224-2" data-studio-natt>
   <script>
     (function () {
       const params = new URLSearchParams(location.search);

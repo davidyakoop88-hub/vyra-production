@@ -18,7 +18,7 @@ const utKub=u=>1-Math.pow(1-u,3),inKub=u=>u*u*u,inUt=u=>u<.5?4*u*u*u:1-Math.pow(
 const backUt=u=>{const k=1.7;return 1+(k+1)*Math.pow(u-1,3)+k*Math.pow(u-1,2)};
 
 // TIDER (sekunder från smällen)
-const TOPP=.32;          // bollen växer innan den smäller
+const TOPP=.24;          // bollen växer innan den smäller
 const SAMLA_FRAN=.95,SAMLA_TILL=1.65;   // glittret dras tillbaka
 const NAMN_KVAR=1.25,NAMN_UT=.4;          // namnet står kvar och tonar sedan ut
 
@@ -95,7 +95,7 @@ window.VyraRaketer={skynda(sek){
    ligger minst AVST från alla dessa, så att två namn aldrig hamnar ovanpå varandra. */
 const upptagna=[];const AVST=380;
 function skjut(t){
- const flyg=mellan(1.05,1.35),fran=t+flyg+TOPP,slut=fran+SAMLA_TILL+NAMN_KVAR+NAMN_UT;
+ const flyg=mellan(.7,.95),fran=t+flyg+TOPP,slut=fran+SAMLA_TILL+NAMN_KVAR+NAMN_UT;
  for(let i=upptagna.length-1;i>=0;i--)if(upptagna[i].slut<t)upptagna.splice(i,1);
  let bast=null,bastAvst=-1;
  for(let f=0;f<60;f++){const x=mellan(.2,.8)*W,y=mellan(.15,.55)*H;

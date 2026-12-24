@@ -148,3 +148,12 @@ test('6: panelen, importdialogen och Ångra-knappen', async () => {
   assert.equal(state(lager).actions.length, 1);
   assert.ok(w.__toaster.includes('Importen är ångrad'));
 });
+
+test('layoutfilen med egna filer: bara de som actionsen pekar på läses in här', async () => {
+  const { w } = await studio();
+  const layout = { widgets: [{ id: 'w1' }], __vyraBackup: { schema: 1, createdAt: Date.UTC(2026, 11, 23),
+    storage: { [F.KEY]: JSON.stringify({ actions: [A('a1', { audioMedia: { id: 'media-1' } })], events: [] }) },
+    media: { 'media-1': { type: 'audio/mpeg', data: 'aGVq' }, 'media-2': { type: 'image/png', data: 'aGVq' } } } };
+  const fil = w.VyraActionBackup.tolka(JSON.stringify(layout));
+  assert.deepEqual(Object.keys(fil.media), ['media-1']);
+});
