@@ -1308,6 +1308,7 @@
       "syfte": "Latens, lasttester, artefaktbudget och allt som svarar pa fragan hur snabbt eller hur tungt.",
       "filer": [
         "latency-probe.js",
+        "vyra-ny-version.js",
         "performance-runtime.css",
         "performance-runtime.js",
         "performance-wizard.css",
@@ -1322,6 +1323,7 @@
       ],
       "tester": [
         "tests/latency-probe.test.js",
+        "tests/ny-version.test.js",
         "tests/fordrojning-och-kontakt.test.js",
         "tests/ci-artifact-budget.test.js",
         "tests/browser/laddningskapplopning.browser.test.js",
