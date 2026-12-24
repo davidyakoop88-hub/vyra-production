@@ -8,8 +8,8 @@
 //
 // Sidans tidslinje (app.js):
 //   raket k skjuts vid k x 0,5 s            (AVSTAND)
-//   raketen flyger 1,05–1,35 s              (flyg i skjut)
-//   gåvan växer 0,32 s i toppen och smäller (TOPP)
+//   raketen flyger 0,7–0,95 s              (flyg i skjut)
+//   gåvan växer 0,24 s i toppen och smäller (TOPP)
 //   glittret är tillbaka 1,65 s efter smällen och blir profilbild + namn (SAMLA_TILL)
 //   namnet står 1,25 s och tonar ut på 0,4 s (NAMN_KVAR, NAMN_UT)
 // Talen nedan är app.js egna. Ändras de där måste de ändras här, och då faller provet med flit.
@@ -21,7 +21,7 @@ test.afterEach(async () => { await new Promise(setImmediate); closeAll(); });
 
 const ROT = path.join(__dirname, '..');
 const MAPP = path.join(ROT, 'assets/gift-fireworks-raketer');
-const AVSTAND = .5, FLYG_MAX = 1.35, TOPP = .32, SAMLA_TILL = 1.65, NAMN_KVAR = 1.25, NAMN_UT = .4;
+const AVSTAND = .5, FLYG_MAX = .95, TOPP = .24, SAMLA_TILL = 1.65, NAMN_KVAR = 1.25, NAMN_UT = .4;
 // När det sista namnet är framme, räknat från att den första raketen skjuts.
 const sistaNamn = n => (n - 1) * AVSTAND + FLYG_MAX + TOPP + SAMLA_TILL;
 const animationSlut = n => sistaNamn(n) + NAMN_KVAR + NAMN_UT;
@@ -49,11 +49,11 @@ test('den inbäddade sidan och gåvobilden finns, och tiderna är sidans egna', 
   for (const fil of ['widget.html', 'app.js', '0033_Ice_Cream_Cone.png'])
     assert.ok(fs.existsSync(path.join(MAPP, fil)), fil + ' saknas');
   const app = fs.readFileSync(path.join(MAPP, 'app.js'), 'utf8');
-  assert.match(app, /const TOPP=\.32;/);
+  assert.match(app, /const TOPP=\.24;/);
   assert.match(app, /SAMLA_TILL=1\.65;/);
   assert.match(app, /const NAMN_KVAR=1\.25,NAMN_UT=\.4;/);
   assert.match(app, /Number\(P\.get\('avstand'\)\)\|\|0\.5;/);
-  assert.match(app, /const flyg=mellan\(1\.05,1\.35\)/);
+  assert.match(app, /const flyg=mellan\(\.7,\.95\)/);
   // Profilbilden och namnet ritas: namnet under bilden, i sidans egen duk.
   assert.match(app, /P\.get\('namn'\)/);
   assert.match(app, /P\.get\('profil'\)/);

@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 272,
+ "antal": 273,
  "senaste": {
-  "motiv": "Gåvotimer: tre nya katalognycklar catalog:vyrapaket:timer",
-  "nycklar": 3,
-  "filter": "vyrapaket:timer",
-  "tid": "2026-12-23T09:31:15.532Z"
+  "motiv": "Matchpoäng (catalog:vyrapaket:matchpoang) saknar referensbild och håller alla PR röda",
+  "nycklar": 1,
+  "filter": "matchpoang",
+  "tid": "2026-12-23T23:52:49.866Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1100,6 +1100,10 @@
   },
   "catalog:vyrapaket:timer:ren": {
    "matt": "300x128",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:matchpoang": {
+   "matt": "300x54",
    "fyllnad": 100
   }
  }

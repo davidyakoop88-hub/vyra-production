@@ -46,13 +46,13 @@ function fwNovemberTider(w,combo){const n=Math.max(1,combo),sista=(n-1)*FW_NOV.s
    avsändarens profilbild med namnet under. En raket per gåva i serien, högst 100. Ritas av en inbäddad sida
    (assets/gift-fireworks-raketer/) precis som November, så samma regler gäller: egna fasta färger, inget
    färgschema-arv, styrkan är antalet och inte värdet.
-   TIDERNA följer sidans egna (app.js): raket k skjuts vid k x 0,5 s (AVSTAND), flyger högst 1,35 s, växer
-   0,32 s i toppen (TOPP), glittret är tillbaka 1,65 s efter smällen (SAMLA_TILL) och namnet står 1,25 s
+   TIDERNA följer sidans egna (app.js): raket k skjuts vid k x 0,5 s (AVSTAND), flyger högst 0,95 s, växer
+   0,24 s i toppen (TOPP), glittret är tillbaka 1,65 s efter smällen (SAMLA_TILL) och namnet står 1,25 s
    och tonar ut på 0,4 s. Uppstarten är sidans laddning plus högst 2,5 s väntan på bilderna — oftast
    under en sekund, och räkningen tar 0,8 s. Platsen släpps när det sista namnet varit framme i 0,6 s. */
 const fwRaketer=w=>w?.fwTheme==='raketer';
 const fwInbaddad=w=>fwNovember(w)||fwRaketer(w);
-const FW_RAK={start:.8,avstand:.5,flyg:1.35,topp:.32,samla:1.65,kvar:1.25,ut:.4,framme:.6};
+const FW_RAK={start:.8,avstand:.5,flyg:.95,topp:.24,samla:1.65,kvar:1.25,ut:.4,framme:.6};
 function fwRaketerTider(w,combo){const n=Math.max(1,combo),namn=FW_RAK.start+(n-1)*FW_RAK.avstand+FW_RAK.flyg+FW_RAK.topp+FW_RAK.samla;
  const duration=namn+FW_RAK.kvar+FW_RAK.ut+FW_OUTRO[fwOutroOf(w)]/1000;
  return {duration,release:Math.min(duration,namn+FW_RAK.framme)}}
@@ -474,15 +474,26 @@ function fwSkott(w,d){const s=fwSequence(w,fwStyrkaOf(d,w),fwTempoOf(d)),combo=f
  const waves=[...s.level.points,[0,0,s.level.lead]],ut=[];
  for(let i=0;i<count;i++){const delay=Number(waves[i]&&waves[i][2])||0;ut.push({upp:delay*1000,small:Math.max(FW_INTRO[fwIntroOf(w)],(delay+s.flight)*1000)})}
  return ut}
+/* MINIMERAD APP (David live 2026-12-24: "appen ar pa men de ska funka nar man har minimerat den").
+   Raketsidorna och duken skickar sina ljudsignaler nar de RITAR, och ett dolt fonster ritar inte: da blev
+   det helt tyst. I appens eget fonster spelas i stallet en vissling och en small pa klockan, bade nar
+   fonstret ar dolt och nar en annan sida an Layout ar framme (da finns ingen nod att rita i).
+   BARA appen. En bakgrundsflik pa hemsidan eller en dold kalla i OBS ska fortsatta vara tyst, annars
+   hors samma gava fran flera stallen. */
+const fwIAppen=()=>['127.0.0.1','localhost'].includes(location.hostname)&&/ Electron\//.test(navigator.userAgent)&&!/[?&]overlay(=|&|$)/.test(location.search);
+const FW_DOLD_SMALL_MS=1100,fwOppenLayout=()=>!!document.querySelector('.gift-fireworks-fx');
 function fwSpelaLjud(w,d,e){const lista=[],timers=[];let stoppad=false;
  const vid=(ms,fn)=>{if(!(ms>0))fn();else timers.push(setTimeout(()=>{if(!stoppad)fn()},ms))};
+ const utanBild=fwIAppen()&&(document.hidden||!e);
  const signal=typ=>{const ljud={launch:'upp',burst:'small'}[typ];if(ljud&&!stoppad)fwLjud(ljud,w,lista)};
  /* Gåvoraketer signalerar också per raket sedan livet 2026-12-09 (assets/gift-fireworks-raketer/app.js).
     Saknas ramen av någon anledning faller ljudet tillbaka till en vissling och en smäll. */
  const ram=(fwNovember(w)||fwRaketer(w))&&e&&e.querySelectorAll?[...e.querySelectorAll('iframe')].pop():null;
  /* Bara de tva ljuden: November-sidan skickar aven 'stop' nar den rensas, och det ar ingen small. */
  const duk=fwCanvas(w)&&e&&e.querySelectorAll?[...e.querySelectorAll('.fw-event')].pop():null;
- if(ram)ram.__fwLjud=signal;
+ /* Ramens egna signaler kopplas inte in: de skulle komma forst nar fonstret visas igen, langt efter gavan. */
+ if(utanBild&&(ram||!e||fwCanvas(w)||fwNovember(w)||fwRaketer(w))){fwLjud('upp',w,lista);vid(FW_DOLD_SMALL_MS,()=>fwLjud('small',w,lista))}
+ else if(ram)ram.__fwLjud=signal;
  else if(fwNovember(w)){}
  else if(duk&&window.VyraSupernova?.harSkott?.(duk))duk.__fwLjud=signal;
  else if(!fwCanvas(w)){let skott=[];try{skott=fwSkott(w,d||{})}catch(_){}
@@ -519,7 +530,7 @@ let nagotTandes=false;
 /* Samma per-nod-funktion som ▶ Testa widget (fwSpelaPa ovan), en gång per widget. Bokföringen —
    fwSchedule med fwTimers och köns dränering — är livets och läggs på här, efter varje nod. */
 traffar.forEach(w=>{const e=document.querySelector(`[data-id="${w.id}"] .gift-fireworks-fx`);if(!e)return;if(!fwSpelaPa(e,w,d))return;fwSchedule(e);nagotTandes=true});
-if(!nagotTandes)return false;
+if(!nagotTandes){const w=fwIAppen()&&!fwOppenLayout()&&traffar.find(x=>x.fwSound!==false);if(w)fwSpelaLjud(w,d,null);return false}
 /* Ljudet spelas HAR, efter att bade filtren och widgetuppslaget passerat - ett ljud utan
    synligt fyrverkeri ar varre an inget ljud alls. En gang per omgang, inte en gang per widget:
    tre fyrverkerier ar fortfarande en gava.

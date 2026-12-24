@@ -101,16 +101,41 @@ function byggLiveTillstand(d,{lage='webb',online=null,aktivSession=null}={}){
   const server=lage==='webb'
     ?{namn:'MOLNET',text:d&&d.molnFel?'Svarar inte':'Svarar',varning:!!(d&&d.molnFel)}
     :{namn:'SERVER',text:online===false?'Offline':online?'Online':'Kontrollerar…',varning:online===false};
-  return{lage,konto,connector,live:aktivSession?'aktiv':'inte aktiv',connectorText,text,gron:connector==='ansluten',klass,server};
+  // PÅGÅENDE SÄNDNING (David live 2026-12-24: "OFFLINE" i sidhuvudet i 30 minuter medan gåvorna kom
+  // in). live:start skickas EN gång, så den som öppnar appen mitt i en sändning får det aldrig. Appens
+  // egen anslutning säger däremot "ansluten" bara medan händelser verkligen kommer (local-server.js
+  // MOLN_LEVER_MS), och det räcker som bevis för att man sänder.
+  const live=!!aktivSession||(lage!=='webb'&&connector==='ansluten');
+  return{lage,konto,connector,live:live?'aktiv':'inte aktiv',connectorText,text,gron:connector==='ansluten',klass,server};
 }
 const liveLage={status:null,online:null};
 function aktivLiveSession(){try{return window.VyraLiveSession?.runtime?.().aktivSession()||null}catch{return null}}
 // d skickas med när anroparen målar ett eget mellanläge (studio-live.js: "Ansluter…" under ett
 // tryck); annars gäller senaste statussvaret.
-function liveTillstand(d){return byggLiveTillstand(d===undefined?liveLage.status:d,{lage:localRuntime?'desktop':'webb',online:liveLage.online,aktivSession:aktivLiveSession()})}
+// WEBBLÄGET, samma lucka: servern svarar med den pågående sändningen i statusanropet, och en färsk
+// händelse från TikTok räcker också. Beskedet är BARA läget som visas. Det matas aldrig in som ett
+// live:start: den signalen nollställer topplistorna, och en öppnad flik är ingen ny sändning.
+const LIVE_BEVIS_MS=120000,liveBevis={session:null,handelse:0,slut:0,timer:null};
+function pagaendeSandning(){return liveBevis.session||(liveBevis.handelse&&Date.now()-liveBevis.handelse<LIVE_BEVIS_MS?'handelser':null)}
+function noteraHandelse(e){
+  if(localRuntime||!e||e.__simulerad||e.__test||e.type==='streamdeck'||/^test-/.test(String(e.id||'')))return;
+  const at=Number(e.at),nu=klocka.serverNu();
+  // Omspelade och eftersläntrande händelser: äldre än fönstret, eller från före slutbeskedet.
+  if(!(at>0)||nu-at>LIVE_BEVIS_MS||at<=liveBevis.slut)return;
+  liveBevis.handelse=Date.now();
+  if(!liveBevis.timer)liveBevis.timer=setTimeout(function kolla(){
+    const kvar=LIVE_BEVIS_MS-(Date.now()-liveBevis.handelse);
+    if(liveBevis.handelse&&kvar>0){liveBevis.timer=setTimeout(kolla,kvar+50);return}
+    liveBevis.timer=null;liveBevis.handelse=0;meddelaLiveTillstand();
+  },LIVE_BEVIS_MS+50);
+  meddelaLiveTillstand();
+}
+function glomSandning(){liveBevis.session=null;liveBevis.handelse=0;if(liveBevis.timer){clearTimeout(liveBevis.timer);liveBevis.timer=null}}
+function liveTillstand(d){return byggLiveTillstand(d===undefined?liveLage.status:d,{lage:localRuntime?'desktop':'webb',online:liveLage.online,aktivSession:aktivLiveSession()||(localRuntime?null:pagaendeSandning())})}
 let senasteLiveTillstand='';
 function meddelaLiveTillstand(){const m=liveTillstand(),k=JSON.stringify(m);if(k!==senasteLiveTillstand){senasteLiveTillstand=k;dispatchEvent(new CustomEvent('vyra-live-tillstand',{detail:m}))}return m}
-addEventListener('vyra-live-session',()=>meddelaLiveTillstand());
+addEventListener('vyra-live-session',h=>{if(h&&h.detail&&h.detail.event==='live:end'){glomSandning();liveBevis.slut=klocka.serverNu()}meddelaLiveTillstand()});
+addEventListener('vyra-session-ended',glomSandning);
 // KLIENTGRANSEN FOR #133. Bade `coins` och `diamonds` satts till samma tal, och `diamonds`
 // vinner nar bada finns. Sedan steg 2 laser konsumenterna `diamonds` forst och `coins` bara som
 // reserv for en aldre .exe — `coins` skrivs fortfarande, eftersom cachad widgetkod i OBS kan
@@ -406,6 +431,13 @@ function forstaGangen(e){
   if(logiskaSedda.size>LOGISK_MAX)logiskaSedda.delete(logiskaSedda.keys().next().value);
   return true;
 }
+// NAMN SOM INTE SYNS (David live 2026-12-24: "Välkommen !"). TikTok tillåter visningsnamn som bara är
+// osynliga eller oritbara tecken (kvällens var U+FFF4). Då visas användarnamnet, som alltid är läsbart.
+const OSYNLIGT=/[\s\p{C}\p{Default_Ignorable_Code_Point}\u2800\uFFFD]/gu;
+function synligtNamn(e){
+  if(!e||!e.name||!e.username)return;
+  if(!String(e.name).replace(OSYNLIGT,''))e.name=String(e.username);
+}
 function ingest(e,frameId){
   // SANDNINGSBESKED AR INTE LIVEEVENT. `live:start`/`live:end` kommer pa samma kanal som gavor och
   // likes (publishInternal lagger dem i samma strom), men de ar KONTROLLbesked: de ska aldrig
@@ -417,6 +449,8 @@ function ingest(e,frameId){
   if(e&&e.type==='livesession'){window.VyraLiveSession?.runtime?.().behandla(e);return}
   if(!gateFor().accept(frameId||e?.id))return;
   if(!forstaGangen(e))return;
+  noteraHandelse(e);
+  synligtNamn(e);
   normalizeCloudFields(e);
   normalizeUserFlags(e);
   // Skarpa profilbilder: byter 72 px-avataren mot profilsidans 1080 px när den är känd, annars
@@ -544,7 +578,9 @@ if(!localRuntime){
   const LOKAL_OMFORSOK_MS=30000;let lokalTimer=null;
   window.VyraSessionState?.registerTeardown?.('live-client-lokal',()=>{if(lokalTimer){clearTimeout(lokalTimer);lokalTimer=null}if(lokal){try{lokal.close()}catch(_){}lokal=null}});
   window.VyraLive={
-    status:async()=>{let d;try{const r=await cloud('GET');d=shape(r.connection,{verifieringKravs:!!r.verifieringKravs})}
+    status:async()=>{let d;try{const r=await cloud('GET');d=shape(r.connection,{verifieringKravs:!!r.verifieringKravs});
+      // Saknas fältet (flaggan av på servern) vet vi inget och rör inget.
+      if(r&&'session'in r)liveBevis.session=(r.session&&r.session.sessionId)||null}
       // molnFel bara när ett anrop faktiskt gjordes och föll — utan arbetsyta är det inget molnfel.
       catch{d={ok:true,localRuntime:false,cloud:true,molnFel:!!workspaceId(),connection:{connected:false,state:'idle'}}}
       liveLage.status=d;meddelaLiveTillstand();return d},
@@ -563,7 +599,7 @@ if(!localRuntime){
     // nasta tick. Det ar alltsa inte ett omedelbart svar om att anslutningen lyckats — bara att
     // begaran tagits emot. Klienten far inte pasta mer an sa.
     anslutNu,konto,
-    disconnect:async()=>shape((await cloud('DELETE')).connection),
+    disconnect:async()=>{const d=shape((await cloud('DELETE')).connection);glomSandning();return d},
     // TESTEVENT I WEBBLÄGET (F03). Molnet har POST /api/test/event/:workspaceId: samma
     // eventBus/SSE-väg som riktiga händelser, men ingen skrivning till Postgres, så mål rörs inte.
     // VyraAuth.api skickar X-VYRA-CSRF, som den gemensamma sessionsraden kräver för POST.
@@ -665,7 +701,7 @@ if(!localRuntime){
 
   dispatchEvent(new CustomEvent('vyra-cloud-live-ready'));return}
 const API='/api';let last=Number(sessionStorage.getItem('vyra-last-live-event')||0),online=false;async function json(url,options){const t0=Date.now();let r=await fetch(API+url,{cache:'no-store',headers:{'Content-Type':'application/json'},...options});klocka.matt(t0,Date.now(),r&&r.headers&&typeof r.headers.get==='function'?r.headers.get('date'):null);let d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'Serverfel '+r.status);return d}async function status(){try{let d=await json('/status');liveLage.status=d;liveLage.online=true;if(!online){online=true;klocka.nollstall();emit('vyra-server-status',d)}meddelaLiveTillstand();return d}catch(e){liveLage.online=false;if(online){online=false;emit('vyra-server-offline',{error:e.message})}meddelaLiveTillstand();throw e}}
-let pollTimer=null,pollGeneration=0,pollStopped=false;async function poll(){const mine=pollGeneration;try{let d=await json('/events?after='+last);if(mine!==pollGeneration)return;for(let e of d.events||[]){last=Math.max(last,Number(e.id)||0);sessionStorage.setItem('vyra-last-live-event',last);ingest(e)}}catch{}finally{if(mine===pollGeneration&&!pollStopped)pollTimer=setTimeout(poll,650)}}function stopPolling(){pollGeneration+=1;pollStopped=true;if(pollTimer)clearTimeout(pollTimer);pollTimer=null}function startPolling(){if(!pollStopped&&pollTimer)return;pollStopped=false;pollGeneration+=1;poll()}window.VyraLive={status,tillstand:liveTillstand,byggTillstand:byggLiveTillstand,connect:username=>json('/connect',{method:'POST',body:JSON.stringify({username})}),disconnect:()=>json('/disconnect',{method:'POST',body:'{}'}),send:event=>json('/events',{method:'POST',body:JSON.stringify(event)}),on(fn){listeners.add(fn);return()=>listeners.delete(fn)},mapEvent:liveEventTriggers,ingest,serverNu:klocka.serverNu,alder:klocka.alder,klocka:klocka.info,stop:stopPolling,start:startPolling,isStopped:()=>pollStopped,anslutNu,konto,
+/* 200 ms (var 650, David live 2026-12-24: "det tar 5 sekunder tills fyrverkeriet går igång"). Lokalt anrop, ca 1 ms. */const POLL_MS=200;let pollTimer=null,pollGeneration=0,pollStopped=false;async function poll(){const mine=pollGeneration;try{let d=await json('/events?after='+last);if(mine!==pollGeneration)return;for(let e of d.events||[]){last=Math.max(last,Number(e.id)||0);sessionStorage.setItem('vyra-last-live-event',last);ingest(e)}}catch{}finally{if(mine===pollGeneration&&!pollStopped)pollTimer=setTimeout(poll,POLL_MS)}}function stopPolling(){pollGeneration+=1;pollStopped=true;if(pollTimer)clearTimeout(pollTimer);pollTimer=null}function startPolling(){if(!pollStopped&&pollTimer)return;pollStopped=false;pollGeneration+=1;poll()}window.VyraLive={status,tillstand:liveTillstand,byggTillstand:byggLiveTillstand,connect:username=>json('/connect',{method:'POST',body:JSON.stringify({username})}),disconnect:()=>json('/disconnect',{method:'POST',body:'{}'}),send:event=>json('/events',{method:'POST',body:JSON.stringify(event)}),on(fn){listeners.add(fn);return()=>listeners.delete(fn)},mapEvent:liveEventTriggers,ingest,serverNu:klocka.serverNu,alder:klocka.alder,klocka:klocka.info,stop:stopPolling,start:startPolling,isStopped:()=>pollStopped,anslutNu,konto,
 // Aven i skrivbordslaget gar verifieringen via MOLNET: det ar molnets tiktok_connections som bar
 // handtagslaset, och den lokala servern har varken sessionen eller tabellen. Saknas inloggningen
 // sags det rakt ut i stallet for att knappen tyst inte gor nagot.
