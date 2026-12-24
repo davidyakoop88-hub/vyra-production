@@ -822,6 +822,7 @@
         "tests/gift-fireworks-panel.test.js",
         "tests/gift-fireworks-sound.test.js",
         "tests/live-lage-och-minimerat-ljud.test.js",
+        "tests/smalt-fonster.test.js",
         "tests/gift-fireworks-ljud-per-raket.test.js",
         "tests/gift-fireworks-personal-rockets.test.js",
         "tests/gift-fireworks-raketer.test.js",
