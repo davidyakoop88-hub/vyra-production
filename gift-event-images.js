@@ -740,7 +740,8 @@
       if (widget.type === 'templateTopGift' && newGift) {
         widget.giftName = giftName || widget.giftName;
         widget.giftImage = detail.giftImage || widget.giftImage;
-        widget.dataName = detail.username || detail.name || widget.dataName;
+        // Temat visar samma namn överallt: visningsnamnet, som i topplistan (vyra-tema-neon.js).
+        widget.dataName = (widget.vyraTema && detail.name) || detail.username || detail.name || widget.dataName;
         widget.dataValue = giftVarde;
         schedule(widget);
       }
@@ -748,7 +749,8 @@
       if (widget.type === 'templateTopStreak' && newStreak) {
         widget.giftName = giftName || widget.giftName;
         widget.giftImage = detail.giftImage || widget.giftImage;
-        widget.dataName = detail.username || detail.name || widget.dataName;
+        // Temat visar samma namn överallt: visningsnamnet, som i topplistan (vyra-tema-neon.js).
+        widget.dataName = (widget.vyraTema && detail.name) || detail.username || detail.name || widget.dataName;
         // Renderaren skriver `×${dataValue}`, så det här ÄR combolängden — inte coins.
         widget.dataValue = streak;
         // Top Gifts avatar sätts av live-leaderboard.js. Streaken har ingen sådan skrivare, så

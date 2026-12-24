@@ -265,7 +265,9 @@ test('gamla osparade widgets behaller 7 sekunders fallback; nya katalogval spara
   const avvikande = [];
   for (const fil of ['media.js', 'runtime-controls.js', 'widget-factory.js']) {
     // Factory presets save ten seconds explicitly; legacy fallback remains seven.
-    const src = fs.readFileSync(path.join(ROOT, fil), 'utf8').replace(/'battlemvp\.(?:celebration|style|frame)': v => \({[\s\S]*?\n    \}\),/g, '');
+    const src = fs.readFileSync(path.join(ROOT, fil), 'utf8').replace(/'battlemvp\.(?:celebration|style|frame)': v => \({[\s\S]*?\n    \}\),/g, '')
+      // Temat Grekisk neon sparar också sin tid uttryckligen i widgeten (TEMA_DELAR).
+      .replace(/mvp: \{ type: 'templateBattleMvp'[\s\S]*?layer: 4 \},/, '');
     for (const m of src.matchAll(/mvpDuration\s*(?:\|\||\?\?)\s*(\d+)/g)) {
       if (m[1] !== '7') avvikande.push(`${fil}: mvpDuration || ${m[1]}`);
     }

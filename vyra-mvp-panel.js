@@ -79,6 +79,7 @@
   // mvpStyle först), sedan premiumstilarna, sedan ramen, sist den klassiska stilen (inferno som
   // standard, som renderaren).
   function modell(w) {
+    if (w && w.vyraTema) return null;   // vyra-tema-neon-panel.js
     const s = w && w.mvpStyle;
     if (s && (har(FIRANDEDATA, s) || FIRANDEN.includes(s))) return 'firande:' + s;
     if (s && PREMIUM.includes(s)) return 'premium:' + s;
@@ -213,7 +214,7 @@
   const iOverlay = () => (typeof VYRA_OVERLAY !== 'undefined' && VYRA_OVERLAY)
     || (typeof location !== 'undefined' && /[?&]overlay(=|&|$)/.test(location.search));
   const vald = () => (typeof liveWidget === 'function' && typeof selected !== 'undefined') ? liveWidget(selected) : null;
-  const medPost = w => !!(w && w.type === 'templateBattleMvp' && R.hitta(w));
+  const medPost = w => !!(w && w.type === 'templateBattleMvp' && !w.vyraTema && R.hitta(w));
 
   function fastText(w) {
     const m = modell(w);

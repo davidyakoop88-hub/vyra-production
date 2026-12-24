@@ -609,7 +609,8 @@
         if (small) small.textContent = '@' + person.name.toLowerCase().replace(/\s+/g, '');
         if (em) skrivTal(em, formatNum(person[metric]), false);
         const img = row.querySelector('img:not(.pro-frame-art)');
-        if (img && person.profileImage) img.src = VyraSafe.src(person.profileImage);
+        // Alltid en bild: utan egen får platsen platshållaren, annars står förra personens ansikte kvar vid fel namn.
+        if (img) img.src = VyraSafe.src(person.profileImage || 'assets/images/test-profile.svg', 'assets/images/test-profile.svg');
       });
     });
   }

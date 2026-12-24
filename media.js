@@ -633,7 +633,7 @@ const cycleRankingBind=bind;bind=function(){cycleRankingBind();if(view!=='editor
    .tl-byt (uttoning, stagger per rang i toplike-studio.css) -> innehallet byts -> .tl-in (intoning).
    Under ett byte uppdateras inte raderna; samma steg uppdateras som forut (livedata var 500 ms). */
 const TL_BYT_MS=900,TL_GAP_MS=300,TL_IN_MS=1300;
-function visaRankingSteg(w,box,metric,title,icon){let heading=box.querySelector(':scope>h3');if(heading)heading.textContent=title;let rows=[...box.querySelectorAll('.toplike-row')],live=null;if(w.useLiveData!==false){if(metric==='points')live=window.VyraPoints?.getTop(rows.length)||null;else if(window.VyraLeaderboard)live=window.VyraLeaderboard.getTop(metric,rows.length)}if(live&&!live.length)live=null;rows.forEach((row,i)=>{let strong=row.querySelector('strong'),em=row.querySelector('em'),small=row.querySelector('small'),img=row.querySelector('img:not(.pro-frame-art)');if(live){let person=live[i];row.style.display=person?'':'none';if(!person)return;if(strong)strong.textContent=person.name;if(small)small.textContent='@'+person.name.toLowerCase().replace(/\s+/g,'');if(em)em.textContent=icon+' '+vyraRankingTal(metric==='points'?person.points:metric==="likes"?person.likes:(person.diamonds??person.coins));if(img&&person.profileImage)img.src=VyraSafe.src(person.profileImage)}else{row.style.display='';let demoName=topLikePeople[i]?.[0]||'';if(strong)strong.textContent=demoName;if(small)small.textContent='@'+demoName.toLowerCase();if(em)em.textContent=icon+' '+(topLikePeople[i]?.[1]||'');if(img)img.src=VyraSafe.src(vyraReservbild(w.profileImage),'assets/images/test-profile.svg')}});box.dataset.cycleMode=metric}
+function visaRankingSteg(w,box,metric,title,icon){let heading=box.querySelector(':scope>h3');if(heading)heading.textContent=title;let rows=[...box.querySelectorAll('.toplike-row')],live=null;if(w.useLiveData!==false){if(metric==='points')live=window.VyraPoints?.getTop(rows.length)||null;else if(window.VyraLeaderboard)live=window.VyraLeaderboard.getTop(metric,rows.length)}if(live&&!live.length)live=null;rows.forEach((row,i)=>{let strong=row.querySelector('strong'),em=row.querySelector('em'),small=row.querySelector('small'),img=row.querySelector('img:not(.pro-frame-art)');if(live){let person=live[i];row.style.display=person?'':'none';if(!person)return;if(strong)strong.textContent=person.name;if(small)small.textContent='@'+person.name.toLowerCase().replace(/\s+/g,'');if(em)em.textContent=icon+' '+vyraRankingTal(metric==='points'?person.points:metric==="likes"?person.likes:(person.diamonds??person.coins));if(img)img.src=VyraSafe.src(person.profileImage||'assets/images/test-profile.svg','assets/images/test-profile.svg')}else{row.style.display='';let demoName=topLikePeople[i]?.[0]||'';if(strong)strong.textContent=demoName;if(small)small.textContent='@'+demoName.toLowerCase();if(em)em.textContent=icon+' '+(topLikePeople[i]?.[1]||'');if(img)img.src=VyraSafe.src(vyraReservbild(w.profileImage),'assets/images/test-profile.svg')}});box.dataset.cycleMode=metric}
 /* TOMMA STEG HOPPAS OVER I OVERLAY (uppmatt i livetestet 2026-09-21).
    visaRankingSteg faller tillbaka pa demorostern nar ett steg saknar data — ratt i editorn, dar
    demot ar det streamern designar mot. I overlay skrivs demot i stallet bort direkt av
@@ -732,7 +732,7 @@ function lfUpdateLiveLabel(w){let el=document.querySelector(`[data-id="${w.id}"]
    hjartana som slapps) ar brutna ut till lfPopPa/lfPulsPa/lfSlappPa(w, …). Triggerna anropar dem for varje
    widget i state precis som forut — livet ar oforandrat. ▶ Testa widget anropar dem for KLONEN (som aldrig
    finns i state.widgets, sa triggern sjalv hade inte natt den) med __test, som aldrig skriver pa w eller sparar. */
-function triggerLikeFountainPop(event={}){let amount=+(event.count||event.points||event.value||1);state.widgets.filter(w=>w.type==='templateLikeFountain').forEach(w=>{if(event.__id&&event.__id!==w.id)return;lfPopPa(w,event,amount)})}
+function triggerLikeFountainPop(event={}){let amount=+(event.count||event.points||event.value||1);state.widgets.filter(w=>w.type==='templateLikeFountain'&&!w.vyraTema).forEach(w=>{if(event.__id&&event.__id!==w.id)return;lfPopPa(w,event,amount)})}
 /* INGEN save() PER LIKE (2026-11-19). Funktionen skrev tittare, profilbild och likesumma på widgeten och
  * kallade save() för varje like med användarnamn. save() skriver HELA layouten, och cloud-sync.js skickar
  * den till molnet 0,5 s senare — så en ström på ~1 like per 0,86 s (uppmätt 2026-09-06) gav en molnsparning
@@ -761,7 +761,7 @@ const lfBaseTriggerLikeFountainPop=triggerLikeFountainPop;
 const LF_PULS_MS=900,LF_HALL_MS=3000;
 triggerLikeFountainPop=function(event={}){
   let amount=Math.max(1,+(event.count||event.points||event.value||1));
-  state.widgets.filter(w=>w.type==='templateLikeFountain').forEach(w=>{
+  state.widgets.filter(w=>w.type==='templateLikeFountain'&&!w.vyraTema).forEach(w=>{
     if(event.__id&&event.__id!==w.id)return;
     lfPulsPa(w,amount);
   });
@@ -812,7 +812,7 @@ function lfPulsPa(w,amount){
 const LF_SLAPP={};
 function lfSlappLikes(event={}){
   let amount=Math.max(1,+(event.count||event.points||event.value||1));
-  state.widgets.filter(w=>w.type==='templateLikeFountain'&&w.fountainDesign!=='portal').forEach(w=>{
+  state.widgets.filter(w=>w.type==='templateLikeFountain'&&w.fountainDesign!=='portal'&&!w.vyraTema).forEach(w=>{
     if(event.__id&&event.__id!==w.id)return;
     lfSlappPa(w,event,amount);
   });
@@ -1526,7 +1526,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra
 Promise.resolve().then(()=>{let js=document.createElement('script');js.setAttribute('src','vyra-stor-avatar.js?v=20261018-1');document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='gift-alert-chrome.js?v=20260807-frameless';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widget-background.js?v=1';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='live-leaderboard.js?v=20261223-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='live-leaderboard.js?v=20261224-1';document.body.append(js)});
 // Own loader line, not a second string on the one above: `js.src=a,b` parses as `(js.src=a),b`, so
 // the comma-operator version assigned live-leaderboard.js and dropped this file on the floor — the
 // whole zero-state feature was inert in the browser while every code path still looked correct.
@@ -1917,7 +1917,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-mvp-celebratio
 
 // Supernova shares the VFX ticker; load its dependencies before the fireworks entry point.
 Promise.resolve().then(()=>{
-  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261224-1','gift-fireworks-session.js?v=20261210-1','gift-supernova-panel.js?v=20261210-1'];
+  const files=['vfx-types.js?v=20260912-2','vfx-ticker.js?v=20260912-2','gift-classics-engine.js?v=20260912-3','vfx-rng.js?v=20260925-natural1','gift-natural-engine.js?v=20261018-1','gift-festival-engine.js?v=20261018-1','gift-supernova-engine.js?v=20261019-1','gift-fireworks.js?v=20261224-2','gift-fireworks-session.js?v=20261210-1','gift-supernova-panel.js?v=20261210-1'];
   const next=i=>{if(i>=files.length)return;const script=document.createElement('script');script.src=files[i];script.async=false;script.onload=()=>next(i+1);script.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(script)};
   next(0);
 });

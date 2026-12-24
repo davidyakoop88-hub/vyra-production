@@ -161,6 +161,13 @@ const CONTRACT = [
   { name: 'Guardian Emblem · steg 2', key: 'catalog:guardianemblem:2' },
   { name: 'Guardian Emblem · steg 3', key: 'catalog:guardianemblem:3' },
   { name: 'Guardian Emblem · steg 4', key: 'catalog:guardianemblem:4' },
+  // Temat Grekisk neon (vyra-tema-neon.js, 2026-12-24): sex delar, en per widgetsort.
+  { name: 'Grekisk neon · topplista', key: 'catalog:tema:grekisk:topplista' },
+  { name: 'Grekisk neon · toppgava', key: 'catalog:tema:grekisk:toppgava' },
+  { name: 'Grekisk neon · streak', key: 'catalog:tema:grekisk:streak' },
+  { name: 'Grekisk neon · mvp', key: 'catalog:tema:grekisk:mvp' },
+  { name: 'Grekisk neon · fyrverkeri', key: 'catalog:tema:grekisk:fyrverkeri' },
+  { name: 'Grekisk neon · fontan', key: 'catalog:tema:grekisk:fontan' },
 ];
 
 module.exports = { CONTRACT };
