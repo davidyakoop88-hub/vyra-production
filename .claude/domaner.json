@@ -821,6 +821,8 @@
         "tests/gift-fireworks-live-path.test.js",
         "tests/gift-fireworks-panel.test.js",
         "tests/gift-fireworks-sound.test.js",
+        "tests/live-lage-och-minimerat-ljud.test.js",
+        "tests/smalt-fonster.test.js",
         "tests/gift-fireworks-ljud-per-raket.test.js",
         "tests/gift-fireworks-personal-rockets.test.js",
         "tests/gift-fireworks-raketer.test.js",
@@ -1306,6 +1308,7 @@
       "syfte": "Latens, lasttester, artefaktbudget och allt som svarar pa fragan hur snabbt eller hur tungt.",
       "filer": [
         "latency-probe.js",
+        "vyra-ny-version.js",
         "performance-runtime.css",
         "performance-runtime.js",
         "performance-wizard.css",
@@ -1320,6 +1323,7 @@
       ],
       "tester": [
         "tests/latency-probe.test.js",
+        "tests/ny-version.test.js",
         "tests/fordrojning-och-kontakt.test.js",
         "tests/ci-artifact-budget.test.js",
         "tests/browser/laddningskapplopning.browser.test.js",

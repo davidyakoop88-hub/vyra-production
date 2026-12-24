@@ -138,3 +138,20 @@ test('molnets stoppade kopia visar vinsten: hur mycket senare samma gåva kom vi
   assert.equal(r.genvag.molnSenare.snitt, 6500);
   assert.equal(r.genvag.molnSenare.max, 7000);
 });
+
+test('gåvor som låg i bufferten innan sidan öppnades räknas inte som fördröjning', () => {
+  // David live 2026-12-24: sidhuvudet stod på 12 s vid start fast vägen in tog 1 s.
+  const env = boot(), W = env.h.window, nu = Date.now();
+  W.routeLiveBattleEvent({ type: 'gift', at: nu - 12000, timestamp: nu - 12000 });
+  assert.equal(W.VyraFordrojning.nu().antal, 0, 'en uppspelad händelse drog upp siffran');
+  W.routeLiveBattleEvent({ type: 'gift', at: Date.now() - 900, timestamp: Date.now() - 60 });
+  assert.equal(W.VyraFordrojning.nu().antal, 1, 'en färsk händelse ska räknas');
+  assert.equal(W.__routade.length, 2, 'båda ska fortfarande nå widgetarna');
+});
+
+test('en verklig fördröjning mitt i sändningen syns fortfarande', () => {
+  const env = boot(), W = env.h.window, nu = Date.now();
+  W.routeLiveBattleEvent({ type: 'like', at: nu - 100, timestamp: nu });
+  W.routeLiveBattleEvent({ type: 'gift', at: nu - 9000, timestamp: nu - 50 });
+  assert.equal(W.VyraFordrojning.nu().antal, 2);
+});

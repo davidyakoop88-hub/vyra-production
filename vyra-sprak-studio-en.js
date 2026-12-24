@@ -95,6 +95,8 @@
 
     // ---- Anslut TikTok-dialogen --------------------------------------------------------------------
     'Stäng': 'Close',
+    'Ny version finns': 'A new version is available',
+    'Uppdatera': 'Update',
     'Lägg till ditt TikTok-användarnamn': 'Add your TikTok username',
     'För att hålla varje sändares data säker läggs användarnamnet till genom att du loggar in på dess TikTok-konto — det bevisar att det är ditt. Logga in på kontot du går live med, så kopplar vi dess @handtag automatiskt.':
       "To keep every streamer's data safe, the username is added by logging in to its TikTok account — that proves it's yours. Log in to the account you go live with, and we'll link its @handle automatically.",
