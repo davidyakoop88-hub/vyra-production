@@ -1029,3 +1029,14 @@ html:not(.overlay-output) .toast::before {
 
 /* Inställningar: "Hantera abonnemang" var den enda sekundärknappen i normal vikt. Bara stilen. */
 html:not(.overlay-output) #view .settings-page #hanteraAbonnemang { font-weight: 600; }
+
+/* ---- Ny version finns (vyra-ny-version.js) ---------------------------------------------------- */
+html:not(.overlay-output):not(#natt) .ny-version {
+  position: fixed; right: 20px; bottom: 20px; z-index: 1200; display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px;
+  background: var(--natt-toast-yta); border-radius: var(--natt-radie-md); box-shadow: var(--natt-toast-skugga); color: var(--natt-text); font: 500 13.5px var(--natt-font);
+}
+html:not(.overlay-output):not(#natt) .ny-version button { border: 0; font: 600 13px var(--natt-font); cursor: pointer; }
+html:not(.overlay-output):not(#natt) .ny-version-knapp { padding: 7px 14px; border-radius: var(--natt-radie-xs); background: var(--natt-neon); color: #fff; }
+html:not(.overlay-output):not(#natt) .ny-version-knapp:disabled { opacity: .6; cursor: default; }
+html:not(.overlay-output):not(#natt) .ny-version-stang { width: 28px; height: 28px; padding: 0; background: none; color: var(--natt-dov); font-size: 18px !important; }
+html.vy-mobil:not(.overlay-output):not(#natt) .ny-version { right: 12px; left: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
