@@ -1076,6 +1076,8 @@
         "spotify-hjalp.html",
         "obs-client.js",
         "chatbot-controls.js",
+        "chatbot-tiktok.js",
+        "chatbot-tiktok.css",
         "chatbot-overlay.js",
         "chatbot-overlay.css",
         "configure_obs_tikcontrol.py",

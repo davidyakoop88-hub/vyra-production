@@ -1,0 +1,22 @@
+/* Rutan "Skriv i TikTok-chatten" (chatbot-tiktok.js). */
+#cbtRuta{padding:22px 24px;margin-bottom:16px}
+#cbtRuta .cbt-rad{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid #ffffff14}
+#cbtRuta .cbt-rad:first-child{border:0;padding-top:0}
+#cbtRuta .cbt-rad:last-child{padding-bottom:0}
+#cbtRuta .cbt-text{flex:1;min-width:0}
+#cbtRuta b{display:block;font-size:15px;font-weight:600;color:#fff}
+#cbtRuta .cbt-rad:first-child b{font-size:18px}
+#cbtRuta small{display:block;font-size:13px!important;line-height:1.45;color:#b5abc6!important;margin-top:2px}
+#cbtRuta :is(b,small) span{font:inherit;color:inherit}
+#cbtRuta .cbt-ok,#cbtRuta small .cbt-ok{color:#7fe0a5!important}
+#cbtRuta .cbt-fel,#cbtRuta small .cbt-fel{color:#ff9d9d!important}
+#cbtRuta .cbt-vantar{font-size:13px;color:#b5abc6}
+#cbtUt{flex:none;padding:10px 16px!important;border:1px solid #ffffff2e!important;border-radius:10px!important;background:#ffffff0d!important;color:#fff!important;box-shadow:none!important;font-size:14px;cursor:pointer}
+#cbtRuta input{display:block;width:100%;max-width:460px;box-sizing:border-box;margin-top:10px;background:#0b0712;border:1px solid #ffffff24;border-radius:8px;padding:10px 12px;font-size:14px;color:#fff}
+#cbtRuta .cbt-knapp{flex:none;width:46px;height:26px;min-width:0;min-height:0;padding:0;border:0!important;border-radius:13px!important;background:#4a4458!important;box-shadow:none!important;position:relative;cursor:pointer;transition:background .15s}
+#cbtRuta .cbt-knapp::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+#cbtRuta .cbt-knapp[aria-checked=true]{background:#ff2f63!important}
+#cbtRuta .cbt-knapp[aria-checked=true]::after{transform:translateX(20px)}
+#cbtRuta .cbt-knapp:disabled{opacity:.45;cursor:default}
+#cbtRuta :is(input,button):focus-visible{outline:2px solid #d9a7ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#cbtRuta .cbt-knapp,#cbtRuta .cbt-knapp::after{transition:none}}

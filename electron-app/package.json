@@ -39,6 +39,8 @@
       "tiktok-fields.js",
       "matchpuls.js",
       "obs-service.js",
+      "chattbot.js",
+      "tiktok-chatt.js",
       "streamdeck-sync.js",
       "updater.js",
       "update-config.json",

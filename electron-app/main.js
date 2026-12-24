@@ -8,6 +8,8 @@ const fs = require('fs');
 const { startLocalServer } = require('./local-server');
 const { createTikTokService } = require('./tiktok-service');
 const { createObsService } = require('./obs-service');
+const { skapaChattbot } = require('./chattbot');
+const { skapaTiktokChatt } = require('./tiktok-chatt');
 const Updater = require('./updater');
 const { synkaPlugin, elgatoKatalogWindows } = require('./streamdeck-sync');
 
@@ -348,6 +350,21 @@ async function checkForUpdates(){
   finally{updateCheckRunning=false}
 }
 
+// CHATTBOTEN skriver i kundens TikTok-chatt (chattbot.js). Inställningarna och listan över vilka som redan
+// välkomnats sparas i userData. Inloggningen ligger i en egen session hos Chromium, aldrig i den här filen.
+let chattbot = null, chattbotTimer = null;
+function startaChattbot() {
+  const fil = path.join(app.getPath('userData'), 'chattbot.json');
+  chattbot = skapaChattbot({
+    chatt: skapaTiktokChatt({ BrowserWindow, session, log, ikon: iconPath }), log,
+    las: () => { try { return JSON.parse(fs.readFileSync(fil, 'utf8')); } catch { return null; } },
+    spara: d => { fs.writeFileSync(fil + '.ny', JSON.stringify(d)); fs.renameSync(fil + '.ny', fil); },
+  });
+  chattbotTimer = setInterval(() => chattbot.puls(), 1000);
+  chattbotTimer.unref?.();
+  return chattbot;
+}
+
 app.whenReady().then(async () => {
   log('app ready');
   session.defaultSession.setPermissionRequestHandler((_webContents,_permission,callback)=>callback(false));
@@ -357,6 +374,7 @@ app.whenReady().then(async () => {
     httpServer = await startLocalServer(appRoot(), PORT, {
       createLiveConnector: callbacks => createTikTokService({ ...callbacks, log }),
       obsService: createObsService({ log }),
+      chattbot: startaChattbot(),
       cloudOrigin: CLOUD_ORIGIN,
       // Lases vid varje proxat anrop, inte en gang vid start: servern startar fore inloggningen.
       cloudSession: () => cloudSessionCookie,
