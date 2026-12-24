@@ -755,7 +755,7 @@
         widget.dataValue = streak;
         // Top Gifts avatar sätts av live-leaderboard.js. Streaken har ingen sådan skrivare, så
         // utan den här raden står den kvar på testbilden hela sändningen.
-        widget.profileImage = detail.profileImage || detail.avatar || widget.profileImage;
+        widget.profileImage = detail.profileImage || detail.avatar || (widget.vyraTema ? 'assets/images/test-profile.svg' : widget.profileImage);
         if (attArma.indexOf(widget) === -1) attArma.push(widget);
         schedule(widget);
       }

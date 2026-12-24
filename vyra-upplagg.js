@@ -39,7 +39,12 @@
     } }
   ];
 
-  var LIVEFALT = ['mvpName', 'mvpScore', 'profileImage'];
+  // Fälten en sändning skriver eller tömmer (media.js triggerBattleMvp, vyra-tom-widget.js). De är inte kundens ändring.
+  var LIVEFALT = {
+    templateBattleMvp: ['mvpName', 'mvpScore', 'profileImage'],
+    templateTopGift: ['dataName', 'dataValue', 'profileImage', 'giftImage', 'giftName'],
+    templateTopStreak: ['dataName', 'dataValue', 'profileImage', 'giftImage', 'giftName']
+  };
   function skapa(stil, sort) {
     var d = stil.delar[sort];
     return Object.assign(root.VyraWidgets.create(d[0]), d[1], { upplagg: stil.id });
@@ -47,8 +52,8 @@
   function hittaStil(id) { return STILAR.filter(function (s) { return s.id === id; })[0]; }
   function utanId(w) {
     var o = {};
-    // MVP:n skriver vinnaren på widgeten under sändningen (media.js triggerBattleMvp). Det är inte kundens ändring.
-    Object.keys(w).sort().forEach(function (k) { if (k !== 'id' && !(w.type === SORTER.mvp && LIVEFALT.indexOf(k) >= 0)) o[k] = w[k]; });
+    var live = LIVEFALT[w.type] || [];
+    Object.keys(w).sort().forEach(function (k) { if (k !== 'id' && live.indexOf(k) < 0) o[k] = w[k]; });
     return JSON.stringify(o);
   }
   function ororda(w) {

@@ -55,4 +55,16 @@ test('temat byts ut helt mot en annan stil, aven nar MVP:n har visat en vinnare'
   assert.deepEqual(q.hade, ['fyrverkeri']); assert.equal(q.widgets.length, 6);
 });
 
+test('en genomkord sandning gor inte Top Gift och Top Streak till kundens egna', () => {
+  for (const [fran, till] of [['neon', 'grekisk'], ['grekisk', 'neon']]) {
+    const w = U.planera([], fran).widgets.map(x => {
+      const y = Object.assign({}, x);
+      if (y.type === 'templateTopGift') Object.assign(y, { dataName: 'Nova', dataValue: 500, profileImage: 'x.jpg', giftImage: 'g.png', giftName: 'Rose' });
+      if (y.type === 'templateTopStreak') ['dataName', 'dataValue', 'profileImage', 'giftImage', 'giftName'].forEach(f => delete y[f]);
+      return y;
+    });
+    assert.ok(U.planera(w, till).widgets.every(x => x.upplagg === till), fran + ' till ' + till);
+  }
+});
+
 test('en okand stil gor ingenting', () => assert.equal(U.planera([], 'finns-inte'), null));

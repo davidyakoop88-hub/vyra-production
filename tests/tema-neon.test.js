@@ -57,6 +57,51 @@ test('panelen för MVP öppnas utan fel, och temat visar visningsnamnet', () => 
   assert.match(las('gift-fireworks.js'), /\(fwTemaOf\(k\)&&d\.name\)\|\|d\.username/);
 });
 
+const sov = ms => new Promise(r => setTimeout(r, ms));
+function duk(h) { h.run(`document.querySelector('#view').innerHTML='<div class="editor-shell"><div class="canvas">'+state.widgets.map(wh).join('')+'</div></div>';`); }
+
+test('en tittare utan bild ärver aldrig förra personens ansikte, varken i listorna eller i temat', async () => {
+  const tema = ['topplista', 'toppgava', 'streak', 'mvp'].map((d, i) => Object.assign(VyraWidgets.create('catalog:tema:grekisk:' + d), { id: 't' + i, rankingCycle: false }));
+  const vanlig = Object.assign(VyraWidgets.create('catalog:toplike:prism-vertical'), { id: 'vanlig' });
+  const h = boot([...tema, vanlig]);
+  // jsdom saknar fetch: utan den stannar live-leaderboard.js innan den börjar lyssna.
+  h.window.fetch = () => Promise.resolve({ json: () => ({ events: [] }) });
+  h.window.requestAnimationFrame = f => setTimeout(f, 16);
+  h.load('gift-event-images.js'); h.load('live-leaderboard.js'); duk(h);
+  const sand = d => h.window.dispatchEvent(new h.window.CustomEvent('vyra-live-event', { detail: Object.assign({ at: Date.now(), tillVarden: true }, d) }));
+  const bild = s => h.document.querySelector(s).getAttribute('src');
+  sand({ id: '1', type: 'like', count: 10, username: 'ett', name: 'Ett', profileImage: 'https://x.test/ett.jpg' });
+  sand({ id: '2', type: 'gift', count: 2, diamonds: 20, username: 'ett', name: 'Ett', profileImage: 'https://x.test/ett.jpg', giftName: 'Rose' });
+  h.window.triggerBattleMvp({ name: 'Ett', score: 1, profileImage: 'https://x.test/ett.jpg' });
+  await sov(1500);
+  for (const s of ['[data-id=vanlig] .toplike-row img:not(.pro-frame-art)', '[data-id=t0] .tn-foto', '[data-id=t1] .tn-foto', '[data-id=t2] .tn-foto', '[data-id=t3] .tn-foto']) assert.match(bild(s), /ett\.jpg/, s + ' ' + bild(s));
+  sand({ id: '3', type: 'like', count: 90, username: 'tva', name: 'Två' });
+  sand({ id: '4', type: 'gift', count: 9, diamonds: 9000, username: 'tva', name: 'Två', giftName: 'Lion' });
+  h.window.triggerBattleMvp({ name: 'Två', score: 9 });
+  await sov(1500);
+  for (const s of ['[data-id=vanlig] .toplike-row img:not(.pro-frame-art)', '[data-id=t0] .tn-foto', '[data-id=t1] .tn-foto', '[data-id=t2] .tn-foto', '[data-id=t3] .tn-foto']) assert.match(bild(s), /test-profile/, s);
+  // Det SYNLIGA lagret, inte bara datalagret.
+  assert.match(h.document.querySelector('[data-id=t0] .tn-syn').textContent, /Två.*90/);
+  assert.match(h.document.querySelector('[data-id=t1] .tn-syn').textContent, /Två.*1K/);
+  assert.match(h.document.querySelector('[data-id=t2] .tn-syn').textContent, /9.*Två/);
+});
+
+test('växlingen mellan listor nollställer också bilden', () => {
+  const h = boot([]), d = h.document.createElement('div');
+  d.innerHTML = '<h3></h3><div class="toplike-row"><img src="ett.jpg"><strong></strong><em></em></div>';
+  h.window.__d = d; h.window.VyraLeaderboard = { getTop: () => [{ name: 'Två', likes: 3 }] };
+  h.run("visaRankingSteg({},__d,'likes','T','♥')");
+  assert.match(d.querySelector('img').getAttribute('src'), /test-profile/);
+});
+
+test('fyrverkeriet släpper igenom klick, och en dold widget ritas dold', () => {
+  const h = boot([]), W = k => Object.assign(VyraWidgets.create('catalog:tema:grekisk:' + k), { id: 'a' });
+  assert.match(h.html(W('fyrverkeri')), /class="widget templateGiftFireworks tn-fyrverkeri/);
+  assert.doesNotMatch(h.html(VyraWidgets.create('catalog:giftfireworks:raketer')), /tn-fyrverkeri/);
+  assert.match(las('vyra-tema-neon.css'), /\.widget\.tn-fyrverkeri\{pointer-events:none!important\}/);
+  assert.match(h.html(Object.assign(W('mvp'), { hidden: true })), /display:\s*none/);
+});
+
 test('ett namn med html i blir text', () => {
   const h = boot([]), d = h.document.createElement('div');
   d.innerHTML = h.html(Object.assign(VyraWidgets.create('catalog:tema:grekisk:mvp'), { id: 'm"><img id=x>', mvpName: '<img src=x onerror=alert(1)>' }));

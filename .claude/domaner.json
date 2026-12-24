@@ -441,6 +441,7 @@
         "tests/topgift-designs.test.js",
         "tests/topgift-flip.test.js",
         "tests/top-gift-record-gate.test.js",
+        "tests/tema-neon.test.js",
         "tests/top-streak-separation.test.js",
         "tests/streak-style-menu.test.js",
         "tests/flip-continuity.test.js",

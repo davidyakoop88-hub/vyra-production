@@ -106,4 +106,8 @@ html.overlay-output .vyra-tema-neon.tn-mvp.mvp-active .tn-syn{transition:none}
 .vyra-tema-neon.tn-fontan.tn-live .tn-still{visibility:hidden}
 html.overlay-output .vyra-tema-neon.tn-fontan .tn-still{display:none}
 
+/* Fyrverkeriet ligger överst över hela duken: klick går igenom till widgetarna under. Det väljs i lagerlistan. */
+.widget.tn-fyrverkeri{pointer-events:none!important}
+.widget.tn-fyrverkeri>.resize-handle{pointer-events:auto}
+
 @media(prefers-reduced-motion:reduce){.widget.vyra-tema-neon .tn-syn *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
