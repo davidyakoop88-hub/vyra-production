@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 273,
+ "antal": 274,
  "senaste": {
-  "motiv": "Matchpoäng (catalog:vyrapaket:matchpoang) saknar referensbild och håller alla PR röda",
+  "motiv": "Namnskylt: ny katalognyckel catalog:vyrapaket:namnskylt saknar referensbild",
   "nycklar": 1,
-  "filter": "matchpoang",
-  "tid": "2026-12-23T23:52:49.866Z"
+  "filter": "vyrapaket:namnskylt",
+  "tid": "2026-12-24T22:32:38.590Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1104,6 +1104,10 @@
   },
   "catalog:vyrapaket:matchpoang": {
    "matt": "300x54",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:namnskylt": {
+   "matt": "330x121",
    "fyllnad": 100
   }
  }

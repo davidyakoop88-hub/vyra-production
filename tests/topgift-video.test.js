@@ -95,6 +95,19 @@ test('formen Cirkel: rund ram med glöd, hela videon klipps i cirkeln', async ()
   assert.equal(c.style.clipPath, 'inset(0 round 50%)');
 });
 
+test('i temana visas gåvan fritt: ingen svart fyrkant bakom videon', async () => {
+  for (const tema of [true, false]) {
+    const w = sida();
+    royalRuta(w);
+    w.document.querySelector('.vyra-topgift').classList.toggle('vyra-tema-neon', tema);
+    gava(w);
+    await vanta(50);
+    const { ram, c } = delar(w);
+    assert.equal(ram.style.display, tema ? 'none' : '', tema ? 'ramens mörka yta syns i temat' : 'övriga designer ska ha kvar ramen');
+    assert.equal(c.style.width, '110px', 'videon ska spelas som förut');
+  }
+});
+
 test('formen Fri: ingen ram och inget klipp, bara animationen', async () => {
   const w = sida({ form: 'fri' });
   royalRuta(w);

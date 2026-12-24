@@ -900,3 +900,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Matchpoäng (catalog:vyrapaket:matchpoang) saknar referensbild och håller alla PR röda
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 193 (filter: matchpoang) — catalog:vyrapaket:matchpoang
+
+## 2026-12-24 — 1 referenser skrivna
+
+- **Motiv:** Namnskylt: ny katalognyckel catalog:vyrapaket:namnskylt saknar referensbild
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 194 (filter: vyrapaket:namnskylt) — catalog:vyrapaket:namnskylt
