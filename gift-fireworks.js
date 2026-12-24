@@ -46,13 +46,13 @@ function fwNovemberTider(w,combo){const n=Math.max(1,combo),sista=(n-1)*FW_NOV.s
    avsändarens profilbild med namnet under. En raket per gåva i serien, högst 100. Ritas av en inbäddad sida
    (assets/gift-fireworks-raketer/) precis som November, så samma regler gäller: egna fasta färger, inget
    färgschema-arv, styrkan är antalet och inte värdet.
-   TIDERNA följer sidans egna (app.js): raket k skjuts vid k x 0,5 s (AVSTAND), flyger högst 1,35 s, växer
-   0,32 s i toppen (TOPP), glittret är tillbaka 1,65 s efter smällen (SAMLA_TILL) och namnet står 1,25 s
+   TIDERNA följer sidans egna (app.js): raket k skjuts vid k x 0,5 s (AVSTAND), flyger högst 0,95 s, växer
+   0,24 s i toppen (TOPP), glittret är tillbaka 1,65 s efter smällen (SAMLA_TILL) och namnet står 1,25 s
    och tonar ut på 0,4 s. Uppstarten är sidans laddning plus högst 2,5 s väntan på bilderna — oftast
    under en sekund, och räkningen tar 0,8 s. Platsen släpps när det sista namnet varit framme i 0,6 s. */
 const fwRaketer=w=>w?.fwTheme==='raketer';
 const fwInbaddad=w=>fwNovember(w)||fwRaketer(w);
-const FW_RAK={start:.8,avstand:.5,flyg:1.35,topp:.32,samla:1.65,kvar:1.25,ut:.4,framme:.6};
+const FW_RAK={start:.8,avstand:.5,flyg:.95,topp:.24,samla:1.65,kvar:1.25,ut:.4,framme:.6};
 function fwRaketerTider(w,combo){const n=Math.max(1,combo),namn=FW_RAK.start+(n-1)*FW_RAK.avstand+FW_RAK.flyg+FW_RAK.topp+FW_RAK.samla;
  const duration=namn+FW_RAK.kvar+FW_RAK.ut+FW_OUTRO[fwOutroOf(w)]/1000;
  return {duration,release:Math.min(duration,namn+FW_RAK.framme)}}
@@ -481,7 +481,7 @@ function fwSkott(w,d){const s=fwSequence(w,fwStyrkaOf(d,w),fwTempoOf(d)),combo=f
    BARA appen. En bakgrundsflik pa hemsidan eller en dold kalla i OBS ska fortsatta vara tyst, annars
    hors samma gava fran flera stallen. */
 const fwIAppen=()=>['127.0.0.1','localhost'].includes(location.hostname)&&/ Electron\//.test(navigator.userAgent)&&!/[?&]overlay(=|&|$)/.test(location.search);
-const FW_DOLD_SMALL_MS=1400,fwOppenLayout=()=>!!document.querySelector('.gift-fireworks-fx');
+const FW_DOLD_SMALL_MS=1100,fwOppenLayout=()=>!!document.querySelector('.gift-fireworks-fx');
 function fwSpelaLjud(w,d,e){const lista=[],timers=[];let stoppad=false;
  const vid=(ms,fn)=>{if(!(ms>0))fn();else timers.push(setTimeout(()=>{if(!stoppad)fn()},ms))};
  const utanBild=fwIAppen()&&(document.hidden||!e);
