@@ -623,7 +623,7 @@
   // går på likes". Top Like (live-leaderboard.js) och Like Goal (server/goal-runtime.js) gjorde
   // det redan; den klassiska fontänen rörde sig bara via en Action. Nu får den samma like-paket,
   // genom sin egen trigger (media.js triggerLikeFountainPop), märkt __auto.
-  var klassiska = function () { try { return state.widgets.filter(function (w) { return w.type === 'templateLikeFountain' && !arPortal(w); }); } catch (x) { return []; } };
+  var klassiska = function () { try { return state.widgets.filter(function (w) { return w.type === 'templateLikeFountain' && !arPortal(w) && !w.vyraTema; }); } catch (x) { return []; } };
   root.addEventListener('vyra-live-event', function (ev) {
     var e = ev && ev.detail; if (!arFarskLike(e)) return;
     var antal = Number(e.count || e.likeCount || e.value || 1) || 1;

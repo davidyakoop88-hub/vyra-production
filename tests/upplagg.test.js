@@ -6,13 +6,14 @@ globalThis.VyraWidgets = require('../widget-factory.js');
 const U = require('../vyra-upplagg.js');
 const typer = l => l.map(w => w.type);
 
-test('alla tre stilarna lagger in de fyra sorterna och har en bild', () => {
-  assert.deepEqual(U.STILAR.map(s => s.id), ['neon', 'guld', 'fokus']);
+test('stilarna lagger in sina sorter och har en bild', () => {
+  assert.deepEqual(U.STILAR.map(s => s.id), ['grekisk', 'neon', 'guld', 'fokus']);
   for (const s of U.STILAR) {
     const p = U.planera([], s.id);
-    assert.deepEqual(typer(p.widgets), Object.values(U.SORTER));
+    assert.deepEqual(typer(p.widgets), Object.keys(U.SORTER).filter(k => s.delar[k]).map(k => U.SORTER[k]));
+    assert.equal(p.widgets.length, s.id === 'grekisk' ? 6 : 4);
     assert.equal(p.hade.length, 0);
-    assert.equal(new Set(p.widgets.map(w => w.id)).size, 4);
+    assert.equal(new Set(p.widgets.map(w => w.id)).size, p.widgets.length);
     assert.ok(p.widgets[0].rankingCycle && p.widgets[0].cycleLikes && p.widgets[0].cycleCoins, 'topplistan vaxlar');
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'upplagg', s.id + '.webp')));
   }
@@ -43,6 +44,27 @@ test('byte av stil byter bara ororda delar', () => {
   const p = U.planera(andrad, 'fokus');
   assert.equal(p.widgets[0], andrad[1], 'den flyttade Top Gift ar kundens nu');
   assert.deepEqual(p.hade, ['toppgava']); assert.equal(p.widgets.length, 4);
+});
+
+test('temat byts ut helt mot en annan stil, aven nar MVP:n har visat en vinnare', () => {
+  const tema = U.planera([], 'grekisk').widgets.map(w => w.type === 'templateBattleMvp' ? Object.assign({}, w, { mvpName: 'Nova', mvpScore: 90, profileImage: 'x.jpg' }) : w);
+  const p = U.planera(tema, 'neon');
+  assert.equal(p.widgets.length, 4); assert.ok(p.widgets.every(w => w.upplagg === 'neon'));
+  // Kundens eget fyrverkeri star kvar och temats laggs inte till bredvid.
+  const eget = VyraWidgets.create('catalog:giftfireworks:raketer'), q = U.planera([eget], 'grekisk');
+  assert.deepEqual(q.hade, ['fyrverkeri']); assert.equal(q.widgets.length, 6);
+});
+
+test('en genomkord sandning gor inte Top Gift och Top Streak till kundens egna', () => {
+  for (const [fran, till] of [['neon', 'grekisk'], ['grekisk', 'neon']]) {
+    const w = U.planera([], fran).widgets.map(x => {
+      const y = Object.assign({}, x);
+      if (y.type === 'templateTopGift') Object.assign(y, { dataName: 'Nova', dataValue: 500, profileImage: 'x.jpg', giftImage: 'g.png', giftName: 'Rose' });
+      if (y.type === 'templateTopStreak') ['dataName', 'dataValue', 'profileImage', 'giftImage', 'giftName'].forEach(f => delete y[f]);
+      return y;
+    });
+    assert.ok(U.planera(w, till).widgets.every(x => x.upplagg === till), fran + ' till ' + till);
+  }
 });
 
 test('en okand stil gor ingenting', () => assert.equal(U.planera([], 'finns-inte'), null));
