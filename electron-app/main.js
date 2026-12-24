@@ -86,7 +86,11 @@ async function createMainWindow() {
   main = new BrowserWindow({
     width: 1360, height: 860, minWidth: 1000, minHeight: 680,
     show: false, backgroundColor: '#08090d', autoHideMenuBar: true, icon: iconPath,
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true }
+    // backgroundThrottling: false — FYRVERKERIET TYSTNADE I ETT MINIMERAT FÖNSTER (David live 2026-12-24).
+    // Chromium pausar requestAnimationFrame i ett dolt fönster, och Gåvoraketernas ljud signaleras av
+    // raketen när den ritas. Uppmätt med samma gåva: minimerat gav 0 ljud och ingen raket, med raden
+    // nedan vissling och smäll som i ett öppet fönster. Streamern har LIVE Studio eller spelet framför.
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, backgroundThrottling: false }
   });
   Menu.setApplicationMenu(null);
   const localOrigin=`http://127.0.0.1:${PORT}`;
