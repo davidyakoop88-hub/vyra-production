@@ -87,6 +87,28 @@
     utseendeFalt: ['gtFarg', ...ENTREFALT, ...BAKGRUNDSFALT],
   });
 
+  // ---- Namnskylt (namnskylt.js) — egen in- och utgång: ingen Bakgrund och ingen Entré ----------------------
+  R.definiera({
+    typ: 'templateNameplate',
+    kontroller: [
+      knapp(1, 'nspTesta', '▶ Testa widget'), info(1, 'nspTestaInfo'),
+      info(2, 'nspInfo'),
+      { sektion: 2, typ: 'kryss', falt: 'nspSuperfan', etikett: 'Superfans', legacyId: '#nspSuperfan' },
+      { sektion: 2, typ: 'kryss', falt: 'nspPren', etikett: 'Prenumeranter', legacyId: '#nspPren' },
+      { sektion: 2, typ: 'kryss', falt: 'nspMod', etikett: 'Moderatorer', legacyId: '#nspMod' },
+      { sektion: 2, typ: 'kryss', falt: 'nspFan', etikett: 'Fan Club', legacyId: '#nspFan' },
+      { sektion: 2, typ: 'kryss', falt: 'nspAlla', etikett: 'Alla andra tittare', legacyId: '#nspAlla' },
+      info(2, 'nspPrenInfo'),
+      { sektion: 2, typ: 'tal', falt: 'nspSekunder', etikett: 'Skylten syns i sekunder', legacyId: '#nspSekunder' },
+      { sektion: 2, typ: 'val', falt: 'nspPaus', etikett: 'Samma person igen efter', legacyId: '#nspPaus' },
+      { sektion: 2, typ: 'text', falt: 'nspText', etikett: 'Text för andra tittare', legacyId: '#nspText' },
+      position,
+      { sektion: 6, typ: 'kryss', falt: 'nspEffekter', etikett: 'Gnistor och fjäril', legacyId: '#nspEffekter' },
+      aterstall,
+    ],
+    utseendeFalt: ['nspEffekter'],
+  });
+
   // ---- Matchpoäng (battle-poang.js) — bara siffror: ingen Bakgrund --------------------------------------
   R.definiera({
     typ: 'templateBattleScore',

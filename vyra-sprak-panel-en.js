@@ -1045,6 +1045,16 @@
     'Ronden': 'The round',
     'Spelar de sista 10 sekunderna. Ersätter den pågående ronden, även i OBS. Tryck Återställ efteråt för din rondlängd.': 'Plays the last 10 seconds. Replaces the current round, in OBS too. Press Reset afterwards for your round length.',
     'Starta ronden': 'Start the round',
+    // Namnskylt (namnskylt.js, 2026-12-23).
+    'NAMNSKYLT': 'NAME PLATE', 'NÄR NÅGON KOMMER IN': 'WHEN SOMEONE JOINS', 'Namnskylt': 'Name plate', 'Namnskylt skapad': 'Name plate created',
+    'En skylt när dina trognaste kommer in': 'A plate when your most loyal viewers join',
+    'Visar en skylt av varje sort här i studion. OBS påverkas inte.': 'Shows one plate of each kind here in the studio. OBS is not affected.',
+    'Välj vilka som får en skylt när de kommer in.': 'Choose who gets a plate when they join.',
+    'TikTok visar vem som är prenumerant först när personen skriver eller ger en gåva.': 'TikTok only shows who is a subscriber once they chat or send a gift.',
+    'Alla andra tittare': 'All other viewers',
+    'Skylten syns i sekunder': 'Seconds on screen', 'Samma person igen efter': 'Same person again after',
+    '30 minuter': '30 minutes', 'är här': 'is here', 'Välkommen': 'Welcome', 'En gång per sändning': 'Once per stream',
+    'Text för andra tittare': 'Text for other viewers', 'Gnistor och fjäril': 'Sparks and butterfly',
     // Matchpoäng (battle-poang.js, 2026-12-23).
     'MATCHPOÄNG': 'BATTLE SCORE', 'POÄNG OCH TID': 'SCORE AND TIME', 'Matchpoäng': 'Battle score', 'Matchpoäng skapad': 'Battle score created',
     'Din och motståndarens poäng under en battle': 'Your score and your opponent’s during a battle',

@@ -49,6 +49,8 @@
     'Mål Pro · Bara siffra': 'Goal Pro · Number only', 'Mål Pro · Stående': 'Goal Pro · Vertical',
     'Mål Pro · Smal med pil': 'Goal Pro · Slim with arrow', 'Mål Pro · Stående kapsel': 'Goal Pro · Vertical capsule',
     'Matchpoäng': 'Battle score',
+    // Namnskylt (namnskylt.js)
+    'Namnskylt': 'Name plate',
     'TIM': 'HRS', 'MIN': 'MIN', 'SEK': 'SEC', 'Gåvotimer · Klassisk röd': 'Gift timer · Classic red',
     'Gåvotimer · Bläddersiffror': 'Gift timer · Flip clock', 'Gåvotimer · Bara siffror': 'Gift timer · Digits only',
     'LIVE-ENERGI': 'LIVE ENERGY', 'Full energi!': 'Full energy!',

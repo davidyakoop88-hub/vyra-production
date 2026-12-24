@@ -225,6 +225,8 @@
       if (w.type === 'templateEnergyBar') return ut;
       // GÅVOTIMERN (gavotimer.js): siffrornas form är själva utseendet.
       if (w.type === 'templateGiftTimer') return ut;
+      // NAMNSKYLT (namnskylt.js): texten är en del av skylten och krymper själv för långa namn.
+      if (w.type === 'templateNameplate') return ut;
       // MATCHPOÄNG (battle-poang.js): siffrorna krymper själva för att rymmas på raden.
       if (w.type === 'templateBattleScore') return ut;
       // ORDJAKTEN (ordjakten.js): bokstavsbrickor med fast storlek; rubriken har eget fält.

@@ -1204,6 +1204,22 @@
     "bpfDe": "",
     "bpfTid": ""
   },
+  "catalog:vyrapaket:namnskylt": {
+    "type": "templateNameplate",
+    "x": 22,
+    "y": 354,
+    "width": 330,
+    "title": "Namnskylt",
+    "nspSuperfan": true,
+    "nspPren": true,
+    "nspMod": true,
+    "nspFan": true,
+    "nspAlla": false,
+    "nspSekunder": 5,
+    "nspPaus": "30",
+    "nspText": "",
+    "nspEffekter": true
+  },
   "catalog:tema:grekisk:topplista": {
     "type": "templateTopLike",
     "x": 28,

@@ -1964,6 +1964,12 @@ Promise.resolve().then(()=>{
   const s=document.createElement('script');s.src='battle-poang.js?v=20261223-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda battle-poang.js');document.body.append(s);
 });
 
+// Namnskylt - en skylt när någon kommer in i sändningen (namnskylt.js).
+Promise.resolve().then(()=>{
+  if(!document.querySelector('link[data-namnskylt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='namnskylt.css?v=20261224-1';css.dataset.namnskylt='1';document.head.append(css)}
+  const s=document.createElement('script');s.src='namnskylt.js?v=20261224-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
+});
+
 // Hjärtan & moln - transparenta hjärt- och molneffekter som spelas vid likes, gåvor eller följare (hjartmoln.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-hjartmoln]')){let css=document.createElement('link');css.rel='stylesheet';css.href='hjartmoln.css?v=20261025-2';css.dataset.hjartmoln='1';document.head.append(css)}
@@ -2080,7 +2086,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-fl50]')){const
 // inte pa ordningen: overlay-dolda.js fragar DOM:en efter varje render med en MutationObserver.
 // Aktiveringsregeln (overlay-aktivering.js: dold i sandningen tills forsta riktiga handelsen) laddas
 // FORE vakten, sa att vaktens forsta svep redan vet vilka widgetar som vantar.
-Promise.resolve().then(()=>{let a=document.createElement('script');a.src='overlay-aktivering.js?v=20261223-20';const sen=()=>{let js=document.createElement('script');js.src='overlay-dolda.js?v=20261021-1';document.body.append(js)};a.onload=sen;a.onerror=sen;document.body.append(a)});
+Promise.resolve().then(()=>{let a=document.createElement('script');a.src='overlay-aktivering.js?v=20261223-21';const sen=()=>{let js=document.createElement('script');js.src='overlay-dolda.js?v=20261021-1';document.body.append(js)};a.onload=sen;a.onerror=sen;document.body.append(a)});
 // ▶ Testa widget aven i OBS, bara nar ingen sandning pagar (overlay-testspel.js). Eget meddelandeslag, aldrig en livehandelse.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-testspel.js?v=20261021-5';document.body.append(js)});
 
@@ -2147,4 +2153,4 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sven
 // på duken och i OBS. Studion skriver valet i layouten (state.sandningsSprak), overlayn läser det.
 // Ordlistan laddas först: översättaren minns sina svar, och ett svar före ordlistan vore fel.
 // Laddas även i overlay-läget — det är där tittarna ser texten.
-Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-2';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261211-1';document.body.append(js)};document.body.append(ord)});
+Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-21';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261211-1';document.body.append(js)};document.body.append(ord)});

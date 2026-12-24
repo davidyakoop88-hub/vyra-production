@@ -1,0 +1,34 @@
+/* namnskylt.css — Namnskylten (namnskylt.js) i temat Kungligt blå. Genomskinlig och utan ruta bakom texten.
+   --e är en 410-del av skyltens bredd. Kronramens öppning är 40 % av bilden och fjärilsringens 50 %, därav --matt. */
+.vyra-namnskylt{padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;min-width:0;min-height:0}
+.vyra-namnskylt .ns-scen{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
+.vyra-namnskylt .ns-skylt{--e:calc(100cqw/410);--ram:url(assets/tema/kung/ring-2.webp);--matt:-52%;position:absolute;inset:0;color:#fff;font:800 16px/1 'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;text-align:left}
+.vyra-namnskylt .ns-superfan{--ram:url(assets/tema/kung/ring-1.webp);--matt:-77%}
+.vyra-namnskylt :is(i,b,img,svg){display:block;margin:0;padding:0;border:0;max-width:none;font-style:normal}
+.vyra-namnskylt .ns-bild{position:absolute;left:calc(22*var(--e));top:calc(55*var(--e));width:calc(74*var(--e));height:calc(74*var(--e));z-index:2}
+.vyra-namnskylt .ns-superfan .ns-bild{left:calc(30*var(--e))}
+.vyra-namnskylt .ns-foto{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#050d2e;display:grid;place-items:center;font-size:calc(37*var(--e))}
+/* studio.css ger all .widget span 8 px och grå färg. */
+.vyra-namnskylt .ns-foto span{font-size:inherit;color:#fff;line-height:1}
+.vyra-namnskylt .ns-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.vyra-namnskylt :is(.ns-ram,.ns-ljus){position:absolute;inset:var(--matt)}
+.vyra-namnskylt .ns-ram{background:var(--ram) center/contain no-repeat;filter:drop-shadow(0 0 1px #2a1400c0)}
+.vyra-namnskylt .ns-ljus{-webkit-mask:var(--ram) center/contain no-repeat;mask:var(--ram) center/contain no-repeat;mix-blend-mode:screen;background:conic-gradient(from var(--ns-v,0deg),#fff0 0 70%,#fff0c090 86%,#fff0 100%);animation:ns-varv 5s linear infinite}
+.vyra-namnskylt .ns-superfan .ns-ljus{background:linear-gradient(115deg,#fff0 42%,#ffe9b070 50%,#fff0 58%) 130% 0/300% 100% no-repeat;animation:ns-glans 4s ease-in-out infinite}
+@property --ns-v{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes ns-varv{to{--ns-v:360deg}}@keyframes ns-glans{0%,20%{background-position:130% 0}70%,100%{background-position:-30% 0}}
+.vyra-namnskylt .ns-ord{position:absolute;left:calc(126*var(--e));top:calc(56*var(--e));height:calc(72*var(--e));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;z-index:1}
+.vyra-namnskylt .ns-superfan .ns-ord{left:calc(136*var(--e))}
+.vyra-namnskylt .ns-txt{white-space:nowrap;-webkit-text-stroke:.24em #050d2e;paint-order:stroke fill;letter-spacing:.025em;text-shadow:0 0 .13em #d99a1e,0 .05em .1em #000}
+.vyra-namnskylt .ns-namn{font-size:calc(33*var(--e)*var(--z,1));line-height:1.12;unicode-bidi:plaintext}
+.vyra-namnskylt .ns-under{display:flex;align-items:center;gap:calc(5*var(--e));margin-top:calc(2*var(--e))}
+.vyra-namnskylt .ns-roll{font-size:calc(19*var(--e));line-height:1.15;color:#ffe3a0}
+.vyra-namnskylt .ns-alla .ns-roll{color:#dfe8ff}
+.vyra-namnskylt .ns-symbol{width:calc(23*var(--e));height:calc(23*var(--e));flex:none;overflow:visible;filter:drop-shadow(0 1px 1px #000a)}
+.vyra-namnskylt :is(.ns-gnista,.ns-fjaril){position:absolute;left:0;top:0;opacity:0;z-index:4}
+.vyra-namnskylt .ns-gnista{width:calc(11*var(--e));height:calc(11*var(--e));z-index:3}
+.vyra-namnskylt .ns-gnista svg{width:100%;height:100%;overflow:visible}
+.vyra-namnskylt .ns-fjaril{width:calc(30*var(--e));height:calc(30*var(--e))}
+.vyra-namnskylt .ns-fjaril i{width:100%;height:100%;background:url(assets/tema/kung/fjaril-1.webp) center/contain no-repeat;animation:ns-slag .34s ease-in-out infinite alternate}
+@keyframes ns-slag{to{transform:scaleX(.5)}}
+@media(prefers-reduced-motion:reduce){.vyra-namnskylt :is(.ns-ljus,.ns-fjaril,.ns-gnista){display:none}}
