@@ -357,6 +357,8 @@
     ram.left = vanster + 'px'; ram.top = topp + 'px'; ram.width = bredd + 'px'; ram.height = hojd + 'px';
     ram.borderRadius = radie; ram.boxSizing = 'border-box';
     if (ps) { ram.border = ps.border; ram.boxShadow = ps.boxShadow; }
+    // Temana (vyra-tema-neon.js) visar gåvan fritt, utan ring. Där syntes ramens mörka yta som en svart fyrkant.
+    if (rot && rot.classList.contains('vyra-tema-neon')) ram.display = 'none';
     c.left = (vanster + kant) + 'px'; c.top = (topp + kant) + 'px';
     c.width = (bredd - 2 * kant) + 'px'; c.height = (hojd - 2 * kant) + 'px';
     c.clipPath = 'inset(0 round ' + radie + ')';
