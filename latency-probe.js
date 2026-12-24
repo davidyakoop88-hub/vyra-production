@@ -48,6 +48,9 @@
   // händelserna, per sträcka. Median, inte snitt — en enda gåva som fastnade i TikTok ska inte få
   // en hel sändning att se långsam ut. Samma regel som raden ovan: bara millisekunder, inga namn.
   const FONSTER = 20;
+  // Äldre än så när sidan får sin första händelse: den låg i bufferten. Ett vanligt pollvarv är 200 ms.
+  const UPPSPELAT_MS = 1000;
+  let redoAt = 0;
   let senaste = [], koSenaste = [], senastAt = 0, meddelaTimer = 0;
   const rimligt = ms => Number.isFinite(ms) && ms >= 0 && ms <= RIMLIGT_MS;
   function median(lista) {
@@ -75,6 +78,11 @@
   // TikToks stämpel, från bryggan) fram till den här sidan. glove hålls tillbaka med flit (se nedan).
   function postNu(event, delar) {
     if (String(event && event.type) === 'glove') return;
+    // Händelser som kom innan sidan var redo spelas upp ur bufferten i den första hämtningen. De har väntat på sidan, inte på
+    // nätet: sidhuvudet stod på 12 s vid start fast vägen in tog 1 s (uppmätt live 2026-12-24).
+    const kom = Number(event && event.timestamp);
+    if (!redoAt) redoAt = Date.now();
+    if (kom > 0 && redoAt - kom > UPPSPELAT_MS) return;
     const p = {};
     for (const [k, ms] of Object.entries(delar)) if (rimligt(ms)) p[k] = ms;
     const total = (p.tiktok || 0) + (p.lokal != null ? p.lokal : (p.moln || 0) + (p.ut || 0));

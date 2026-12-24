@@ -96,11 +96,12 @@ function byggLiveTillstand(d,{lage='webb',online=null,aktivSession=null}={}){
   else if(st==='reconnecting'){connector='ansluter';connectorText='Återansluter';text='TikTok återansluter · försök '+(c.reconnectAttempt||1)}
   else if(st==='stale'){connector='fel';connectorText='Signal saknas';text='TikTok-signal saknas'}
   // SERVERKORTET. I webbläget finns ingen lokal server att vara offline — där visas molnet,
-  // neutralt, och bara ett faktiskt fel mot molnet varnar. Kortet blir aldrig grönt: en server
-  // som svarar är inte samma sak som att händelser kommer fram.
+  // neutralt, och bara ett faktiskt fel mot molnet varnar. Molnkortet blir aldrig grönt:
+  // en server som svarar är inte samma sak som att händelser kommer fram. Appens egen server är grön när
+  // den är igång — grå prick bredvid "Online" lästes som att den var av (David live 2026-12-24).
   const server=lage==='webb'
     ?{namn:'MOLNET',text:d&&d.molnFel?'Svarar inte':'Svarar',varning:!!(d&&d.molnFel)}
-    :{namn:'SERVER',text:online===false?'Offline':online?'Online':'Kontrollerar…',varning:online===false};
+    :{namn:'SERVER',text:online===false?'Offline':online?'Online':'Kontrollerar…',varning:online===false,gron:!!online};
   // PÅGÅENDE SÄNDNING (David live 2026-12-24: "OFFLINE" i sidhuvudet i 30 minuter medan gåvorna kom
   // in). live:start skickas EN gång, så den som öppnar appen mitt i en sändning får det aldrig. Appens
   // egen anslutning säger däremot "ansluten" bara medan händelser verkligen kommer (local-server.js
