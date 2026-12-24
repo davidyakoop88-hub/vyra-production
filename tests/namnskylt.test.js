@@ -109,3 +109,9 @@ test('studion visar ett exempel, och liveinträden rör inte studion', () => {
   assert.equal(r.lage().stilla, true);
   r.K.testa(r.w); assert.equal(kort([r.lage()]), 'Lina:superfan');
 });
+
+test('märkets mörka text i Rund neon får ingen svart kontur i sändningen', () => {
+  const las = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  assert.match(las('namnskylt.js'), /fill="#120c1c" class="ns-marke">/);
+  assert.match(las('namnskylt.css'), /\.ns-marke\{text-shadow:none!important\}/);
+});

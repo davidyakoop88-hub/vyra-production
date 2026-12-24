@@ -5,3 +5,5 @@
 /* Rörelserna räknar i ritytans egna mått, inte i varje forms egen ruta. */
 .vyra-namnskylt svg *{transform-box:view-box}
 .vyra-namnskylt text{letter-spacing:0;font-family:inherit}
+/* Mörk text på märkets egen färgade platta. overlay-textkontur.js läser color, inte fill, och lade en svart kontur på den. */
+.vyra-namnskylt .ns-marke{text-shadow:none!important}
