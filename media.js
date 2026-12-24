@@ -1967,7 +1967,7 @@ Promise.resolve().then(()=>{
 // Namnskylt - en skylt när någon kommer in i sändningen (namnskylt.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-namnskylt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='namnskylt.css?v=20261224-1';css.dataset.namnskylt='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='namnskylt.js?v=20261224-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
+  const s=document.createElement('script');s.src='namnskylt.js?v=20261224-2';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
 });
 
 // Hjärtan & moln - transparenta hjärt- och molneffekter som spelas vid likes, gåvor eller följare (hjartmoln.js).

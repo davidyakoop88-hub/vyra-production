@@ -467,6 +467,20 @@ for (const m of ['vital', 'arcade', 'minimal']) REGI['catalog:vyrapaket:energi:'
 
 // ORDJAKTEN (ordjakten.js). Ett sparat läge (runda, vinnare, topplista) och en paus-klocka ändrar bilden.
 // Regin använder widgetens egen krok: VyraOrdjakten.stilla() visar runda 1, olöst, utan topplista.
+// NAMNSKYLTEN (namnskylt.js). I OBS är den osynlig tills någon kommer in, och skylten rör sig hela tiden den syns.
+// Regin använder widgetens egen krok: VyraNamnskylt.stilla() visar exempelskylten utan rörelse.
+REGI['catalog:vyrapaket:namnskylt'] = {
+  fas: 'exempelskylt', ms: 0,
+  varfor: 'osynlig i OBS tills någon kommer in; exempelskylten utan rörelse är deterministisk',
+  regi: () => {
+    const N = window.VyraNamnskylt;
+    if (!N) return { fel: 'namnskylt.js laddades inte' };
+    const n = N.stilla();
+    if (!n) return { fel: 'ingen .vyra-namnskylt renderades' };
+    return { skyltar: n, namn: document.querySelector('.vyra-namnskylt .ns-namn')?.textContent };
+  },
+};
+
 // QUIZ (quiz.js). I OBS är den osynlig i vila, och en omgång går på en klocka. Regin använder widgetens egen
 // krok: VyraQuiz.stilla() visar första frågan öppen med full tid kvar och inga svar.
 const QUIZ_REGI = {
