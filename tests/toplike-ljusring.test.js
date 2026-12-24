@@ -355,3 +355,13 @@ test('en ritad Neonram-rot utan sitt synliga lager lagas på plats, med samma el
   assert.match(nu.getAttribute('style'), /left:10px/, 'positionen från kedjan försvann');
   assert.equal(nu.querySelectorAll(':scope > .tln-data > .toplike-row').length, 3, 'datalagret byggdes inte');
 });
+
+// Koden skapade .tl-banderoll och .tl-pil medan stilen hette .tln-banderoll och .tln-pil: skylten blev en 2 px hög prick.
+test('skylten NY ETTA och klatterpilen har stil under samma namn som koden skapar', () => {
+  const las = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  const js = las('toplike-ljusring.js'), css = las('toplike-ljusring.css');
+  for (const del of ['banderoll', 'pil']) {
+    const klass = js.match(new RegExp(`className = '(\\S*-${del})'`))[1];
+    assert.ok(css.includes(`.tln .${klass} {`), `${klass} saknar stil`);
+  }
+});
