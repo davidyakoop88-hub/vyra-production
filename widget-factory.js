@@ -451,10 +451,9 @@
     }),
     // Namnskylt (namnskylt.js): en skylt när någon kommer in. Vanliga tittare är av från början.
     'namnskylt': () => ({
-      type: 'templateNameplate', x: 51, y: 330, width: 330, title: 'Namnskylt',
-      nspStil: 'sned', nspSuperfan: true, nspPren: true, nspMod: true, nspFan: true, nspAlla: false,
-      nspFargSuperfan: '', nspFargPren: '', nspFargMod: '', nspFargFan: '', nspFargAlla: '',
-      nspSekunder: 5, nspPaus: '30', nspText: '', nspHalsning: '', nspEffekter: true
+      type: 'templateNameplate', x: 22, y: 354, width: 330, title: 'Namnskylt',
+      nspSuperfan: true, nspPren: true, nspMod: true, nspFan: true, nspAlla: false,
+      nspSekunder: 5, nspPaus: '30', nspText: '', nspEffekter: true
     }),
     // Matchpoäng (battle-poang.js): din poäng, tiden och motståndarens poäng på en rad. Syns i OBS bara under en match.
     'matchpoang': () => ({

@@ -1054,9 +1054,7 @@
     'Alla andra tittare': 'All other viewers',
     'Skylten syns i sekunder': 'Seconds on screen', 'Samma person igen efter': 'Same person again after',
     '30 minuter': '30 minutes', 'är här': 'is here', 'Välkommen': 'Welcome', 'En gång per sändning': 'Once per stream',
-    'Text under namnet': 'Text below the name', 'Hälsning i stilen Välkommen': 'Greeting in the Welcome style',
-    'Sned list': 'Slanted bar', 'Rund neon': 'Round neon', 'Superfans färg': 'Superfan color', 'Prenumeranters färg': 'Subscriber color',
-    'Moderatorers färg': 'Moderator color', 'Fan Clubs färg': 'Fan Club color', 'Andra tittares färg': 'Other viewers’ color', 'Gnistor och hjärtan': 'Sparks and hearts',
+    'Text för andra tittare': 'Text for other viewers', 'Gnistor och fjäril': 'Sparks and butterfly',
     // Matchpoäng (battle-poang.js, 2026-12-23).
     'MATCHPOÄNG': 'BATTLE SCORE', 'POÄNG OCH TID': 'SCORE AND TIME', 'Matchpoäng': 'Battle score', 'Matchpoäng skapad': 'Battle score created',
     'Din och motståndarens poäng under en battle': 'Your score and your opponent’s during a battle',

@@ -101,19 +101,12 @@
       info(2, 'nspPrenInfo'),
       { sektion: 2, typ: 'tal', falt: 'nspSekunder', etikett: 'Skylten syns i sekunder', legacyId: '#nspSekunder' },
       { sektion: 2, typ: 'val', falt: 'nspPaus', etikett: 'Samma person igen efter', legacyId: '#nspPaus' },
-      { sektion: 2, typ: 'text', falt: 'nspText', etikett: 'Text under namnet', legacyId: '#nspText' },
-      { sektion: 2, typ: 'text', falt: 'nspHalsning', etikett: 'Hälsning i stilen Välkommen', legacyId: '#nspHalsning' },
+      { sektion: 2, typ: 'text', falt: 'nspText', etikett: 'Text för andra tittare', legacyId: '#nspText' },
       position,
-      { sektion: 5, typ: 'val', falt: 'nspStil', etikett: 'Stil', legacyId: '#nspStil' },
-      { sektion: 5, typ: 'farg', falt: 'nspFargSuperfan', etikett: 'Superfans färg', legacyId: '#nspFargSuperfan' },
-      { sektion: 5, typ: 'farg', falt: 'nspFargPren', etikett: 'Prenumeranters färg', legacyId: '#nspFargPren' },
-      { sektion: 5, typ: 'farg', falt: 'nspFargMod', etikett: 'Moderatorers färg', legacyId: '#nspFargMod' },
-      { sektion: 5, typ: 'farg', falt: 'nspFargFan', etikett: 'Fan Clubs färg', legacyId: '#nspFargFan' },
-      { sektion: 5, typ: 'farg', falt: 'nspFargAlla', etikett: 'Andra tittares färg', legacyId: '#nspFargAlla' },
-      { sektion: 6, typ: 'kryss', falt: 'nspEffekter', etikett: 'Gnistor och hjärtan', legacyId: '#nspEffekter' },
+      { sektion: 6, typ: 'kryss', falt: 'nspEffekter', etikett: 'Gnistor och fjäril', legacyId: '#nspEffekter' },
       aterstall,
     ],
-    utseendeFalt: ['nspStil', 'nspFargSuperfan', 'nspFargPren', 'nspFargMod', 'nspFargFan', 'nspFargAlla', 'nspEffekter'],
+    utseendeFalt: ['nspEffekter'],
   });
 
   // ---- Matchpoäng (battle-poang.js) — bara siffror: ingen Bakgrund --------------------------------------

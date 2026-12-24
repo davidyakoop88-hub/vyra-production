@@ -1,6 +1,7 @@
 'use strict';
 // NAMNSKYLT (namnskylt.js): vem som får en skylt, i vilken ordning och hur ofta.
 const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
 const { createDom, closeAll } = require('./helpers/dom-harness.js');
 test.after(closeAll);
 
@@ -90,16 +91,27 @@ test('anonyma, namnlösa och gamla händelser ger ingen skylt', () => {
   assert.equal(r.K.taHandelse({ type: 'viewer', count: 12 }), false);
 });
 
-test('ett elakt namn och en elak bildadress blir aldrig kod', () => {
-  for (const stil of ['sned', 'valkommen', 'neon']) {
-    const r = rigg();
-    r.w.nspStil = stil; r.w.nspText = '<img src=x onerror=1>';
-    r.K.taHandelse({ type: 'member', username: 'e' + stil, name: '<script>1</script>"', profileImage: 'javascript:alert(1)', fanClubLevel: 3 }, Date.now() - 2000);
-    r.K.tick();
-    const scen = r.host.querySelector('.ns-scen');
-    assert.ok(scen.querySelector('svg'), stil); assert.equal(scen.querySelector('script,img'), null);
-    assert.equal(scen.querySelector('image').getAttribute('href'), 'assets/images/test-profile.svg');
-  }
+test('ett elakt namn, en elak text och en elak bildadress blir aldrig kod', () => {
+  const r = rigg({ extra: { nspAlla: true, nspText: '<img src=x onerror=1>' } });
+  r.K.taHandelse({ type: 'member', username: 'e', name: '<script>1</script>"', profileImage: 'javascript:alert(1)' }, Date.now() - 2000);
+  r.K.tick();
+  const scen = r.host.querySelector('.ns-scen');
+  assert.ok(scen.querySelector('.ns-alla')); assert.equal(scen.querySelector('script,img'), null);
+  assert.equal(scen.querySelector('.ns-namn').textContent, '<script>1</script>"');
+  assert.equal(scen.querySelector('.ns-roll').textContent, '<img src=x onerror=1>');
+  assert.equal(scen.querySelector('.ns-foto').textContent, 'S', 'utan bild visas första bokstaven');
+});
+
+test('kronramen är superfans, fjärilsringen de andras, och ingen ruta ligger bakom texten', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'namnskylt.css'), 'utf8');
+  assert.match(css, /\.ns-skylt\{[^}]*ring-2\.webp/); assert.match(css, /\.ns-superfan\{--ram:url\(assets\/tema\/kung\/ring-1\.webp\)/);
+  for (const m of css.matchAll(/url\((assets\/[^)]+)\)/g)) assert.ok(fs.existsSync(path.join(__dirname, '..', m[1])), m[1]);
+  assert.doesNotMatch(css.match(/\.ns-ord\{[^}]*\}/)[0], /background|border/);
+  const visa = (d, typ) => { const r = rigg({ extra: { nspAlla: true } }); r.K.taHandelse({ type: typ || 'member', username: 'a', name: 'Ada', ...d }, Date.now() - 2000); r.K.tick(); return r.host.querySelector('.ns-scen'); };
+  const s = visa({}, 'superfan'), f = visa({ fanClubLevel: 3 }), v = visa({});
+  assert.equal(s.querySelectorAll('.ns-gnista').length, 9); assert.equal(s.querySelector('.ns-fjaril'), null);
+  assert.ok(f.querySelector('.ns-fjaril')); assert.ok(f.querySelector('.ns-symbol')); assert.equal(f.querySelector('.ns-roll').textContent, 'Fan Club');
+  assert.equal(v.querySelector('.ns-fjaril,.ns-gnista,.ns-symbol'), null); assert.equal(v.querySelector('.ns-roll').textContent, 'är här');
 });
 
 test('studion visar ett exempel, och liveinträden rör inte studion', () => {
@@ -108,10 +120,4 @@ test('studion visar ett exempel, och liveinträden rör inte studion', () => {
   r.h.window.dispatchEvent(new r.h.window.CustomEvent('vyra-live-event', { detail: { type: 'member', username: 'a', name: 'a', fanClubLevel: 3 } }));
   assert.equal(r.lage().stilla, true);
   r.K.testa(r.w); assert.equal(kort([r.lage()]), 'Lina:superfan');
-});
-
-test('märkets mörka text i Rund neon får ingen svart kontur i sändningen', () => {
-  const las = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
-  assert.match(las('namnskylt.js'), /fill="#120c1c" class="ns-marke">/);
-  assert.match(las('namnskylt.css'), /\.ns-marke\{text-shadow:none!important\}/);
 });

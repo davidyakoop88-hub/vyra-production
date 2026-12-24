@@ -1,5 +1,5 @@
 'use strict';
-// NAMNSKYLT I EN RIKTIG CHROME (namnskylt.js): inträden genom OBS-länken, alla tre stilarna med långa namn,
+// NAMNSKYLT I EN RIKTIG CHROME (namnskylt.js): inträden genom OBS-länken, långa namn på olika språk,
 // och panelen i studion. Servern härmas med samma ramar som i drift.
 const test = require('node:test'), assert = require('node:assert/strict');
 const path = require('path'), http = require('http'), fs = require('fs');
@@ -32,18 +32,17 @@ function obsRigg(widgets) {
 const BILD = process.env.BILDMAPP;
 const bild = (sida, namn) => BILD ? sida.screenshot({ path: path.join(BILD, namn + '.png') }) : null;
 
-// Texterna får inte krocka med varandra eller sticka ut ur skylten.
-const granska = sida => sida.evaluate(() => {
-  // Lagerlistan har en liten kopia: den stora är den på duken.
-  const s = [...document.querySelectorAll('.vyra-namnskylt svg')].sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0]; if (!s) return 'ingen skylt';
-  const ruta = q => { const e = s.querySelector(q); return e && e.getBoundingClientRect(); };
-  const n = ruta('.ns-namn'), r = ruta('.ns-roll'), b = ruta('.ns-bild'), yta = s.getBoundingClientRect();
-  if (r && n.right > r.left + 1) return `namnet går in i märket (${n.right} > ${r.left})`;
-  if (n.left < b.left + b.width * .6) return 'namnet ligger under bilden';
-  if ((r || n).right > yta.right) return 'skylten går utanför sin ruta';
-  return '';
-});
-const vid = (sida, ms) => sida.evaluate(ms => [...document.querySelectorAll('.vyra-namnskylt svg')].sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0].getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = ms; }), ms);
+// Namnet får inte ligga på profilbilden eller sticka ut ur skylten. Lagerlistan har en liten kopia: den stora är den på duken.
+const STOR = `[...document.querySelectorAll('.vyra-namnskylt .ns-skylt')].sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0]`;
+const granska = sida => sida.evaluate(STOR => {
+  const s = eval(STOR); if (!s) return 'ingen skylt';
+  const ruta = q => s.querySelector(q).getBoundingClientRect(), n = ruta('.ns-namn'), r = ruta('.ns-roll'), b = ruta('.ns-foto'), yta = s.getBoundingClientRect();
+  if (n.left < b.right || r.left < b.right) return 'texten ligger på profilbilden';
+  if (n.right > yta.right + 1) return `namnet sticker ut (${n.right} > ${yta.right})`;
+  if (n.bottom > r.bottom) return 'namnet ligger över raden under';
+  return n.height > 10 ? '' : 'namnet syns inte';
+}, STOR);
+const vid = (sida, ms) => sida.evaluate(([STOR, ms]) => eval(STOR).getAnimations({ subtree: true }).forEach(a => { if (!a.animationName) { a.pause(); a.currentTime = ms; } }), [STOR, ms]);
 
 test('OBS: inträden blir skyltar, viktigast först, och sedan är det tomt', { skip, timeout: 180000 }, async () => {
   const w = { ...VyraWidgets.create('catalog:vyrapaket:namnskylt'), id: 'ns1', nspSekunder: 3 };
@@ -62,7 +61,7 @@ test('OBS: inträden blir skyltar, viktigast först, och sedan är det tomt', { 
     r.skicka('live', { id: 'e3', type: 'member', username: 'lina', name: 'Lina', fanClubLevel: 30, at: Date.now() });
     r.skicka('live', { id: 'e4', type: 'superfan', username: 'lina', name: 'Lina', fanClubLevel: 30, at: Date.now() });
     await sida.waitForFunction(() => document.querySelector('.vyra-namnskylt .ns-namn')?.textContent === 'Lina', null, { timeout: 8000, polling: 50 });
-    assert.equal(await sida.evaluate(() => document.querySelector('.ns-roll text').textContent), 'Superfan');
+    assert.equal(await sida.evaluate(() => document.querySelector('.ns-roll').textContent), 'Superfan');
     assert.ok(await sida.evaluate(() => { const e = document.querySelector('.vyra-namnskylt'), c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && c.opacity !== '0' && e.getBoundingClientRect().width > 300; }), 'skylten syns från första personen');
     // En omritning mitt i skylten får inte börja om från början.
     await sida.waitForTimeout(900);
@@ -73,12 +72,12 @@ test('OBS: inträden blir skyltar, viktigast först, och sedan är det tomt', { 
     await sida.waitForFunction(() => document.querySelector('.vyra-namnskylt .ns-namn')?.textContent === 'Robin', null, { timeout: 12000, polling: 50 });
     const fps = await sida.evaluate(() => new Promise(k => { let n = 0; const s = performance.now(); (function f() { n++; const d = performance.now() - s; d < 1500 ? requestAnimationFrame(f) : k(Math.round(n * 1000 / d)); })(); }));
     console.log('rutor per sekund:', fps); assert.ok(fps >= 20, 'rörelsen hackar: ' + fps);
-    await sida.waitForFunction(() => !document.querySelector('.vyra-namnskylt svg'), null, { timeout: 12000 });
+    await sida.waitForFunction(() => !document.querySelector('.vyra-namnskylt .ns-skylt'), null, { timeout: 12000 });
     assert.deepEqual(fel, []);
   } finally { await browser.close(); r.strommar.forEach(s => s.end()); r.server.close(); }
 });
 
-test('studion: skapa ur katalogen, tre stilar, långa namn, färger och val', { skip, timeout: 180000 }, async () => {
+test('studion: skapa ur katalogen, långa namn och val', { skip, timeout: 180000 }, async () => {
   const rigg = await servera(), browser = await startaWebblasare();
   try {
     const sida = await browser.newPage({ viewport: { width: 1440, height: 1100 } }), fel = [];
@@ -90,22 +89,23 @@ test('studion: skapa ur katalogen, tre stilar, långa namn, färger och val', { 
     await sida.evaluate(() => document.querySelector('[data-nsp-skapa]').click());
     assert.equal(await sida.evaluate(() => state.widgets.map(w => w.type).join()), 'templateNameplate');
     await sida.evaluate(() => { const w = Object.assign(window.VyraWidgets.create('catalog:vyrapaket:namnskylt'), { id: 'ns1', y: 200 }); state.widgets = [w]; view = 'editor'; selected = 'ns1'; window.render(); });
-    await sida.waitForSelector('#nspStil', { state: 'attached', timeout: 20000 }); await sida.waitForTimeout(1500);
+    await sida.waitForSelector('#nspPaus', { state: 'attached', timeout: 20000 }); await sida.waitForTimeout(1500);
     assert.deepEqual(await sida.evaluate(() => [...document.querySelectorAll('.property-group')].filter(g => g.offsetHeight && !g.querySelector('input,button,select,small')).map(g => g.textContent.trim())), [], 'inga tomma rubriker');
     await bild(sida, 'studion');
     const andra = (id, v, ev = 'change') => sida.evaluate(([id, v, ev]) => { const s = document.querySelector(id); if (typeof v === 'boolean') s.checked = v; else s.value = v; s.dispatchEvent(new Event(ev, { bubbles: true })); }, [id, v, ev]);
-    for (const stil of ['sned', 'valkommen', 'neon']) {
-      await andra('#nspStil', stil); assert.equal(await sida.evaluate(() => state.widgets[0].nspStil), stil); assert.equal(await granska(sida), '', stil + ' exemplet');
-      for (const [namn, d] of [['Bo', { isModerator: true }], ['Alexandra_med_ett_jättelångt_namn', { fanClubLevel: 8 }], ['WWWWWWWWWWWWWWWWWWWWWWWW', { isModerator: true }], ['محمد 🌹 花子', { fanClubLevel: 8 }]]) {
-        await sida.evaluate(([namn, d, stil]) => { window.VyraNamnskylt.testa({ id: 'ns1', nspSuperfan: false, nspPren: false, nspMod: false, nspFan: false }); window.VyraNamnskylt.taHandelse({ type: 'member', username: stil + namn, name: namn, ...d }, Date.now() - 1000); window.VyraNamnskylt.tick(); }, [namn, d, stil]);
-        await vid(sida, 2700); assert.equal(await granska(sida), '', `${stil}: ${namn}`); if (BILD) await sida.locator('.vyra-namnskylt.selected').last().screenshot({ path: path.join(BILD, `${stil}-${namn.slice(0, 2).replace(/\W/g, 'x')}.png`) });
-      }
+    assert.equal(await granska(sida), '', 'exemplet');
+    assert.ok(await sida.evaluate(() => parseFloat(getComputedStyle([...document.querySelectorAll('.canvas .ns-foto span')].pop()).fontSize)) > 20, 'bokstaven i profilbilden är stor');
+    assert.equal(await sida.evaluate(() => document.querySelectorAll('link[href*="Barlow+Semi+Condensed"]').length), 1, 'skylten hämtar sitt typsnitt även ensam');
+    for (const [namn, d] of [['Bo', { isModerator: true }], ['Alexandra_med_ett_jättelångt_namn', { fanClubLevel: 8 }], ['WWWWWWWWWWWWWWWWWWWWWWWW', { isModerator: true }], ['محمد 🌹 花子', { fanClubLevel: 8 }]]) {
+      await sida.evaluate(([namn, d]) => { window.VyraNamnskylt.testa({ id: 'ns1', nspSuperfan: false, nspPren: false, nspMod: false, nspFan: false }); window.VyraNamnskylt.taHandelse({ type: 'member', username: namn, name: namn, ...d }, Date.now() - 1000); window.VyraNamnskylt.tick(); }, [namn, d]);
+      await vid(sida, 2700); assert.equal(await granska(sida), '', namn); await bild(sida, 'namn-' + namn.slice(0, 2).replace(/\W/g, 'x'));
     }
-    await andra('#nspFargSuperfan', '#00c878', 'input'); await andra('#nspMod', false); await andra('#nspAlla', true); await andra('#nspText', 'har landat', 'input'); await andra('#nspSekunder', '99');
-    assert.deepEqual(await sida.evaluate(() => { const w = state.widgets[0]; return [w.nspFargSuperfan, w.nspMod, w.nspAlla, w.nspText, w.nspSekunder]; }), ['#00c878', false, true, 'har landat', 12]);
+    await andra('#nspMod', false); await andra('#nspAlla', true); await andra('#nspText', 'har landat', 'input'); await andra('#nspSekunder', '3'); await andra('#nspPaus', '0');
+    assert.deepEqual(await sida.evaluate(() => { const w = state.widgets[0]; return [w.nspMod, w.nspAlla, w.nspText, w.nspSekunder, w.nspPaus]; }), [false, true, 'har landat', 3, '0']);
+    // Bara vanliga tittare kvar: deras skylt har kundens egen text.
+    for (const id of ['#nspSuperfan', '#nspPren', '#nspFan']) await andra(id, false);
     await sida.evaluate(() => document.querySelector('#nspTesta').click());
-    await sida.waitForFunction(() => document.querySelector('.vyra-namnskylt .ns-text')?.textContent === 'har landat', null, { timeout: 5000 });
-    assert.ok(await sida.evaluate(() => document.querySelector('.vyra-namnskylt svg').outerHTML.includes('#00c878')), 'färgen används');
+    await sida.waitForFunction(() => document.querySelector('.vyra-namnskylt .ns-roll')?.textContent === 'har landat', null, { timeout: 5000 });
     assert.deepEqual(fel, []);
   } finally { await browser.close(); await rigg.stang?.(); }
 });
