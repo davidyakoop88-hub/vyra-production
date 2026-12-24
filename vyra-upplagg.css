@@ -7,7 +7,7 @@ html:not(.overlay-output) .elements > .upplagg-knapp:hover{background:rgba(255,2
 html:not(.overlay-output) :is(.upplagg-knapp,.upplagg-stil,.upplagg-stang):focus-visible{outline:2px solid var(--border-active);outline-offset:2px}
 
 .upplagg-ruta{
-  width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:20px;overflow:auto;
+  width:min(1120px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:20px;overflow:auto;
   color:var(--text-primary);background:#131017;border:1px solid var(--border-subtle);border-radius:14px;
 }
 .upplagg-ruta::backdrop{background:rgba(4,3,6,.72)}
@@ -15,7 +15,7 @@ html:not(.overlay-output) :is(.upplagg-knapp,.upplagg-stil,.upplagg-stang):focus
 .upplagg-ruta h2{margin:0;font-size:18px;font-weight:650}
 .upplagg-stang{width:32px;height:32px;padding:0;font-size:20px;line-height:1;color:var(--text-secondary);background:transparent;border:0;cursor:pointer}
 .upplagg-intro{text-align:left;margin:6px 0 16px;max-width:62ch;font-size:13px;line-height:1.5;color:var(--text-secondary)}
-.upplagg-stilar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.upplagg-stilar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .upplagg-stil{
   display:flex;flex-direction:column;gap:4px;padding:8px;font:inherit;text-align:left;cursor:pointer;
   color:inherit;background:transparent;border:1px solid var(--border-subtle);border-radius:10px;

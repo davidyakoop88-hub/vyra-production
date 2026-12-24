@@ -207,11 +207,11 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // Bumpad 2026-10-15: familjen 'spellayout' (spelteman). BARA widget-factory.js andrades av de
   // befintliga filerna; spellayout.js/.css är nya och laddas med egna strängar.
   // Bumpad 2026-11-12: nyckeln catalog:giftfireworks:november (november-fyrverkeriet som egen design).
-  assert.match(studio, /widget-factory\.js\?v=20261223-21/);
+  assert.match(studio, /widget-factory\.js\?v=20261224-3/);
   // 20261012-1: Gift Campaigns rakning nollstalls i Studios minne vid live:start (#271).
   // 20261020-26: kampanjen räknar på gåvan som valts i flikraden (giftMatch), även med ändrat visningsnamn.
   // 20261021-13: en gåva till en annan värd (tillVarden:false) tar inte Top Gift.
-  assert.match(studio, /gift-event-images\.js\?v=20261121-3/);
+  assert.match(studio, /gift-event-images\.js\?v=20261224-1/);
   // Arten laddas ur media.js skriptsvans, efter fabriken — samma vag som fan och gifter.
   assert.match(read('media.js'), /streak-fas\.js\?v=20260923-1/);
   assert.match(studio, /vyra-historik\.js\?v=20261202-lagerlista/);
@@ -467,7 +467,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   }
   // live-client.js gick vidare till 20261011-1 nar ingest() borjade byta 72 px-avataren mot
   // profilsidans 1080 px (vyra-stor-avatar.js).
-  assert.match(media, /live-client\.js\?v=20261223-20/, 'live-client.js cachebustades inte for skarpa profilbilder');
+  assert.match(media, /live-client\.js\?v=20261224-2/, 'live-client.js cachebustades inte for skarpa profilbilder');
   // action-event.js gick vidare till 20260923-2 nar de tva tomma tillstanden lagades (de var
   // hidden, bar avkortad text och lat vyra-tomma-handlingar.js injicera en ANDRA knapp bredvid
   // kortets egen). CSS:en rordes inte och star kvar — strangen foljer sin fil.
@@ -525,7 +525,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // katalogsektionen. Bara katalog-injektionen andrades; motorerna nedan ar ororda och
   // behaller darfor natural1 (olika version i samma laddningslista ar ofarligt).
   // 20261019-1: per-nod-funktionen fwSpelaPa for ▶ Testa widget (panelspecifikationen PR 12).
-  assert.match(media, /gift-fireworks\.js\?v=20261210-1/);  // 20261210-1: vissling och explosion var for sig. 20261209-1: ljudet tillbaka. 20261208-1: Gåvoraketer. 20261202-5: tyst, inga ljud. 20261011-1: testknappens profilbild -> test-profile.svg (en testavatar for alla)
+  assert.match(media, /gift-fireworks\.js\?v=20261224-3/);  // 20261210-1: vissling och explosion var for sig. 20261209-1: ljudet tillbaka. 20261208-1: Gåvoraketer. 20261202-5: tyst, inga ljud. 20261011-1: testknappens profilbild -> test-profile.svg (en testavatar for alla)
   // 2026-10-18: ett fyrverkeri i taget — motorerna fick toppen(), triggern release/tempo.
   assert.match(media, /gift-natural-engine\.js\?v=20261018-1/);
   assert.match(media, /gift-supernova-engine\.js\?v=20261019-1/);  // 20261019-1: arv av färgschemat, Dölj namnet och glom (PR 12)

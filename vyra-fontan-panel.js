@@ -55,7 +55,7 @@
   // ---- 1a. Like Fountain klassisk (spec 5.15) ---------------------------------------------------
   R.definiera({
     typ: 'templateLikeFountain',
-    modell: w => (arPortal(w) ? 'portal' : 'klassisk'),
+    modell: w => (w.vyraTema ? null : arPortal(w) ? 'portal' : 'klassisk'),
     galler: ['klassisk'],
     rubrik: () => 'Hjärtfontän',
     marke: () => 'Fontän · klassisk',
@@ -104,7 +104,7 @@
   const egna = w => w.fountainPalette === 'custom';
   R.definiera({
     typ: 'templateLikeFountain',
-    modell: w => (arPortal(w) ? 'portal' : 'klassisk'),
+    modell: w => (w.vyraTema ? null : arPortal(w) ? 'portal' : 'klassisk'),
     galler: ['portal'],
     rubrik: () => 'Hjärtfontän · Portal',
     marke: w => 'Fontän · Portal · ' + (PALETTNAMN[w.fountainPalette] || PALETTNAMN.portal),

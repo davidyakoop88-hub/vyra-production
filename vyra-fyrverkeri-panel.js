@@ -66,7 +66,7 @@
   // ---- 1a. Gift Fireworks (spec 5.13) ------------------------------------------------------------
   R.definiera({
     typ: 'templateGiftFireworks',
-    modell: w => w.fwTheme,
+    modell: w => (w.vyraTema ? null : w.fwTheme),
     galler: DUKTEMAN,
     rubrik: () => 'Gåvofyrverkeri',
     marke: w => { const n = temanamn(w.fwTheme); return n ? 'Fyrverkeri · ' + n : 'Fyrverkeri'; },
@@ -113,7 +113,7 @@
   // dess värde — så Final vid finns inte heller. Kön spelar ett fyrverkeri i taget.
   R.definiera({
     typ: 'templateGiftFireworks',
-    modell: w => w.fwTheme,
+    modell: w => (w.vyraTema ? null : w.fwTheme),
     galler: ['november'],
     rubrik: () => 'Gåvofyrverkeri',
     marke: () => 'Fyrverkeri · November',
@@ -139,7 +139,7 @@
   // färg-, palett- eller typsnittsreglage, ingen Final — antalet i serien är antalet raketer.
   R.definiera({
     typ: 'templateGiftFireworks',
-    modell: w => w.fwTheme,
+    modell: w => (w.vyraTema ? null : w.fwTheme),
     galler: ['raketer'],
     rubrik: () => 'Gåvofyrverkeri',
     marke: () => 'Fyrverkeri · Gåvoraketer',

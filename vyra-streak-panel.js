@@ -54,7 +54,7 @@
 
   // Samma regel som renderaren (topstreak-designer.js design()): streakDesign 1–3, annars Clean Flip.
   const streakModell = w => {
-    if (!w || w.type !== 'templateTopStreak') return null;
+    if (!w || w.type !== 'templateTopStreak' || w.vyraTema) return null;
     const d = Number(w.streakDesign);
     return [1, 2, 3].includes(d) ? String(d) : 'clean';
   };

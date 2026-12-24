@@ -4,12 +4,11 @@
 // Frågan var: "webbstudion har lärläget, saknar Windows-appen det?". Mätningen gav ett annat svar
 // än väntat, och den skillnaden är hela poängen med den här filen.
 //
-// 1. GRÄNSSNITTET SAKNAS INTE. `build.extraResources` i package.json kopierar HELA repotroten in i
-//    `resources/app`, och `gift-identity-larlage.js` ligger i roten och är inte utesluten. Varje ny
-//    .exe får alltså lärläget automatiskt — det finns ingen paketeringslista att lägga till det i.
+// 1. GRÄNSSNITTET SAKNAS INTE. Appen bär ingen webbkopia (2026-12-22): studion hämtas från molnet, och
+//    det som använts sparas på disk (webbcache.js). Lärläget kommer alltså alltid med.
 //
 // 2. I NORMALT LÄGE KOMMER FILEN ÄNDÅ FRÅN MOLNET. local-server.js proxar statiskt innehåll till
-//    vyralive.app med 5 s timeout, så appen kör dagens Studio, inte den inbakade kopian.
+//    vyralive.app med 5 s timeout, så appen kör dagens Studio, inte en gammal kopia.
 //
 // 3. RESERVEN KAN INTE KÖRA LÄRLÄGET OAVSETT. Armera, bekräfta och statusläsningen är molnrutter,
 //    och fångsten kräver ett gåvoevent genom molnets ingest. Ett gränssnitt i reservkopian hade
@@ -101,15 +100,10 @@ test('reserven används när molnet inte svarar — och den bär filen', async t
   // det är att molnrutterna inte går att nå. Se tests/gift-identity-larlage.test.js.
 });
 
-test('paketeringen sveper repotroten — lärläget kan inte glömmas bort', () => {
+test('ingen webbkopia i paketet: lärläget hämtas från molnet och sparas när det används', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  const res = pkg.build.extraResources[0];
-  assert.equal(res.from, '..', 'extraResources ska kopiera hela repotroten');
-
-  const uteslutna = res.filter.filter(m => m.startsWith('!')).map(m => m.slice(1));
-  for (const fil of ['gift-identity-larlage.js', 'studio.html', 'goal-client.js']) {
-    assert.ok(!uteslutna.includes(fil), `${fil} är utesluten ur paketet`);
-  }
+  assert.deepEqual(pkg.build.extraResources[0].filter, ['streamdeck-plugin/**/*']);
+  assert.ok(pkg.build.files.includes('webbcache.js'), 'utan webbcache.js i asar startar appen inte');
 
   // Och tiktok-service.js ligger i files, alltså i asar — den är FRUSEN och kräver ett ombygge.
   assert.ok(pkg.build.files.includes('tiktok-service.js'),

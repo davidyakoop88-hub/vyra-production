@@ -1,0 +1,144 @@
+/* Temana Grekisk neon och Kungligt blå (vyra-tema-neon.js). --s är en enhet i widgetens egna mått, --u en 42-del av topplistans bredd.
+   Roten slår familjeklassernas !important (studio.css .vyra-topgift, .vyra-streak, .battle-mvp). */
+.widget.vyra-tema-neon{display:block!important;min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;padding:0!important;margin:0!important;
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;overflow:visible!important;transform:none!important;filter:none!important;animation:none!important;
+  color:#fff;font:800 16px/1.1 'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;text-align:left}
+.widget.vyra-tema-neon.selected{outline:1px dashed #ffffff80!important;outline-offset:4px}
+.widget.vyra-tema-neon::before,.widget.vyra-tema-neon::after{display:none!important}
+.widget.vyra-tema-neon .tn-data{display:none!important}
+.widget.vyra-tema-neon .tn-syn{position:relative;pointer-events:none}
+.widget.vyra-tema-neon .tn-syn :is(i,b,img){display:block;font-style:normal;margin:0;padding:0;border:0;max-width:none;box-shadow:none}
+.vyra-tema-neon .tn-1,.vyra-tema-neon.tn-1{--ring:url(assets/tema/grekisk/ring-1.webp);--bricka:url(assets/tema/grekisk/bricka-1.webp);--djup:#4a2300;--talfarg:#ffe9a8;--neon:#ffae14}
+.vyra-tema-neon .tn-2,.vyra-tema-neon.tn-2{--ring:url(assets/tema/grekisk/ring-2.webp);--bricka:url(assets/tema/grekisk/bricka-2.webp);--djup:#04235c;--talfarg:#cfeaff;--neon:#2fa2ff}
+.vyra-tema-neon .tn-3,.vyra-tema-neon.tn-3{--ring:url(assets/tema/grekisk/ring-3.webp);--bricka:url(assets/tema/grekisk/bricka-3.webp);--djup:#4c0230;--talfarg:#ffd3ec;--neon:#ff35a0}
+
+/* text: mörk kant, tunn neonkant, ingen låda bakom */
+.widget.vyra-tema-neon .tn-txt{color:#fff;font-family:inherit;font-weight:800;-webkit-text-stroke:.27em #0b0612;paint-order:stroke fill;letter-spacing:.035em;text-shadow:0 0 .13em var(--neon),0 .05em .1em #000;white-space:nowrap;text-transform:none}
+
+/* ringen: --d är bildens diameter i enheter av --e */
+.widget.vyra-tema-neon .tn-ring{--e:var(--s);position:relative;width:calc(var(--d)*var(--e));height:calc(var(--d)*var(--e));flex:none}
+.widget.vyra-tema-neon .tn-ring .tn-f{position:absolute;inset:0;width:auto;height:auto;border-radius:50%;overflow:hidden;background:var(--djup);transform:none;animation:none;backface-visibility:visible;z-index:1}
+.widget.vyra-tema-neon .tn-ring .tn-bok{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--d)*.5*var(--e));line-height:1;color:#fff}
+.widget.vyra-tema-neon .tn-ring .tn-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:none;transform:none;animation:none;filter:none}
+.widget.vyra-tema-neon .tn-ring .tn-foto.tn-saknas{display:none}
+.widget.vyra-tema-neon .tn-l{position:absolute;inset:-74%;z-index:2}
+.widget.vyra-tema-neon .tn-bo{background:radial-gradient(closest-side,transparent 37%,var(--djup) 39.5% 56%,transparent 61%)}
+.widget.vyra-tema-neon .tn-m{background:var(--ring) center/contain no-repeat;animation:tn-snurra 30s linear infinite}
+.widget.vyra-tema-neon .tn-lo{-webkit-mask:url(assets/tema/grekisk/karna.webp) center/contain no-repeat;mask:url(assets/tema/grekisk/karna.webp) center/contain no-repeat;animation:tn-snurra 30s linear infinite}
+.widget.vyra-tema-neon .tn-lo b{position:absolute;inset:-21%;background:conic-gradient(#fff0 0 62%,#fff 88%,#fff 94%,#fff0 100%);animation:tn-snurra 2.2s linear infinite}
+@keyframes tn-snurra{to{transform:rotate(360deg)}}
+
+/* topplistan */
+.vyra-tema-neon.tn-lista .tn-rad{position:relative;height:calc(18*var(--u))}
+.vyra-tema-neon.tn-lista .tn-rad:first-child{margin-top:var(--u)}
+.vyra-tema-neon.tn-lista .tn-portratt{position:absolute;left:calc(4*var(--u));top:0;width:calc(17.5*var(--u));height:calc(17.5*var(--u));scale:1.12;z-index:2}
+.widget.vyra-tema-neon.tn-lista .tn-ring{--e:var(--u);--d:10.29;position:absolute;inset:20.6%;width:auto;height:auto}
+.widget.vyra-tema-neon.tn-lista .tn-l{inset:-76.9%}
+.vyra-tema-neon.tn-lista .tn-bricka{position:absolute;left:calc(3*var(--u));top:calc(11.2*var(--u));width:calc(7.2*var(--u));height:calc(7.2*var(--u));background:var(--bricka) center/contain no-repeat;display:grid;place-items:center;font-size:calc(4.3*var(--u));line-height:1;color:#fff;-webkit-text-stroke:calc(.5*var(--u)) #0b0612;paint-order:stroke fill;z-index:4}
+.vyra-tema-neon.tn-lista :is(.tn-namn,.tn-tal){position:absolute;left:calc(22.8*var(--u));z-index:3;line-height:1;display:flex;align-items:center;white-space:nowrap}
+.vyra-tema-neon.tn-lista .tn-namn{top:calc(3.5*var(--u));height:calc(5.4*var(--u));width:calc(16*var(--u));font-size:calc(4.9*var(--u))}
+.widget.vyra-tema-neon.tn-lista .tn-namn .tn-txt{display:block;flex:none;font-size:calc(1em*var(--z,1));padding:calc(.9*var(--u));margin:calc(-.9*var(--u));line-height:1.15;letter-spacing:.022em;-webkit-text-stroke-width:.26em;unicode-bidi:plaintext}
+.widget.vyra-tema-neon.tn-lista .tn-tal{top:calc(9.3*var(--u));height:calc(4.2*var(--u));font-size:calc(4.3*var(--u));gap:calc(.7*var(--u));font-variant-numeric:tabular-nums;color:var(--talfarg);letter-spacing:.022em;-webkit-text-stroke-width:.26em}
+.vyra-tema-neon.tn-lista .tn-ikon{width:calc(3.5*var(--u));height:calc(3.5*var(--u));background:url(assets/tema/grekisk/ikon-hjarta.webp) 0 0/2400% 100%;animation:tn-vand 4.4s infinite}
+.vyra-tema-neon.tn-lista[data-ikon=mynt] .tn-ikon{background-image:url(assets/tema/grekisk/ikon-mynt.webp)}
+.vyra-tema-neon.tn-lista[data-ikon=stjarna] .tn-ikon{background-image:url(assets/tema/grekisk/ikon-stjarna.webp)}
+@keyframes tn-vand{0%{background-position-x:0;animation-timing-function:step-end}38%{background-position-x:0;animation-timing-function:steps(12)}50%{background-position-x:calc(-42*var(--u));animation-timing-function:step-end}88%{background-position-x:calc(-42*var(--u));animation-timing-function:steps(12)}100%{background-position-x:calc(-84*var(--u))}}
+.vyra-tema-neon.tn-utan-namn .tn-namn,.vyra-tema-neon.tn-utan-varde .tn-tal,.vyra-tema-neon.tn-utan-plats .tn-bricka,.vyra-tema-neon.tn-utan-bild .tn-portratt{display:none}
+.vyra-tema-neon .tn-in .tn-portratt{animation:tn-p .6s calc(var(--n)*.22s) cubic-bezier(.2,1.25,.35,1) both}
+.vyra-tema-neon .tn-in .tn-bricka{animation:tn-t .3s calc(.4s + var(--n)*.22s) both}
+.vyra-tema-neon .tn-in :is(.tn-namn,.tn-tal){animation:tn-t .34s calc(.58s + var(--n)*.22s) ease-out both}
+.vyra-tema-neon .tn-ut :is(.tn-namn,.tn-tal,.tn-bricka){animation:tn-tu .2s calc((2 - var(--n))*.1s) both}
+.vyra-tema-neon .tn-ut .tn-portratt{animation:tn-pu .32s calc(.3s + (2 - var(--n))*.1s) ease-in both}
+.vyra-tema-neon .tn-syn:not(.tn-in,.tn-ut) .tn-ny .tn-portratt{animation:tn-p .6s calc(var(--n)*.12s) cubic-bezier(.2,1.25,.35,1) both}
+.vyra-tema-neon .tn-syn:not(.tn-in,.tn-ut) .tn-ny :is(.tn-namn,.tn-tal){animation:tn-t .34s calc(.3s + var(--n)*.12s) ease-out both}
+@keyframes tn-p{from{opacity:0;transform:rotate(-140deg) scale(.2)}}@keyframes tn-t{from{opacity:0;transform:translateX(calc(-2*var(--u)))}}
+@keyframes tn-tu{to{opacity:0}}@keyframes tn-pu{to{opacity:0;transform:rotate(120deg) scale(.2)}}
+
+/* namn och tal i de andra */
+.vyra-tema-neon:not(.tn-lista) .tn-syn{display:flex;flex-direction:column;align-items:center}
+.vyra-tema-neon .tn-plak{display:flex;flex-direction:column;align-items:center;position:relative;z-index:3}
+.widget.vyra-tema-neon .tn-plak>.tn-txt{line-height:1.04}
+.widget.vyra-tema-neon :is(.tn-tal,.tn-tal2)>span{font-size:1em;color:inherit;opacity:1}
+.widget.vyra-tema-neon .tn-namn2{display:block;max-width:calc(122*var(--s));overflow:hidden;padding:.24em .26em;margin:-.24em -.26em;unicode-bidi:plaintext;box-sizing:content-box}
+.widget.vyra-tema-neon .tn-gavobild{object-fit:contain;border-radius:0;background:none;animation:none;transform:none;position:static}
+
+/* Top Gift. vyraFlipSmooth (studio.css) är namnet topgift-video.js följer när gåvans video spelas. */
+.vyra-tema-neon.tn-gava .tn-vand{position:relative;width:calc(104*var(--s));height:calc(104*var(--s));perspective:calc(420*var(--s))}
+.widget.vyra-tema-neon.tn-gava .tn-kort{position:absolute;inset:0;width:auto;height:auto;margin:0;transform-style:preserve-3d;animation:vyraFlipSmooth 7s cubic-bezier(.6,0,.3,1) infinite}
+.widget.vyra-tema-neon.tn-gava .tn-sida{position:absolute;inset:0;width:auto;height:auto;display:grid;place-items:center;backface-visibility:hidden;background:none;border:0;border-radius:0;overflow:visible;animation:none!important}
+.widget.vyra-tema-neon.tn-gava .tn-bak{transform:rotateY(180deg)}
+.vyra-tema-neon.tn-gava .tn-ring{--d:62}
+.widget.vyra-tema-neon.tn-gava .tn-bak .tn-gavobild{width:96%!important;height:96%!important;filter:drop-shadow(0 calc(3*var(--s)) calc(3*var(--s)) #000a)}
+.vyra-tema-neon.tn-gava .tn-plak{margin-top:calc(-6*var(--s))}
+.widget.vyra-tema-neon.tn-gava .tn-namn2{font-size:calc(21*var(--s)*var(--z,1))}
+.widget.vyra-tema-neon.tn-gava .tn-tal2{font-size:calc(18*var(--s));display:flex;align-items:center;gap:calc(3*var(--s));color:var(--talfarg)}
+.vyra-tema-neon.tn-gava .tn-mynt{width:calc(17*var(--s));height:calc(17*var(--s));background:url(assets/tema/grekisk/ikon-mynt.webp) 0 0/2400% 100%}
+.vyra-tema-neon .tn-byt{animation:tn-byt .55s cubic-bezier(.2,1.25,.35,1)}@keyframes tn-byt{from{opacity:0;transform:scale(.4) rotate(-90deg)}}
+
+/* Top Streak */
+.vyra-tema-neon.tn-combo .tn-hel{position:relative;padding:calc(12*var(--s)) 0 calc(9*var(--s))}
+.vyra-tema-neon.tn-combo .tn-ring{--d:46;z-index:2}
+.widget.vyra-tema-neon.tn-combo :is(.streak-profile-face,.streak-gift-face){position:static;display:block;width:auto;height:auto;inset:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;opacity:1;overflow:visible;backface-visibility:visible;animation:none!important}
+.vyra-tema-neon .tn-stot{animation:tn-stot .3s ease-out}@keyframes tn-stot{35%{transform:scale(1.09)}}
+.vyra-tema-neon.tn-combo .tn-rad2{display:flex;align-items:center;justify-content:center;gap:calc(4*var(--s));font-size:calc(35*var(--s));line-height:1;margin-top:calc(-13*var(--s));position:relative;z-index:4}
+.vyra-tema-neon.tn-combo .tn-rad2.tn-vila{visibility:hidden}
+.widget.vyra-tema-neon.tn-combo .tn-x{display:block;font-size:1em;color:#eaf7ff;-webkit-text-stroke-width:.22em;transform-origin:50% 88%}
+.vyra-tema-neon .tn-slag{animation:tn-slag .34s cubic-bezier(.2,1.6,.4,1)}@keyframes tn-slag{35%{scale:1.24}}
+.widget.vyra-tema-neon.tn-combo .tn-gavobild{width:calc(27*var(--s))!important;height:calc(27*var(--s))!important;filter:drop-shadow(0 0 1px #000) drop-shadow(0 2px 2px #000a)}
+.widget.vyra-tema-neon.tn-combo .tn-namn2{font-size:calc(19*var(--s)*var(--z,1))}
+
+/* Matchens MVP: syns i sändningen bara när den visas (mvp-active, media.js mvpSpelaPa) */
+.vyra-tema-neon.tn-mvp .tn-hel{position:relative}.vyra-tema-neon.tn-mvp .tn-ring{--d:59}
+.vyra-tema-neon.tn-mvp .tn-krans{position:absolute;inset:-81%;background:url(assets/tema/grekisk/krans.webp) center/contain no-repeat;z-index:3}
+.vyra-tema-neon.tn-mvp .tn-plak{margin-top:calc(35*var(--s))}
+.widget.vyra-tema-neon.tn-mvp .tn-ord{font-size:calc(26*var(--s));color:#ffd873;letter-spacing:.14em;margin-right:-.14em}
+.widget.vyra-tema-neon.tn-mvp .tn-namn2{font-size:calc(32*var(--s)*var(--z,1));max-width:calc(132*var(--s))}
+.vyra-tema-neon.tn-mvp.mvp-active .tn-ring{animation:tn-mr .9s cubic-bezier(.2,1.2,.35,1) both}@keyframes tn-mr{from{opacity:0;transform:rotate(-200deg) scale(.1)}}
+.vyra-tema-neon.tn-mvp.mvp-active .tn-krans{animation:tn-mk .7s .55s cubic-bezier(.2,1.4,.4,1) both}@keyframes tn-mk{from{opacity:0;transform:scale(1.5)}}
+.vyra-tema-neon.tn-mvp.mvp-active .tn-plak{animation:tn-mp .5s 1s cubic-bezier(.2,.9,.2,1) both}@keyframes tn-mp{from{opacity:0;transform:scaleX(.1)}}
+html.overlay-output .vyra-tema-neon.tn-mvp .tn-syn{transition:opacity .45s,scale .45s}
+html.overlay-output .vyra-tema-neon.tn-mvp:not(.mvp-active) .tn-syn{opacity:0;scale:.86}
+html.overlay-output .vyra-tema-neon.tn-mvp.mvp-active .tn-syn{transition:none}
+
+/* hjärtfontänen (vyra-tema-fontan.js) */
+.vyra-tema-neon.tn-fontan :is(.tn-syn,.tn-duk,.tn-still){position:absolute;inset:0;width:100%;height:100%}
+.vyra-tema-neon.tn-fontan .tn-still i{position:absolute;translate:-50% -50%;aspect-ratio:1;background:center/contain no-repeat}
+.vyra-tema-neon.tn-fontan.tn-live .tn-still{visibility:hidden}
+html.overlay-output .vyra-tema-neon.tn-fontan .tn-still{display:none}
+
+/* Fyrverkeriet ligger överst över hela duken: klick går igenom till widgetarna under. Det väljs i lagerlistan. */
+.widget.tn-fyrverkeri{pointer-events:none!important}
+.widget.tn-fyrverkeri>.resize-handle{pointer-events:auto}
+
+/* KUNGLIGT BLÅ. Kronramen (ring-1) till 1:an och MVP, fjärilsringen (ring-2) till de andra. Kronramens öppning är 40 % av
+   bilden och fjärilsringens 50 %, därav måtten på .tn-l. .tn-lo är ett ljus som sveper över guldet. */
+@property --tn-v{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes tn-varv{to{--tn-v:360deg}}@keyframes tn-glans{0%,35%{background-position:130% 0}80%,100%{background-position:-30% 0}}
+.vyra-tema-neon[data-tema=kung],.vyra-tema-neon[data-tema=kung] .tn-rad{--ram:url(assets/tema/kung/ring-2.webp);--matt:-52%;--djup:#050d2e;--talfarg:#fff;--neon:#d99a1e}
+.vyra-tema-neon.tn-mvp[data-tema=kung],.vyra-tema-neon[data-tema=kung] .tn-rad:first-child{--ram:url(assets/tema/kung/ring-1.webp);--matt:-77%}
+.widget.vyra-tema-neon[data-tema=kung] :is(.tn-txt,.tn-tal){-webkit-text-stroke-color:#050d2e}
+.widget.vyra-tema-neon[data-tema=kung] :is(.tn-bo,.tn-krans){display:none}
+.widget.vyra-tema-neon[data-tema=kung] .tn-l{inset:var(--matt)}
+.widget.vyra-tema-neon[data-tema=kung] .tn-m{background-image:var(--ram);animation:none;filter:drop-shadow(0 0 calc(1*var(--s)) #2a1400c0)}
+.widget.vyra-tema-neon[data-tema=kung] .tn-lo{-webkit-mask-image:var(--ram);mask-image:var(--ram);mix-blend-mode:screen;background:conic-gradient(from var(--tn-v,0deg),#fff0 0 70%,#fff0c090 86%,#fff0 100%);animation:tn-varv 5s linear infinite}
+.widget.vyra-tema-neon[data-tema=kung] .tn-lo b{display:none}
+.widget.vyra-tema-neon[data-tema=kung]:is(.tn-mvp,.tn-lista) :is(.tn-hel,.tn-rad:first-child) .tn-lo{background:linear-gradient(115deg,#fff0 42%,#ffe9b058 50%,#fff0 58%) 160% 0/300% 100% no-repeat;animation:tn-glans 4.5s ease-in-out infinite}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad{height:calc(18.6*var(--u))}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:first-child{margin-top:calc(6*var(--u))}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:nth-child(2){margin-top:calc(1.6*var(--u))}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-portratt{scale:1}
+.widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-ring{--d:10.85;inset:19%}
+.widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-l{inset:-50.8%}.widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:first-child .tn-l{inset:-74.5%}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-bricka{left:calc(3.4*var(--u));top:calc(12.2*var(--u));width:calc(5.6*var(--u));height:calc(5.6*var(--u));box-sizing:border-box;font-size:calc(3.7*var(--u));background:radial-gradient(circle at 40% 30%,#1c46d8,#04104a 70%);border:calc(.42*var(--u)) solid #e2ab3a;border-radius:50%}
+/* Kronan säger redan att det är 1:an. Alla andra platser har fjärilsringen och sin siffra. */
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:first-child .tn-bricka{display:none}
+.vyra-tema-neon.tn-lista[data-tema=kung]:not([data-ikon=mynt],[data-ikon=stjarna]) .tn-ikon{background-image:url(assets/tema/kung/ikon-hjarta.webp)}
+.vyra-tema-neon.tn-gava[data-tema=kung] .tn-ring{--d:68}.vyra-tema-neon.tn-gava[data-tema=kung] .tn-plak{margin-top:calc(5*var(--s))}
+.vyra-tema-neon.tn-combo[data-tema=kung] .tn-ring{--d:54}.vyra-tema-neon.tn-combo[data-tema=kung] .tn-rad2{margin-top:calc(-4*var(--s))}
+.widget.vyra-tema-neon.tn-combo[data-tema=kung] .tn-x{color:#eaf7ff}
+.vyra-tema-neon.tn-mvp[data-tema=kung] .tn-ring{--d:64}.vyra-tema-neon.tn-mvp[data-tema=kung] .tn-plak{margin-top:calc(21*var(--s))}
+.widget.vyra-tema-neon.tn-mvp[data-tema=kung] .tn-namn2{max-width:calc(184*var(--s))}
+.vyra-tema-neon.tn-mvp.mvp-active[data-tema=kung] .tn-ring{animation:tn-kron .8s cubic-bezier(.2,1.3,.35,1) both}@keyframes tn-kron{from{opacity:0;transform:translateY(-30%) scale(.4)}}
+
+@media(prefers-reduced-motion:reduce){.widget.vyra-tema-neon[data-tema=kung] .tn-lo{display:none}}
+@media(prefers-reduced-motion:reduce){.widget.vyra-tema-neon .tn-syn *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}

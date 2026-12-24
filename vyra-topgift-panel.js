@@ -50,7 +50,7 @@
   // ---- 1. Top Gift · Design 1–3 -----------------------------------------------------------------
   //
   // giftFrame-varianterna och spellayoutens Top Gifter ritas av andra renderare och har ingen post.
-  const tgModell = w => (w && !w.giftFrame && !w.spelTema ? w.theme : null);
+  const tgModell = w => (w && !w.giftFrame && !w.spelTema && !w.vyraTema ? w.theme : null);
 
   function topGift(tema) {
     const neon = tema === 'neon', royal = tema === 'royal';

@@ -57,7 +57,7 @@ async function studion(widgets) {
 const valj = async (page, id) => { await page.click('.upplagg-knapp'); await page.click(`[data-upplagg="${id}"]`); await page.waitForTimeout(900) };
 const sorter = page => page.evaluate(() => state.widgets.map(w => [w.type, w.upplagg || '']));
 
-test('ett klick lagger allt pa sin plats i alla tre stilarna', { skip, timeout: 120000 }, async () => {
+test('ett klick lagger allt pa sin plats i alla stilar', { skip, timeout: 120000 }, async () => {
   const { context, page } = await studion([]);
   try {
     // Samma ruta tre gånger i rad: orörda delar byts, så det blir aldrig fler än fyra.
@@ -92,9 +92,25 @@ test('i datorformat gar det inte att valja, och rutan sager varfor', { skip, tim
   try {
     await page.evaluate(() => { document.querySelector('.canvas').dataset.layoutFormat = 'desktop' });
     await page.click('.upplagg-knapp');
-    assert.equal(await page.locator('[data-upplagg]:disabled').count(), 3);
+    assert.equal(await page.locator('[data-upplagg]:disabled').count(), 5);
     assert.match(await page.textContent('.upplagg-intro'), /Mobil 9:16/);
     await page.keyboard.press('Escape');
     await page.waitForSelector('.upplagg-ruta', { state: 'detached', timeout: 5000 });
+  } finally { await context.close() }
+});
+
+for (const TEMA of ['grekisk', 'kung']) test(TEMA + ': sex widgetar som gar att klicka pa under fyrverkeriet, och ett byte tar bort alla', { skip, timeout: 120000 }, async () => {
+  const { context, page } = await studion([]);
+  try {
+    await valj(page, TEMA);
+    assert.deepEqual((await sorter(page)).map(r => r[1]), Array(6).fill(TEMA));
+    // Fyrverkeriet tacker hela duken overst: ett klick ska traffa widgeten under, inte fyrverkeriet.
+    for (const [krok, typ] of [['.vyra-toplike', 'templateTopLike'], ['.vyra-topgift', 'templateTopGift'], ['.vyra-streak', 'templateTopStreak']]) {
+      const p = await page.evaluate(k => { const r = document.querySelector('.canvas ' + k).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 3] }, krok);
+      await page.mouse.click(...p); await page.waitForTimeout(400);
+      assert.equal(await page.evaluate(() => (state.widgets.find(w => w.id === selected) || {}).type), typ);
+    }
+    await valj(page, 'neon');
+    assert.deepEqual((await sorter(page)).map(r => r[1]), Array(4).fill('neon'));
   } finally { await context.close() }
 });

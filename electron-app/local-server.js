@@ -11,6 +11,7 @@
 // replaced, not the contract other code depends on. The standalone (non-Electron) path via
 // STARTA-HEMSIDAN.cmd still uses server.ps1; this file is Electron-only.
 'use strict';
+const { skapaWebbcache } = require('./webbcache');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -501,12 +502,75 @@ function startLocalServer(root, port = 4173, options = {}) {
   let cacheBytes = 0;
   const CACHE_TAK = 150 * 1024 * 1024, OVERSIONERAD_TTL = 10 * 60 * 1000;
   const cachebar = p => !p.startsWith('/api/') && /\.(js|css|png|jpe?g|webp|svg|gif|woff2?|json|mp3|wav|ogg)$/i.test(p);
+  // PÅ DISK mellan körningarna (webbcache.js). Bara när huvudprocessen gett en katalog.
+  const disk = options.cacheDir ? skapaWebbcache(options.cacheDir) : null;
+  if (disk) setTimeout(() => disk.stada(), 60000).unref();
+  // Tiden räknas till första svaret och sedan mellan bitarna, aldrig på hela filen: en stor video på
+  // en långsam lina ska bli klar, för det finns ingen inbakad kopia att falla tillbaka på.
+  async function hamtaFranMolnet(adress, headers, svarstid) {
+    const avbryt = new AbortController();
+    let vakt = setTimeout(() => avbryt.abort(), svarstid);
+    try {
+      const upstream = await fetch(adress, { redirect: 'follow', headers, signal: avbryt.signal });
+      if (upstream.status === 304) return { status: 304 };
+      if (!upstream.ok || !upstream.body) throw Object.assign(new Error('upstream ' + upstream.status), { status: upstream.status });
+      // Ett nät som kräver inloggning svarar med sin egen sida på allt. Den får aldrig sparas som en fil.
+      if (/^text\/html/i.test(upstream.headers.get('content-type') || '') && cachebar(new URL(adress).pathname)) throw new Error('webbsida i stället för fil');
+      const bitar = [];
+      for await (const bit of upstream.body) {
+        bitar.push(bit); clearTimeout(vakt); vakt = setTimeout(() => avbryt.abort(), 15000);
+      }
+      return { status: 200, type: upstream.headers.get('content-type') || 'application/octet-stream',
+        etag: upstream.headers.get('etag') || '', body: Buffer.concat(bitar) };
+    } finally { clearTimeout(vakt); }
+  }
+  // En ny ?v= som hämtas mitt under en utläggning kan besvaras av den gamla servern. Därför frågas en
+  // sparad version om EN gång till, tidigast tio minuter senare och i bakgrunden: sidan väntar aldrig.
+  const KONTROLL_EFTER_MS = options.cacheKontrollMs ?? 10 * 60 * 1000;
+  function bekrafta(p, sok, sparad) {
+    if (sparad.klar || Date.now() - sparad.t < KONTROLL_EFTER_MS) return;
+    hamtaFranMolnet(cloudOrigin + p + sok, sparad.etag ? { 'if-none-match': sparad.etag } : {}, 20000).then(svar => {
+      const samma = svar.status === 304 || svar.body.equals(sparad.body);
+      if (!samma) statiskCache.delete(p + sok);
+      return disk.spara(p, sok, samma ? { ...sparad, klar: true } : svar);
+    }).catch(() => {});
+  }
+  async function medOmforsok(hamta, forsok) {
+    const start = Date.now();
+    for (let i = 1; ; i++) {
+      try { return await hamta(); } catch (err) {
+        const borta = err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429;
+        if (borta || i >= forsok || Date.now() - start > 30000) throw err;
+        await new Promise(klar => setTimeout(klar, 200 * i));
+      }
+    }
+  }
+  async function hamtaViaDisk(p, search) {
+    // En sida är samma fil oavsett parametrar, och de bär kontot (?profile=): de sparas aldrig.
+    const sok = /\.html$/i.test(p) ? '' : (search || '');
+    const sparad = await disk.las(p);
+    if (sparad && sparad.search === sok && versionerad(p, sok)) { bekrafta(p, sok, sparad); return sparad; }
+    try {
+      // Samma version finns redan: en fråga räcker. Finns bara en äldre, eller ingenting alls, görs ett
+      // brutet anrop om, för studion startar inte om en enda av dess filer uteblir.
+      const samma = sparad && sparad.search === sok;
+      const svar = await medOmforsok(() => hamtaFranMolnet(cloudOrigin + p + (search || ''),
+        samma && sparad.etag ? { 'if-none-match': sparad.etag } : {}, sparad ? 5000 : 20000), samma ? 1 : sparad ? 3 : 6);
+      if (svar.status === 304) return sparad;
+      disk.spara(p, sok, svar);
+      return svar;
+    } catch (err) {
+      // Borttagen i molnet betyder borttagen. Allt annat (nätet nere, 5xx) får den sparade filen.
+      if (!sparad || err.status === 404 || err.status === 410) throw err;
+      return sparad;
+    }
+  }
   const versionerad = (p, search) => cachebar(p) && /[?&]v=/.test(search || '');
   function hamtaStatisk(p, search) {
     const key = p + (search || '');
     const finns = statiskCache.get(key);
     if (finns && (finns.evig || Date.now() - finns.t < OVERSIONERAD_TTL)) return finns.lofte;
-    const lofte = fetch(cloudOrigin + key, { redirect: 'follow', signal: AbortSignal.timeout(5000) }).then(async upstream => {
+    const lofte = disk ? hamtaViaDisk(p, search) : fetch(cloudOrigin + key, { redirect: 'follow', signal: AbortSignal.timeout(5000) }).then(async upstream => {
       if (!upstream.ok || !upstream.body) throw new Error('upstream ' + upstream.status);
       return { type: upstream.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await upstream.arrayBuffer()) };
     });
@@ -524,7 +588,7 @@ function startLocalServer(root, port = 4173, options = {}) {
   // sjalv ('namn.js?v=…'). Nar den lokala Studion sen oppnas svarar servern ur minnet.
   async function forvarm() {
     if (!cloudOrigin) return { filer: 0 };
-    const html = await (await fetch(cloudOrigin + '/studio.html', { signal: AbortSignal.timeout(8000) })).text();
+    const html = (await medOmforsok(() => hamtaFranMolnet(cloudOrigin + '/studio.html', {}, 8000), 6)).body.toString('utf8');
     const ko = new Set(), sedda = new Set();
     const lagg = u => {
       try {

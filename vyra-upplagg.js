@@ -1,4 +1,4 @@
-// FÄRDIGT UPPLÄGG (2026-12-23): hela sändningen med ett klick, i tre stilar. Platserna är Davids: topplistan
+// FÄRDIGT UPPLÄGG (2026-12-23): hela sändningen med ett klick, i fem stilar. Platserna är Davids: topplistan
 // (Top Like som växlar med Top Coins) till vänster, Top Gift till höger, Top Streak under och ett stående
 // likemål nere till höger — samma rutor som guiden i vyra-tiktok-lager.js.
 //
@@ -12,8 +12,14 @@
   'use strict';
   var VAXLA = { rankingCycle: true, cycleLikes: true, cycleCoins: true, cyclePoints: false, cycleSeconds: 15 };
   var MAL = 'catalog:socialgoal:likes:heart-tower:portrait', MAL_PLATS = { x: 941, y: 1462, widgetScale: 0.331, textScale: 2 };
-  var SORTER = { topplista: 'templateTopLike', toppgava: 'templateTopGift', streak: 'templateTopStreak', likemal: 'templateSocialGoal' };
+  var SORTER = { topplista: 'templateTopLike', toppgava: 'templateTopGift', streak: 'templateTopStreak', likemal: 'templateSocialGoal',
+    mvp: 'templateBattleMvp', fyrverkeri: 'templateGiftFireworks', fontan: 'templateLikeFountain' };
+  // Temana Grekisk neon och Kungligt blå (vyra-tema-neon.js): sex widgetar med samma utseende. Platserna står i widget-factory.js TEMA_DELAR.
+  var GREKISK = {}, KUNG = {};
+  ['topplista', 'toppgava', 'streak', 'mvp', 'fyrverkeri', 'fontan'].forEach(function (d) { GREKISK[d] = ['catalog:tema:grekisk:' + d, {}]; KUNG[d] = ['catalog:tema:kung:' + d, {}]; });
   var STILAR = [
+    { id: 'grekisk', namn: 'Grekisk neon', om: 'Sex widgetar med samma utseende: även MVP, gåvofyrverkeri och hjärtfontän.', delar: GREKISK },
+    { id: 'kung', namn: 'Kungligt blå', om: 'Sex widgetar i safirblått och guld, med krona till 1:an och fjärilar runt de andra.', delar: KUNG },
     { id: 'neon', namn: 'Neon', om: 'Blå neonringar och en stor Top Gift med krona.', delar: {
       topplista: ['catalog:toplike:ljusring:vanster', Object.assign({ x: 144, y: 270, widgetScale: 0.381 }, VAXLA)],
       toppgava: ['catalog:topgift:premium:neon', { x: 408, y: 162, widgetScale: 0.667 }],
@@ -34,6 +40,12 @@
     } }
   ];
 
+  // Fälten en sändning skriver eller tömmer (media.js triggerBattleMvp, vyra-tom-widget.js). De är inte kundens ändring.
+  var LIVEFALT = {
+    templateBattleMvp: ['mvpName', 'mvpScore', 'profileImage'],
+    templateTopGift: ['dataName', 'dataValue', 'profileImage', 'giftImage', 'giftName'],
+    templateTopStreak: ['dataName', 'dataValue', 'profileImage', 'giftImage', 'giftName']
+  };
   function skapa(stil, sort) {
     var d = stil.delar[sort];
     return Object.assign(root.VyraWidgets.create(d[0]), d[1], { upplagg: stil.id });
@@ -41,13 +53,14 @@
   function hittaStil(id) { return STILAR.filter(function (s) { return s.id === id; })[0]; }
   function utanId(w) {
     var o = {};
-    Object.keys(w).sort().forEach(function (k) { if (k !== 'id') o[k] = w[k]; });
+    var live = LIVEFALT[w.type] || [];
+    Object.keys(w).sort().forEach(function (k) { if (k !== 'id' && live.indexOf(k) < 0) o[k] = w[k]; });
     return JSON.stringify(o);
   }
   function ororda(w) {
     var stil = w && hittaStil(w.upplagg);
     if (!stil) return false;
-    return Object.keys(SORTER).some(function (sort) { return SORTER[sort] === w.type && utanId(skapa(stil, sort)) === utanId(w); });
+    return Object.keys(stil.delar).some(function (sort) { return SORTER[sort] === w.type && utanId(skapa(stil, sort)) === utanId(w); });
   }
   // Fristående widgetar (egen länk) och speltemats delar hör inte till layouten på duken.
   function iLayouten(w) { return !!w && !root.VyraWidgets.isStandalone(w) && !w.spelTema; }
@@ -62,6 +75,7 @@
     var kvar = widgets.filter(function (w) { return !(iLayouten(w) && ororda(w)); });
     var nya = [], hade = [];
     Object.keys(SORTER).forEach(function (sort) {
+      if (!stil.delar[sort]) return;
       if (kvar.some(function (w) { return iLayouten(w) && arSort(w, sort); })) hade.push(sort);
       else nya.push(skapa(stil, sort));
     });
@@ -85,7 +99,7 @@
     if (!mobil()) return null;
     var plan = planera(state.widgets, id);
     if (!plan) return null;
-    if (!plan.nya.length) { root.toast && root.toast(t('Du har redan alla fyra widgetarna. Inget ändrades.')); return plan; }
+    if (!plan.nya.length) { root.toast && root.toast(t('Du har redan alla widgetar i upplägget. Inget ändrades.')); return plan; }
     state.widgets = plan.widgets;
     selected = null;
     save(); render();
@@ -109,10 +123,10 @@
     ruta.querySelector('h2').textContent = t('Färdigt upplägg');
     ruta.querySelector('.upplagg-stang').setAttribute('aria-label', t('Stäng'));
     ruta.querySelector('.upplagg-intro').textContent = t(ok
-      ? 'Välj en stil så läggs topplista, Top Gift, Top Streak och likemål på plats. Det du redan har gjort rörs inte, och allt går att flytta efteråt.'
+      ? 'Välj en stil så läggs widgetarna på plats. Det du redan har gjort rörs inte, och allt går att flytta efteråt.'
       : 'Färdiga upplägg finns för Mobil 9:16. Byt format högst upp i Layout.');
     ruta.querySelectorAll('.upplagg-stil').forEach(function (k, i) {
-      k.querySelector('b').textContent = STILAR[i].namn;
+      k.querySelector('b').textContent = t(STILAR[i].namn);
       k.querySelector('span').textContent = t(STILAR[i].om);
       k.disabled = !ok;
       k.onclick = function () { ruta.close(); laggTill(STILAR[i].id); };

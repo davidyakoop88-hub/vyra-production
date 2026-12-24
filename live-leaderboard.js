@@ -472,7 +472,8 @@
     state.widgets.filter(w => w.type === 'templateTopGift').forEach(w => {
       aterstalldaTopGift.add(w);   // objektet bar redan livevardet; tickern behover inte skriva det igen
       w.dataName = tg.name;
-      w.profileImage = tg.profileImage || w.profileImage;
+      // Temat: utan egen bild visas bokstaven, aldrig förra personens ansikte.
+      w.profileImage = tg.profileImage || (w.vyraTema ? 'assets/images/test-profile.svg' : w.profileImage);
       if (image) w.giftImage = image;
       w.dataValue = value;
       const el = document.querySelector(`.vyra-topgift[data-id="${w.id}"]`);
@@ -492,7 +493,7 @@
       if (!w || w.type !== 'templateTopGift' || aterstalldaTopGift.has(w)) return;
       aterstalldaTopGift.add(w);
       w.dataName = senasteTopGift.name;
-      if (senasteTopGift.profileImage) w.profileImage = senasteTopGift.profileImage;
+      if (senasteTopGift.profileImage || w.vyraTema) w.profileImage = senasteTopGift.profileImage || 'assets/images/test-profile.svg';
       if (senasteTopGift.giftImage) w.giftImage = senasteTopGift.giftImage;
       if (senasteTopGift.giftName) w.giftName = senasteTopGift.giftName;
       w.dataValue = senasteTopGift.value;
@@ -609,7 +610,8 @@
         if (small) small.textContent = '@' + person.name.toLowerCase().replace(/\s+/g, '');
         if (em) skrivTal(em, formatNum(person[metric]), false);
         const img = row.querySelector('img:not(.pro-frame-art)');
-        if (img && person.profileImage) img.src = VyraSafe.src(person.profileImage);
+        // Alltid en bild: utan egen får platsen platshållaren, annars står förra personens ansikte kvar vid fel namn.
+        if (img) img.src = VyraSafe.src(person.profileImage || 'assets/images/test-profile.svg', 'assets/images/test-profile.svg');
       });
     });
   }
