@@ -239,6 +239,14 @@ test('B-029: effektwidgetar i vila har en etikett på duken, aldrig i overlayn',
       assert.ok(e && e.synlig, n + ': ingen etikett på duken');
       assert.match(e.text, /Syns i sändningen vid en gåva/);
     }
+    // Ett fyrverkeri över hela duken: texten får inte ligga mitt över de andra widgetarna.
+    const topp = await st.evaluate(() => {
+      const nod = document.querySelector('.canvas .widget[data-id]'), w = state.widgets.find(x => String(x.id) === nod.dataset.id);
+      w.type = 'templateGiftFireworks'; nod.style.setProperty('height', document.querySelector('.canvas').clientHeight + 'px', 'important');
+      nod.querySelector(':scope > .vyra-effekt-vila')?.remove(); VyraEffektVila.markera();
+      return nod.querySelector(':scope > .vyra-effekt-vila').offsetTop / nod.offsetHeight;
+    });
+    assert.ok(topp > .55 && topp < .6, 'texten börjar vid ' + topp);
   } finally { await st.close(); }
   const ov = await overlay();
   try {
