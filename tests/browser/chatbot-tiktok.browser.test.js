@@ -3,8 +3,9 @@
 // /api/chattbot 404, och då får kunden inte se knappar som inget gör.
 const test = require('node:test'), assert = require('node:assert/strict');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const { startaWebblasare, hoppaOver } = require('../helpers/webblasare');
-const ROOT = path.join(__dirname, '..', '..'), skip = hoppaOver();
+const { startaWebblasare, hoppaOver } = require('../helpers/webblasare.js');
+const ROOT = path.join(__dirname, '..', '..');
+const skip = hoppaOver();
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 test('rutan visas med chattbot, är borta utan, och på/av når appen', { skip, timeout: 120000 }, async () => {
@@ -18,6 +19,7 @@ test('rutan visas med chattbot, är borta utan, och på/av når appen', { skip, 
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const b = await startaWebblasare();
+  if (!b) throw new Error('hittade en webbläsare men kunde inte starta den - se tests/helpers/webblasare.js');
   try {
     const p = await b.newPage(), adress = `http://127.0.0.1:${server.address().port}/studio.html`;
     await p.goto(adress, { waitUntil: 'load' }); await p.waitForFunction(() => typeof showExtra === 'function' && window.VyraChattbot);
