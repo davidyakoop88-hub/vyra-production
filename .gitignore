@@ -37,6 +37,8 @@ electron-app/dist/
 electron-app/dist2/
 electron-app/dist3/
 electron-app/dist4/
+# Byggs ur uppdaterare.cs av bygg-uppdaterare.js
+electron-app/store-uppdaterare/*.exe
 VYRA-Download.zip
 VYRA-Setup.exe
 vyra-payload.zip

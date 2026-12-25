@@ -43,6 +43,7 @@
       "tiktok-chatt.js",
       "streamdeck-sync.js",
       "updater.js",
+      "store-uppdatering.js",
       "update-config.json",
       "splash.html",
       "icon.ico"
