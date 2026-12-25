@@ -6,7 +6,7 @@
 // paketets identitet; utan identitet svarar det "fel" och gör ingenting.
 //
 //   uppdaterare.exe kolla                  -> "finns" | "ingen" | "inte-tyst" | "fel ..."
-//   uppdaterare.exe installera [starta]    -> "hamtar N" ... "installerar", sedan avslutas VYRA av Windows
+//   uppdaterare.exe installera [starta]    -> "hamtar N" ... "installerar", "klart"; Windows avslutar VYRA
 //   uppdaterare.exe mellan|vakt <familj> <gammalt paketnamn> <pid>   (interna, startas av "installera starta")
 //
 // Byggs med csc ur .NET Framework 4, som finns i varje Windows 10/11 (se bygg-uppdaterare.js). C# 5.
@@ -105,17 +105,16 @@ static class Uppdaterare
         Skriv("installerar");
         try
         {
-            // Windows avslutar VYRA (och det här programmet) när paketet byts. Kommer vi förbi raden
-            // nedan har bytet alltså inte skett.
+            // Windows avslutar VYRA när paketet byts, och ofta det här programmet också. Men inte alltid:
+            // skarpt prov 2026-12-25 (1.2.11 till 1.2.13) gav "Completed" hit, och då ska vakten LEVA.
             var installera = butik.TrySilentDownloadAndInstallStorePackageUpdatesAsync(nya);
             Vanta(installera, 5 * 60000);
-            Skriv("fel installation " + installera.GetResults().OverallState);
+            var resultat = installera.GetResults().OverallState;
+            if (resultat == StorePackageUpdateState.Completed) { Skriv("klart"); return 0; }
+            Skriv("fel installation " + resultat);
         }
-        finally
-        {
-            // VYRA lever och startar som vanligt. Vakten får då inte öppna en andra kopia.
-            if (vakt != null) try { vakt.Kill(); } catch { }
-        }
+        catch { StoppaVakt(vakt); throw; }
+        StoppaVakt(vakt);
         return 1;
     }
 
@@ -126,6 +125,12 @@ static class Uppdaterare
     // DET BEHÖVS ETT MELLANSTEG. Regeln för om ett program hamnar utanför paketet gäller programmets
     // BARN, inte programmet självt (uppmätt 2026-12-25: vakten låg kvar i paketet när den startades
     // direkt). "mellan" får regeln, startar vakten utanför och lämnar tillbaka dess nummer.
+
+    // Bytet uteblev: VYRA lever och startar som vanligt. Vakten får då inte öppna en andra kopia.
+    static void StoppaVakt(Process vakt)
+    {
+        if (vakt != null) try { vakt.Kill(); } catch { }
+    }
 
     static Process StartaVakt()
     {

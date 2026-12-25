@@ -353,7 +353,11 @@ function startaStoreUppdatering(){
   uppdateringKlar=uppdateraVidStart({
     starta:skapaStartare({spawn:require('child_process').spawn,exe:path.join(process.resourcesPath,'uppdaterare.exe'),logg:logPath}),
     las,spara,visa,log,version:app.getVersion()
-  }).then(varfor=>log('store-uppdatering: oppnar VYRA,',varfor),error=>log('store-uppdatering foll:',error?.message))
+  }).then(varfor=>{
+    // Bytt: uppdaterare.exe oppnar den nya versionen. Den gamla far inte ligga kvar bredvid.
+    if(varfor==='klart'){log('store-uppdatering: bytt, avslutar');app.exit(0);return}
+    log('store-uppdatering: oppnar VYRA,',varfor);
+  },error=>log('store-uppdatering foll:',error?.message))
     .finally(()=>{uppdateringKlar=null});
   // MINNS ATT EN SANDNING PAGAR. Startas appen om mitt i en live ska den upp direkt, inte uppdateras.
   setInterval(async()=>{

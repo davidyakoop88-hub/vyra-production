@@ -20,7 +20,7 @@ const DYGN = 24 * 3600000;
  * @param starta (args, vidRad) => {klar: Promise<void>, stoppa()}  kör uppdaterare.exe
  * @param las/spara  minnet mellan starterna: {live, version, forsok, tid}
  * @param visa (lage, procent)  texten på startrutan
- * @returns {Promise<string>} varför VYRA ska öppnas. Lyckas uppdateringen avslutas processen innan dess.
+ * @returns {Promise<string>} varför VYRA ska öppnas. 'klart' = bytt: VYRA ska avslutas om Windows inte redan gjort det.
  */
 async function uppdateraVidStart({ starta, las, spara, version, visa = () => {}, log = () => {}, nu = Date.now, tider = {} }) {
   const t = { svarstid: SVARSTID, stilla: STILLA, installerar: INSTALLERAR, ...tider };
@@ -44,7 +44,7 @@ async function uppdateraVidStart({ starta, las, spara, version, visa = () => {},
     else if (rad === 'installerar') { installerar = true; visa('installerar'); }
     log('store-uppdatering:', rad);
   });
-  visa('startar');
+  if (utfall.sista !== 'klart') visa('startar');
   return utfall.sista || utfall.slut;
 }
 

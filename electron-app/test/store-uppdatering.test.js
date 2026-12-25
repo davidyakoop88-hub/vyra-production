@@ -39,6 +39,17 @@ test('ny version: hämtas, visas på startrutan och installeras med omstart', as
   assert.deepEqual(r.visat, ['hamtar 0', 'hamtar 0', 'hamtar 60', 'installerar', 'startar']);
 });
 
+test('bytet lyckades men Windows lät VYRA leva: den gamla versionen avslutas, inte öppnas', async () => {
+  // Skarpt prov 2026-12-25: butiken svarade "Completed" i stället för att avsluta programmet.
+  const r = rigg({ installera: ['hamtar 0', 'installerar', 'klart'] });
+  assert.equal(await r.kor(), 'klart');
+  assert.equal(r.visat.at(-1), 'installerar');
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  assert.match(main, /if\(varfor==='klart'\)\{[^}]*app\.exit\(0\)/);
+  const cs = fs.readFileSync(path.join(__dirname, '..', 'store-uppdaterare', 'uppdaterare.cs'), 'utf8');
+  assert.match(cs, /Completed\) \{ Skriv\("klart"\); return 0; \}/, 'vakten får inte stoppas när bytet lyckats');
+});
+
 test('kunden har stängt av automatiska uppdateringar: valet respekteras', async () => {
   const r = rigg({ kolla: ['inte-tyst'] });
   assert.equal(await r.kor(), 'inte-tyst');
