@@ -96,6 +96,10 @@
     // ---- Anslut TikTok-dialogen --------------------------------------------------------------------
     'Stäng': 'Close',
     'Ny version finns': 'A new version is available',
+    'VYRA-appen behöver uppdateras.': 'The VYRA app needs an update.',
+    'Stäng VYRA och uppdatera i Microsoft Store.': 'Close VYRA and update it in Microsoft Store.',
+    'Öppna Microsoft Store': 'Open Microsoft Store',
+    'Senare': 'Later',
     'Uppdatera': 'Update',
     'Lägg till ditt TikTok-användarnamn': 'Add your TikTok username',
     'För att hålla varje sändares data säker läggs användarnamnet till genom att du loggar in på dess TikTok-konto — det bevisar att det är ditt. Logga in på kontot du går live med, så kopplar vi dess @handtag automatiskt.':

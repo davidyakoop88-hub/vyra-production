@@ -1321,6 +1321,8 @@
       "filer": [
         "latency-probe.js",
         "vyra-ny-version.js",
+        "vyra-gammal-app.js",
+        "vyra-gammal-app.css",
         "performance-runtime.css",
         "performance-runtime.js",
         "performance-wizard.css",
@@ -1336,6 +1338,7 @@
       "tester": [
         "tests/latency-probe.test.js",
         "tests/ny-version.test.js",
+        "tests/browser/gammal-app-rad.browser.test.js",
         "tests/fordrojning-och-kontakt.test.js",
         "tests/ci-artifact-budget.test.js",
         "tests/browser/laddningskapplopning.browser.test.js",
