@@ -33,7 +33,10 @@
       const w = lista.find(x => x && String(x.id) === nod.dataset.id);
       if (!w || !TYPER[w.type] || w.hidden || nod.querySelector(':scope > .vyra-effekt-vila')) return;
       const namn = String(w.title || TYPER[w.type]);
-      nod.insertAdjacentHTML('afterbegin', `<div class="vyra-effekt-vila" aria-hidden="true" style="${STIL}">`
+      // En effekt över hela duken har de andra widgetarna ovanpå sin mitt (David 2026-12-25). Då står texten i
+      // den tomma remsan mellan topplistorna och TikToks chatt i stället.
+      const hel = nod.offsetHeight > (nod.offsetParent ? nod.offsetParent.clientHeight : 0) * .8;
+      nod.insertAdjacentHTML('afterbegin', `<div class="vyra-effekt-vila" aria-hidden="true" style="${STIL}${hel ? ';inset:56.6% 0 auto' : ''}">`
         + `<span style="font-size:13px">✦ ${esc(namn)}</span><small style="font-size:11px;opacity:.85">Syns i sändningen vid en gåva</small></div>`);
     });
   }

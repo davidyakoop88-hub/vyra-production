@@ -37,7 +37,8 @@ html.overlay-output :is(.tiktok-zon, .tiktok-guide){display:none!important}
 /* Guiden: rekommenderade platser, svagt och BAKOM widgetarna. Tar inga klick och fångar ingenting. */
 .tiktok-guide{position:absolute;inset:0;z-index:0;pointer-events:none}
 .tiktok-guide-ruta{position:absolute;box-sizing:border-box;border:1px dashed rgba(255,255,255,.2);border-radius:10px}
-.tiktok-guide-ruta > span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
+/* Texten står längst ner i rutan: mitt i låg den bakom widgetens namn och siffror. */
+.tiktok-guide-ruta > span{position:absolute;left:0;right:0;bottom:12px;text-align:center;
   font:600 10px/1.3 Manrope,system-ui,sans-serif;letter-spacing:.02em;color:rgba(245,241,247,.42)}
 .tiktok-vaxel-plats{display:inline-flex;align-items:center}
 /* Samma knapp som Bakgrund och Testevent bredvid (verktygsradens tema), bara ikonen. */
