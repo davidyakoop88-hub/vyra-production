@@ -179,6 +179,13 @@ const event={
   // sändningen, den här händelsen inräknad. Bara på `gift`, och bara ett positivt heltal — ett fält
   // som saknas låter mottagaren räkna själv; en nolla hade nollställt en kampanj.
   if(typ==='gift'){const n=Number(input?.giftSessionCount);if(Number.isSafeInteger(n)&&n>0)event.giftSessionCount=n}
+  // MATCHRESULTATET (typen battle_mvp, se tiktok-bridge/normalizer.js matchresultat). Läses bara av
+  // chattboten i skrivbordsappen. us och them bärs ihop eller inte alls: en ensam nolla hade sett ut som en vinst.
+  if(typ==='battle_mvp'&&input?.match&&typeof input.match==='object'){
+    const m=input.match,tal=v=>v!=null&&v!==''&&Number(v)>=0?Math.min(1e12,Math.floor(Number(v))):null,us=tal(m.us),them=tal(m.them);
+    event.match={...(us!=null&&them!=null?{us,them}:{}),
+      topp:(Array.isArray(m.topp)?m.topp:[]).slice(0,3).map(p=>({namn:String(p?.namn||'').slice(0,120),poang:tal(p?.poang)||0}))};
+  }
   const fanUpp=hojning(input?.fanLevelUp),gifterUpp=hojning(input?.gifterLevelUp);
   if(fanUpp)event.fanLevelUp=fanUpp;
   if(gifterUpp)event.gifterLevelUp=gifterUpp;

@@ -25,13 +25,22 @@
     if (s.lage === 'vantar') return '<small>Öppnar din chatt…</small>';
     return s.aktiv ? '<small class="cbt-ok">På. VYRA skriver från ditt konto.</small>' : '<small>På. Börjar skriva när du är live.</small>';
   }
+  // Raderna i den ordning boten skriver dem. [fält, rubrik, förklaring, etikett för textrutan]
+  const RADER = [
+    ['valkommen', 'Välkomna alla som kommer in', 'En gång per person och live. Kommer flera samtidigt får de samma hälsning.', 'Välkomsttext', 'cbtVal'],
+    ['tack', 'Tacka för gåvor', 'Flera gåvor från samma person blir ett tack', 'Tacktext', 'cbtTack'],
+    ['niva', 'Gratulera till ny nivå', 'När någon går upp en nivå i din fanklubb', 'Text för ny nivå', 'cbtNiva'],
+    ['folj', 'Tacka nya följare', 'En gång per person och live', 'Text för ny följare', 'cbtFolj'],
+    ['pren', 'Välkomna nya prenumeranter', 'En gång per person och live', 'Text för ny prenumerant', 'cbtPren'],
+    ['vinst', 'Skriv MVP när ni vinner en match', 'De tre som gav mest i ditt lag. Inget skrivs om ni förlorar.', 'Text för vunnen match', 'cbtVinst'],
+  ].map(r => [...r, r[0] + 'Text']);
+  const rad = ([f, namn, om, etikett, id, text]) => typeof s[f] !== 'boolean' ? '' : `<div class="cbt-rad"><div class="cbt-text"><b>${namn}</b><small>${om}</small><input id="${id}Text" maxlength="60" aria-label="${etikett}" value="${esc(s[text])}"></div>${knapp(id, s[f], namn)}</div>`;
   function html() {
     const inne = !!s.konto;
     return `<div class="cbt-rad"><div class="cbt-text"><b>Skriv i TikTok-chatten</b>${lagesrad()}</div>${knapp('cbtPa', s.pa && !s.stopp, 'Skriv i TikTok-chatten', !inne)}</div>`
       + `<div class="cbt-rad"><div class="cbt-text">${inne ? `<b><span>Skriver som</span> <span data-sprak-orort>@${esc(s.konto)}</span></b><small>Du loggar in en gång</small>` : '<b>Ditt TikTok-konto</b><small>Logga in med kontot du är live med. VYRA ser aldrig ditt lösenord.</small>'}</div>`
       + (s.loggarIn ? '<span class="cbt-vantar">Väntar på inloggningen…</span>' : inne ? '<button type="button" id="cbtUt">Logga ut</button>' : '<button type="button" class="primary" id="cbtIn">Logga in</button>') + '</div>'
-      + `<div class="cbt-rad"><div class="cbt-text"><b>Välkomna alla som kommer in</b><small>En gång per person och live. Kommer flera samtidigt får de samma hälsning.</small><input id="cbtValText" maxlength="60" aria-label="Välkomsttext" value="${esc(s.valkommenText)}"></div>${knapp('cbtVal', s.valkommen, 'Välkomna alla som kommer in')}</div>`
-      + `<div class="cbt-rad"><div class="cbt-text"><b>Tacka för gåvor</b><small>Flera gåvor från samma person blir ett tack</small><input id="cbtTackText" maxlength="60" aria-label="Tacktext" value="${esc(s.tackText)}"></div>${knapp('cbtTack', s.tack, 'Tacka för gåvor')}</div>`
+      + RADER.map(rad).join('')
       + `<div class="cbt-rad"><div class="cbt-text"><b>Senast skrivet</b><small>${s.sist ? `<span data-sprak-orort>${esc(s.sist.text)}</span> ${s.sist.framme ? '<span class="cbt-ok">Kom fram</span>' : '<span class="cbt-fel">Syntes inte</span>'}` : 'Inget än'}</small></div></div>`;
   }
   function rita() {
@@ -44,10 +53,10 @@
     k.__h = h; k.innerHTML = h;
     const av = (id, fn) => { const e = k.querySelector('#' + id); if (e) e.onclick = async () => { e.disabled = true; await fn().catch(() => {}); e.disabled = false; }; };
     const stall = v => anrop('', { ...v, sprak: sprak() }).then(d => { if (d) s = d; else window.toast?.(t('Kunde inte spara')); rita(); });
-    av('cbtPa', () => stall({ pa: !(s.pa && !s.stopp) })); av('cbtVal', () => stall({ valkommen: !s.valkommen })); av('cbtTack', () => stall({ tack: !s.tack }));
+    av('cbtPa', () => stall({ pa: !(s.pa && !s.stopp) })); for (const [f, , , , id] of RADER) av(id, () => stall({ [f]: !s[f] }));
     av('cbtIn', () => anrop('/logga-in', {}).then(d => { if (d) s = d; rita(); })); av('cbtUt', () => anrop('/logga-ut', {}).then(d => { if (d) s = d; rita(); }));
-    for (const [id, falt] of [['cbtValText', 'valkommenText'], ['cbtTackText', 'tackText']]) {
-      const e = k.querySelector('#' + id); if (!e) continue;
+    for (const [, , , , id, falt] of RADER) {
+      const e = k.querySelector(`#${id}Text`); if (!e) continue;
       e.onchange = () => { if (!/\{(namn|name)\}/i.test(e.value)) { window.toast?.(t('Texten måste innehålla {namn}')); e.value = s[falt]; return; } k.__h = ''; e.blur(); stall({ [falt]: e.value }); };
     }
     if (fokus) k.querySelector('#' + fokus)?.focus();

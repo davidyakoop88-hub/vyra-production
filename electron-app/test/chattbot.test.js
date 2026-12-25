@@ -59,6 +59,55 @@ test('engelsk Studio får engelska standardtexter, men egna texter står kvar', 
   const r = rigg(); r.b.stall({ sprak: 'en' }); r.gava('bo', 'Rose'); r.fram(4000); await r.b.puls(); assert.deepEqual(r.skrivet, ['Thanks for Rose @bo!']);
   const e = rigg(); e.b.stall({ valkommenText: 'Tja {namn}' }); const s = e.b.stall({ sprak: 'en' }); assert.equal(s.valkommenText, 'Tja {namn}'); assert.equal(s.tackText, 'Thanks for {gift} {name}!');
 });
+const ALLA = { pa: true, niva: true, folj: true, pren: true, vinst: true };
+const topp = (...n) => n.map((namn, i) => ({ namn, poang: 100 - i }));
+test('de fyra nya valen är avstängda från början, även för en kund med sparade inställningar', async () => {
+  const s = rensaInstallningar({ pa: true, valkommen: true }); for (const k of ['niva', 'folj', 'pren', 'vinst']) assert.equal(s[k], false, k);
+  const r = rigg(); r.b.handelse({ type: 'follow', username: 'bo' }); r.b.handelse({ type: 'subscribe', username: 'bo' }); r.b.handelse({ type: 'fanlevelup', username: 'bo', fanLevelUp: { from: 1, to: 2 } });
+  r.b.handelse({ type: 'battle_mvp', match: { id: '1', us: 9, them: 1, topp: topp('Bo') } }); r.fram(4000); await r.b.puls(); assert.deepEqual(r.skrivet, []);
+});
+test('ordningen: vunnen match, gåva, nivå, prenumerant, följare, välkomst', async () => {
+  const r = rigg({ inst: ALLA }); r.in('anna'); r.b.handelse({ type: 'follow', username: 'bo' }); r.b.handelse({ type: 'subscribe', username: 'cia' });
+  r.b.handelse({ type: 'fanlevelup', username: 'dan', fanLevelUp: { from: 17, to: 18 } }); r.gava('eva', 'Rose'); r.b.handelse({ type: 'battle_mvp', username: 'X', match: { id: 'm1', us: 9, them: 1, topp: topp('X') } });
+  for (let i = 0; i < 7; i++) { r.fram(i ? 31000 : 4000); await r.b.puls(); }
+  assert.deepEqual(r.skrivet, ['Vi vann! MVP: 1. X', 'Tack för rosen @eva!', 'Grattis @dan till nivå 18!', 'Välkommen som prenumerant @cia!', 'Tack för att du följer @bo!', 'Välkommen @anna!']);
+});
+test('följare och prenumerant en gång per live, och bara samma nivå delar grattis', async () => {
+  const r = rigg({ inst: ALLA }), upp = (username, to) => r.b.handelse({ type: 'fanlevelup', username, fanLevelUp: { from: to - 1, to } });
+  r.b.handelse({ type: 'follow', username: 'bo' }); r.b.handelse({ type: 'follow', username: 'Bo' }); r.fram(4000); await r.b.puls(); r.b.handelse({ type: 'follow', username: 'bo' });
+  upp('a1', 5); upp('a2', 6); upp('a3', 5); for (let i = 0; i < 4; i++) { r.fram(31000); await r.b.puls(); }
+  assert.deepEqual(r.skrivet, ['Tack för att du följer @bo!', 'Grattis @a1 @a3 till nivå 5!', 'Grattis @a2 till nivå 6!']);
+});
+test('MVP: @namn när vi vet det, visningsnamn annars, aldrig @ om två heter lika', async () => {
+  const r = rigg({ inst: { ...ALLA, valkommen: false } }); r.in('lina.live', { name: 'Lina ✨' }); r.in('kalle1', { name: 'Kalle' }); r.in('kalle2', { name: 'Kalle' });
+  r.b.handelse({ type: 'chat', username: 'troll', comment: 'Ny', name: 'Ny' });
+  r.b.handelse({ type: 'battle_mvp', battleId: 'm1', match: { us: 50, them: 40, topp: topp('Lina ✨', 'Kalle', 'Ny') } }); r.fram(4000); await r.b.puls();
+  assert.deepEqual(r.skrivet, ['Vi vann! MVP: 1. @lina.live 2. Kalle 3. Ny']);
+  r.b.handelse({ type: 'battle_mvp', battleId: 'm1', match: { us: 50, them: 40, topp: topp('Ny') } }); r.fram(31000); await r.b.puls(); assert.equal(r.skrivet.length, 1, 'en gång per match');
+});
+test('förlust, oavgjort eller okänd poäng: ingenting', async () => {
+  const r = rigg({ inst: ALLA }); let id = 0;
+  for (const m of [{ us: 1, them: 2 }, { us: 2, them: 2 }, { us: 2 }, {}]) r.b.handelse({ type: 'battle_mvp', battleId: 'm' + ++id, match: { ...m, topp: topp('A') } });
+  r.b.handelse({ type: 'battle_mvp', match: { us: 3, them: 1, topp: topp('A') } }); r.b.handelse({ type: 'battle_mvp', battleId: 'gammal' }); r.fram(4000); await r.b.puls(); assert.deepEqual(r.skrivet, []);
+});
+test('ett visningsnamn kan inte smuggla in en länk eller någon annans @namn', async () => {
+  const r = rigg({ inst: ALLA }); r.b.handelse({ type: 'battle_mvp', battleId: 'm', match: { us: 2, them: 1, topp: topp('@ngn https://x.se', '', 'x'.repeat(90)) } }); r.fram(4000); await r.b.puls();
+  assert.deepEqual(r.skrivet, ['Vi vann! MVP: 1. ngn 2. Anonym 3. ' + 'x'.repeat(24)]);
+});
+test('matchresultatet kommer fram på båda vägarna: samma tolkning, och appen släpper igenom det (molnet: server/test/matchresultat.test.js)', async () => {
+  const D = require('../tiktok-fields'), N = require('../../tiktok-bridge/normalizer');
+  const g = (nickname, score, x = {}) => ({ nickname, score: String(score), ...x }), lag = (id, p, l) => ({ anchorIdStr: id, hostscore: String(p), userArmies: l });
+  const A = { triggerReason: 2, battleId: 'b1', teamArmies: [], armies: { 2: lag('2', 40, [g('Fiende', 40)]), 1: lag('1', 90, [g('C', 10), g('A', 50), g('B', 20, { isEnigma: true }), g('D', 5)]) } };
+  const facit = { us: 90, them: 40, topp: [{ namn: 'A', poang: 50 }, { namn: '', poang: 20 }, { namn: 'C', poang: 10 }] };
+  for (const F of [D, N]) {
+    assert.deepEqual(F.mvpFields(A, '1').match, facit); assert.equal(F.mvpFields(A, '2').match.us, 40);
+    assert.equal('us' in F.mvpFields({ ...A, armies: { 1: A.armies[1] } }, '1').match, false, 'en ensam sida är inget resultat');
+    assert.equal('us' in F.mvpFields({ ...A, armies: { ...A.armies, 3: lag('3', 1, []) } }, '1').match, false, 'tre sidor: gissa inte');
+  }
+  assert.deepEqual(N.cloudEvent('id1', 'battle_mvp', N.mvpFields(A, '1')).match, facit);
+  const fick = []; let ansluten; const server = await startLocalServer(path.join(__dirname, '..', '..'), 4392, { chattbot: { handelse: e => fick.push(e) }, createLiveConnector: cb => { ansluten = cb; return {}; } });
+  try { ansluten.onEvent({ type: 'battle_mvp', ...D.mvpFields(A, '1') }); assert.deepEqual(fick[0].match, { id: 'b1', ...facit }); } finally { await new Promise(r => server.close(r)); }
+});
 test('robotkontroll stannar allt tills kunden slår på igen', async () => {
   const r = rigg({ svar: { oppna: { kontroll: true } } }); r.in('anna'); r.fram(4000); await r.b.puls();
   assert.equal(r.b.status().stopp, 'robotkontroll'); assert.deepEqual(r.skrivet, []); assert.equal(r.b.stall({ tack: false }).stopp, 'robotkontroll'); assert.equal(r.b.stall({ pa: true }).stopp, '');

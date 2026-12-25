@@ -9,7 +9,7 @@ const skip = hoppaOver();
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 test('rutan visas med chattbot, är borta utan, och på/av når appen', { skip, timeout: 120000 }, async () => {
-  let finns = true, bot = { ok: true, pa: false, valkommen: true, tack: true, valkommenText: 'Välkommen {namn}!', tackText: 'Tack för {gåva} {namn}!', sprak: 'sv', konto: 'jag.live', aktiv: false, lage: '', stopp: '', sist: null, loggarIn: false, ko: 0 };
+  let finns = true, bot = { ok: true, pa: false, valkommen: true, tack: true, valkommenText: 'Välkommen {namn}!', tackText: 'Tack för {gåva} {namn}!', niva: false, nivaText: 'Grattis {namn}!', sprak: 'sv', konto: 'jag.live', aktiv: false, lage: '', stopp: '', sist: null, loggarIn: false, ko: 0 };
   const server = http.createServer((q, s) => {
     const u = q.url.split('?')[0];
     if (u === '/api/chattbot' && finns) { let b = ''; q.on('data', d => { b += d; }).on('end', () => { if (b) bot = { ...bot, ...JSON.parse(b) }; s.setHeader('content-type', 'application/json'); s.end(JSON.stringify(bot)); }); return; }
@@ -26,6 +26,10 @@ test('rutan visas med chattbot, är borta utan, och på/av når appen', { skip, 
     await p.evaluate(() => showExtra('chatbot')); await p.waitForSelector('#cbtPa', { state: 'visible' });
     await p.evaluate(() => document.querySelector('#cbtPa').click());
     await p.waitForFunction(() => document.querySelector('#cbtPa').getAttribute('aria-checked') === 'true'); assert.equal(bot.pa, true);
+    // Ett nytt val går att slå på, och ett val som appen inte har (vinst saknas i svaret) visas inte.
+    await p.evaluate(() => document.querySelector('#cbtNiva').click());
+    await p.waitForFunction(() => document.querySelector('#cbtNiva').getAttribute('aria-checked') === 'true'); assert.equal(bot.niva, true);
+    assert.equal(await p.evaluate(() => document.querySelector('#cbtVinst')), null);
     finns = false; await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => typeof showExtra === 'function' && window.VyraChattbot);
     await p.evaluate(() => showExtra('chatbot')); await p.waitForSelector('#saveCmd', { state: 'visible' }); await p.waitForTimeout(1500);
     assert.equal(await p.evaluate(() => document.querySelector('#cbtRuta').getClientRects().length), 0);

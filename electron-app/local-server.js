@@ -147,6 +147,13 @@ function startLocalServer(root, port = 4173, options = {}) {
     ...(String(d.type || '') === 'matchscore'
       ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)) }
       : {}),
+    // MATCHRESULTATET till chattboten (typen battle_mvp), samma form som server/event-bus.js. battleId ligger i
+    // objektet och inte som eget fält: widgetarna läser battle_mvp precis som förut.
+    ...(String(d.type || '') === 'battle_mvp' && d.match && typeof d.match === 'object'
+      ? { match: { ...(d.battleId || d.match.id ? { id: text(d.battleId || d.match.id, 160) } : {}),
+        ...(d.match.us != null && d.match.them != null ? { us: number(d.match.us, 0, 1e12), them: number(d.match.them, 0, 1e12) } : {}),
+        topp: (Array.isArray(d.match.topp) ? d.match.topp : []).slice(0, 3).map(p => ({ namn: text(p && p.namn, 120), poang: number(p && p.poang, 0, 1e12) })) } }
+      : {}),
     // CHATTRADENS TEXT (2026-12-14), samma regel som molnets cleanEvent (server/event-bus.js):
     // `comment`, och på chattyper faller den tillbaka på `name`, där tiktok-service.js lägger raden.
     // Utan fältet kom Desktop-chatten fram utan text för varje widget som läser `comment` —

@@ -10,13 +10,19 @@
 //   2. BARA RIKTIGA HÄNDELSER. Ett testevent från Studion får aldrig bli ett meddelande i en riktig chatt.
 //   3. VARJE PERSON VÄLKOMNAS EN GÅNG PER LIVE, även efter en omstart av appen.
 //   4. HÖGST ETT MEDDELANDE VAR 30:E SEKUND. De som kommer samtidigt delar på ett meddelande. Tack går före.
+//      Ordningen: vunnen match, gåvor, nivå, prenumerant, följare, välkomst.
 //   5. TVÅ MEDDELANDEN I RAD SOM INTE SYNS I CHATTEN, eller en robotkontroll: stanna och säg det.
 const MAX_TECKEN = 100, VILA_MS = 30000, SAMLA_MS = 3000, LIVE_SLUT_MS = 30 * 60000;
 const VALKOMMEN_GAMMAL_MS = 180000, GAVA_GAMMAL_MS = 300000, GAMMAL_HANDELSE_MS = 120000, SYNS_MS = 12000;
-const STANDARD = Object.freeze({ pa: false, valkommen: true, tack: true,
-  valkommenText: 'Välkommen {namn}!', tackText: 'Tack för {gåva} {namn}!', sprak: 'sv' });
-// En kund med engelsk Studio får engelska standardtexter. En egen text byts aldrig.
-const TEXTER = { sv: { valkommenText: STANDARD.valkommenText, tackText: STANDARD.tackText }, en: { valkommenText: 'Welcome {name}!', tackText: 'Thanks for {gift} {name}!' } };
+// De fyra sista är avstängda från början (David 2026-12-25: "Bygg alla fyra").
+const TEXTER = {
+  sv: { valkommenText: 'Välkommen {namn}!', tackText: 'Tack för {gåva} {namn}!', nivaText: 'Grattis {namn} till nivå {nivå}!',
+    foljText: 'Tack för att du följer {namn}!', prenText: 'Välkommen som prenumerant {namn}!', vinstText: 'Vi vann! MVP: {namn}' },
+  en: { valkommenText: 'Welcome {name}!', tackText: 'Thanks for {gift} {name}!', nivaText: 'Congrats {name} on level {level}!',
+    foljText: 'Thanks for the follow {name}!', prenText: 'Welcome as a subscriber {name}!', vinstText: 'We won! MVP: {name}' },
+};
+const VAL = ['pa', 'valkommen', 'tack', 'niva', 'folj', 'pren', 'vinst'], MALLAR = Object.keys(TEXTER.sv);
+const STANDARD = Object.freeze({ pa: false, valkommen: true, tack: true, niva: false, folj: false, pren: false, vinst: false, ...TEXTER.sv, sprak: 'sv' });
 
 const kontonamn = v => { const n = String(v || '').trim().replace(/^@/, ''); return /^[\w.]{2,24}$/.test(n) ? n : ''; };
 // Mallen är kundens egen text. Länkar tas bort (TikTok döljer dem) och radbrytningar blir mellanslag.
@@ -27,11 +33,10 @@ function rensaMall(v, reserv) {
 function rensaInstallningar(v, gammal = STANDARD) {
   const s = v && typeof v === 'object' ? v : {}, val = k => (typeof s[k] === 'boolean' ? s[k] : gammal[k]);
   const sprak = s.sprak === 'en' || s.sprak === 'sv' ? s.sprak : gammal.sprak;
-  if (sprak !== gammal.sprak) { gammal = { ...gammal }; for (const k of ['valkommenText', 'tackText']) if (gammal[k] === TEXTER[gammal.sprak][k]) gammal[k] = TEXTER[sprak][k]; }
-  return { pa: val('pa'), valkommen: val('valkommen'), tack: val('tack'),
-    valkommenText: s.valkommenText === undefined ? gammal.valkommenText : rensaMall(s.valkommenText, gammal.valkommenText),
-    tackText: s.tackText === undefined ? gammal.tackText : rensaMall(s.tackText, gammal.tackText),
-    sprak };
+  // En kund med engelsk Studio får engelska standardtexter. En egen text byts aldrig.
+  if (sprak !== gammal.sprak) { gammal = { ...gammal }; for (const k of MALLAR) if (gammal[k] === TEXTER[gammal.sprak][k]) gammal[k] = TEXTER[sprak][k]; }
+  return { ...Object.fromEntries(VAL.map(k => [k, val(k)])),
+    ...Object.fromEntries(MALLAR.map(k => [k, s[k] === undefined ? gammal[k] : rensaMall(s[k], gammal[k])])), sprak };
 }
 function gavoord(namn, antal, sprak) {
   const g = String(namn || '').replace(/[^\p{L}\p{M}\p{N} .'&-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
@@ -39,7 +44,9 @@ function gavoord(namn, antal, sprak) {
   if (sprak !== 'en' && /^rose$/i.test(g)) return antal > 1 ? `${antal} rosor` : 'rosen';
   return antal > 1 ? `${antal} ${g}` : g;
 }
-const fyll = (mall, namn, gava = '') => mall.replace(/\{(namn|name)\}/gi, () => namn).replace(/\{(g[åa]va|gift)\}/gi, () => gava).replace(/\s+/g, ' ').trim();
+const fyll = (mall, namn, gava = '', niva = '') => mall.replace(/\{(namn|name)\}/gi, () => namn).replace(/\{(g[åa]va|gift)\}/gi, () => gava).replace(/\{(niv[åa]|level)\}/gi, () => niva).replace(/\s+/g, ' ').trim();
+// Visningsnamnet när @namnet är okänt. Tittaren väljer det själv, så länkar och @ får inte följa med.
+const visningsnamn = v => String(v || '').replace(/https?:\S*|www\.\S*/gi, '').replace(/[\u0000-\u001f\u007f@{}<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24).trim();
 // Så många namn som ryms. Resten står kvar i kön till nästa meddelande.
 function packa(namn, bygg) {
   let n = 0, text = '';
@@ -52,11 +59,12 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
   let inst = rensaInstallningar(sparat.installningar), konto = kontonamn(sparat.konto);
   let live = { rum: '', senast: 0, halsade: new Set() };
   if (sparat.live && Array.isArray(sparat.live.halsade)) live = { rum: String(sparat.live.rum || ''), senast: Number(sparat.live.senast) || 0, halsade: new Set(sparat.live.halsade.map(String)) };
-  let nya = [], gavor = [], senastSkrev = 0, upptagen = false, missar = 0, stopp = '', vantar = null, sist = null, lage = '', loggarIn = false;
-  const sedda = new Map();
+  let nya = [], gavor = [], nivaer = [], prenar = [], foljare = [], vinster = [], senastSkrev = 0, upptagen = false, missar = 0, stopp = '', vantar = null, sist = null, lage = '', loggarIn = false;
+  const sedda = new Map(), kanda = new Map();   // kanda: visningsnamn -> @namn, '' om två personer heter lika
+  const tom = () => { nya = []; gavor = []; nivaer = []; prenar = []; foljare = []; vinster = []; };
   const lagra = () => { try { spara({ installningar: inst, konto, live: { rum: live.rum, senast: live.senast, halsade: [...live.halsade].slice(-5000) } }); } catch (e) { log('chattbot: kunde inte spara', e.message); } };
 
-  function nyLive(rum) { live = { rum, senast: nu(), halsade: new Set() }; nya = []; gavor = []; }
+  function nyLive(rum) { live = { rum, senast: nu(), halsade: new Set() }; tom(); kanda.clear(); }
   function handelse(e, rum = '') {
     if (!e || !e.type || e.__simulerad || e.__test) return;
     const t = nu(), typ = String(e.type).toLowerCase();
@@ -67,12 +75,24 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
     if ((rum && live.rum && rum !== live.rum) || (live.senast && t - live.senast > LIVE_SLUT_MS)) nyLive(rum || live.rum);
     if (rum) live.rum = rum;
     live.senast = t;
+    // Matchens givarlista bär bara visningsnamn. @namnet lärs in ur det personen gjort under sändningen.
+    const kand = kontonamn(e.username), visat = /^chat/.test(typ) || typ === 'battle_mvp' || e.isAnonymous ? '' : String(e.name || '').trim();
+    if (kand && visat) { const f = kanda.get(visat); if (f === undefined) { if (kanda.size > 20000) kanda.clear(); kanda.set(visat, kand); } else if (f && f.toLowerCase() !== kand.toLowerCase()) kanda.set(visat, ''); }
     if (!inst.pa || stopp || !konto) return;
     // En återanslutning spelar upp gamla händelser. Ingen ska få ett tack för en gåva från en timme sedan.
     if (Number(e.tiktokAt) > 0 && t - Number(e.tiktokAt) > GAMMAL_HANDELSE_MS) return;
     const nyckel = String(e.eventKey || '');
     if (nyckel) { if (sedda.has(nyckel)) return; sedda.set(nyckel, t); if (sedda.size > 4000) for (const k of sedda.keys()) { sedda.delete(k); if (sedda.size <= 3000) break; } }
-    const vem = kontonamn(e.username);
+    if (typ === 'battle_mvp') {
+      const m = e.match || {}, id = String(m.id || e.battleId || '');
+      // Utan båda sidornas poäng, eller utan matchens id, går det inte att veta. Då skrivs inget.
+      if (!inst.vinst || !id || m.us == null || m.them == null || !(m.us > m.them) || live.halsade.has('match:' + id)) return;
+      const topp = (Array.isArray(m.topp) ? m.topp : []).slice(0, 3).map(p => { const n = String((p && p.namn) || '').trim(), u = kanda.get(n); return u ? '@' + u : visningsnamn(n) || (inst.sprak === 'en' ? 'Anonymous' : 'Anonym'); });
+      if (!topp.length) return;
+      live.halsade.add('match:' + id); vinster = [{ topp, at: t }];
+      return;
+    }
+    const vem = kand, engang = sort => { const id = sort + ':' + vem.toLowerCase(); if (live.halsade.has(id)) return false; live.halsade.add(id); return true; };
     if (!vem || e.isAnonymous || e.isHost || vem.toLowerCase() === konto.toLowerCase()) return;
     if (typ === 'member' && inst.valkommen) {
       const id = vem.toLowerCase();
@@ -80,15 +100,26 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
       live.halsade.add(id); nya.push({ vem, at: t });
     } else if (typ === 'gift' && inst.tack && e.tillVarden !== false && e.repeatEnd !== false) {
       gavor.push({ vem, at: t, gava: String(e.giftName || ''), antal: Math.max(1, Math.round(Number(e.count) || 1)) });
-    }
+    } else if (typ === 'fanlevelup' && inst.niva) {
+      const till = Math.round(Number(e.fanLevelUp && e.fanLevelUp.to) || 0);
+      if (till > 0 && engang('niva' + till)) nivaer.push({ vem, at: t, niva: till });
+    } else if (typ === 'subscribe' && inst.pren) { if (engang('pren')) prenar.push({ vem, at: t }); }
+    else if (typ === 'follow' && inst.folj) { if (engang('folj')) foljare.push({ vem, at: t }); }
   }
 
   // Nästa rad att skriva, eller null. `ta()` tar bort det som skrivs ur kön.
   function nasta() {
     const t = nu();
     nya = nya.filter(x => t - x.at < VALKOMMEN_GAMMAL_MS); gavor = gavor.filter(x => t - x.at < GAVA_GAMMAL_MS);
+    const farska = (lista, pa) => (pa ? lista.filter(x => t - x.at < GAVA_GAMMAL_MS) : []);
+    vinster = farska(vinster, inst.vinst); nivaer = farska(nivaer, inst.niva); prenar = farska(prenar, inst.pren); foljare = farska(foljare, inst.folj);
     if (!inst.tack) gavor = [];
     if (!inst.valkommen) nya = [];
+    if (vinster.length) {
+      const topp = vinster[0].topp; let text = '';
+      for (let n = topp.length; n > 0; n -= 1) { text = fyll(inst.vinstText, topp.slice(0, n).map((x, i) => `${i + 1}. ${x}`).join(' ')); if ([...text].length <= MAX_TECKEN) break; text = ''; }
+      return { text, ta: () => { vinster = []; } };
+    }
     if (gavor.length && t - gavor[0].at >= SAMLA_MS) {
       const per = new Map();
       for (const g of gavor) { const k = g.vem.toLowerCase(), p = per.get(k) || { vem: g.vem, sorter: new Map() }; p.sorter.set(g.gava, (p.sorter.get(g.gava) || 0) + g.antal); per.set(k, p); }
@@ -98,10 +129,15 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
       const med = new Set(alla.slice(0, Math.max(1, n)).map(p => p.vem.toLowerCase()));
       return { text, ta: () => { gavor = gavor.filter(g => !med.has(g.vem.toLowerCase())); } };
     }
-    if (!gavor.length && nya.length && t - nya[0].at >= SAMLA_MS) {
-      const { n, text } = packa(nya.map(x => x.vem), namn => fyll(inst.valkommenText, namn));
-      const med = new Set(nya.slice(0, Math.max(1, n)));
-      return { text, ta: () => { nya = nya.filter(x => !med.has(x)); } };
+    if (gavor.length) return null;
+    // En lista i taget, i ordning. En som just fyllts får samla ihop sig innan nästa får gå före.
+    for (const [lista, mall] of [[nivaer, 'nivaText'], [prenar, 'prenText'], [foljare, 'foljText'], [nya, 'valkommenText']]) {
+      if (!lista.length) continue;
+      if (t - lista[0].at < SAMLA_MS) return null;
+      const lika = lista.filter(x => x.niva === lista[0].niva);   // bara samma nivå får dela på ett grattis
+      const { n, text } = packa(lika.map(x => x.vem), namn => fyll(inst[mall], namn, '', lista[0].niva || ''));
+      const med = new Set(lika.slice(0, Math.max(1, n)));
+      return { text, ta: () => { const kvar = l => l.filter(x => !med.has(x)); nivaer = kvar(nivaer); prenar = kvar(prenar); foljare = kvar(foljare); nya = kvar(nya); } };
     }
     return null;
   }
@@ -133,15 +169,15 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
     finally { upptagen = false; lagra(); }
   }
   function miss() { missar += 1; if (missar >= 2) stoppa('syns-inte'); }
-  function stoppa(varfor) { stopp = varfor; nya = []; gavor = []; log('chattbot stannade:', varfor); }
+  function stoppa(varfor) { stopp = varfor; tom(); log('chattbot stannade:', varfor); }
 
   return {
     handelse, puls, nasta,
-    status: () => ({ ...inst, konto, aktiv: aktiv() && !lage, lage, stopp, sist, loggarIn, ko: nya.length + gavor.length }),
+    status: () => ({ ...inst, konto, aktiv: aktiv() && !lage, lage, stopp, sist, loggarIn, ko: nya.length + gavor.length + nivaer.length + prenar.length + foljare.length + vinster.length }),
     stall(v) {
       const pa = inst.pa; inst = rensaInstallningar(v, inst);
       if (inst.pa && (!pa || (v && v.pa === true))) { stopp = ''; missar = 0; }
-      if (!inst.pa) { nya = []; gavor = []; }
+      if (!inst.pa) tom();
       lagra(); return this.status();
     },
     async loggaIn() {
@@ -149,7 +185,7 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
       try { const n = kontonamn(await chatt.loggaIn()); if (n) { konto = n; stopp = ''; missar = 0; lagra(); } } finally { loggarIn = false; }
       return this.status();
     },
-    async loggaUt() { await chatt.loggaUt(); konto = ''; inst = { ...inst, pa: false }; nya = []; gavor = []; stopp = ''; sist = null; lagra(); return this.status(); },
+    async loggaUt() { await chatt.loggaUt(); konto = ''; inst = { ...inst, pa: false }; tom(); stopp = ''; sist = null; lagra(); return this.status(); },
   };
 }
 module.exports = { skapaChattbot, rensaInstallningar, gavoord, STANDARD, VILA_MS, SAMLA_MS };
