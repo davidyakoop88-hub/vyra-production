@@ -1,4 +1,5 @@
 /* Rutan "Skriv i TikTok-chatten" (chatbot-tiktok.js). */
+#cbtRuta[hidden]{display:none!important}
 #cbtRuta{padding:22px 24px;margin-bottom:16px}
 #cbtRuta .cbt-rad{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid #ffffff14}
 #cbtRuta .cbt-rad:first-child{border:0;padding-top:0}

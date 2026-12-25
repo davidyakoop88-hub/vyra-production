@@ -775,7 +775,6 @@
     // ---- Chatbot (extras.js) ----------------------------------------------------------------------
     // Rutan "Skriv i TikTok-chatten" (chatbot-tiktok.js).
     'Skriv i TikTok-chatten': "Write in TikTok chat",
-    'Finns i den nya versionen av VYRA Desktop.': "Available in the new version of VYRA Desktop.",
     'Stoppad. TikTok vill kontrollera att du är en människa. Öppna TikTok, gör kontrollen och slå på igen.': "Stopped. TikTok wants to check that you are human. Open TikTok, complete the check and turn it on again.",
     'Stoppad. TikTok visade inte de senaste meddelandena. Vänta en stund och slå på igen.': "Stopped. TikTok did not show the latest messages. Wait a while and turn it on again.",
     'Stoppad. TikTok har loggat ut dig. Logga in igen.': "Stopped. TikTok has signed you out. Sign in again.",

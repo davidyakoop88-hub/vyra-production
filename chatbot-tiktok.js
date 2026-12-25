@@ -1,6 +1,6 @@
 // RUTAN "SKRIV I TIKTOK-CHATTEN" PÅ SIDAN CHATBOT (David 2026-12-25, godkänd bild). Den styr chattboten i
-// skrivbordsappen (electron-app/chattbot.js). På hemsidan och i äldre appar finns ingen chattbot, och då säger
-// rutan det i stället för att visa knappar som inget gör.
+// skrivbordsappen (electron-app/chattbot.js). På hemsidan och i äldre appar finns ingen chattbot, och då visas
+// rutan inte alls: den hade bara varit knappar som inget gör.
 (() => {
   if (window.VyraChattbot || new URLSearchParams(location.search).has('overlay')) return;
   const LOKAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
@@ -26,7 +26,6 @@
     return s.aktiv ? '<small class="cbt-ok">På. VYRA skriver från ditt konto.</small>' : '<small>På. Börjar skriva när du är live.</small>';
   }
   function html() {
-    if (!s) return `<div class="cbt-rad"><div class="cbt-text"><b>Skriv i TikTok-chatten</b><small>${laser ? 'Kontrollerar…' : 'Finns i den nya versionen av VYRA Desktop.'}</small></div></div>`;
     const inne = !!s.konto;
     return `<div class="cbt-rad"><div class="cbt-text"><b>Skriv i TikTok-chatten</b>${lagesrad()}</div>${knapp('cbtPa', s.pa && !s.stopp, 'Skriv i TikTok-chatten', !inne)}</div>`
       + `<div class="cbt-rad"><div class="cbt-text">${inne ? `<b><span>Skriver som</span> <span data-sprak-orort>@${esc(s.konto)}</span></b><small>Du loggar in en gång</small>` : '<b>Ditt TikTok-konto</b><small>Logga in med kontot du är live med. VYRA ser aldrig ditt lösenord.</small>'}</div>`
@@ -37,6 +36,7 @@
   }
   function rita() {
     const k = document.querySelector('#cbtRuta'); if (!k) return;
+    k.hidden = !s; if (!s) return;
     // En text som skrivs just nu får inte bytas ut under fingrarna.
     if (k.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
     const h = html(); if (k.__h === h) return;
@@ -63,7 +63,7 @@
   function montera() {
     const lista = document.querySelector('#view #saveCmd')?.closest('article');
     if (!lista || document.querySelector('#cbtRuta')) return;
-    const k = document.createElement('article'); k.className = 'card'; k.id = 'cbtRuta'; lista.before(k);
+    const k = document.createElement('article'); k.className = 'card'; k.id = 'cbtRuta'; k.hidden = true; lista.before(k);
     rita(); las(); if (LOKAL && !timer) timer = setInterval(las, 2000);
   }
   new MutationObserver(montera).observe(document.documentElement, { childList: true, subtree: true });
