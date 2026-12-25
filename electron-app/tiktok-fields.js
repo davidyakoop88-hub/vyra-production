@@ -241,12 +241,31 @@ function armeMvp(data, mittAnkarId) {
 // beroende pa vilken ande som laser. battleId foljer med sa klienten kan deduplicera per match —
 // utan den kan widgeten tandas tva ganger, en gang av TikToks lista och en gang av
 // battle-mvp-session.js egen rakning.
+// MATCHRESULTATET TILL CHATTBOTEN (2026-12-25, electron-app/chattbot.js): slutpoängen och de tre som gav mest i
+// VÅRT lag. Poängen bärs bara när exakt två sidor står i nyttolasten och vår går att peka ut: hellre inget
+// "Vi vann!" än ett som är fel. Samma funktion finns i tiktok-bridge/normalizer.js och electron-app/tiktok-fields.js.
+function matchresultat(data, mittAnkarId) {
+  const ankare = String(mittAnkarId || '').trim();
+  if (!ankare || Number(data?.triggerReason) !== 2) return null;
+  const topp = (vartLagsGivare(data, ankare) || [])
+    .map(b => ({ namn: b?.isEnigma ? '' : text(b?.nickname, 120), poang: number(b?.score, 1e12) }))
+    .filter(b => b.poang > 0)
+    .sort((a, b) => b.poang - a.poang || (a.namn < b.namn ? -1 : a.namn > b.namn ? 1 : 0)).slice(0, 3);
+  const armies = data?.armies && typeof data.armies === 'object' && !Array.isArray(data.armies) ? data.armies : {};
+  let sidor = Object.keys(armies).map(k => ({ var: k.trim() === ankare || String(armies[k]?.anchorIdStr || '').trim() === ankare, p: armies[k]?.hostscore }));
+  if (!sidor.length) sidor = (data?.teamArmies || []).map(t => ({ var: (t?.teamUser || []).some(u => String(u?.userIdStr || '').trim() === ankare), p: t?.teamTotalScore }));
+  const vi = sidor.find(s => s.var), de = sidor.find(s => !s.var);
+  const tal = v => (v == null || v === '' || !(Number(v) >= 0) ? null : Math.min(1e12, Math.floor(Number(v))));
+  const us = tal(vi?.p), them = tal(de?.p);
+  return { ...(sidor.length === 2 && us != null && them != null ? { us, them } : {}), topp };
+}
 function mvpFields(data, mittAnkarId) {
   const mvp = armeMvp(data, mittAnkarId);
   if (!mvp) return null;
   return {
     name: mvp.name, username: mvp.name, score: mvp.score, coins: mvp.score,
-    profileImage: mvp.profileImage, battleId: text(data?.battleId, 160)
+    profileImage: mvp.profileImage, battleId: text(data?.battleId, 160),
+    match: matchresultat(data, mittAnkarId)
   };
 }
 
