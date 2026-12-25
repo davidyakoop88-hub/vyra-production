@@ -94,8 +94,8 @@ test('ett visningsnamn kan inte smuggla in en länk eller någon annans @namn', 
   const r = rigg({ inst: ALLA }); r.b.handelse({ type: 'battle_mvp', battleId: 'm', match: { us: 2, them: 1, topp: topp('@ngn https://x.se', '', 'x'.repeat(90)) } }); r.fram(4000); await r.b.puls();
   assert.deepEqual(r.skrivet, ['Vi vann! MVP: 1. ngn 2. Anonym 3. ' + 'x'.repeat(24)]);
 });
-test('matchresultatet kommer fram på båda vägarna: samma tolkning, och molnet och appen släpper igenom det', async () => {
-  const D = require('../tiktok-fields'), N = require('../../tiktok-bridge/normalizer'), { cleanEvent } = require('../../server/event-bus');
+test('matchresultatet kommer fram på båda vägarna: samma tolkning, och appen släpper igenom det (molnet: server/test/matchresultat.test.js)', async () => {
+  const D = require('../tiktok-fields'), N = require('../../tiktok-bridge/normalizer');
   const g = (nickname, score, x = {}) => ({ nickname, score: String(score), ...x }), lag = (id, p, l) => ({ anchorIdStr: id, hostscore: String(p), userArmies: l });
   const A = { triggerReason: 2, battleId: 'b1', teamArmies: [], armies: { 2: lag('2', 40, [g('Fiende', 40)]), 1: lag('1', 90, [g('C', 10), g('A', 50), g('B', 20, { isEnigma: true }), g('D', 5)]) } };
   const facit = { us: 90, them: 40, topp: [{ namn: 'A', poang: 50 }, { namn: '', poang: 20 }, { namn: 'C', poang: 10 }] };
@@ -104,8 +104,7 @@ test('matchresultatet kommer fram på båda vägarna: samma tolkning, och molnet
     assert.equal('us' in F.mvpFields({ ...A, armies: { 1: A.armies[1] } }, '1').match, false, 'en ensam sida är inget resultat');
     assert.equal('us' in F.mvpFields({ ...A, armies: { ...A.armies, 3: lag('3', 1, []) } }, '1').match, false, 'tre sidor: gissa inte');
   }
-  const moln = cleanEvent(N.cloudEvent('id1', 'battle_mvp', N.mvpFields(A, '1'))); assert.deepEqual(moln.match, facit); assert.equal(moln.battleId, 'b1');
-  assert.equal('match' in cleanEvent({ id: 'x', type: 'gift', match: facit }), false);
+  assert.deepEqual(N.cloudEvent('id1', 'battle_mvp', N.mvpFields(A, '1')).match, facit);
   const fick = []; let ansluten; const server = await startLocalServer(path.join(__dirname, '..', '..'), 4392, { chattbot: { handelse: e => fick.push(e) }, createLiveConnector: cb => { ansluten = cb; return {}; } });
   try { ansluten.onEvent({ type: 'battle_mvp', ...D.mvpFields(A, '1') }); assert.deepEqual(fick[0].match, { id: 'b1', ...facit }); } finally { await new Promise(r => server.close(r)); }
 });
