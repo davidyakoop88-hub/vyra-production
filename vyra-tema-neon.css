@@ -123,9 +123,9 @@ html.overlay-output .vyra-tema-neon.tn-fontan .tn-still{display:none}
 .widget.vyra-tema-neon[data-tema=kung] .tn-lo{-webkit-mask-image:var(--ram);mask-image:var(--ram);mix-blend-mode:screen;background:conic-gradient(from var(--tn-v,0deg),#fff0 0 70%,#fff0c090 86%,#fff0 100%);animation:tn-varv 5s linear infinite}
 .widget.vyra-tema-neon[data-tema=kung] .tn-lo b{display:none}
 .widget.vyra-tema-neon[data-tema=kung]:is(.tn-mvp,.tn-lista) :is(.tn-hel,.tn-rad:first-child) .tn-lo{background:linear-gradient(115deg,#fff0 42%,#ffe9b058 50%,#fff0 58%) 160% 0/300% 100% no-repeat;animation:tn-glans 4.5s ease-in-out infinite}
-.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad{height:calc(18.6*var(--u))}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad{height:calc(15.6*var(--u))}
 .vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:first-child{margin-top:calc(6*var(--u))}
-.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:nth-child(2){margin-top:calc(1.6*var(--u))}
+.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:nth-child(2){margin-top:calc(-.4*var(--u))}
 .vyra-tema-neon.tn-lista[data-tema=kung] .tn-portratt{scale:1}
 .widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-ring{--d:10.85;inset:19%}
 .widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-l{inset:-50.8%}.widget.vyra-tema-neon.tn-lista[data-tema=kung] .tn-rad:first-child .tn-l{inset:-74.5%}
