@@ -209,10 +209,14 @@ function startLocalServer(root, port = 4173, options = {}) {
     // `event`, inte `d`: molnet kraver ett id (server/event-bus.js:49) och `event` bar bade
     // eventKey och det lokala lopnumret. Se speglaTillMolnet.
     // Lokala strömmen FÖRE molnet: den är hela poängen med genvägen, och den får aldrig vänta på nätet.
-    if (franAnslutningen) skickaLokalt(event);
+    if (franAnslutningen) { skickaLokalt(event); tillChattboten(event, connection.roomId); }
     speglaTillMolnet(event);
     return { ok: true, event };
   }
+  // CHATTBOTEN (chattbot.js) skriver i kundens riktiga TikTok-chatt. Den får därför bara händelser från TikTok:
+  // appens egen anslutning och molnströmmen. Ett testevent som Studion postar till /api/events når den aldrig.
+  const chattbot = options.chattbot || null;
+  function tillChattboten(event, rum) { try { chattbot?.handelse(event, String(rum || '')); } catch (_) { /* får aldrig stoppa en händelse */ } }
 
   // ---- DEN LOKALA STRÖMMEN TILL OBS (2026-12-09) -------------------------------------------------
   //
@@ -414,6 +418,7 @@ function startLocalServer(root, port = 4173, options = {}) {
     let id = now;
     while (events.length && events[events.length - 1].id >= id) id++;
     events.push({ ...e, id, eventKey: String(e.id || stromId || ''), timestamp: id, viaMoln: true });
+    tillChattboten(events[events.length - 1], '');
     while (events.length > 5000) events.shift();
     molnSenasteHandelse = now;
   }
@@ -724,6 +729,17 @@ function startLocalServer(root, port = 4173, options = {}) {
           niva: nuvarande.niva || null, jagArMaster: nuvarande.tabId === tabId });
       }
 
+      // CHATTBOTEN. Finns bara i appen: på hemsidan svarar molnet 404, och rutan i Studion säger då det.
+      if (p === '/api/chattbot' || p.startsWith('/api/chattbot/')) {
+        if (!chattbot) return sendJson(res, { ok: false, error: 'Chattboten finns endast i VYRA Desktop' }, 503);
+        if (req.method === 'GET' && p === '/api/chattbot') return sendJson(res, { ok: true, ...chattbot.status() });
+        if (req.method !== 'POST') return sendJson(res, { ok: false, error: 'Method not allowed' }, 405);
+        if (p === '/api/chattbot') return sendJson(res, { ok: true, ...chattbot.stall(JSON.parse((await readBody(req, 8192)) || '{}')) });
+        // Inloggningen tar så lång tid som kunden behöver. Svaret väntar inte; rutan läser statusen.
+        if (p === '/api/chattbot/logga-in') { chattbot.loggaIn().catch(() => {}); return sendJson(res, { ok: true, ...chattbot.status() }); }
+        if (p === '/api/chattbot/logga-ut') return sendJson(res, { ok: true, ...(await chattbot.loggaUt()) });
+        return sendJson(res, { ok: false, error: 'Hittades inte' }, 404);
+      }
       if (p === '/api/obs/status' && req.method === 'GET') {
         if (!obsService) return sendJson(res, { ok: false, error: 'OBS-anslutningen finns endast i VYRA Desktop' }, 503);
         return sendJson(res, { ok: true, ...obsService.getStatus() });
