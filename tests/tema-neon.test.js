@@ -67,7 +67,9 @@ function duk(h) { h.run(`document.querySelector('#view').innerHTML='<div class="
 for (const TEMA of Object.keys(TEMAN)) test(TEMA + ': en tittare utan bild ärver aldrig förra personens ansikte, varken i listorna eller i temat', async () => {
   const tema = ['topplista', 'toppgava', 'streak', 'mvp'].map((d, i) => Object.assign(VyraWidgets.create(`catalog:tema:${TEMA}:${d}`), { id: 't' + i, rankingCycle: false }));
   const vanlig = Object.assign(VyraWidgets.create('catalog:toplike:prism-vertical'), { id: 'vanlig' });
-  const h = boot([...tema, vanlig]);
+  // De äldre designerna behöll förra givarens ansikte bredvid det nya namnet (rättat 2026-12-26).
+  const aldre = ['catalog:topgift', 'catalog:topstreak', 'catalog:battlemvp:inferno'].map((k, i) => Object.assign(VyraWidgets.create(k), { id: 'aldre' + i }));
+  const h = boot([...tema, vanlig, ...aldre]);
   // jsdom saknar fetch: utan den stannar live-leaderboard.js innan den börjar lyssna.
   h.window.fetch = () => Promise.resolve({ json: () => ({ events: [] }) });
   h.window.requestAnimationFrame = f => setTimeout(f, 16);
@@ -78,12 +80,12 @@ for (const TEMA of Object.keys(TEMAN)) test(TEMA + ': en tittare utan bild ärve
   sand({ id: '2', type: 'gift', count: 2, diamonds: 20, username: 'ett', name: 'Ett', profileImage: 'https://x.test/ett.jpg', giftName: 'Rose' });
   h.window.triggerBattleMvp({ name: 'Ett', score: 1, profileImage: 'https://x.test/ett.jpg' });
   await sov(1500);
-  for (const s of ['[data-id=vanlig] .toplike-row img:not(.pro-frame-art)', '[data-id=t0] .tn-foto', '[data-id=t1] .tn-foto', '[data-id=t2] .tn-foto', '[data-id=t3] .tn-foto']) assert.match(bild(s), /ett\.jpg/, s + ' ' + bild(s));
+  for (const s of ['[data-id=vanlig] .toplike-row img:not(.pro-frame-art)', '[data-id=t0] .tn-foto', '[data-id=t1] .tn-foto', '[data-id=t2] .tn-foto', '[data-id=t3] .tn-foto', '[data-id=aldre0] .vyra-profile-face img', '[data-id=aldre1] .streak-profile-face img', '[data-id=aldre2] img']) assert.match(bild(s), /ett\.jpg/, s + ' ' + bild(s));
   sand({ id: '3', type: 'like', count: 90, username: 'tva', name: 'Två' });
   sand({ id: '4', type: 'gift', count: 9, diamonds: 9000, username: 'tva', name: 'Två', giftName: 'Lion' });
   h.window.triggerBattleMvp({ name: 'Två', score: 9 });
   await sov(1500);
-  for (const s of ['[data-id=vanlig] .toplike-row img:not(.pro-frame-art)', '[data-id=t0] .tn-foto', '[data-id=t1] .tn-foto', '[data-id=t2] .tn-foto', '[data-id=t3] .tn-foto']) assert.match(bild(s), /test-profile/, s);
+  for (const s of ['[data-id=vanlig] .toplike-row img:not(.pro-frame-art)', '[data-id=t0] .tn-foto', '[data-id=t1] .tn-foto', '[data-id=t2] .tn-foto', '[data-id=t3] .tn-foto', '[data-id=aldre0] .vyra-profile-face img', '[data-id=aldre1] .streak-profile-face img', '[data-id=aldre2] img']) assert.match(bild(s), /test-profile/, s);
   // Det SYNLIGA lagret, inte bara datalagret.
   assert.match(h.document.querySelector('[data-id=t0] .tn-syn').textContent, /Två.*90/);
   assert.match(h.document.querySelector('[data-id=t1] .tn-syn').textContent, /Två.*1K/);
