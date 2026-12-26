@@ -1967,7 +1967,7 @@ Promise.resolve().then(()=>{
 // Namnskylt - en skylt när någon kommer in i sändningen (namnskylt.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-namnskylt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='namnskylt.css?v=20261224-1';css.dataset.namnskylt='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='namnskylt.js?v=20261226-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
+  const s=document.createElement('script');s.src='namnskylt.js?v=20261226-2';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
 });
 
 // Hjärtan & moln - transparenta hjärt- och molneffekter som spelas vid likes, gåvor eller följare (hjartmoln.js).
@@ -2099,7 +2099,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra
 // LAGERLISTAN I LAYOUT (2026-12-02). lagerlista.js ersatter mountLiveLayers() ovan med listan ur
 // Davids godkanda mockup; funktionen ovan ar reserven tills filen kommit. "Visa alla" ar borta ur
 // bada: den gjorde varje dold widget synlig i sandningen med ett klick. Aldrig i overlay-laget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-3';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261226-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-3';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261226-2';document.body.append(js)});
 // Ett sidbyte i sidomenyn borjar overst pa den nya sidan med fokus pa rubriken (granskning
 // 2026-10-17 F09). Beror inte pa ordningen: vyra-sidbyte.js lyssnar pa klick i dokumentet.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra-sidbyte.js?v=20261020-1';document.body.append(js)});
@@ -2153,4 +2153,4 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sven
 // på duken och i OBS. Studion skriver valet i layouten (state.sandningsSprak), overlayn läser det.
 // Ordlistan laddas först: översättaren minns sina svar, och ett svar före ordlistan vore fel.
 // Laddas även i overlay-läget — det är där tittarna ser texten.
-Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-21';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261226-1';document.body.append(js)};document.body.append(ord)});
+Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-21';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261226-2';document.body.append(js)};document.body.append(ord)});
