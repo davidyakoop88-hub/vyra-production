@@ -5,6 +5,14 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "VYRA-appen behöver uppdateras.": "O app do VYRA precisa ser atualizado.",
+    "Stäng VYRA och uppdatera i Microsoft Store.": "Feche o VYRA e atualize na Microsoft Store.",
+    "Öppna Microsoft Store": "Abrir a Microsoft Store",
+    "Senare": "Mais tarde",
+    "VYRA-APPEN BEHÖVER UPPDATERAS.": "O APP DO VYRA PRECISA SER ATUALIZADO.",
+    "STÄNG VYRA OCH UPPDATERA I MICROSOFT STORE.": "FECHE O VYRA E ATUALIZE NA MICROSOFT STORE.",
+    "ÖPPNA MICROSOFT STORE": "ABRIR A MICROSOFT STORE",
+    "SENARE": "MAIS TARDE",
     "Action & Event": "Ações e eventos",
     "ACTION & EVENT": "AÇÕES E EVENTOS",
     "Actions": "Ações",

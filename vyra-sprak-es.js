@@ -5,6 +5,14 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "VYRA-appen behöver uppdateras.": "La app de VYRA necesita actualizarse.",
+    "Stäng VYRA och uppdatera i Microsoft Store.": "Cierra VYRA y actualiza en Microsoft Store.",
+    "Öppna Microsoft Store": "Abrir Microsoft Store",
+    "Senare": "Más tarde",
+    "VYRA-APPEN BEHÖVER UPPDATERAS.": "LA APP DE VYRA NECESITA ACTUALIZARSE.",
+    "STÄNG VYRA OCH UPPDATERA I MICROSOFT STORE.": "CIERRA VYRA Y ACTUALIZA EN MICROSOFT STORE.",
+    "ÖPPNA MICROSOFT STORE": "ABRIR MICROSOFT STORE",
+    "SENARE": "MÁS TARDE",
     "INGEN (TRANSPARENT FÖR OBS)": "NINGUNO (TRANSPARENTE PARA OBS)",
     "BILD (URL)": "IMAGEN (URL)",
     "VIDEO (URL ELLER PAKET)": "VIDEO (URL O PAQUETE)",

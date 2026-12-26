@@ -38,7 +38,7 @@
   // aldrig svenskan. SYNLIGA är de språk väljaren ritar: ett språk läggs till där när texterna är granskade.
   const SPRAK = ['sv', 'en', 'es', 'pt'];
   const SYNLIGA = ['sv', 'en', 'es', 'pt'];
-  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261226-2', namn: 'VyraSprakEs' }, pt: { fil: 'vyra-sprak-pt.js?v=20261226-2', namn: 'VyraSprakPt' } };
+  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261226-3', namn: 'VyraSprakEs' }, pt: { fil: 'vyra-sprak-pt.js?v=20261226-3', namn: 'VyraSprakPt' } };
   const ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
 
   // EN SIDA PÅ ETT BESTÄMT SPRÅK (2026-12-21). en.html är startsidan redan översatt, med egen adress så
