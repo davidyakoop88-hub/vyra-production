@@ -5,6 +5,32 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "INGEN (TRANSPARENT FÖR OBS)": "NINGUNO (TRANSPARENTE PARA OBS)",
+    "BILD (URL)": "IMAGEN (URL)",
+    "VIDEO (URL ELLER PAKET)": "VIDEO (URL O PAQUETE)",
+    "VISA BARA I STUDION (TRANSPARENT I OBS)": "MOSTRAR SOLO EN EL ESTUDIO (TRANSPARENTE EN OBS)",
+    "ANVÄND": "USAR",
+    "TA BORT WIDGETEN": "ELIMINAR EL WIDGET",
+    "DITT LJUDBIBLIOTEK": "TU BIBLIOTECA DE SONIDOS",
+    "KOMMENTAR": "COMENTARIO",
+    "INGEN ACTION MATCHAR SÖKNINGEN.": "NINGUNA ACCIÓN COINCIDE CON LA BÚSQUEDA.",
+    "INGET EVENT MATCHAR SÖKNINGEN.": "NINGÚN EVENTO COINCIDE CON LA BÚSQUEDA.",
+    "NY FÖLJARE · RODNAD": "NUEVO SEGUIDOR · RUBOR",
+    "＋ LÄGG TILL EGET LJUD": "＋ AGREGAR TU SONIDO",
+    "TILLGÄNGLIGT I BIBLIOTEKET": "DISPONIBLE EN LA BIBLIOTECA",
+    "STANDARDRÖST (☁ MOLNRÖST, ANNARS DATORNS RÖST)": "VOZ PREDETERMINADA (☁ VOZ EN LA NUBE; SI NO, LA VOZ DE LA COMPUTADORA)",
+    "Ditt ljudbibliotek": "Tu biblioteca de sonidos",
+    "Kommentar": "Comentario",
+    "statistik": "estadísticas",
+    "Ingen action matchar sökningen.": "Ninguna acción coincide con la búsqueda.",
+    "Inget event matchar sökningen.": "Ningún evento coincide con la búsqueda.",
+    "GÅVOKAMPANJ · EN GÅVA I FOKUS": "CAMPAÑA DE REGALOS · UN REGALO DESTACADO",
+    "TOPPGÅVA · DESIGNVAL": "TOP GIFT · ESTILOS",
+    "Ny följare · Rodnad": "Nuevo seguidor · Rubor",
+    "＋ Lägg till eget ljud": "＋ Agregar tu sonido",
+    "Tillgängligt i biblioteket": "Disponible en la biblioteca",
+    "Standardröst (☁ molnröst, annars datorns röst)": "Voz predeterminada (☁ voz en la nube; si no, la voz de la computadora)",
+    "@Användarnamn": "@Usuario",
     "Action & Event": "Acciones y eventos",
     "ACTION & EVENT": "ACCIONES Y EVENTOS",
     "Actions": "Acciones",
@@ -6966,6 +6992,10 @@
   const KORT = { jan: 'ene', feb: 'feb', mars: 'mar', apr: 'abr', maj: 'may', juni: 'jun', juli: 'jul', aug: 'ago', sep: 'sep', okt: 'oct', nov: 'nov', dec: 'dic' };
   const datum = s => s.replace(/(\d{1,2}) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december) (\d{4})/g, (m, d, n, y) => d + ' de ' + MANAD[n] + ' de ' + y);
   const monster = [
+    [/^(Spela )?Jingel (.+)$/, (m, spela, n) => (spela ? 'Reproducir ' : '') + 'Jingle ' + n],
+    // Ljudbibliotekets namn: "Gränssnitt Klick 3", även i knappen "Spela …".
+    [/^(Spela )?(Gränssnitt|Panel) (Bekräftelse|Bong|Fel|Fråga|Glas|Glitch|Klick|Maximera|Minimera|Pluck|Scroll|Skrapa|Släpp|Stäng|Tick|Tillbaka|Välj|Växel|Växla|Öppna|Hovring|Musklick|Mussläpp) (\d+)$/, (m, spela, g, o, n) => (spela ? 'Reproducir ' : '') + (g === 'Panel' ? 'Panel' : 'Interfaz') + ' ' + ({"Bekräftelse": "Confirmación", "Bong": "Bong", "Fel": "Error", "Fråga": "Pregunta", "Glas": "Cristal", "Glitch": "Glitch", "Klick": "Clic", "Maximera": "Maximizar", "Minimera": "Minimizar", "Pluck": "Pluck", "Scroll": "Desplazar", "Skrapa": "Raspar", "Släpp": "Soltar", "Stäng": "Cerrar", "Tick": "Tic", "Tillbaka": "Atrás", "Välj": "Elegir", "Växel": "Interruptor", "Växla": "Alternar", "Öppna": "Abrir", "Hovring": "Pasar encima", "Musklick": "Clic del ratón", "Mussläpp": "Soltar el ratón"})[o] + ' ' + n],
+    [/^(\d+) ljud · välj ett ljud när du skapar en alert$/, '$1 sonidos · elige uno al crear una alerta'],
     [/^(\d{1,2}) (jan|feb|mars|apr|maj|juni|juli|aug|sep|okt|nov|dec)\.?$/, (m, d, n) => d + ' ' + KORT[n]],
     // ---- Hemsidan ----
     [/^Senast kontrollerad (.+?) · statusen är inte färsk$/, 'Última revisión: $1 · el estado no está actualizado'],

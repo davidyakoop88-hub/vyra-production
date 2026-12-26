@@ -241,7 +241,7 @@
     try { if (window.VyraLang && typeof VyraLang.current === 'function') return VyraLang.current(); } catch (_) {}
     return document.documentElement.lang;
   };
-  const rubrikOrd = () => ({ sv: 'Lager', es: 'Capas' }[sprak()] || 'Layers');
+  const rubrikOrd = () => ({ sv: 'Lager', es: 'Capas', pt: 'Camadas' }[sprak()] || 'Layers');
   const nyRubrik = () => {
     const h = document.querySelector('.lagerlista-huvud h2');
     if (h && h.textContent !== rubrikOrd()) h.textContent = rubrikOrd();
