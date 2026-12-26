@@ -464,6 +464,15 @@ function owgRenderCardThumb(btn) {
     if (fx) window.VyraHeartFireworksFx.renderPreview(fx, preview);
   }
 
+  // Namnskylt: tom tills nagon kommer in, och roten ar absolut placerad. Samma monster som ovan.
+  if (preview?.type === 'templateNameplate' && window.VyraNamnskylt?.kort) {
+    const inner = owgThumbRot(thumb).querySelector('.owg-thumb-inner'), widget = inner.firstElementChild;
+    inner.style.position = 'absolute'; inner.style.left = '50%'; inner.style.top = '50%';
+    widget.style.setProperty('position', 'relative', 'important');
+    widget.style.setProperty('left', '0', 'important'); widget.style.setProperty('top', '0', 'important');
+    window.VyraNamnskylt.kort(widget, preview);
+  }
+
   // Goal-motion-malen (#525) har samma problem som fyrverkeriet: goal-motion.css satter
   // position:absolute!important pa roten, och dokumentets centreringsregel for .owg-thumb-inner
   // nar inte in i skuggan. Utan det har hamnade Orbit halvvags under kortet och Tower utanfor det.
