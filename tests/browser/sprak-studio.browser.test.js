@@ -204,6 +204,7 @@ test('SV i sidhuvudet återställer svenskan utan omladdning', { skip, timeout: 
     await page.evaluate(() => document.querySelector('[data-view="settings"]').click());
     await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => document.querySelector('#title').textContent.trim()), 'Settings');
+    await page.click('.studio-sprakval .sprakval-knapp');
     await page.click('.studio-sprakval button[data-sprak="sv"]');
     await page.waitForTimeout(300);
     const las = () => page.evaluate(() => ({

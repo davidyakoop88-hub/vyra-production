@@ -209,9 +209,6 @@ html:not(.overlay-output):not(#natt) main > header .head-actions .connection.con
   box-shadow: var(--natt-knapp-skugga), inset 0 0 0 1px rgba(61, 220, 151, .45) !important;
   transition: filter .15s ease !important;   /* statusen byts direkt, utan att kanten tonar in */
 }
-html:not(.overlay-output):not(#natt) main > header [data-sprakval] { background: transparent; border: 0; padding: 0; gap: 0; }
-html:not(.overlay-output):not(#natt) main > header [data-sprakval] button { background: transparent !important; color: var(--natt-svag) !important; font: 600 12.5px var(--natt-font); padding: 6px 8px; border-radius: var(--natt-radie-xs); }
-html:not(.overlay-output):not(#natt) main > header [data-sprakval] button[aria-pressed="true"] { background: transparent !important; color: var(--natt-text) !important; box-shadow: inset 0 -2px 0 var(--natt-neon); border-radius: 0; }
 
 /* ---- Sidorna i #view ------------------------------------------------------------------------- */
 html:not(.overlay-output) #view:not(:has(> .editor-shell)) { padding: 28px 40px 72px; max-width: 1320px; }
@@ -528,8 +525,6 @@ html:not(.overlay-output) .natt-flikar { display: none; }
   html:not(.overlay-output) .vy-menyknapp:focus-visible { outline: 2px solid var(--natt-neon-ljus); }
   html:not(.overlay-output) main > header .head-actions { gap: 4px; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; margin-left: auto; }
   html:not(.overlay-output) main > header .head-actions > * { flex: none; }
-  html:not(.overlay-output) main > header .head-actions .studio-sprakval { gap: 0; padding: 0; }
-  html:not(.overlay-output) main > header .head-actions .studio-sprakval button { min-width: 36px; padding: 0 6px !important; }
   html:not(.overlay-output):not(#natt) main > header .head-actions .connect { padding: 0 12px !important; white-space: nowrap; }
   html:not(.overlay-output) main > header .head-actions :is(#openBrandKit, .head-desktop) { display: none; }
   html:not(.overlay-output) #view:not(:has(> .editor-shell)) { padding: 18px 16px 40px; }
