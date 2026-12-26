@@ -131,6 +131,9 @@
   function lage(w, tid = nu()) {
     const v = koer.has(String(w.id)) ? koFor(String(w.id)).steg(w, tid) : null;
     if (v || (OVERLAY && !stillbild) || (koer.has(String(w.id)) && koFor(String(w.id)).antal())) return v;
+    return exempel(w);
+  }
+  function exempel(w) {
     const r = ROLLER.find(x => pa(w, x)) || ROLLER[0];
     return { nr: 'ex', roll: r.id, namn: EXEMPEL[r.id], bild: '', start: 0, slut: 0, stilla: true };
   }
@@ -233,6 +236,14 @@
   setInterval(tick, 100);
   // Pixelvakten: i OBS är skylten osynlig tills någon kommer in. Här visas exemplet stilla, utan rörelse.
   function stilla() { stillbild = true; tick(); return document.querySelectorAll('.vyra-namnskylt .ns-skylt').length; }
+  // GALLERIETS KORT ligger inte i layouten, och tick() letar bara där: kortet var en tom, svart ruta.
+  // overlay-preview.js ber därför om samma stilla exempel, ritat i kortets egen skuggrot.
+  function kort(rot, w) {
+    const scen = rot && rot.querySelector('.ns-scen');
+    if (!scen) return false;
+    typsnitt(); montera(scen, w, exempel(w), 0);
+    return true;
+  }
   window.addEventListener('vyra-sandning-sprak', tick);
   // Samma typsnitt som temat (vyra-tema-neon.js). Det hämtas först när en skylt finns i layouten, och bara en gång.
   // Måtten tas med typsnittet: rita om när det har kommit.
@@ -303,6 +314,6 @@
     vid('#nspSekunder', 'onchange', e => { const v = klamp(e.target.value, 3, 12, 5); W().nspSekunder = v; e.target.value = v; spara(); });
   };
 
-  window.VyraNamnskylt = Object.freeze({ typ: TYP, taHandelse, skapaKo, lage, tick, testa, stilla });
+  window.VyraNamnskylt = Object.freeze({ typ: TYP, taHandelse, skapaKo, lage, tick, testa, stilla, kort });
   try { rita(); } catch (_) {}
 })();
