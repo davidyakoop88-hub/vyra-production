@@ -2136,5 +2136,19 @@
   });
 
   Object.assign(bas.text, text);
+  // Scenbakgrundens ruta och tre etiketter stod kvar på svenska på engelska (funnet 2026-12-26).
+  Object.assign(text, {
+    "SCENBAKGRUND · HELA SÄNDNINGSYTAN": "SCENE BACKGROUND · THE WHOLE STREAM AREA",
+    "Ingen (transparent för OBS)": "None (transparent for OBS)",
+    "Bild (URL)": "Image (URL)",
+    "Video (URL eller paket)": "Video (URL or pack)",
+    "Visa bara i studion (transparent i OBS)": "Show only in the studio (transparent in OBS)",
+    "Videon spelas alltid utan ljud. Lokalt uppladdade filer når inte OBS — använd https-länkar eller paketens assets.": "The video always plays without sound. Files uploaded locally do not reach OBS — use https links or the packs' assets.",
+    "Använd": "Apply",
+    "Ta bort widgeten": "Remove the widget",
+    "Firande": "Celebration",
+    "NYA WIDGETAR": "NEW WIDGETS",
+  });
+  monster.push([/^(?=.*svår att läsa)(?:Texten är svår att läsa mot bakgrunden \(kontrast ([\d,]+):1, minst 4,5:1 behövs\)\. ?)?(?:Den sekundära texten är svår att läsa \(kontrast ([\d,]+):1, minst 3:1 behövs\)\. ?)?Välj ljusare text eller mörkare bakgrund\.$/, (m, a, b) => (a ? 'The text is hard to read against the background (contrast ' + a.replace(',', '.') + ':1, at least 4.5:1 is needed). ' : '') + (b ? 'The secondary text is hard to read (contrast ' + b.replace(',', '.') + ':1, at least 3:1 is needed). ' : '') + 'Choose a lighter text or a darker background.']);
   bas.monster = monster.concat(bas.monster || []);
 })();

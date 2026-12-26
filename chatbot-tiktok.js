@@ -61,7 +61,7 @@
     }
     if (fokus) k.querySelector('#' + fokus)?.focus();
   }
-  const sprak = () => (window.VyraLang?.current?.() === 'en' ? 'en' : 'sv');
+  const sprak = () => ((window.VyraLang?.current?.() || 'sv') === 'sv' ? 'sv' : 'en');
   async function las() {
     if (!document.querySelector('#cbtRuta')) { clearInterval(timer); timer = null; return; }
     if (!LOKAL || laser) return;

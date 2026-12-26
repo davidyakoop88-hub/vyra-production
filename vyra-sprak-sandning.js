@@ -41,6 +41,10 @@
   const ALDRIG = 'script, style, noscript, textarea, [contenteditable], [data-sprak-orort]';
   const ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
 
+  // Språk utöver svenska och engelska har en egen widgetordlista som hämtas först när språket används.
+  const EGNA = { es: { fil: 'vyra-sprak-widget-es.js?v=20261226-1', namn: 'VyraSprakWidgetEs' } };
+  const giltigt = s => (s === 'en' || EGNA[s] ? s : 'sv');
+  const egen = () => (EGNA[aktuellt] && window[EGNA[aktuellt].namn]) || null;
   const ordlista = () => (window.VyraSprakWidgetEn && window.VyraSprakWidgetEn.text) || {};
   const monster = () => (window.VyraSprakWidgetEn && window.VyraSprakWidgetEn.monster) || [];
 
@@ -53,16 +57,16 @@
   // Studion: VyraLang (studions val). Overlayn: fältet i layouten.
   function lasSprak() {
     if (!OVERLAY) {
-      try { if (window.VyraLang && typeof window.VyraLang.current === 'function') return window.VyraLang.current() === 'en' ? 'en' : 'sv'; } catch (_) {}
+      try { if (window.VyraLang && typeof window.VyraLang.current === 'function') return giltigt(window.VyraLang.current()); } catch (_) {}
       return 'sv';
     }
     // Startsidans demo (?overlay=1&demo=1 i en iframe) har ingen layout från en studio: den talar
     // sidans språk, som vyra-demo.js.
     if (DEMO) {
-      try { const L = window.parent && window.parent !== window && window.parent.VyraLang; if (L && typeof L.current === 'function') return L.current() === 'en' ? 'en' : 'sv'; } catch (_) {}
+      try { const L = window.parent && window.parent !== window && window.parent.VyraLang; if (L && typeof L.current === 'function') return giltigt(L.current()); } catch (_) {}
     }
     const s = layout();
-    return s && s[FALT] === 'en' ? 'en' : 'sv';
+    return giltigt(s && s[FALT]);
   }
   let aktuellt = 'sv';
 
@@ -73,9 +77,9 @@
     if (OVERLAY) return;
     const s = layout();
     if (!s || !Array.isArray(s.widgets)) return;
-    const har = s[FALT] === 'en' ? 'en' : 'sv';
+    const har = giltigt(s[FALT]);
     if (har === aktuellt) return;
-    if (aktuellt === 'en') s[FALT] = 'en'; else delete s[FALT];
+    if (aktuellt !== 'sv') s[FALT] = aktuellt; else delete s[FALT];
     try {
       const ss = window.VyraSessionState;
       if (ss && typeof ss.writeActive === 'function') ss.writeActive('vyra-state', JSON.stringify(s));
@@ -86,14 +90,15 @@
   const MINNE_MAX = 5000;
   let minne = new Map();
   function oversatt(sv) {
-    if (aktuellt !== 'en' || typeof sv !== 'string' || !sv) return sv;
+    if (aktuellt === 'sv' || typeof sv !== 'string' || !sv) return sv;
     const sparat = minne.get(sv);
     if (sparat !== undefined) return sparat;
     let ut = sv;
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(sv);
     const karna = m[2].replace(/\s+/g, ' ');
     if (karna) {
-      const exakt = ordlista()[karna];
+      const e = egen(), monE = e && e.text[karna] == null ? e.monster.find(([re]) => re.test(karna)) : null;
+      const exakt = e && e.text[karna] != null ? e.text[karna] : monE ? karna.replace(monE[0], monE[1]) : ordlista()[karna];
       if (exakt != null) ut = m[1] + exakt + m[3];
       else for (const [re, en] of monster()) { if (re.test(karna)) { ut = m[1] + karna.replace(re, en) + m[3]; break; } }
     }
@@ -132,9 +137,9 @@
     let o = original.get(nod);
     if (!o || (nu !== o.sv && nu !== o.en)) { o = { sv: nu, en: null }; original.set(nod, o); }
     o.en = oversatt(o.sv);
-    const mal = aktuellt === 'en' ? o.en : o.sv;
+    const mal = aktuellt !== 'sv' ? o.en : o.sv;
     if (nu === mal) return;
-    if (aktuellt === 'en' && slinga(p)) return;
+    if (aktuellt !== 'sv' && slinga(p)) return;
     skriver = true; nod.nodeValue = mal; skriver = false;
   }
 
@@ -146,9 +151,9 @@
     let o = karta[namn];
     if (!o || (nu !== o.sv && nu !== o.en)) { o = { sv: nu, en: null }; karta[namn] = o; }
     o.en = oversatt(o.sv);
-    const mal = aktuellt === 'en' ? o.en : o.sv;
+    const mal = aktuellt !== 'sv' ? o.en : o.sv;
     if (nu === mal) return;
-    if (aktuellt === 'en' && slinga(el)) return;
+    if (aktuellt !== 'sv' && slinga(el)) return;
     skriver = true; el.setAttribute(namn, mal); skriver = false;
   }
 
@@ -176,7 +181,7 @@
   }
 
   const obs = new MutationObserver(lista => {
-    if (skriver || aktuellt !== 'en') return;
+    if (skriver || aktuellt === 'sv') return;
     for (const m of lista) {
       if (m.type === 'characterData') rorText(m.target);
       else if (m.type === 'attributes') { if (iSandning(m.target)) rorAttr(m.target, m.attributeName); }
@@ -186,10 +191,10 @@
   });
   let observerar = false;
   function koppla() {
-    if (aktuellt === 'en' && !observerar) {
+    if (aktuellt !== 'sv' && !observerar) {
       obs.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
       observerar = true;
-    } else if (aktuellt !== 'en' && observerar) {
+    } else if (aktuellt === 'sv' && observerar) {
       obs.disconnect();
       observerar = false;
     }
@@ -206,7 +211,7 @@
       const ursprung = P[f];
       if (typeof ursprung !== 'function') continue;
       P[f] = function (text) {
-        if (aktuellt === 'en' && typeof text === 'string') {
+        if (aktuellt !== 'sv' && typeof text === 'string') {
           const t = oversatt(text);
           if (t !== text) { const a = Array.prototype.slice.call(arguments); a[0] = t; return ursprung.apply(this, a); }
         }
@@ -215,11 +220,32 @@
     }
   })();
 
+  // Ordlistan hämtas en gång. Fram till dess visas engelskan; sedan översätts allt som redan ritats om.
+  const hamtade = {};
+  function hamtaEgen() {
+    const kod = aktuellt, e = EGNA[kod];
+    if (!e || window[e.namn] || hamtade[kod]) return;
+    const js = document.createElement('script');
+    hamtade[kod] = js;
+    js.src = e.fil;
+    js.onload = () => {
+      if (aktuellt !== kod) return;
+      minne = new Map();
+      rorTrad(document);
+      if (observerar) obs.takeRecords();
+      try { window.dispatchEvent(new CustomEvent('vyra-sandning-sprak', { detail: { sprak: kod } })); } catch (_) {}
+      if (typeof window.render === 'function') { try { window.render(); } catch (_) {} }
+    };
+    js.onerror = () => { delete hamtade[kod]; js.remove(); };
+    document.head.append(js);
+  }
+
   // ---- Byte ----------------------------------------------------------------------------------
   function tillampa() {
     const nytt = lasSprak();
     const bytt = nytt !== aktuellt;
     aktuellt = nytt;
+    if (bytt) { minne = new Map(); hamtaEgen(); }
     document.documentElement.setAttribute('data-sandning-sprak', aktuellt);
     skrivTillLayout();
     if (bytt) {

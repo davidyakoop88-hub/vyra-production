@@ -210,7 +210,7 @@
     cykel: 'Rusty bike', lax: 'Salmon', oring: 'Trout', roding: 'Char', sutare: 'Tench', kraftbur: 'Full crayfish trap',
     mal: 'Giant catfish', stor: 'Sturgeon', gaddkung: 'The Pike King', odjur: 'The Storsjö Monster'
   };
-  const fnamn = f => { const S = sandning(); return S && S.current && S.current() === 'en' && NAMN_EN[f.id] ? NAMN_EN[f.id] : f.namn; };
+  const fnamn = f => { const S = sandning(); return S && S.current && S.current() !== 'sv' && NAMN_EN[f.id] ? NAMN_EN[f.id] : f.namn; };
   function passa(g, text, max) {
     text = tr(String(text));
     if (g.measureText(text).width <= max) return text;
