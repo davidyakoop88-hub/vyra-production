@@ -369,6 +369,30 @@ prov('F3 · goal_runtime behåller baseline och target, nollar progress och steg
   assert.ok(Number(r.revision) > 77, 'revision stegades inte — SSE-ordningen bryts');
 });
 
+prov('F6 · ett mål med "Fortsätt räkna" behåller siffran vid en ny sändning, de andra börjar om', async () => {
+  const { sessioner, pool } = await rigg();
+  await anslut(pool, WS_A);
+  const mal = (id, extra) => ({ id, type: 'templateSocialGoal', goalKind: 'followers', ...extra });
+  const state = { widgets: [mal('kvar', { goalNyLive: 'fortsatt' }), mal('om', {}),
+    { id: 'hjarta', type: 'templateHeartGoal', goalNyLive: 'fortsatt' }] };
+  const lagg = async s => (await pool.query(
+    "INSERT INTO overlays(workspace_id,name,state) VALUES($1,'prov',$2) RETURNING id", [WS_A, s])).rows[0].id;
+  // Två layouter: samma widget-id utan valet i den andra får inte ärva det. En layout utan widgetlista får inte fälla något.
+  const ett = await lagg(state), tva = await lagg({ widgets: [mal('kvar', {})] }), tom = await lagg({ widgets: 'trasig' });
+  for (const [o, w] of [[ett, 'kvar'], [ett, 'om'], [ett, 'hjarta'], [tva, 'kvar'], [tom, 'kvar']])
+    await pool.query('INSERT INTO goal_runtime(overlay_id,widget_id,metric,baseline,progress,target) '
+      + "VALUES($1,$2,'follows',1000,40,5000)", [o, w]);
+  await sessioner.startaLive({ konto: KONTO, roomId: RUM_1 });
+  const las = async (o, w) => (await pool.query(
+    'SELECT baseline,progress,epoch,revision FROM goal_runtime WHERE overlay_id=$1 AND widget_id=$2', [o, w])).rows[0];
+  const kvar = await las(ett, 'kvar');
+  assert.deepEqual([kvar.baseline, kvar.progress, kvar.epoch, kvar.revision].map(Number), [1000, 40, 1, 0], 'målet rördes');
+  for (const [o, w] of [[ett, 'om'], [ett, 'hjarta'], [tva, 'kvar'], [tom, 'kvar']]) {
+    const r = await las(o, w);
+    assert.deepEqual([r.baseline, r.progress, r.epoch].map(Number), [1000, 0, 2], w + ' började inte om');
+  }
+});
+
 // ================================================================================================
 // G · OUTBOX
 // ================================================================================================
