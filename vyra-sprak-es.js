@@ -5,6 +5,12 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "När en ny sändning börjar": "Cuando empieza un nuevo LIVE",
+    "Börja om från startvärdet": "Volver al valor inicial",
+    "Fortsätt räkna": "Seguir contando",
+    "NÄR EN NY SÄNDNING BÖRJAR": "CUANDO EMPIEZA UN NUEVO LIVE",
+    "BÖRJA OM FRÅN STARTVÄRDET": "VOLVER AL VALOR INICIAL",
+    "FORTSÄTT RÄKNA": "SEGUIR CONTANDO",
     "VYRA-appen behöver uppdateras.": "La app de VYRA necesita actualizarse.",
     "Stäng VYRA och uppdatera i Microsoft Store.": "Cierra VYRA y actualiza en Microsoft Store.",
     "Öppna Microsoft Store": "Abrir Microsoft Store",

@@ -151,7 +151,8 @@ const RANKING_MODELLER = [
 // (rörelsen är kontinuerlig och räknas av mätningen som brus). Allt det provas i mal-livevag, liksom
 // Heart Me:s firande (som här syns som en klass på widgeten, och i livevägen som en animation).
 const MAL_SERVER = { pfGoalCurrent: 'startvärdet sparas i målet på servern — provas i mal-livevag.browser.test.js',
-  pfGoalTarget: 'målet sparas i målet på servern — provas i mal-livevag.browser.test.js' };
+  pfGoalTarget: 'målet sparas i målet på servern — provas i mal-livevag.browser.test.js',
+  gmNyLive: 'valet verkar när nästa sändning börjar — provas i server/test/stream-sessions.test.js (F6)' };
 const SOCIAL = [['followers', 'crown-orbit', 'circle'], ['followers', 'crown-rail', 'landscape'], ['followers', 'crown-tower', 'portrait'],
   ['likes', 'heart-orbit', 'circle'], ['likes', 'heart-rail', 'landscape'], ['likes', 'heart-tower', 'portrait'],
   ['diamonds', 'diamond-orbit', 'circle'], ['diamonds', 'diamond-rail', 'landscape'], ['diamonds', 'diamond-tower', 'portrait']];

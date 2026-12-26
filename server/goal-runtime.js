@@ -343,12 +343,25 @@ const PATCH_FIELDS = ['baseline', 'target'];
 // Reset betyder "borja rakna om", inte "glom siffrorna": progress gar till noll och epoch flyttas,
 // medan baseline och target star kvar exakt som streamern satte dem. Den visade siffran ar
 // baseline + progress, sa en nollstallad baseline hade tagit bort startvardet.
+//
+// FORTSATT RAKNA (2026-12-26). Ett Social Goal med goalNyLive 'fortsatt' i layouten hoppas over: ett
+// foljarmal pa flera sandningar ska inte tappa det som redan kommit in. Valet bor i widgeten och lases har,
+// i samma transaktion. Saknas det borjar malet om som forut.
 async function resetWorkspaceGoals(client, workspaceId) {
   const q = await client.query(
     `UPDATE goal_runtime
         SET progress = 0, epoch = epoch + 1, revision = revision + 1,
             reset_at = now(), updated_at = now()
       WHERE overlay_id IN (SELECT id FROM overlays WHERE workspace_id = $1)
+        AND NOT EXISTS (
+          SELECT 1
+            FROM overlays o
+            CROSS JOIN LATERAL jsonb_array_elements(
+              CASE WHEN jsonb_typeof(o.state->'widgets') = 'array' THEN o.state->'widgets' ELSE '[]'::jsonb END) AS w
+           WHERE o.id = goal_runtime.overlay_id
+             AND w->>'id' = goal_runtime.widget_id
+             AND w->>'type' = 'templateSocialGoal'
+             AND w->>'goalNyLive' = 'fortsatt')
       RETURNING overlay_id, widget_id`, [workspaceId]);
   return q.rowCount;
 }
@@ -368,7 +381,8 @@ module.exports = {
 // window where the widget is on screen and does not count, and those events are lost rather than
 // delayed — nothing retries a save that already returned 200.
 //
-// Sync only ever adds what is missing and removes what is gone. It never UPDATEs: once a row exists
+// Sync only ever adds what is missing and removes what is gone. The one UPDATE is the metric, when the
+// streamer changes what the goal counts. Everything else is left alone: once a row exists
 // the server owns baseline, progress, target and epoch, and a later save still carrying the old
 // goalCurrent must not undo a PATCH or a reset.
 async function syncGoalsFromState(client, overlayId, state) {
@@ -390,6 +404,15 @@ async function syncGoalsFromState(client, overlayId, state) {
        RETURNING widget_id`,
       [overlayId, goal.widgetId, goal.metric, goal.baseline, goal.target]);
     created += q.rowCount;
+    // VAD SOM RAKNAS KAN BYTAS (2026-12-26). Metriken ags av widgeten i layouten. Utan den har raden fortsatte
+    // ett mal som bytts fran foljare till likes att rakna foljare for alltid. Ett byte ar ett nytt mal: raknaren
+    // borjar om, startvarde och mal star kvar. Egen UPDATE, sa att en rad som inte andrats aldrig lases.
+    if (!q.rowCount) await client.query(
+      `UPDATE goal_runtime
+          SET metric = $3, progress = 0, epoch = epoch + 1, revision = revision + 1,
+              reset_at = now(), updated_at = now()
+        WHERE overlay_id = $1 AND widget_id = $2 AND metric <> $3`,
+      [overlayId, goal.widgetId, goal.metric]);
   }
   return { created, removed: removed.rowCount, total: goals.length };
 }

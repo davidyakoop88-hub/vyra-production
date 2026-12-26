@@ -36,7 +36,8 @@ const VOLATILE = ['id', 'placement', 'createdFrom'];
 // MVP, Top Gifter Podium, Fan/Gifter Level Up, Guardian) carries `lada: 1` — its x/y is the box around
 // what is visible, and a saved widget without the flag is moved once. Not part of the pre-factory
 // literals; proven by type in the test below.
-const DELIBERATELY_CHANGED = ['goalCurrent', 'heartCurrent', 'mvpShowName', 'lada'];
+// goalNyLive joined on 2026-12-26: a NEW follower goal keeps counting into the next broadcast. Proven below.
+const DELIBERATELY_CHANGED = ['goalCurrent', 'heartCurrent', 'mvpShowName', 'lada', 'goalNyLive'];
 const stripVolatile = w => {
   const copy = Object.assign({}, w);
   VOLATILE.concat(DELIBERATELY_CHANGED).forEach(k => delete copy[k]);
@@ -365,3 +366,10 @@ test('Top Coins halo/signal-orbit far topCoinsDesign, skin och designens accent 
   assert.equal(F.create('catalog:ranking:templateTopCoins:gold').accent, '#ffbd32', 'gamla teman behaller familjens accent');
 });
 
+test('nya följarmål räknar vidare vid en ny sändning, hjärt- och diamantmål börjar om', () => {
+  const val = k => VyraWidgets.create(k).goalNyLive;
+  for (const k of ['catalog:socialgoal:followers:crown-rail:landscape', 'catalog:socialgoal:follows:1:landscape', 'catalog:spellayout:fortnite:mal'])
+    assert.equal(val(k), 'fortsatt', k);
+  for (const k of ['catalog:socialgoal:likes:heart-rail:landscape', 'catalog:socialgoal:diamonds:diamond-orbit:circle'])
+    assert.equal(val(k), undefined, k);
+});

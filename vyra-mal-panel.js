@@ -83,6 +83,7 @@
         { sektion: 2, typ: 'text', falt: 'prRubrikIBilden', legacyId: '#gmTitleBild', om: () => format === 'circle' },
         { sektion: 2, typ: 'tal', falt: 'goalTarget', etikett: 'Mål', legacyId: '#pfGoalTarget' },
         { sektion: 2, typ: 'tal', falt: 'goalCurrent', etikett: 'Startvärde', legacyId: '#pfGoalCurrent' },
+        { sektion: 2, typ: 'val', falt: 'goalNyLive', etikett: 'När en ny sändning börjar', legacyId: '#gmNyLive' },
         { sektion: 2, typ: 'kryss', falt: 'goalShowPercent', etikett: 'Visa procent', legacyId: '#gmShowPct' },
         { sektion: 2, typ: 'kryss', falt: 'goalShowCount', etikett: 'Visa antal', legacyId: '#gmShowCount' },
         { sektion: 2, typ: 'kryss', falt: 'goalShowRemaining', etikett: 'Visa återstående', legacyId: '#gmShowRemaining' },
