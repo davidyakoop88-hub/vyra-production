@@ -323,6 +323,10 @@ test('telefon: stegraden säger aldrig något annat än telefonen', { skip, time
       rad: getComputedStyle(document.querySelector('[data-steg-rad]')).visibility !== 'hidden' && +getComputedStyle(document.querySelector('[data-steg-rad]')).opacity > 0.1,
       prickar: getComputedStyle(document.querySelector('[data-steg-prickar]')).visibility !== 'hidden',
       widget: document.querySelector('[data-telefon-widget]').textContent }));
+    // Raden tonas bort på .3s när sidan öppnas. Sidan är dold medan sessionen kollas (vyra-kollar-session); gick
+    // den kollen fort mätte provet mitt i toningen (CI 2026-12-26). Vänta ut den: raden ska bli dold och förbli det.
+    await page.waitForFunction(() => ['[data-steg-rad]', '[data-steg-prickar]'].every(v => getComputedStyle(document.querySelector(v)).visibility === 'hidden'), null, { timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(400);
     assert.deepEqual(await syns().then(s => [s.rad, s.prickar]), [false, false], 'stegraden syns under heron');
     // Kvällen: telefonen rullas upp, raden kommer fram och 20:02 sveps in — telefonen visar Top Like.
     await page.evaluate(() => { const r = document.querySelector('.hero-mobil').getBoundingClientRect(); scrollBy({ top: r.top - 12, behavior: 'instant' }); });
