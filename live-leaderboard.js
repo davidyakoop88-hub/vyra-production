@@ -472,8 +472,8 @@
     state.widgets.filter(w => w.type === 'templateTopGift').forEach(w => {
       aterstalldaTopGift.add(w);   // objektet bar redan livevardet; tickern behover inte skriva det igen
       w.dataName = tg.name;
-      // Temat: utan egen bild visas bokstaven, aldrig förra personens ansikte.
-      w.profileImage = tg.profileImage || (w.vyraTema ? 'assets/images/test-profile.svg' : w.profileImage);
+      // Utan egen bild visas den neutrala bilden (temat: bokstaven), aldrig förra personens ansikte.
+      w.profileImage = tg.profileImage || 'assets/images/test-profile.svg';
       if (image) w.giftImage = image;
       w.dataValue = value;
       const el = document.querySelector(`.vyra-topgift[data-id="${w.id}"]`);
@@ -493,7 +493,7 @@
       if (!w || w.type !== 'templateTopGift' || aterstalldaTopGift.has(w)) return;
       aterstalldaTopGift.add(w);
       w.dataName = senasteTopGift.name;
-      if (senasteTopGift.profileImage || w.vyraTema) w.profileImage = senasteTopGift.profileImage || 'assets/images/test-profile.svg';
+      w.profileImage = senasteTopGift.profileImage || 'assets/images/test-profile.svg';
       if (senasteTopGift.giftImage) w.giftImage = senasteTopGift.giftImage;
       if (senasteTopGift.giftName) w.giftName = senasteTopGift.giftName;
       w.dataValue = senasteTopGift.value;

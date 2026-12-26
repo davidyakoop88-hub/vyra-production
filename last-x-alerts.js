@@ -465,7 +465,8 @@
     const cfg = TYPES[typeKey];
     w.followName = event.username || event.nickname || event.user || w.followName || cfg.defaultName;
     w.followMessage = event.__test ? (w.followMessage || cfg.defaultMsg) : (cfg.message(event) || cfg.defaultMsg);
-    if (event.profileImage || event.avatar) w.profileImage = event.profileImage || event.avatar;
+    // Utan egen bild visas den neutrala bilden, aldrig förra personens ansikte.
+    if (event.profileImage || event.avatar || !event.__test) w.profileImage = event.profileImage || event.avatar || TESTAVATAR;
     save();
     const name = box.querySelector('.last-x-name'), message = box.querySelector('.last-x-message'), image = box.querySelector('.last-x-avatar img');
     if (name) name.textContent = w.followName;
