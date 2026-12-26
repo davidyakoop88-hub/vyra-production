@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="overlay-access.css?v=20261021-1">
   <!-- Demoläget först av alla skript: med ?overlay=1&demo=1 stängs lagring och nätverk innan något
        annat körs (startsidans telefon). Utan demo=1 gör filen ingenting. -->
-  <script src="vyra-demo-lage.js?v=20261206-1"></script>
+  <script src="vyra-demo-lage.js?v=20261226-1"></script>
   <script>if(new URLSearchParams(location.search).has('overlay'))document.documentElement.classList.add('overlay-output')</script>
 </head>
 <body>
@@ -127,7 +127,7 @@
     <button class="primary" id="brandKitSave">Spara färgschema</button>
   </dialog>
   <div class="toast"></div>
-  <script src="vyra-sprak-en.js?v=20261211-1"></script><script src="vyra-sprak-studio-en.js?v=20261225-2"></script><script src="vyra-sprak-panel-en.js?v=20261224-3"></script><script src="vyra-sprak.js?v=20261211-2"></script>
+  <script src="vyra-sprak-en.js?v=20261211-1"></script><script src="vyra-sprak-studio-en.js?v=20261226-1"></script><script src="vyra-sprak-panel-en.js?v=20261224-3"></script><script src="vyra-sprak.js?v=20261226-1"></script>
   <!-- Ägaren av aktiv sessionsstate. Måste ligga först: studio.js läser sitt state ur den, och
        extras.js cachar sitt vid load — båda före auth hinner svara. -->
   <script src="session-state.js?v=20261117-1"></script>
@@ -181,7 +181,7 @@
   <script src="toplike-design.js?v=20261204-13"></script>
   <!-- Malruntimen: efter sessionsagaren den fragar om lage, fore media.js som renderar malen. -->
   <script src="goal-client.js?v=20261223-1"></script>
-  <script src="media.js?v=20261224-7"></script>
+  <script src="media.js?v=20261226-1"></script>
   <link rel="stylesheet" href="topcoins-v2.css?v=20261021-7">
   <script src="topcoins-v2.js?v=20261204-13"></script>
   <!-- Top Points fyra designer. EFTER media.js: modulen lindar wh/props/bind som media.js definierar,
@@ -196,7 +196,7 @@
   <link rel="stylesheet" href="widget-las.css?v=4-lagerlista">
   <link rel="stylesheet" href="widget-ordning.css?v=4">
   <!-- Koreografin "Vapenskolden": EFTER media.js, som definierar triggern den lindar. -->
-  <script src="guardian-emblem-fas.js?v=20261018-1"></script>
+  <script src="guardian-emblem-fas.js?v=20261226-1"></script>
   <!-- Handtag pa alla sidor: injiceras efter render, darfor EFTER media.js. -->
   <script src="widget-handles.js?v=20261019-1"></script>
   <script src="layout-safe.js?v=20261010-1"></script>
@@ -225,7 +225,7 @@
   <link rel="stylesheet" href="vyra-upplagg.css?v=3">
   <script src="vyra-upplagg.js?v=4"></script>
   <link rel="stylesheet" href="chatbot-tiktok.css?v=1">
-  <script src="chatbot-tiktok.js?v=2"></script>
+  <script src="chatbot-tiktok.js?v=20261226-1"></script>
   <script src="vyra-proportioner.js?v=20261204-11"></script>
   <script src="vyra-rotation.js?v=20261019-1"></script>
   <!-- Vagen till skrivbordsappen. Delegerad lyssnare pa document, sa aven vyer som ritas om

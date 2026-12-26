@@ -33,7 +33,12 @@
   try { if (new URLSearchParams(location.search).has('overlay')) return; } catch (_) {}
 
   const NYCKEL = 'vyra-sprak';
-  const SPRAK = ['sv', 'en'];
+  // FLER SPRÅK (2026-12-26). Svenska är källan och engelskan ligger alltid i sidan. Ett tredje språk har en
+  // egen ordlista (vyra-sprak-<kod>.js) som hämtas först när språket väljs. Saknas en text där visas engelskan,
+  // aldrig svenskan. SYNLIGA är de språk väljaren ritar: ett språk läggs till där när texterna är granskade.
+  const SPRAK = ['sv', 'en', 'es'];
+  const SYNLIGA = ['sv', 'en', 'es'];
+  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261226-1', namn: 'VyraSprakEs' } };
   const ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
 
   // EN SIDA PÅ ETT BESTÄMT SPRÅK (2026-12-21). en.html är startsidan redan översatt, med egen adress så
@@ -54,6 +59,7 @@
   let aktuellt = lasVal();
   const ordlista = () => (window.VyraSprakEn && window.VyraSprakEn.text) || {};
   const monster = () => (window.VyraSprakEn && window.VyraSprakEn.monster) || [];
+  const egen = () => (EGNA[aktuellt] && window[EGNA[aktuellt].namn]) || null;
 
   // Översätt en svensk sträng. Blanktecken runt texten behålls; okänd text lämnas som den är.
   //
@@ -64,7 +70,7 @@
   const MINNE_MAX = 5000;
   let minne = new Map();
   function oversatt(sv) {
-    if (aktuellt !== 'en' || typeof sv !== 'string') return sv;
+    if (aktuellt === 'sv' || typeof sv !== 'string') return sv;
     const sparat = minne.get(sv);
     if (sparat !== undefined) return sparat;
     const ut = oversattNy(sv);
@@ -76,6 +82,12 @@
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(sv);
     const kärna = m[2].replace(/\s+/g, ' ');
     if (!kärna) return sv;
+    const e = egen();
+    if (e) {
+      if (e.text[kärna] != null) return m[1] + e.text[kärna] + m[3];
+      // Ett mönster som inte kunde översätta sin del lämnar texten orörd: då får nästa mönster försöka.
+      for (const [re, ut] of e.monster) if (re.test(kärna)) { const nytt = kärna.replace(re, ut); if (nytt !== kärna) return m[1] + nytt + m[3]; }
+    }
     const exakt = ordlista()[kärna];
     if (exakt != null) return m[1] + exakt + m[3];
     for (const [re, ut] of monster()) {
@@ -109,7 +121,7 @@
     let o = original.get(nod);
     if (!o || (nu !== o.sv && nu !== o.en)) { o = { sv: nu, en: null }; original.set(nod, o); }
     o.en = oversatt(o.sv);
-    let mal = aktuellt === 'en' ? o.en : o.sv;
+    let mal = aktuellt !== 'sv' ? o.en : o.sv;
     // TEXT SOM HÄRLETTS UR EN ÖVERSATT TEXT. Studion skriver #title ur navetikettens textContent —
     // på engelska alltså "Settings", som då ÄR originalet för noden och inte kan återställas. Där
     // sidan märkt det med data-sprak-tillbaka slås den engelska texten upp baklänges i ordlistan.
@@ -118,11 +130,11 @@
       if (sv) mal = nu.replace(nu.trim(), sv);
     }
     if (nu !== mal) {
-      if (aktuellt === 'en' && (uppgivnaSig.size && uppgivnaSig.has(signatur(p, o.sv)) || slinga(p, o.sv))) return;
+      if (aktuellt !== 'sv' && (uppgivnaSig.size && uppgivnaSig.has(signatur(p, o.sv)) || slinga(p, o.sv))) return;
       // ETT VAL UTAN value-ATTRIBUT har sin text som värde: <option>Guld</option> ger select.value
       // "Guld". Översätts texten byts värdet också, och panelen sparar "Gold" i widgeten — som
       // svenska sedan inte känner igen. Det svenska värdet skrivs därför in som attribut först.
-      if (aktuellt === 'en' && p.tagName === 'OPTION' && !p.hasAttribute('value')) { skriver = true; p.setAttribute('value', p.value); skriver = false; }
+      if (aktuellt !== 'sv' && p.tagName === 'OPTION' && !p.hasAttribute('value')) { skriver = true; p.setAttribute('value', p.value); skriver = false; }
       skriver = true; nod.nodeValue = mal; skriver = false;
     }
   }
@@ -160,7 +172,7 @@
 
   let omvandCache = null, omvandKalla = null;
   function omvand() {
-    const lista = ordlista();
+    const e = egen(), lista = e ? e.text : ordlista();
     if (omvandCache && omvandKalla === lista) return omvandCache;
     omvandCache = {};
     omvandKalla = lista;
@@ -176,10 +188,10 @@
     let o = karta[namn];
     if (!o || (nu !== o.sv && nu !== o.en)) { o = { sv: nu, en: null }; karta[namn] = o; }
     o.en = oversatt(o.sv);
-    const mal = aktuellt === 'en' ? o.en : o.sv;
+    const mal = aktuellt !== 'sv' ? o.en : o.sv;
     if (nu !== mal) {
       const nyckel = '@' + namn + ':' + o.sv;
-      if (aktuellt === 'en' && (uppgivnaSig.size && uppgivnaSig.has(signatur(el, nyckel)) || slinga(el, nyckel))) return;
+      if (aktuellt !== 'sv' && (uppgivnaSig.size && uppgivnaSig.has(signatur(el, nyckel)) || slinga(el, nyckel))) return;
       skriver = true; el.setAttribute(namn, mal); skriver = false;
     }
   }
@@ -219,7 +231,7 @@
       let o = original.get(document);
       if (!o || (document.title !== o.sv && document.title !== o.en)) { o = { sv: document.title, en: null }; original.set(document, o); }
       o.en = oversatt(o.sv);
-      document.title = aktuellt === 'en' ? o.en : o.sv;
+      document.title = aktuellt !== 'sv' ? o.en : o.sv;
     }
     document.querySelectorAll('[data-sprakval] button[data-sprak]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sprak === aktuellt)));
   }
@@ -229,7 +241,7 @@
   // Våra egna skrivningar ger nya poster; de är redan rätt, så de kastas med takeRecords() i stället
   // för att gå ett varv till (ingen återkoppling, inget dubbelarbete).
   const obs = new MutationObserver(lista => {
-    if (skriver || aktuellt !== 'en') return;
+    if (skriver || aktuellt === 'sv') return;
     for (const m of lista) {
       if (m.type === 'characterData') rorText(m.target);
       else if (m.type === 'attributes') { if (ATTR.includes(m.attributeName)) rorAttr(m.target, m.attributeName); }
@@ -239,22 +251,44 @@
   });
   let observerar = false;
   function koppla() {
-    if (aktuellt === 'en' && !observerar) {
+    if (aktuellt !== 'sv' && !observerar) {
       obs.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
       observerar = true;
-    } else if (aktuellt !== 'en' && observerar) {
+    } else if (aktuellt === 'sv' && observerar) {
       obs.disconnect();
       observerar = false;
     }
   }
 
+  // Hämtar det valda språkets ordlista en gång och översätter om sidan när den kommit. Fram till dess
+  // (och om hämtningen misslyckas) står engelskan där.
+  const hamtade = {};
+  function hamtaEgen() {
+    const kod = aktuellt, e = EGNA[kod];
+    if (!e || window[e.namn] || hamtade[kod]) return;
+    const js = document.createElement('script');
+    hamtade[kod] = js;
+    js.src = e.fil;
+    js.onload = () => {
+      if (aktuellt !== kod) return;
+      minne = new Map();
+      tillampa();
+      if (observerar) obs.takeRecords();
+      try { window.dispatchEvent(new CustomEvent('vyra-sprak', { detail: { sprak: kod } })); } catch (_) {}
+    };
+    js.onerror = () => { delete hamtade[kod]; js.remove(); };
+    document.head.append(js);
+  }
+
   function valj(sprak) {
     if (!SPRAK.includes(sprak) || sprak === aktuellt) return;
     aktuellt = sprak;
+    minne = new Map();
     try { localStorage.setItem(NYCKEL, sprak); } catch (_) {}
     tillampa();
     if (observerar) obs.takeRecords();
     koppla();
+    hamtaEgen();
     try { window.dispatchEvent(new CustomEvent('vyra-sprak', { detail: { sprak } })); } catch (_) {}
   }
 
@@ -263,7 +297,10 @@
   // värden: lokalt och i skrivbordsappen stannar man på samma server. Svarar true om sidan byts.
   function gaTillSprak(sprak) {
     if (!SPRAK.includes(sprak) || sprak === aktuellt) return false;
-    const lank = document.querySelector('link[rel="alternate"][hreflang="' + sprak + '"]');
+    // En sida på ett bestämt språk (en.html) kan inte visa ett tredje: då går väljaren till huvudsidan,
+    // som läser det sparade valet.
+    const lank = document.querySelector('link[rel="alternate"][hreflang="' + sprak + '"]')
+      || (SIDANS_SPRAK ? document.querySelector('link[rel="alternate"][hreflang="x-default"]') : null);
     if (!lank) return false;
     let mal;
     try { mal = new URL(lank.getAttribute('href'), location.href).pathname; } catch (_) { return false; }
@@ -273,13 +310,13 @@
     return true;
   }
 
-  // SV | EN-väljaren ritas där sidan har en plats för den ([data-sprakval]).
+  // Språkväljaren (SYNLIGA) ritas där sidan har en plats för den ([data-sprakval]).
   function ritaVal() {
     document.querySelectorAll('[data-sprakval]').forEach(plats => {
       if (plats.querySelector('button[data-sprak]')) return;
       plats.setAttribute('role', 'group');
       plats.setAttribute('aria-label', 'Språk');
-      plats.innerHTML = '<button type="button" data-sprak="sv" lang="sv">SV</button><button type="button" data-sprak="en" lang="en">EN</button>';
+      plats.innerHTML = SYNLIGA.map(k => '<button type="button" data-sprak="' + k + '" lang="' + k + '">' + k.toUpperCase() + '</button>').join('');
       plats.addEventListener('click', e => { const b = e.target.closest('button[data-sprak]'); if (b && !gaTillSprak(b.dataset.sprak)) valj(b.dataset.sprak); });
     });
     if (!document.getElementById('vyra-sprak-stil')) {
@@ -299,6 +336,7 @@
     ritaVal();
     tillampa();
     koppla();
+    hamtaEgen();
   }
 
   window.VyraLang = { current: () => aktuellt, set: valj, t: oversatt, tillampa };

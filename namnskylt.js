@@ -38,8 +38,8 @@
   const klamp = (v, min, max, f) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
   // Skyltens egna ord på sändningens språk. De står här och inte i den gemensamma ordlistan: där hade en
   // chattrad som bara är "är här" också översatts.
-  const EN = { 'Prenumerant': 'Subscriber', 'är här': 'is here' };
-  const t = s => { try { return window.VyraSandningSprak?.current?.() === 'en' && EN[s] || s; } catch (_) { return s; } };
+  const ORD = { en: { 'Prenumerant': 'Subscriber', 'är här': 'is here' }, es: { 'Prenumerant': 'Suscriptor', 'är här': 'está aquí' } };
+  const t = s => { try { return ORD[window.VyraSandningSprak?.current?.()]?.[s] || s; } catch (_) { return s; } };
   const widgetar = () => { try { return state && Array.isArray(state.widgets) ? state.widgets.filter(w => w && w.type === TYP) : []; } catch (_) { return []; } };
 
   // ---------- vem som kommer in ----------

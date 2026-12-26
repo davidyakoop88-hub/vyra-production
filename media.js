@@ -1509,7 +1509,7 @@ const campaignPickerBind=bind;bind=function(){campaignPickerBind();if(view!=='ed
    media.js alls, sa den ivriga laddningen nar bara studio.html. */
 
 const bottomDeleteBind=bind;bind=function(){bottomDeleteBind();if(view!=='editor')return;let panel=document.querySelector('.properties'),button=panel?.querySelector('#del');if(button){button.classList.add('delete-at-bottom');panel.append(button)}};
-Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261223-2'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261222-1','action-logg.js?v=20261223-2','action-snabbstart.js?v=20261203-1','action-backup.js?v=20261223-2','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261223-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261224-1','action-runtime.js?v=20261223-1'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
+Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261223-2'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261222-1','action-logg.js?v=20261223-2','action-snabbstart.js?v=20261226-1','action-backup.js?v=20261223-2','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261223-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261224-1','action-runtime.js?v=20261223-1'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261222-1';document.body.append(js)});
 /* profile-frames-premium.js raderades 2026-08-18: sjalvdeklarerat dott mellansteg vars bindare saknade typvakt och kunde kapa Gift/Alert-familjens picker vid bind() utan render. CSS-filen LEVER — dess .pro-frame-picker-regler stylar dagens ws-picker (button img 58px slar .ws-frame-swatch img 38px) och foljer inte med i raderingen. */
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='profile-frames-premium.css?v=9';document.head.append(css)});
@@ -1967,7 +1967,7 @@ Promise.resolve().then(()=>{
 // Namnskylt - en skylt när någon kommer in i sändningen (namnskylt.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-namnskylt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='namnskylt.css?v=20261224-1';css.dataset.namnskylt='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='namnskylt.js?v=20261224-2';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
+  const s=document.createElement('script');s.src='namnskylt.js?v=20261226-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
 });
 
 // Hjärtan & moln - transparenta hjärt- och molneffekter som spelas vid likes, gåvor eller följare (hjartmoln.js).
@@ -2031,7 +2031,7 @@ Promise.resolve().then(()=>{
 // (fiska.js). Modellen (regler, odds och kvällens läge) laddas först.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-fiska]')){let css=document.createElement('link');css.rel='stylesheet';css.href='fiska.css?v=20261208-2';css.dataset.fiska='1';document.head.append(css)}
-  for(const f of ['fiska-modell.js?v=20261208-2','fiska.js?v=20261211-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  for(const f of ['fiska-modell.js?v=20261208-2','fiska.js?v=20261226-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 // Quiz - chatten svarar A, B eller C, en moderator startar med !quiz (quiz.js).
 Promise.resolve().then(()=>{
@@ -2099,7 +2099,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra
 // LAGERLISTAN I LAYOUT (2026-12-02). lagerlista.js ersatter mountLiveLayers() ovan med listan ur
 // Davids godkanda mockup; funktionen ovan ar reserven tills filen kommit. "Visa alla" ar borta ur
 // bada: den gjorde varje dold widget synlig i sandningen med ett klick. Aldrig i overlay-laget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-3';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261202-3';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-3';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261226-1';document.body.append(js)});
 // Ett sidbyte i sidomenyn borjar overst pa den nya sidan med fokus pa rubriken (granskning
 // 2026-10-17 F09). Beror inte pa ordningen: vyra-sidbyte.js lyssnar pa klick i dokumentet.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra-sidbyte.js?v=20261020-1';document.body.append(js)});
@@ -2110,7 +2110,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='ae-d
 // layoutlaget (granskning 2026-10-18 F05). Beror inte pa ordningen: vyra-mobil.js tittar pa #view
 // med en MutationObserver och laser VyraZoom forst nar duken ska anpassas. Stilmallen laddas inte
 // alls i overlay-laget, och skriptet ritar ingenting dar.
-Promise.resolve().then(()=>{if(!new URLSearchParams(location.search).has('overlay')&&!document.querySelector('link[data-vy-mobil]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-mobil.css?v=20261203-1';css.dataset.vyMobil='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-mobil.js?v=20261211-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(!new URLSearchParams(location.search).has('overlay')&&!document.querySelector('link[data-vy-mobil]')){let css=document.createElement('link');css.rel='stylesheet';css.href='vyra-mobil.css?v=20261203-1';css.dataset.vyMobil='1';document.head.append(css)}let js=document.createElement('script');js.src='vyra-mobil.js?v=20261226-1';document.body.append(js)});
 // Automationer: tomt lage, "Ny automation" oppnar en dialog i stallet for att lagga in en hardkodad
 // rad, och varje rad gar att andra och ta bort (slutgranskning 2026-10-20 C-005). Ersatter vyns
 // renderare och kedjar bind(); laddas inte alls i overlay-laget.
@@ -2153,4 +2153,4 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sven
 // på duken och i OBS. Studion skriver valet i layouten (state.sandningsSprak), overlayn läser det.
 // Ordlistan laddas först: översättaren minns sina svar, och ett svar före ordlistan vore fel.
 // Laddas även i overlay-läget — det är där tittarna ser texten.
-Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-21';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261211-1';document.body.append(js)};document.body.append(ord)});
+Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-21';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261226-1';document.body.append(js)};document.body.append(ord)});

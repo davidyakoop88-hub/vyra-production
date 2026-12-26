@@ -79,7 +79,7 @@
   // Guardian-emblemet skriver sin banderoll och undertext på svenska eller engelska. I telefonen
   // följer det startsidans språk, inte webbläsarens.
   function sprak() {
-    try { var L = root.parent && root.parent.VyraLang; return L && typeof L.current === 'function' && L.current() === 'en' ? 'en' : 'sv'; } catch (e) { return 'sv'; }
+    try { var L = root.parent && root.parent.VyraLang; return L && typeof L.current === 'function' && L.current() !== 'sv' ? 'en' : 'sv'; } catch (e) { return 'sv'; }
   }
   function skapa(rad) {
     var w = Object.assign(root.VyraWidgets.create(rad[1]), rad[2]);

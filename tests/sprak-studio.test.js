@@ -130,7 +130,7 @@ test('SV/EN-väljaren i sidhuvudet byter språk, delar valet med de publika sido
   await vanta(w);
   const d = w.document;
   const knappar = [...d.querySelectorAll('.studio-sprakval button[data-sprak]')];
-  assert.deepEqual(knappar.map(b => b.textContent), ['SV', 'EN']);
+  assert.deepEqual(knappar.map(b => b.textContent), ['SV', 'EN', 'ES']);
   assert.equal(knappar[0].getAttribute('aria-pressed'), 'true');
   knappar[1].click();
   assert.equal(w.localStorage.getItem('vyra-sprak'), 'en', 'samma nyckel som index.html');

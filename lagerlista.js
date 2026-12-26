@@ -108,7 +108,11 @@
   const hitta = id => widgetar().find(w => w && String(w.id) === String(id)) || null;
   const valdId = () => (typeof selected !== 'undefined' ? selected : null);
   const iEditorn = () => typeof view !== 'undefined' && view === 'editor';
-  const namnAv = w => (typeof liveLayerName === 'function' ? liveLayerName(w) : (w && (w.title || w.type)) || 'Widget');
+  // Modellens eget namn ("Flest hjärtan") följer språket; ett namn användaren själv satt rörs aldrig (2026-12-26).
+  const namnAv = w => {
+    const namn = typeof liveLayerName === 'function' ? liveLayerName(w) : (w && (w.title || w.type)) || 'Widget';
+    return w && namn !== w.title && window.VyraLang?.t ? window.VyraLang.t(namn) : namn;
+  };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const cssId = id => String(id).replace(/["\\]/g, '\\$&');
   const ordning = () => window.VyraWidgetOrdning || null;
@@ -237,7 +241,7 @@
     try { if (window.VyraLang && typeof VyraLang.current === 'function') return VyraLang.current(); } catch (_) {}
     return document.documentElement.lang;
   };
-  const rubrikOrd = () => (sprak() === 'en' ? 'Layers' : 'Lager');
+  const rubrikOrd = () => ({ sv: 'Lager', es: 'Capas' }[sprak()] || 'Layers');
   const nyRubrik = () => {
     const h = document.querySelector('.lagerlista-huvud h2');
     if (h && h.textContent !== rubrikOrd()) h.textContent = rubrikOrd();

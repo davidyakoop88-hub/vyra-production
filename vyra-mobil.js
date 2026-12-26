@@ -35,7 +35,7 @@
   // Dessutom skriver uppdatera() texten "bara vid andring" — en oversattning utifran hade gett en
   // aterkopplingsslinga (se vyra-sprak.js, SLINGA_MAX).
   const YTOR = [['lager', 'Lager', 'Layers'], ['duk', 'Duk', 'Canvas'], ['egenskaper', 'Egenskaper', 'Properties']];
-  const engelska = () => !!(window.VyraLang && typeof window.VyraLang.current === 'function' && window.VyraLang.current() === 'en');
+  const engelska = () => !!(window.VyraLang && typeof window.VyraLang.current === 'function' && window.VyraLang.current() !== 'sv');
   const ytnamn = ([, sv, en]) => (engelska() ? en : sv);
   const rot = document.documentElement;
   const mq = window.matchMedia ? window.matchMedia(GRANS) : { matches: false, addEventListener() {} };
