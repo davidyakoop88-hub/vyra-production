@@ -135,7 +135,7 @@
     const lang = root.VyraSandningSprak || root.VyraLang;
     const fran = lang && typeof lang.current === 'function' ? lang.current() : '';
     const kod = String(fran || (root.navigator && root.navigator.language) || '').toLowerCase();
-    return kod.indexOf('en') === 0 ? 'en' : 'sv';
+    return kod.indexOf('en') === 0 || fran === 'es' || fran === 'pt' ? 'en' : 'sv';
   }
 
   function text(lang) {

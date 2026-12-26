@@ -158,12 +158,14 @@ test('NSIS-vägen är orörd — Store-arbetet får inte ta med sig .exe-bygget'
   //
   // matchpuls.js tillkom 2026-12-23: matchens poang, samma skal.
   //
+  // store-uppdatering.js tillkom 2026-12-25: Store-appen uppdaterar sig sjalv vid start. main.js kraver den.
+  //
   // Listan ar hardkodad MED FLIT har: vakten finns for att fanga att Store-arbetet av misstag rors
   // vid NSIS-vagen, och da ar en handskriven forvantan hela poangen. Priset ar att den maste
   // uppdateras nar paketlistan avsiktligt andras — som nu.
   assert.deepEqual(pkg.build.files,
     ['main.js', 'local-server.js', 'webbcache.js', 'tiktok-service.js', 'tiktok-fields.js', 'matchpuls.js', 'obs-service.js', 'chattbot.js', 'tiktok-chatt.js', 'streamdeck-sync.js',
-     'updater.js', 'update-config.json', 'splash.html', 'icon.ico'],
+     'updater.js', 'store-uppdatering.js', 'update-config.json', 'splash.html', 'icon.ico'],
     'paketlistan för appen ska vara oförändrad');
 });
 

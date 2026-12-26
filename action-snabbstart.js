@@ -72,7 +72,7 @@
     }
   ];
 
-  const sprak=()=>{try{return window.VyraLang?.current?.()==='en'?'en':'sv'}catch{return'sv'}};
+  const sprak=()=>{try{return (window.VyraLang?.current?.()||'sv')==='sv'?'sv':'en'}catch{return'sv'}};
   const las=()=>window.VyraActionEvent?.read?.()||{actions:[],events:[]};
   const harPaket=(state,id)=>state.actions.some(a=>a.startpaket===id);
   const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

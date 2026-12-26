@@ -11,6 +11,7 @@ const { createObsService } = require('./obs-service');
 const { skapaChattbot } = require('./chattbot');
 const { skapaTiktokChatt } = require('./tiktok-chatt');
 const Updater = require('./updater');
+const { uppdateraVidStart, skapaStartare } = require('./store-uppdatering');
 const { synkaPlugin, elgatoKatalogWindows } = require('./streamdeck-sync');
 
 const BRYT = String.fromCharCode(10);
@@ -19,6 +20,8 @@ const CLOUD_ORIGIN = 'https://vyralive.app';
 let splash, main, httpServer;
 let updateCheckRunning=false;
 let desktopAuthTimer;
+// Ett lofte medan butiken fragas eller uppdateringen pagar vid start, annars null. Studiofonstret vantar pa det.
+let uppdateringKlar=null;
 // Ett terminalt hinder forklaras en gang per korning, inte en gang per pollning.
 let entryReasonShown=false;
 // Molnets sessionskaka, bryggad hit nar inloggningen ar klar. Den ar satt for vyralive.app och
@@ -111,6 +114,9 @@ async function createMainWindow() {
   let fonsterVisat=false, redoTimer=null, inloggningIRad=0, gateSedan=0, ritadSedan=0;
   const visaFonster=varfor=>{
     if(fonsterVisat||!main||main.isDestroyed())return;
+    // En uppdatering pagar: startrutan ligger kvar. Lyckas den avslutar Windows appen, annars visas
+    // fonstret har sa fort uppdateringen gett upp.
+    if(uppdateringKlar){uppdateringKlar.then(()=>visaFonster(varfor));return}
     fonsterVisat=true; clearInterval(redoTimer); clearTimeout(nodfallTimer);
     log('main show:',varfor);
     main.show();
@@ -333,6 +339,35 @@ async function createMainWindow() {
 // hade da synts forst i certifieringen.
 const arStoreversion = () => process.windowsStore === true;
 
+// Microsoft Store hamtar och installerar; VYRA ber bara om det vid start. Se store-uppdatering.js.
+function startaStoreUppdatering(){
+  if(!arStoreversion())return;
+  const fil=path.join(app.getPath('userData'),'uppdatering.json');
+  const las=()=>{try{return JSON.parse(fs.readFileSync(fil,'utf8'))}catch{return null}};
+  const spara=d=>{try{fs.writeFileSync(fil,JSON.stringify(d))}catch(error){log('uppdatering.json:',error.message)}};
+  const TEXT={hamtar:p=>`UPPDATERAR VYRA … ${p} %`,installerar:()=>'INSTALLERAR · VYRA STARTAR OM SJÄLV …',startar:()=>'STARTAR OVERLAY-STUDION …'};
+  const visa=(lage,procent)=>{
+    if(!splash||splash.isDestroyed())return;
+    splash.webContents.executeJavaScript(`document.querySelector('.status').textContent=${JSON.stringify(TEXT[lage](procent))}`).catch(()=>{});
+  };
+  uppdateringKlar=uppdateraVidStart({
+    starta:skapaStartare({spawn:require('child_process').spawn,exe:path.join(process.resourcesPath,'uppdaterare.exe'),logg:logPath}),
+    las,spara,visa,log,version:app.getVersion()
+  }).then(varfor=>{
+    // Bytt: uppdaterare.exe oppnar den nya versionen. Den gamla far inte ligga kvar bredvid.
+    if(varfor==='klart'){log('store-uppdatering: bytt, avslutar');app.exit(0);return}
+    log('store-uppdatering: oppnar VYRA,',varfor);
+  },error=>log('store-uppdatering foll:',error?.message))
+    .finally(()=>{uppdateringKlar=null});
+  // MINNS ATT EN SANDNING PAGAR. Startas appen om mitt i en live ska den upp direkt, inte uppdateras.
+  setInterval(async()=>{
+    try{
+      const status=await(await fetch(`http://127.0.0.1:${PORT}/api/status`)).json();
+      if(status.connection&&status.connection.connected)spara({...las(),live:Date.now()});
+    }catch{/* servern ar inte uppe */}
+  },30000).unref();
+}
+
 async function checkForUpdates(){
   if(arStoreversion())return;
   if(!app.isPackaged||updateCheckRunning)return;updateCheckRunning=true;
@@ -370,6 +405,7 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionRequestHandler((_webContents,_permission,callback)=>callback(false));
   session.defaultSession.setPermissionCheckHandler(()=>false);
   createSplash();
+  startaStoreUppdatering();
   try {
     httpServer = await startLocalServer(appRoot(), PORT, {
       createLiveConnector: callbacks => createTikTokService({ ...callbacks, log }),

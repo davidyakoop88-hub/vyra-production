@@ -2140,5 +2140,38 @@
   });
 
   Object.assign(bas.text, text);
+  // Scenbakgrundens ruta och tre etiketter stod kvar på svenska på engelska (funnet 2026-12-26).
+  // Skrivs direkt i bas.text: raden ovanför har redan kopierat text dit.
+  Object.assign(bas.text, {
+    "SCENBAKGRUND · HELA SÄNDNINGSYTAN": "SCENE BACKGROUND · THE WHOLE STREAM AREA",
+    "Ingen (transparent för OBS)": "None (transparent for OBS)",
+    "Bild (URL)": "Image (URL)",
+    "Video (URL eller paket)": "Video (URL or pack)",
+    "Visa bara i studion (transparent i OBS)": "Show only in the studio (transparent in OBS)",
+    "Videon spelas alltid utan ljud. Lokalt uppladdade filer når inte OBS — använd https-länkar eller paketens assets.": "The video always plays without sound. Files uploaded locally do not reach OBS — use https links or the packs' assets.",
+    "Använd": "Apply",
+    "Ta bort widgeten": "Remove the widget",
+    "Firande": "Celebration",
+    "NYA WIDGETAR": "NEW WIDGETS",
+    "Ditt ljudbibliotek": "Your sound library",
+    "Kommentar": "Comment",
+    "statistik": "statistics",
+    "Ingen action matchar sökningen.": "No action matches your search.",
+    "Inget event matchar sökningen.": "No event matches your search.",
+    "GÅVOKAMPANJ · EN GÅVA I FOKUS": "GIFT CAMPAIGN · ONE GIFT IN FOCUS",
+    "TOPPGÅVA · DESIGNVAL": "TOP GIFT · DESIGNS",
+    "Ny följare · Rodnad": "New follower · Blush",
+    "＋ Lägg till eget ljud": "＋ Add your own sound",
+    "Tillgängligt i biblioteket": "Available in the library",
+    "Standardröst (☁ molnröst, annars datorns röst)": "Default voice (☁ cloud voice, otherwise the computer's voice)",
+    "@Användarnamn": "@Username",
+  });
+  monster.push([/^(?=.*svår att läsa)(?:Texten är svår att läsa mot bakgrunden \(kontrast ([\d,]+):1, minst 4,5:1 behövs\)\. ?)?(?:Den sekundära texten är svår att läsa \(kontrast ([\d,]+):1, minst 3:1 behövs\)\. ?)?Välj ljusare text eller mörkare bakgrund\.$/, (m, a, b) => (a ? 'The text is hard to read against the background (contrast ' + a.replace(',', '.') + ':1, at least 4.5:1 is needed). ' : '') + (b ? 'The secondary text is hard to read (contrast ' + b.replace(',', '.') + ':1, at least 3:1 is needed). ' : '') + 'Choose a lighter text or a darker background.']);
+  monster.unshift(
+    [/^(Spela )?Jingel (.+)$/, (m, spela, n) => (spela ? 'Play ' : '') + 'Jingle ' + n],
+    // Ljudbibliotekets namn: "Gränssnitt Klick 3", även i knappen "Spela …".
+    [/^(Spela )?(Gränssnitt|Panel) (Bekräftelse|Bong|Fel|Fråga|Glas|Glitch|Klick|Maximera|Minimera|Pluck|Scroll|Skrapa|Släpp|Stäng|Tick|Tillbaka|Välj|Växel|Växla|Öppna|Hovring|Musklick|Mussläpp) (\d+)$/, (m, spela, g, o, n) => (spela ? 'Play ' : '') + (g === 'Panel' ? 'Panel' : 'Interface') + ' ' + ({"Bekräftelse": "Confirm", "Bong": "Bong", "Fel": "Error", "Fråga": "Question", "Glas": "Glass", "Glitch": "Glitch", "Klick": "Click", "Maximera": "Maximize", "Minimera": "Minimize", "Pluck": "Pluck", "Scroll": "Scroll", "Skrapa": "Scratch", "Släpp": "Drop", "Stäng": "Close", "Tick": "Tick", "Tillbaka": "Back", "Välj": "Select", "Växel": "Switch", "Växla": "Toggle", "Öppna": "Open", "Hovring": "Hover", "Musklick": "Mouse click", "Mussläpp": "Mouse release"})[o] + ' ' + n],
+    [/^(\d+) ljud · välj ett ljud när du skapar en alert$/, '$1 sounds · pick one when you create an alert'],
+  );
   bas.monster = monster.concat(bas.monster || []);
 })();
