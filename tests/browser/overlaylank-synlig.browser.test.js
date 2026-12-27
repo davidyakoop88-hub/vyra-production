@@ -66,8 +66,9 @@ test.after(async () => {
 // adressen hade varit grönt hela tiden — den ryms alltid.
 const RIKTIG_LANK = 'https://vyralive.app/overlay.html?access=8f3c1d7a94b25e60af11c8d3e7b409';
 
-async function editornMedLank(bredd) {
+async function editornMedLank(bredd, lank = RIKTIG_LANK) {
   const page = await browser.newPage({ viewport: { width: bredd, height: 900 } });
+  if (lank) await page.addInitScript(l => sessionStorage.setItem('vyra-overlay-access-url', l), lank);
   await page.goto(`${bas}/studio.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => document.documentElement.dataset.ccReady === '1',
     null, { timeout: 20000 });
@@ -77,10 +78,6 @@ async function editornMedLank(bredd) {
     if (el) el.click();
   });
   await page.waitForSelector('.overlay-link-bar', { timeout: 10000 });
-  await page.evaluate(l => {
-    const inp = document.querySelector('.overlay-link-bar input');
-    if (inp) inp.value = l;
-  }, RIKTIG_LANK);
   // TYPSNITTEN MASTE VARA LADDADE INNAN NAGOT MATS, annars mater provet ett OVERGANGSLAGE.
   //
   // Raden ar ett rutnat dar etiketten, adressfaltet och fyra knappar delar pa bredden, och alla
@@ -105,15 +102,29 @@ test('hela overlaylanken syns, i alla fonsterbredder', { skip, timeout: 120000 }
     const m = await page.evaluate(() => {
       const inp = document.querySelector('.overlay-link-bar input');
       if (!inp) return { saknas: true };
-      return { falt: Math.round(inp.clientWidth), innehall: inp.scrollWidth,
+      return { adress: inp.value, falt: Math.round(inp.clientWidth), innehall: inp.scrollWidth,
                klippt: inp.scrollWidth > inp.clientWidth + 1 };
     });
     await page.close();
     assert.ok(!m.saknas, `inget lankfalt vid ${bredd} px`);
+    assert.equal(m.adress, RIKTIG_LANK);
+    assert.ok(m.falt > 100, `lankfaltet syns inte vid ${bredd} px`);
     assert.equal(m.klippt, false,
       `lanken ar klippt vid ${bredd} px vy: faltet ar ${m.falt} px men adressen behover `
       + `${m.innehall}. Lanken ska klistras in i OBS — halva adressen ar vardelos.`);
   }
+});
+
+test('utan saker lank visas ingen adress, och den kommer fram nar lanken skapas', { skip, timeout: 60000 }, async () => {
+  const page = await editornMedLank(1440, null);
+  try {
+    const las = () => page.evaluate(() => ({ syns: document.querySelector('#overlayLinkValue').getClientRects().length > 0,
+      knapp: document.querySelector('#manageObsLinks').textContent, adress: document.querySelector('#overlayLinkValue').value }));
+    const fore = await las();
+    assert.deepEqual([fore.syns, fore.knapp], [false, 'Skapa säker länk']);
+    await page.evaluate(l => { sessionStorage.setItem('vyra-overlay-access-url', l); dispatchEvent(new CustomEvent('vyra-overlay-access-created')); }, RIKTIG_LANK);
+    assert.deepEqual(await las(), { syns: true, knapp: 'Säkra länkar', adress: RIKTIG_LANK });
+  } finally { await page.close(); }
 });
 
 test('knapparna hamnar inte utanfor skarmen nar raden blir hogre', { skip, timeout: 120000 },

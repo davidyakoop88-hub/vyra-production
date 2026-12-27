@@ -219,7 +219,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // Bumpad 2026-10-18: ingen strackning langre (widgetScaleY migreras), generisk zoom, ny proportionslogik.
   // 20261019-1: Top Coins Halo/Signal Orbit — transformskalan komponeras in i rotationen (cssSkala).
   assert.match(studio, /vyra-rotation\.js\?v=20261019-1/);
-  assert.match(studio, /vyra-proportioner\.js\?v=20261204-11/);
+  assert.match(studio, /vyra-proportioner\.js\?v=20261227-1/);
   // Bumpad 2026-09-20: resize-handtagen klamper bredden sa att hela widgeten ryms pa duken.
   // Bumpad 2026-10-18: alla handtag skalar fasta kompositioner likformigt, laset galler text/media.
   // -2 (verifieringen samma dag): forankring ur ladan, motzoomade handtag, panelens Bredd/Hojd skalar.
