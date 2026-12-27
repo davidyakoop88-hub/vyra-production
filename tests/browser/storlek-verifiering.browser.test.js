@@ -171,10 +171,13 @@ test('panelen: fasta kompositioner visar den ritade lådan, låset ändrar ingen
         window.__falt('#propScale', '130');
         await new Promise(r => setTimeout(r, 600));
         bind(); await new Promise(r => setTimeout(r, 150));
-        return { f, efterKlick, e: window.__mat(id), las, dis: [wf.disabled, hf.disabled] };
+        const syns = s => { const e = document.querySelector('.properties ' + s); return !!e && getComputedStyle(e.closest('label') || e).display !== 'none'; };
+        const synliga = ['#propScale', '#propWidth', '#propHeight', '[data-aspect-lock]', '#prFastBredd'].filter(syns);
+        return { f, efterKlick, e: window.__mat(id), las, dis: [wf.disabled, hf.disabled], synliga };
       }, k);
       if (Math.abs(r.f.pw - r.f.visB) > 1 || Math.abs(r.f.ph - r.f.visH) > 1)
         fel.push(`${k}: fälten ${r.f.pw}x${r.f.ph}, ritat ${r.f.visB.toFixed(0)}x${r.f.visH.toFixed(0)}`);
+      if (r.synliga.join() !== '#propScale') fel.push(`${k}: bara reglaget Storlek ska synas, syns: ${r.synliga}`);
       if (!r.dis[0] || !r.dis[1]) fel.push(`${k}: Bredd/Höjd är redigerbara — tre kontroller för samma skala`);
       if (!r.las || !r.las.disabled || r.las.pressed !== 'true') fel.push(`${k}: låset visas inte som alltid på`);
       if (r.efterKlick.ow !== r.f.ow || r.efterKlick.oh !== r.f.oh) fel.push(`${k}: låsklicket ändrade lådan ${r.f.ow}x${r.f.oh} -> ${r.efterKlick.ow}x${r.efterKlick.oh}`);
@@ -247,10 +250,11 @@ test('panelen: egen text och egen bild behåller riktiga mått och låset hålle
       delete state.widgets[0].aspectRatio; bind(); await new Promise(r => setTimeout(r, 100));
       window.__falt('#propWidth', '500');
       await new Promise(r => setTimeout(r, 400));
-      return { w: window.__mat(id).w, skala: !!document.querySelector('#propScale') };
+      return { w: window.__mat(id).w, skala: !!document.querySelector('#propScale'), bredd: getComputedStyle(document.querySelector('#propWidth').closest('label')).display !== 'none' };
     });
     assert.equal(text.w.width, 500);
     assert.equal(text.w.height, 125, `låset ignorerades utan aspectRatio: höjd ${text.w.height}`);
+    assert.equal(text.bredd, true, 'egen text har inget reglage och ska ha kvar Bredd');
     assert.equal(text.skala, false, 'egen text ska inte få ett skalreglage');
   } finally { await page.close() }
 });

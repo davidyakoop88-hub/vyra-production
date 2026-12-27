@@ -187,10 +187,24 @@
 
   // Faltens VARDEN for en fast komposition foljer den ritade ladan efter varje render — panel-
   // byggarna skriver value="${w.width}", som inte ar det som syns.
+  // David 2026-12-27: Bredd och Storlek visade samma sak. Dar reglaget Storlek finns visas bara det.
+  // Bredd, Hojd, laset och hjalpraden om fast bredd ligger kvar i DOM:en (panelbyggarna binder dem) men syns inte.
+  function doljDubbletter(fast) {
+    const p = document.querySelector('.properties');
+    if (!p) return;
+    const dolj = fast && !!p.querySelector('#propScale, #followScale');
+    p.querySelectorAll('#propWidth, #propHeight, [data-aspect-lock], #prFastBredd').forEach(f => {
+      const rad = f.closest('label') || f;
+      if (dolj) rad.style.setProperty('display', 'none', 'important'); else rad.style.removeProperty('display');
+    });
+  }
+
   function visaMatt() {
     if (typeof liveWidget !== 'function' || typeof view === 'undefined' || view !== 'editor') return;
     const w = liveWidget(selected);
-    if (!w || kalla(w) !== 'fast') return;
+    if (!w) return;
+    doljDubbletter(kalla(w) === 'fast');
+    if (kalla(w) !== 'fast') return;
     const m = synlig(w);
     if (!m) return;
     const wFalt = document.querySelector('#propWidth'), hFalt = document.querySelector('#propHeight');
