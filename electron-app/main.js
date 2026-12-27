@@ -2,14 +2,17 @@
  * Proprietär kod, inte öppen källkod — se LICENSE. Proprietary code, not open source — see LICENSE.
  * Kopiering, återskapande eller AI-träning på koden, även med hjälp av AI-verktyg, är inte tillåten utan skriftligt tillstånd.
  * Copying, recreating or training AI models on this code, including with AI tools, is not permitted without written permission. */
-const { app, BrowserWindow, Menu, session, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, session, dialog, shell, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { startLocalServer } = require('./local-server');
-const { createTikTokService } = require('./tiktok-service');
+const { OBS_PORT } = require('./obs-lank');
+const { vaktaKrysset } = require('./stang-vakt');
+const { createTikTokService, lyssnaPaRum } = require('./tiktok-service');
 const { createObsService } = require('./obs-service');
 const { skapaChattbot } = require('./chattbot');
 const { skapaTiktokChatt } = require('./tiktok-chatt');
+const { skapaBattle } = require('./battle-fonster');
 const Updater = require('./updater');
 const { uppdateraVidStart, skapaStartare } = require('./store-uppdatering');
 const { synkaPlugin, elgatoKatalogWindows } = require('./streamdeck-sync');
@@ -182,6 +185,7 @@ async function createMainWindow() {
   main.loadURL(`${CLOUD_ORIGIN}/studio.html?desktop-auth=1`)
     .catch(err => log('forsta laddningen mot molnet foll:', err.message));
   main.webContents.setWindowOpenHandler(({url})=>{
+    if(isTrustedAppUrl(url)&&arBattleUrl(url))return{action:'allow',overrideBrowserWindowOptions:{...battlePlats(),minWidth:760,minHeight:520,backgroundColor:'#08060a',autoHideMenuBar:true,icon:iconPath,webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}}};
     if(isTrustedAppUrl(url))return{action:'allow',overrideBrowserWindowOptions:{webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}}};
     if(isSpotifyAuthUrl(url))return{action:'allow',overrideBrowserWindowOptions:{width:520,height:760,autoHideMenuBar:true,webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}}};
     if(/^https:\/\//i.test(url))shell.openExternal(url);
@@ -326,6 +330,11 @@ async function createMainWindow() {
     // visaFonster() avgor nar (se startruta-tills-redo ovan).
     log('main ready-to-show');
   });
+  vaktaKrysset({ fonster: main, app, log, arLive: () => !!httpServer?.arLive?.(),
+    sprak: () => main.webContents.executeJavaScript('window.VyraLang?.current?.()||"sv"'),
+    // Escape och krysset i rutan betyder minimera: det farliga valet kräver ett eget klick.
+    fraga: async ([message, detail, minimera, stang]) => (await dialog.showMessageBox(main, { type: 'warning', title: 'VYRA', message, detail,
+      buttons: [minimera, stang], defaultId: 0, cancelId: 0, noLink: true })).response === 1 });
   main.on('closed', () => { clearInterval(desktopAuthTimer); log('main closed'); main = null; app.quit(); });
 }
 
@@ -400,6 +409,24 @@ function startaChattbot() {
   return chattbot;
 }
 
+// BATTLE PÅ SKÄRM 2 (battle-fonster.js). Boosterlistan sparas i userData, för den gäller i fem dagar.
+function startaBattle() {
+  const fil = path.join(app.getPath('userData'), 'boosters.json');
+  return skapaBattle({
+    anslut: lyssnaPaRum, log,
+    las: () => { try { return JSON.parse(fs.readFileSync(fil, 'utf8')); } catch { return null; } },
+    spara: d => { fs.writeFileSync(fil + '.ny', JSON.stringify(d)); fs.renameSync(fil + '.ny', fil); },
+  });
+}
+// Fönstret öppnas på en ANNAN skärm än Studions när det finns en, annars mitt på samma. Kunden kan flytta det fritt.
+function battlePlats() {
+  const har = screen.getDisplayMatching(main.getBounds());
+  const yta = (screen.getAllDisplays().find(d => d.id !== har.id) || har).workArea;
+  const width = Math.min(1180, yta.width), height = Math.min(780, yta.height);
+  return { width, height, x: Math.round(yta.x + (yta.width - width) / 2), y: Math.round(yta.y + (yta.height - height) / 2) };
+}
+const arBattleUrl = url => { try { return new URL(url).pathname === '/battle.html'; } catch { return false; } };
+
 app.whenReady().then(async () => {
   log('app ready');
   session.defaultSession.setPermissionRequestHandler((_webContents,_permission,callback)=>callback(false));
@@ -411,7 +438,10 @@ app.whenReady().then(async () => {
       createLiveConnector: callbacks => createTikTokService({ ...callbacks, log }),
       obsService: createObsService({ log }),
       chattbot: startaChattbot(),
+      battle: startaBattle(),
       cloudOrigin: CLOUD_ORIGIN,
+      // OBS-länken från kundens egen dator (obs-lank.js).
+      obsLankPort: OBS_PORT, log,
       // Lases vid varje proxat anrop, inte en gang vid start: servern startar fore inloggningen.
       cloudSession: () => cloudSessionCookie,
       // Lases vid varje event, av samma skal som kakan: grinden har inte svarat nar servern startar.

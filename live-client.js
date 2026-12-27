@@ -1,4 +1,4 @@
-(function(){const localRuntime=['127.0.0.1','localhost'].includes(location.hostname);const listeners=new Set(),activeUsers=new Set();
+(function(){/* En OBS-källa (?access=) är ingen Studio, inte ens när den laddas från datorn (electron-app/obs-lank.js). */const localRuntime=['127.0.0.1','localhost'].includes(location.hostname)&&!new URLSearchParams(location.search).has('access');const listeners=new Set(),activeUsers=new Set();
 // SKRIVBORDSAPPEN FAR INTE NAVIGERA BORT FRAN SINA EGNA ADRESSER.
 // electron-app/main.js:97 fanger will-navigate och gor preventDefault() pa allt som inte ar
 // localOrigin eller CLOUD_ORIGIN. `location.href = <TikToks URL>` blir darfor EN TYST NOLL i

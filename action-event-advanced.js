@@ -40,7 +40,7 @@
   let hamtningPagar=false;
   function hamtaRumsKatalog(){
     // Samma vakt som obs-client.js: den lokala servern finns bara nar Studion serveras av appen.
-    if(hamtningPagar||!['127.0.0.1','localhost'].includes(location.hostname))return;
+    if(hamtningPagar||!['127.0.0.1','localhost'].includes(location.hostname)||new URLSearchParams(location.search).has('access'))return;
     hamtningPagar=true;
     fetch('/api/gifts')
       .then(r=>r.json())

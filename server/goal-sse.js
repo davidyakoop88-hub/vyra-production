@@ -313,7 +313,10 @@ function matchpoangRam(d) {
   const tal = v => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) && n >= 0 && n <= 1e12 ? Math.floor(n) : null; };
   const scoreUs = tal(d.scoreUs), scoreThem = tal(d.scoreThem), kvar = Math.round(Number(d.remainingSec));
   if (!battleId || scoreUs == null || scoreThem == null) return null;
-  return { battleId, scoreUs, scoreThem, ...(kvar > 0 && kvar <= 3600 ? { remainingSec: kvar } : {}) };
+  // Poängen under dimma, från VYRA Desktop (electron-app/battle-fonster.js). Bara medan dimman ligger på.
+  const dimma = Math.round(Number(d.mistSec)), dold = tal(d.mistScore);
+  return { battleId, scoreUs, scoreThem, ...(kvar > 0 && kvar <= 3600 ? { remainingSec: kvar } : {}),
+    ...(dimma > 0 && dimma <= 120 && dold != null ? { mistSec: dimma, mistScore: dold, mistOld: d.mistOld === true } : {}) };
 }
 // Pub/sub, aldrig xAdd - samma regel som konfig och testspel.
 async function publishMatchpoang(eventBus, workspaceId, d) {

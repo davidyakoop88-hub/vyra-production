@@ -56,6 +56,10 @@
   post('templateGiftFireworks', 'fyrverkeri', 'Gåvofyrverkeri', 'raketerfyr', [
     { sektion: 2, typ: 'tal', falt: 'fwMin', etikett: 'Minsta gåva (mynt)', legacyId: '#fwMin' },
     { sektion: 2, typ: 'kryss', falt: 'fwExcludeAnon', etikett: 'Exkludera anonyma tittare', legacyId: '#fwExcludeAnon' },
+    // Samma ljudreglage som de andra fyrverkerierna (vyra-fyrverkeri-panel.js). De saknades här, så ljudet gick inte att sänka.
+    { sektion: 6, typ: 'kryss', falt: 'fwSound', etikett: 'Ljud', legacyId: '#fwSound' },
+    { sektion: 6, typ: 'tal', falt: 'fwVolumeUpp', etikett: 'Vissling', legacyId: '#fwVolumeUpp', beror: { falt: 'fwSound', villkor: v => v !== false, text: 'Aktiv när Ljud är på.' } },
+    { sektion: 6, typ: 'tal', falt: 'fwVolumeSmall', etikett: 'Explosion', legacyId: '#fwVolumeSmall', beror: { falt: 'fwSound', villkor: v => v !== false, text: 'Aktiv när Ljud är på.' } },
     live('Hämtas från sändningen: gåvan, avsändarens profilbild och namn och antalet i serien. Antalet avgör hur många raketer som skjuts, högst 100.')
   ], { ersatter: ['#testFw', '.fw-combo-control', '#fwCombo'] });
 
