@@ -65,7 +65,7 @@ test('heron bar priset och dess kvalificering', { skip, timeout: 60000 }, async 
     })()`);
     assert.ok(!m.saknas, '[data-hero-pris] saknas i heron');
     assert.equal(m.synlig.ok, true, `prisbadgen syns inte: ${m.synlig.skal}`);
-    assert.match(m.text, /5 USD/, `badgen ska ange priset: "${m.text}"`);
+    assert.match(m.text, /15 USD/, `badgen ska ange priset: "${m.text}"`);
     assert.match(m.text, /3 dagar/, `badgen ska ange provperioden: "${m.text}"`);
     assert.ok(m.finstilt, 'kvalificeringen ska ligga i .price-fineprint, som WCAG-vakten redan mater');
     assert.match(m.finstilt, /automatisk förnyelse/,

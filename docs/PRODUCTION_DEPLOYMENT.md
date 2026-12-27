@@ -308,7 +308,7 @@ because nothing promoted them.
 
 ## Billing
 
-VYRA has one offer: **VYRA Premium for USD 5 per month with a three-day free
+VYRA has one offer: **VYRA Premium for USD 15 per month with a three-day free
 trial**. Billing runs on PayPal Subscriptions (`server/billing.js`, since
 2026-09-07). Two plans exist on the product `vyra-premium`: one with the
 three-day trial (`PAYPAL_PLAN_MONTHLY_TRIAL`) and one without

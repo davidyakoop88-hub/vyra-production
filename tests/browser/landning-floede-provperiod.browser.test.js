@@ -5,7 +5,7 @@
 //   F31  Landningen visade effekter och en streambild, men ingen väg från widget till OBS och inget
 //        om när VYRA Desktop behövs. Rekommendation: tre steg — välj widget, anpassa, lägg i OBS —
 //        och Desktop-kravet tidigt.
-//   F32  "3 dagar gratis" och "5 USD/månad" stod utan förklaring: när börjar dagarna, behövs en
+//   F32  "3 dagar gratis" och "15 USD/månad" stod utan förklaring: när börjar dagarna, behövs en
 //        betalmetod, hur hanteras skatt och valuta? Rekommendation: förklara nära erbjudandet och
 //        länka till detaljer, utan att lova en fast kostnad i annan valuta.
 //

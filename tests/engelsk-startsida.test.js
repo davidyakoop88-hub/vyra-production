@@ -76,7 +76,7 @@ test('JSON-LD på en.html är giltig och engelsk', () => {
   assert.equal(data.url, 'https://vyralive.app/en.html');
   assert.equal(data.inLanguage, 'en');
   assert.doesNotMatch(JSON.stringify(data), /[åäö]/i);
-  assert.equal(data.offers.price, '5');
+  assert.equal(data.offers.price, '15');
 });
 
 test('en.html förblir engelsk i webbläsaren även när svenska är sparat', async () => {

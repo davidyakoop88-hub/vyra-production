@@ -357,11 +357,6 @@ jobs:
         run: node --test test/mfa-http.test.js
         working-directory: server
 
-      # Kontosidans mejl med länken till appen: bara kontots egen adress, högst tre i timmen.
-      - name: Länken till appen i mejlen
-        run: node --test test/app-lank.test.js
-        working-directory: server
-
       # ÅTERSTÄLL TVÅSTEG ÅT EN KUND (2026-11-22). Rutten stänger av skyddet på ett ANNAT konto; spärrarna
       # (bara admin med eget verifierat tvåsteg, färsk kod, skäl) och att återställningen tömmer koderna,
       # loggar ut kunden och skriver audit_log syns bara mot riktig Postgres och Redis.

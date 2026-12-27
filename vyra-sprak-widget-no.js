@@ -168,7 +168,7 @@
     "öppnas": "åpnes",
     "Förhandsvisning · syns i sändningen när en kista kommer": "Forhåndsvisning · vises i sendingen når det kommer en kiste",
     "VÄLKOMMEN": "VELKOMMEN",
-    "Välkommen till liven! Följ och bli en del av teamet · Tack för alla gåvor!": "Velkommen til liven! Følg og bli en del av teamet · Takk for alle gavene!",
+    "Välkommen till liven! Följ och bli en del av teamet · Tack för alla gåvor!": "Velkommen til sendingen! Følg og bli en del av teamet · Takk for alle gavene!",
     "Välj en bild i panelen →": "Velg et bilde i panelet →",
     "Välj en video i panelen →": "Velg en video i panelet →",
     "Följ mig på": "Følg meg på",

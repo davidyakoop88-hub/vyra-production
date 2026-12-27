@@ -2,7 +2,7 @@
 // Finstilta som kvalificerar ett loften maste GA ATT LASA (Etapp 6C-mikro, uppfoljning).
 //
 // CTA-knappen sager "Kom igang gratis". Det ar sant bara for att raden under sager "3 dagar gratis
-// provperiod, darefter 5 USD/manad med automatisk fornyelse". Da vilar hela pastaendets arlighet
+// provperiod, darefter 15 USD/manad med automatisk fornyelse". Da vilar hela pastaendets arlighet
 // pa att den raden gar att lasa — en kvalificering som ingen ser kvalificerar ingenting.
 //
 // UPPMATT FORE FIXEN, samma varden pa desktop, mobil och vid 200 % zoom:
@@ -62,7 +62,7 @@ test('finstilta klarar WCAG AA pa desktop', { skip, timeout: 60000 }, async () =
     // Finstilta flyttade fran priskortet till heron i PR 172. Provet mater darfor NARHET till det
     // den kvalificerar i stallet for att kraeva ett visst syskon — det var avsikten hela tiden,
     // formuleringen var bara bunden till den gamla markupen.
-    assert.match(m.beloppText || '', /5 USD/,
+    assert.match(m.beloppText || '', /15 USD/,
       'kontrollmatning: finstilta ska sitta tillsammans med det belopp den kvalificerar');
     assert.equal(m.kontrast.klararAA, true,
       `kontrastkvot ${m.kontrast.kvot}:1 mot kravet ${m.kontrast.krav}:1 ` +
@@ -97,7 +97,7 @@ test('finstilta namner bade provperiod och loppris', { skip, timeout: 60000 }, a
   try {
     const m = await page.evaluate(MAT);
     assert.match(m.text, /3 dagar/, `finstilta: "${m.text}"`);
-    assert.match(m.text, /5 USD/, `finstilta: "${m.text}"`);
+    assert.match(m.text, /15 USD/, `finstilta: "${m.text}"`);
     assert.match(m.text, /automatisk förnyelse/,
       'att abonnemanget fornyas av sig sjalvt ar det som maste sagas, inte antydas');
     assert.ok(m.avstandTillBelopp !== null && m.avstandTillBelopp <= 24,

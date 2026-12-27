@@ -4,8 +4,8 @@
 // UPPMATT 2026-08-09, tre motsagelser i produktionskoden:
 //
 //   1. TVA PRISER I TVA VALUTOR. index.html sa 150 kr/man; entitlement-gate.js, billing-client.js,
-//      terms.html och server/notifications.js sager alla 5 USD/manad. server/billing.js kraver
-//      dessutom att Stripe-priset ar "exakt 5 USD per manad" — 150 kr var alltsa inte det som
+//      terms.html och server/notifications.js sager alla 15 USD/manad. server/billing.js kraver
+//      dessutom att Stripe-priset ar "exakt 15 USD per manad" — 150 kr var alltsa inte det som
 //      debiterades.
 //
 //   2. GUIDEN LOVADE EN GRATISNIVA SOM INTE FINNS. "Grundfunktionerna ar gratis." Uppmatt i
@@ -15,7 +15,7 @@
 //   3. TRE TVETYDIGA "GRATIS". Molnrosterna beskrivs som "helt gratis"; de ingar utan extra
 //      kostnad I PREMIUM, vilket ar nagot annat nar ingen gratisniva finns.
 //
-// Beslut: 5 USD/manad ar enda priset. 3 dagar gratis provperiod. Ingen gratisniva.
+// Beslut: 15 USD/manad ar enda priset. 3 dagar gratis provperiod. Ingen gratisniva.
 //
 // Vakten ar ett KALLKODSPROV med flit: priset star i statisk markup och i strangar, och det ar
 // dar nasta felaktiga siffra kommer att skrivas in.
@@ -60,17 +60,17 @@ test('inget pris anges i kronor', () => {
     });
   }
   assert.deepEqual(brott, [],
-    'Priset ar 5 USD per manad, och server/billing.js kraver att Stripe-priset ar exakt det. ' +
+    'Priset ar 15 USD per manad, och server/billing.js kraver att Stripe-priset ar exakt det. ' +
     'Ett kronpris i UI:t ar darfor inte vad kunden debiteras:\n  ' + brott.join('\n  '));
 });
 
 // ---- Prov 2 · priset star dar det ska ----------------------------------------------------------
-test('landningssidan anger 5 USD per manad', () => {
+test('landningssidan anger 15 USD per manad', () => {
   const s = las('index.html');
   assert.ok(s, 'kontrollmatning: index.html ska ga att lasa');
-  assert.match(s, /(?<!\d)5\s*USD/,
+  assert.match(s, /15\s*USD/,
     'landningssidan namner inget USD-pris — kunden ska se samma siffra som Stripe debiterar');
-  assert.match(s, /3 dagar gratis provperiod, därefter 5 USD\/månad/,
+  assert.match(s, /3 dagar gratis provperiod, därefter 15 USD\/månad/,
     'det finstilta under priskortet ska ange provperiod OCH loppris i samma mening');
 });
 
@@ -83,7 +83,7 @@ test('guidens prisfraga beskriver provperiod, inte en gratisniva', () => {
   const i = s.indexOf('Kostar VYRA');
   assert.ok(i > 0, 'prisfragan ska finnas kvar i FAQ:n');
   const svar = s.slice(i, i + 320);
-  assert.match(svar, /5 USD/, `svaret ska ange priset: ${svar.slice(0, 160)}`);
+  assert.match(svar, /15 USD/, `svaret ska ange priset: ${svar.slice(0, 160)}`);
   assert.match(svar, /3 dagar/, `svaret ska ange provperioden: ${svar.slice(0, 160)}`);
 });
 
