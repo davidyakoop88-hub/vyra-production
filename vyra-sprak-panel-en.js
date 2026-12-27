@@ -1066,6 +1066,13 @@
     'Båda poängen': 'Both scores', 'Bara motståndarens poäng': 'Opponent’s score only', 'Tidens utseende': 'Time style',
     'Mörk bricka': 'Dark badge', 'Ljus bricka': 'Light badge', 'Liten klocka': 'Small clock', 'Streck emellan': 'Divider lines',
     'Tidens färg': 'Time color', 'Din färg': 'Your color', 'Motståndarens färg': 'Opponent’s color',
+    // Matchpoäng under dimma (battle-poang.js, 2026-12-27).
+    "Siffrornas utseende": "Number style",
+    "Breda och raka": "Wide and straight",
+    "Lutande": "Slanted",
+    "Ingen tid": "No time",
+    "Visa motståndarens poäng under dimma": "Show the opponent's score during mist",
+    "VYRA Desktop måste vara öppen, och TikTok måste skicka poängen. Kan bryta mot TikToks regler – på egen risk.": "VYRA Desktop must be open, and TikTok must send the score. May break TikTok's rules – at your own risk.",
     // Gåvotimern (gavotimer.js, 2026-12-23).
     'GÅVOTIMER': 'GIFT TIMER', 'Gåvotimer': 'Gift timer', 'GÅVOR GER MER TID': 'GIFTS ADD TIME',
     'Gåvotimer · Klassisk röd': 'Gift timer · Classic red', 'Gåvotimer · Bläddersiffror': 'Gift timer · Flip clock', 'Gåvotimer · Bara siffror': 'Gift timer · Digits only',

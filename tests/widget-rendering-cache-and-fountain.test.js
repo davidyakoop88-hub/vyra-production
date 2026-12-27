@@ -337,7 +337,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // kvar pa skarmen mellan handelserna). BARA den filen andrades, sa bara den strangen byts —
   // en bump utan andring ar en gratis omladdning for varje anvandare.
   assert.match(studio, /guardian-emblem\.css\?v=20261020-22/);
-  assert.match(studio, /guardian-emblem-fas\.js\?v=20261228-1/);
+  assert.match(studio, /guardian-emblem-fas\.js\?v=20261228-2/);
   // SAMMANSLAGNINGEN 2026-08-20 (Stigningen mot main): studio.css och media.js andrades av
   // BADA grenarna, sa bada far strangen 20260820-3. Grenen andrade dessutom
   // premium-final.css, som laddas via den injicerade version-konstanten — darfor byts
@@ -452,7 +452,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   assert.match(media, /action-options\.js\?v=20261227-9/, 'action-options.js cachebustades inte for F01');
   // ... och till 20261116-2 nar battle-paketens klipp fick ersatt-gruppen (ett nytt klipp byter ut det forra).
   // 20261118-1: poangreskontran halls i minnet och skrivs ner hogst fyra ganger i sekunden.
-  assert.match(media, /action-runtime\.js\?v=20261228-1/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
+  assert.match(media, /action-runtime\.js\?v=20261228-2/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
   // action-event-advanced.js gick vidare till 20261014-nya-gavor nar gavovaljaren fick molnets
   // katalog (/api/gavor) och NY-etiketten for gavor TikTok slappt efter forsta listan, och till
   // 20261020-26 nar katalogen delades med Gift Campaigns gavoval (window.VyraGavokatalog), och till
@@ -460,14 +460,16 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // och till 20261116-1 nar handleEvent borjade skriva korloggen (action-logg.js) och respektera
   // huvudbrytaren "Aktiverad", och till 20261116-2 nar slumpvalet slutade upprepa sig (valjSlump),
   // och till 20261116-3 nar eventpanelen fick triggern "Handelse i en battle" (action-battle.js).
-  assert.match(media, /action-event-advanced\.js\?v=20261223-1/, 'action-event-advanced.js cachebustades inte for battle-triggern');
+  assert.match(media, /action-event-advanced\.js\?v=20261227-1/, 'action-event-advanced.js cachebustades inte for battle-triggern');
   assert.match(media, /action-simulator\.js\?v=20261223-20/, 'action-simulator.js cachebustades inte för mängdtestet');
   for (const fil of ['action-media', 'action-scenes']) {
-    assert.match(media, new RegExp(`${fil}\\.js\\?v=20260916-facit`), `${fil}.js cachebustades inte for facit-ombyggnaden`);
+    // action-scenes.js bytte version 2026-12-27: OBS-lanken fran datorn (electron-app/obs-lank.js).
+    const v = fil === 'action-scenes' ? '20261227-1' : '20260916-facit';
+    assert.match(media, new RegExp(`${fil}\\.js\\?v=${v}`), `${fil}.js cachebustades inte for facit-ombyggnaden`);
   }
   // live-client.js gick vidare till 20261011-1 nar ingest() borjade byta 72 px-avataren mot
   // profilsidans 1080 px (vyra-stor-avatar.js).
-  assert.match(media, /live-client\.js\?v=20261224-2/, 'live-client.js cachebustades inte for skarpa profilbilder');
+  assert.match(media, /live-client\.js\?v=20261227-1/, 'live-client.js cachebustades inte for skarpa profilbilder');
   // action-event.js gick vidare till 20260923-2 nar de tva tomma tillstanden lagades (de var
   // hidden, bar avkortad text och lat vyra-tomma-handlingar.js injicera en ANDRA knapp bredvid
   // kortets egen). CSS:en rordes inte och star kvar — strangen foljer sin fil.
@@ -530,7 +532,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   assert.match(media, /gift-natural-engine\.js\?v=20261018-1/);
   assert.match(media, /gift-supernova-engine\.js\?v=20261019-1/);  // 20261019-1: arv av färgschemat, Dölj namnet och glom (PR 12)
   assert.match(media, /vyra-masterval\.js\?v=20260817-tal/);
-  assert.match(media, /action-master\.js\?v=20260817-tal/);
+  assert.match(media, /action-master\.js\?v=20261227-1/);
 
   // WIDGETLANKENS FILTER 2026-08-22. layout-safe.js ager duken i overlay-utdata (overlay-lage
   // kor med view === 'editor'), och dess renderare fragade aldrig ?widget= — en individuell

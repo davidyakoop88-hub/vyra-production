@@ -12,6 +12,7 @@
 // STARTA-HEMSIDAN.cmd still uses server.ps1; this file is Electron-only.
 'use strict';
 const { skapaWebbcache } = require('./webbcache');
+const { startaObsLank } = require('./obs-lank');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -145,7 +146,9 @@ function startLocalServer(root, port = 4173, options = {}) {
     battleStatus: text(d.battleStatus, 64),
     // MATCHPOÄNGEN (typen matchscore, matchpuls.js). Bara på den typen.
     ...(String(d.type || '') === 'matchscore'
-      ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)) }
+      ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)),
+          // Poängen under dimma (battle-fonster.js dimmaPoang). Bara när dimman ligger på.
+          ...(Number(d.mistSec) > 0 ? { mistSec: Math.round(number(d.mistSec, 0, 120)), mistScore: number(d.mistScore, 0, 1e12), mistOld: !!d.mistOld } : {}) }
       : {}),
     // MATCHRESULTATET till chattboten (typen battle_mvp), samma form som server/event-bus.js. battleId ligger i
     // objektet och inte som eget fält: widgetarna läser battle_mvp precis som förut.
@@ -266,8 +269,11 @@ function startLocalServer(root, port = 4173, options = {}) {
     for (const res of lokalaLyssnare) { try { res.write(ram) } catch (_) { /* stängd: tas bort vid close */ } }
   }
   function lokalOriginTillaten(origin) {
-    return !origin || origin === cloudOrigin || origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`;
+    return !origin || origin === cloudOrigin || origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`
+      || (obsLank && origin === `http://127.0.0.1:${options.obsLankPort}`);
   }
+  // OBS-länken från den egna datorn (obs-lank.js). null tills den lyssnar.
+  let obsLank = null;
   function corsHuvuden(req) {
     const origin = req.headers.origin;
     return origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
@@ -285,7 +291,9 @@ function startLocalServer(root, port = 4173, options = {}) {
       const r = await fetch(`${cloudOrigin}/api/workspaces/${encodeURIComponent(ws)}/overlays/${encodeURIComponent(overlayId)}`, {
         headers: { accept: 'application/json', cookie: kaka }, signal: AbortSignal.timeout(8000) });
       ok = r.ok;
-    } catch (_) { ok = false }
+      // Molnet är nere, inte ett nej: ett tidigare ja gäller, annars tystnar OBS när nätet hackar mitt i en LIVE.
+      if (r.status >= 500 && sparat && sparat.ok) return true;
+    } catch (_) { if (sparat && sparat.ok) return true; ok = false }
     overlayKontroll.set(nyckel, { ok, at: Date.now() });
     if (overlayKontroll.size > 200) overlayKontroll.delete(overlayKontroll.keys().next().value);
     return ok;
@@ -391,7 +399,20 @@ function startLocalServer(root, port = 4173, options = {}) {
       }))
       .catch(() => {});
   }
-  const liveConnector = options.createLiveConnector?.({ onStatus: setConnection, onEvent: raw => ingestEvent(raw, true) });
+  // BATTLE PÅ SKÄRM 2 (battle-fonster.js). Får matchens råa meddelanden från appens egen anslutning. Går sändningen
+  // via molnet öppnar den en egen lyssnare, men bara medan fönstret är öppet.
+  const battle = options.battle || null;
+  function battlePuls() {
+    const moln = molnStatus();
+    battle.puls({ konto: (moln || connection).username, live: !!(moln || connection).connected, egenAnslutning: !!connection.connected })
+      .catch(() => {});
+    const dimma = battle.dimmaPoang?.();
+    if (dimma) ingestEvent({ type: 'matchscore', ...dimma }, true);
+  }
+  const battleTimer = battle ? setInterval(battlePuls, 1000) : null;
+  battleTimer?.unref?.();
+  const liveConnector = options.createLiveConnector?.({ onStatus: setConnection, onEvent: raw => ingestEvent(raw, true),
+    onRa: (typ, data, ankarId) => battle?.taEmot(typ, data, ankarId) });
   const obsService = options.obsService || null;
 
   // ---- MOLNSTRÖMMEN (2026-11-19) -----------------------------------------------------------------
@@ -650,6 +671,8 @@ function startLocalServer(root, port = 4173, options = {}) {
         if (req.method === 'GET') return await lokalStrom(req, res, parsed);
         return sendJson(res, { ok: false, error: 'Method not allowed' }, 405);
       }
+      // Studion frågar om länken från den egna datorn finns. En äldre app svarar 404 (molnet), och då visas internetlänken.
+      if (p === '/api/lokal/obs-lank' && req.method === 'GET') return sendJson(res, { ok: !!obsLank, bas: obsLank ? `http://127.0.0.1:${options.obsLankPort}` : '' });
       if (p.startsWith('/api/') && req.method !== 'GET' && !allowedOrigin(req)) return sendJson(res, { ok: false, error: 'Origin nekad' }, 403);
       if (p.startsWith('/api/') && !rateAllowed(req)) return sendJson(res, { ok: false, error: 'För många anrop' }, 429);
 
@@ -746,6 +769,17 @@ function startLocalServer(root, port = 4173, options = {}) {
         if (p === '/api/chattbot/logga-in') { chattbot.loggaIn().catch(() => {}); return sendJson(res, { ok: true, ...chattbot.status() }); }
         if (p === '/api/chattbot/logga-ut') return sendJson(res, { ok: true, ...(await chattbot.loggaUt()) });
         return sendJson(res, { ok: false, error: 'Hittades inte' }, 404);
+      }
+      // BATTLE-FÖNSTRET. Att fråga är också att säga "jag är öppen": slutar sidan fråga stängs lyssnarna.
+      if (p === '/api/battle') {
+        if (!battle) return sendJson(res, { ok: false, error: 'Battle-fönstret finns endast i VYRA Desktop' }, 503);
+        if (req.method !== 'GET') return sendJson(res, { ok: false, error: 'Method not allowed' }, 405);
+        // ?finns=1: knappen i LIVE-kontroll frågar bara om appen har fönstret, utan att starta något.
+        if (parsed.searchParams.get('finns')) return sendJson(res, { ok: true, battle: true });
+        // ?dimma=1: Studion har en Matchpoäng som ska visa poängen under dimma.
+        if (parsed.searchParams.get('dimma')) { battle.behovs(); return sendJson(res, { ok: true, battle: true }); }
+        const s = molnStatus() || connection;
+        return sendJson(res, { ok: true, battle: true, live: !!s.connected, ...battle.status() });
       }
       if (p === '/api/obs/status' && req.method === 'GET') {
         if (!obsService) return sendJson(res, { ok: false, error: 'OBS-anslutningen finns endast i VYRA Desktop' }, 503);
@@ -931,15 +965,24 @@ function startLocalServer(root, port = 4173, options = {}) {
     }
   });
 
-  server.on('close', () => { clearInterval(molnTimer); if (molnAvbryt) molnAvbryt.abort(); });
+  server.on('close', () => { clearInterval(molnTimer); clearInterval(battleTimer); battle?.stang(); if (molnAvbryt) molnAvbryt.abort(); });
   // server.close() väntar på öppna anslutningar, och en ström tar aldrig slut av sig själv.
   const urClose = server.close.bind(server);
-  server.close = cb => { for (const res of lokalaLyssnare) { try { res.end() } catch (_) {} } lokalaLyssnare.clear(); return urClose(cb); };
+  server.close = cb => { if (obsLank) { try { obsLank.close() } catch (_) {} obsLank = null; } for (const res of lokalaLyssnare) { try { res.end() } catch (_) {} } lokalaLyssnare.clear(); return urClose(cb); };
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.forvarm = forvarm;
-    server.listen(port, '127.0.0.1', () => resolve(server));
+    // Kommer det TikTok-händelser just nu? Samma gräns som /api/status: 15 s utan livstecken är inte live.
+    server.arLive = () => (connection.connected && !(connection.heartbeat && Date.now() - connection.heartbeat > 15000)) || !!molnStatus()?.connected;
+    server.listen(port, '127.0.0.1', async () => {
+      // Upptagen port får aldrig stoppa appen: då visar Studion internetlänken som förut.
+      if (options.obsLankPort && cloudOrigin) {
+        try { obsLank = await startaObsLank({ port: options.obsLankPort, cloudOrigin, dataDir, hamtaStatisk, versionerad, appPort: port, log: options.log }); }
+        catch (error) { options.log?.('obs-länken från datorn startade inte:', error.message); }
+      }
+      resolve(server);
+    });
   });
 }
 

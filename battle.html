@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Battle · VYRA</title>
+<!-- battle.html (David 2026-12-27): fönstret för skärm 2. Bara streamern ser det. Uppgifterna kommer från
+     VYRA Desktop (electron-app/battle-fonster.js) via /api/battle; på hemsidan finns de inte. -->
+<link rel="stylesheet" href="battle-fonster.css?v=20261227-4">
+<script src="vyra-sprak-en.js?v=20261228-2"></script><script src="vyra-sprak-studio-en.js?v=20261227-9"></script><script src="vyra-sprak.js?v=20261227-9"></script>
+</head>
+<body>
+<header class="bf-huvud"><b>VYRA</b><span>Battle</span><u>Bara du ser det här fönstret</u></header>
+<main id="bf" hidden>
+  <div class="bf-varning" id="bfVarning" role="alert" hidden><b>Handsken kan vara på väg</b><span>Flera i motståndarens chatt skriver om den</span></div>
+  <div class="bf-topp">
+    <div class="bf-rad">
+      <div class="bf-sida vi"><small>Du</small><strong id="bfUs">0</strong><p id="bfViEffekt"></p></div>
+      <div class="bf-tid"><strong id="bfTid">–</strong><small id="bfTidText">kvar av matchen</small></div>
+      <div class="bf-sida de"><small id="bfDeNamn">Motståndaren</small><strong id="bfThem">0</strong><p id="bfDeEffekt"></p></div>
+    </div>
+    <div class="bf-stapel" aria-hidden="true"><i id="bfStapel"></i></div>
+    <p class="bf-lagg" id="bfLagg"></p>
+  </div>
+  <div class="bf-kolumner">
+    <section aria-labelledby="bfH1"><h2 id="bfH1">De som stöttar dig</h2><p>Mest poäng i den här matchen</p><ol id="bfVi"></ol>
+      <h2 class="bf-andra">De som stöttar motståndaren</h2><ol id="bfDe" class="de"></ol></section>
+    <section aria-labelledby="bfH2"><h2 id="bfH2">Kan ha en booster</h2><p>De gav mest när du vann. TikTok säger sällan vem som fick den.</p><ol id="bfBooster"></ol></section>
+    <section aria-labelledby="bfH3" class="bf-chattdel"><h2 id="bfH3">Motståndarens chatt</h2><p>Det deras tittare skriver just nu</p><ol id="bfChatt"></ol></section>
+  </div>
+</main>
+<main id="bfTom" class="bf-tom"><h1 id="bfTomRubrik">Väntar på din match</h1><p id="bfTomText">Fönstret fylls av sig självt när du startar en match i TikTok.</p></main>
+<script src="battle-fonster.js?v=20261227-4"></script>
+</body>
+</html>

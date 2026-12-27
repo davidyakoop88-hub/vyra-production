@@ -267,7 +267,7 @@ function vyraRenderKeepingPanel(){
   if(aktivId){const ater=document.getElementById(aktivId);if(ater&&typeof ater.focus==="function")ater.focus();}
 }
 function overlayShareBase(){return sessionStorage.getItem('vyra-overlay-access-url')||(location.protocol==='file:'?'http://127.0.0.1:4173/overlay.html':new URL('overlay.html',location.href).href)}
-function overlayShareUrl(widgetId=''){let url=new URL(overlayShareBase(),location.href);if(widgetId)url.searchParams.set('widget',widgetId);else url.searchParams.delete('widget');return url.href}
+function overlayShareUrl(widgetId=''){let url=new URL(overlayShareBase(),location.href);if(widgetId)url.searchParams.set('widget',widgetId);else url.searchParams.delete('widget');return window.VyraObsLank?.adress(url.href)||url.href}
 /* LANKRADEN MONTERAS ALDRIG I OBS-UTDATA.
    Davids buggrapport 2026-08-22, med skarmbild fran TikTok LIVE Studio: raden renderades mitt i
    sandningen — rullgardinen, "Sparat i molnet", URL-faltet och en svart panel ovanpa hans scen.
@@ -1479,7 +1479,7 @@ document.addEventListener('load',e=>{
 //
 // onload racker inte som halsotecken: ett skript som KASTAR under korning utloser onload anda.
 // Darfor kontrolleras VyraLive, inte bara att filen kom fram.
-Promise.resolve().then(()=>{const doda=skal=>{console.error('VYRA: TikTok-anslutningen kunde inte laddas -',skal);if(typeof toast==='function')toast('TikTok-anslutningen kunde inte laddas. Ladda om sidan.')};let falt=document.createElement('script');falt.src='cloud-fields.js?v=20261011-1';falt.onerror=()=>doda('cloud-fields.js gick inte att hamta');falt.onload=()=>{if(!window.VyraCloudFields)return doda('cloud-fields.js kastade under korning');let live=document.createElement('script');live.src='live-client.js?v=20261224-2';live.onerror=()=>doda('live-client.js gick inte att hamta');live.onload=()=>{if(!window.VyraLive)return doda('live-client.js kastade under korning');let ui=document.createElement('script');ui.src='studio-live.js?v=20261224-1';ui.onerror=()=>doda('studio-live.js gick inte att hamta');document.body.append(ui)};document.body.append(live)};document.body.append(falt)});
+Promise.resolve().then(()=>{const doda=skal=>{console.error('VYRA: TikTok-anslutningen kunde inte laddas -',skal);if(typeof toast==='function')toast('TikTok-anslutningen kunde inte laddas. Ladda om sidan.')};let falt=document.createElement('script');falt.src='cloud-fields.js?v=20261011-1';falt.onerror=()=>doda('cloud-fields.js gick inte att hamta');falt.onload=()=>{if(!window.VyraCloudFields)return doda('cloud-fields.js kastade under korning');let live=document.createElement('script');live.src='live-client.js?v=20261227-1';live.onerror=()=>doda('live-client.js gick inte att hamta');live.onload=()=>{if(!window.VyraLive)return doda('live-client.js kastade under korning');let ui=document.createElement('script');ui.src='studio-live.js?v=20261224-1';ui.onerror=()=>doda('studio-live.js gick inte att hamta');document.body.append(ui)};document.body.append(live)};document.body.append(falt)});
 const campaignPickerBind=bind;bind=function(){campaignPickerBind();if(view!=='editor')return;let w=liveWidget(selected);if(!w||w.type!=='templateGiftCampaign')return;/* En valjare, ett stalle. Har lag tre bind-omslag runt samma knapp: det har som SKAPAR den, plus tva byte-identiska som markte om den och kopplade den till openPagedGiftPicker. Omslagen kor innerst-forst, sa det sista vann alltid - anvandaren fick redan den sidindelade valjaren over hela listan, och den inbyggda 150-modalen som byggdes har hann aldrig anvandas. Bada ar borttagna; knappen kopplas nu direkt dar den skapas. Loopen foljer campaignGiftCount(w) och inte 4: panelen erbjuder upp till sex gavor, och gava 5 och 6 fick annars ingen knapp alls medan deras sokvagsfalt lamnades synligt. */for(let i=0;i<campaignGiftCount(w);i++){let input=document.querySelector('#giftImage'+i),group=input?.closest('.campaign-gift-editor');if(!group||group.querySelector('.open-gift-picker'))continue;let button=document.createElement('button');button.type='button';button.className='open-gift-picker';button.textContent='Öppna alla '+campaignGiftList().length+' gifts';input.closest('label').style.display='none';group.prepend(button);button.onclick=()=>openPagedGiftPicker(w,i)}};
 
 
@@ -1511,7 +1511,7 @@ const campaignPickerBind=bind;bind=function(){campaignPickerBind();if(view!=='ed
    media.js alls, sa den ivriga laddningen nar bara studio.html. */
 
 const bottomDeleteBind=bind;bind=function(){bottomDeleteBind();if(view!=='editor')return;let panel=document.querySelector('.properties'),button=panel?.querySelector('#del');if(button){button.classList.add('delete-at-bottom');panel.append(button)}};
-Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261227-9'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261227-9','action-logg.js?v=20261223-2','action-snabbstart.js?v=20261226-1','action-backup.js?v=20261223-2','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261223-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261224-1','action-runtime.js?v=20261228-1'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
+Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261227-9'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20261227-1','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20261227-1','action-options.js?v=20261227-9','action-logg.js?v=20261223-2','action-snabbstart.js?v=20261226-1','action-backup.js?v=20261223-2','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261227-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261224-1','action-runtime.js?v=20261228-2'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261227-9';document.body.append(js)});
 /* profile-frames-premium.js raderades 2026-08-18: sjalvdeklarerat dott mellansteg vars bindare saknade typvakt och kunde kapa Gift/Alert-familjens picker vid bind() utan render. CSS-filen LEVER — dess .pro-frame-picker-regler stylar dagens ws-picker (button img 58px slar .ws-frame-swatch img 38px) och foljer inte med i raderingen. */
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='profile-frames-premium.css?v=9';document.head.append(css)});
@@ -1537,7 +1537,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='stre
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-timers.js?v=20261223-2';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='action-simulator.js?v=20261223-20';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='points-system.js?v=20261223-1';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='obs-client.js?v=20260731-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='obs-client.js?v=20261227-1';document.body.append(js)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='tts-chat.css?v=20260923-readable';document.head.append(css);let js=document.createElement('script');js.src='tts-chat.js?v=20261117-1';document.body.append(js)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='guide.css?v=20261020-6';document.head.append(css);let js=document.createElement('script');js.src='guide.js?v=20261227-9';document.body.append(js)});
 /* Stilmallen laddas har, inte bara skriptet. Den har raden saknade sin css-halva: state-backup.css
@@ -1570,7 +1570,7 @@ Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='styl
    Skriptet ensamt racker inte. Vyn ritas av en klicklyssnare pa [data-extra="liveControl"], och
    den knappen fanns inte i sidomenyn — en laddad fil utan ingang ar fortfarande onabar. Knappen
    ligger darfor i studio.html, under Insikter. */
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='live-control.css?v=20261117-1';document.head.append(css);let pr=document.createElement('script');pr.src='vyra-problem.js?v=20261119-1';pr.async=false;document.body.append(pr);let js=document.createElement('script');js.src='live-control.js?v=20261227-9';js.async=false;document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='live-control.css?v=20261227-4';document.head.append(css);let pr=document.createElement('script');pr.src='vyra-problem.js?v=20261119-1';pr.async=false;document.body.append(pr);let js=document.createElement('script');js.src='live-control.js?v=20261228-2';js.async=false;document.body.append(js)});
 /* Gifter Level Up:s trigger, samma monster som fan-level-session.js. */
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='gifter-level-session.js?v=20261118-1';document.body.append(js)});
 /* Gifter/Fan Level Up i liten storlek: namnplatta, minsta textstorlek och kompaktlage. */
@@ -1962,14 +1962,14 @@ Promise.resolve().then(()=>{
 
 // Matchpoäng - din poäng, tiden och motståndarens poäng på en rad under en battle (battle-poang.js).
 Promise.resolve().then(()=>{
-  if(!document.querySelector('link[data-battle-poang]')){let css=document.createElement('link');css.rel='stylesheet';css.href='battle-poang.css?v=20261223-1';css.dataset.battlePoang='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='battle-poang.js?v=20261223-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda battle-poang.js');document.body.append(s);
+  if(!document.querySelector('link[data-battle-poang]')){let css=document.createElement('link');css.rel='stylesheet';css.href='battle-poang.css?v=20261227-5';css.dataset.battlePoang='1';document.head.append(css)}
+  const s=document.createElement('script');s.src='battle-poang.js?v=20261227-5';s.async=false;s.onerror=()=>console.error('Kunde inte ladda battle-poang.js');document.body.append(s);
 });
 
 // Namnskylt - en skylt när någon kommer in i sändningen (namnskylt.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-namnskylt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='namnskylt.css?v=20261224-1';css.dataset.namnskylt='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='namnskylt.js?v=20261228-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
+  const s=document.createElement('script');s.src='namnskylt.js?v=20261228-2';s.async=false;s.onerror=()=>console.error('Kunde inte ladda namnskylt.js');document.body.append(s);
 });
 
 // Hjärtan & moln - transparenta hjärt- och molneffekter som spelas vid likes, gåvor eller följare (hjartmoln.js).
@@ -2101,7 +2101,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra
 // LAGERLISTAN I LAYOUT (2026-12-02). lagerlista.js ersatter mountLiveLayers() ovan med listan ur
 // Davids godkanda mockup; funktionen ovan ar reserven tills filen kommit. "Visa alla" ar borta ur
 // bada: den gjorde varje dold widget synlig i sandningen med ett klick. Aldrig i overlay-laget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-3';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261228-1';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-lagerlista]')){let css=document.createElement('link');css.rel='stylesheet';css.href='lagerlista.css?v=20261202-3';css.dataset.lagerlista='1';document.head.append(css)}let js=document.createElement('script');js.src='lagerlista.js?v=20261228-2';document.body.append(js)});
 // Ett sidbyte i sidomenyn borjar overst pa den nya sidan med fokus pa rubriken (granskning
 // 2026-10-17 F09). Beror inte pa ordningen: vyra-sidbyte.js lyssnar pa klick i dokumentet.
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra-sidbyte.js?v=20261020-1';document.body.append(js)});
@@ -2132,7 +2132,7 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // Studions skal i nattpaletten (studio-natt.js, 2026-12-02): lägesraden i sidhuvudet, Hem-sidans knappar
 // och telefonens flikrad. Stilmallen länkas sist i studio.html; saknas länken läggs den till här.
 // Varken skriptet eller stilmallen laddas i overlay-läget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let lank=()=>{if(!document.querySelector('link[data-studio-natt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-natt.css?v=20261228-1';css.dataset.studioNatt='1';document.head.append(css)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lank,{once:true});else lank();let js=document.createElement('script');js.src='studio-natt.js?v=20261227-3';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let lank=()=>{if(!document.querySelector('link[data-studio-natt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-natt.css?v=20261228-2';css.dataset.studioNatt='1';document.head.append(css)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lank,{once:true});else lank();let js=document.createElement('script');js.src='studio-natt.js?v=20261227-3';document.body.append(js)});
 // Markeringen pa duken (2026-12-02): drag inom den valdas ram, Alt-klick till widgeten under,
 // piltangenter, den valda overst i editorn, X/Y i synliga px och rullning till handtagen.
 // Bara editorn: i overlay-laget laddas den inte alls.
@@ -2155,4 +2155,4 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sven
 // på duken och i OBS. Studion skriver valet i layouten (state.sandningsSprak), overlayn läser det.
 // Ordlistan laddas först: översättaren minns sina svar, och ett svar före ordlistan vore fel.
 // Laddas även i overlay-läget — det är där tittarna ser texten.
-Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-21';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261228-1';document.body.append(js)};document.body.append(ord)});
+Promise.resolve().then(()=>{if(document.querySelector('script[data-sandning-sprak]'))return;let ord=document.createElement('script');ord.src='vyra-sprak-widget-en.js?v=20261223-21';ord.dataset.sandningSprak='1';ord.onload=ord.onerror=()=>{let js=document.createElement('script');js.src='vyra-sprak-sandning.js?v=20261228-2';document.body.append(js)};document.body.append(ord)});

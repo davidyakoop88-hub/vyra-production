@@ -9,6 +9,10 @@ const { skapaMatchpuls } = require('./matchpuls');
 // Samma tider som tiktok-bridge/normalizer.js (STREAK_TYST_MS, STREAK_GLOMS_MS).
 const STREAK_TYST_MS = 10000, STREAK_GLOMS_MS = 120000;
 
+// Det battle-fönstret läser ur ett rum: matchen och korten, och vilka som är där.
+const BATTLE_KALLOR = ['LINK_MIC_BATTLE', 'LINK_MIC_ARMIES', 'LINK_MIC_BATTLE_ITEM_CARD', 'LINK_LAYER', 'LINK_MIC_METHOD', 'LINK_MESSAGE', 'LINK_STATE'];
+const TITTAR_KALLOR = ['CHAT', 'GIFT', 'LIKE', 'MEMBER'];
+
 function eventKey(type, data, fields) {
   const nativeId = data?.common?.msgId || data?.msgId || data?.messageId || data?.logId || data?.id;
   return nativeId
@@ -16,7 +20,7 @@ function eventKey(type, data, fields) {
     : `${type}:${fields.username || ''}:${fields.giftName || ''}:${fields.count || ''}:${Math.floor(Date.now() / 1000)}`;
 }
 
-function createTikTokService({ onStatus, onEvent, log = () => {} }) {
+function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} }) {
   let activeConnection = null;
   let activeUsername = '';
   let connectToken = 0;
@@ -206,6 +210,9 @@ function createTikTokService({ onStatus, onEvent, log = () => {} }) {
     const matchpuls = skapaMatchpuls({ skicka: (falt, data) => { if (activeConnection === connection) emit('matchscore', falt, data); } });
     for (const kalla of ['LINK_MIC_BATTLE', 'LINK_MIC_ARMIES'])
       connection.on(WebcastEvent[kalla], data => matchpuls.taEmot(data, mittAnkarId));
+    // BATTLE PÅ SKÄRM 2 (battle-fonster.js) läser meddelandena som TikTok skickade dem.
+    if (onRa) for (const kalla of [...BATTLE_KALLOR, ...TITTAR_KALLOR]) if (WebcastEvent[kalla])
+      connection.on(WebcastEvent[kalla], data => { if (activeConnection === connection) onRa(kalla, data, mittAnkarId); });
     // SKATTKISTAN — samma typ och samma fält som bryggan (tiktok-fields.js envelopeFields).
     connection.on(WebcastEvent.ENVELOPE, data => {
       const kista = envelopeFields(data);
@@ -315,4 +322,24 @@ function normaliseraGavor(svar) {
   })).filter(g => g.name);
 }
 
-module.exports = { createTikTokService, normaliseraGavor };
+// EN EXTRA LYSSNARE FÖR BATTLE-FÖNSTRET (battle-fonster.js): ett offentligt LIVE-rum, läst som en vanlig tittare.
+// Den rör aldrig den vanliga anslutningen, skriver ingenting och skickar inget till molnet eller overlayn.
+async function lyssnaPaRum(anvandare, { eget = false, pa, slut = () => {} }, Koppling = TikTokLiveConnection) {
+  const c = new Koppling(anvandare, {});
+  let stangd = false, ankarId = '';
+  const stang = () => { if (stangd) return; stangd = true; Promise.resolve().then(() => c.disconnect?.()).catch(() => {}); };
+  for (const kalla of eget ? [...BATTLE_KALLOR, ...TITTAR_KALLOR] : ['LINK_MIC_BATTLE', 'LINK_MIC_ARMIES', 'LINK_MIC_BATTLE_ITEM_CARD', 'CHAT'])
+    if (WebcastEvent[kalla]) c.on(WebcastEvent[kalla], data => { if (!stangd) pa(kalla, data, ankarId); });
+  const klar = () => { if (!stangd) { stang(); slut(); } };
+  c.on(WebcastEvent.STREAM_END, klar);
+  c.on(ControlEvent.DISCONNECTED, klar);
+  c.on(ControlEvent.ERROR, () => {});
+  try { await c.connect(); } catch (e) { stang(); throw e; }
+  if (eget) {
+    const info = await Promise.resolve().then(() => c.fetchRoomInfo?.()).catch(() => null);
+    ankarId = String(info?.data?.owner?.id_str || info?.data?.owner?.id || '');
+  }
+  return { stang };
+}
+
+module.exports = { createTikTokService, normaliseraGavor, lyssnaPaRum };

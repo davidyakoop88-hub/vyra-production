@@ -3499,7 +3499,7 @@
     "Pallplats · Neonvalkyria": "Podestplatz · Neon-Walküre",
     "Rondtimer · signal · uppläsning 10→1": "Rundentimer · Signal · Countdown-Stimme 10→1",
     "Ronden": "Die Runde",
-    "Spelar de sista 10 sekunderna. Ersätter den pågående ronden, även i OBS. Tryck Återställ efteråt för din rondlängd.": "Spielt die letzten 10 Sekunden ab. Ersetzt die laufende Runde, auch in OBS. Drück danach auf Zurücksetzen, um deine Rundenlänge wiederzubekommen.",
+    "Spelar de sista 10 sekunderna. Ersätter den pågående ronden, även i OBS. Tryck Återställ efteråt för din rondlängd.": "Spielt die letzten 10 Sekunden ab. Ersetzt die laufende Runde, auch in OBS. Drück danach auf Wiederherstellen, um deine Rundenlänge wiederzubekommen.",
     "Starta ronden": "Runde starten",
     "NAMNSKYLT": "NAMENSSCHILD",
     "NÄR NÅGON KOMMER IN": "WENN JEMAND REINKOMMT",
