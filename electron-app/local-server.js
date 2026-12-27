@@ -146,7 +146,9 @@ function startLocalServer(root, port = 4173, options = {}) {
     battleStatus: text(d.battleStatus, 64),
     // MATCHPOÄNGEN (typen matchscore, matchpuls.js). Bara på den typen.
     ...(String(d.type || '') === 'matchscore'
-      ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)) }
+      ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)),
+          // Poängen under dimma (battle-fonster.js dimmaPoang). Bara när dimman ligger på.
+          ...(Number(d.mistSec) > 0 ? { mistSec: Math.round(number(d.mistSec, 0, 120)), mistScore: number(d.mistScore, 0, 1e12), mistOld: !!d.mistOld } : {}) }
       : {}),
     // MATCHRESULTATET till chattboten (typen battle_mvp), samma form som server/event-bus.js. battleId ligger i
     // objektet och inte som eget fält: widgetarna läser battle_mvp precis som förut.
@@ -397,7 +399,20 @@ function startLocalServer(root, port = 4173, options = {}) {
       }))
       .catch(() => {});
   }
-  const liveConnector = options.createLiveConnector?.({ onStatus: setConnection, onEvent: raw => ingestEvent(raw, true) });
+  // BATTLE PÅ SKÄRM 2 (battle-fonster.js). Får matchens råa meddelanden från appens egen anslutning. Går sändningen
+  // via molnet öppnar den en egen lyssnare, men bara medan fönstret är öppet.
+  const battle = options.battle || null;
+  function battlePuls() {
+    const moln = molnStatus();
+    battle.puls({ konto: (moln || connection).username, live: !!(moln || connection).connected, egenAnslutning: !!connection.connected })
+      .catch(() => {});
+    const dimma = battle.dimmaPoang?.();
+    if (dimma) ingestEvent({ type: 'matchscore', ...dimma }, true);
+  }
+  const battleTimer = battle ? setInterval(battlePuls, 1000) : null;
+  battleTimer?.unref?.();
+  const liveConnector = options.createLiveConnector?.({ onStatus: setConnection, onEvent: raw => ingestEvent(raw, true),
+    onRa: (typ, data, ankarId) => battle?.taEmot(typ, data, ankarId) });
   const obsService = options.obsService || null;
 
   // ---- MOLNSTRÖMMEN (2026-11-19) -----------------------------------------------------------------
@@ -755,6 +770,17 @@ function startLocalServer(root, port = 4173, options = {}) {
         if (p === '/api/chattbot/logga-ut') return sendJson(res, { ok: true, ...(await chattbot.loggaUt()) });
         return sendJson(res, { ok: false, error: 'Hittades inte' }, 404);
       }
+      // BATTLE-FÖNSTRET. Att fråga är också att säga "jag är öppen": slutar sidan fråga stängs lyssnarna.
+      if (p === '/api/battle') {
+        if (!battle) return sendJson(res, { ok: false, error: 'Battle-fönstret finns endast i VYRA Desktop' }, 503);
+        if (req.method !== 'GET') return sendJson(res, { ok: false, error: 'Method not allowed' }, 405);
+        // ?finns=1: knappen i LIVE-kontroll frågar bara om appen har fönstret, utan att starta något.
+        if (parsed.searchParams.get('finns')) return sendJson(res, { ok: true, battle: true });
+        // ?dimma=1: Studion har en Matchpoäng som ska visa poängen under dimma.
+        if (parsed.searchParams.get('dimma')) { battle.behovs(); return sendJson(res, { ok: true, battle: true }); }
+        const s = molnStatus() || connection;
+        return sendJson(res, { ok: true, battle: true, live: !!s.connected, ...battle.status() });
+      }
       if (p === '/api/obs/status' && req.method === 'GET') {
         if (!obsService) return sendJson(res, { ok: false, error: 'OBS-anslutningen finns endast i VYRA Desktop' }, 503);
         return sendJson(res, { ok: true, ...obsService.getStatus() });
@@ -939,7 +965,7 @@ function startLocalServer(root, port = 4173, options = {}) {
     }
   });
 
-  server.on('close', () => { clearInterval(molnTimer); if (molnAvbryt) molnAvbryt.abort(); });
+  server.on('close', () => { clearInterval(molnTimer); clearInterval(battleTimer); battle?.stang(); if (molnAvbryt) molnAvbryt.abort(); });
   // server.close() väntar på öppna anslutningar, och en ström tar aldrig slut av sig själv.
   const urClose = server.close.bind(server);
   server.close = cb => { if (obsLank) { try { obsLank.close() } catch (_) {} obsLank = null; } for (const res of lokalaLyssnare) { try { res.end() } catch (_) {} } lokalaLyssnare.clear(); return urClose(cb); };

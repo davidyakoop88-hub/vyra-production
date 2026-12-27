@@ -101,6 +101,30 @@ test('en färg från lagrad data kan inte bryta sig ur stilen', () => {
   assert.equal(r.rot.style.getPropertyValue('--bp-tid'), '#ffee00');
 });
 
+test('poängen under dimma: bara med reglaget på, senast kända blir grå, och utan reglaget syns inget nytt', () => {
+  for (const pa of [true, false]) {
+    const r = rigg({ extra: { bpfVisa: 'de', bpfTidStil: 'ingen', bpfDimma: pa } }); r.poang(5000, 4000, 'm1', 60);
+    const dimma = (dold, gammal, sek = 24) => { r.h.window.dispatchEvent(new r.h.window.CustomEvent('vyra-matchpoang', { detail: { battleId: 'm1', scoreUs: 5000, scoreThem: 0, remainingSec: 40, mistSec: sek, mistScore: dold, mistOld: gammal } })); for (let i = 0; i < 60; i++) r.K.tick(); };
+    const har = k => r.rot.classList.contains(k);
+    dimma(4000, true); assert.deepEqual([har('bp-i-dimma'), har('bp-gammal'), r.tal()[1]], [pa, pa, '4 000']);
+    dimma(5200, false); assert.deepEqual([har('bp-i-dimma'), har('bp-gammal'), r.tal()[1]], [pa, false, pa ? '5 200' : '4 000']);
+    assert.equal(r.K.lage(Date.now() + 25000).dimma, false, 'dimman tar slut');
+    r.poang(5000, 5300); assert.equal(r.tal()[1], '5 300');
+    r.poang(1, 1, 'm2'); assert.deepEqual([har('bp-i-dimma'), r.tal()[1]], [false, '1'], 'nästa match börjar rent');
+  }
+});
+
+test('breda siffror: vita när bara motståndarens poäng syns, vald färg vinner, och de lutande är orörda', () => {
+  const de = r => r.rot.style.getPropertyValue('--bp-de'), bred = r => r.rot.classList.contains('bp-bred');
+  const r = rigg({ extra: { bpfSiffror: 'bred', bpfVisa: 'de' } }); r.poang(12, 24350);
+  assert.deepEqual([bred(r), de(r), r.tal()[1]], [true, '#ffffff', '24 350']);
+  assert.equal(r.h.document.querySelectorAll('link[data-bp-typsnitt]').length, 1);
+  assert.equal(de(rigg({ extra: { bpfSiffror: 'bred', bpfVisa: 'de', bpfDe: '#00ff00' } })), '#00ff00');
+  assert.equal(de(rigg({ extra: { bpfSiffror: 'bred' } })), '#ff4040', 'båda poängen behöver två färger');
+  const l = rigg({ extra: { bpfVisa: 'de' } });
+  assert.deepEqual([bred(l), de(l), l.h.document.querySelectorAll('link[data-bp-typsnitt]').length], [false, '#ff4040', 0]);
+});
+
 test('matchscore når bara widgeten, aldrig de vanliga livehändelserna', () => {
   const kod = fs.readFileSync(path.join(ROOT, 'live-client.js'), 'utf8');
   assert.match(kod, /if\(e&&e\.type==='matchscore'\)\{dispatchEvent\(new CustomEvent\('vyra-matchpoang',\{detail:e\}\)\);return\}/);
