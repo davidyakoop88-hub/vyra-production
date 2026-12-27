@@ -463,7 +463,9 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   assert.match(media, /action-event-advanced\.js\?v=20261227-1/, 'action-event-advanced.js cachebustades inte for battle-triggern');
   assert.match(media, /action-simulator\.js\?v=20261223-20/, 'action-simulator.js cachebustades inte för mängdtestet');
   for (const fil of ['action-media', 'action-scenes']) {
-    assert.match(media, new RegExp(`${fil}\\.js\\?v=20260916-facit`), `${fil}.js cachebustades inte for facit-ombyggnaden`);
+    // action-scenes.js bytte version 2026-12-27: OBS-lanken fran datorn (electron-app/obs-lank.js).
+    const v = fil === 'action-scenes' ? '20261227-1' : '20260916-facit';
+    assert.match(media, new RegExp(`${fil}\\.js\\?v=${v}`), `${fil}.js cachebustades inte for facit-ombyggnaden`);
   }
   // live-client.js gick vidare till 20261011-1 nar ingest() borjade byta 72 px-avataren mot
   // profilsidans 1080 px (vyra-stor-avatar.js).
