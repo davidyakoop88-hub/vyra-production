@@ -32,7 +32,7 @@ const MARKERING = '<!-- GENERERAD av scripts/engelsk-startsida.js ur index.html.
 // JSON-LD står inte i ordlistan (det är data, inte synlig text), så dess engelska står här.
 const LD_EN = {
   description: 'Overlays for TikTok LIVE — gift alerts, leaderboards and goals, right in OBS, Streamlabs and TikTok LIVE Studio. No coding.',
-  offer: '3-day free trial, then 15 USD/month',
+  offer: '3-day free trial, then 5 USD/month',
 };
 
 async function generera() {
