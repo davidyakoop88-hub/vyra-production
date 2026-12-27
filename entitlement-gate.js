@@ -17,7 +17,7 @@
         ? 'Vi behöver bekräfta din e-post innan en provperiod eller betalning kan startas.'
         : hattProv
         ? 'Dina overlays och inställningar är sparade och finns kvar. Aktivera Premium så fortsätter allt som vanligt.'
-        : 'Börja med 3 dagar gratis. Därefter kostar Premium 15 USD per månad och kan sägas upp när som helst.'}</p>
+        : 'Börja med 3 dagar gratis. Därefter kostar Premium 5 USD per månad och kan sägas upp när som helst.'}</p>
       <strong>${detail.user?.displayName || detail.user?.email || 'Ditt VYRA-konto'}</strong>
       <button class="primary entitlement-start">${verified ? 'Starta 3 dagar gratis' : 'Skicka verifieringsmejl'}</button>
       <button class="entitlement-logout">Logga ut</button>

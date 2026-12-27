@@ -2,7 +2,7 @@
 // ETT AKTIVT ABONNEMANG MÖTS AV SITT ABONNEMANG, INTE AV ETT SÄLJERBJUDANDE.
 //
 // Granskning 2026-10-17 F13: kontot visade Premium och automatisk förnyelse, men rutan dominerades
-// av "$15" och "3 dagar gratis" — samma säljruta som en ny kund får. Nästa betalningsdatum och
+// av "$5" och "3 dagar gratis" — samma säljruta som en ny kund får. Nästa betalningsdatum och
 // aktuell period syntes inte. Rekommendationen: visa aktiv plan, nästa debitering, belopp och
 // eventuell uppsägning först, och provperiodserbjudandet bara för den som inte har ett abonnemang.
 //
@@ -78,14 +78,14 @@ test('aktivt Premium: plan, nästa debitering och belopp först — inget provpe
   try {
     const m = await las(page);
     assert.ok(!/3 dagar gratis/i.test(m.text), `ett betalande konto erbjuds provperioden: "${m.text.slice(0, 200)}"`);
-    assert.ok(!/\$15/.test(m.text), 'säljpriset "$15" dominerar fortfarande rutan');
+    assert.ok(!/\$5/.test(m.text), 'säljpriset "$5" dominerar fortfarande rutan');
     assert.ok(m.aktivSyns, 'aktiv plan och nästa debitering visas inte');
     assert.ok(m.aktivForeKnappar, 'abonnemangsuppgifterna ska stå före knapparna');
     assert.match(m.rubrik, /abonnemang/i, `rubriken säljer fortfarande: "${m.rubrik}"`);
     assert.match(m.aktivText, /Premium/);
     assert.match(m.aktivText, /Nästa debitering/i);
     assert.match(m.aktivText, /2026-11-12/, 'nästa debiteringsdatum saknas');
-    assert.match(m.aktivText, /15 USD/, 'beloppet saknas');
+    assert.match(m.aktivText, /5 USD/, 'beloppet saknas');
   } finally { await page.close(); }
 });
 
@@ -96,7 +96,7 @@ test('provperiod: första debiteringen är provperiodens slut', { skip }, async 
     assert.ok(!/Starta 3 dagar gratis/i.test(m.text), 'den som redan har provperioden erbjuds att starta den');
     assert.match(m.aktivText, /provperiod/i);
     assert.match(m.aktivText, /Första debitering/i);
-    assert.match(m.aktivText, /2026-10-23 · 15 USD/);
+    assert.match(m.aktivText, /2026-10-23 · 5 USD/);
   } finally { await page.close(); }
 });
 
@@ -116,7 +116,7 @@ test('inget abonnemang: erbjudandet visas som förut', { skip }, async () => {
   try {
     const m = await las(page);
     assert.match(m.text, /3 dagar gratis/);
-    assert.match(m.text, /15 USD/);
+    assert.match(m.text, /5 USD/);
     assert.equal(m.aktivSyns, false, 'ett konto utan abonnemang ska inte få en tom abonnemangsruta');
   } finally { await page.close(); }
 });

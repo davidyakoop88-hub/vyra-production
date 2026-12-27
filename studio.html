@@ -23,6 +23,7 @@
   <!-- Demoläget först av alla skript: med ?overlay=1&demo=1 stängs lagring och nätverk innan något
        annat körs (startsidans telefon). Utan demo=1 gör filen ingenting. -->
   <script src="vyra-demo-lage.js?v=20261226-1"></script>
+  <script src="studio-i-appen.js?v=20261227-1"></script>
   <script src="studio-starttacke.js?v=20261227-1"></script>
   <script>if(new URLSearchParams(location.search).has('overlay'))document.documentElement.classList.add('overlay-output')</script>
 </head>
@@ -127,7 +128,7 @@
     <button class="primary" id="brandKitSave">Spara färgschema</button>
   </dialog>
   <div class="toast"></div>
-  <script src="vyra-sprak-en.js?v=20261211-1"></script><script src="vyra-sprak-studio-en.js?v=20261228-1"></script><script src="vyra-sprak-panel-en.js?v=20261228-1"></script><script src="vyra-sprak.js?v=20261228-1"></script>
+  <script src="vyra-sprak-en.js?v=20261227-1"></script><script src="vyra-sprak-studio-en.js?v=20261228-1"></script><script src="vyra-sprak-panel-en.js?v=20261228-1"></script><script src="vyra-sprak.js?v=20261228-1"></script>
   <!-- Ägaren av aktiv sessionsstate. Måste ligga först: studio.js läser sitt state ur den, och
        extras.js cachar sitt vid load — båda före auth hinner svara. -->
   <script src="session-state.js?v=20261117-1"></script>
@@ -139,8 +140,8 @@
   <script src="auth-security.js?v=20261021-3"></script>
   <!-- Trial-onboarding. Monterar pa vyra-entitlement-ok, som entitlement-gate.js redan
        avfyrar och ingen lyssnade pa. Maste alltsa ligga FORE den. -->
-  <script src="vyra-trial-onboarding.js?v=20261022-1"></script>
-  <script src="entitlement-gate.js?v=20260728-1"></script>
+  <script src="vyra-trial-onboarding.js?v=20261227-1"></script>
+  <script src="entitlement-gate.js?v=20261227-1"></script>
   <script src="desktop-profile.js?v=20260724-1"></script>
   <script src="studio.js?v=20261010-1"></script>
   <script src="layout-format.js?v=20261022-1"></script>
@@ -202,7 +203,7 @@
   <script src="layout-safe.js?v=20261010-1"></script>
   <script src="cloud-sync.js?v=20261208-1"></script>
   <script src="cloud-media.js?v=20260807-panel"></script>
-  <script src="billing-client.js?v=20261218-1"></script>
+  <script src="billing-client.js?v=20261227-1"></script>
   <!-- H-falt + proportionslas. Skarvar in i den RENDERADE panelen, inte i props-strangen:
        fyra av panelbyggarna laddas dynamiskt av media.js och lagger alltid sina props-wrappar
        utanpa de statiska skriptens. Se filens huvudkommentar. -->

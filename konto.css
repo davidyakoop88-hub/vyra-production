@@ -1,0 +1,39 @@
+/* Kontosidan (konto.html). Utseendet är Davids godkända skiss 2026-12-27. */
+.konto-sida{margin:0;min-height:100vh;background:radial-gradient(900px 480px at 75% 0,rgba(107,31,176,.28),transparent 70%) no-repeat #07050c;color:#f6f2fa;font:16px/1.55 var(--natt-font)}
+.konto-sida [hidden]{display:none!important}
+.konto-sida button{font-family:inherit}
+.konto-topp{display:flex;align-items:center;gap:20px;max-width:1080px;margin:0 auto;padding:18px 32px}
+.konto-topp>a{margin-right:auto;display:flex;align-items:center;min-height:44px}.konto-topp img{height:24px;width:auto;display:block}
+.konto-topp .sprakval-hornet{position:static}
+.konto-topp>button{white-space:nowrap;min-height:44px;padding:0 4px;border:0;background:none;color:#c9bed6;font-size:15px;cursor:pointer}
+.konto{max-width:1080px;margin:0 auto;padding:32px 32px 56px}
+.konto-besked{margin:0 0 28px;padding:14px 18px;border:1px solid #5b2b7c;border-radius:12px;background:#160b20}
+.konto-hjalte{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.konto h1{margin:0 0 14px;font:700 44px/1.08 var(--natt-font);font-stretch:88%;letter-spacing:-.01em;text-wrap:balance}
+.konto-hjalte p{margin:0 0 22px;color:#c9bed6;max-width:46ch}
+.konto-hjalte .konto-liten{margin:14px 0 0;font-size:14px;color:#a99cba}.konto-liten a{color:#d9a8ff}
+.konto-knapp{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border:0;border-radius:12px;background:linear-gradient(135deg,#8b3dff,#a935f0);color:#fff;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
+.konto-knapp:disabled{opacity:.6;cursor:default}
+.konto-bild{justify-self:center;width:auto;height:440px;border-radius:12px;border:1px solid #2b2036}
+.konto-rader{margin-top:46px;border-top:1px solid #2b2036}
+.konto-rader>section{display:grid;grid-template-columns:190px 1fr auto;gap:20px;align-items:center;padding:12px 0;border-bottom:1px solid #1d1626}
+.konto-rader>section>b{font-weight:600}.konto-rader>section>span{color:#c9bed6}
+.konto-rader>section>button{min-height:44px;padding:0;border:0;background:none;color:#d9a8ff;font-size:16px;cursor:pointer}
+.konto-sida :is(a,button):focus-visible{outline:2px solid #be5fff;outline-offset:3px;border-radius:6px}
+.konto-del{padding:20px 0 28px;border-bottom:1px solid #1d1626}
+.konto-mejl{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:0;color:#c9bed6}
+.konto-mejl button{min-height:44px;padding:0 16px;border:1px solid #432451;border-radius:10px;background:#2a1633;color:#eadfee;cursor:pointer}
+.konto-sida .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:90vw;padding:12px 18px;border-radius:12px;background:#1f1230;border:1px solid #5b2b7c;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10050}
+.konto-sida .toast.show{opacity:1}
+/* Delarna ur studion: samma knappar, men studions egna grundregler laddas inte här. Utloggningen finns i toppraden. */
+.konto-del .logout-settings{display:none}
+.konto-del .support-grid button,.konto-del .support-kundnummer button{min-height:44px;padding:0 18px;border:1px solid #5b2b7c;border-radius:10px;background:#2a1633;color:#f6f2fa;font-weight:600;cursor:pointer}
+.konto-del .page-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.konto-del .page-header :is(h2,p){margin:0}.konto-del .page-header p{color:#c9bed6}
+.konto-del .card{padding:20px 0}
+@media(max-width:700px){
+ .konto-topp{padding:14px 20px;gap:12px}.konto-topp img{height:20px}
+ .konto{padding:18px 20px 40px}.konto-hjalte{grid-template-columns:1fr}.konto-bild{display:none}.konto h1{font-size:32px}
+ .konto-rader{margin-top:28px}.konto-rader>section{grid-template-columns:1fr auto;gap:0 12px}
+ .konto-rader>section>span{grid-column:1;font-size:15px}.konto-rader>section>button{grid-row:1/3;grid-column:2}
+}
