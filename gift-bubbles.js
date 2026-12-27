@@ -108,10 +108,9 @@
 
   // ---------- panel (props) ----------
   const oldProps=props;props=function(){let w=liveWidget(selected);if(!w||w.type!=='templateGiftBubbles')return oldProps();
-    const sizeOpt=(v,l)=>`<option value="${v}" ${((w.gbSize||'m')===v)?'selected':''}>${l}</option>`;
     return `<h3>GÅVOBUBBLOR</h3><div class="template-badge">GÅVOR · TRANSPARENT</div><div hidden><input id="pt" value="Gåvobubblor"><input id="pv" value=""></div>`+
     `<div class="property-group"><h4>TRIGGER</h4><label>Minsta gåvovärde (mynt)<input id="gbMin" type="number" min="1" value="${w.gbMin||1}"></label><small>Gåvor under gränsen tänder inga bubblor.</small><label><input id="gbExcludeAnon" type="checkbox" ${w.gbExcludeAnon?'checked':''}> Exkludera anonyma tittare</label></div>`+
-    `<div class="property-group"><h4>DESIGN</h4><label>Grundstorlek<select id="gbSize">${sizeOpt('s','Liten')}${sizeOpt('m','Mellan')}${sizeOpt('l','Stor')}</select></label><label><input id="gbGiftIn" type="checkbox" ${w.gbGiftIn===false?'':'checked'}> Gåva i bubblorna</label><label><input id="gbHearts" type="checkbox" ${w.gbHearts===false?'':'checked'}> Hjärtbubblor</label><label><input id="gbShowCombo" type="checkbox" ${w.gbShowCombo===false?'':'checked'}> Combo-räknare (×N)</label></div>`+
+    `<div class="property-group"><h4>DESIGN</h4><label><input id="gbGiftIn" type="checkbox" ${w.gbGiftIn===false?'':'checked'}> Gåva i bubblorna</label><label><input id="gbHearts" type="checkbox" ${w.gbHearts===false?'':'checked'}> Hjärtbubblor</label><label><input id="gbShowCombo" type="checkbox" ${w.gbShowCombo===false?'':'checked'}> Combo-räknare (×N)</label></div>`+
     `<div class="property-group"><h4>BILDER</h4><label>Reservbild för gåva<input id="gbGiftImage" value="${(window.VyraSafe?VyraSafe.text(w.gbGiftImage||''):(w.gbGiftImage||''))}"></label><small>Används vid test och när gåvan saknar bild. Vid live visas den skickade gåvan.</small></div>`+
     `<div class="property-group fw-premium-motion"><h4>TEST</h4><label class="fw-combo-control">Antal testgåvor (combo)<input id="gbCombo" type="number" min="1" max="100" value="${w.gbCombo||1}"></label><button type="button" id="testGb">▶ Testa Gåvobubblor</button></div>`+
     `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x||0}"></label><label>Y<input id="propY" type="number" value="${w.y||0}"></label><label>Bredd<input id="propWidth" type="number" value="${w.width||320}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer||1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
@@ -127,7 +126,7 @@
     if(cat)vyraBurstKatalog(cat,'gb',3,()=>{const b=document.createElement('button');b.dataset.gbCreate='1';b.dataset.catalogKey='catalog:giftbubbles';b.innerHTML=`<i class="vyra-pro-icon">${(window.vyraCatalogIcon?vyraCatalogIcon('bolt'):'✦')}</i><span><b>Gåvobubblor</b><small>Bubblor stiger & poppar · storlek följer combo</small></span>`;b.onclick=()=>{const created=VyraWidgets.create('catalog:giftbubbles');state.widgets.push(created);selected=created.id;save();render();if(window.toast)toast('Gåvobubblor skapad');};return [b]});
     let w=liveWidget(selected);if(!w||w.type!=='templateGiftBubbles')return;
     const set=(id,key,bool=false)=>{let e=document.querySelector(id);if(e)e.onchange=x=>{w[key]=bool?x.target.checked:(x.target.type==='number'?+x.target.value:x.target.value);save();render();};};
-    set('#gbMin','gbMin');set('#gbSize','gbSize');set('#gbGiftImage','gbGiftImage');
+    set('#gbMin','gbMin');set('#gbGiftImage','gbGiftImage');
     set('#gbGiftIn','gbGiftIn',true);set('#gbHearts','gbHearts',true);set('#gbShowCombo','gbShowCombo',true);set('#gbExcludeAnon','gbExcludeAnon',true);
     let gc=document.querySelector('#gbCombo');if(gc)gc.onchange=e=>{w.gbCombo=Math.max(1,Math.min(100,+e.target.value||1));save();};
   };

@@ -145,12 +145,11 @@
         '</div>' +
         '<div class="kat-scen-val" hidden></div>' +
         '<div class="kat-scen-info">' +
-          '<div class="kat-scen-namn"><b></b><small></small></div>' +
+          '<div class="kat-scen-namn"><b></b><small></small><p></p></div>' +
           '<div class="kat-scen-knappar">' +
             '<button type="button" class="btn btn-secondary kat-scen-testa" data-kat-gor="testa" aria-pressed="false">▶ Testa widget</button>' +
             '<button type="button" class="btn btn-primary" data-kat-gor="lagg">+ Lägg till i Layout</button>' +
             '<button type="button" class="btn btn-secondary" data-kat-gor="anpassa">⚙ Anpassa</button>' +
-            '<button type="button" class="btn btn-secondary" data-kat-gor="visa">▶ Förhandsvisa</button>' +
             '<button type="button" class="btn btn-secondary" data-kat-gor="lank" title="Lägg till widgeten och kopiera dess egen länk">🔗 Kopiera länk</button>' +
             '<button type="button" class="btn btn-secondary" data-kat-gor="stjarna" aria-label="Favorit" title="Favorit">☆</button>' +
           '</div>' +
@@ -245,8 +244,8 @@
       if (val) kort.__katScenVal = val;
       try { return kort.click(); } finally { delete kort.__katScenVal; }
     }
-    const mal = { anpassa: '.owg-configure', visa: '.owg-preview', lank: '.owg-copylink', stjarna: '.owg-star' }[vad];
-    // Anpassa, Förhandsvisa och Kopiera länk bygger också widgeten ur kortet: valet följer med dit.
+    const mal = { anpassa: '.owg-configure', lank: '.owg-copylink', stjarna: '.owg-star' }[vad];
+    // Anpassa och Kopiera länk bygger också widgeten ur kortet: valet följer med dit.
     const medVal = vad !== 'stjarna' ? valFor(kort) : null;
     if (medVal) kort.__katScenVal = medVal;
     try { kort.querySelector(mal)?.click(); } finally { delete kort.__katScenVal; }
@@ -404,6 +403,76 @@
     startaLevande(prov, kort);
   }
 
+  // EN MENING OM VAD WIDGETEN GÖR (David 2026-12-27, godkänd bild), för den som är ny. Katalognyckelns början →
+  // meningen, längsta först. Provet i katalog-scen.browser.test.js kräver att varje kort har en.
+  const FORKLARING = [
+    ['ranking:templateTopPoints', 'Visar vilka tittare som har flest poäng.'],
+    ['ranking:templateTopCoins', 'Visar vilka tittare som gett gåvor för flest mynt.'],
+    ['heartcloud:profilhjartan', 'Tittarnas profilbilder faller som hjärtan när de trycker på skärmen.'],
+    ['battlemvp:celebration', 'Firar den som gav mest när matchen är slut.'],
+    ['vyrapaket:chattavatar', 'En figur som gör det tittarna skriver i chatten.'],
+    ['latonskningar:youtube', 'Tittarna önskar låtar i chatten. Musiken spelas från YouTube.'],
+    ['latonskningar:spotify', 'Tittarna önskar låtar i chatten. Musiken spelas från Spotify.'],
+    ['socialgoal:followers', 'Ett mål för nya följare som fylls på medan du sänder.'],
+    ['vyrapaket:matchpoang', 'Visar poängen och tiden i din match.'],
+    ['socialgoal:diamonds', 'Ett mål för diamanter som fylls på när du får gåvor.'],
+    ['vyrapaket:namnskylt', 'En skylt med namnet när dina trognaste tittare kommer in.'],
+    ['vyrapaket:ordjakten', 'Chattspel: den som först skriver rätt ord får poäng.'],
+    ['vyrapaket:showcase', 'Du väljer en tittare som visas stort i sändningen.'],
+    ['vyrapaket:dragkamp', 'Chattspel i två lag: varje rad i chatten drar i repet.'],
+    ['vyrapaket:ringkung', 'Chattspel: tittarna boxas mot varandra om att bli kung.'],
+    ['vyrapaket:kulrace', 'Chattspel: varje tittare får en kula och tävlar nedför banan.'],
+    ['socialgoal:likes', 'Ett mål för hjärtan som fylls på när tittarna trycker på skärmen.'],
+    ['vyrapaket:bertil', 'Tittarnas gåvor kastar ägg, glass eller vattenmelon på Bertil.'],
+    ['vyrapaket:energi', 'En mätare som töms hela tiden. Tittarna håller den uppe.'],
+    ['vyrapaket:timer', 'En nedräkning som blir längre när tittarna skickar gåvor.'],
+    ['vyrapaket:fiska', 'Chattspel: tittarna skriver !fiska och drar upp fiskar.'],
+    ['guardianemblem', 'Ett emblem som syns när en av dina beskyddare kommer in.'],
+    ['vyrapaket:quiz', 'Frågor som tittarna svarar på i chatten.'],
+    ['giftfireworks', 'Gåvorna blir fyrverkeri på skärmen.'],
+    ['followeralert', 'Syns när någon börjar följa dig.'],
+    ['custom:image', 'Lägg in en egen bild, till exempel din logga.'],
+    ['custom:video', 'Lägg in en egen video i sändningen.'],
+    ['giftcampaign', 'Visar gåvorna du vill ha och räknar hur många du fått.'],
+    ['likefountain', 'Hjärtan stiger på skärmen när tittarna trycker.'],
+    ['gifterlevel', 'Syns när en tittare går upp i gåvonivå på TikTok.'],
+    ['giftbubbles', 'Gåvorna svävar upp i bubblor på skärmen.'],
+    ['custom:text', 'Skriv en egen text som syns i sändningen.'],
+    ['socialalert', 'Visar dina andra konton, till exempel Instagram och YouTube.'],
+    ['fanlevel50', 'Firar när en tittare når nivå 50 i din fanklubb.'],
+    ['glovesnipe', 'Videor som spelas av sig själva i matchen, till exempel vid X2, X3 och handsken.'],
+    ['heartcloud', 'En genomskinlig effekt som spelas när tittarna är aktiva.'],
+    ['skattkista', 'Räknar ner till när skattkistan i din LIVE öppnas.'],
+    ['topstreak', 'Visar tittaren med den längsta combon: samma gåva flera gånger i rad.'],
+    ['battlemvp', 'Visar den som gett mest i matchen.'],
+    ['heartgoal', 'Ett mål för gåvan Heart Me. Du bestämmer hur många.'],
+    ['fanlevel', 'Syns när en tittare går upp en nivå i din fanklubb.'],
+    ['pgpodium', 'Dina tre största givare på en pall.'],
+    ['toplike', 'Visar vilka tittare som tryckt flest hjärtan just nu.'],
+    ['giftjar', 'En burk som fylls med gåvorna du får.'],
+    ['topgift', 'Visar den största gåvan i sändningen och vem som gav den.'],
+    ['boxgame', 'En klocka för ronder som räknar ner de sista sekunderna.'],
+    ['pggoal', 'Ett mål som fylls på medan du sänder. Du väljer vad som räknas.'],
+    ['lastx', 'Visar vem som senast gav en gåva, tryckte hjärta, delade eller prenumererade.'],
+  ];
+  function forklaring(nyckel) {
+    const n = String(nyckel || '').replace(/^catalog:/, '');
+    const rad = FORKLARING.find(([start]) => n === start || n.startsWith(start + ':'));
+    return rad ? rad[1] : '';
+  }
+
+  // Öppnar en design utifrån: hjälprutan på Översikt. Sant när kortet finns och står på scenen.
+  function visa(nyckel) {
+    const g = galleri(), cat = katalog(g); if (!cat) return false;
+    const kort = [...cat.querySelectorAll('button[data-catalog-key]')].find(k => k.dataset.catalogKey === nyckel && !k.closest('.owg-thumb'));
+    if (!kort) return false;
+    if (kort.closest('.kat-utanfor')) g.querySelector('[data-kat-flik="alla"]')?.click();
+    onskadVariant = kortNamn(kort);
+    valj(kort);
+    (aktivt(g) ? g : kort).scrollIntoView?.({ block: 'start' });
+    return true;
+  }
+
   function visaInfo(scen, f, kort) {
     const b = kort.querySelector(':scope > span:not(.btn) b, :scope > b');
     const s = kort.querySelector(':scope > span:not(.btn) small');
@@ -412,6 +481,8 @@
     // En design med varianter heter som designen ("Voltage"); varianten står i växeln och i raden under.
     scen.querySelector('.kat-scen-namn b').textContent = (varianter ? under : namn) || namn || familjenamn(f.rubrik);
     scen.querySelector('.kat-scen-namn small').textContent = [familjenamn(f.rubrik), varianter ? namn : under].filter(Boolean).join(' · ');
+    const mening = forklaring(kort.dataset.catalogKey), rad = scen.querySelector('.kat-scen-namn p');
+    rad.textContent = mening; rad.hidden = !mening;
     scen.querySelector('.kat-scen-raknare').textContent = 'Design ' + (f.designer.indexOf(design) + 1) + ' av ' + f.designer.length;
     const vaxel = scen.querySelector('.kat-scen-varianter');
     const signatur = varianter ? design.map(k => k.dataset.catalogKey).join('|') : '';
@@ -432,7 +503,7 @@
     scen.querySelectorAll('.kat-scen-pil').forEach(p => { p.hidden = !flera; });
     const nyckel = kort.dataset.catalogKey, testknapp = scen.querySelector('[data-kat-gor="testa"]');
     if (testknapp.dataset.katNyckel !== nyckel) { testknapp.dataset.katNyckel = nyckel; testknapp.hidden = !kanTestas(kort); }
-    const finns = { anpassa: '.owg-configure', visa: '.owg-preview', lank: '.owg-copylink', stjarna: '.owg-star' };
+    const finns = { anpassa: '.owg-configure', lank: '.owg-copylink', stjarna: '.owg-star' };
     Object.keys(finns).forEach(k => { scen.querySelector('[data-kat-gor="' + k + '"]').hidden = !kort.querySelector(finns[k]); });
     const stjarna = kort.querySelector('.owg-star'), knapp = scen.querySelector('[data-kat-gor="stjarna"]');
     const pa = !!stjarna && stjarna.classList.contains('owg-star-active');
@@ -542,7 +613,7 @@
   efterBind();
 
   window.VyraKatalogScen = {
-    familjenamn, uppdatera,
+    familjenamn, uppdatera, forklaring, visa,
     vy: v => { if (v === 'galleri' || v === 'lista') { vy = v; try { localStorage.setItem(NYCKEL, vy); } catch (_) {} uppdatera(); } return vy; },
     designerI, valgrupper,
     val: nyckel => Object.assign({}, valda.get(nyckel)),

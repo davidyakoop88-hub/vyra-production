@@ -40,7 +40,7 @@
   // ord: synonymer, svenska namn och gamla namn. galleriOrd: träffar som ska säga var galleriet är.
   const SIDOR = [
     { id: 'home', namn: 'Översikt', besk: 'Startsidan med toppgivare och din historik', ord: ['hem', 'start', 'startsida'], mal: { view: 'home' } },
-    { id: 'liveControl', namn: 'LIVE-kontroll', besk: 'Det som händer i sändningen just nu', ord: ['sändning', 'status', 'anslutning'], mal: { extra: 'liveControl' } },
+    { id: 'liveControl', namn: 'LIVE-kontroll', besk: 'Det som händer i sändningen just nu', ord: ['händelser', 'händelselogg', 'historik', 'logg', 'sändning', 'status', 'anslutning'], mal: { extra: 'liveControl' } },
     { id: 'overlay', namn: 'Overlay', besk: 'Scenen, widgetarna och galleriet', ord: ['scen', 'scener', 'obs', 'layout', 'galleri', 'katalog', 'widgetar', 'widget'],
       galleriOrd: ['galleri', 'katalog', 'widgetar', 'widget'], galleriBesk: 'Galleriet ligger i Overlay', mal: { view: 'overlay' } },
     { id: 'layout', namn: 'Layout', besk: 'Flytta och ändra widgetarna på duken', ord: ['redigera', 'placera', 'scen', 'duk', 'flytta', 'editor'], mal: { href: 'layout.html' } },
@@ -54,7 +54,6 @@
     { id: 'spotify', namn: 'Spotify', besk: 'Musik och låtönskningar från Spotify', ord: ['musik', 'låt', 'låtar', 'låtönskningar'], mal: { extra: 'spotify' } },
     { id: 'youtube', namn: 'YouTube', besk: 'Låtönskningar från YouTube', ord: ['musik', 'låt', 'låtar', 'video'], mal: { extra: 'youtube' } },
     { id: 'analytics', namn: 'Statistik', besk: 'Sändningar, givare och diamanter', ord: ['insikter', 'siffror', 'diamanter'], mal: { view: 'analytics' } },
-    { id: 'events', namn: 'Händelser', besk: 'Allt som hänt i dina sändningar', ord: ['historik', 'logg'], mal: { view: 'events' } },
     { id: 'guide', namn: 'Guide', besk: 'Kom igång steg för steg', ord: ['hjälp', 'instruktioner', 'manual'], mal: { extra: 'guide' } },
     { id: 'settings', namn: 'Inställningar', besk: 'Konto, TikTok och abonnemang', ord: ['konto', 'abonnemang', 'profil'], mal: { view: 'settings' } },
     { id: 'performanceWizard', namn: 'Prestandakontroll', besk: 'Hur tung din overlay är för datorn', ord: ['prestanda', 'fps', 'dator'], mal: { extra: 'performanceWizard' } },
@@ -64,11 +63,11 @@
   // Katalogwidgetar. familj = galleriets familjenamn (katalog-scen.js familjenamn()); bilderna är
   // repots egna, samma som galleriet och startsidan visar.
   const WIDGETAR = [
-    { id: 'w-likefountain', namn: 'Like Fountain', besk: 'Hjärtan för varje like · fem utseenden', ord: ['fontän', 'hjärtan', 'likes'], familj: 'Like Fountain', bild: 'assets/galleri/likefontan-neon.webp' },
-    { id: 'w-giftcampaign', namn: 'Gift Campaign', besk: 'Gåvokarusell, Guldrad och Neonraden', ord: ['gåvor', 'kampanj', 'gåvokarusell', 'guldrad', 'neonraden'], familj: 'Gift Campaign', bild: 'assets/giftcampaign/hemsida/fokus.webp' },
-    { id: 'w-toplike', namn: 'Top Like', besk: 'Flest likes överst, i rankingens designer', ord: ['topplista', 'ranking', 'top coins', 'top points'], familj: 'Ranking', bild: 'assets/images/toplike-ljusring/ram-1.png', passa: true },
-    { id: 'w-battlemvp', namn: 'Battle MVP', besk: 'Den som gav mest i battlen', ord: ['mvp', 'battle'], familj: 'Battle MVP', bild: 'assets/mvp-frames/gold-crown.png', passa: true },
-    { id: 'w-fanlevel50', namn: 'Fan Level 50', besk: 'Firar nivå 50 i fanklubben', ord: ['fanklubb', 'nivå', 'milstolpe'], familj: 'Fan Level 50', bild: 'assets/galleri/fanlevel50-lejon.webp' },
+    { id: 'w-likefountain', namn: 'Like Fountain', besk: 'Hjärtan för varje like · fem utseenden', ord: ['fontän', 'hjärtan', 'likes'], familj: 'Hjärtfontän', bild: 'assets/galleri/likefontan-neon.webp' },
+    { id: 'w-giftcampaign', namn: 'Gift Campaign', besk: 'Gåvokarusell, Guldrad och Neonraden', ord: ['gåvor', 'kampanj', 'gåvokarusell', 'guldrad', 'neonraden'], familj: 'Gåvokampanj', bild: 'assets/giftcampaign/hemsida/fokus.webp' },
+    { id: 'w-toplike', namn: 'Top Like', besk: 'Flest likes överst, i rankingens designer', ord: ['topplista', 'ranking', 'top coins', 'top points'], familj: 'Topplista', bild: 'assets/images/toplike-ljusring/ram-1.png', passa: true },
+    { id: 'w-battlemvp', namn: 'Battle MVP', besk: 'Den som gav mest i battlen', ord: ['mvp', 'battle'], familj: 'Matchens MVP', bild: 'assets/mvp-frames/gold-crown.png', passa: true },
+    { id: 'w-fanlevel50', namn: 'Fan Level 50', besk: 'Firar nivå 50 i fanklubben', ord: ['fanklubb', 'nivå', 'milstolpe'], familj: 'Fannivå 50', bild: 'assets/galleri/fanlevel50-lejon.webp' },
     { id: 'w-kulrace', namn: 'Kulrace', besk: 'Chattspel: varje tittare får en kula och tävlar nedför banan', ord: ['spel', 'chattspel', 'lopp', 'kula', 'kulor', 'race'], familj: 'Kulrace', bild: 'assets/galleri/kulrace.webp' },
     { id: 'w-dragkamp', namn: 'Dragkamp', besk: 'Chattspel i två lag: varje rad i chatten drar repet', ord: ['spel', 'chattspel', 'lag', 'rep', 'tävling'], familj: 'Dragkamp', bild: 'assets/galleri/dragkamp.webp' },
     { id: 'w-fyrverkeri', namn: 'Gift Fireworks', besk: 'Gåvoraketer och fyrverkerier för gåvor', ord: ['fyrverkeri', 'gåvoraketer', 'raketer', 'raket', 'gåvofyrverkeri'], familj: 'Fyrverkeri & bubblor' },
@@ -217,7 +216,7 @@
     { id: 'sandning', rubrik: 'Sändning', poster: ['extra:liveControl', 'view:overlay', 'href:layout.html', 'extra:gaming'] },
     { id: 'automatik', rubrik: 'Automatik', poster: ['extra:actions', 'extra:streamdeck', 'extra:chatbot', 'view:packages', 'view:flows'] },
     { id: 'ljud', rubrik: 'Ljud och media', poster: ['extra:soundAlerts', 'extra:ttsChat', 'extra:spotify', 'extra:youtube'] },
-    { id: 'insikter', rubrik: 'Insikter', poster: ['view:analytics', 'view:events'] },
+    { id: 'insikter', rubrik: 'Insikter', poster: ['view:analytics'] },
     { id: 'verktyg', rubrik: 'Verktyg', poster: ['extra:performanceWizard', 'extra:agencies'] },
   ];
   const aside = () => document.querySelector('body > aside') || document.querySelector('aside');
@@ -350,10 +349,21 @@
     if (!familj || !KS || typeof KS.familjenamn !== 'function') return;
     const slut = Date.now() + 4000;
     const prova = () => {
+      document.querySelector('[data-kat-flik="alla"][aria-selected="false"]')?.click();
       const b = [...document.querySelectorAll('[data-kat-familj]')].find(x => KS.familjenamn(x.dataset.katFamilj) === familj);
       if (b) { b.click(); (document.querySelector('.overlay-widget-gallery') || b).scrollIntoView?.({ block: 'start' }); return; }
       if (Date.now() < slut) setTimeout(prova, 120);
     };
+    setTimeout(prova, 60);
+  }
+
+  // Hjälprutan på Översikt: öppna galleriet med just den designen på scenen. Katalogen byggs efter vybytet.
+  function oppnaWidget(nyckel) {
+    const knapp = knappFor({ view: 'overlay' });
+    if (!knapp) return;
+    knapp.click();
+    const slut = Date.now() + 4000;
+    const prova = () => { if (!window.VyraKatalogScen?.visa?.(nyckel) && Date.now() < slut) setTimeout(prova, 120); };
     setTimeout(prova, 60);
   }
 
@@ -606,5 +616,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 
-  window.VyraMeny = Object.assign({ ordna, oppnaHitta, stangHitta, oppnaNytt, stangNytt, sander, provSparrad }, LOGIK);
+  window.VyraMeny = Object.assign({ ordna, oppnaHitta, stangHitta, oppnaWidget, oppnaNytt, stangNytt, sander, provSparrad }, LOGIK);
 })();

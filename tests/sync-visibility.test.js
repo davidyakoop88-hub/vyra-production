@@ -221,7 +221,7 @@ test('lankraden har en synlig vag till tokenhanteraren', () => {
   // OBS-lank" och "Kopiera TikTok-lank" ihop till EN "Kopiera lank" — det ar samma adress, och tva
   // knappar for samma sak fick David att tro att han behovde valja ratt. Provet mater fortfarande
   // samma sak; bara landmarket har flyttat.
-  const slut = media.indexOf("bar.querySelector('#copyOverlayLink')", start);
+  const slut = media.indexOf("bar.querySelector('#copyOverlayLink').onclick", start);
   assert.ok(slut > start, 'hittade inte slutet pa lankradens uppsattning');
   const markup = media.slice(start, slut);
   assert.match(markup, /id="manageObsLinks"/,

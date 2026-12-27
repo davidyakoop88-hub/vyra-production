@@ -291,7 +291,7 @@ test('studio.html laddar registret och ramen före panelordningen, med cachebust
   // arv(w). Top Gifts poster (vyra-topgift-panel.js) laddas efter registret och testmotorn.
   // 20261019-4 (registret) och 20261019-2 (mediaväljaren): medietypen gava, gåvoväljaren i Gift Campaign (PR 9).
   // 20261019-3 (mediaväljaren): opts.status — Fan Level 50:s deltagarrader säger "Profilbild hämtad från TikTok" (PR 14).
-  const reg = plats('vyra-panelregister.js', '20261020-23'), ram = plats('vyra-panelram.js', '20261204-11');
+  const reg = plats('vyra-panelregister.js', '20261020-23'), ram = plats('vyra-panelram.js', '20261227-9');
   const ordning = plats('vyra-panelordning.js', '20261019-1'), mediaval = plats('vyra-mediaval.js', '20261204-11');
   // 20261111-1 (testmotorn): spelaIKatalog, galleriets test på scenen (katalog-scen.js).
   const testspel = plats('vyra-testspel.js', '20261111-2'), topgift = plats('vyra-topgift-panel.js', '20261224-1');
@@ -322,7 +322,7 @@ test('studio.html laddar registret och ramen före panelordningen, med cachebust
   const playground = plats('vyra-playground-panel.js', '20261204-13');
   assert.ok(playground > reg && playground > testspel && playground < ordning, 'playgroundfamiljernas poster laddas efter registret och testmotorn, före panelordningen');
   // Fyrverkeriernas poster (vyra-fyrverkeri-panel.js, PR 12) på samma sätt.
-  const fyrverkeri = plats('vyra-fyrverkeri-panel.js', '20261224-1');  // 20261210-1: vissling och explosion var för sig. 20261209-1: Ljud och Volym tillbaka. 20261208-1: Gåvoraketer. 20261202-5: Ljud och Volym borttagna (tyst)
+  const fyrverkeri = plats('vyra-fyrverkeri-panel.js', '20261227-9');  // 20261210-1: vissling och explosion var för sig. 20261209-1: Ljud och Volym tillbaka. 20261208-1: Gåvoraketer. 20261202-5: Ljud och Volym borttagna (tyst)
   assert.ok(fyrverkeri > reg && fyrverkeri > testspel && fyrverkeri < ordning, 'fyrverkeriernas poster laddas efter registret och testmotorn, före panelordningen');
   // Fontänernas och gåvoburkens poster (vyra-fontan-panel.js, PR 13) på samma sätt.
   const fontan = plats('vyra-fontan-panel.js', '20261224-1');  // 20261020-14: svenska alternativ och hela beskrivningar (B-015, B-016)

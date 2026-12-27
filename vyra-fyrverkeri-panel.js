@@ -196,7 +196,6 @@
       { sektion: 2, typ: 'kryss', falt: 'gbShowCombo', etikett: 'Combo-räknare (×N)', legacyId: '#gbShowCombo' },
       live('Hämtas från sändningen: gåvan och combon. Combon avgör hur många bubblor som stiger.'),
       position,
-      { sektion: 3, typ: 'val', falt: 'gbSize', etikett: 'Grundstorlek', legacyId: '#gbSize' },
       aterstall,
     ],
     utseendeFalt: ['gbSize', 'gbGiftIn', 'gbHearts', 'gbShowCombo', 'gbGiftImage'],

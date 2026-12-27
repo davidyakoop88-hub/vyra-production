@@ -22,7 +22,7 @@
 .ae-scene-links .ae-scene-needs-token{flex:1 1 300px;min-width:0}
 /* display:inline-block skyddar mot .ae-scenes-overview button (28px 1fr-grid, skriven for
    scenKORTEN) — som flexbarn kollapsar dess 1fr till 0 och knapptexten klipps vid 50px. */
-.ae-scene-links article>button{flex:none;white-space:nowrap;display:inline-block;grid-template-columns:none}
+.ae-scene-links article>button{flex:none;white-space:nowrap;line-height:14px;display:inline-block;grid-template-columns:none}
 /* Rad 3, fyllt lage: URL-faltet ar det som ska vaxa. Direktbarn-selektorn ar avsiktlig — Max ko:s
    inre input traffas av .ae-scene-links input och far inte borja vaxa. */
 .ae-scene-links article>input{flex:1 1 200px;width:auto}

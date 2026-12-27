@@ -211,7 +211,7 @@
       + '<ol class="sd-stegen"><li><b>Installera VYRA Desktop</b><span>Pluginet läggs på plats i Stream Deck när appen startar. Utan appen: ladda ner pluginet nedan.</span></li>'
       + '<li><b>Öppna Stream Deck</b><span>Kategorin <b>VYRA</b> finns i listan till höger i Stream Deck-appen.</span></li>'
       + '<li><b>Dra en VYRA-knapp till en tangent</b><span>Fyll i namnet i rutan under — namnen finns att kopiera längst ner på den här sidan.</span></li></ol>'
-      + '<div class="sd-knappar"><a class="sd-primar" href="/api/downloads/windows">⬇ Ladda ner VYRA Desktop</a><button type="button" class="sd-sekundar" id="sdLaddaNer">⬇ Ladda ner pluginet</button></div></div>'
+      + '<div class="sd-knappar">' + (desktop ? '' : '<a class="sd-primar" href="/api/downloads/windows">⬇ Ladda ner VYRA Desktop</a>') + '<button type="button" class="sd-sekundar" id="sdLaddaNer">⬇ Ladda ner pluginet</button></div></div>'
       + '<div><h4 class="sd-rubrik">PLUGINETS KNAPPAR</h4><div class="sd-rutor">' + Object.keys(NAMN).map(function (k) {
         return '<span class="sd-ruta"><img src="' + MAPP + BILD[k] + '.png" width="36" height="36" alt="">' + NAMN[k] + '</span>'; }).join('') + '</div></div></div></section>'
       + '<section class="card sd-sida"><header><h3>Enheter</h3></header>'

@@ -137,6 +137,22 @@ function hemNyttLista() {
 }
 window.hemNyttLista = hemNyttLista;
 
+// HJÄLPRUTAN för den som är ny (David 2026-12-27, godkänd bild): sex saker man vill göra, var och en öppnar
+// rätt sida. Målen läses av ga() i studio-natt.js. Under LIVE visas den inte.
+const HEM_HJALP = [
+  ['Visa vem som ger mest', 'Topplista på skärmen', 'widget:catalog:ranking:templateTopCoins:voltage'],
+  ['Ha ljud när någon ger en gåva', 'Välj gåva och ljud', 'extra:soundAlerts'],
+  ['Sätta ett mål', 'Följare, hjärtan eller diamanter', 'widget:catalog:socialgoal:followers:crown-orbit:circle'],
+  ['Få chatten uppläst', 'Välj röst och språk', 'extra:ttsChat'],
+  ['Tacka tittare automatiskt', 'Chatboten skriver åt dig i VYRA Desktop', 'extra:chatbot'],
+  ['Lägga in VYRA i LIVE Studio', 'Steg för steg', 'livestudio'],
+];
+function hemHjalp() {
+  return `<section class="hem-hjalp" aria-labelledby="hemHjalpRubrik"><h3 id="hemHjalpRubrik">Vad vill du göra?</h3><p>Välj, så öppnar vi rätt sida.</p>
+    <div class="hem-hjalp-val">${HEM_HJALP.map(([namn, besk, mal]) => `<button type="button" data-hem-ga="${mal}"><span><b>${namn}</b><small>${besk}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>
+  </section>`;
+}
+
 function hemNytt() {
   const lista = hemNyttLista();
   if (!lista.length) return '';
@@ -159,7 +175,7 @@ const hemTiktok = konto => String(konto || state.tiktok || '').replace(/^@/, '')
 function hemTiktokChip() {
   const { tiktokLive, konto } = hemLive(), namn = hemTiktok(konto), pa = namn || tiktokLive;
   const text = namn ? '@' + namn : tiktokLive ? 'sänder' : '';
-  return `<span class="${pa ? 'pa' : 'av'}" data-hem-tiktok><i></i><b>TikTok</b>${text ? `<em>${hemEsc(text)}</em>` : ''}${pa ? '' : '<button type="button" data-hem-anslut>Anslut</button>'}</span>`;
+  return `<span class="${pa ? 'pa' : 'av'}" data-hem-tiktok><i></i><b>TikTok</b>${text ? `<em>${hemEsc(text)}</em>` : ''}</span>`;
 }
 // Bara kortet byts: en omritad vy hade laddat om telefonen och Nytt.
 addEventListener('vyra-live-tillstand', () => {
@@ -234,7 +250,7 @@ window.VyraPremiumHome = home = function () {
     </div>
     ${telefon}
   </section>
-  ${live ? '' : hemNytt()}
+  ${live ? '' : hemHjalp() + hemNytt()}
   <div class="hem-rutnat">
     <div class="hem-kol">
       <section class="hem-panel card alltime" data-alltime>

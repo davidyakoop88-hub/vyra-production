@@ -530,6 +530,8 @@ for (const m of MINA) {
       const brus = { html: s1.html !== s2.html, txt: s1.txt !== s2.txt, stil: new Set() };
       s1.style.forEach((l, i) => { if (l !== s2.style[i]) brus.stil.add(i); });
 
+      // X och Y ligger under Avancerat: öppna det, så att också de provas.
+      await page.evaluate(() => { const b = document.querySelector('[data-pr-avancerat][aria-expanded="false"]'); if (b) b.click(); });
       const { kontroller, media } = await page.evaluate(sidKontroller);
       assert.ok(kontroller.length >= (m.minKontroller || 15), `för få kontroller hittades (${kontroller.length})`);
       const utan = [];

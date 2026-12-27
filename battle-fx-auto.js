@@ -395,16 +395,11 @@
     }).join('');
     var pct = Math.round(inst.storlek * 100);
     return '<section class="battle-fx-auto" data-battle-fx-auto style="margin:0 0 28px;padding:16px 18px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:14px">' +
-      '<span class="section-header-eyebrow">⚔ Automatisk battle-FX</span>' +
-      '<p style="color:var(--text-muted);font-size:11px;margin:6px 0 12px">Spelar paketets klipp i OBS under en battle: Tap Tap när matchen börjar, X2/X3 när en dubbel- eller trippelboost startar (inte matchens första), Glove när 30 s återstår av boosten (inte första bonustiden), Snipe när 30 s återstår av matchen och Glove igen när 20 s återstår. Testknapparna spelar direkt. Spelas i scen 1. Utan inloggning: lägg <code>&amp;scene=1&amp;battlefx=pinkPrincess</code> på overlay-länken i OBS.</p>' +
+      '<span class="section-header-eyebrow">Automatisk battle-FX</span>' +
+      '<p style="color:var(--text-muted);font-size:11px;margin:6px 0 12px">Klippen spelas i OBS under en match: Tap Tap när matchen börjar, X2 och X3 när en boost startar, Glove när 30 sekunder är kvar av boosten och Snipe när 30 sekunder är kvar av matchen. De spelas i scen 1. Testknapparna finns i LIVE-kontroll.</p>' +
       '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">' +
       '<label>Paket <select id="battleFxPack">' + val + '</select></label>' +
       '<label>Storlek <b id="battleFxStorlekVarde">' + pct + ' %</b> <input id="battleFxStorlek" type="range" min="40" max="100" step="5" value="' + pct + '"></label>' +
-      '<button class="btn btn-secondary btn-sm" type="button" data-battle-fx-test="boost-x2">Testa X2</button>' +
-      '<button class="btn btn-secondary btn-sm" type="button" data-battle-fx-test="boost-x3">Testa X3</button>' +
-      '<button class="btn btn-secondary btn-sm" type="button" data-battle-fx-test="glove">Testa Glove</button>' +
-      '<button class="btn btn-secondary btn-sm" type="button" data-battle-fx-test="tap">Testa Tap Tap</button>' +
-      '<button class="btn btn-secondary btn-sm" type="button" data-battle-fx-test="snipe">Testa Snipe</button>' +
       '</div></section>';
   }
   var TEST_EVENT = { 'boost-x2': { type: 'glove', multiplier: 2 }, 'boost-x3': { type: 'glove', multiplier: 3 }, glove: { type: 'glove', multiplier: 5 }, tap: { type: 'tap' }, snipe: { type: 'snipe' } };
@@ -421,27 +416,25 @@
     var reg = sek.querySelector('#battleFxStorlek'), visa = sek.querySelector('#battleFxStorlekVarde');
     reg.oninput = function () { visa.textContent = reg.value + ' %'; };
     reg.onchange = function () { sparaOchMeddela({ storlek: Number(reg.value) / 100 }, 'Storleken sparades'); };
-    sek.querySelectorAll('[data-battle-fx-test]').forEach(function (b) {
-      b.onclick = function () {
-        if (!installning().pack) { if (root.toast) root.toast('Välj ett paket först'); return; }
-        // Samma vag som ett riktigt event: via bryggans lokala server till live-client i OBS.
-        // battleId battle-fx-test markerar testet aven om molnet byter id: overlayn spelar da
-        // klippet direkt i stallet for att rakna det som en riktig boost.
-        var ev = Object.assign({ source: 'battle-fx-test', eventKey: 'battle-fx-test-' + Date.now(), id: 'battle-fx-test-' + Date.now(), battleId: 'battle-fx-test', at: Date.now() }, TEST_EVENT[b.dataset.battleFxTest]);
-        // Inloggad pa vyralive.app: workspace-rutten (samma som Desktop postar till). Den finns inte
-        // lokalt, och /api/events finns bara lokalt. Molnet tar bara emot glove-typen, sa Tap Tap
-        // och Snipe kan inte testas den vagen.
-        var ws = root.VyraAuth && root.VyraAuth.lastDetail && root.VyraAuth.lastDetail();
-        var wsId = ws && ws.workspaces && ws.workspaces[0] && ws.workspaces[0].id;
-        if (wsId && ev.type !== 'glove') { if (root.toast) root.toast('Tap Tap och Snipe kan bara testas lokalt — X2, X3 och Glove går att testa här'); return; }
-        fetch(wsId ? '/api/workspaces/' + wsId + '/events' : '/api/events', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ev) })
-          .then(function (r) { if (root.toast) root.toast(r.ok ? 'Test skickat till OBS' : 'Testet kunde inte skickas'); })
-          .catch(function () { if (root.toast) root.toast('Den lokala servern svarar inte'); });
-      };
-    });
+  }
+  // TESTKNAPPARNA BOR I LIVE-KONTROLL (David 2026-12-27; de fanns på två sidor). LIVE-kontroll anropar testa(), som
+  // skickar till OBS samma väg som ett riktigt event. true = skickat hit ut, false = inget paket valt eller inget klipp.
+  function testa(slag) {
+    var mall = TEST_EVENT[slag];
+    if (!mall || !installning().pack) return false;
+    // battleId battle-fx-test markerar testet även om molnet byter id: overlayn spelar då klippet direkt.
+    var nu = Date.now(), ev = Object.assign({ source: 'battle-fx-test', eventKey: 'battle-fx-test-' + nu, id: 'battle-fx-test-' + nu, battleId: 'battle-fx-test', at: nu }, mall);
+    // Inloggad på vyralive.app går testet via workspace-rutten, som bara tar emot glove-typen.
+    var ws = root.VyraAuth && root.VyraAuth.lastDetail && root.VyraAuth.lastDetail();
+    var wsId = ws && ws.workspaces && ws.workspaces[0] && ws.workspaces[0].id;
+    if (wsId && ev.type !== 'glove') { if (root.toast) root.toast('Tap Tap och Snipe kan bara testas lokalt — X2, X3 och Glove går att testa här'); return true; }
+    fetch(wsId ? '/api/workspaces/' + wsId + '/events' : '/api/events', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ev) })
+      .then(function (r) { if (root.toast) root.toast(r.ok ? 'Test skickat till OBS' : 'Testet kunde inte skickas'); })
+      .catch(function () { if (root.toast) root.toast('Den lokala servern svarar inte'); });
+    return true;
   }
 
-  root.VyraBattleFx = { klippFor: klippFor, placering: placering, forGammal: forGammal, spela: spela, hantera: hantera, lage: lage, installning: installning, sparaInstallning: sparaInstallning, paketMedKlipp: paketMedKlipp };
+  root.VyraBattleFx = { testa: testa, klippFor: klippFor, placering: placering, forGammal: forGammal, spela: spela, hantera: hantera, lage: lage, installning: installning, sparaInstallning: sparaInstallning, paketMedKlipp: paketMedKlipp };
   if (typeof module === 'object' && module.exports) module.exports = root.VyraBattleFx;
   if (typeof document === 'undefined') return;
   koppla();

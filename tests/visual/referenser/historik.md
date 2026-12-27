@@ -906,3 +906,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Namnskylt: ny katalognyckel catalog:vyrapaket:namnskylt saknar referensbild
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 194 (filter: vyrapaket:namnskylt) — catalog:vyrapaket:namnskylt
+
+## 2026-12-27 — 13 referenser skrivna
+
+- **Motiv:** Podiets radhöjd låst till Segoe UI, så att höjden är lika på alla datorer
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 13 av 194 (filter: pgpodium) — catalog:pgpodium:celestial-serpent, catalog:pgpodium:diamond-halo, catalog:pgpodium:frostfire-crown, catalog:pgpodium:gilded-lion, catalog:pgpodium:midnight-butterfly, catalog:pgpodium:moonlit-sakura, catalog:pgpodium:neon-valkyrie, catalog:pgpodium:none, catalog:pgpodium:obsidian-dragon, catalog:pgpodium:ocean-oracle, catalog:pgpodium:royal-phoenix, catalog:pgpodium:stellar-emperor, catalog:pgpodium:thunder-warden
