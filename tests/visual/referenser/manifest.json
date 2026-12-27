@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 274,
  "senaste": {
-  "motiv": "Namnskylt: ny katalognyckel catalog:vyrapaket:namnskylt saknar referensbild",
-  "nycklar": 1,
-  "filter": "vyrapaket:namnskylt",
-  "tid": "2026-12-24T22:32:38.590Z"
+  "motiv": "Podiets radhöjd låst till Segoe UI, så att höjden är lika på alla datorer",
+  "nycklar": 13,
+  "filter": "pgpodium",
+  "tid": "2026-12-27T12:31:48.514Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -699,55 +699,55 @@
    "fyllnad": 100
   },
   "catalog:pgpodium:celestial-serpent": {
-   "matt": "308x286",
+   "matt": "308x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:diamond-halo": {
-   "matt": "300x286",
+   "matt": "300x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:frostfire-crown": {
-   "matt": "312x286",
+   "matt": "312x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:gilded-lion": {
-   "matt": "310x286",
+   "matt": "310x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:midnight-butterfly": {
-   "matt": "304x286",
+   "matt": "304x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:moonlit-sakura": {
-   "matt": "298x286",
+   "matt": "298x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:neon-valkyrie": {
-   "matt": "322x286",
+   "matt": "322x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:none": {
-   "matt": "396x334",
+   "matt": "396x341",
    "fyllnad": 100
   },
   "catalog:pgpodium:obsidian-dragon": {
-   "matt": "322x286",
+   "matt": "322x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:ocean-oracle": {
-   "matt": "320x286",
+   "matt": "320x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:royal-phoenix": {
-   "matt": "320x286",
+   "matt": "320x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:stellar-emperor": {
-   "matt": "314x286",
+   "matt": "314x292",
    "fyllnad": 100
   },
   "catalog:pgpodium:thunder-warden": {
-   "matt": "310x286",
+   "matt": "310x292",
    "fyllnad": 100
   },
   "catalog:pgstreak:emerald-wings": {
