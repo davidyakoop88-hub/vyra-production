@@ -38,7 +38,7 @@
   // aldrig svenskan. SYNLIGA är de språk väljaren ritar: ett språk läggs till där när texterna är granskade.
   const SPRAK = ['sv', 'en', 'es', 'pt'];
   const SYNLIGA = ['sv', 'en', 'es', 'pt'];
-  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261227-9', namn: 'VyraSprakEs' }, pt: { fil: 'vyra-sprak-pt.js?v=20261227-9', namn: 'VyraSprakPt' } };
+  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261227-10', namn: 'VyraSprakEs' }, pt: { fil: 'vyra-sprak-pt.js?v=20261227-10', namn: 'VyraSprakPt' } };
   const ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
 
   // EN SIDA PÅ ETT BESTÄMT SPRÅK (2026-12-21). en.html är startsidan redan översatt, med egen adress så
@@ -233,7 +233,7 @@
       o.en = oversatt(o.sv);
       document.title = aktuellt !== 'sv' ? o.en : o.sv;
     }
-    document.querySelectorAll('[data-sprakval] button[data-sprak]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sprak === aktuellt)));
+    visaVal();
   }
 
   // Text som skripten skriver efter laddningen. Observern levererar i en mikrouppgift, alltså
@@ -311,23 +311,103 @@
   }
 
   // Språkväljaren (SYNLIGA) ritas där sidan har en plats för den ([data-sprakval]).
-  function ritaVal() {
-    document.querySelectorAll('[data-sprakval]').forEach(plats => {
-      if (plats.querySelector('button[data-sprak]')) return;
-      plats.setAttribute('role', 'group');
-      plats.setAttribute('aria-label', 'Språk');
-      plats.innerHTML = SYNLIGA.map(k => '<button type="button" data-sprak="' + k + '" lang="' + k + '">' + k.toUpperCase() + '</button>').join('');
-      plats.addEventListener('click', e => { const b = e.target.closest('button[data-sprak]'); if (b && !gaTillSprak(b.dataset.sprak)) valj(b.dataset.sprak); });
+  // EN KNAPP OCH EN LISTA (2026-12-27, Davids val). Förut stod språken på rad (SV EN ES PT) och raden växte för
+  // varje nytt språk. Listan ligger i webbläsarens översta lager (popover), så inget sidhuvud kan klippa den;
+  // tryck utanför och Esc stänger den. Saknas popover (äldre webbläsare) visas och döljs den med hidden.
+  // Allt utseende står i LISTSTIL: sidornas egna stilfiler har inga regler för knapparna.
+  const NAMN = { sv: 'Svenska', en: 'English', es: 'Español', pt: 'Português' };
+  const IKON = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const BREDD = 184;
+  const VALJ = '[data-sprakval][data-sprakval][data-sprakval] ';
+  const LISTSTIL = '[data-sprakval]{display:inline-flex}'
+    + VALJ + 'button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + VALJ + '.sprakval-knapp{display:inline-flex!important;align-items:center;gap:8px!important;min-height:36px!important;padding:0 12px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:10px!important;background:rgba(255,255,255,.04)!important;box-shadow:none!important;color:#fff!important;font:600 13px/1 Archivo,Inter,system-ui,sans-serif!important;letter-spacing:0!important;white-space:nowrap}'
+    + VALJ + '.sprakval-knapp:hover{background:rgba(255,255,255,.09)!important}'
+    + VALJ + 'button:focus-visible{outline:2px solid #ff7aa8!important;outline-offset:2px}'
+    + VALJ + 'button svg{margin:0!important;color:inherit!important;flex:none!important}'
+    + VALJ + '.sprakval-knapp svg{width:16px!important;height:16px!important;opacity:.8!important}'
+    + VALJ + '.sprakval-knapp svg:last-child{width:14px!important;height:14px!important;opacity:.6!important;transition:transform .18s}'
+    + VALJ + '.sprakval-knapp[aria-expanded="true"] svg:last-child{transform:rotate(180deg)}'
+    + VALJ + '.sprakval-lista{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:' + BREDD + 'px;padding:6px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#14121c;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:9999;overflow:auto;overscroll-behavior:contain}'
+    + VALJ + '.sprakval-lista[hidden]{display:none}'
+    + VALJ + '.sprakval-lista button{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:40px!important;margin:0!important;padding:0 12px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;color:rgba(255,255,255,.78)!important;font:500 14px/1 Archivo,Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-align:left}'
+    + VALJ + '.sprakval-lista button:hover{background:rgba(255,255,255,.06)!important;color:#fff!important}'
+    + VALJ + '.sprakval-lista button[aria-pressed="true"]{background:rgba(255,255,255,.08)!important;color:#fff!important}'
+    + VALJ + '.sprakval-lista button svg{width:16px!important;height:16px!important;opacity:1!important;color:#ff4d8d!important;visibility:hidden}'
+    + VALJ + '.sprakval-lista button[aria-pressed="true"] svg{visibility:visible}'
+    + '@media (max-width:900px),(pointer:coarse){' + VALJ + '.sprakval-knapp,' + VALJ + '.sprakval-lista button{min-height:44px!important}}'
+    + '@media (prefers-reduced-motion:reduce){' + VALJ + '.sprakval-knapp svg:last-child{transition:none}}'
+    + '.sprakval-hornet{position:absolute;top:16px;right:16px;z-index:50}';
+
+  function visaVal() {
+    document.querySelectorAll('[data-sprakval] button[data-sprak]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sprak === aktuellt)));
+    document.querySelectorAll('[data-sprakval] .sprakval-namn').forEach(n => { n.textContent = NAMN[aktuellt]; n.lang = aktuellt; });
+  }
+
+  function byggVal(plats, nr) {
+    plats.setAttribute('role', 'group');
+    plats.setAttribute('aria-label', 'Språk');
+    plats.innerHTML = '<button type="button" class="sprakval-knapp" aria-expanded="false">' + IKON('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/>')
+      + '<span class="sprakval-namn" data-sprak-orort></span>' + IKON('<path d="m6 9 6 6 6-6"/>') + '</button>'
+      + '<div class="sprakval-lista" id="vyra-sprakval-' + nr + '" data-sprak-orort>'
+      + SYNLIGA.map(k => '<button type="button" data-sprak="' + k + '" lang="' + k + '">' + NAMN[k] + IKON('<path d="m5 12.5 4.5 4.5L19 7"/>') + '</button>').join('') + '</div>';
+    const knapp = plats.querySelector('.sprakval-knapp'), lista = plats.querySelector('.sprakval-lista');
+    const pop = typeof lista.showPopover === 'function';
+    let oppen = false;
+    knapp.setAttribute('aria-controls', lista.id);
+    // Under knappen, högerkant mot högerkant, men aldrig utanför skärmen. Får den inte plats under läggs den ovanför.
+    const placera = () => {
+      const r = knapp.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      const rad = parseFloat(getComputedStyle(lista.querySelector('button')).minHeight) || 40, h = Math.min(rad * SYNLIGA.length + 14, vh - 16);
+      const under = r.bottom + 8 + h <= vh - 8 || r.top - 8 - h < 8;
+      lista.style.left = Math.round(Math.max(8, Math.min(r.right - BREDD, vw - BREDD - 8))) + 'px';
+      lista.style.top = Math.round(under ? Math.max(8, Math.min(r.bottom + 8, vh - h - 8)) : r.top - 8 - h) + 'px';
+      lista.style.maxHeight = h + 'px';
+    };
+    const satt = v => {
+      oppen = v;
+      knapp.setAttribute('aria-expanded', String(v));
+      const lyssna = v ? 'addEventListener' : 'removeEventListener';
+      window[lyssna]('resize', stang);
+      window[lyssna]('scroll', stang, true);
+      if (!pop) document[lyssna]('pointerdown', trycktUtanfor, true);
+    };
+    const stang = e => {
+      if (!oppen || (e && e.target && e.target.nodeType === 1 && lista.contains(e.target))) return;
+      if (pop) lista.hidePopover(); else { lista.hidden = true; satt(false); }
+    };
+    const trycktUtanfor = e => { if (!plats.contains(e.target)) stang(); };
+    if (pop) {
+      // popovertarget gör att ett tryck på knappen medan listan är öppen stänger den i stället för att öppna den igen.
+      lista.setAttribute('popover', 'auto');
+      knapp.setAttribute('popovertarget', lista.id);
+      lista.addEventListener('beforetoggle', e => { if (e.newState === 'open') placera(); satt(e.newState === 'open'); });
+    } else {
+      lista.hidden = true;
+      knapp.addEventListener('click', () => { if (oppen) stang(); else { placera(); lista.hidden = false; satt(true); } });
+    }
+    plats.addEventListener('click', e => {
+      const b = e.target.closest('button[data-sprak]');
+      if (!b) return;
+      if (oppen) { stang(); knapp.focus(); }
+      if (!gaTillSprak(b.dataset.sprak)) valj(b.dataset.sprak);
     });
+    plats.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && oppen) { e.stopPropagation(); if (!pop) { stang(); knapp.focus(); } return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const alla = [...lista.querySelectorAll('button')], steg = e.key === 'ArrowDown' ? 1 : -1;
+      if (!oppen) { knapp.click(); (lista.querySelector('[aria-pressed="true"]') || alla[0]).focus(); return; }
+      alla[(alla.indexOf(document.activeElement) + steg + alla.length) % alla.length].focus();
+    });
+  }
+
+  function ritaVal() {
+    document.querySelectorAll('[data-sprakval]').forEach((plats, i) => { if (!plats.querySelector('button[data-sprak]')) byggVal(plats, i + 1); });
     if (!document.getElementById('vyra-sprak-stil')) {
       const s = document.createElement('style');
       s.id = 'vyra-sprak-stil';
-      s.textContent = '[data-sprakval]{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font:600 12px/1 system-ui,sans-serif}'
-        + '[data-sprakval] button{all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;color:rgba(255,255,255,.7);letter-spacing:.04em}'
-        + '[data-sprakval] button:hover{color:#fff}'
-        + '[data-sprakval] button[aria-pressed="true"]{background:linear-gradient(120deg,#b13cff,#7c4dff);color:#fff}'
-        + '[data-sprakval] button:focus-visible{outline:2px solid #c9a7ff;outline-offset:2px}'
-        + '.sprakval-hornet{position:absolute;top:16px;right:16px;z-index:50}';
+      s.textContent = LISTSTIL;
       document.head.append(s);
     }
   }

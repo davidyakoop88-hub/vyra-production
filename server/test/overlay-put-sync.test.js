@@ -201,6 +201,22 @@ db('befintlig runtime baseline/progress/target/epoch skrivs aldrig över', async
   assert.equal(after.epoch, owned.epoch, 'sync skrev över epoch');
 });
 
+db('byter man vad ett sparat mål räknar börjar servern räkna det nya', async () => {
+  await reset();
+  const spara = (state, expectedVersion) => putWithSync(pool, { overlayId: OVERLAY, workspaceId: WS, state, expectedVersion });
+  const rad = async id => (await pool.query(
+    'SELECT metric,baseline,progress,target,epoch,revision FROM goal_runtime WHERE overlay_id=$1 AND widget_id=$2', [OVERLAY, id])).rows[0];
+  const bytt = goalWidget('byts', { goalCurrent: 10, goalTarget: 500 }), kvar = goalWidget('kvar');
+  assert.equal((await spara(stateWith(bytt, kvar), 1)).ok, true);
+  await pool.query('UPDATE goal_runtime SET progress = 40 WHERE overlay_id = $1', [OVERLAY]);
+  const fore = await rad('kvar');
+  assert.equal((await spara(stateWith({ ...bytt, goalKind: 'likes' }, kvar), 2)).ok, true);
+  const efter = await rad('byts');
+  assert.equal(efter.metric, 'likes', 'servern räknar fortfarande följare');
+  assert.deepEqual([efter.baseline, efter.progress, efter.target, efter.epoch].map(Number), [10, 0, 500, 2]);
+  assert.deepEqual(await rad('kvar'), fore, 'ett mål som inte ändrats rördes');
+});
+
 db('borttagen målwidget försvinner atomärt med overlay-state', async () => {
   await reset(stateWith(goalWidget('w-a'), goalWidget('w-gone')));
   await putWithSync(pool, { overlayId: OVERLAY, workspaceId: WS,

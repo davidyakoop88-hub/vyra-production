@@ -35,7 +35,7 @@ html:not(.overlay-output) .widget iframe { color-scheme: normal; }
    uppmätt: de 68 regler som gav studions ram text under 11 px, sida för sida. */
 html:not(.overlay-output) :is(
   .nav-section-label, .nav-badge, aside nav small, .user > i, .user small,
-  .head-actions button, .connection, .head-desktop, .head-actions .studio-sprakval button,
+  .head-actions button, .connection, .head-desktop,
   .home-welcome p, .live-status span, .eyebrow, .toppgivare-rubrik, .toppgivare-kort em,
   .sd-badge, .sd-krav h4, .sd-krav li, .sd-not, .sd-steg .sd-nr, .sd-steg code, .sd-steg p,
   .guide-feature-where,
@@ -136,10 +136,9 @@ html:not(.overlay-output) #view .settings-page { max-width: 760px; }
 
 /* 5. Klickytor ------------------------------------------------------------------------------
    accessibility.md › Mobility: minst 28×28 pt med mus, 44×44 pt på pekskärm. */
-html:not(.overlay-output) :is(.head-actions button, .head-actions a, .head-actions .studio-sprakval button) {
+html:not(.overlay-output) :is(.head-actions button, .head-actions a) {
   min-height: 28px;
 }
-html:not(.overlay-output) .head-actions .studio-sprakval button { min-width: 32px; }
 /* Sidornas knappar — men INTE i Layout-redigeraren (.editor-shell). Redigeraren är ett tätt
    verktyg med egna, provade mått: en generell 28×28-regel fick lagerradens ikoner och ▲▼ att
    överlappa (widget-las, widget-ordning) och verktygsraden att växa 2 px efter montering
