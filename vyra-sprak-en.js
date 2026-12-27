@@ -10,6 +10,35 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    // Kontosidan (konto.html): studion finns i appen, 2026-12-27.
+    "Ditt konto · VYRA": "Your account · VYRA",
+    "Studion finns i VYRA-appen": "The studio is in the VYRA app",
+    "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "Start with 3 free days. Then download the app on your computer and log in with the same account.",
+    "Öppna VYRA på din dator och logga in med samma konto. Alla dina widgetar och inställningar följer med.": "Open VYRA on your computer and log in with the same account. All your widgets and settings come with you.",
+    "Har du redan appen? Öppna VYRA från Start-menyn.": "Already have the app? Open VYRA from the Start menu.",
+    "Appen fungerar på datorer med Windows. Logga in där med samma konto, så finns alla dina widgetar och inställningar kvar.": "The app works on Windows computers. Log in there with the same account and all your widgets and settings are still there.",
+    "Mejla mig länken till appen": "Email me the link to the app",
+    "Här kan du sköta ditt konto och din betalning.": "You can manage your account and payment here.",
+    "Öppna studion här (bara administratör)": "Open the studio here (administrator only)",
+    "Hämtar…": "Loading…",
+    "Hantera": "Manage",
+    "Ändra": "Change",
+    "E-post, lösenord och inloggade enheter": "Email, password and logged-in devices",
+    "Skriv till oss om något inte fungerar": "Write to us if something isn't working",
+    "Kontakta oss": "Contact us",
+    "Byt lösenord": "Change password",
+    "Ladda ner från Microsoft Store": "Download from Microsoft Store",
+    "Premium · uppsagt": "Premium · cancelled",
+    "Premium · gratis provperiod": "Premium · free trial",
+    "Premium · aktiv": "Premium · active",
+    "Betalningen behöver uppdateras.": "Your payment needs to be updated.",
+    "Kunde inte hämta just nu": "Couldn't load right now",
+    "Klart! Nu laddar du ner appen och loggar in med samma konto.": "All set! Now download the app and log in with the same account.",
+    "Betalningen avbröts. Inget har dragits.": "The payment was cancelled. Nothing was charged.",
+    "Ditt TikTok-konto är verifierat. Gå tillbaka till VYRA-appen.": "Your TikTok account is verified. Go back to the VYRA app.",
+    "Verifieringen blev inte klar. Försök igen i VYRA-appen.": "The verification didn't finish. Try again in the VYRA app.",
+    "Mejlet är på väg. Öppna det på din dator.": "The email is on its way. Open it on your computer.",
+    "Mejlet är redan skickat. Titta i din inkorg.": "The email has already been sent. Check your inbox.",
     // ---- index.html: huvud och hjälte -----------------------------------------------------------
     // Den nya startsidan 2026-12-01: telefonen, kvällen och avslutningen.
     'När gåvan landar': 'When the gift lands',
@@ -17,7 +46,7 @@
     // Ingressen står i två delar: på telefon visas bara första meningen, direkt under rubriken (landing-natt.css).
     '▶ Tryck för att spela': '▶ Tap to play',
     'VYRA lägger gåvoeffekter, topplistor och mål ovanpå din LIVE Streaming.': 'VYRA puts gift effects, leaderboards and goals on top of your LIVE Streaming.',
-    'Du väljer design i webbläsaren, lägger en länk i OBS, och sedan händer det av sig självt.': 'You pick a design in the browser, add one link in OBS, and from then on it runs by itself.',
+    'Du väljer design i appen, lägger en länk i OBS, och sedan händer det av sig självt.': 'You pick a design in the app, add one link in OBS, and from then on it runs by itself.',
     'Se vad som händer under en kväll': 'See what happens during an evening',
     // Startsidan 2026-12-02 (förslaget "start-l"): menyn överst, gaming overlay och Action & Event-kedjan.
     'Startsidan': 'Home page',

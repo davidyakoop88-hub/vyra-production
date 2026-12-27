@@ -4,6 +4,7 @@
 User-agent: *
 Allow: /
 Disallow: /studio.html
+Disallow: /konto.html
 Disallow: /overlay.html
 Disallow: /layout.html
 Disallow: /operations.html
