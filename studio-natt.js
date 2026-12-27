@@ -524,6 +524,12 @@
       if (a) a.click(); else location.href = 'layout.html';
       return;
     }
+    if (mal.startsWith('widget:')) { window.VyraMeny?.oppnaWidget?.(mal.slice(7)); return; }
+    if (mal === 'livestudio') {
+      document.querySelector('aside [data-extra="guide"]')?.click();
+      setTimeout(() => document.querySelector('#guideLiveStudio')?.scrollIntoView({ block: 'start' }), 60);
+      return;
+    }
     const [typ, namn] = String(mal).split(':');
     const knapp = document.querySelector(`aside [data-${typ}="${namn}"]`);
     if (knapp) knapp.click();

@@ -64,11 +64,11 @@
   // Katalogwidgetar. familj = galleriets familjenamn (katalog-scen.js familjenamn()); bilderna är
   // repots egna, samma som galleriet och startsidan visar.
   const WIDGETAR = [
-    { id: 'w-likefountain', namn: 'Like Fountain', besk: 'Hjärtan för varje like · fem utseenden', ord: ['fontän', 'hjärtan', 'likes'], familj: 'Like Fountain', bild: 'assets/galleri/likefontan-neon.webp' },
-    { id: 'w-giftcampaign', namn: 'Gift Campaign', besk: 'Gåvokarusell, Guldrad och Neonraden', ord: ['gåvor', 'kampanj', 'gåvokarusell', 'guldrad', 'neonraden'], familj: 'Gift Campaign', bild: 'assets/giftcampaign/hemsida/fokus.webp' },
-    { id: 'w-toplike', namn: 'Top Like', besk: 'Flest likes överst, i rankingens designer', ord: ['topplista', 'ranking', 'top coins', 'top points'], familj: 'Ranking', bild: 'assets/images/toplike-ljusring/ram-1.png', passa: true },
-    { id: 'w-battlemvp', namn: 'Battle MVP', besk: 'Den som gav mest i battlen', ord: ['mvp', 'battle'], familj: 'Battle MVP', bild: 'assets/mvp-frames/gold-crown.png', passa: true },
-    { id: 'w-fanlevel50', namn: 'Fan Level 50', besk: 'Firar nivå 50 i fanklubben', ord: ['fanklubb', 'nivå', 'milstolpe'], familj: 'Fan Level 50', bild: 'assets/galleri/fanlevel50-lejon.webp' },
+    { id: 'w-likefountain', namn: 'Like Fountain', besk: 'Hjärtan för varje like · fem utseenden', ord: ['fontän', 'hjärtan', 'likes'], familj: 'Hjärtfontän', bild: 'assets/galleri/likefontan-neon.webp' },
+    { id: 'w-giftcampaign', namn: 'Gift Campaign', besk: 'Gåvokarusell, Guldrad och Neonraden', ord: ['gåvor', 'kampanj', 'gåvokarusell', 'guldrad', 'neonraden'], familj: 'Gåvokampanj', bild: 'assets/giftcampaign/hemsida/fokus.webp' },
+    { id: 'w-toplike', namn: 'Top Like', besk: 'Flest likes överst, i rankingens designer', ord: ['topplista', 'ranking', 'top coins', 'top points'], familj: 'Topplista', bild: 'assets/images/toplike-ljusring/ram-1.png', passa: true },
+    { id: 'w-battlemvp', namn: 'Battle MVP', besk: 'Den som gav mest i battlen', ord: ['mvp', 'battle'], familj: 'Matchens MVP', bild: 'assets/mvp-frames/gold-crown.png', passa: true },
+    { id: 'w-fanlevel50', namn: 'Fan Level 50', besk: 'Firar nivå 50 i fanklubben', ord: ['fanklubb', 'nivå', 'milstolpe'], familj: 'Fannivå 50', bild: 'assets/galleri/fanlevel50-lejon.webp' },
     { id: 'w-kulrace', namn: 'Kulrace', besk: 'Chattspel: varje tittare får en kula och tävlar nedför banan', ord: ['spel', 'chattspel', 'lopp', 'kula', 'kulor', 'race'], familj: 'Kulrace', bild: 'assets/galleri/kulrace.webp' },
     { id: 'w-dragkamp', namn: 'Dragkamp', besk: 'Chattspel i två lag: varje rad i chatten drar repet', ord: ['spel', 'chattspel', 'lag', 'rep', 'tävling'], familj: 'Dragkamp', bild: 'assets/galleri/dragkamp.webp' },
     { id: 'w-fyrverkeri', namn: 'Gift Fireworks', besk: 'Gåvoraketer och fyrverkerier för gåvor', ord: ['fyrverkeri', 'gåvoraketer', 'raketer', 'raket', 'gåvofyrverkeri'], familj: 'Fyrverkeri & bubblor' },
@@ -350,10 +350,21 @@
     if (!familj || !KS || typeof KS.familjenamn !== 'function') return;
     const slut = Date.now() + 4000;
     const prova = () => {
+      document.querySelector('[data-kat-flik="alla"][aria-selected="false"]')?.click();
       const b = [...document.querySelectorAll('[data-kat-familj]')].find(x => KS.familjenamn(x.dataset.katFamilj) === familj);
       if (b) { b.click(); (document.querySelector('.overlay-widget-gallery') || b).scrollIntoView?.({ block: 'start' }); return; }
       if (Date.now() < slut) setTimeout(prova, 120);
     };
+    setTimeout(prova, 60);
+  }
+
+  // Hjälprutan på Översikt: öppna galleriet med just den designen på scenen. Katalogen byggs efter vybytet.
+  function oppnaWidget(nyckel) {
+    const knapp = knappFor({ view: 'overlay' });
+    if (!knapp) return;
+    knapp.click();
+    const slut = Date.now() + 4000;
+    const prova = () => { if (!window.VyraKatalogScen?.visa?.(nyckel) && Date.now() < slut) setTimeout(prova, 120); };
     setTimeout(prova, 60);
   }
 
@@ -606,5 +617,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 
-  window.VyraMeny = Object.assign({ ordna, oppnaHitta, stangHitta, oppnaNytt, stangNytt, sander, provSparrad }, LOGIK);
+  window.VyraMeny = Object.assign({ ordna, oppnaHitta, stangHitta, oppnaWidget, oppnaNytt, stangNytt, sander, provSparrad }, LOGIK);
 })();
