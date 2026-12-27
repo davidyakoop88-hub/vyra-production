@@ -51,6 +51,8 @@ async function oppnaStudio() {
 async function tillVy(page, vy) {
   const traffade = await page.evaluate(v => {
     const knapp = document.querySelector(`aside [data-view="${v}"], aside [data-extra="${v}"]`);
+    // Händelser har ingen menyknapp sedan 2026-12-27; vyn nås inifrån Action & Event.
+    if (!knapp && v === 'events') { go(v); return true; }
     if (!knapp) return false;
     knapp.click();
     return true;

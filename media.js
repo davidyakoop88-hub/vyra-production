@@ -317,7 +317,9 @@ visaMatt();
 /* Formatknapparna byter layoutens matt, sa texten maste folja med. Lyssnaren sitter pa dokumentet
    for att knapparna ritas om vid varje render — en direktbindning hade tappats vid nasta varv. */
 /* EN bestaende lyssnare, inte en per render. Bindaren kor vid varje render, och vakten ovan letar efter en nod som render() just har ersatt -- sa den slapper igenom varje gang. Forr lades tre lyssnare pa window/document till har och togs aldrig bort (uppmatt: 25 renderingar gav 75 lyssnare plus 25 frankopplade rader som closurerna holl kvar). Nu vidarebefordrar en enda bestaende lyssnare till den AKTUELLA raden, och radens egna lyssnare dor med noden. */if(!window.__vyraObsLankKopplad){window.__vyraObsLankKopplad=true;const sag=namn=>document.querySelector('.overlay-link-bar')?.dispatchEvent(new CustomEvent(namn));document.addEventListener('click',e=>{if(e.target.closest('[data-format]'))setTimeout(()=>sag('vyra-obs-matt'),0)});addEventListener('vyra-overlay-access-created',()=>sag('vyra-obs-token'))}bar.addEventListener('vyra-obs-matt',visaMatt);
-const syncManage=()=>{const finns=harToken();manage.textContent=finns?'Säkra länkar':'Skapa säker länk';manage.dataset.first=finns?'':'1';manage.title=finns?'Visa, spärra eller skapa nya OBS-länkar. Din befintliga länk fortsätter gälla — du behöver aldrig byta den för att du ändrat layouten.':'Skapa den säkra länken du klistrar in i OBS. Den skapas en gång och gäller tills du spärrar den.'};
+/* David 2026-12-27: utan nyckel gar adressen inte att anvanda (Kopiera sager ocksa nej), sa den visas forst nar
+   den sakra lanken finns. Inline !important: studio.css visar faltet med !important i flera lagen. */
+const syncManage=()=>{const finns=harToken();[input,bar.querySelector('#copyOverlayLink')].forEach(e=>{if(!e)return;if(finns)e.style.removeProperty('display');else e.style.setProperty('display','none','important')});manage.textContent=finns?'Säkra länkar':'Skapa säker länk';manage.dataset.first=finns?'':'1';manage.title=finns?'Visa, spärra eller skapa nya OBS-länkar. Din befintliga länk fortsätter gälla — du behöver aldrig byta den för att du ändrat layouten.':'Skapa den säkra länken du klistrar in i OBS. Den skapas en gång och gäller tills du spärrar den.'};
 syncManage();bar.addEventListener('vyra-obs-token',syncManage);
 manage.onclick=()=>document.querySelector('.oa-open')?.click();
 bar.querySelector('#copyOverlayLink').onclick=()=>copy('OBS och TikTok LIVE Studio');bar.addEventListener('vyra-obs-token',update)};
@@ -1509,8 +1511,8 @@ const campaignPickerBind=bind;bind=function(){campaignPickerBind();if(view!=='ed
    media.js alls, sa den ivriga laddningen nar bara studio.html. */
 
 const bottomDeleteBind=bind;bind=function(){bottomDeleteBind();if(view!=='editor')return;let panel=document.querySelector('.properties'),button=panel?.querySelector('#del');if(button){button.classList.add('delete-at-bottom');panel.append(button)}};
-Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261223-2'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261222-1','action-logg.js?v=20261223-2','action-snabbstart.js?v=20261226-1','action-backup.js?v=20261223-2','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261223-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261224-1','action-runtime.js?v=20261223-1'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261227-3';document.body.append(js)});
+Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261227-9'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20260817-tal','vyra-tal.js?v=20261117-1','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20260916-facit','action-options.js?v=20261227-9','action-logg.js?v=20261223-2','action-snabbstart.js?v=20261226-1','action-backup.js?v=20261223-2','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261223-1','gavovideo.js?v=20261031-1','topgift-video.js?v=20261224-1','action-runtime.js?v=20261227-9'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261227-9';document.body.append(js)});
 /* profile-frames-premium.js raderades 2026-08-18: sjalvdeklarerat dott mellansteg vars bindare saknade typvakt och kunde kapa Gift/Alert-familjens picker vid bind() utan render. CSS-filen LEVER — dess .pro-frame-picker-regler stylar dagens ws-picker (button img 58px slar .ws-frame-swatch img 38px) och foljer inte med i raderingen. */
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='profile-frames-premium.css?v=9';document.head.append(css)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='toplike-studio.css?v=20261011-1';document.head.append(css);let js=document.createElement('script');js.src='toplike-studio.js?v=20261204-13';document.body.append(js)});
@@ -1537,7 +1539,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='acti
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='points-system.js?v=20261223-1';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='obs-client.js?v=20260731-1';document.body.append(js)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='tts-chat.css?v=20260923-readable';document.head.append(css);let js=document.createElement('script');js.src='tts-chat.js?v=20261117-1';document.body.append(js)});
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='guide.css?v=20261020-6';document.head.append(css);let js=document.createElement('script');js.src='guide.js?v=20261227-3';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='guide.css?v=20261020-6';document.head.append(css);let js=document.createElement('script');js.src='guide.js?v=20261227-9';document.body.append(js)});
 /* Stilmallen laddas har, inte bara skriptet. Den har raden saknade sin css-halva: state-backup.css
    ligger i repot, deployas, och stylar precis de klasser skriptet bygger (.vb-modal, .vb-settings,
    .vb-actions, .vb-versions) - men ingen laddade den, sa sakerhetskopiedialogen renderades ostylad.
@@ -1568,7 +1570,7 @@ Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='styl
    Skriptet ensamt racker inte. Vyn ritas av en klicklyssnare pa [data-extra="liveControl"], och
    den knappen fanns inte i sidomenyn — en laddad fil utan ingang ar fortfarande onabar. Knappen
    ligger darfor i studio.html, under Insikter. */
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='live-control.css?v=20261117-1';document.head.append(css);let pr=document.createElement('script');pr.src='vyra-problem.js?v=20261119-1';pr.async=false;document.body.append(pr);let js=document.createElement('script');js.src='live-control.js?v=20261224-1';js.async=false;document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='live-control.css?v=20261117-1';document.head.append(css);let pr=document.createElement('script');pr.src='vyra-problem.js?v=20261119-1';pr.async=false;document.body.append(pr);let js=document.createElement('script');js.src='live-control.js?v=20261227-9';js.async=false;document.body.append(js)});
 /* Gifter Level Up:s trigger, samma monster som fan-level-session.js. */
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='gifter-level-session.js?v=20261118-1';document.body.append(js)});
 /* Gifter/Fan Level Up i liten storlek: namnplatta, minsta textstorlek och kompaktlage. */
@@ -1591,7 +1593,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='batt
    lagret och far eventet forst, vilket ar precis nar natverkstiden ska stampas. Laddades den tidigare
    skulle den mata efter att de fyra sessionsfilerna redan kort. Se latency-probe.js for varfor. */
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='latency-probe.js?v=20261224-1';document.body.append(js)});Promise.resolve().then(()=>{let js=document.createElement('script');js.src='vyra-ny-version.js?v=20261224-1';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-packages.js?v=20261119-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-packages.js?v=20261227-9';document.body.append(js)});
 
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='custom-widgets.js?v=20261223-2';document.body.append(js)});
 
@@ -1845,7 +1847,7 @@ Promise.resolve().then(()=>{
   // Premium-renderarna ersatter de klassiska renderarna. Den har maste bytas nar
   // premium-final.* andras; annars kan en cachead gammal renderer rita grunddesignen
   // samtidigt som panelen redan erbjuder de nya stilnamnen.
-  const version='20261204-14';
+  const version='20261227-9';
   ['premium-final.css','runtime-controls.css','guardian-emblem-models.css','goal-motion.css','topgift-designer.css'].forEach(href=>{
     if(document.querySelector('link[href^="'+href+'"]'))return;
     const css=document.createElement('link');
@@ -1924,7 +1926,7 @@ Promise.resolve().then(()=>{
 
 // Playground-widgetar: Top Gifter Podium, Top Streak Flip, Goal Pro (egen renderare + HD-ramar i assets/playground/).
 Promise.resolve().then(()=>{
-  if(!document.querySelector('link[data-playground-widgets]')){let css=document.createElement('link');css.rel='stylesheet';css.href='playground-widgets.css?v=20261204-1';css.dataset.playgroundWidgets='1';document.head.append(css)}
+  if(!document.querySelector('link[data-playground-widgets]')){let css=document.createElement('link');css.rel='stylesheet';css.href='playground-widgets.css?v=20261227-9';css.dataset.playgroundWidgets='1';document.head.append(css)}
   const files=['playground-assets.js?v=20261204-13','playground-widgets.js?v=20261204-15'];
   const next=i=>{if(i>=files.length)return;const s=document.createElement('script');s.src=files[i];s.async=false;s.onload=()=>next(i+1);s.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(s)};
   next(0);
@@ -1933,7 +1935,7 @@ Promise.resolve().then(()=>{
 // Gift Bubbles - systerwidget till Gift Fireworks, egen fristaende canvas/DOM-motor.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-gift-bubbles]')){let css=document.createElement('link');css.rel='stylesheet';css.href='gift-bubbles.css?v=20260928-1';css.dataset.giftBubbles='1';document.head.append(css)}
-  const files=['gift-bubbles.js?v=20261204-13','gift-bubbles-session.js?v=20261018-state'];
+  const files=['gift-bubbles.js?v=20261227-9','gift-bubbles-session.js?v=20261018-state'];
   const next=i=>{if(i>=files.length)return;const s=document.createElement('script');s.src=files[i];s.async=false;s.onload=()=>next(i+1);s.onerror=()=>console.error('Kunde inte ladda',files[i]);document.body.append(s)};
   next(0);
 });
@@ -2049,7 +2051,7 @@ Promise.resolve().then(()=>{
 // Laddas EFTER katalog-ordning.js: galleriet laser dess grupper och flikar.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-katalog-scen]')){let css=document.createElement('link');css.rel='stylesheet';css.href='katalog-scen.css?v=20261227-3';css.dataset.katalogScen='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='katalog-scen.js?v=20261227-3';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-scen.js');document.body.append(s);
+  const s=document.createElement('script');s.src='katalog-scen.js?v=20261227-9';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-scen.js');document.body.append(s);
 });
 
 // Testadaptrar for galleriets scen: Quiz, Hjartan & moln, Energimatare och Viewer Showcase (katalog-testadaptrar.js, David 2026-11-11).
@@ -2126,11 +2128,11 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]'))
 // Sidomenyns grupper, Hitta (Ctrl/Cmd K) och Nytt i VYRA (studio-meny.js, 2026-12-02). Flyttar menyns
 // befintliga knappar in i nya grupper och bevakar sena knappar med en MutationObserver, sa ordningen
 // i svansen spelar ingen roll. Varken skriptet eller stilmallen laddas i overlay-laget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-studio-meny]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-meny.css?v=20261202-1';css.dataset.studioMeny='1';document.head.append(css)}let js=document.createElement('script');js.src='studio-meny.js?v=20261227-3';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-studio-meny]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-meny.css?v=20261202-1';css.dataset.studioMeny='1';document.head.append(css)}let js=document.createElement('script');js.src='studio-meny.js?v=20261227-9';document.body.append(js)});
 // Studions skal i nattpaletten (studio-natt.js, 2026-12-02): lägesraden i sidhuvudet, Hem-sidans knappar
 // och telefonens flikrad. Stilmallen länkas sist i studio.html; saknas länken läggs den till här.
 // Varken skriptet eller stilmallen laddas i overlay-läget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let lank=()=>{if(!document.querySelector('link[data-studio-natt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-natt.css?v=20261227-3';css.dataset.studioNatt='1';document.head.append(css)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lank,{once:true});else lank();let js=document.createElement('script');js.src='studio-natt.js?v=20261227-3';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;let lank=()=>{if(!document.querySelector('link[data-studio-natt]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-natt.css?v=20261227-9';css.dataset.studioNatt='1';document.head.append(css)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lank,{once:true});else lank();let js=document.createElement('script');js.src='studio-natt.js?v=20261227-3';document.body.append(js)});
 // Markeringen pa duken (2026-12-02): drag inom den valdas ram, Alt-klick till widgeten under,
 // piltangenter, den valda overst i editorn, X/Y i synliga px och rullning till handtagen.
 // Bara editorn: i overlay-laget laddas den inte alls.
@@ -2144,7 +2146,7 @@ Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay
 // Fan/Gifter Level Up och Guardian får roten krympt till det som syns, och sparade layouter flyttas
 // en gång så att innehållet står kvar. Lägger om rutan när render() returnerar och bevakar duken
 // med en MutationObserver, så ordningen mot familjernas renderare spelar ingen roll. Laddas även i overlay-läget: där ska samma ruta ritas.
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widget-lada.js?v=20261203-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='widget-lada.js?v=20261227-9';document.body.append(js)});
 // Sparade layouter får de svenska standardtexterna (svenska-standardtexter.js, 2026-12-04): ett
 // textfält som är exakt den engelska text fabriken skrev före #883 byts en gång per widget (svDop).
 // Lindar render(), så ordningen mot renderarna spelar ingen roll. Laddas även i overlay-läget.

@@ -53,11 +53,11 @@
     reveal: [6, 10, 14.8, 10], orbitlevel: [0, 10, 6.4, 10], risingtier: [16, 10, 14.8, 10] };
   // Podiet ritar i 940 designpx och skalas med w.width/940; kanterna står i designpx och beror på
   // bildramen (ramarna är olika breda). Under podiet står 193 designpx tomma (73 utan bildram).
-  const PODIUM = { none: [0, 0, 73.2, 0], 'royal-phoenix': [0, 93.5, 193.4, 94], 'obsidian-dragon': [0, 92, 193.4, 92.5],
-    'gilded-lion': [0, 106.9, 193.4, 107.4], 'frostfire-crown': [0, 103.6, 193.4, 104.1], 'diamond-halo': [0, 118.2, 193.4, 118.7],
-    'midnight-butterfly': [0, 113.8, 193.4, 114.5], 'thunder-warden': [0, 107.1, 193.4, 107.6], 'stellar-emperor': [0, 101.9, 193.4, 102.4],
-    'ocean-oracle': [0, 94.5, 193.4, 95], 'moonlit-sakura': [0, 120.7, 193.4, 121.2], 'celestial-serpent': [0, 107.9, 193.4, 108.3],
-    'neon-valkyrie': [0, 90.8, 193.4, 91.3] };
+  const PODIUM = { none: [0, 0, 56, 0], 'royal-phoenix': [0, 93.5, 177.5, 94], 'obsidian-dragon': [0, 92, 177.5, 92.5],
+    'gilded-lion': [0, 106.9, 177.5, 107.4], 'frostfire-crown': [0, 103.6, 177.5, 104.1], 'diamond-halo': [0, 118.2, 177.5, 118.7],
+    'midnight-butterfly': [0, 113.8, 177.5, 114.5], 'thunder-warden': [0, 107.1, 177.5, 107.6], 'stellar-emperor': [0, 101.9, 177.5, 102.4],
+    'ocean-oracle': [0, 94.5, 177.5, 95], 'moonlit-sakura': [0, 120.7, 177.5, 121.2], 'celestial-serpent': [0, 107.9, 177.5, 108.3],
+    'neon-valkyrie': [0, 90.8, 177.5, 91.3] };
 
   const tal = (v, r) => { const n = Number(v); return Number.isFinite(n) ? n : r; };
 

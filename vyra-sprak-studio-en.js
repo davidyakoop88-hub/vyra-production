@@ -342,6 +342,17 @@
     'Använd tema': 'Use theme',
     'Öppna Layout för att se din gaming overlay': 'Open Layout to see your gaming overlay',
 
+    "Skapa egna chattkommandon (t.ex. \"!discord\" → svarar med din Discord-länk). Svaret visas som en bubbla i overlayn, det skrivs inte i TikTok-chatten.": "Create your own chat commands (e.g. \"!discord\" → replies with your Discord link). The reply is shown as a bubble in the overlay, it is not posted in the TikTok chat.",
+    "Klippen spelas i OBS under en match: Tap Tap när matchen börjar, X2 och X3 när en boost startar, Glove när 30 sekunder är kvar av boosten och Snipe när 30 sekunder är kvar av matchen. De spelas i scen 1. Testknapparna finns i LIVE-kontroll.": "The clips play in OBS during a match: Tap Tap when the match starts, X2 and X3 when a boost starts, Glove with 30 seconds left of the boost and Snipe with 30 seconds left of the match. They play in scene 1. The test buttons are in LIVE control.",
+    "Skapa kommandon och svar till chatten.": "Create commands and replies for the chat.",
+    "Ja, ta bort": "Yes, remove",
+    "Kommandot togs bort": "The command was removed",
+    "Kommandot kunde inte tas bort": "The command could not be removed",
+    "Automatisk battle-FX": "Automatic battle FX",
+    "Välj ett paket som spelas av sig självt i dina matcher.": "Pick a pack that plays by itself in your matches.",
+    "Vill du ha paketet som en egen widget i din layout? Det gör du under Overlay.": "Want the pack as its own widget in your layout? Do that under Overlay.",
+    "Öppna Matchpaket": "Open battle packs",
+    "Spela i OBS": "Play in OBS",
     // ---- Vip-widget -------------------------------------------------------------------------------
     '3 paket · dina video-FX samlade på ett ställe': '3 packs · your video FX in one place',
     '⚔ Automatisk battle-FX': '⚔ Automatic battle FX',

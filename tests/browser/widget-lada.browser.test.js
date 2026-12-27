@@ -219,8 +219,9 @@ const FACIT = {
   lx2: { '.last-x-avatar': [185.99, 568.79], '.last-x-name': [185.99, 643.96] },
   mv1: { '.mvp-emblem': [320, 92.5], '.mvp-copy': [320, 171.34] },
   mv2: { '.mvp-emblem': [275.96, 303.75], '.mvp-copy': [352.62, 331.65] },
-  po1: { '.pod-title': [156.36, 508.93], '.pcol.r1 .avw': [156.35, 625.09] },
-  po2: { '.pod-title': [298.11, 611.32], '.pcol.r1 .avw': [298.1, 715.63] },
+  // Podiet mättes om 2026-12-27, när radhöjden låstes till den Segoe UI ger (det kunderna redan såg).
+  po1: { '.pod-title': [156.36, 509.89], '.pcol.r1 .avw': [156.35, 627] },
+  po2: { '.pod-title': [298.11, 612.53], '.pcol.r1 .avw': [298.1, 718.06] },
   fa1: { '.fan-burst': [225, 319.5], '.fan-level-pill': [225, 405.75] },
   fa2: { '.fan-burst': [380, 485], '.fan-level-pill': [380, 534.5] },
   gi1: { '.gifter-orbit': [228, 256.78], '.gifter-level-badge': [228, 335.8] },

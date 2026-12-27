@@ -46,7 +46,7 @@
     return all.filter(w=>{const kind=String(w.type||w.group||'').toLowerCase();return !w.hidden&&((type.includes('gift')&&(String(w.group||'').includes('Gift')||kind.includes('gift')))||(type.includes('like')&&kind.includes('like'))||(type.includes('follow')&&kind.includes('follow'))||(type.includes('battle')&&(kind.includes('battle')||kind.includes('glovesnipe'))))}).map(w=>w.title||w.type).slice(0,5);
   }
   function mapTrigger(e){const t=String(e.type||'').toLowerCase(),p={username:e.username,name:e.name||e.username,gift:e.giftName,giftname:e.giftName,profileImage:e.profileImage,coins:e.diamonds??e.coins,diamonds:e.diamonds??e.coins,count:e.count,repeatcount:e.count,combo:e.count,value:e.name||e.giftName||e.username};if(t==='gift')return{trigger:e.count>1?'giftCombo':'gift',payload:p};if(t==='follow')return{trigger:'follow',payload:p};if(t==='subscribe'||t==='subscription')return{trigger:'member',payload:p};if(t==='member')return{trigger:'join',payload:p};if(t==='share')return{trigger:'share',payload:p};if(t==='likes'||t==='like')return{trigger:'likes',payload:{...p,value:e.count}};if(t==='chatcommand')return{trigger:'chatCommand',payload:{...p,command:e.name,value:e.name}};return{trigger:t,payload:p}}
-  function record(raw){
+  function record(raw){if(raw&&raw.battleId==='battle-fx-test')return;/* eget test till OBS, ingen riktig match */
     const event={...raw,_receivedAt:Date.now(),_actions:actionMatches(raw),_widgets:widgetMatches(raw)};
     event._status=event._actions.length||event._widgets.length?'triggad':'ej matchad';
     events.unshift(event);if(events.length>MAX_EVENTS)events.length=MAX_EVENTS;
@@ -116,7 +116,7 @@
   function forhandsRuta(){
     let ruta=document.querySelector('[data-lc-forhands]');if(ruta)return ruta;
     ruta=document.createElement('div');ruta.className='lc-battle-preview';ruta.dataset.lcForhands='';ruta.hidden=true;
-    ruta.innerHTML='<video muted playsinline preload="metadata"></video><span><b></b><small>Förhandsvisning här i studion — ingenting skickas till OBS eller räknas i statistiken.</small></span><button type="button" data-lc-forhands-stang>Stäng</button>';
+    ruta.innerHTML='<video muted playsinline preload="metadata"></video><span><b></b><small>Förhandsvisning här i studion — ingenting skickas till OBS eller räknas i statistiken.</small></span><button type="button" data-lc-forhands-obs hidden>Spela i OBS</button><button type="button" data-lc-forhands-stang>Stäng</button>';
     ruta.querySelector('video').onended=stangForhands;ruta.querySelector('[data-lc-forhands-stang]').onclick=stangForhands;
     document.body.append(ruta);return ruta;
   }
@@ -128,6 +128,8 @@
     if(!kalla){stangForhands();root.toast?.(`Inget ${etikett}-klipp: lägg till ett battle-paket i layouten`);return false}
     const ruta=forhandsRuta(),v=ruta.querySelector('video');
     ruta.querySelector('b').textContent=kalla.namn+' · '+etikett;
+    // Testet i OBS låg förut som egna knappar på Vip-widget. Det spelar paketet som valts där.
+    const obs=ruta.querySelector('[data-lc-forhands-obs]');obs.hidden=!root.VyraBattleFx?.installning?.().pack;obs.onclick=()=>root.VyraBattleFx.testa(nyckel);
     v.src=fil;try{v.currentTime=0}catch{}const p=v.play?.();p?.catch?.(()=>{});ruta.hidden=false;
     root.toast?.(`Förhandsvisning: ${kalla.namn} · ${etikett} — skickas inte till OBS`);
     return true;

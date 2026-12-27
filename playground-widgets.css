@@ -516,6 +516,8 @@
    (padding med negativ marginal) så att glöden inte klipps av ellipsens overflow:hidden. */
 .pgw:not([data-namefx=shimmer]):not([data-namefx=aurora]):not([data-namefx=flicker]) .pod .nm{color:var(--t);-webkit-text-stroke:3px #0a0614d9;paint-order:stroke fill;text-shadow:0 1px 2px #000d,0 2px 8px #000a,0 0 2px #fff,0 0 calc(var(--g)*10px) var(--a),0 0 calc(var(--g)*20px) var(--a),0 0 calc(var(--g)*40px) var(--a),0 0 calc(var(--g)*75px) var(--a)}
 .pgw:not([data-namefx=shimmer]):not([data-namefx=aurora]):not([data-namefx=flicker]) .pod .pod-title{color:var(--t);-webkit-text-stroke:3px #0a0614d9;paint-order:stroke fill;text-shadow:0 1px 2px #000d,0 2px 8px #000a,0 0 2px #fff,0 0 calc(var(--g)*10px) var(--a),0 0 calc(var(--g)*20px) var(--a),0 0 calc(var(--g)*40px) var(--a),0 0 calc(var(--g)*75px) var(--a)}
+/* Radhöjden står fast (samma som Segoe UI ger): med normal blev podiet olika högt per dator och stack ut under ramen. */
+.pgw .pod .pod-title{line-height:1.3479}.pgw .pod .nm{line-height:1.3422}.pgw .pod .cn{line-height:1.353}
 .pgw .pod .nm{padding:24px 26px;margin:-22px -26px -22px;max-width:calc(100% + 52px);box-sizing:border-box}
 .pgw .pod .cn{color:var(--t);-webkit-text-stroke:3px #0a0614d9;paint-order:stroke fill;text-shadow:0 1px 2px #000d,0 2px 8px #000a,0 0 2px #fff,0 0 calc(var(--g)*10px) var(--b),0 0 calc(var(--g)*20px) var(--b),0 0 calc(var(--g)*40px) var(--b),0 0 calc(var(--g)*75px) var(--b)}
 .pgw .pod .blk span{color:#fff;mix-blend-mode:normal;-webkit-text-stroke:2px var(--a);text-shadow:0 0 4px #fff,0 0 calc(var(--g)*17.5px) var(--a),0 0 calc(var(--g)*37.5px) var(--a),0 0 calc(var(--g)*75px) var(--a)}

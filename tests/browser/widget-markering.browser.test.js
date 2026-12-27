@@ -173,6 +173,9 @@ test('2 + 4: Alt-klick gar ner genom stapeln; den valda ritas overst utan att st
   } finally { await page.close(); }
 });
 
+// X och Y ligger under Avancerat sedan 2026-12-27.
+const oppnaAvancerat = page => page.evaluate(() => { const b = document.querySelector('.editor-shell [data-pr-avancerat][aria-expanded="false"]'); if (b) b.click(); });
+
 test('3: piltangenterna flyttar 1 px / 10 px i dukens px, via angra, men inte i falt eller pa en last widget', { skip, timeout: 90000 }, async () => {
   const page = await oppna();
   try {
@@ -194,6 +197,7 @@ test('3: piltangenterna flyttar 1 px / 10 px i dukens px, via angra, men inte i 
 
     // I ett falt: pilen hor till faltet.
     const fore = await lage(page, gift);
+    await oppnaAvancerat(page);
     await page.focus('.editor-shell .properties #propY');
     await page.keyboard.press('ArrowLeft');
     await page.evaluate(() => document.activeElement?.blur?.());
@@ -247,6 +251,7 @@ test('5: X/Y visar synliga px for en skalad widget och sparade lagen flyttar sig
     const falt = () => page.evaluate(() => [document.querySelector('.editor-shell .properties #propX').value, document.querySelector('.editor-shell .properties #propY').value]);
     assert.deepEqual(await falt(), ['60', '80'], 'X/Y visar dar widgeten syns');
 
+    await oppnaAvancerat(page);
     await page.fill('.editor-shell .properties #propX', '30');
     await page.press('.editor-shell .properties #propX', 'Tab');
     await page.waitForTimeout(600);

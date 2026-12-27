@@ -150,7 +150,6 @@
             '<button type="button" class="btn btn-secondary kat-scen-testa" data-kat-gor="testa" aria-pressed="false">▶ Testa widget</button>' +
             '<button type="button" class="btn btn-primary" data-kat-gor="lagg">+ Lägg till i Layout</button>' +
             '<button type="button" class="btn btn-secondary" data-kat-gor="anpassa">⚙ Anpassa</button>' +
-            '<button type="button" class="btn btn-secondary" data-kat-gor="visa">▶ Förhandsvisa</button>' +
             '<button type="button" class="btn btn-secondary" data-kat-gor="lank" title="Lägg till widgeten och kopiera dess egen länk">🔗 Kopiera länk</button>' +
             '<button type="button" class="btn btn-secondary" data-kat-gor="stjarna" aria-label="Favorit" title="Favorit">☆</button>' +
           '</div>' +
@@ -245,8 +244,8 @@
       if (val) kort.__katScenVal = val;
       try { return kort.click(); } finally { delete kort.__katScenVal; }
     }
-    const mal = { anpassa: '.owg-configure', visa: '.owg-preview', lank: '.owg-copylink', stjarna: '.owg-star' }[vad];
-    // Anpassa, Förhandsvisa och Kopiera länk bygger också widgeten ur kortet: valet följer med dit.
+    const mal = { anpassa: '.owg-configure', lank: '.owg-copylink', stjarna: '.owg-star' }[vad];
+    // Anpassa och Kopiera länk bygger också widgeten ur kortet: valet följer med dit.
     const medVal = vad !== 'stjarna' ? valFor(kort) : null;
     if (medVal) kort.__katScenVal = medVal;
     try { kort.querySelector(mal)?.click(); } finally { delete kort.__katScenVal; }
@@ -504,7 +503,7 @@
     scen.querySelectorAll('.kat-scen-pil').forEach(p => { p.hidden = !flera; });
     const nyckel = kort.dataset.catalogKey, testknapp = scen.querySelector('[data-kat-gor="testa"]');
     if (testknapp.dataset.katNyckel !== nyckel) { testknapp.dataset.katNyckel = nyckel; testknapp.hidden = !kanTestas(kort); }
-    const finns = { anpassa: '.owg-configure', visa: '.owg-preview', lank: '.owg-copylink', stjarna: '.owg-star' };
+    const finns = { anpassa: '.owg-configure', lank: '.owg-copylink', stjarna: '.owg-star' };
     Object.keys(finns).forEach(k => { scen.querySelector('[data-kat-gor="' + k + '"]').hidden = !kort.querySelector(finns[k]); });
     const stjarna = kort.querySelector('.owg-star'), knapp = scen.querySelector('[data-kat-gor="stjarna"]');
     const pa = !!stjarna && stjarna.classList.contains('owg-star-active');

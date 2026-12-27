@@ -219,7 +219,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // Bumpad 2026-10-18: ingen strackning langre (widgetScaleY migreras), generisk zoom, ny proportionslogik.
   // 20261019-1: Top Coins Halo/Signal Orbit — transformskalan komponeras in i rotationen (cssSkala).
   assert.match(studio, /vyra-rotation\.js\?v=20261019-1/);
-  assert.match(studio, /vyra-proportioner\.js\?v=20261204-11/);
+  assert.match(studio, /vyra-proportioner\.js\?v=20261227-1/);
   // Bumpad 2026-09-20: resize-handtagen klamper bredden sa att hela widgeten ryms pa duken.
   // Bumpad 2026-10-18: alla handtag skalar fasta kompositioner likformigt, laset galler text/media.
   // -2 (verifieringen samma dag): forankring ur ladan, motzoomade handtag, panelens Bredd/Hojd skalar.
@@ -394,7 +394,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261018-1: guardian-emblem-models.css doljer inte langre en modell utan fasklocka.
   // 20261019-3: like-fountain-portal.js spelar ▶ Testa widget på en klon och har Färg 1–3 i Egna färger (PR 13).
   // 20261020-6: streamdeck.js beskriver lokal väg och molnväg som två alternativ (granskning F16).
-  assert.match(media, /const version='20261204-14'/);
+  assert.match(media, /const version='20261227-9'/);
   // Bumpad 2026-09-22 for gavororelsen (docs/gavororelsen.md §1 och §7): widget-fas.js fick
   // `spelar(box)` och en uttrycklig vagran att koppla sig nar `triggerNamn` saknas. media.js BAR
   // strangen, sa media.js sjalv maste bumpas — annars pekar en cachad media.js pa den gamla
@@ -449,10 +449,10 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // placering (F01); action-runtime.js star kvar. action-runtime.js och action-event.js gick vidare
   // till 20261031-gavovideo nar Action-funktionen "Spela gavans animation" kom (Top Gift, PR 719).
   // action-runtime.js gick vidare till 20261116-1 nar kon fick prioritet (prioritet:'hog').
-  assert.match(media, /action-options\.js\?v=20261222-1/, 'action-options.js cachebustades inte for F01');
+  assert.match(media, /action-options\.js\?v=20261227-9/, 'action-options.js cachebustades inte for F01');
   // ... och till 20261116-2 nar battle-paketens klipp fick ersatt-gruppen (ett nytt klipp byter ut det forra).
   // 20261118-1: poangreskontran halls i minnet och skrivs ner hogst fyra ganger i sekunden.
-  assert.match(media, /action-runtime\.js\?v=20261223-1/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
+  assert.match(media, /action-runtime\.js\?v=20261227-9/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
   // action-event-advanced.js gick vidare till 20261014-nya-gavor nar gavovaljaren fick molnets
   // katalog (/api/gavor) och NY-etiketten for gavor TikTok slappt efter forsta listan, och till
   // 20261020-26 nar katalogen delades med Gift Campaigns gavoval (window.VyraGavokatalog), och till
@@ -511,7 +511,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // ... och 2026-12-03 (20261203-2) startpaketet i tomläget är en textlänk `.ae-paket-lank`, inte en knapp.
   // ... och 2026-12-03 (20261203-3) statusmeningen, "Aktiverad" på en rad, skärmcellen på en rad och
   // raderna som kort på telefon.
-  assert.match(media, /action-event\.css\?v=20261223-2/, 'action-event.css cachebustades inte');
+  assert.match(media, /action-event\.css\?v=20261227-9/, 'action-event.css cachebustades inte');
   // goal-client.js fick ett tyst nollställningsläge för actionen "Styr ett mål"; den laddas
   // från studio.html, inte från media.js.
   assert.match(read('studio.html'), /goal-client\.js\?v=20261223-1/, 'goal-client.js cachebustades inte');

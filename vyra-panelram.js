@@ -106,12 +106,14 @@
     'std-storlek': STORLEK,
     // Talfälten utan reglage har ingen <b> att lägga enheten i; den står då i etiketten.
     'std-position': [
-      { nyckel: 'x', sel: '#propX', etikett: 'X (px)' },
-      { nyckel: 'y', sel: '#propY', etikett: 'Y (px)' },
       ...STORLEK.map(d => d.nyckel === 'bredd' ? Object.assign({}, d, { etikett: 'Bredd (px)' })
         : d.nyckel === 'hojd' ? Object.assign({}, d, { etikett: 'Höjd (px)' }) : d),
       { nyckel: 'rotation', sel: '#propRotation' },
       { nyckel: 'lager', sel: '#propLayer' },
+      // X och Y skrivs sällan: man drar widgeten. De ligger under Avancerat (David 2026-12-27).
+      { nyckel: 'avancerat', bygg: 'avancerat', om: (w, panel) => !!panel.querySelector('#propX, #propY') },
+      { nyckel: 'x', sel: '#propX', etikett: 'X (px)', avancerat: true },
+      { nyckel: 'y', sel: '#propY', etikett: 'Y (px)', avancerat: true },
     ],
     'std-text': ['vtFont', 'vtScale', 'vtShadowBlur', 'vtShadowColor', 'vtShadowX', 'vtShadowY', 'vtOutline', 'vtOutlineColor']
       .map(id => ({ nyckel: id, sel: '#' + id, etikett: STD_ETIKETT[id] })),
@@ -131,6 +133,16 @@
       { nyckel: 'laddaMall', sel: '#runtimeLoadPreset', text: 'Ladda senaste mall' },
     ],
   };
+
+  let avanceratOppet = false;   // följer med till nästa widget, tills sidan laddas om
+  function byggAvancerat() {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.prAvancerat = '';
+    b.textContent = 'Avancerat';
+    b.onclick = () => { avanceratOppet = !avanceratOppet; stamAv(); };
+    return b;
+  }
 
   // Före std-storlek: se till att #651:s reglage finns. Båda anropen är idempotenta.
   function sakerstallStorlek() {
@@ -454,12 +466,16 @@
           if (del.om && !sant(del.om, w, panel)) continue;
           const nyckel = k.typ + ':' + del.nyckel;
           let rad;
-          if (del.bygg === 'aterstall') {
+          if (del.bygg === 'avancerat') {
+            rad = befintligByggd(panel, nyckel) || byggd(byggAvancerat(), nyckel);
+            if (rad.getAttribute('aria-expanded') !== String(avanceratOppet)) rad.setAttribute('aria-expanded', String(avanceratOppet));
+          } else if (del.bygg === 'aterstall') {
             rad = befintligByggd(panel, nyckel) || byggd(byggAterstall(w, R), nyckel);
           } else {
             rad = hittaRad(panel, del.sel, nyckel);
             if (rad && del.text && rad.tagName === 'BUTTON' && !rad.children.length && rad.textContent !== del.text) rad.textContent = del.text;
             if (rad && del.etikett) skrivEtikett(rad, del.etikett);
+            if (rad && del.avancerat) { if (avanceratOppet) rad.style.removeProperty('display'); else rad.style.setProperty('display', 'none', 'important'); }
           }
           mal(rad);
         }
