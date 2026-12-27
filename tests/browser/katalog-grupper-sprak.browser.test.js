@@ -25,12 +25,12 @@ const las = async (browser, bas, kod) => {
   } finally { await context.close(); }
 };
 
-test('samma widgetar i samma grupp på alla språk', { skip, timeout: 170000 }, async () => {
+test('samma widgetar i samma grupp på alla språk', { skip, timeout: 240000 }, async () => {
   const browser = await startaWebblasare();
   const server = await servera({ backend: true });
   try {
     const facit = await las(browser, server.bas, 'sv');
     assert.ok(facit.length > 30, 'svenskan har grupperna');
-    for (const kod of ['en', 'es', 'pt', 'de', 'tr']) assert.deepEqual(await las(browser, server.bas, kod), facit, kod);
+    for (const kod of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi']) assert.deepEqual(await las(browser, server.bas, kod), facit, kod);
   } finally { await browser.close(); await (server.stang || server.close || (() => {}))(); }
 });
