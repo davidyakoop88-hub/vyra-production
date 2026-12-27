@@ -54,7 +54,7 @@ test('menyn är grupperad i godkänd ordning, med de gamla knapparna', { skip, t
       ['Sändning', 'LIVE-kontroll', 'Overlay', 'Layout', 'Gaming overlay'],
       ['Automatik', 'Action & Event', 'Stream Deck', 'Chatbot', 'Vip-widget'],
       ['Ljud och media', 'Sound Alerts', 'TTS Chat', 'Spotify', 'YouTube'],
-      ['Insikter', 'Statistik', 'Händelser'],
+      ['Insikter', 'Statistik'],
       ['Verktyg', 'Prestandakontroll', 'Agencies TEST'],
     ]);
     assert.deepEqual(m.botten, ['Support', 'Guide', 'Inställningar']);
