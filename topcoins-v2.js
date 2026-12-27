@@ -128,7 +128,7 @@
     // katalogen"). Finns Top Gifter-sektionen (premium-final.js) läggs korten i dess rutnät och den
     // egna sektionen tas bort. Byggs Top Gifter-sektionen först senare flyttas korten dit vid nästa
     // bind; tills dess står de i sin egna sektion som förut, så de syns alltid.
-    const giftRubrik = [...catalog.querySelectorAll('section.prototype-section > h4')].find(h => /TOPPGÅVA\b/i.test(h.textContent || ''));
+    const giftRubrik = [...catalog.querySelectorAll('section.prototype-section > h4')].find(h => /TOPPGÅVA\b/i.test(window.VyraLang?.kalla ? window.VyraLang.kalla(h) : h.textContent || ''));
     const giftGrid = giftRubrik && giftRubrik.nextElementSibling && giftRubrik.nextElementSibling.classList.contains('template-style-grid') ? giftRubrik.nextElementSibling : null;
     if (giftGrid) {
       catalog.querySelectorAll('section[data-topcoins-v2]').forEach(el => el.remove());

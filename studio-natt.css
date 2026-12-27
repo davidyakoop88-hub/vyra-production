@@ -669,6 +669,10 @@ html:not(.overlay-output) #view .kat-scen-yta::after {
   font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #fff; background: rgba(0, 0, 0, .55); padding: 3px 8px; border-radius: 6px;
 }
 html[lang="en"]:not(.overlay-output) #view .kat-scen-yta::after { content: "EXAMPLE"; }
+html[lang="es"]:not(.overlay-output) #view .kat-scen-yta::after { content: "EJEMPLO"; }
+html[lang="pt"]:not(.overlay-output) #view .kat-scen-yta::after { content: "EXEMPLO"; }
+html[lang="de"]:not(.overlay-output) #view .kat-scen-yta::after { content: "BEISPIEL"; }
+html[lang="tr"]:not(.overlay-output) #view .kat-scen-yta::after { content: "ÖRNEK"; }
 /* Hem efter granskningen 2026-12-03 (bara skärmdumpar).
    Kopplingarna står två och två: med fyra i en flexrad hamnade OBS ensam på en egen rad.
    Under LIVE står "Just nu" bredvid hälsningen, där telefonen står offline — högerhalvan var tom. */

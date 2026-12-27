@@ -958,7 +958,7 @@ function placeCatalog(cat) {
         cat.prepend(s);
       }
       // Top Gifter-sektionen kan byggas efter podiet; flytta in podiet direkt efter den när den finns.
-      const topGift = [...cat.querySelectorAll('section.prototype-section')].find(x => /TOPPGÅVA\b/i.test(x.querySelector('h4')?.textContent || ''));
+      const topGift = [...cat.querySelectorAll('section.prototype-section')].find(x => /TOPPGÅVA\b/i.test(window.VyraLang?.kalla ? window.VyraLang.kalla(x.querySelector('h4')) : x.querySelector('h4')?.textContent || ''));
       if (topGift && topGift.nextElementSibling !== s) topGift.after(s);
       return s;
     },

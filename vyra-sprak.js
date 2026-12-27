@@ -36,9 +36,9 @@
   // FLER SPRÅK (2026-12-26). Svenska är källan och engelskan ligger alltid i sidan. Ett tredje språk har en
   // egen ordlista (vyra-sprak-<kod>.js) som hämtas först när språket väljs. Saknas en text där visas engelskan,
   // aldrig svenskan. SYNLIGA är de språk väljaren ritar: ett språk läggs till där när texterna är granskade.
-  const SPRAK = ['sv', 'en', 'es', 'pt'];
-  const SYNLIGA = ['sv', 'en', 'es', 'pt'];
-  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261227-10', namn: 'VyraSprakEs' }, pt: { fil: 'vyra-sprak-pt.js?v=20261227-10', namn: 'VyraSprakPt' } };
+  const SPRAK = ['sv', 'en', 'es', 'pt', 'de', 'tr'];
+  const SYNLIGA = ['sv', 'en', 'es', 'pt', 'de', 'tr'];
+  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261228-1', namn: 'VyraSprakEs' }, pt: { fil: 'vyra-sprak-pt.js?v=20261228-1', namn: 'VyraSprakPt' }, de: { fil: 'vyra-sprak-de.js?v=20261228-1', namn: 'VyraSprakDe' }, tr: { fil: 'vyra-sprak-tr.js?v=20261228-1', namn: 'VyraSprakTr' } };
   const ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
 
   // EN SIDA PÅ ETT BESTÄMT SPRÅK (2026-12-21). en.html är startsidan redan översatt, med egen adress så
@@ -315,7 +315,7 @@
   // varje nytt språk. Listan ligger i webbläsarens översta lager (popover), så inget sidhuvud kan klippa den;
   // tryck utanför och Esc stänger den. Saknas popover (äldre webbläsare) visas och döljs den med hidden.
   // Allt utseende står i LISTSTIL: sidornas egna stilfiler har inga regler för knapparna.
-  const NAMN = { sv: 'Svenska', en: 'English', es: 'Español', pt: 'Português' };
+  const NAMN = { sv: 'Svenska', en: 'English', es: 'Español', pt: 'Português', de: 'Deutsch', tr: 'Türkçe' };
   const IKON = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const BREDD = 184;
   const VALJ = '[data-sprakval][data-sprakval][data-sprakval] ';
@@ -419,7 +419,14 @@
     hamtaEgen();
   }
 
-  window.VyraLang = { current: () => aktuellt, set: valj, t: oversatt, tillampa };
+  // Elementets text på svenska, oavsett vilket språk som visas. För kod som sorterar eller grupperar efter en rubrik.
+  function kalla(el) {
+    let ut = '';
+    const ga = n => { if (n.nodeType === 3) { const o = original.get(n); ut += o && n.nodeValue === o.en ? o.sv : n.nodeValue; } else n.childNodes.forEach(ga); };
+    if (el) ga(el);
+    return ut;
+  }
+  window.VyraLang = { current: () => aktuellt, set: valj, t: oversatt, tillampa, kalla };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();

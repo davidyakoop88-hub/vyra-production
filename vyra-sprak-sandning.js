@@ -42,7 +42,7 @@
   const ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
 
   // Språk utöver svenska och engelska har en egen widgetordlista som hämtas först när språket används.
-  const EGNA = { es: { fil: 'vyra-sprak-widget-es.js?v=20261226-1', namn: 'VyraSprakWidgetEs' }, pt: { fil: 'vyra-sprak-widget-pt.js?v=20261226-2', namn: 'VyraSprakWidgetPt' } };
+  const EGNA = { es: { fil: 'vyra-sprak-widget-es.js?v=20261226-1', namn: 'VyraSprakWidgetEs' }, pt: { fil: 'vyra-sprak-widget-pt.js?v=20261226-2', namn: 'VyraSprakWidgetPt' }, de: { fil: 'vyra-sprak-widget-de.js?v=20261228-1', namn: 'VyraSprakWidgetDe' }, tr: { fil: 'vyra-sprak-widget-tr.js?v=20261228-1', namn: 'VyraSprakWidgetTr' } };
   const giltigt = s => (s === 'en' || EGNA[s] ? s : 'sv');
   const egen = () => (EGNA[aktuellt] && window[EGNA[aktuellt].namn]) || null;
   const ordlista = () => (window.VyraSprakWidgetEn && window.VyraSprakWidgetEn.text) || {};

@@ -66,7 +66,9 @@
 
   // Ett barn i katalogen är oftast en sektion, men Video FX ligger som en sektion i ett eget
   // block (<div data-video-packs>). Blocket sorteras som en enhet efter sin första rubrik.
-  const rubrik = s => (s.querySelector(':scope > h4, section > h4')?.textContent || '').toUpperCase();
+  // Mönstren ovan är svenska: på andra språk läses den svenska texten bakom rubriken, inte översättningen.
+  const svenska = el => (window.VyraLang?.kalla ? window.VyraLang.kalla(el) : el?.textContent) || '';
+  const rubrik = s => svenska(s.querySelector(':scope > h4, section > h4')).toUpperCase();
   const gruppFor = s => {
     const r = rubrik(s);
     return GRUPPER.find(g => g.re && g.re.test(r)) || GRUPPER[GRUPPER.length - 1];
@@ -87,8 +89,8 @@
       const h = sek.querySelector(':scope > h4');
       // Antalet i rubriken ska stämma med korten som är kvar ("· 8 DESIGNER" → "· 2 DESIGNER").
       if (h) {
-        const ny = h.textContent.replace(/\d+(?=\s+(?:RÖRLIGA\s+)?(?:DESIGNER|KOREOGRAFIER|MODELLER|PRAKTSTEG|TEMAN|PAKET)\b)/i, String(n));
-        if (ny !== h.textContent) { h.textContent = ny; andrat = true; }
+        const nu = svenska(h), ny = nu.replace(/\d+(?=\s+(?:RÖRLIGA\s+)?(?:DESIGNER|KOREOGRAFIER|MODELLER|PRAKTSTEG|TEMAN|PAKET)\b)/i, String(n));
+        if (ny !== nu) { h.textContent = ny; andrat = true; }
       }
       const tom = n === 0;
       if (sek.classList.contains('kat-tom') !== tom) { sek.classList.toggle('kat-tom', tom); andrat = true; }
