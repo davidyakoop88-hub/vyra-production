@@ -145,7 +145,9 @@ function startLocalServer(root, port = 4173, options = {}) {
     battleStatus: text(d.battleStatus, 64),
     // MATCHPOÄNGEN (typen matchscore, matchpuls.js). Bara på den typen.
     ...(String(d.type || '') === 'matchscore'
-      ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)) }
+      ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)),
+          // Poängen under dimma (battle-fonster.js dimmaPoang). Bara när dimman ligger på.
+          ...(Number(d.mistSec) > 0 ? { mistSec: Math.round(number(d.mistSec, 0, 120)), mistScore: number(d.mistScore, 0, 1e12), mistOld: !!d.mistOld } : {}) }
       : {}),
     // MATCHRESULTATET till chattboten (typen battle_mvp), samma form som server/event-bus.js. battleId ligger i
     // objektet och inte som eget fält: widgetarna läser battle_mvp precis som förut.
@@ -398,6 +400,8 @@ function startLocalServer(root, port = 4173, options = {}) {
     const moln = molnStatus();
     battle.puls({ konto: (moln || connection).username, live: !!(moln || connection).connected, egenAnslutning: !!connection.connected })
       .catch(() => {});
+    const dimma = battle.dimmaPoang?.();
+    if (dimma) ingestEvent({ type: 'matchscore', ...dimma }, true);
   }
   const battleTimer = battle ? setInterval(battlePuls, 1000) : null;
   battleTimer?.unref?.();
@@ -764,6 +768,8 @@ function startLocalServer(root, port = 4173, options = {}) {
         if (req.method !== 'GET') return sendJson(res, { ok: false, error: 'Method not allowed' }, 405);
         // ?finns=1: knappen i LIVE-kontroll frågar bara om appen har fönstret, utan att starta något.
         if (parsed.searchParams.get('finns')) return sendJson(res, { ok: true, battle: true });
+        // ?dimma=1: Studion har en Matchpoäng som ska visa poängen under dimma.
+        if (parsed.searchParams.get('dimma')) { battle.behovs(); return sendJson(res, { ok: true, battle: true }); }
         const s = molnStatus() || connection;
         return sendJson(res, { ok: true, battle: true, live: !!s.connected, ...battle.status() });
       }

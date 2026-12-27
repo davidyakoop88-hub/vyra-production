@@ -148,6 +148,40 @@ test('via molnet öppnas en egen lyssnare bara med öppet fönster, och den slä
   r.sand.egenAnslutning = true; await r.puls(); assert.deepEqual(r.stangda, ['mira']);
 });
 
+test('Matchpoäng under dimma: bara på begäran, i egna fält, och slut när dimman är slut', async () => {
+  const r = rigg(); r.presentera(); r.b.taEmot('LINK_MIC_ARMIES', r.armies(5000, 4000), VI); await r.puls();
+  assert.deepEqual(r.oppnade, [], 'utan begäran öppnas aldrig motståndarens live');
+  r.b.behovs(); await r.puls(); assert.deepEqual(r.oppnade, ['viktor_x']); assert.equal(r.b.dimmaPoang(), null, 'ingen dimma, inget extra');
+  r.b.taEmot('LINK_MIC_BATTLE_ITEM_CARD', r.kort(3, 'useSmokeCard', DE), VI); r.t += 4000;
+  assert.deepEqual(r.b.dimmaPoang(), { battleId: 'm1', scoreUs: 5000, scoreThem: 0, remainingSec: 296, mistSec: 29, mistScore: 4000, mistOld: true });
+  r.rum.pa('LINK_MIC_ARMIES', r.armies(5000, 5200));
+  assert.deepEqual([r.b.dimmaPoang().mistScore, r.b.dimmaPoang().mistOld], [5200, false]);
+  r.t += 31000; assert.equal(r.b.dimmaPoang(), null);
+  r.t += 160000; await r.puls(); assert.deepEqual(r.stangda, ['viktor_x'], 'begäran löper ut');
+  const e = rigg(); e.b.behovs(); e.b.taEmot('LINK_MIC_ARMIES', e.armies(50, 40), VI); e.b.taEmot('LINK_MIC_BATTLE_ITEM_CARD', e.kort(3, 'useSmokeCard', VI), VI); e.t += 4000;
+  assert.equal(e.b.dimmaPoang(), null, 'vår egen dimma döljer inget för oss');
+});
+
+test('dimmans poäng går hela vägen: lokala strömmen till OBS och molnet', async t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'vyra-dimma-')), MOLN = 'https://vyra-cloud.invalid', OV = '0f8e2c1a-1111-4222-8333-944455556666';
+  const akta = global.fetch, tillMoln = []; let begart = 0; t.after(() => { global.fetch = akta; });
+  global.fetch = async (url, init = {}) => {
+    const u = new URL(String(url)); if (u.origin !== MOLN) return akta(url, init);
+    if (init.method === 'POST') tillMoln.push(JSON.parse(init.body));
+    return new Response('{"ok":true}', { status: u.pathname.endsWith('/stream') ? 503 : 200 });
+  };
+  const s = await startLocalServer(dir, 0, { dataDir: dir, cloudOrigin: MOLN, cloudSession: () => 'x=y', cloudIdentity: () => ({ workspaceId: 'ws-1' }), molnstromPulsMs: 60000, createLiveConnector: () => ({}),
+    battle: { status: () => ({}), puls: async () => {}, stang() {}, taEmot() {}, behovs: () => begart++, dimmaPoang: () => ({ battleId: 'm1', scoreUs: 5, scoreThem: 0, mistSec: 12, mistScore: 77, mistOld: true, skrap: 1 }) } });
+  const bas = 'http://127.0.0.1:' + s.address().port;
+  assert.deepEqual(await (await akta(bas + '/api/battle?dimma=1')).json(), { ok: true, battle: true }); assert.equal(begart, 1);
+  const ac = new AbortController(), svar = await akta(bas + '/api/lokal/handelser?overlay=' + OV, { signal: ac.signal, headers: { origin: MOLN } }), las = svar.body.getReader();
+  let txt = ''; const slut = Date.now() + 5000;
+  while (!/mistScore.*\n\n/s.test(txt) && Date.now() < slut) { const b = await las.read(); if (b.done) break; txt += Buffer.from(b.value).toString(); }
+  ac.abort(); await new Promise(k => { s.close(k); s.closeAllConnections?.(); });
+  const rad = JSON.parse(txt.split('\n').find(x => /mistScore/.test(x)).replace(/^data: /, ''));
+  for (const e of [rad, tillMoln.find(x => x.type === 'matchscore')]) assert.deepEqual([e.type, e.scoreThem, e.mistSec, e.mistScore, e.mistOld, 'skrap' in e], ['matchscore', 0, 12, 77, true, false]);
+});
+
 test('trasiga meddelanden kraschar aldrig', () => {
   const r = rigg();
   for (const t of ['LINK_MIC_BATTLE', 'LINK_MIC_ARMIES', 'LINK_MIC_BATTLE_ITEM_CARD', 'LINK_LAYER', 'CHAT']) for (const d of [null, undefined, {}, { msgType: 3 }, { battleId: 'x', armies: [null] }, { msgType: 4, awardCardNotice: { awardedUsers: [null, {}] } }]) r.b.taEmot(t, d, VI);

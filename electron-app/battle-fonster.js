@@ -16,6 +16,7 @@ const { text, number, avatarOf } = require('./tiktok-fields');
 const { lasPoang } = require('./matchpuls');
 
 const OPPET_MS = 8000, EFTER_MATCH_MS = 120000, MAX_FORSOK = 3, VANTA_MS = 20000, EGEN_VANTA_MS = 30000;
+const BEHOV_MS = 180000;     // Studion säger till var 30:e sekund; tre minuter tål en trög flik
 const BOOSTER_MS = 5 * 86400000, AKTIV_MS = 600000, CHATT_MAX = 60, VARNING_MS = 60000, VARNING_ANTAL = 3;
 // Ord för Boosting Glove och för att spara till slutet, på de språk VYRA möter mest.
 const HANDSKE = /🧤|\b(handske\w*|gloves?|guantes?|luvas?|gants?|handschuh\w*|eldiven\w*)\b|قفاز|\b(spara|sparar)\b.{0,25}\b(slutet|sista)\b|\bsave\b.{0,25}\b(end|last)\b/i;
@@ -48,14 +49,15 @@ function lasKort(data) {
 }
 
 function skapaBattle({ anslut, las = () => null, spara = () => {}, log = () => {}, nu = Date.now }) {
-  let m = null, mitt = '', mittNamn = '', senastFragad = 0;
+  let m = null, mitt = '', mittNamn = '', senastFragad = 0, behovTill = 0;
   const personer = new Map();   // ankar-id → {namn, visning, bild}
   const sedda = new Map();      // tittare i vårt rum → när de senast syntes
   let boosters = (() => { try { const b = las(); return Array.isArray(b && b.boosters) ? b.boosters : []; } catch (_) { return []; } })();
   const egen = { rum: null, namn: '', oppnar: false, nasta: 0 };
   const mot = { rum: null, matchId: '', oppnar: false, nasta: 0, forsok: 0, lage: 'av' };
 
-  const oppet = () => nu() - senastFragad < OPPET_MS;
+  // Öppet: fönstret frågar varje sekund, eller så har Studion nyss sagt att Matchpoäng ska visa poängen under dimma.
+  const oppet = () => nu() - senastFragad < OPPET_MS || nu() < behovTill;
   function sparaBoosters() { try { spara({ boosters }); } catch (e) { log('battle: kunde inte spara boosters:', e.message); } }
 
   function nyMatch(id) {
@@ -251,8 +253,20 @@ function skapaBattle({ anslut, las = () => null, spara = () => {}, log = () => {
       varning: !m.klarAt && t - m.varningAt < VARNING_MS, ...ut
     };
   }
+  // POÄNGEN UNDER DIMMA till widgeten Matchpoäng (David 2026-12-27). Egna fält: scoreThem är 0 så att en widget
+  // utan reglaget aldrig får den dolda siffran, för widgeten tar alltid det högsta talet.
+  function behovs() { behovTill = nu() + BEHOV_MS; }
+  function dimmaPoang() {
+    const t = nu();
+    if (!m || m.flera || m.klarAt || t >= behovTill) return null;
+    const d = m.effekter.find(e => e.typ === 'dimma' && e.sida === 'de' && e.start <= t && e.slut > t);
+    if (!d || m.them == null) return null;
+    const kvar = m.slutAt > t ? Math.ceil((m.slutAt - t) / 1000) : 0;
+    return { battleId: m.id, scoreUs: m.us || 0, scoreThem: 0, ...(kvar ? { remainingSec: kvar } : {}),
+      mistSec: Math.ceil((d.slut - t) / 1000), mistScore: m.them, mistOld: m.deSettAt < d.start };
+  }
   function stang() { stangEgen(); stangMot(); }
-  return { taEmot, puls, status, stang };
+  return { taEmot, puls, status, behovs, dimmaPoang, stang };
 }
 
 module.exports = { skapaBattle, lasKort, HANDSKE };

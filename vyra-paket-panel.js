@@ -116,6 +116,7 @@
       knapp(1, 'bpfTesta', '▶ Testa widget'), info(1, 'bpfTestaInfo'),
       info(2, 'bpfInfo'),
       { sektion: 2, typ: 'val', falt: 'bpfVisa', etikett: 'Visa', legacyId: '#bpfVisa' },
+      { sektion: 2, typ: 'kryss', falt: 'bpfDimma', etikett: 'Visa motståndarens poäng under dimma', legacyId: '#bpfDimma' }, info(2, 'bpfDimmaInfo'),
       position,
       { sektion: 5, typ: 'val', falt: 'bpfTidStil', etikett: 'Tidens utseende', legacyId: '#bpfTidStil' },
       { sektion: 5, typ: 'farg', falt: 'bpfVi', etikett: 'Din färg', legacyId: '#bpfVi' },

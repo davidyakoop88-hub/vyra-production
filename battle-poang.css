@@ -24,5 +24,15 @@
 /* Bara motståndarens poäng: tiden och deras tal, mitt i widgeten. */
 .vyra-battlepoang.bp-bara-de .bp-rad{display:flex;justify-content:center;gap:16px}
 .vyra-battlepoang.bp-bara-de .bp-vi{display:none}
+/* Ingen tid: bara poängen. Med båda poängen håller mellanrummet isär dem. */
+.vyra-battlepoang.bp-stil-ingen .bp-tid{display:none}
+.vyra-battlepoang.bp-stil-ingen:not(.bp-bara-de) .bp-rad{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}
+/* Under dimma: ordet under motståndarens tal. Grå siffra = senast kända, TikTok skickar ingen ny. */
+.vyra-battlepoang .bp-dimma{zoom:var(--bp-z,1);position:absolute;top:64px;left:0;width:360px;display:grid;grid-template-columns:1fr;justify-items:end;padding-right:34px;opacity:0;visibility:hidden;font:700 15px/1 "Archivo","Segoe UI",sans-serif;color:#fff}
+/* Allt sätts om, som för tiden: gemensamma regler för `span` i widgetar krymper och färgar annars ordet. */
+.widget.vyra-battlepoang .bp-dimma span{display:block;margin:0;background:#07080d;border-radius:8px;padding:7px 12px;font:700 17px/1 "Archivo","Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:#fff}
+.vyra-battlepoang.bp-bara-de .bp-dimma{justify-items:center;padding-right:0}
+.vyra-battlepoang.bp-i-dimma:not(.bp-dold) .bp-dimma{opacity:1;visibility:visible}
+.vyra-battlepoang.bp-gammal .bp-de{color:#a7a3ad}
 .vyra-battlepoang.bp-dold .bp-rad{opacity:0;visibility:hidden}
-@media(prefers-reduced-motion:no-preference){.vyra-battlepoang .bp-rad{transition:opacity .5s ease,visibility .5s}}
+@media(prefers-reduced-motion:no-preference){.vyra-battlepoang .bp-rad,.vyra-battlepoang .bp-dimma{transition:opacity .5s ease,visibility .5s}.vyra-battlepoang .bp-tal{transition:color .4s}}

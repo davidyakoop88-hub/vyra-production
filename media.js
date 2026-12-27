@@ -1960,8 +1960,8 @@ Promise.resolve().then(()=>{
 
 // Matchpoäng - din poäng, tiden och motståndarens poäng på en rad under en battle (battle-poang.js).
 Promise.resolve().then(()=>{
-  if(!document.querySelector('link[data-battle-poang]')){let css=document.createElement('link');css.rel='stylesheet';css.href='battle-poang.css?v=20261223-1';css.dataset.battlePoang='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='battle-poang.js?v=20261223-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda battle-poang.js');document.body.append(s);
+  if(!document.querySelector('link[data-battle-poang]')){let css=document.createElement('link');css.rel='stylesheet';css.href='battle-poang.css?v=20261227-4';css.dataset.battlePoang='1';document.head.append(css)}
+  const s=document.createElement('script');s.src='battle-poang.js?v=20261227-4';s.async=false;s.onerror=()=>console.error('Kunde inte ladda battle-poang.js');document.body.append(s);
 });
 
 // Namnskylt - en skylt när någon kommer in i sändningen (namnskylt.js).

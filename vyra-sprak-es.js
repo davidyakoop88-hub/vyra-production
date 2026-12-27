@@ -5,6 +5,12 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "Ingen tid": "Sin tiempo",
+    "INGEN TID": "SIN TIEMPO",
+    "Visa motståndarens poäng under dimma": "Mostrar la puntuación del rival durante la niebla",
+    "VISA MOTSTÅNDARENS POÄNG UNDER DIMMA": "MOSTRAR LA PUNTUACIÓN DEL RIVAL DURANTE LA NIEBLA",
+    "VYRA Desktop måste vara öppen, och TikTok måste skicka poängen. Kan bryta mot TikToks regler – på egen risk.": "VYRA Desktop debe estar abierto y TikTok debe enviar la puntuación. Puede infringir las normas de TikTok; bajo tu propia responsabilidad.",
+    "VYRA DESKTOP MÅSTE VARA ÖPPEN, OCH TIKTOK MÅSTE SKICKA POÄNGEN. KAN BRYTA MOT TIKTOKS REGLER – PÅ EGEN RISK.": "VYRA DESKTOP DEBE ESTAR ABIERTO Y TIKTOK DEBE ENVIAR LA PUNTUACIÓN. PUEDE INFRINGIR LAS NORMAS DE TIKTOK; BAJO TU PROPIA RESPONSABILIDAD.",
     "Battle på skärm 2": "Batalla en la pantalla 2",
     "BATTLE PÅ SKÄRM 2": "BATALLA EN LA PANTALLA 2",
     "Öppnar ett eget fönster som bara du ser": "Abre una ventana aparte que solo ves tú",

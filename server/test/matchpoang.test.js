@@ -19,3 +19,9 @@ test('publiceras på kanalen och aldrig i strömmen; SSE-raden saknar id', async
   assert.equal(await publishMatchpoang(buss, 'ws', { battleId: '7681' }), false);
   assert.equal(ut.length, 1);
 });
+
+test('poängen under dimma följer med genom molnet, men bara medan dimman ligger på', () => {
+  const d = { battleId: '7', scoreUs: 5, scoreThem: 0 };
+  assert.deepEqual(matchpoangRam({ ...d, mistSec: 24, mistScore: '5200', mistOld: false, x: 1 }), { ...d, mistSec: 24, mistScore: 5200, mistOld: false });
+  for (const fel of [{ mistSec: 0, mistScore: 5 }, { mistSec: 24 }, { mistSec: 999, mistScore: 5 }, { mistScore: 5 }]) assert.deepEqual(matchpoangRam({ ...d, ...fel }), d);
+});
