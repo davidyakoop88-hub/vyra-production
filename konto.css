@@ -1,5 +1,5 @@
 /* Kontosidan (konto.html). Utseendet är Davids godkända skiss 2026-12-27. */
-.konto-sida{margin:0;min-height:100vh;background:radial-gradient(900px 480px at 75% 0,rgba(107,31,176,.28),transparent 70%) no-repeat #07050c;color:#f6f2fa;font:16px/1.55 Inter,system-ui,sans-serif}
+.konto-sida{margin:0;min-height:100vh;background:radial-gradient(900px 480px at 75% 0,rgba(107,31,176,.28),transparent 70%) no-repeat #07050c;color:#f6f2fa;font:16px/1.55 var(--natt-font)}
 .konto-sida [hidden]{display:none!important}
 .konto-sida button{font-family:inherit}
 .konto-topp{display:flex;align-items:center;gap:20px;max-width:1080px;margin:0 auto;padding:18px 32px}
@@ -9,7 +9,7 @@
 .konto{max-width:1080px;margin:0 auto;padding:32px 32px 56px}
 .konto-besked{margin:0 0 28px;padding:14px 18px;border:1px solid #5b2b7c;border-radius:12px;background:#160b20}
 .konto-hjalte{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
-.konto h1{margin:0 0 14px;font:700 42px/1.12 Manrope,Inter,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.konto h1{margin:0 0 14px;font:700 44px/1.08 var(--natt-font);font-stretch:88%;letter-spacing:-.01em;text-wrap:balance}
 .konto-hjalte p{margin:0 0 22px;color:#c9bed6;max-width:46ch}
 .konto-hjalte .konto-liten{margin:14px 0 0;font-size:14px;color:#a99cba}.konto-liten a{color:#d9a8ff}
 .konto-knapp{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border:0;border-radius:12px;background:linear-gradient(135deg,#8b3dff,#a935f0);color:#fff;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
