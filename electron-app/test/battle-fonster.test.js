@@ -66,6 +66,18 @@ test('DIMMA: vårt rum tappar deras poäng, motståndarens rum ger den ändå', 
   r.t += 31000; assert.deepEqual(r.b.status().effekter, []);
 });
 
+test('DIMMA de sista 20 sekunderna: poängen följer med ända in i mål, och slutsiffran blir rätt', async () => {
+  for (const rum of [true, false]) {
+    const r = rigg(); r.presentera(); r.b.status(); r.b.taEmot('LINK_MIC_ARMIES', r.armies(5000, 4000), VI); await r.puls();
+    r.t = T0 + 277000; r.b.status(); r.b.taEmot('LINK_MIC_BATTLE_ITEM_CARD', r.kort(3, 'useSmokeCard', DE), VI);
+    r.t = T0 + 281000; r.b.taEmot('LINK_MIC_ARMIES', r.armies(5000, 0), VI);
+    let s = r.b.status(); assert.equal(s.kvar, 19); assert.equal(s.effekter[0].typ, 'dimma'); assert.deepEqual([s.them, s.osaker], [4000, true]);
+    if (rum) { r.t = T0 + 295000; r.rum.pa('LINK_MIC_ARMIES', r.armies(5000, 5200)); s = r.b.status(); assert.deepEqual([s.them, s.osaker], [5200, false]); }
+    r.t = T0 + 300500; r.b.taEmot('LINK_MIC_ARMIES', r.armies(5000, 5300, { triggerReason: 2 }), VI);
+    s = r.b.status(); assert.deepEqual([s.lage, s.them, s.osaker, s.effekter.length], ['klar', 5300, false, 0], rum ? 'med rum' : 'utan rum');
+  }
+});
+
 test('handsken visas på rätt sida med multipel, även Vault Glove', () => {
   const r = rigg(); r.b.taEmot('LINK_MIC_ARMIES', r.armies(500, 300), VI);
   r.b.taEmot('LINK_MIC_BATTLE_ITEM_CARD', r.kort(2, 'useCriticalStrikeCard', DE), VI);
