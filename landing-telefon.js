@@ -82,64 +82,64 @@
   // ordning: steget börjar med de tre första, och sedan kommer en ny var 1,9:e sekund. Varje replik
   // ryms på en rad i telefonens chatt (sjunde varvet).
   var RADER = {
-    toplike: [['kim', 'god kväll allihop', 'evening everyone', 'buenas noches a todos', 'boa noite, gente'], ['omar', 'ljudet är perfekt ikväll', 'the sound is perfect tonight', 'el sonido está perfecto hoy', 'o som tá perfeito hoje'],
-      ['ella', 'tog med en kompis hit', 'brought a friend along', 'traje a un amigo', 'trouxe um amigo'], ['theo', 'trycker likes för fullt', 'tapping likes like crazy', 'dando Me gusta sin parar', 'curtindo sem parar'],
-      ['lina', 'heja mira!', 'go mira!', '¡vamos mira!', 'vai mira!'], ['alex', 'följer nu!', 'following now!', '¡ya te sigo!', 'já tô seguindo!']],
-    topgift: [['noah', 'hej från Göteborg', 'hi from London', 'hola desde México', 'oi de São Paulo'], ['ella', 'första gången här', 'first time here', 'primera vez aquí', 'primeira vez aqui'],
-      ['kim', 'vänta, en Lion?!', 'wait, a Lion?!', 'espera, ¿un Lion?!', 'pera, um Lion?!'], ['omar', 'sara alltså', 'sara though', 'qué grande sara', 'a sara é demais'],
-      ['theo', 'heja sara!', 'go sara!', '¡vamos sara!', 'vai sara!'], ['lina', 'ett helt lejon!', 'a whole lion!', '¡un león entero!', 'um leão inteiro!']],
-    streak: [['alex', 'snygg overlay', 'nice overlay', 'qué buen overlay', 'que overlay lindo'], ['kim', 'leo slutar inte', 'leo is not stopping', 'leo no para', 'o leo não para'],
-      ['ella', 'rosorna bara kommer', 'the roses keep coming', 'siguen llegando rosas', 'é rosa que não acaba'], ['omar', 'hur många nu?', 'how many now?', '¿cuántas van?', 'já são quantas?'],
-      ['noah', 'skickar en ros snart', 'sending a rose soon', 'ya envío una rosa', 'já mando uma rosa'], ['lina', 'haha leo', 'haha leo', 'jaja leo', 'kkkk leo']],
-    paket: [['theo', 'äntligen battle', 'battle time', 'por fin batalla', 'finalmente batalha'], ['ella', 'nu kör vi!', "let's go!", '¡vamos con todo!', 'vamos com tudo!'],
-      ['kim', 'tryck tryck tryck', 'tap tap tap', 'toca toca toca', 'toca toca toca'], ['omar', 'vi tar den här', "we've got this", 'esta la ganamos', 'essa é nossa'],
-      ['lina', 'hälsningar från Malmö', 'greetings from Leeds', 'saludos desde Bogotá', 'oi de Salvador'], ['alex', 'ge allt nu', 'give it everything', 'denlo todo', 'deem tudo agora']],
-    mvp: [['ella', 'gg!', 'gg!', '¡gg!', 'gg!'], ['kim', 'grattis leo!', 'congrats leo!', '¡felicidades leo!', 'parabéns leo!'],
-      ['omar', 'vilken match', 'what a battle', 'qué batalla', 'que batalha'], ['theo', 'leo bar oss', 'leo carried us', 'leo nos salvó', 'o leo salvou a gente'],
-      ['lina', 'jag skakar fortfarande', 'still shaking', 'sigo temblando', 'ainda tô tremendo'], ['noah', 'gg wp', 'gg wp', 'gg wp', 'gg wp']],
-    fl50: [['kim', 'nivå 50, wow', 'level 50, wow', 'nivel 50, wow', 'nível 50, uau'], ['ella', 'grattis noah!', 'congrats noah!', '¡felicidades noah!', 'parabéns noah!'],
-      ['alex', 'noah har varit här länge', 'noah has been here for ages', 'noah lleva mucho aquí', 'o noah tá aqui faz tempo'], ['omar', 'snyggt kort', 'nice card', 'qué linda tarjeta', 'que cartão lindo'],
-      ['lina', 'heja fanklubben', 'go fan club', 'arriba el club de fans', 'viva o fã-clube'], ['theo', 'heja noah', 'go noah', 'vamos noah', 'vai noah']],
-    gifter: [['ella', 'leo igen!', 'leo again!', '¡leo otra vez!', 'o leo de novo!'], ['kim', 'grattis till nivån', 'congrats on the level', 'felicidades por el nivel', 'parabéns pelo nível'],
-      ['omar', 'vilken kväll för leo', 'what a night for leo', 'qué noche para leo', 'que noite pro leo'], ['noah', 'snyggt leo', 'nice one leo', 'bien hecho leo', 'mandou bem leo'],
-      ['lina', 'vad har jag missat?', 'what did I miss?', '¿qué me perdí?', 'o que eu perdi?'], ['alex', 'haha', 'haha', 'jaja', 'kkkk']],
-    fan: [['kim', 'grattis mira!', 'congrats mira!', '¡felicidades mira!', 'parabéns mira!'], ['theo', 'mira klättrar', 'mira is climbing', 'mira va subiendo', 'a mira tá subindo'],
-      ['ella', 'jag är också med', "I'm in it too", 'yo también estoy', 'eu também tô'], ['omar', 'mysig stämning här', 'cosy vibe in here', 'qué buen ambiente', 'que clima bom aqui'],
-      ['noah', 'du låter glad ikväll', 'you sound happy tonight', 'se te oye feliz hoy', 'você tá feliz hoje'], ['lina', 'hej från Umeå', 'hi from Dublin', 'hola desde Lima', 'oi de Recife']],
-    guardian: [['ella', 'elin!', 'elin!', '¡elin!', 'elin!'], ['omar', 'välkommen elin', 'welcome elin', 'bienvenida elin', 'bem-vinda elin'],
-      ['kim', 'snyggt emblem', 'nice emblem', 'qué lindo emblema', 'que emblema lindo'], ['theo', 'vilken avslutning', 'what an ending', 'qué final', 'que final'],
-      ['noah', 'hur länge kör du ikväll?', 'how long are you live tonight?', '¿hasta qué hora sigues?', 'fica até que horas?'], ['alex', 'tack för ikväll', 'thanks for tonight', 'gracias por hoy', 'valeu por hoje']]
+    toplike: [['kim', 'god kväll allihop', 'evening everyone', 'buenas noches a todos', 'boa noite, gente', 'guten Abend zusammen', 'herkese iyi akşamlar'], ['omar', 'ljudet är perfekt ikväll', 'the sound is perfect tonight', 'el sonido está perfecto hoy', 'o som tá perfeito hoje', 'der Ton ist heute perfekt', 'bu akşam ses harika'],
+      ['ella', 'tog med en kompis hit', 'brought a friend along', 'traje a un amigo', 'trouxe um amigo', 'hab jemanden mitgebracht', 'bir arkadaşımı getirdim'], ['theo', 'trycker likes för fullt', 'tapping likes like crazy', 'dando Me gusta sin parar', 'curtindo sem parar', 'tippe Likes ohne Ende', 'durmadan beğeniyorum'],
+      ['lina', 'heja mira!', 'go mira!', '¡vamos mira!', 'vai mira!', 'los mira!', 'hadi mira!'], ['alex', 'följer nu!', 'following now!', '¡ya te sigo!', 'já tô seguindo!', 'folge jetzt!', 'takip ettim!']],
+    topgift: [['noah', 'hej från Göteborg', 'hi from London', 'hola desde México', 'oi de São Paulo', 'Grüße aus Hamburg', "İzmir'den selamlar"], ['ella', 'första gången här', 'first time here', 'primera vez aquí', 'primeira vez aqui', 'zum ersten Mal hier', 'ilk defa buradayım'],
+      ['kim', 'vänta, en Lion?!', 'wait, a Lion?!', 'espera, ¿un Lion?!', 'pera, um Lion?!', 'Moment, ein Lion?!', 'dur, Lion mu?!'], ['omar', 'sara alltså', 'sara though', 'qué grande sara', 'a sara é demais', 'sara ist der Hammer', 'sara bambaşka'],
+      ['theo', 'heja sara!', 'go sara!', '¡vamos sara!', 'vai sara!', 'los sara!', 'helal sara!'], ['lina', 'ett helt lejon!', 'a whole lion!', '¡un león entero!', 'um leão inteiro!', 'ein ganzer Löwe!', 'koca bir aslan!']],
+    streak: [['alex', 'snygg overlay', 'nice overlay', 'qué buen overlay', 'que overlay lindo', 'schönes Overlay', 'overlay çok güzel'], ['kim', 'leo slutar inte', 'leo is not stopping', 'leo no para', 'o leo não para', 'leo hört nicht auf', 'leo durmuyor'],
+      ['ella', 'rosorna bara kommer', 'the roses keep coming', 'siguen llegando rosas', 'é rosa que não acaba', 'es regnet Rosen', 'güller bitmiyor'], ['omar', 'hur många nu?', 'how many now?', '¿cuántas van?', 'já são quantas?', 'wie viele sind es jetzt?', 'kaç oldu?'],
+      ['noah', 'skickar en ros snart', 'sending a rose soon', 'ya envío una rosa', 'já mando uma rosa', 'ich schick gleich eine Rose', 'ben de gül atacağım'], ['lina', 'haha leo', 'haha leo', 'jaja leo', 'kkkk leo', 'haha leo', 'haha leo']],
+    paket: [['theo', 'äntligen battle', 'battle time', 'por fin batalla', 'finalmente batalha', 'endlich Battle', 'sonunda savaş'], ['ella', 'nu kör vi!', "let's go!", '¡vamos con todo!', 'vamos com tudo!', "auf geht's!", 'hadi başlıyoruz!'],
+      ['kim', 'tryck tryck tryck', 'tap tap tap', 'toca toca toca', 'toca toca toca', 'tippen tippen tippen', 'dokun dokun dokun'], ['omar', 'vi tar den här', "we've got this", 'esta la ganamos', 'essa é nossa', 'das holen wir uns', 'bu bizim'],
+      ['lina', 'hälsningar från Malmö', 'greetings from Leeds', 'saludos desde Bogotá', 'oi de Salvador', 'Grüße aus Köln', "Ankara'dan selamlar"], ['alex', 'ge allt nu', 'give it everything', 'denlo todo', 'deem tudo agora', 'jetzt alles geben', 'her şeyinizi verin']],
+    mvp: [['ella', 'gg!', 'gg!', '¡gg!', 'gg!', 'gg!', 'gg!'], ['kim', 'grattis leo!', 'congrats leo!', '¡felicidades leo!', 'parabéns leo!', 'Glückwunsch leo!', 'tebrikler leo!'],
+      ['omar', 'vilken match', 'what a battle', 'qué batalla', 'que batalha', 'was für ein Battle', 'ne savaştı ama'], ['theo', 'leo bar oss', 'leo carried us', 'leo nos salvó', 'o leo salvou a gente', 'leo hat uns getragen', 'leo bizi taşıdı'],
+      ['lina', 'jag skakar fortfarande', 'still shaking', 'sigo temblando', 'ainda tô tremendo', 'ich zittere noch', 'hâlâ titriyorum'], ['noah', 'gg wp', 'gg wp', 'gg wp', 'gg wp', 'gg wp', 'gg wp']],
+    fl50: [['kim', 'nivå 50, wow', 'level 50, wow', 'nivel 50, wow', 'nível 50, uau', 'Level 50, wow', '50. seviye, vay'], ['ella', 'grattis noah!', 'congrats noah!', '¡felicidades noah!', 'parabéns noah!', 'Glückwunsch noah!', 'tebrikler noah!'],
+      ['alex', 'noah har varit här länge', 'noah has been here for ages', 'noah lleva mucho aquí', 'o noah tá aqui faz tempo', 'noah ist schon ewig dabei', 'noah uzun zamandır burada'], ['omar', 'snyggt kort', 'nice card', 'qué linda tarjeta', 'que cartão lindo', 'schöne Karte', 'kart çok güzel'],
+      ['lina', 'heja fanklubben', 'go fan club', 'arriba el club de fans', 'viva o fã-clube', 'auf den Fanclub!', 'yaşasın fan kulübü'], ['theo', 'heja noah', 'go noah', 'vamos noah', 'vai noah', 'los noah', 'hadi noah']],
+    gifter: [['ella', 'leo igen!', 'leo again!', '¡leo otra vez!', 'o leo de novo!', 'schon wieder leo!', 'yine leo!'], ['kim', 'grattis till nivån', 'congrats on the level', 'felicidades por el nivel', 'parabéns pelo nível', 'Glückwunsch zum Level', 'yeni seviyen kutlu olsun'],
+      ['omar', 'vilken kväll för leo', 'what a night for leo', 'qué noche para leo', 'que noite pro leo', 'was für ein Abend für leo', "leo'nun gecesi"], ['noah', 'snyggt leo', 'nice one leo', 'bien hecho leo', 'mandou bem leo', 'stark, leo', 'bravo leo'],
+      ['lina', 'vad har jag missat?', 'what did I miss?', '¿qué me perdí?', 'o que eu perdi?', 'was hab ich verpasst?', 'ne kaçırdım?'], ['alex', 'haha', 'haha', 'jaja', 'kkkk', 'haha', 'haha']],
+    fan: [['kim', 'grattis mira!', 'congrats mira!', '¡felicidades mira!', 'parabéns mira!', 'Glückwunsch mira!', 'tebrikler mira!'], ['theo', 'mira klättrar', 'mira is climbing', 'mira va subiendo', 'a mira tá subindo', 'mira steigt auf', 'mira yükseliyor'],
+      ['ella', 'jag är också med', "I'm in it too", 'yo también estoy', 'eu também tô', 'ich bin auch dabei', 'ben de varım'], ['omar', 'mysig stämning här', 'cosy vibe in here', 'qué buen ambiente', 'que clima bom aqui', 'gemütlich hier', 'ortam çok güzel'],
+      ['noah', 'du låter glad ikväll', 'you sound happy tonight', 'se te oye feliz hoy', 'você tá feliz hoje', 'du klingst heute gut gelaunt', 'bu akşam neşelisin'], ['lina', 'hej från Umeå', 'hi from Dublin', 'hola desde Lima', 'oi de Recife', 'Grüße aus Wien', "Bursa'dan selamlar"]],
+    guardian: [['ella', 'elin!', 'elin!', '¡elin!', 'elin!', 'elin!', 'elin!'], ['omar', 'välkommen elin', 'welcome elin', 'bienvenida elin', 'bem-vinda elin', 'willkommen elin', 'hoş geldin elin'],
+      ['kim', 'snyggt emblem', 'nice emblem', 'qué lindo emblema', 'que emblema lindo', 'schönes Emblem', 'amblem çok güzel'], ['theo', 'vilken avslutning', 'what an ending', 'qué final', 'que final', 'was für ein Finale', 'ne final ama'],
+      ['noah', 'hur länge kör du ikväll?', 'how long are you live tonight?', '¿hasta qué hora sigues?', 'fica até que horas?', 'wie lange streamst du heute?', 'kaça kadar yayındasın?'], ['alex', 'tack för ikväll', 'thanks for tonight', 'gracias por hoy', 'valeu por hoje', 'danke für heute', 'bu akşam için sağ ol']]
   };
   var T = {
-    skickade: { sv: 'skickade', en: 'sent', es: 'envió', pt: 'enviou' },
-    likes: { sv: 'tryckte 480 likes', en: 'tapped 480 likes', es: 'dio 480 Me gusta', pt: 'deu 480 curtidas' },
-    match: { sv: 'Matchen har börjat', en: 'The battle has started', es: 'Empezó la batalla', pt: 'A batalha começou' },
-    mvp: { sv: 'blev matchens MVP', en: 'became MVP of the battle', es: 'fue MVP de la batalla', pt: 'foi MVP da batalha' },
-    fl50: { sv: 'nådde nivå 50 i fanklubben', en: 'reached level 50 in the fan club', es: 'llegó al nivel 50 del club de fans', pt: 'chegou ao nível 50 do fã-clube' },
-    guardian: { sv: 'kom in som din Beskyddare', en: 'joined as your Guardian', es: 'llegó como tu Guardian', pt: 'entrou como seu Guardian' },
-    gifter: { sv: 'gick upp en gåvonivå', en: 'went up a gifter level', es: 'subió de nivel de regalos', pt: 'subiu de nível de presenteador' },
-    fan: { sv: 'gick upp en fanklubbsnivå', en: 'went up a fan club level', es: 'subió de nivel en el club de fans', pt: 'subiu de nível no fã-clube' },
-    hej: { sv: 'hej hej!', en: 'hey hey!', es: '¡hola hola!', pt: 'oi oi!' },
-    liveNu: { sv: 'LIVE nu', en: 'LIVE now', es: 'LIVE ahora', pt: 'LIVE agora' },
-    matchSlut: { sv: 'Matchen slut', en: 'Battle over', es: 'Fin de la batalla', pt: 'Fim da batalha' },
+    skickade: { sv: 'skickade', en: 'sent', es: 'envió', pt: 'enviou', de: 'sendet', tr: 'gönderdi' },
+    likes: { sv: 'tryckte 480 likes', en: 'tapped 480 likes', es: 'dio 480 Me gusta', pt: 'deu 480 curtidas', de: 'hat 480 Likes getippt', tr: '480 beğeni gönderdi' },
+    match: { sv: 'Matchen har börjat', en: 'The battle has started', es: 'Empezó la batalla', pt: 'A batalha começou', de: 'Das Battle hat begonnen', tr: 'Savaş başladı' },
+    mvp: { sv: 'blev matchens MVP', en: 'became MVP of the battle', es: 'fue MVP de la batalla', pt: 'foi MVP da batalha', de: 'ist MVP des Battles', tr: "savaşın MVP'si oldu" },
+    fl50: { sv: 'nådde nivå 50 i fanklubben', en: 'reached level 50 in the fan club', es: 'llegó al nivel 50 del club de fans', pt: 'chegou ao nível 50 do fã-clube', de: 'hat Level 50 im Fanclub erreicht', tr: 'fan kulübünde 50. seviyeye ulaştı' },
+    guardian: { sv: 'kom in som din Beskyddare', en: 'joined as your Guardian', es: 'llegó como tu Guardian', pt: 'entrou como seu Guardian', de: 'ist als dein Guardian da', tr: "Guardian'ın olarak geldi" },
+    gifter: { sv: 'gick upp en gåvonivå', en: 'went up a gifter level', es: 'subió de nivel de regalos', pt: 'subiu de nível de presenteador', de: 'ist ein Gifter-Level aufgestiegen', tr: 'hediye seviyesi atladı' },
+    fan: { sv: 'gick upp en fanklubbsnivå', en: 'went up a fan club level', es: 'subió de nivel en el club de fans', pt: 'subiu de nível no fã-clube', de: 'ist ein Fan-Level aufgestiegen', tr: 'fan seviyesi atladı' },
+    hej: { sv: 'hej hej!', en: 'hey hey!', es: '¡hola hola!', pt: 'oi oi!', de: 'hallo hallo!', tr: 'selam selam!' },
+    liveNu: { sv: 'LIVE nu', en: 'LIVE now', es: 'LIVE ahora', pt: 'LIVE agora', de: 'Jetzt LIVE', tr: 'Şimdi LIVE' },
+    matchSlut: { sv: 'Matchen slut', en: 'Battle over', es: 'Fin de la batalla', pt: 'Fim da batalha', de: 'Battle vorbei', tr: 'Savaş bitti' },
     // Widgetens namn i telefonen, bredvid EXEMPEL: samma namn som i studions katalog.
     w_toplike: { sv: 'Top Like', en: 'Top Like' },
     w_topgift: { sv: 'Top Gift', en: 'Top Gift' },
     w_streak: { sv: 'Top Streak', en: 'Top Streak' },
-    w_paket: { sv: 'Battle-paket · Pink Princess', en: 'Battle pack · Pink Princess', es: 'Paquete de batalla · Pink Princess', pt: 'Pacote de batalha · Pink Princess' },
+    w_paket: { sv: 'Battle-paket · Pink Princess', en: 'Battle pack · Pink Princess', es: 'Paquete de batalla · Pink Princess', pt: 'Pacote de batalha · Pink Princess', de: 'Battle-Paket · Pink Princess', tr: 'Savaş paketi · Pink Princess' },
     w_mvp: { sv: 'Battle MVP', en: 'Battle MVP' },
     w_fl50: { sv: 'Fan Level 50', en: 'Fan Level 50' },
     w_gifter: { sv: 'Gifter Level Up', en: 'Gifter Level Up' },
     w_fan: { sv: 'Fan Level Up', en: 'Fan Level Up' },
     w_guardian: { sv: 'Beskyddare (Guardian)', en: 'Guardian' },
-    inteLive: { sv: 'Inte live än', en: 'Not live yet', es: 'Aún no en LIVE', pt: 'Ainda não em LIVE' },
-    lage: { sv: 'Overlay-länken ligger i OBS. Inget syns förrän något händer i din LIVE.', en: 'The overlay link is in OBS. Nothing shows until something happens in your LIVE.', es: 'El enlace del overlay está en OBS. No se ve nada hasta que pase algo en tu LIVE.', pt: 'O link do overlay está no OBS. Nada aparece até acontecer algo na sua LIVE.' }
+    inteLive: { sv: 'Inte live än', en: 'Not live yet', es: 'Aún no en LIVE', pt: 'Ainda não em LIVE', de: 'Noch nicht live', tr: 'Henüz LIVE değil' },
+    lage: { sv: 'Overlay-länken ligger i OBS. Inget syns förrän något händer i din LIVE.', en: 'The overlay link is in OBS. Nothing shows until something happens in your LIVE.', es: 'El enlace del overlay está en OBS. No se ve nada hasta que pase algo en tu LIVE.', pt: 'O link do overlay está no OBS. Nada aparece até acontecer algo na sua LIVE.', de: 'Der Overlay-Link ist in OBS. Es erscheint erst etwas, wenn in deinem LIVE etwas passiert.', tr: "Overlay bağlantısı OBS'te. LIVE yayınında bir şey olana kadar hiçbir şey görünmez." }
   };
   var t = function (k) { return T[k][kod()] || T[k].en; };
   var radSteg = 'toplike', radNr = 0;
   function nastaRepliker() {
     var lista = RADER[radSteg] || RADER.toplike, r = lista[radNr++ % lista.length];
-    chattrad('@' + r[0], r[{ sv: 1, es: 3, pt: 4 }[kod()] || 2]);
+    chattrad('@' + r[0], r[{ sv: 1, es: 3, pt: 4, de: 5, tr: 6 }[kod()] || 2]);
   }
   // Ett nytt steg börjar sin egen chatt (gaLive).
   function chattFor(steg) {

@@ -63,9 +63,18 @@
     return namn || 'Widgets';
   }
 
-  const rubrikFor = el => {
+  // På andra språk görs namnet av den svenska rubriken och översätts sedan: reglerna ovan (svansen, stor
+  // bokstav bara först) är svenska och gav "Neuer follower" på tyska och trasiga i:n på turkiska.
+  function visatNamn(el, rubrik) {
+    const L = window.VyraLang;
+    if (!L?.kalla || L.current() === 'sv') return familjenamn(rubrik);
+    const sv = familjenamn(rubrikFor(el, h => L.kalla(h))), t = L.t(sv);
+    return t !== sv ? t : familjenamn(rubrik);
+  }
+
+  const rubrikFor = (el, text = h => h.textContent) => {
     const h = [...el.querySelectorAll('h4')].find(x => !x.classList.contains('kat-tom-rubrik'));
-    return (h?.textContent || '').trim();
+    return ((h && text(h)) || '').trim();
   };
   const kortI = el => [...el.querySelectorAll('button[data-catalog-key]')].filter(b => !b.closest('.owg-thumb') && !b.hidden);
 
@@ -102,7 +111,7 @@
   function familjer(cat) {
     return [...cat.children]
       .filter(el => !el.classList.contains('kat-utanfor') && !el.classList.contains('kat-tom') && !el.hidden)
-      .map(el => ({ el, rubrik: rubrikFor(el), kort: kortI(el), grupp: el.dataset.katGrupp || '', ordning: Number(el.style.order) || 0 }))
+      .map(el => ({ el, rubrik: rubrikFor(el), namn: visatNamn(el, rubrikFor(el)), kort: kortI(el), grupp: el.dataset.katGrupp || '', ordning: Number(el.style.order) || 0 }))
       .filter(f => f.rubrik && f.kort.length)
       .map(f => Object.assign(f, { designer: designerI(f.kort) }))
       .sort((a, b) => a.ordning - b.ordning);
@@ -479,8 +488,8 @@
     const design = designFor(f, kort), varianter = design.length > 1;
     const namn = (b?.textContent || '').trim(), under = (s?.textContent || '').trim();
     // En design med varianter heter som designen ("Voltage"); varianten står i växeln och i raden under.
-    scen.querySelector('.kat-scen-namn b').textContent = (varianter ? under : namn) || namn || familjenamn(f.rubrik);
-    scen.querySelector('.kat-scen-namn small').textContent = [familjenamn(f.rubrik), varianter ? namn : under].filter(Boolean).join(' · ');
+    scen.querySelector('.kat-scen-namn b').textContent = (varianter ? under : namn) || namn || f.namn;
+    scen.querySelector('.kat-scen-namn small').textContent = [f.namn, varianter ? namn : under].filter(Boolean).join(' · ');
     const mening = forklaring(kort.dataset.catalogKey), rad = scen.querySelector('.kat-scen-namn p');
     rad.textContent = mening; rad.hidden = !mening;
     scen.querySelector('.kat-scen-raknare').textContent = 'Design ' + (f.designer.indexOf(design) + 1) + ' av ' + f.designer.length;
@@ -513,7 +522,7 @@
 
   function ritaFamiljer(fam, alla, vald) {
     const grupper = (window.VyraKatalogOrdning?.GRUPPER || []);
-    const signatur = alla.map(f => f.grupp + '|' + f.rubrik + '|' + f.designer.length).join('\n');
+    const signatur = alla.map(f => f.grupp + '|' + f.rubrik + '|' + f.namn + '|' + f.designer.length).join('\n');
     if (fam.dataset.signatur !== signatur) {
       fam.dataset.signatur = signatur;
       fam.replaceChildren();
@@ -524,7 +533,7 @@
           const namn = grupper.find(x => x.id === f.grupp)?.namn;
           if (namn) fam.append(skapa('h5', '', namn));
         }
-        const b = skapa('button', '', familjenamn(f.rubrik));
+        const b = skapa('button', '', f.namn);
         b.type = 'button';
         b.dataset.katFamilj = f.rubrik;
         b.append(skapa('i', '', String(f.designer.length)));

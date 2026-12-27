@@ -337,7 +337,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // kvar pa skarmen mellan handelserna). BARA den filen andrades, sa bara den strangen byts —
   // en bump utan andring ar en gratis omladdning for varje anvandare.
   assert.match(studio, /guardian-emblem\.css\?v=20261020-22/);
-  assert.match(studio, /guardian-emblem-fas\.js\?v=20261226-2/);
+  assert.match(studio, /guardian-emblem-fas\.js\?v=20261228-1/);
   // SAMMANSLAGNINGEN 2026-08-20 (Stigningen mot main): studio.css och media.js andrades av
   // BADA grenarna, sa bada far strangen 20260820-3. Grenen andrade dessutom
   // premium-final.css, som laddas via den injicerade version-konstanten — darfor byts
@@ -452,7 +452,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   assert.match(media, /action-options\.js\?v=20261227-9/, 'action-options.js cachebustades inte for F01');
   // ... och till 20261116-2 nar battle-paketens klipp fick ersatt-gruppen (ett nytt klipp byter ut det forra).
   // 20261118-1: poangreskontran halls i minnet och skrivs ner hogst fyra ganger i sekunden.
-  assert.match(media, /action-runtime\.js\?v=20261227-9/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
+  assert.match(media, /action-runtime\.js\?v=20261228-1/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
   // action-event-advanced.js gick vidare till 20261014-nya-gavor nar gavovaljaren fick molnets
   // katalog (/api/gavor) och NY-etiketten for gavor TikTok slappt efter forsta listan, och till
   // 20261020-26 nar katalogen delades med Gift Campaigns gavoval (window.VyraGavokatalog), och till

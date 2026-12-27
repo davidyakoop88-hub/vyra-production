@@ -1497,7 +1497,7 @@
     [/^Kommando (!\S+)$/, 'Command $1'],
     [/^tryckte ([\d\u00a0 ]+) likes$/, 'tapped $1 likes'],
     [/^⚠ (\d+) widgetar? ligger utanför bildrutan och syns inte i sändningen — klicka för att flytta in$/, (m, n) => '⚠ ' + n + (n === '1' ? ' widget is' : ' widgets are') + ' outside the frame and not visible in the stream — click to move in'],
-    [/^Nytt i VYRA, (\d+) nyheter? du inte sett$/, (m, n) => 'New in VYRA, ' + n + (n === '1' ? ' update' : ' updates') + " you haven't seen"],
+    [/^Nytt i VYRA, (\d+) nyhet(?:er)? du inte sett$/, (m, n) => 'New in VYRA, ' + n + (n === '1' ? ' update' : ' updates') + " you haven't seen"],
     [/^(\d+) paket$/, (m, n) => n + (n === '1' ? ' pack' : ' packs')],
     [/^Gåvokampanj med (\d+) gåvor$/, 'Gift campaign with $1 gifts'],
     [/^Gåvorna har gett ([\d:]+)$/, 'Gifts have added $1'],
