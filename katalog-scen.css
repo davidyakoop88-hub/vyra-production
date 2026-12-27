@@ -61,6 +61,7 @@
 .kat-scen-namn{display:flex;flex-direction:column;gap:2px;flex:1 1 200px;min-width:0}
 .kat-scen-namn b{font-size:15px;color:#fff}
 .kat-scen-namn small{font-size:10px;color:#9d87ac}
+.kat-scen-namn p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#d9cfe0}
 .kat-scen-knappar{display:flex;gap:6px;flex-wrap:wrap}
 .kat-scen-knappar [hidden]{display:none}
 .kat-scen-knappar [aria-pressed="true"]{color:#ffd23c}

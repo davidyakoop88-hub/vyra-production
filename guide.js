@@ -9,6 +9,13 @@
     { n: 3, title: 'Lägg overlayen i OBS', body: 'Kopiera overlay-länken från Overlay-sidan och lägg den som en <b>Browser Source</b> i OBS, Streamlabs eller liknande program. Allt du bygger och ändrar i VYRA uppdateras live i OBS automatiskt — du behöver aldrig ladda om källan.' }
   ];
 
+  // Knapparnas namn är hämtade ur LIVE Studio 1.42.4 på varje språk.
+  const LIVE_STUDIO = [
+    { n: 1, title: 'Kopiera länken', body: 'Gå till Layout och klicka på Kopiera länk. Första gången klickar du på Skapa säker länk.' },
+    { n: 2, title: 'Lägg till en källa', body: 'Öppna LIVE Studio, klicka på Lägg till källa och välj Länk.' },
+    { n: 3, title: 'Klistra in länken', body: 'Klistra in länken och spara. Sedan syns dina widgetar i sändningen.' }
+  ];
+
   const FEATURES = [
     { icon: '🖥️', title: 'Overlay & Layout', where: 'Overlay / Layout', nav: 'overlay', body: 'Din skärmyta för streamen. Dra-och-släpp widgets (mål, alerts, topplistor, klockor m.m.), placera och storleksändra fritt. Layout-sidan öppnar samma widgets i ett eget redigeringsfönster där du finjusterar placeringen i mobil- eller datorformat.' },
     { icon: '⚡', title: 'Action & Event', where: 'Action & Event', nav: 'actions', badge: 'LIVE', body: 'Hjärtat i automationen. Skapa <b>Events</b> (t.ex. "gåva mottagen", "chattkommando !hype", "ny följare") och koppla dem till <b>Actions</b> (visa overlay, spela ljud/video, läs upp text, byt OBS-scen, lägg till poäng m.m.). Kan gatas på publik (följare/prenumeranter/moderatorer/specifik användare) och kosta poäng.' },
@@ -51,6 +58,10 @@
     <section class="card guide-steps-card">
       <header><h3>Kom igång på 3 steg</h3></header>
       <div class="guide-steps">${STEPS.map(s => `<article class="guide-step"><b>${s.n}</b><div><h4>${s.title}</h4><p>${s.body}</p></div></article>`).join('')}</div>
+    </section>
+    <section class="card guide-steps-card" id="guideLiveStudio">
+      <header><h3>Lägg in VYRA i TikTok LIVE Studio</h3></header>
+      <div class="guide-steps">${LIVE_STUDIO.map(s => `<article class="guide-step"><b>${s.n}</b><div><h4>${s.title}</h4><p>${s.body}</p></div></article>`).join('')}</div>
     </section>
     <section class="guide-features-head"><h3>Funktioner i VYRA</h3><p>Klicka dig fram i menyn till vänster — här ser du vad varje sida gör.</p></section>
     <div class="guide-features-grid">${FEATURES.map(f => `<article class="card guide-feature"><header><span class="guide-feature-icon">${f.icon}</span><h4>${f.title}${f.badge ? ` <b class="nav-badge ${f.badge === 'PRO' ? 'nav-badge-pro' : f.badge === 'LIVE' ? 'nav-badge-live' : 'nav-badge-ai'}">${f.badge}</b>` : ''}</h4></header><p>${f.body}</p>${f.handling ? `<a class="guide-feature-handling" ${f.handling.attribut}>${f.handling.text}</a>` : ''}${f.nav ? `<button type="button" class="guide-feature-where" data-guide-nav="${f.nav}">📍 ${f.where}</button>` : `<small class="guide-feature-where">📍 ${f.where}</small>`}</article>`).join('')}</div>
