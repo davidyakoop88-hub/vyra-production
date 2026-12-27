@@ -310,8 +310,8 @@ test('F33c · menyn på telefon: samma länkar som på dator, tumvänliga, och d
         assert.ok(l.h >= 44 && l.w >= 200, `${vid}: "${l.text}" är ${l.w} × ${l.h} px — för litet för en tumme`);
         assert.ok(l.inne, `${vid}: "${l.text}" står utanför skärmen`);
       }
-      assert.equal(m.sprak.length, 4, `${vid}: SV | EN | ES | PT saknas i menyn`);
-      assert.ok(m.sprak.every(h => h >= 44), `${vid}: SV | EN | ES är ${m.sprak.join(' och ')} px höga`);
+      assert.equal(m.sprak.length, 1, `${vid}: språkknappen saknas i menyn, eller listan står öppen`);
+      assert.ok(m.sprak.every(h => h >= 44), `${vid}: språkknappen är ${m.sprak.join(' och ')} px hög`);
 
       // Esc stänger och lämnar markören på knappen.
       await page.keyboard.press('Escape');

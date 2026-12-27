@@ -31,7 +31,7 @@ function sida(url) {
 }
 test('väljaren visar de fyra släppta språken', async () => {
   const f = await sida('https://vyra.test/');
-  assert.deepEqual([...f.document.querySelectorAll('[data-sprakval] button')].map(b => b.dataset.sprak), ['sv', 'en', 'es', 'pt']);
+  assert.deepEqual([...f.document.querySelectorAll('[data-sprakval] button[data-sprak]')].map(b => b.dataset.sprak), ['sv', 'en', 'es', 'pt']);
 });
 for (const [kod, namn, installningar, actions] of [['es', 'spanska', 'Ajustes', '3 acciones conectadas'], ['pt', 'portugisiska', 'Configurações', '3 ações conectadas']]) test(`engelska tills ordlistan kommit, sedan ${namn}, och svenskan går att få tillbaka`, async () => {
   const f = await sida('https://vyra.test/?lang=' + kod), txt = id => f.document.getElementById(id).textContent;

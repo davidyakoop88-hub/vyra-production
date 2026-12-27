@@ -311,7 +311,7 @@ test('studio.html laddar registret och ramen före panelordningen, med cachebust
   const ranking = plats('vyra-ranking-panel.js', '20261224-1');
   assert.ok(ranking > reg && ranking > testspel && ranking < ordning, 'rankingens poster laddas efter registret och testmotorn, före panelordningen');
   // Målens poster (vyra-mal-panel.js, PR 9) på samma sätt.
-  const mal = plats('vyra-mal-panel.js', '20261204-13');  // 20261202-5: Ljud vid gåva och Volym borttagna (tyst). 20261106-1: Fokus, Classic och Gåvoflöde
+  const mal = plats('vyra-mal-panel.js', '20261226-1');  // 20261202-5: Ljud vid gåva och Volym borttagna (tyst). 20261106-1: Fokus, Classic och Gåvoflöde
   const gavoval = plats('vyra-kampanj-gavoval.js', '20261204-11');
   assert.ok(gavoval > mal && gavoval < ordning, 'Gift Campaigns gåvoval laddas efter målens poster, före panelordningen');
   assert.ok(mal > reg && mal > testspel && mal < ordning, 'målens poster laddas efter registret och testmotorn, före panelordningen');

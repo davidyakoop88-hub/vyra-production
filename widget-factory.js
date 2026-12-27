@@ -318,7 +318,7 @@
     gifter:    { type: 'templateTopGift', x: 312, y: 34, width: 110, layer: 6, title: 'Toppgivare',
                  templateTitle: 'TOPPGIVARE', theme: 'royal', dataName: '@StreamQueen', dataValue: '44 999' },
     mal:       { type: 'templateSocialGoal', x: 0, y: 214, width: 432, layer: 6, title: 'Följarmål',
-                 goalKind: 'follows', goalTitle: 'FÖLJARE', goalCurrent: 0, goalTarget: 1000 },
+                 goalKind: 'follows', goalTitle: 'FÖLJARE', goalCurrent: 0, goalTarget: 1000, goalNyLive: 'fortsatt' },
     kampanj4:  { type: 'templateGiftCampaign', x: 36, y: 492, width: 360, layer: 6, title: 'Gåvokampanj',
                  templateTitle: 'GÅVOKAMPANJ', giftCount: 4 },
     kampanj6:  { type: 'templateGiftCampaign', x: 16, y: 496, width: 400, layer: 6, title: 'Gåvokampanj',
@@ -670,6 +670,8 @@
       title: ({likes:'Hjärtmål',diamonds:'Diamantmål'})[v.kind] || 'Följarmål',
       goalTitle: ({likes:'LIKEMÅL',diamonds:'DIAMANTMÅL'})[v.kind] || 'FÖLJARMÅL',
       goalCurrent: 0, goalTarget: 1000, goalModel: v.model, goalOrientation: v.orientation,
+      // Nya följarmål räknar vidare till nästa sändning; hjärtan och diamanter börjar om (2026-12-26).
+      ...(v.kind === 'likes' || v.kind === 'diamonds' ? {} : { goalNyLive: 'fortsatt' }),
       goalColor: ({1:'#ff4f9f',2:'#ff82c8',3:'#49c8ff',4:'#4d8dff','pulse-rail':'#b629ff','pulse-tower':'#b629ff','prism-core':'#38d9ff','prism-spine':'#38d9ff','signal-ribbon':'#ff3d91','heart-column':'#ff3d91'})[v.model] || '#b629ff',
       goalColor2: ({1:'#ffb1dc',2:'#9d4dff',3:'#d9f6ff',4:'#67dcff','pulse-rail':'#20d9ff','pulse-tower':'#20d9ff','prism-core':'#8768ff','prism-spine':'#8768ff','signal-ribbon':'#ff765e','heart-column':'#ff765e'})[v.model] || '#20d9ff'
     }),
