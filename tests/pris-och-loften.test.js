@@ -68,7 +68,7 @@ test('inget pris anges i kronor', () => {
 test('landningssidan anger 5 USD per manad', () => {
   const s = las('index.html');
   assert.ok(s, 'kontrollmatning: index.html ska ga att lasa');
-  assert.match(s, /15\s*USD/,
+  assert.match(s, /(?<!\d)5\s*USD/,
     'landningssidan namner inget USD-pris — kunden ska se samma siffra som Stripe debiterar');
   assert.match(s, /3 dagar gratis provperiod, därefter 5 USD\/månad/,
     'det finstilta under priskortet ska ange provperiod OCH loppris i samma mening');

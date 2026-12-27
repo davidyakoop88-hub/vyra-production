@@ -1,6 +1,6 @@
 // studio-i-appen.js — studion används i VYRA-appen, hemsidan visar kontosidan (Davids beslut 2026-12-27).
 //
-// Laddas först i <head> på studio.html, före allt annat, så att webbläsaren aldrig hinner hämta studions
+// Laddas i <head> på studio.html, direkt efter demoskyddet (vyra-demo-lage.js) och före allt annat, så att webbläsaren aldrig hinner hämta studions
 // hundra skript bara för att skickas vidare.
 //
 // Orört:
