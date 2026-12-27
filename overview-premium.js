@@ -175,7 +175,7 @@ const hemTiktok = konto => String(konto || state.tiktok || '').replace(/^@/, '')
 function hemTiktokChip() {
   const { tiktokLive, konto } = hemLive(), namn = hemTiktok(konto), pa = namn || tiktokLive;
   const text = namn ? '@' + namn : tiktokLive ? 'sänder' : '';
-  return `<span class="${pa ? 'pa' : 'av'}" data-hem-tiktok><i></i><b>TikTok</b>${text ? `<em>${hemEsc(text)}</em>` : ''}${pa ? '' : '<button type="button" data-hem-anslut>Anslut</button>'}</span>`;
+  return `<span class="${pa ? 'pa' : 'av'}" data-hem-tiktok><i></i><b>TikTok</b>${text ? `<em>${hemEsc(text)}</em>` : ''}</span>`;
 }
 // Bara kortet byts: en omritad vy hade laddat om telefonen och Nytt.
 addEventListener('vyra-live-tillstand', () => {

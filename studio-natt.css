@@ -1057,3 +1057,14 @@ html:not(.overlay-output):not(#natt) .ny-version-knapp { padding: 7px 14px; bord
 html:not(.overlay-output):not(#natt) .ny-version-knapp:disabled { opacity: .6; cursor: default; }
 html:not(.overlay-output):not(#natt) .ny-version-stang { width: 28px; height: 28px; padding: 0; background: none; color: var(--natt-dov); font-size: 18px !important; }
 html.vy-mobil:not(.overlay-output):not(#natt) .ny-version { right: 12px; left: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+/* Chatbot: knapparna på raden (Aktiv, Testa, Ta bort) står i en egen grupp (2026-12-27). */
+.command.command-rad{grid-template-columns:34px minmax(0,1fr) minmax(0,1.6fr) auto}
+.command-knappar{display:flex;gap:8px;justify-content:flex-end}
+.command-knappar button{white-space:nowrap}
+@media (max-width:900px){
+  .command.command-rad{grid-template-columns:34px minmax(0,1fr)}
+  .command.command-rad>.command-knappar{grid-column:2;grid-row:3;justify-content:flex-start;flex-wrap:wrap}
+}
+/* Vip-widget: etikett och reglage på samma rad. */
+.battle-fx-auto label{display:flex;gap:8px;align-items:center}
