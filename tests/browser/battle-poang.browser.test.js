@@ -126,11 +126,29 @@ test('studion: reglaget och Ingen tid går att välja och sparas', { skip, timeo
     await s.waitForFunction(() => window.VyraBattlePoang && window.VyraWidgets, null, { timeout: 30000 }); await s.waitForTimeout(1500);
     await s.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); const w = VyraWidgets.create('catalog:vyrapaket:matchpoang'); state.widgets.push(w); selected = w.id; view = 'editor'; save(); render(); });
     await s.waitForSelector('#bpfDimma', { state: 'attached' }); assert.equal(await s.isChecked('#bpfDimma'), false, 'avstängt från början'); assert.equal(fragor.filter(u => /dimma=1/.test(u)).length, 0);
-    await s.evaluate(() => { const satt = (id, v) => { const e = document.querySelector(id); if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change')); }; satt('#bpfVisa', 'de'); satt('#bpfTidStil', 'ingen'); satt('#bpfDimma', true); });
+    await s.evaluate(() => { const satt = (id, v) => { const e = document.querySelector(id); if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change')); }; satt('#bpfVisa', 'de'); satt('#bpfSiffror', 'bred'); satt('#bpfTidStil', 'ingen'); satt('#bpfDimma', true); });
     await s.waitForTimeout(600);
-    assert.deepEqual(await s.evaluate(() => { const w = state.widgets.find(x => x.type === 'templateBattleScore'); return [w.bpfVisa, w.bpfTidStil, w.bpfDimma, document.querySelector('#bpfDimma').checked]; }), ['de', 'ingen', true, true]);
-    assert.ok(await s.evaluate(() => ['#bpfDimma', '#bpfDimmaInfo'].every(q => document.querySelector(q).getClientRects().length)), 'reglaget syns i panelen');
+    assert.deepEqual(await s.evaluate(() => { const w = state.widgets.find(x => x.type === 'templateBattleScore'); return [w.bpfVisa, w.bpfSiffror, w.bpfTidStil, w.bpfDimma, document.querySelector('#bpfDimma').checked]; }), ['de', 'bred', 'ingen', true, true]);
+    assert.ok(await s.evaluate(() => ['#bpfDimma', '#bpfDimmaInfo', '#bpfSiffror'].every(q => document.querySelector(q).getClientRects().length)), 'reglaget syns i panelen');
     assert.ok(fragor.some(u => /dimma=1/.test(u)), 'appen får veta att poängen behövs');
     await s.evaluate(() => document.querySelector('#bpfDimma').scrollIntoView({ block: 'center' })); await bild(s, 'dimma-panel');
   } finally { await browser.close(); await rigg.stang(); }
+});
+
+test('OBS: breda siffror ryms i widgeten, även sju siffror, och dimman står under', { skip, timeout: 120000 }, async () => {
+  const w = { ...VyraWidgets.create('catalog:vyrapaket:matchpoang'), id: 'bp3', bpfVisa: 'de', bpfTidStil: 'ingen', bpfSiffror: 'bred', bpfDimma: true };
+  const r = obsRigg([w]), browser = await startaWebblasare({ aktivering: true });
+  await new Promise(k => r.server.listen(0, '127.0.0.1', k));
+  try {
+    const sida = await (await browser.newContext({ viewport: { width: 432, height: 768 } })).newPage();
+    await sida.goto(`http://127.0.0.1:${r.server.address().port}/studio.html?overlay=1&access=${TOKEN}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await sida.waitForFunction(() => document.documentElement.dataset.overlayConnection === 'connected' && document.querySelector('.vyra-battlepoang'), null, { timeout: 60000 });
+    if (BILD) await sida.addStyleTag({ content: 'html,body{background:repeating-linear-gradient(105deg,#ffe9b8 0 14px,#e8703a 14px 30px,#7a2d5e 30px 52px)!important}' });
+    for (const tal of [950, 24350, 1234567]) {
+      r.skicka('matchpoang', { battleId: 'm1', scoreUs: 5000, scoreThem: 0, remainingSec: 30, mistSec: 25, mistScore: tal, mistOld: false }); await sida.waitForTimeout(3000);
+      const m = await sida.evaluate(() => { const q = x => document.querySelector(x).getBoundingClientRect(), d = q('.bp-tal.bp-de'), o = q('.bp-dimma span'), v = q('.vyra-battlepoang'); return { txt: document.querySelector('.bp-de').textContent.replace(/\D/g, ''), inne: d.left >= v.left - 1 && d.right <= v.right + 1, under: o.top >= d.bottom - 12, mitt: Math.abs(d.left + d.right - o.left - o.right) < 24, farg: getComputedStyle(document.querySelector('.bp-de')).color }; });
+      assert.deepEqual(m, { txt: String(tal), inne: true, under: true, mitt: true, farg: 'rgb(255, 255, 255)' }, String(tal));
+      await bild(sida, 'bred-' + tal);
+    }
+  } finally { await browser.close(); r.server.closeAllConnections?.(); r.server.close(); }
 });

@@ -34,5 +34,11 @@
 .vyra-battlepoang.bp-bara-de .bp-dimma{justify-items:center;padding-right:0}
 .vyra-battlepoang.bp-i-dimma:not(.bp-dold) .bp-dimma{opacity:1;visibility:visible}
 .vyra-battlepoang.bp-gammal .bp-de{color:#a7a3ad}
+/* Breda och raka (Davids val 2026-12-27, H:/vyra-battle/tikwars-stil.gif, A): syns tydligt mot en stökig matchbild. */
+.vyra-battlepoang.bp-bred .bp-rad{font-family:"Unbounded","Archivo","Segoe UI",sans-serif;font-weight:800;font-stretch:125%;-webkit-text-stroke-width:5px;filter:drop-shadow(0 3px 4px #000b)}
+.vyra-battlepoang.bp-bred .bp-tal{transform:none}
+.vyra-battlepoang.bp-bred.bp-bara-de .bp-rad{height:80px;-webkit-text-stroke-width:7px}
+.vyra-battlepoang.bp-bred.bp-bara-de .bp-dimma{top:84px}
+.widget.vyra-battlepoang.bp-bred .bp-dimma span{background:none;padding:2px 6px;font:700 24px/1 "Unbounded","Archivo","Segoe UI",sans-serif;-webkit-text-stroke:6px #07080d;paint-order:stroke fill;filter:drop-shadow(0 2px 3px #000b)}
 .vyra-battlepoang.bp-dold .bp-rad{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:no-preference){.vyra-battlepoang .bp-rad,.vyra-battlepoang .bp-dimma{transition:opacity .5s ease,visibility .5s}.vyra-battlepoang .bp-tal{transition:color .4s}}

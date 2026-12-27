@@ -5,6 +5,12 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "Siffrornas utseende": "Estilo de los números",
+    "SIFFRORNAS UTSEENDE": "ESTILO DE LOS NÚMEROS",
+    "Breda och raka": "Anchos y rectos",
+    "BREDA OCH RAKA": "ANCHOS Y RECTOS",
+    "Lutande": "Inclinados",
+    "LUTANDE": "INCLINADOS",
     "Ingen tid": "Sin tiempo",
     "INGEN TID": "SIN TIEMPO",
     "Visa motståndarens poäng under dimma": "Mostrar la puntuación del rival durante la niebla",

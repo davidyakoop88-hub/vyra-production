@@ -114,6 +114,17 @@ test('poängen under dimma: bara med reglaget på, senast kända blir grå, och 
   }
 });
 
+test('breda siffror: vita när bara motståndarens poäng syns, vald färg vinner, och de lutande är orörda', () => {
+  const de = r => r.rot.style.getPropertyValue('--bp-de'), bred = r => r.rot.classList.contains('bp-bred');
+  const r = rigg({ extra: { bpfSiffror: 'bred', bpfVisa: 'de' } }); r.poang(12, 24350);
+  assert.deepEqual([bred(r), de(r), r.tal()[1]], [true, '#ffffff', '24 350']);
+  assert.equal(r.h.document.querySelectorAll('link[data-bp-typsnitt]').length, 1);
+  assert.equal(de(rigg({ extra: { bpfSiffror: 'bred', bpfVisa: 'de', bpfDe: '#00ff00' } })), '#00ff00');
+  assert.equal(de(rigg({ extra: { bpfSiffror: 'bred' } })), '#ff4040', 'båda poängen behöver två färger');
+  const l = rigg({ extra: { bpfVisa: 'de' } });
+  assert.deepEqual([bred(l), de(l), l.h.document.querySelectorAll('link[data-bp-typsnitt]').length], [false, '#ff4040', 0]);
+});
+
 test('matchscore når bara widgeten, aldrig de vanliga livehändelserna', () => {
   const kod = fs.readFileSync(path.join(ROOT, 'live-client.js'), 'utf8');
   assert.match(kod, /if\(e&&e\.type==='matchscore'\)\{dispatchEvent\(new CustomEvent\('vyra-matchpoang',\{detail:e\}\)\);return\}/);

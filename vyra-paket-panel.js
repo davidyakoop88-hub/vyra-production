@@ -118,13 +118,14 @@
       { sektion: 2, typ: 'val', falt: 'bpfVisa', etikett: 'Visa', legacyId: '#bpfVisa' },
       { sektion: 2, typ: 'kryss', falt: 'bpfDimma', etikett: 'Visa motståndarens poäng under dimma', legacyId: '#bpfDimma' }, info(2, 'bpfDimmaInfo'),
       position,
+      { sektion: 5, typ: 'val', falt: 'bpfSiffror', etikett: 'Siffrornas utseende', legacyId: '#bpfSiffror' },
       { sektion: 5, typ: 'val', falt: 'bpfTidStil', etikett: 'Tidens utseende', legacyId: '#bpfTidStil' },
       { sektion: 5, typ: 'farg', falt: 'bpfVi', etikett: 'Din färg', legacyId: '#bpfVi' },
       { sektion: 5, typ: 'farg', falt: 'bpfDe', etikett: 'Motståndarens färg', legacyId: '#bpfDe' },
       { sektion: 5, typ: 'farg', falt: 'bpfTid', etikett: 'Tidens färg', legacyId: '#bpfTid' },
       entre, aterstall,
     ],
-    utseendeFalt: ['bpfTidStil', 'bpfVi', 'bpfDe', 'bpfTid', ...ENTREFALT],
+    utseendeFalt: ['bpfSiffror', 'bpfTidStil', 'bpfVi', 'bpfDe', 'bpfTid', ...ENTREFALT],
   });
 
   // ---- Social-alert (social-alert.js) ---------------------------------------------------------------

@@ -22,6 +22,8 @@
   const SLUT = /(end|finish|over|settle|result|punish|complete|close)/;
   const FARGER = [['bpfVi', '--bp-vi', '#35bdff'], ['bpfDe', '--bp-de', '#ff4040'], ['bpfTid', '--bp-tid', '#ffffff']];
   const STILAR = [['mork', 'Mörk bricka'], ['ljus', 'Ljus bricka'], ['klocka', 'Liten klocka'], ['streck', 'Streck emellan'], ['ingen', 'Ingen tid']];
+  // Siffrornas utseende (David 2026-12-27): lutande som från början, eller breda, raka och vita med mörk kant.
+  const SIFFROR = [['lutande', 'Lutande'], ['bred', 'Breda och raka']];
   const VISA = [['bada', 'Båda poängen'], ['de', 'Bara motståndarens poäng']];
   const val = (lista, v) => lista.some(x => x[0] === v) ? v : lista[0][0];
   // Mörk eller vit text på den ljusa brickan, beroende på vilken färg användaren valt åt tiden.
@@ -30,6 +32,13 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const klamp = (v, min, max, f) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : f; };
   const farg = (v, f) => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : f;
+  // Breda siffror är vita när bara motståndarens poäng syns och ingen färg är vald. Med båda behövs två färger.
+  const stdFarg = (w, falt, std) => falt === 'bpfDe' && w.bpfSiffror === 'bred' && w.bpfVisa === 'de' ? '#ffffff' : std;
+  const TYPSNITT = 'https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&display=swap';
+  function hamtaTypsnitt() {
+    if (document.querySelector('link[data-bp-typsnitt]')) return;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = TYPSNITT; l.dataset.bpTypsnitt = '1'; document.head.append(l);
+  }
   const talText = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   const tidText = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   const widgetar = () => { try { return state && Array.isArray(state.widgets) ? state.widgets.filter(w => w && w.type === TYP) : []; } catch (_) { return []; } };
@@ -95,15 +104,17 @@
   // ---------- ritningen ----------
   // Samma storlek på båda talen, efter det längsta: raden ryms alltid i sin bredd.
   const em = txt => [...txt].reduce((a, c) => a + (c === '\u00a0' ? .2 : .5), 0);
-  const storlek = (a, b, bara) => Math.min(48, Math.floor(bara ? 225 / em(b) : 118 / Math.max(em(a), em(b))));
+  const emBred = txt => [...txt].reduce((a, c) => a + (c === '\u00a0' ? .34 : .8), 0);
+  const storlek = (a, b, bara, bred) => bred ? Math.min(bara ? 72 : 48, Math.floor((bara ? 345 : 118) / (bara ? emBred(b) : Math.max(emBred(a), emBred(b))))) : Math.min(48, Math.floor(bara ? 225 / em(b) : 118 / Math.max(em(a), em(b))));
   const KLOCKA = (() => { const d = '<circle cx="12" cy="13" r="8.5"/><path d="M12 13V8.5M9.5 1.5h5"/>'; return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" aria-hidden="true"><g stroke="#07080d" stroke-width="6.5">${d}</g><g stroke="currentColor" stroke-width="3">${d}</g></svg>`; })();
   const oldWh = wh;
   wh = function (w) {
     if (!w || w.type !== TYP) return oldWh(w);
     const bredd = klamp(w.width, 80, 1200, 300), valt = !OVERLAY && typeof selected !== 'undefined' && selected === w.id;
-    const stil = val(STILAR, w.bpfTidStil);
-    return `<div class="widget vyra-battlepoang bp-stil-${stil}${val(VISA, w.bpfVisa) === 'de' ? ' bp-bara-de' : ''}${lage() ? '' : ' bp-dold'}${valt ? ' selected' : ''}" data-id="${esc(w.id)}" `
-      + `style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;width:${bredd}px;z-index:${Number(w.layer) || 1};--bp-z:${(bredd / BREDD).toFixed(4)};${FARGER.map(([falt, v, std]) => v + ':' + farg(w[falt], std)).join(';')};--bp-tidtext:${textPa(farg(w.bpfTid, '#ffffff'))}">`
+    const stil = val(STILAR, w.bpfTidStil), bred = val(SIFFROR, w.bpfSiffror) === 'bred';
+    if (bred) hamtaTypsnitt();
+    return `<div class="widget vyra-battlepoang bp-stil-${stil}${val(VISA, w.bpfVisa) === 'de' ? ' bp-bara-de' : ''}${bred ? ' bp-bred' : ''}${lage() ? '' : ' bp-dold'}${valt ? ' selected' : ''}" data-id="${esc(w.id)}" `
+      + `style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;width:${bredd}px;z-index:${Number(w.layer) || 1};--bp-z:${(bredd / BREDD).toFixed(4)};${FARGER.map(([falt, v, std]) => v + ':' + farg(w[falt], stdFarg(w, falt, std))).join(';')};--bp-tidtext:${textPa(farg(w.bpfTid, '#ffffff'))}">`
       + `<div class="bp-rad" role="group" aria-label="Matchpoäng"><span class="bp-tal bp-vi"></span><span class="bp-tid">${stil === 'klocka' ? KLOCKA : ''}<b></b></span><span class="bp-tal bp-de"></span></div>${w.bpfDimma ? '<div class="bp-dimma"><span>Dimma</span></div>' : ''}${valt ? '<span class="resize-handle">↘</span>' : ''}</div>`;
   };
   const satt = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
@@ -118,7 +129,7 @@
     const mal = [l.us, l.dold != null && rot.querySelector('.bp-dimma') ? Math.max(l.them, l.dold) : l.them], v = visade.get(id) || (prov ? [0, 0] : mal.slice());
     visade.set(id, v);
     for (const i of [0, 1]) { const kvar = mal[i] - v[i]; v[i] = Math.abs(kvar) < Math.max(3, mal[i] * .001) ? mal[i] : v[i] + kvar * .35; }
-    const txt = v.map(talText), px = storlek(...txt, rot.classList.contains('bp-bara-de')) + 'px';
+    const txt = v.map(talText), px = storlek(...txt, rot.classList.contains('bp-bara-de'), rot.classList.contains('bp-bred')) + 'px';
     rot.querySelectorAll('.bp-tal').forEach((el, i) => { satt(el, txt[i]); if (el.style.fontSize !== px) el.style.fontSize = px; });
     satt(rot.querySelector('.bp-tid b'), l.sek == null ? '' : tidText(l.sek));
     rot.classList.toggle('bp-utan-tid', l.sek == null);
@@ -148,7 +159,7 @@
     return `<h3>MATCHPOÄNG</h3><div class="template-badge">POÄNG OCH TID</div><div hidden><input id="pt" value="Matchpoäng"><input id="pv" value=""></div>`
       + `<div class="property-group"><h4>TESTA</h4><button type="button" id="bpfTesta">▶ Testa widget</button><small id="bpfTestaInfo">Spelar en låtsasmatch här i studion. OBS påverkas inte.</small></div>`
       + `<div class="property-group"><h4>INNEHÅLL</h4><small id="bpfInfo">Syns i OBS bara under en match.</small><label>Visa${valjare('bpfVisa', VISA, w)}</label><label><input id="bpfDimma" type="checkbox"${w.bpfDimma ? ' checked' : ''}> Visa motståndarens poäng under dimma</label><small id="bpfDimmaInfo">VYRA Desktop måste vara öppen, och TikTok måste skicka poängen. Kan bryta mot TikToks regler – på egen risk.</small></div>`
-      + `<div class="property-group"><h4>DESIGN</h4><label>Tidens utseende${valjare('bpfTidStil', STILAR, w)}</label>${FARGER.map(([falt, , std], i) => `<label>${['Din färg', 'Motståndarens färg', 'Tidens färg'][i]}<input id="${falt}" type="color" value="${farg(w[falt], std)}"></label>`).join('')}</div>`
+      + `<div class="property-group"><h4>DESIGN</h4><label>Siffrornas utseende${valjare('bpfSiffror', SIFFROR, w)}</label><label>Tidens utseende${valjare('bpfTidStil', STILAR, w)}</label>${FARGER.map(([falt, , std], i) => `<label>${['Din färg', 'Motståndarens färg', 'Tidens färg'][i]}<input id="${falt}" type="color" value="${farg(w[falt], stdFarg(w, falt, std))}"></label>`).join('')}</div>`
       + `<div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${Number(w.x) || 0}"></label><label>Y<input id="propY" type="number" value="${Number(w.y) || 0}"></label><label>Bredd<input id="propWidth" type="number" value="${Number(w.width) || 300}"></label><label>Lager<input id="propLayer" type="number" value="${Number(w.layer) || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   };
   function katalog() {
@@ -179,7 +190,7 @@
     const id = w.id, W = () => widgetar().find(x => x.id === id) || w;
     const pa = (sel, ev, fn) => { const el = document.querySelector(sel); if (el) el[ev] = fn; };
     pa('#bpfTesta', 'onclick', testa);
-    for (const falt of ['bpfVisa', 'bpfTidStil']) pa('#' + falt, 'onchange', e => { W()[falt] = e.target.value; if (typeof save === 'function') save(); rita(); });
+    for (const falt of ['bpfVisa', 'bpfSiffror', 'bpfTidStil']) pa('#' + falt, 'onchange', e => { W()[falt] = e.target.value; if (typeof save === 'function') save(); rita(); });
     pa('#bpfDimma', 'onchange', e => { W().bpfDimma = e.target.checked; if (typeof save === 'function') save(); rita(); sagTill(); });
     for (const [falt, prop] of FARGER)
       pa('#' + falt, 'oninput', e => { W()[falt] = e.target.value; document.querySelectorAll('.vyra-battlepoang').forEach(r => { if (r.dataset.id === String(id)) { r.style.setProperty(prop, e.target.value); if (falt === 'bpfTid') r.style.setProperty('--bp-tidtext', textPa(e.target.value)); } }); if (typeof save === 'function') save(); });
