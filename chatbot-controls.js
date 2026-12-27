@@ -6,7 +6,8 @@
       button.type = 'button';
       button.dataset.testChatbot = String(index);
       button.textContent = 'Testa';
-      row.append(button);
+      const bort = row.querySelector('[data-command-bort]');
+      if (bort) bort.before(button); else row.append(button);
     });
   };
 
