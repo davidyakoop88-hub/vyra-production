@@ -6,6 +6,8 @@ const { app, BrowserWindow, Menu, session, dialog, shell } = require('electron')
 const path = require('path');
 const fs = require('fs');
 const { startLocalServer } = require('./local-server');
+const { OBS_PORT } = require('./obs-lank');
+const { vaktaKrysset } = require('./stang-vakt');
 const { createTikTokService } = require('./tiktok-service');
 const { createObsService } = require('./obs-service');
 const { skapaChattbot } = require('./chattbot');
@@ -326,6 +328,11 @@ async function createMainWindow() {
     // visaFonster() avgor nar (se startruta-tills-redo ovan).
     log('main ready-to-show');
   });
+  vaktaKrysset({ fonster: main, app, log, arLive: () => !!httpServer?.arLive?.(),
+    sprak: () => main.webContents.executeJavaScript('window.VyraLang?.current?.()||"sv"'),
+    // Escape och krysset i rutan betyder minimera: det farliga valet kräver ett eget klick.
+    fraga: async ([message, detail, minimera, stang]) => (await dialog.showMessageBox(main, { type: 'warning', title: 'VYRA', message, detail,
+      buttons: [minimera, stang], defaultId: 0, cancelId: 0, noLink: true })).response === 1 });
   main.on('closed', () => { clearInterval(desktopAuthTimer); log('main closed'); main = null; app.quit(); });
 }
 
@@ -412,6 +419,8 @@ app.whenReady().then(async () => {
       obsService: createObsService({ log }),
       chattbot: startaChattbot(),
       cloudOrigin: CLOUD_ORIGIN,
+      // OBS-länken från kundens egen dator (obs-lank.js).
+      obsLankPort: OBS_PORT, log,
       // Lases vid varje proxat anrop, inte en gang vid start: servern startar fore inloggningen.
       cloudSession: () => cloudSessionCookie,
       // Lases vid varje event, av samma skal som kakan: grinden har inte svarat nar servern startar.

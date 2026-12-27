@@ -22,7 +22,7 @@
       const url = new URL(base, location.href);
       if (!url.searchParams.get('access')) return '';
       url.searchParams.set('scene', String(number));
-      return url.href;
+      return window.VyraObsLank?.adress(url.href) || url.href;
     } catch { return '' }
   };
   // Per-scene max queue length — read by action-runtime.js's execute() to drop new actions once

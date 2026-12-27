@@ -4,7 +4,7 @@
 // since a page served over HTTPS can't open an insecure ws:// connection to a local OBS
 // instance, so there's nothing for this file to do when running the plain web Studio.
 (() => {
-  const localRuntime = ['127.0.0.1', 'localhost'].includes(location.hostname);
+  const localRuntime = ['127.0.0.1', 'localhost'].includes(location.hostname) && !new URLSearchParams(location.search).has('access');
   if (!localRuntime) return;
 
   const KEY = 'vyra-obs-settings-v1';

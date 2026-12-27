@@ -35,6 +35,8 @@
       "main.js",
       "local-server.js",
       "webbcache.js",
+      "obs-lank.js",
+      "stang-vakt.js",
       "tiktok-service.js",
       "tiktok-fields.js",
       "matchpuls.js",

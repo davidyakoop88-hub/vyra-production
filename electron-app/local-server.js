@@ -12,6 +12,7 @@
 // STARTA-HEMSIDAN.cmd still uses server.ps1; this file is Electron-only.
 'use strict';
 const { skapaWebbcache } = require('./webbcache');
+const { startaObsLank } = require('./obs-lank');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -266,8 +267,11 @@ function startLocalServer(root, port = 4173, options = {}) {
     for (const res of lokalaLyssnare) { try { res.write(ram) } catch (_) { /* stängd: tas bort vid close */ } }
   }
   function lokalOriginTillaten(origin) {
-    return !origin || origin === cloudOrigin || origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`;
+    return !origin || origin === cloudOrigin || origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`
+      || (obsLank && origin === `http://127.0.0.1:${options.obsLankPort}`);
   }
+  // OBS-länken från den egna datorn (obs-lank.js). null tills den lyssnar.
+  let obsLank = null;
   function corsHuvuden(req) {
     const origin = req.headers.origin;
     return origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
@@ -285,7 +289,9 @@ function startLocalServer(root, port = 4173, options = {}) {
       const r = await fetch(`${cloudOrigin}/api/workspaces/${encodeURIComponent(ws)}/overlays/${encodeURIComponent(overlayId)}`, {
         headers: { accept: 'application/json', cookie: kaka }, signal: AbortSignal.timeout(8000) });
       ok = r.ok;
-    } catch (_) { ok = false }
+      // Molnet är nere, inte ett nej: ett tidigare ja gäller, annars tystnar OBS när nätet hackar mitt i en LIVE.
+      if (r.status >= 500 && sparat && sparat.ok) return true;
+    } catch (_) { if (sparat && sparat.ok) return true; ok = false }
     overlayKontroll.set(nyckel, { ok, at: Date.now() });
     if (overlayKontroll.size > 200) overlayKontroll.delete(overlayKontroll.keys().next().value);
     return ok;
@@ -650,6 +656,8 @@ function startLocalServer(root, port = 4173, options = {}) {
         if (req.method === 'GET') return await lokalStrom(req, res, parsed);
         return sendJson(res, { ok: false, error: 'Method not allowed' }, 405);
       }
+      // Studion frågar om länken från den egna datorn finns. En äldre app svarar 404 (molnet), och då visas internetlänken.
+      if (p === '/api/lokal/obs-lank' && req.method === 'GET') return sendJson(res, { ok: !!obsLank, bas: obsLank ? `http://127.0.0.1:${options.obsLankPort}` : '' });
       if (p.startsWith('/api/') && req.method !== 'GET' && !allowedOrigin(req)) return sendJson(res, { ok: false, error: 'Origin nekad' }, 403);
       if (p.startsWith('/api/') && !rateAllowed(req)) return sendJson(res, { ok: false, error: 'För många anrop' }, 429);
 
@@ -934,12 +942,21 @@ function startLocalServer(root, port = 4173, options = {}) {
   server.on('close', () => { clearInterval(molnTimer); if (molnAvbryt) molnAvbryt.abort(); });
   // server.close() väntar på öppna anslutningar, och en ström tar aldrig slut av sig själv.
   const urClose = server.close.bind(server);
-  server.close = cb => { for (const res of lokalaLyssnare) { try { res.end() } catch (_) {} } lokalaLyssnare.clear(); return urClose(cb); };
+  server.close = cb => { if (obsLank) { try { obsLank.close() } catch (_) {} obsLank = null; } for (const res of lokalaLyssnare) { try { res.end() } catch (_) {} } lokalaLyssnare.clear(); return urClose(cb); };
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.forvarm = forvarm;
-    server.listen(port, '127.0.0.1', () => resolve(server));
+    // Kommer det TikTok-händelser just nu? Samma gräns som /api/status: 15 s utan livstecken är inte live.
+    server.arLive = () => (connection.connected && !(connection.heartbeat && Date.now() - connection.heartbeat > 15000)) || !!molnStatus()?.connected;
+    server.listen(port, '127.0.0.1', async () => {
+      // Upptagen port får aldrig stoppa appen: då visar Studion internetlänken som förut.
+      if (options.obsLankPort && cloudOrigin) {
+        try { obsLank = await startaObsLank({ port: options.obsLankPort, cloudOrigin, dataDir, hamtaStatisk, versionerad, appPort: port, log: options.log }); }
+        catch (error) { options.log?.('obs-länken från datorn startade inte:', error.message); }
+      }
+      resolve(server);
+    });
   });
 }
 

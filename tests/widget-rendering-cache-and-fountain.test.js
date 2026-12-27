@@ -460,14 +460,14 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // och till 20261116-1 nar handleEvent borjade skriva korloggen (action-logg.js) och respektera
   // huvudbrytaren "Aktiverad", och till 20261116-2 nar slumpvalet slutade upprepa sig (valjSlump),
   // och till 20261116-3 nar eventpanelen fick triggern "Handelse i en battle" (action-battle.js).
-  assert.match(media, /action-event-advanced\.js\?v=20261223-1/, 'action-event-advanced.js cachebustades inte for battle-triggern');
+  assert.match(media, /action-event-advanced\.js\?v=20261227-1/, 'action-event-advanced.js cachebustades inte for battle-triggern');
   assert.match(media, /action-simulator\.js\?v=20261223-20/, 'action-simulator.js cachebustades inte för mängdtestet');
   for (const fil of ['action-media', 'action-scenes']) {
     assert.match(media, new RegExp(`${fil}\\.js\\?v=20260916-facit`), `${fil}.js cachebustades inte for facit-ombyggnaden`);
   }
   // live-client.js gick vidare till 20261011-1 nar ingest() borjade byta 72 px-avataren mot
   // profilsidans 1080 px (vyra-stor-avatar.js).
-  assert.match(media, /live-client\.js\?v=20261224-2/, 'live-client.js cachebustades inte for skarpa profilbilder');
+  assert.match(media, /live-client\.js\?v=20261227-1/, 'live-client.js cachebustades inte for skarpa profilbilder');
   // action-event.js gick vidare till 20260923-2 nar de tva tomma tillstanden lagades (de var
   // hidden, bar avkortad text och lat vyra-tomma-handlingar.js injicera en ANDRA knapp bredvid
   // kortets egen). CSS:en rordes inte och star kvar — strangen foljer sin fil.
@@ -530,7 +530,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   assert.match(media, /gift-natural-engine\.js\?v=20261018-1/);
   assert.match(media, /gift-supernova-engine\.js\?v=20261019-1/);  // 20261019-1: arv av färgschemat, Dölj namnet och glom (PR 12)
   assert.match(media, /vyra-masterval\.js\?v=20260817-tal/);
-  assert.match(media, /action-master\.js\?v=20260817-tal/);
+  assert.match(media, /action-master\.js\?v=20261227-1/);
 
   // WIDGETLANKENS FILTER 2026-08-22. layout-safe.js ager duken i overlay-utdata (overlay-lage
   // kor med view === 'editor'), och dess renderare fragade aldrig ?widget= — en individuell

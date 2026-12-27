@@ -33,7 +33,9 @@
   // overlay-lank fran appen — delar de domare. Kor overlayn fran vyralive.app tiger domaren och
   // den lokala vagen galler ofrandrad, precis som forut.
   const paLokalServer = typeof location === 'object'
-    && (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+    && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+    // En OBS-länk från datorn (electron-app/obs-lank.js) når inte appens rutter och följer internetlänkens väg.
+    && !new URLSearchParams(location.search).has('access');
 
   const val = window.VyraMasterval?.skapa?.({
     nyckel: 'vyra-automation-master',
