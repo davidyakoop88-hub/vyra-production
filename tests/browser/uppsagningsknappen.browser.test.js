@@ -12,7 +12,7 @@
 //      VARANDRA i samma knapprad. Efter en uppsägning står "Ångra uppsägningen" exakt där
 //      "Säg upp abonnemang" stod, och ett klick till tar tillbaka uppsägningen.
 //   2. Uppsägningen hade en confirm(); ångra hade INGEN. Att råka ångra var alltså lättare än att
-//      säga upp, trots att ångra kostar 15 USD.
+//      säga upp, trots att ångra kostar 5 USD.
 //   3. Felet vid 401 skrevs som vanlig brödtext i statusraden och gick att missa helt.
 //
 // Proven nedan låser alla tre. De kör mot en attrapp av VyraAuth/VyraCloudSync i stället för mot
@@ -127,7 +127,7 @@ test('ångra står ALDRIG där säg upp stod', { skip }, async () => {
   } finally { await aktiv.close(); }
 });
 
-test('ångra frågar först — den kostar 15 USD', { skip }, async () => {
+test('ångra frågar först — den kostar 5 USD', { skip }, async () => {
   const page = await panelen({ uppsagt: true });
   try {
     const fragor = await page.evaluate(async () => {
@@ -137,7 +137,7 @@ test('ångra frågar först — den kostar 15 USD', { skip }, async () => {
       return { fragor: window.__fragor, anrop: window.__anrop.filter(a => /resume/.test(a)) };
     });
     assert.equal(fragor.fragor.length, 1, 'ångra gick igenom utan att fråga');
-    assert.match(fragor.fragor[0], /15 USD/, 'frågan säger inte vad det kostar');
+    assert.match(fragor.fragor[0], /5 USD/, 'frågan säger inte vad det kostar');
     assert.equal(fragor.anrop.length, 1, 'ett ja ska nå servern');
   } finally { await page.close(); }
 });

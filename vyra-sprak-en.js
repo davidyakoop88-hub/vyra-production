@@ -152,7 +152,7 @@
     'Säg något …': 'Say something …',
     'Prova själv': 'Try it yourself',
     'Prova själv:': 'Try it yourself:',
-    'Tre dagar gratis. Sedan 15 USD i månaden.': 'Three days free. Then 15 USD a month.',
+    'Tre dagar gratis. Sedan 5 USD i månaden.': 'Three days free. Then 5 USD a month.',
 
     'Nej. VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
       'No. VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
@@ -162,8 +162,8 @@
     'att sticka ut': 'stand out',
     'Top Gifters, Gift Alerts & Leaderboards. Ingen kodning — funkar direkt med OBS, Streamlabs och TikTok Live Studio.':
       'Top Gifters, Gift Alerts & Leaderboards. No coding — works right away with OBS, Streamlabs and TikTok Live Studio.',
-    'Top Gifters, Gift Alerts och topplistor för din TikTok Live — direkt i OBS, Streamlabs och TikTok Live Studio. Ingen kodning. 3 dagar gratis, därefter 15 USD/månad.':
-      'Top Gifters, Gift Alerts and leaderboards for your TikTok Live — right in OBS, Streamlabs and TikTok Live Studio. No coding. 3 days free, then 15 USD/month.',
+    'Top Gifters, Gift Alerts och topplistor för din TikTok Live — direkt i OBS, Streamlabs och TikTok Live Studio. Ingen kodning. 3 dagar gratis, därefter 5 USD/månad.':
+      'Top Gifters, Gift Alerts and leaderboards for your TikTok Live — right in OBS, Streamlabs and TikTok Live Studio. No coding. 3 days free, then 5 USD/month.',
     'VYRA — overlays som får din TikTok Live att sticka ut': 'VYRA — overlays that make your TikTok Live stand out',
     'Top Gifters, Gift Alerts och topplistor — direkt i OBS, Streamlabs och TikTok Live Studio. Ingen kodning.':
       'Top Gifters, Gift Alerts and leaderboards — right in OBS, Streamlabs and TikTok Live Studio. No coding.',
@@ -174,14 +174,14 @@
     'VYRA — overlays för LIVE Streaming': 'VYRA — overlays for LIVE Streaming',
     // ---- sökord 2026-12-21: titel och beskrivningar säger TikTok LIVE, det folk söker på --------
     'VYRA — overlays och gåvoeffekter för TikTok LIVE': 'VYRA — overlays and gift alerts for TikTok LIVE',
-    'Gåvoeffekter, topplistor och mål som overlay för din TikTok LIVE — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning. 3 dagar gratis, därefter 15 USD/månad.':
-      'Gift alerts, leaderboards and goals as an overlay for your TikTok LIVE — right in OBS, Streamlabs and TikTok LIVE Studio. No coding. 3 days free, then 15 USD/month.',
+    'Gåvoeffekter, topplistor och mål som overlay för din TikTok LIVE — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning. 3 dagar gratis, därefter 5 USD/månad.':
+      'Gift alerts, leaderboards and goals as an overlay for your TikTok LIVE — right in OBS, Streamlabs and TikTok LIVE Studio. No coding. 3 days free, then 5 USD/month.',
     'Gåvoeffekter, topplistor och mål som overlay för din TikTok LIVE — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning.':
       'Gift alerts, leaderboards and goals as an overlay for your TikTok LIVE — right in OBS, Streamlabs and TikTok LIVE Studio. No coding.',
     "Galleriet — widgetdesigner och overlays för TikTok LIVE · VYRA": "Gallery — widget designs and overlays for TikTok LIVE · VYRA",
     "Bläddra bland VYRA:s widgetdesigner för TikTok LIVE: gåvor, topplistor, mål, fans, battle, chatt och spel. Varje design har en egen länk.": "Browse VYRA widget designs for TikTok LIVE: gifts, leaderboards, goals, fans, battle, chat and games. Every design has its own link.",
-    'Gåvoeffekter, topplistor och mål för din LIVE Streaming — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning. 3 dagar gratis, därefter 15 USD/månad.':
-      'Gift effects, leaderboards and goals for your LIVE Streaming — right in OBS, Streamlabs and TikTok LIVE Studio. No coding. 3 days free, then 15 USD/month.',
+    'Gåvoeffekter, topplistor och mål för din LIVE Streaming — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning. 3 dagar gratis, därefter 5 USD/månad.':
+      'Gift effects, leaderboards and goals for your LIVE Streaming — right in OBS, Streamlabs and TikTok LIVE Studio. No coding. 3 days free, then 5 USD/month.',
     'Gåvoeffekter, topplistor och mål för din LIVE Streaming — direkt i OBS, Streamlabs och TikTok LIVE Studio. Ingen kodning.':
       'Gift effects, leaderboards and goals for your LIVE Streaming — right in OBS, Streamlabs and TikTok LIVE Studio. No coding.',
     'OVERLAYS FÖR LIVE STREAMING': 'OVERLAYS FOR LIVE STREAMING',
@@ -193,7 +193,7 @@
     'Testa 3 dagar gratis →': 'Try 3 days free →',
     'Testa 3 dagar gratis': 'Try 3 days free',
     'Se effekterna': 'See the effects',
-    '15 USD/mån efter 3 dagar gratis': '15 USD/month after 3 free days',
+    '5 USD/mån efter 3 dagar gratis': '5 USD/month after 3 free days',
     'automatisk förnyelse': 'renews automatically',
     'Funkar med OBS, Streamlabs och TikTok LIVE Studio': 'Works with OBS, Streamlabs and TikTok LIVE Studio',
     'Funkar med OBS, Streamlabs och TikTok LIVE Studio.': 'Works with OBS, Streamlabs and TikTok LIVE Studio.',
@@ -217,8 +217,8 @@
     'När du startar provperioden i appen och godkänner abonnemanget hos PayPal, inte när du skapar kontot. E-posten behöver vara verifierad först.':
       'When you start the trial in the app and approve the subscription with PayPal, not when you create your account. Your email needs to be verified first.',
     'Vad händer när provperioden slutar?': 'What happens when the trial ends?',
-    'Säger du upp innan dras ingenting. Annars fortsätter VYRA Premium för 15 USD per månad. Du kan säga upp när som helst, direkt i VYRA eller under Automatiska betalningar i PayPal, och åtkomsten finns kvar periodens slut. Dina overlays och inställningar sparas.':
-      'If you cancel before, nothing is charged. Otherwise VYRA Premium continues for 15 USD per month. You can cancel any time, right in VYRA or under Automatic payments in PayPal, and you keep access until the end of the period. Your overlays and settings are saved.',
+    'Säger du upp innan dras ingenting. Annars fortsätter VYRA Premium för 5 USD per månad. Du kan säga upp när som helst, direkt i VYRA eller under Automatiska betalningar i PayPal, och åtkomsten finns kvar periodens slut. Dina overlays och inställningar sparas.':
+      'If you cancel before, nothing is charged. Otherwise VYRA Premium continues for 5 USD per month. You can cancel any time, right in VYRA or under Automatic payments in PayPal, and you keep access until the end of the period. Your overlays and settings are saved.',
     'Hur betalar jag?': 'How do I pay?',
     'Via PayPal, med PayPal-saldo eller kort. Priset debiteras i USD, och skatter och valutaväxling kan tillkomma.':
       'Through PayPal, with PayPal balance or card. The price is charged in USD, and taxes and currency conversion may apply.',
@@ -234,8 +234,8 @@
     'Fler frågor? Skriv till': 'More questions? Write to',
     'Ladda ner VYRA Desktop för Windows': 'Download VYRA Desktop for Windows',
     'Redo att göra din LIVE till en show?': 'Ready to turn your LIVE into a show?',
-    '3 dagar gratis, därefter 15 USD/månad. Säg upp innan så dras inget. Funkar med OBS, Streamlabs och TikTok LIVE Studio.':
-      '3 days free, then 15 USD/month. Cancel before and nothing is charged. Works with OBS, Streamlabs and TikTok LIVE Studio.',
+    '3 dagar gratis, därefter 5 USD/månad. Säg upp innan så dras inget. Funkar med OBS, Streamlabs och TikTok LIVE Studio.':
+      '3 days free, then 5 USD/month. Cancel before and nothing is charged. Works with OBS, Streamlabs and TikTok LIVE Studio.',
 
     // ---- inloggningskortet (index.html + landing-login.js) --------------------------------------
     'Logga in eller skapa konto': 'Log in or create an account',
@@ -299,7 +299,7 @@
     // ---- pris och provperiod ----------------------------------------------------------------------
     '3 dagar gratis att använda': '3 days free to use',
     '/månad': '/month',
-    '3 dagar gratis provperiod, därefter 15 USD/månad med automatisk förnyelse.': '3-day free trial, then 15 USD/month with automatic renewal.',
+    '3 dagar gratis provperiod, därefter 5 USD/månad med automatisk förnyelse.': '3-day free trial, then 5 USD/month with automatic renewal.',
     '3 dagar gratis': '3 days free',
     'Så funkar det': 'How it works',
     'Om provperioden': 'About the trial',
@@ -323,8 +323,8 @@
     'Ordjakten': 'Word hunt',
     'Låtönskningar': 'Song requests',
     'Skattkista': 'Treasure chest',
-    '3 dagar gratis, därefter 15 USD/månad. Ingen kodning — funkar direkt med OBS, Streamlabs och TikTok Live Studio.':
-      '3 days free, then 15 USD/month. No coding — works right away with OBS, Streamlabs and TikTok Live Studio.',
+    '3 dagar gratis, därefter 5 USD/månad. Ingen kodning — funkar direkt med OBS, Streamlabs och TikTok Live Studio.':
+      '3 days free, then 5 USD/month. No coding — works right away with OBS, Streamlabs and TikTok Live Studio.',
     'Ladda ner appen': 'Download the app',
     'Ladda ner · Microsoft Store': 'Download · Microsoft Store',
 
@@ -400,8 +400,8 @@
     'De 3 gratisdagarna börjar när du startar provperioden i appen och godkänner abonnemanget hos PayPal — inte när du skapar kontot. E‑posten behöver vara verifierad först.':
       'The 3 free days start when you start the trial in the app and approve the subscription with PayPal — not when you create the account. Your email needs to be verified first.',
     'Du betalar via PayPal, med PayPal-saldo eller kort.': 'You pay through PayPal, with your PayPal balance or a card.',
-    'Säger du upp innan provperioden slutar dras ingenting. Annars förnyas Premium automatiskt för 15 USD per månad. Du kan säga upp när som helst, direkt i VYRA.':
-      'If you cancel before the trial ends, nothing is charged. Otherwise Premium renews automatically for 15 USD per month. You can cancel at any time, right in VYRA.',
+    'Säger du upp innan provperioden slutar dras ingenting. Annars förnyas Premium automatiskt för 5 USD per månad. Du kan säga upp när som helst, direkt i VYRA.':
+      'If you cancel before the trial ends, nothing is charged. Otherwise Premium renews automatically for 5 USD per month. You can cancel at any time, right in VYRA.',
     'Priset debiteras i USD. Skatter och eventuell valutaväxling kan tillkomma.': 'The price is charged in USD. Taxes and any currency conversion may apply.',
     'Läs villkoren': 'Read the terms',
     'FUNGERAR MED VERKTYGEN DU REDAN ANVÄNDER': 'WORKS WITH THE TOOLS YOU ALREADY USE',
@@ -492,8 +492,8 @@
     'Du måste lämna korrekta kontouppgifter, skydda dina inloggningsuppgifter och vara minst 18 år eller ha en vårdnadshavares godkännande där det är tillåtet. Du ansvarar för aktiviteter i ditt konto och för att workspace-behörigheter tilldelas rätt personer.':
       "You must provide accurate account details, protect your login credentials and be at least 18 years old or have a guardian's consent where permitted. You are responsible for activity in your account and for granting workspace permissions to the right people.",
     'Premium, gratisperiod och betalning': 'Premium, free trial and payment',
-    'VYRA Premium kostar 15 USD per månad. Nya kvalificerade kunder får en gratis provperiod på 3 dagar. Om du inte säger upp innan provperioden slutar övergår den automatiskt till ett betalt månadsabonnemang. Abonnemanget förnyas automatiskt varje månad tills det sägs upp. Skatter och eventuell valutaväxling kan tillkomma.':
-      'VYRA Premium costs 15 USD per month. New eligible customers get a free 3-day trial. If you do not cancel before the trial ends, it automatically becomes a paid monthly subscription. The subscription renews automatically every month until it is cancelled. Taxes and any currency conversion may apply.',
+    'VYRA Premium kostar 5 USD per månad. Nya kvalificerade kunder får en gratis provperiod på 3 dagar. Om du inte säger upp innan provperioden slutar övergår den automatiskt till ett betalt månadsabonnemang. Abonnemanget förnyas automatiskt varje månad tills det sägs upp. Skatter och eventuell valutaväxling kan tillkomma.':
+      'VYRA Premium costs 5 USD per month. New eligible customers get a free 3-day trial. If you do not cancel before the trial ends, it automatically becomes a paid monthly subscription. The subscription renews automatically every month until it is cancelled. Taxes and any currency conversion may apply.',
     'Du kan säga upp direkt i VYRA eller under Automatiska betalningar i ditt PayPal-konto. Betalningen sker via PayPal, med PayPal-saldo eller kort. Efter uppsägning behåller du normalt åtkomsten till den betalda periodens slut och inga nya perioder debiteras. Lagstadgad ångerrätt och återbetalningsrätt påverkas inte av villkoren.':
       'You can cancel right in VYRA or under Automatic payments in your PayPal account. Payment is made through PayPal, with your PayPal balance or a card. After cancelling you normally keep access until the end of the paid period, and no new periods are charged. Statutory withdrawal and refund rights are not affected by these terms.',
     'Tillåten användning': 'Permitted use',
@@ -576,7 +576,7 @@
     "Prova en effekt utan konto": "Try an effect without an account",
     "Kategorier": "Categories",
     "Bilderna är inspelningar ur VYRA:s overlay, förhandsbilder ur katalogen och designernas målade ramar. I din LIVE fylls de med dina tittares namn, gåvor och siffror. Designer utan bild här ser du i studion när du har skapat ett konto.": "The pictures are recordings from VYRA's overlay, previews from the catalog and the designs' painted frames. In your LIVE they fill up with your viewers' names, gifts and numbers. Designs without a picture here can be seen in the studio once you have created an account.",
-    "3 dagar gratis, därefter 15 USD/månad. Säg upp innan så dras inget.": "3 days free, then 15 USD/month. Cancel before and nothing is charged.",
+    "3 dagar gratis, därefter 5 USD/månad. Säg upp innan så dras inget.": "3 days free, then 5 USD/month. Cancel before and nothing is charged.",
     "Startsidan": "Home",
     "Kopiera länk": "Copy link",
     "Länken är kopierad": "Link copied",
