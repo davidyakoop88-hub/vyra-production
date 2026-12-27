@@ -83,7 +83,7 @@ test('engelska: navet, sidhuvudet och huvudvyerna har ingen svensk text kvar', {
     assert.equal(await page.evaluate(() => document.querySelector('[data-view="settings"] span').textContent), 'Settings');
     assert.equal(await page.evaluate(() => document.querySelector('[data-view="analytics"] span').textContent), 'Statistics');
     for (const vy of ['home', 'actions', 'soundAlerts', 'ttsChat', 'chatbot', 'streamdeck', 'spotify',
-      'events', 'liveControl', 'analytics', 'performanceWizard', 'support', 'settings', 'guide']) {
+      'liveControl', 'analytics', 'performanceWizard', 'support', 'settings', 'guide']) {
       await page.evaluate(v => document.querySelector(`[data-view="${v}"],[data-extra="${v}"]`).click(), vy);
       await page.waitForTimeout(900);
       const kvar = await svenskKvar(page, '#view, main > header');

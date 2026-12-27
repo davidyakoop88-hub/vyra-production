@@ -63,6 +63,7 @@ async function oppnaStudio() {
 async function tillVy(page, nyckel) {
   await page.evaluate(k => {
     const b = document.querySelector(`[data-view="${k}"],[data-extra="${k}"]`);
+    if (!b) return go(k); // Händelser har ingen menyknapp sedan 2026-12-27
     b.scrollIntoView({ block: 'nearest' });
     b.click();
   }, nyckel);
