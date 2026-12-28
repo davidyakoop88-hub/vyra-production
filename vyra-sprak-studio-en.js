@@ -799,6 +799,7 @@
     'Stoppad. TikTok vill kontrollera att du är en människa. Öppna TikTok, gör kontrollen och slå på igen.': "Stopped. TikTok wants to check that you are human. Open TikTok, complete the check and turn it on again.",
     'Stoppad. TikTok visade inte de senaste meddelandena. Vänta en stund och slå på igen.': "Stopped. TikTok did not show the latest messages. Wait a while and turn it on again.",
     'Stoppad. TikTok har loggat ut dig. Logga in igen.': "Stopped. TikTok has signed you out. Sign in again.",
+    'Logga in och slå på': 'Log in and turn on',
     'Avstängd. Inget skrivs i chatten.': "Off. Nothing is written in the chat.",
     'Öppnar din chatt…': "Opening your chat…",
     'På. VYRA skriver från ditt konto.': "On. VYRA writes from your account.",

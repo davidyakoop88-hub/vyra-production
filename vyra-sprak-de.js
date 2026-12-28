@@ -15,6 +15,8 @@
     "TIMER SPARAD": "TIMER GESPEICHERT",
     "TA BORT TIMER": "TIMER LÖSCHEN",
     "INTERVALL (MINUTER)": "INTERVALL (MINUTEN)",
+    "Logga in och slå på": "Anmelden und einschalten",
+    "LOGGA IN OCH SLÅ PÅ": "ANMELDEN UND EINSCHALTEN",
     "Ditt konto · VYRA": "Dein Konto · VYRA",
     "Studion finns i VYRA-appen": "Das Studio findest du in der VYRA-App",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "Starte mit 3 Gratistagen. Danach lädst du die App auf deinen PC herunter und meldest dich mit demselben Konto an.",

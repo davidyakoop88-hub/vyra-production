@@ -2,7 +2,7 @@
 // CHATTBOTEN SKRIVER I KUNDENS RIKTIGA TIKTOK-CHATT. Provet kör reglerna med egen klocka och en låtsaschatt.
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
-const { skapaChattbot, rensaInstallningar } = require('../chattbot');
+const { skapaChattbot, rensaInstallningar, TEXTER } = require('../chattbot');
 const { RAKNAS_SOM_TIKTOK } = require('../tiktok-chatt');
 const { startLocalServer } = require('../local-server');
 
@@ -41,6 +41,29 @@ test('de som kommer samtidigt delar meddelande, högst 100 tecken, ingen glöms'
 test('högst ett meddelande var 30:e sekund, och tacket går före välkomsten', async () => {
   const r = rigg(); r.in('anna'); r.gava('batbotiii', 'Rose'); r.fram(4000); await r.b.puls(); await r.b.puls(); r.fram(10000); await r.b.puls();
   assert.deepEqual(r.skrivet, ['Tack för rosen @batbotiii!']); r.fram(20000); await r.b.puls(); assert.equal(r.skrivet[1], 'Välkommen @anna!');
+});
+test('ett tack får gå ut efter 15 sekunder, en välkomst väntar 30', async () => {
+  const r = rigg(); r.gava('bo', 'Rose'); r.fram(4000); await r.b.puls(); r.in('anna'); r.fram(14000); await r.b.puls(); assert.equal(r.skrivet.length, 1);
+  r.fram(2000); await r.b.puls(); assert.equal(r.skrivet.length, 1, 'välkomsten kom för tidigt');
+  r.gava('cia', 'Galaxy'); r.fram(3500); await r.b.puls(); assert.equal(r.skrivet[1], 'Tack för Galaxy @cia!');
+});
+test('inloggningen slår på boten, utloggningen stänger av den', async () => {
+  const r = rigg({ sparat: {} }); assert.equal(r.b.status().pa, false);
+  const s = await r.b.loggaIn(); assert.equal(s.pa, true); assert.equal(r.fil().installningar.pa, true);
+  r.in('anna'); r.fram(4000); await r.b.puls(); assert.deepEqual(r.skrivet, ['Välkommen @anna!']);
+  assert.equal((await r.b.loggaUt()).pa, false);
+});
+test('en avbruten inloggning slår inte på något', async () => {
+  const b = skapaChattbot({ chatt: { loggaIn: async () => '' } }); assert.equal((await b.loggaIn()).pa, false);
+});
+test('alla åtta språk har egna texter med namn, gåva och nivå', async () => {
+  assert.deepEqual(Object.keys(TEXTER), ['sv', 'en', 'es', 'pt', 'de', 'tr', 'no', 'fi']);
+  for (const [sprak, x] of Object.entries(TEXTER)) {
+    const r = rigg({ inst: { pa: true } }); r.b.stall({ sprak }); r.gava('bo', 'Rose'); r.gava('bo', 'Galaxy'); r.fram(4000); await r.b.puls();
+    assert.match(r.skrivet[0], /@bo/, sprak); assert.doesNotMatch(r.skrivet[0], /[{}]/, sprak);
+    for (const k of Object.keys(TEXTER.sv)) { assert.match(x[k], /\{(namn|name)\}/, sprak + k); assert.ok(x[k].length <= 60, sprak + k); }
+    assert.match(x.tackText, /\{(gåva|gift)\}/); assert.match(x.nivaText, /\{(nivå|level)\}/);
+  }
 });
 test('flera gåvor från samma person blir ett tack', async () => {
   const r = rigg(); r.gava('bo', 'Rose', 2); r.gava('bo', 'Rose', 3); r.fram(4000); await r.b.puls(); r.fram(31000);

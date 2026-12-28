@@ -15,6 +15,8 @@
     "TIMER SPARAD": "ZAMANLAYICI KAYDEDİLDİ",
     "TA BORT TIMER": "ZAMANLAYICIYI SİL",
     "INTERVALL (MINUTER)": "ARALIK (DAKİKA)",
+    "Logga in och slå på": "Giriş yap ve aç",
+    "LOGGA IN OCH SLÅ PÅ": "GİRİŞ YAP VE AÇ",
     "Ditt konto · VYRA": "Hesabın · VYRA",
     "Studion finns i VYRA-appen": "Stüdyo VYRA uygulamasında",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "3 gün ücretsiz başla. Sonra uygulamayı bilgisayarına indir ve aynı hesapla giriş yap.",

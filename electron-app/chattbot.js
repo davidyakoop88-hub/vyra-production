@@ -6,13 +6,15 @@
 // inget Electron här, så att reglerna går att prova med en egen klocka.
 //
 // REGLERNA:
-//   1. AVSTÄNGD FRÅN BÖRJAN. Ingen får meddelanden skrivna i sitt namn utan att ha slagit på det.
+//   1. AVSTÄNGD FRÅN BÖRJAN. Ingen får meddelanden skrivna i sitt namn utan att ha slagit på det. Knappen
+//      "Logga in och slå på" gör båda delarna: förr stod boten kvar avstängd efter inloggningen, och
+//      kunden trodde att den var igång (2026-12-28).
 //   2. BARA RIKTIGA HÄNDELSER. Ett testevent från Studion får aldrig bli ett meddelande i en riktig chatt.
 //   3. VARJE PERSON VÄLKOMNAS EN GÅNG PER LIVE, även efter en omstart av appen.
-//   4. HÖGST ETT MEDDELANDE VAR 30:E SEKUND. De som kommer samtidigt delar på ett meddelande. Tack går före.
+//   4. HÖGST ETT MEDDELANDE VAR 30:E SEKUND, för tack var 15:e. De som kommer samtidigt delar på ett meddelande. Tack går före.
 //      Ordningen: vunnen match, gåvor, nivå, prenumerant, följare, välkomst.
 //   5. TVÅ MEDDELANDEN I RAD SOM INTE SYNS I CHATTEN, eller en robotkontroll: stanna och säg det.
-const MAX_TECKEN = 100, VILA_MS = 30000, SAMLA_MS = 3000, LIVE_SLUT_MS = 30 * 60000;
+const MAX_TECKEN = 100, VILA_MS = 30000, TACK_VILA_MS = 15000, SAMLA_MS = 3000, LIVE_SLUT_MS = 30 * 60000;
 const VALKOMMEN_GAMMAL_MS = 180000, GAVA_GAMMAL_MS = 300000, GAMMAL_HANDELSE_MS = 120000, SYNS_MS = 12000;
 // De fyra sista är avstängda från början (David 2026-12-25: "Bygg alla fyra").
 const TEXTER = {
@@ -20,7 +22,23 @@ const TEXTER = {
     foljText: 'Tack för att du följer {namn}!', prenText: 'Välkommen som prenumerant {namn}!', vinstText: 'Vi vann! MVP: {namn}' },
   en: { valkommenText: 'Welcome {name}!', tackText: 'Thanks for {gift} {name}!', nivaText: 'Congrats {name} on level {level}!',
     foljText: 'Thanks for the follow {name}!', prenText: 'Welcome as a subscriber {name}!', vinstText: 'We won! MVP: {name}' },
+  es: { valkommenText: '¡Hola {name}, qué bueno verte!', tackText: '¡Gracias por {gift} {name}!', nivaText: '¡Felicidades {name} por el nivel {level}!',
+    foljText: '¡Gracias por seguirme {name}!', prenText: '¡Gracias por suscribirte {name}!', vinstText: '¡Ganamos! MVP: {name}' },
+  pt: { valkommenText: 'Que bom ver você aqui {name}!', tackText: 'Valeu por {gift} {name}!', nivaText: 'Parabéns {name} pelo nível {level}!',
+    foljText: 'Valeu por me seguir {name}!', prenText: 'Valeu pela assinatura {name}!', vinstText: 'Ganhamos! MVP: {name}' },
+  de: { valkommenText: 'Willkommen {name}!', tackText: 'Danke für {gift} {name}!', nivaText: 'Glückwunsch {name} zu Level {level}!',
+    foljText: 'Danke fürs Folgen {name}!', prenText: 'Danke für dein Abo {name}!', vinstText: 'Gewonnen! MVP: {name}' },
+  tr: { valkommenText: 'Hoş geldin {name}!', tackText: '{gift} için teşekkürler {name}!', nivaText: 'Tebrikler {name}, seviye {level}!',
+    foljText: 'Takip için teşekkürler {name}!', prenText: 'Abone olduğun için teşekkürler {name}!', vinstText: 'Kazandık! MVP: {name}' },
+  no: { valkommenText: 'Velkommen {name}!', tackText: 'Takk for {gift} {name}!', nivaText: 'Gratulerer {name} med nivå {level}!',
+    foljText: 'Takk for at du følger {name}!', prenText: 'Velkommen som abonnent {name}!', vinstText: 'Vi vant! MVP: {name}' },
+  fi: { valkommenText: 'Tervetuloa {name}!', tackText: 'Kiitos {name}: {gift}!', nivaText: 'Onnea {name}, taso {level}!',
+    foljText: 'Kiitos seuraamisesta {name}!', prenText: 'Kiitos tilauksesta {name}!', vinstText: 'Voitimme! MVP: {name}' },
 };
+// [gåvan utan namn, flera olika gåvor, en givare utan namn]
+const ORD = { sv: ['gåvan', 'gåvorna', 'Anonym'], en: ['the gift', 'the gifts', 'Anonymous'], es: ['el regalo', 'los regalos', 'Anónimo'], pt: ['o presente', 'os presentes', 'Anônimo'],
+  de: ['das Geschenk', 'die Geschenke', 'Anonym'], tr: ['hediye', 'hediyeler', 'Anonim'], no: ['gaven', 'gavene', 'Anonym'], fi: ['lahja', 'lahjat', 'Nimetön'] };
+const ord3 = sprak => ORD[sprak] || ORD.en;
 const VAL = ['pa', 'valkommen', 'tack', 'niva', 'folj', 'pren', 'vinst'], MALLAR = Object.keys(TEXTER.sv);
 const STANDARD = Object.freeze({ pa: false, valkommen: true, tack: true, niva: false, folj: false, pren: false, vinst: false, ...TEXTER.sv, sprak: 'sv' });
 
@@ -32,16 +50,16 @@ function rensaMall(v, reserv) {
 }
 function rensaInstallningar(v, gammal = STANDARD) {
   const s = v && typeof v === 'object' ? v : {}, val = k => (typeof s[k] === 'boolean' ? s[k] : gammal[k]);
-  const sprak = s.sprak === 'en' || s.sprak === 'sv' ? s.sprak : gammal.sprak;
-  // En kund med engelsk Studio får engelska standardtexter. En egen text byts aldrig.
+  const sprak = Object.hasOwn(TEXTER, String(s.sprak)) ? s.sprak : gammal.sprak;
+  // Standardtexterna följer språket i Studion. En egen text byts aldrig.
   if (sprak !== gammal.sprak) { gammal = { ...gammal }; for (const k of MALLAR) if (gammal[k] === TEXTER[gammal.sprak][k]) gammal[k] = TEXTER[sprak][k]; }
   return { ...Object.fromEntries(VAL.map(k => [k, val(k)])),
     ...Object.fromEntries(MALLAR.map(k => [k, s[k] === undefined ? gammal[k] : rensaMall(s[k], gammal[k])])), sprak };
 }
 function gavoord(namn, antal, sprak) {
   const g = String(namn || '').replace(/[^\p{L}\p{M}\p{N} .'&-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
-  if (!g) return sprak === 'en' ? 'the gift' : 'gåvan';
-  if (sprak !== 'en' && /^rose$/i.test(g)) return antal > 1 ? `${antal} rosor` : 'rosen';
+  if (!g) return ord3(sprak)[0];
+  if ((!sprak || sprak === 'sv') && /^rose$/i.test(g)) return antal > 1 ? `${antal} rosor` : 'rosen';
   return antal > 1 ? `${antal} ${g}` : g;
 }
 const fyll = (mall, namn, gava = '', niva = '') => mall.replace(/\{(namn|name)\}/gi, () => namn).replace(/\{(g[åa]va|gift)\}/gi, () => gava).replace(/\{(niv[åa]|level)\}/gi, () => niva).replace(/\s+/g, ' ').trim();
@@ -87,7 +105,7 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
       const m = e.match || {}, id = String(m.id || e.battleId || '');
       // Utan båda sidornas poäng, eller utan matchens id, går det inte att veta. Då skrivs inget.
       if (!inst.vinst || !id || m.us == null || m.them == null || !(m.us > m.them) || live.halsade.has('match:' + id)) return;
-      const topp = (Array.isArray(m.topp) ? m.topp : []).slice(0, 3).map(p => { const n = String((p && p.namn) || '').trim(), u = kanda.get(n); return u ? '@' + u : visningsnamn(n) || (inst.sprak === 'en' ? 'Anonymous' : 'Anonym'); });
+      const topp = (Array.isArray(m.topp) ? m.topp : []).slice(0, 3).map(p => { const n = String((p && p.namn) || '').trim(), u = kanda.get(n); return u ? '@' + u : visningsnamn(n) || ord3(inst.sprak)[2]; });
       if (!topp.length) return;
       live.halsade.add('match:' + id); vinster = [{ topp, at: t }];
       return;
@@ -123,11 +141,11 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
     if (gavor.length && t - gavor[0].at >= SAMLA_MS) {
       const per = new Map();
       for (const g of gavor) { const k = g.vem.toLowerCase(), p = per.get(k) || { vem: g.vem, sorter: new Map() }; p.sorter.set(g.gava, (p.sorter.get(g.gava) || 0) + g.antal); per.set(k, p); }
-      const alla = [...per.values()], flera = inst.sprak === 'en' ? 'the gifts' : 'gåvorna';
+      const alla = [...per.values()], flera = ord3(inst.sprak)[1];
       const ord = a => { const sorter = new Set(a.flatMap(p => [...p.sorter.keys()])); if (a.length > 1 || sorter.size > 1) return flera; const [g, n] = [...a[0].sorter][0]; return gavoord(g, n, inst.sprak); };
       const { n, text } = packa(alla.map(p => p.vem), (namn, antal) => fyll(inst.tackText, namn, ord(alla.slice(0, antal))));
       const med = new Set(alla.slice(0, Math.max(1, n)).map(p => p.vem.toLowerCase()));
-      return { text, ta: () => { gavor = gavor.filter(g => !med.has(g.vem.toLowerCase())); } };
+      return { text, tack: true, ta: () => { gavor = gavor.filter(g => !med.has(g.vem.toLowerCase())); } };
     }
     if (gavor.length) return null;
     // En lista i taget, i ordning. En som just fyllts får samla ihop sig innan nästa får gå före.
@@ -155,9 +173,10 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
       if (redo.kontroll) { stoppa('robotkontroll'); return; }
       lage = redo.ok ? '' : redo.fel || 'vantar';
       if (redo.fel === 'utloggad') { stoppa('utloggad'); return; }
-      if (!redo.ok || nu() - senastSkrev < VILA_MS) return;
+      const sedan = nu() - senastSkrev;
+      if (!redo.ok || sedan < TACK_VILA_MS) return;
       const n = nasta();
-      if (!n) return;
+      if (!n || (sedan < VILA_MS && !n.tack)) return;
       n.ta(); if (!n.text) return;
       senastSkrev = nu();
       const vantan = syns(n.text), svar = await chatt.skriv(n.text);
@@ -182,10 +201,10 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
     },
     async loggaIn() {
       loggarIn = true;
-      try { const n = kontonamn(await chatt.loggaIn()); if (n) { konto = n; stopp = ''; missar = 0; lagra(); } } finally { loggarIn = false; }
+      try { const n = kontonamn(await chatt.loggaIn()); if (n) { konto = n; inst = { ...inst, pa: true }; stopp = ''; missar = 0; lagra(); } } finally { loggarIn = false; }
       return this.status();
     },
     async loggaUt() { await chatt.loggaUt(); konto = ''; inst = { ...inst, pa: false }; tom(); stopp = ''; sist = null; lagra(); return this.status(); },
   };
 }
-module.exports = { skapaChattbot, rensaInstallningar, gavoord, STANDARD, VILA_MS, SAMLA_MS };
+module.exports = { skapaChattbot, rensaInstallningar, gavoord, STANDARD, TEXTER, VILA_MS, TACK_VILA_MS, SAMLA_MS };

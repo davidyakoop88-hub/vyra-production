@@ -7,6 +7,7 @@
   const t = s => (window.VyraLang?.t ? window.VyraLang.t(s) : s);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   let s = null, laser = false, timer = null;
+  let slaPa = false;   // appar före 1.2.16 loggar bara in: då slår rutan på boten när kontot kommit
   async function anrop(vag = '', kropp) {
     const r = await fetch('/api/chattbot' + vag, kropp === undefined ? { cache: 'no-store' }
       : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(kropp) });
@@ -39,7 +40,7 @@
     const inne = !!s.konto;
     return `<div class="cbt-rad"><div class="cbt-text"><b>Skriv i TikTok-chatten</b>${lagesrad()}</div>${knapp('cbtPa', s.pa && !s.stopp, 'Skriv i TikTok-chatten', !inne)}</div>`
       + `<div class="cbt-rad"><div class="cbt-text">${inne ? `<b><span>Skriver som</span> <span data-sprak-orort>@${esc(s.konto)}</span></b><small>Du loggar in en gång</small>` : '<b>Ditt TikTok-konto</b><small>Logga in med kontot du är live med. VYRA ser aldrig ditt lösenord.</small>'}</div>`
-      + (s.loggarIn ? '<span class="cbt-vantar">Väntar på inloggningen…</span>' : inne ? '<button type="button" id="cbtUt">Logga ut</button>' : '<button type="button" class="primary" id="cbtIn">Logga in</button>') + '</div>'
+      + (s.loggarIn ? '<span class="cbt-vantar">Väntar på inloggningen…</span>' : inne ? '<button type="button" id="cbtUt">Logga ut</button>' : '<button type="button" class="primary" id="cbtIn">Logga in och slå på</button>') + '</div>'
       + RADER.map(rad).join('')
       + `<div class="cbt-rad"><div class="cbt-text"><b>Senast skrivet</b><small>${s.sist ? `<span data-sprak-orort>${esc(s.sist.text)}</span> ${s.sist.framme ? '<span class="cbt-ok">Kom fram</span>' : '<span class="cbt-fel">Syntes inte</span>'}` : 'Inget än'}</small></div></div>`;
   }
@@ -54,18 +55,20 @@
     const av = (id, fn) => { const e = k.querySelector('#' + id); if (e) e.onclick = async () => { e.disabled = true; await fn().catch(() => {}); e.disabled = false; }; };
     const stall = v => anrop('', { ...v, sprak: sprak() }).then(d => { if (d) s = d; else window.toast?.(t('Kunde inte spara')); rita(); });
     av('cbtPa', () => stall({ pa: !(s.pa && !s.stopp) })); for (const [f, , , , id] of RADER) av(id, () => stall({ [f]: !s[f] }));
-    av('cbtIn', () => anrop('/logga-in', {}).then(d => { if (d) s = d; rita(); })); av('cbtUt', () => anrop('/logga-ut', {}).then(d => { if (d) s = d; rita(); }));
+    av('cbtIn', () => anrop('/logga-in', {}).then(d => { if (d) { s = d; slaPa = true; } rita(); })); av('cbtUt', () => anrop('/logga-ut', {}).then(d => { if (d) s = d; rita(); }));
     for (const [, , , , id, falt] of RADER) {
       const e = k.querySelector(`#${id}Text`); if (!e) continue;
       e.onchange = () => { if (!/\{(namn|name)\}/i.test(e.value)) { window.toast?.(t('Texten måste innehålla {namn}')); e.value = s[falt]; return; } k.__h = ''; e.blur(); stall({ [falt]: e.value }); };
     }
     if (fokus) k.querySelector('#' + fokus)?.focus();
   }
-  const sprak = () => ((window.VyraLang?.current?.() || 'sv') === 'sv' ? 'sv' : 'en');
+  const sprak = () => window.VyraLang?.current?.() || 'sv';
+  let bettOm = '';   // en äldre app kan inte alla språk: be en gång, inte varannan sekund
   async function las() {
     if (!document.querySelector('#cbtRuta')) { clearInterval(timer); timer = null; return; }
     if (!LOKAL || laser) return;
-    laser = true; try { s = await anrop(); if (s && s.sprak !== sprak()) s = await anrop('', { sprak: sprak() }); } catch { s = null; } laser = false; rita();
+    laser = true; try { s = await anrop(); if (s && s.sprak !== sprak() && bettOm !== sprak()) { bettOm = sprak(); s = await anrop('', { sprak: bettOm }); }
+      if (slaPa && s && !s.loggarIn) { slaPa = false; if (s.konto && !s.pa) s = await anrop('', { pa: true }); } } catch { s = null; } laser = false; rita();
     if (!s) { clearInterval(timer); timer = null; }
   }
   // Sidan ritas om av extras.js. Rutan läggs överst varje gång kommandolistan syns utan den.

@@ -564,6 +564,8 @@
     "Redo att göra din LIVE till en show?": "Pronto para transformar sua LIVE em um show?",
     "3 dagar gratis, därefter 5 USD/månad. Säg upp innan så dras inget. Funkar med OBS, Streamlabs och TikTok LIVE Studio.": "3 dias grátis, depois 5 USD/mês. Cancele antes e nada é cobrado. Funciona com OBS, Streamlabs e TikTok LIVE Studio.",
     "Logga in eller skapa konto": "Entrar ou criar conta",
+    "Logga in och slå på": "Entrar e ativar",
+    "LOGGA IN OCH SLÅ PÅ": "ENTRAR E ATIVAR",
     "Logga in": "Entrar",
     "Skapa konto": "Criar conta",
     "Visningsnamn": "Nome de exibição",
