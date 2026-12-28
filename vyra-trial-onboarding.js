@@ -66,7 +66,7 @@
       '<small>PROVPERIODEN HAR STARTAT</small>' +
       '<h1>Du har tre dagar på dig</h1>' +
       '<p>Allt i VYRA är öppet fram till <b></b>. Sedan förnyas Premium automatiskt för ' +
-      '15 USD per månad, och du kan säga upp när som helst.</p>' +
+      '5 USD per månad, och du kan säga upp när som helst.</p>' +
       '<button class="primary" type="button" data-trial-start>Kom igång</button>' +
       '</section>';
     el.querySelector('p b').textContent = DATUM(Date.now() + kvar);

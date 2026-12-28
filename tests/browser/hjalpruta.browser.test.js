@@ -58,7 +58,7 @@ test('sökrutan Hitta öppnar widgeten man valde', { skip, timeout: 90000 }, asy
   await stang(page);
 });
 
-test('varje widget har en förklaring, och den syns på alla fyra språken', { skip, timeout: 120000 }, async () => {
+test('varje widget har en förklaring, och den syns på alla språk', { skip, timeout: 240000 }, async () => {
   const svenska = await studio();
   await svenska.evaluate(() => document.querySelector('aside [data-view="overlay"]').click());
   await svenska.waitForSelector('.kat-scen-namn p');
@@ -71,13 +71,14 @@ test('varje widget har en förklaring, och den syns på alla fyra språken', { s
   assert.ok(antal > 150, `bara ${antal} kort hittades`);
   assert.deepEqual(utan, [], 'kort utan förklaring');
   await stang(svenska);
-  for (const sprak of ['en', 'es', 'pt']) {
+  for (const sprak of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi']) {
     const page = await studio(sprak);
     await page.waitForTimeout(800);
     const kvar = await page.evaluate(m => m.filter(s => window.VyraLang.t(s) === s), meningar);
     assert.deepEqual(kvar, [], `oöversatt på ${sprak}`);
     const ruta = await page.locator('.hem-hjalp').innerText();
-    assert.doesNotMatch(ruta, /[åäö]|Välj|Visa vem/, `svenska i rutan på ${sprak}`);
+    // ä, ö och å finns även i tyska, turkiska, norska och finska: där söks svenska ord
+    assert.doesNotMatch(ruta, ['en', 'es', 'pt'].includes(sprak) ? /[åäö]|Välj|Visa vem/ : /Välj|Visa vem|Vad vill|Spela ett|någon|tittar/, `svenska i rutan på ${sprak}`);
     await page.evaluate(() => window.VyraMeny.oppnaWidget('catalog:vyrapaket:kulrace'));
     await page.waitForFunction(() => window.VyraKatalogScen.vald().kort === 'catalog:vyrapaket:kulrace', null, { timeout: 8000 });
     await page.waitForTimeout(300);

@@ -956,6 +956,10 @@
       "syfte": "Inloggning, MFA, sessionsisolering mellan konton och flikar, tokenvalv, inbrottsskydd och support.",
       "filer": [
         "auth-client.js",
+        "konto.html",
+        "konto.css",
+        "konto.js",
+        "studio-i-appen.js",
         "auth-client.css",
         "auth-security.js",
         "auth-security.css",
@@ -986,6 +990,7 @@
         "tests/session-token-isolation.test.js",
         "tests/session-write-monopoly.test.js",
         "tests/support-client-wiring.test.js",
+        "tests/browser/konto.browser.test.js",
         "tests/browser/registrering.browser.test.js",
         "tests/browser/verifieringsbanner-plats.browser.test.js",
         "tests/epostkrav-tiktok.test.js",

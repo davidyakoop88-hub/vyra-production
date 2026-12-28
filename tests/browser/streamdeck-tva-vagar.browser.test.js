@@ -22,7 +22,8 @@ test.after(async () => { if (browser) await browser.close(); });
 // därför på ett påhittat värdnamn som besvaras ur repot via page.route — API-anrop får 404.
 const WEBB = 'https://vyra-webb.test';
 async function studio() {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  // Studion på webben öppnas bara i appens fönster (studio-i-appen.js); en vanlig webbläsare får kontosidan.
+  const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, userAgent: 'Mozilla/5.0 Chrome/140.0.0.0 Electron/38.0.0 Safari/537.36' });
   await page.route(WEBB + '/**', route => {
     const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, ''), fil = path.join(ROOT, rel);
     if (rel.startsWith('api/') || !fil.startsWith(ROOT) || !fs.existsSync(fil) || fs.statSync(fil).isDirectory()) return route.fulfill({ status: 404, body: 'nej' });
