@@ -90,8 +90,7 @@ test('kundens egen widget star kvar, och ett Angra tar bort hela upplagget', { s
 test('i datorformat gar det inte att valja, och rutan sager varfor', { skip, timeout: 120000 }, async () => {
   const { context, page } = await studion([]);
   try {
-    await page.evaluate(() => { document.querySelector('.canvas').dataset.layoutFormat = 'desktop' });
-    await page.click('.upplagg-knapp');
+    await page.evaluate(() => { document.querySelector('.canvas').dataset.layoutFormat = 'desktop'; document.querySelector('.upplagg-knapp').click() }); // i ett steg: en omritning emellan tar bort formatet
     assert.equal(await page.locator('[data-upplagg]:disabled').count(), 5);
     assert.match(await page.textContent('.upplagg-intro'), /Mobil 9:16/);
     await page.keyboard.press('Escape');

@@ -48,7 +48,7 @@ for (const bredd of [1360, 820, 390]) test(bredd + ' px: en knapp på varje sida
       await synlig(page).click();
       const o = await las(page);
       assert.ok(o.lista, m + ': listan öppnas inte'); assert.equal(o.utfalld, 'true', m);
-      assert.deepEqual(o.lista.val, ['Svenska', 'English', 'Español', 'Português', 'Deutsch', 'Türkçe', 'Norsk', 'Suomi'], m); assert.equal(o.lista.valt, 'sv', m);
+      assert.deepEqual(o.lista.val, ['Svenska', 'English', 'Español', 'Português', 'Deutsch', 'Türkçe', 'Norsk', 'Suomi', 'Ελληνικά'], m); assert.equal(o.lista.valt, 'sv', m);
       assert.ok(o.lista.inne, m + ': listan går utanför skärmen'); assert.ok(o.lista.traff, m + ': något ligger över listan');
       assert.ok(o.lista.h >= (bredd <= 900 ? 44 : 40), `${m}: raderna är ${o.lista.h} px`); assert.equal(o.sidled, false, m + ': sidan rullar i sidled');
       await synlig(page).click();
@@ -71,7 +71,7 @@ test('listan stängs av tryck utanför och Esc, och språket byts med mus och ta
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.documentElement.lang === 'pt');
     l = await las(page); assert.equal(l.namn, 'Português');
-    await synlig(page).click(); assert.deepEqual((await las(page)).lista.val, ['Svenska', 'English', 'Español', 'Português', 'Deutsch', 'Türkçe', 'Norsk', 'Suomi'], 'språknamnen översattes');
+    await synlig(page).click(); assert.deepEqual((await las(page)).lista.val, ['Svenska', 'English', 'Español', 'Português', 'Deutsch', 'Türkçe', 'Norsk', 'Suomi', 'Ελληνικά'], 'språknamnen översattes');
     assert.deepEqual(fel, []);
   } finally { await context.close() }
 });
