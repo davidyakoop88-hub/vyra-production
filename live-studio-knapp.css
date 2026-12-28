@@ -1,0 +1,16 @@
+/* Knappen "Till LIVE Studio" och rutan med tre steg (live-studio-knapp.js). !important på knappen av samma skäl som
+   i cloud-sync.css: design-system.css sätter bakgrund på alla knappar i raden med !important. */
+.overlay-link-bar #tillLiveStudio{border-color:#d14eff!important;background:linear-gradient(90deg,#8f25dc,#c942f4)!important;color:#fff!important}
+/* LIVE Studio finns bara för datorn. Rutan ligger över provperiodens påminnelse (9400), annars täcks stegen. */
+html.vy-mobil .workarea>.overlay-link-bar #tillLiveStudio{display:none!important}
+#liveStudioRuta{position:fixed;z-index:9450;width:350px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:18px 20px 10px;
+  border:1px solid #ffffff1f;border-radius:14px;background:#17101f;color:#fff;box-shadow:0 18px 50px #000a;
+  font:14px/1.45 var(--natt-font,Archivo,sans-serif);outline:0}
+#liveStudioRuta h3{margin:0 0 6px;font-size:16px;font-weight:650;color:#fff}
+#liveStudioRuta ol{margin:0;padding:0;list-style:none}
+#liveStudioRuta li{display:flex;gap:12px;padding:10px 0;margin:0}
+#liveStudioRuta li+li{border-top:1px solid #ffffff14}
+#liveStudioRuta i{flex:none;display:grid;place-items:center;width:24px;height:24px;box-sizing:border-box;border:1px solid #ffffff40;border-radius:50%;font:700 12px/1 inherit;font-style:normal}
+#liveStudioRuta .klar i{border:0;background:#1f9d68}
+#liveStudioRuta b{display:block;font-size:14px;font-weight:600;color:#fff}
+#liveStudioRuta small{display:block;font-size:13px;color:#b9aec4}

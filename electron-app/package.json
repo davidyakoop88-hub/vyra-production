@@ -36,6 +36,7 @@
       "local-server.js",
       "webbcache.js",
       "obs-lank.js",
+      "live-studio.js",
       "stang-vakt.js",
       "tiktok-service.js",
       "tiktok-fields.js",

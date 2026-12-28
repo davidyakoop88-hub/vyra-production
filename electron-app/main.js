@@ -7,6 +7,7 @@ const path = require('path');
 const fs = require('fs');
 const { startLocalServer } = require('./local-server');
 const { OBS_PORT } = require('./obs-lank');
+const { skapaLiveStudio } = require('./live-studio');
 const { vaktaKrysset } = require('./stang-vakt');
 const { createTikTokService, lyssnaPaRum } = require('./tiktok-service');
 const { createObsService } = require('./obs-service');
@@ -442,6 +443,7 @@ app.whenReady().then(async () => {
       cloudOrigin: CLOUD_ORIGIN,
       // OBS-länken från kundens egen dator (obs-lank.js).
       obsLankPort: OBS_PORT, log,
+      oppnaLiveStudio: skapaLiveStudio({ oppna: fil => shell.openPath(fil), log }),
       // Lases vid varje proxat anrop, inte en gang vid start: servern startar fore inloggningen.
       cloudSession: () => cloudSessionCookie,
       // Lases vid varje event, av samma skal som kakan: grinden har inte svarat nar servern startar.

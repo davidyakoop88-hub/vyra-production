@@ -162,12 +162,13 @@ test('NSIS-vägen är orörd — Store-arbetet får inte ta med sig .exe-bygget'
   // store-uppdatering.js tillkom 2026-12-25: Store-appen uppdaterar sig sjalv vid start. main.js kraver den.
   //
   // obs-lank.js och stang-vakt.js tillkom 2026-12-27: OBS-lanken fran datorn och fragan vid krysset.
+  // live-studio.js tillkom 2026-12-28: knappen som oppnar LIVE Studio. main.js kraver den.
   //
   // Listan ar hardkodad MED FLIT har: vakten finns for att fanga att Store-arbetet av misstag rors
   // vid NSIS-vagen, och da ar en handskriven forvantan hela poangen. Priset ar att den maste
   // uppdateras nar paketlistan avsiktligt andras — som nu.
   assert.deepEqual(pkg.build.files,
-    ['main.js', 'local-server.js', 'webbcache.js', 'obs-lank.js', 'stang-vakt.js', 'tiktok-service.js', 'tiktok-fields.js', 'matchpuls.js', 'battle-fonster.js', 'obs-service.js', 'chattbot.js', 'tiktok-chatt.js', 'streamdeck-sync.js',
+    ['main.js', 'local-server.js', 'webbcache.js', 'obs-lank.js', 'live-studio.js', 'stang-vakt.js', 'tiktok-service.js', 'tiktok-fields.js', 'matchpuls.js', 'battle-fonster.js', 'obs-service.js', 'chattbot.js', 'tiktok-chatt.js', 'streamdeck-sync.js',
      'updater.js', 'store-uppdatering.js', 'update-config.json', 'splash.html', 'icon.ico'],
     'paketlistan för appen ska vara oförändrad');
 });

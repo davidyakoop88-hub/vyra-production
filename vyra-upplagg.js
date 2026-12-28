@@ -148,7 +148,7 @@
       k = document.createElement('button');
       k.type = 'button';
       k.className = 'upplagg-knapp';
-      k.textContent = t('Färdigt upplägg');
+      k.textContent = 'Färdigt upplägg';   // svenskan: t() här, innan språkfilen laddats, fastnade på engelska
       k.onclick = oppna;
     }
     if (k.nextElementSibling !== under) under.before(k);

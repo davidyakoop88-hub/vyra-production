@@ -770,6 +770,11 @@ function startLocalServer(root, port = 4173, options = {}) {
         if (p === '/api/chattbot/logga-ut') return sendJson(res, { ok: true, ...(await chattbot.loggaUt()) });
         return sendJson(res, { ok: false, error: 'Hittades inte' }, 404);
       }
+      // Knappen "Till LIVE Studio" i Layout (live-studio.js). En äldre app och hemsidan svarar nej, och då säger rutan det.
+      if (p === '/api/lokal/live-studio') {
+        if (req.method !== 'POST') return sendJson(res, { ok: false, error: 'Method not allowed' }, 405);
+        return sendJson(res, { ok: options.oppnaLiveStudio ? await options.oppnaLiveStudio() : false });
+      }
       // BATTLE-FÖNSTRET. Att fråga är också att säga "jag är öppen": slutar sidan fråga stängs lyssnarna.
       if (p === '/api/battle') {
         if (!battle) return sendJson(res, { ok: false, error: 'Battle-fönstret finns endast i VYRA Desktop' }, 503);

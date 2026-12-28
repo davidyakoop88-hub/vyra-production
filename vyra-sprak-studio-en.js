@@ -793,6 +793,18 @@
     'TTS-inställningar sparade': 'TTS settings saved',
     'Svensk röst · Aktiv': 'Swedish voice · Active',
 
+    // Knappen "Till LIVE Studio" (live-studio-knapp.js).
+    "Säkra länkar": "Secure links",
+    "Visa, spärra eller skapa nya OBS-länkar. Din befintliga länk fortsätter gälla — du behöver aldrig byta den för att du ändrat layouten.": "View, revoke or create OBS links. Your current link keeps working — you never need to replace it because you changed the layout.",
+    "Till LIVE Studio": "To LIVE Studio",
+    "Lägg in VYRA i LIVE Studio": "Add VYRA to LIVE Studio",
+    "LIVE Studio öppnas nu": "LIVE Studio is opening now",
+    "Öppna LIVE Studio på datorn": "Open LIVE Studio on your computer",
+    "Lägg till källa → Länk": "Add source → Link",
+    "Klicka där inne i LIVE Studio": "Click there inside LIVE Studio",
+    "Klistra in och spara": "Paste and save",
+    "Tryck Ctrl och V. Klart, du gör det bara en gång.": "Press Ctrl and V. Done, you only do this once.",
+
     // ---- Chatbot (extras.js) ----------------------------------------------------------------------
     // Rutan "Skriv i TikTok-chatten" (chatbot-tiktok.js).
     'Skriv i TikTok-chatten': "Write in TikTok chat",
