@@ -341,7 +341,7 @@
       return (d.length < 2 && d[0] === 'chat' ? 'Δίνει ενέργεια: ' : 'Δίνουν ενέργεια: ') + (d.length < 2 ? d[0] : d.slice(0, -1).join(', ') + ' και ' + d[d.length - 1]);
     }],
     [/^ROND • (\d+)$/, 'ΓΥΡΟΣ • $1'], [/^ROND (\d+)$/, 'ΓΥΡΟΣ $1'],
-    [/^(.+) har guldbete till nästa kast$/, 'Χρυσό δόλωμα για την επόμενη ριξιά: $1'], [/^(.+) har guldbete till$/, 'Χρυσό δόλωμα: $1'],
+    [/^(.+) har guldbete till nästa kast$/, 'Χρυσό δόλωμα για την επόμενη ρίψη: $1'], [/^(.+) har guldbete till$/, 'Χρυσό δόλωμα: $1'],
     [/^önskad av Tittare(\d*)$/, 'το ζήτησε: Θεατής$1'], [/^Önskad av tittare(\d*)( · \d+:\d\d)?$/, (_, n, x) => 'Το ζήτησε: Θεατής' + n + (x || '')], [/^önskad av (.+)$/, 'το ζήτησε: $1'], [/^Önskad av (.+)$/, 'Το ζήτησε: $1'],
     [/^· delas av (\d+)$/, '· το μοιράζονται $1'], [/^Matchen börjar när (\d+) till står i kön$/, (_, n) => 'Ο αγώνας ξεκινά όταν ' + (n === '1' ? 'μπει ' : 'μπουν ') + n + ' ακόμα στην ουρά'],
     [/^(.+) · (\d+) bokstäver$/, (_, x, n) => x + ' · ' + gram(n)], [/^(\d+) bokstäver$/, (_, n) => gram(n)], [/^ORD (\d+) \/ (\d+)$/, 'ΛΕΞΗ $1 / $2'], [/^MATCH (\d+) · KLAR$/, 'ΑΓΩΝΑΣ $1 · ΤΕΛΟΣ'],
@@ -349,7 +349,7 @@
     [/^(.+) löste ordet! \+(\d+)(?: · (\d+) i rad)?$/, (_, namn, p, n) => namn + ' βρήκε τη λέξη! +' + p + (n ? ' · ' + n + ' σερί' : '')],
     [/^(\d+) poäng · ny bokstav om (\d+) s$/, (_, p, s) => pont(p) + ' · νέο γράμμα σε ' + s + ' δευτ.'], [/^(\d+) poäng · ordet visas om (\d+) s$/, (_, p, s) => pont(p) + ' · η λέξη εμφανίζεται σε ' + s + ' δευτ.'], [/^(\d+) i rad$/, '$1 σερί'],
     [/^Kvällens fisk: (.+) ger dubbla poäng$/, 'Ψάρι της βραδιάς: $1 – διπλοί πόντοι'], [/^Ny kvällens fisk: (.+) ×2$/, 'Νέο ψάρι της βραδιάς: $1 ×2'], [/^!album visar dina arter av (\d+)$/, '!album δείχνει πόσα από τα $1 είδη έχεις'],
-    [/^Ett kast var (\d+):e sekund per person$/, 'Μία ριξιά κάθε $1 δευτ. ανά άτομο'], [/^(.+) har hela albumet!$/, '$1 έχει όλο το άλμπουμ!'],
+    [/^Ett kast var (\d+):e sekund per person$/, 'Μία ρίψη κάθε $1 δευτ. ανά άτομο'], [/^(.+) har hela albumet!$/, '$1 έχει όλο το άλμπουμ!'],
     [/^(.+) har alla (vanliga|ovanliga|sällsynta|legendariska)!$/, (_, namn, s) => namn + ' έχει όλα τα ' + sall(s) + '!'], [/^(\d+) (vanlig|vanliga|ovanlig|ovanliga|sällsynt|sällsynta|legendarisk|legendariska)$/, (_, n, s) => n + ' ' + sall(s, n)],
     [/^Ny art (\d+)\/(\d+)$/, 'Νέο είδος $1/$2'], [/^(\d+)\/(\d+) arter$/, '$1/$2 είδη'], [/^Tävling (\d+) · (\d+:\d\d)$/, 'Διαγωνισμός $1 · $2'], [/^TÄVLING (\d+) · SLUTSIGNAL$/, 'ΔΙΑΓΩΝΙΣΜΟΣ $1 · ΤΕΛΟΣ'],
     [/^\+(\d+) p var$/, '+$1 π. στον καθένα'], [/^till alla (\d+) som tappade$/, (_, n) => n === '1' ? 'σε 1 που πάτησε' : 'και στους ' + n + ' που πάτησαν'], [/^Chatten drog (\d+) av (\d+)$/, 'Το chat τράβηξε $1 από $2'], [/^(\d+) p från storfisken$/, '$1 π. από το μεγάλο ψάρι'],
