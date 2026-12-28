@@ -74,7 +74,7 @@ const SERVERNS = ['w-server-1', 'w-server-2', 'w-server-3', 'w-server-4'];
 // antal409 styr servern: de forsta N PUT:arna svarar 409 (kastat fel med .status, samma form som
 // auth-client.js), darefter accepteras skrivningen och registreras i __server.mottagna. Det ar
 // mottagna-listan som ar sanningen om vad servern fatt — inte nagot UI-tillstand.
-function harness(antal409) {
+function harness(antal409, akta) {
   return `<!doctype html><meta charset="utf-8"><title>cs-konflikt-prov</title><body>
 <script>
   const CFG = { ws: '${WS}', ov: '${OV}', antal409: ${antal409},
@@ -87,7 +87,7 @@ function harness(antal409) {
   }));
   window.__server = { version: 2, state: { widgets: CFG.serverns.map(id => ({ id })) },
     puts: 0, mottagna: [], flaggor: [] };
-  window.VyraSessionState = {
+  if (!${!!akta}) window.VyraSessionState = {
     canPush: () => true, canQueue: () => true,
     beginProjection: () => ({}),
     projectActive: async (_t, o) => {
@@ -116,13 +116,13 @@ function harness(antal409) {
     }
   };
 <\/script>
-<script src="/cloud-sync.js"><\/script>`;
+${akta ? '<script src="/session-state.js"><\/script>' : ''}<script src="/cloud-sync.js"><\/script>`;
 }
 
-async function oppnaKonflikt(antal409) {
+async function oppnaKonflikt(antal409, akta) {
   const page = await browser.newPage();
   await page.route('**/prov-cs-konflikt.html', r =>
-    r.fulfill({ contentType: 'text/html', body: harness(antal409) }));
+    r.fulfill({ contentType: 'text/html', body: harness(antal409, akta) }));
   await page.goto(`${bas}/prov-cs-konflikt.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => !!window.VyraCloudSync, null, { timeout: 20000 });
   await page.evaluate(ws => window.VyraCloudSync.initialize({ workspaces: [{ id: ws }] }), WS);
@@ -227,5 +227,37 @@ test('Online-knappen: molnets version appliceras lokalt och banderollen forsvinn
       assert.deepEqual(lokalt, SERVERNS, 'molnets layout ska ha projicerats in lokalt');
       assert.equal(l.ko, false, 'kon ska vara rensad');
       assert.equal(l.banderoll, false, 'lost konflikt ska ta bort banderollen');
+    } finally { await page.close() }
+  });
+
+// ---- Prov 5 · konflikten vid START, med den riktiga session-state.js -------------------------
+// David 2026-12-28: "varför går inte tryck på den här datorn?". Vid start visas banderollen INNAN sessionen
+// ar skrivbar (canPush() falsk). push() svarade da 'busy' utan att fraga servern, och knappen gjorde ingenting.
+// Proven ovan sag det inte: dar ar canPush() alltid sann.
+test('konflikt vid start: "Den har datorn" nar servern fast sessionen inte var skrivbar an',
+  { skip, timeout: 90000 }, async () => {
+    const page = await oppnaKonflikt(1, true);
+    try {
+      assert.equal(await page.evaluate(() => window.VyraSessionState.canPush()), false, 'forutsattningen: sessionen ar inte skrivbar an');
+      await klickaOchVanta(page, 'local', 1);
+      let l = await laget(page);
+      assert.equal(l.banderoll, true, 'servern sade nej: valet star kvar');
+      await klickaOchVanta(page, 'local', 2);
+      l = await laget(page);
+      assert.deepEqual(l.mottagna, [LOKALA]);
+      assert.equal(l.status, 'synced');
+      assert.equal(l.banderoll, false);
+      assert.equal(await page.evaluate(() => window.VyraSessionState.canPush()), true, 'och layouten gar att andra efterat');
+    } finally { await page.close() }
+  });
+
+test('gar det inte att spara sager knappen det i stallet for att tiga',
+  { skip, timeout: 90000 }, async () => {
+    const page = await oppnaKonflikt(99);
+    try {
+      await page.evaluate(() => { window.__toast = []; window.toast = t => window.__toast.push(t); });
+      await klickaOchVanta(page, 'local', 1);
+      assert.deepEqual(await page.evaluate(() => window.__toast), ['Kunde inte spara']);
+      assert.equal(await page.evaluate(() => document.querySelector('[data-cs-local]').disabled), false, 'och gar att trycka pa igen');
     } finally { await page.close() }
   });
