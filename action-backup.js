@@ -99,7 +99,9 @@
       allActionIds:lista(e.allActionIds).map(peka).filter(Boolean),randomActionIds:lista(e.randomActionIds).map(peka).filter(Boolean)}))
       .map(e=>({...e,actionId:e.actionId||e.allActionIds[0]||e.randomActionIds[0]||''}))
       .filter(e=>e.actionId);
-    const timers=fil.timers.map((t,i)=>({...t,id:`t${tid}i${i}`,actionId:peka(t.actionId)})).filter(t=>t.actionId);
+    const timers=fil.timers.map((t,i)=>({...t,id:`t${tid}i${i}`,actionId:peka(t.actionId),
+      ...(t.randomActionIds?{randomActionIds:lista(t.randomActionIds).map(peka).filter(Boolean)}:{})}))
+      .map(t=>({...t,actionId:t.actionId||t.randomActionIds?.[0]||''})).filter(t=>t.actionId);
     return{...nu,actions:[...nu.actions,...actions],events:[...nu.events,...events],timers:[...lista(nu.timers),...timers]};
   }
 

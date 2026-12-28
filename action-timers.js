@@ -18,6 +18,21 @@
   addEventListener('vyra-server-status', e => { if (e.detail?.connection?.connected && !liveSince) liveSince = Date.now(); });
   addEventListener('vyra-server-offline', () => { liveSince = null; });
 
+  // FLERA ACTIONS (2026-12-27): timern spelar en av dem i taget, ur samma blandade påse som Events
+  // (valjSlump), så att alla spelas innan någon upprepas. Borttagna actions räknas inte med.
+  // `actionId` är alltid den första, så att äldre kod och Stream Deck hittar timern som förut.
+  const timerActions = (t, state) => {
+    const ids = Array.isArray(t.randomActionIds) && t.randomActionIds.length ? t.randomActionIds : [t.actionId];
+    return ids.map(id => (state.actions || []).find(a => a.id === id)).filter(Boolean);
+  };
+  function valjAction(t, state) {
+    const val = timerActions(t, state);
+    if (val.length < 2 || !window.VyraAdvancedEvents?.valjSlump) return val[0];
+    const kan = id => { const k = window.VyraActionEvent?.kanKora; return !k || k(val.find(a => a.id === id), { username: 'Timer' }).ok };
+    const id = window.VyraAdvancedEvents.valjSlump({ id: 'timer:' + t.id, randomActionIds: val.map(a => a.id) }, kan);
+    return val.find(a => a.id === id);
+  }
+
   const PAUS_EFTER_BATTLE = 30000; // vinnaren firas: timern ska inte köra rakt in i det
 
   function tick() {
@@ -37,7 +52,7 @@
       if (now - last >= intervalMs) {
         t.lastRun = now;
         changed = true;
-        const action = (state.actions || []).find(a => a.id === t.actionId);
+        const action = valjAction(t, state);
         if (action && window.VyraActionEvent) window.VyraActionEvent.runAction(action, { username: 'Timer' });
       }
     });
@@ -64,13 +79,24 @@
       // `(state.timers || [])` står på raden ovanför, men den här lästes oskyddat. Ett tillstånd
       // med timers men utan `actions` fällde HELA Automatik-vyn med "Cannot read properties of
       // undefined (reading 'length')" — uppmätt 2026-09-16. Guarden kostar ingenting.
-      const action = (state.actions || []).find(a => a.id === t.actionId);
-      return `<article class="${t.enabled ? '' : 'off'}"><i>⏱</i><span><b>Var ${t.intervalMinutes} min</b><small>→ ${action ? action.name : 'Ingen Action vald'}</small></span><button data-battle-timer="${t.id}" aria-pressed="${!!t.pausaVidBattle}">${t.pausaVidBattle ? 'Vilar under battle' : 'Kör under battle'}</button><button data-toggle-timer="${t.id}">${t.enabled ? 'Aktiv' : 'Pausad'}</button><button type="button" class="ae-ik ae-ik--radera" data-delete-timer="${t.id}" title="Ta bort timer" aria-label="Ta bort timer">${IKON.radera}</button></article>`;
+      const val = timerActions(t, state);
+      const vad = val.length > 1 ? `${val.length} Actions slumpas` : val[0] ? val[0].name : 'Ingen Action vald';
+      return `<article class="${t.enabled ? '' : 'off'}"><i>⏱</i><span><b>Var ${t.intervalMinutes} min</b><small>→ ${vad}</small></span><button data-battle-timer="${t.id}" aria-pressed="${!!t.pausaVidBattle}">${t.pausaVidBattle ? 'Vilar under battle' : 'Kör under battle'}</button><button data-toggle-timer="${t.id}">${t.enabled ? 'Aktiv' : 'Pausad'}</button><button type="button" class="ae-ik ae-ik--radera" data-delete-timer="${t.id}" title="Ta bort timer" aria-label="Ta bort timer">${IKON.radera}</button></article>`;
     }).join('');
     section.innerHTML = `<header><h3>Timer</h3><span>${(state.timers || []).length} timers</span></header><p class="ae-timer-hint">Kör en Action med jämna mellanrum medan du är live. Timern börjar räkna när TikTok-anslutningen blir aktiv.</p><button id="newAeTimer" class="primary">＋ Ny Timer</button><div class="ae-list">${rows || '<p data-tom="automatik-timers">Inga timers ännu. Skapa en som kör en Action på schema.</p>'}</div>`;
     if (anchor.matches('[data-ae-advanced-body]')) anchor.append(section);
     else anchor.after(section); // äldre testskal
     wireTimers();
+  }
+
+  // writeActive är asynkron: ritades listan om direkt syntes en ny, pausad eller borttagen timer inte
+  // förrän sidan öppnades igen (hittat 2026-12-27). Vänta in svaret, och säg ifrån om det inte gick.
+  async function spara(state) {
+    let ut;
+    try { ut = await setState(state) } catch (err) { console.warn('[VYRA] timern kunde inte sparas', err) }
+    if (!ut?.ok) window.toast?.('Ändringen kunde inte sparas');
+    rerender();
+    return !!ut?.ok;
   }
 
   function rerender() { document.querySelector('.ae-timers-overview')?.remove(); renderTimers(); }
@@ -80,15 +106,18 @@
       const state = getState();
       if (!(state.actions || []).length) { window.toast?.('Skapa en Action först'); return; }
       const modal = document.querySelector('#aeModal');
-      modal.innerHTML = `<div class="ae-modal"><div><header><h3>Ny Timer</h3><button type="button" class="ae-ik ae-ik--stang" data-close-ae title="Stäng" aria-label="Stäng">${IKON.stang}</button></header><label>Intervall (minuter)<input id="aeTimerInterval" type="number" min="1" max="600" value="10"></label><label>Kör denna Action<select id="aeTimerActionId">${(state.actions || []).map(a => `<option value="${a.id}">${a.name}</option>`).join('')}</select></label><label class="ae-check"><input id="aeTimerBattle" type="checkbox"> Vila under battle</label><footer><button data-close-ae>Avbryt</button><button id="saveAeTimer" class="primary">Spara Timer</button></footer></div></div>`;
+      modal.innerHTML = `<div class="ae-modal ae-modal-timer ae-lila"><div><header><h3>Ny Timer</h3><button type="button" class="ae-ik ae-ik--stang" data-close-ae title="Stäng" aria-label="Stäng">${IKON.stang}</button></header><label>Intervall (minuter)<input id="aeTimerInterval" type="number" min="1" max="600" value="10"></label><div class="ae-flerval-falt"><span class="ae-falt-etikett" id="aeTimerActionRubrik">Kör denna Action</span><select id="aeTimerActionId" multiple size="4">${state.actions.map(a => `<option value="${a.id}"${state.actions.length === 1 ? ' selected' : ''}>${a.name}</option>`).join('')}</select><small>Välj flera så spelas en av dem slumpmässigt varje gång. Alla spelas innan någon upprepas.</small></div><label class="ae-check"><input id="aeTimerBattle" type="checkbox"> Vila under battle</label><footer><button type="button" class="ae-avbryt" data-close-ae>Avbryt</button><button type="button" id="saveAeTimer" class="primary">Spara Timer</button></footer></div></div>`;
       modal.querySelectorAll('[data-close-ae]').forEach(x => x.onclick = () => { modal.innerHTML = '' });
-      modal.querySelector('#saveAeTimer').onclick = () => {
+      const lista = modal.querySelector('#aeTimerActionId');
+      window.VyraAdvancedEvents?.flervalsSpegel?.(lista, 'aeTimerActionRubrik');
+      modal.querySelector('#saveAeTimer').onclick = async () => {
+        const valda = [...lista.selectedOptions].map(o => o.value);
+        if (!valda.length) { window.toast?.('Välj minst en Action'); return; }
         const s = getState();
         s.timers = s.timers || [];
-        s.timers.push({ id: 't' + Date.now(), enabled: true, intervalMinutes: +modal.querySelector('#aeTimerInterval').value, actionId: modal.querySelector('#aeTimerActionId').value, pausaVidBattle: modal.querySelector('#aeTimerBattle').checked });
-        setState(s);
+        s.timers.push({ id: 't' + Date.now(), enabled: true, intervalMinutes: +modal.querySelector('#aeTimerInterval').value, actionId: valda[0], ...(valda.length > 1 ? { randomActionIds: valda } : {}), pausaVidBattle: modal.querySelector('#aeTimerBattle').checked });
+        if (!await spara(s)) return;
         modal.innerHTML = '';
-        rerender();
         window.toast?.('Timer sparad');
       };
     };
@@ -96,18 +125,18 @@
       const s = getState();
       const t = (s.timers || []).find(x => x.id === b.dataset.toggleTimer);
       if (t) t.enabled = !t.enabled;
-      setState(s); rerender();
+      spara(s);
     });
     document.querySelectorAll('[data-battle-timer]').forEach(b => b.onclick = () => {
       const s = getState();
       const t = (s.timers || []).find(x => x.id === b.dataset.battleTimer);
       if (t) t.pausaVidBattle = !t.pausaVidBattle;
-      setState(s); rerender();
+      spara(s);
     });
     document.querySelectorAll('[data-delete-timer]').forEach(b => b.onclick = () => {
       const s = getState();
       s.timers = (s.timers || []).filter(x => x.id !== b.dataset.deleteTimer);
-      setState(s); rerender();
+      spara(s);
     });
   }
 

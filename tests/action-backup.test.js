@@ -54,7 +54,7 @@ test('2: Lägg till ger nya id, pekar om events och timers, och rör inget befin
   const fil = {
     actions: [A('a1', { name: 'Från filen', types: ['audio'], audioMedia: { id: 'media-x', name: 'x.mp3' } }), A('a2')],
     events: [E('e1', 'a1', { allActionIds: ['a1', 'a2'], randomActionIds: ['a2'] }), E('e2', 'saknas')],
-    timers: [{ id: 't1', actionId: 'a2', intervalMinutes: 3, enabled: true }],
+    timers: [{ id: 't1', actionId: 'a2', randomActionIds: ['a2', 'a1', 'saknas'], intervalMinutes: 3, enabled: true }],
     media: { 'media-x': { name: 'x.mp3', type: 'audio/mpeg', data: Buffer.from('ljud').toString('base64') } }
   };
   const svar = await w.VyraActionBackup.lasIn(fil, 'lagg-till');
@@ -75,6 +75,7 @@ test('2: Lägg till ger nya id, pekar om events och timers, och rör inget befin
   assert.equal(s.events[0].actionId, 'a1', 'det befintliga eventet pekades om');
   assert.equal(s.timers.length, 1);
   assert.equal(s.timers[0].actionId, nyA2.id);
+  assert.deepEqual([...s.timers[0].randomActionIds], [nyA2.id, nyA1.id], 'timerns slumplista pekades inte om');
   assert.equal(await filer.get('media-x').text(), 'ljud', 'mediefilen skrevs inte tillbaka');
 });
 

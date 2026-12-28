@@ -595,5 +595,5 @@
       if(e.pointsCost)registreraKop(runIds,payload.username||payload.user,Number(e.pointsCost)||0)});
     logg?.klar();
   }
-  window.VyraAdvancedEvents={handleEvent,villkoretTraffar,valjSlump};
+  window.VyraAdvancedEvents={handleEvent,villkoretTraffar,valjSlump,flervalsSpegel};
 })();

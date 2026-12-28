@@ -4,6 +4,17 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "Välj flera så spelas en av dem slumpmässigt varje gång. Alla spelas innan någon upprepas.": "Birden fazla seçersen her seferinde biri rastgele çalışır. Hepsi çalışmadan hiçbiri tekrarlanmaz.",
+    "Välj minst en Action": "En az bir aksiyon seç",
+    "→ Ingen Action vald": "→ Aksiyon seçilmedi",
+    "Timer sparad": "Zamanlayıcı kaydedildi",
+    "Ta bort timer": "Zamanlayıcıyı sil",
+    "Intervall (minuter)": "Aralık (dakika)",
+    "VÄLJ MINST EN ACTION": "EN AZ BİR AKSİYON SEÇ",
+    "→ INGEN ACTION VALD": "→ AKSİYON SEÇİLMEDİ",
+    "TIMER SPARAD": "ZAMANLAYICI KAYDEDİLDİ",
+    "TA BORT TIMER": "ZAMANLAYICIYI SİL",
+    "INTERVALL (MINUTER)": "ARALIK (DAKİKA)",
     "Ditt konto · VYRA": "Hesabın · VYRA",
     "Studion finns i VYRA-appen": "Stüdyo VYRA uygulamasında",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "3 gün ücretsiz başla. Sonra uygulamayı bilgisayarına indir ve aynı hesapla giriş yap.",
@@ -7316,6 +7327,7 @@
   // cloud-sync.js skickar in "3 ändringar" som värde; det ordet finns bara på svenska.
   const andring = s => s.replace(/(\d+) ändring(?:ar)?/, '$1 değişiklik');
   const monster = [
+    [/^Var (\d+) min$/, 'Her $1 dk'], [/^→ (\d+) Actions slumpas$/, '→ $1 aksiyon rastgele'], [/^(\d+) timers$/, '$1 zamanlayıcı'],
     [/^(Spela )?Jingel (.+)$/, (m, spela, n) => (spela ? 'Çal: ' : '') + 'Jingle ' + n],
     // Ljudbibliotekets namn: "Gränssnitt Klick 3", även i knappen "Spela …".
     [/^(Spela )?(Gränssnitt|Panel) (Bekräftelse|Bong|Fel|Fråga|Glas|Glitch|Klick|Maximera|Minimera|Pluck|Scroll|Skrapa|Släpp|Stäng|Tick|Tillbaka|Välj|Växel|Växla|Öppna|Hovring|Musklick|Mussläpp) (\d+)$/, (m, spela, g, o, n) => (spela ? 'Çal: ' : '') + (g === 'Panel' ? 'Panel' : 'Arayüz') + ' ' + ({"Bekräftelse": "Onay", "Bong": "Bong", "Fel": "Hata", "Fråga": "Soru", "Glas": "Cam", "Glitch": "Glitch", "Klick": "Tıklama", "Maximera": "Büyütme", "Minimera": "Küçültme", "Pluck": "Pluck", "Scroll": "Kaydırma", "Skrapa": "Kazıma", "Släpp": "Bırakma", "Stäng": "Kapatma", "Tick": "Tik", "Tillbaka": "Geri", "Välj": "Seçme", "Växel": "Anahtar", "Växla": "Geçiş", "Öppna": "Açma", "Hovring": "Üzerine gelme", "Musklick": "Fare tıklaması", "Mussläpp": "Fare bırakma"})[o] + ' ' + n],
