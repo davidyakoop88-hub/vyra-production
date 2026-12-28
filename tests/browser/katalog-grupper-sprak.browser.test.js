@@ -31,6 +31,6 @@ test('samma widgetar i samma grupp på alla språk', { skip, timeout: 240000 }, 
   try {
     const facit = await las(browser, server.bas, 'sv');
     assert.ok(facit.length > 30, 'svenskan har grupperna');
-    for (const kod of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi']) assert.deepEqual(await las(browser, server.bas, kod), facit, kod);
+    for (const kod of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi', 'el']) assert.deepEqual(await las(browser, server.bas, kod), facit, kod);
   } finally { await browser.close(); await (server.stang || server.close || (() => {}))(); }
 });

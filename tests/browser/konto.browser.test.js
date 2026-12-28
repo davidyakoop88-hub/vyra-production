@@ -121,7 +121,7 @@ test('sidan är översatt på alla språk', { skip }, async () => {
     const t = await s.evaluate(() => [...document.querySelectorAll('[data-konto] :is(h1,p,b,button,a,span)')].filter(e => !e.children.length).map(e => e.textContent.trim()).filter(Boolean));
     await c.close(); return t };
   const sv = await text('sv');
-  for (const l of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi']) {
+  for (const l of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi', 'el']) {
     const t = await text(l);
     assert.deepEqual(t.filter(x => sv.includes(x) && !['Support', 'Konto', ...(['de', 'no'].includes(l) ? ['Premium · aktiv'] : [])].includes(x)), [], l);
   }
