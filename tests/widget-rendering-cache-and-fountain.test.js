@@ -460,7 +460,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // och till 20261116-1 nar handleEvent borjade skriva korloggen (action-logg.js) och respektera
   // huvudbrytaren "Aktiverad", och till 20261116-2 nar slumpvalet slutade upprepa sig (valjSlump),
   // och till 20261116-3 nar eventpanelen fick triggern "Handelse i en battle" (action-battle.js).
-  assert.match(media, /action-event-advanced\.js\?v=20261227-1/, 'action-event-advanced.js cachebustades inte for battle-triggern');
+  assert.match(media, /action-event-advanced\.js\?v=20261228-4/, 'action-event-advanced.js cachebustades inte for battle-triggern');
   assert.match(media, /action-simulator\.js\?v=20261223-20/, 'action-simulator.js cachebustades inte för mängdtestet');
   for (const fil of ['action-media', 'action-scenes']) {
     // action-scenes.js bytte version 2026-12-27: OBS-lanken fran datorn (electron-app/obs-lank.js).

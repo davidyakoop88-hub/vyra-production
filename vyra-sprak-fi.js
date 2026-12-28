@@ -4,6 +4,17 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "Välj flera så spelas en av dem slumpmässigt varje gång. Alla spelas innan någon upprepas.": "Valitse useita, niin joka kerralla toistetaan satunnaisesti yksi. Kaikki toistetaan ennen kuin mikään toistuu.",
+    "Välj minst en Action": "Valitse vähintään yksi toiminto",
+    "→ Ingen Action vald": "→ Toimintoa ei ole valittu",
+    "Timer sparad": "Ajastin tallennettu",
+    "Ta bort timer": "Poista ajastin",
+    "Intervall (minuter)": "Aikaväli (minuuttia)",
+    "VÄLJ MINST EN ACTION": "VALITSE VÄHINTÄÄN YKSI TOIMINTO",
+    "→ INGEN ACTION VALD": "→ TOIMINTOA EI OLE VALITTU",
+    "TIMER SPARAD": "AJASTIN TALLENNETTU",
+    "TA BORT TIMER": "POISTA AJASTIN",
+    "INTERVALL (MINUTER)": "AIKAVÄLI (MINUUTTIA)",
     "Ditt konto · VYRA": "Tilisi · VYRA",
     "Studion finns i VYRA-appen": "Studio on VYRA-sovelluksessa",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "Aloita 3 ilmaisella päivällä. Lataa sitten sovellus tietokoneellesi ja kirjaudu samalla tilillä.",
@@ -7319,6 +7330,7 @@
   const KORT = { jan: '1.', feb: '2.', mars: '3.', apr: '4.', maj: '5.', juni: '6.', juli: '7.', aug: '8.', sep: '9.', okt: '10.', nov: '11.', dec: '12.' };
   const datum = s => s.replace(/(\d{1,2}) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december) (\d{4})/g, (m, d, n, y) => d + '. ' + MANAD[n] + ' ' + y);
   const monster = [
+    [/^Var (\d+) min$/, '$1 min välein'], [/^→ (\d+) Actions slumpas$/, '→ $1 toimintoa satunnaisesti'], [/^(\d+) timers$/, (m, n) => antal(n, 'ajastin', 'ajastinta')],
     [/^(Spela )?Jingel (.+)$/, (m, spela, n) => (spela ? 'Toista ' : '') + 'Jingle ' + n],
     // Ljudbibliotekets namn: "Gränssnitt Klick 3", även i knappen "Spela …".
     [/^(Spela )?(Gränssnitt|Panel) (Bekräftelse|Bong|Fel|Fråga|Glas|Glitch|Klick|Maximera|Minimera|Pluck|Scroll|Skrapa|Släpp|Stäng|Tick|Tillbaka|Välj|Växel|Växla|Öppna|Hovring|Musklick|Mussläpp) (\d+)$/, (m, spela, g, o, n) => (spela ? 'Toista ' : '') + (g === 'Panel' ? 'Paneeli' : 'Käyttöliittymä') + ' ' + ({"Bekräftelse": "Vahvistus", "Bong": "Bong", "Fel": "Virhe", "Fråga": "Kysymys", "Glas": "Lasi", "Glitch": "Glitch", "Klick": "Klikkaus", "Maximera": "Suurennus", "Minimera": "Pienennys", "Pluck": "Pluck", "Scroll": "Vieritys", "Skrapa": "Raapaisu", "Släpp": "Pudotus", "Stäng": "Sulkeminen", "Tick": "Tikitys", "Tillbaka": "Takaisin", "Välj": "Valinta", "Växel": "Kytkin", "Växla": "Vaihto", "Öppna": "Avaus", "Hovring": "Osoitus", "Musklick": "Hiiren klikkaus", "Mussläpp": "Hiiren vapautus"})[o] + ' ' + n],

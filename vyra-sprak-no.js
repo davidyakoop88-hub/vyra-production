@@ -4,6 +4,17 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "Välj flera så spelas en av dem slumpmässigt varje gång. Alla spelas innan någon upprepas.": "Velg flere, så spilles en tilfeldig av dem hver gang. Alle spilles før noen gjentas.",
+    "Välj minst en Action": "Velg minst én handling",
+    "→ Ingen Action vald": "→ Ingen handling valgt",
+    "Timer sparad": "Timer lagret",
+    "Ta bort timer": "Slett timer",
+    "Intervall (minuter)": "Intervall (minutter)",
+    "VÄLJ MINST EN ACTION": "VELG MINST ÉN HANDLING",
+    "→ INGEN ACTION VALD": "→ INGEN HANDLING VALGT",
+    "TIMER SPARAD": "TIMER LAGRET",
+    "TA BORT TIMER": "SLETT TIMER",
+    "INTERVALL (MINUTER)": "INTERVALL (MINUTTER)",
     "Ditt konto · VYRA": "Kontoen din · VYRA",
     "Studion finns i VYRA-appen": "Studioet finnes i VYRA-appen",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "Start med 3 dager gratis. Deretter laster du ned appen på PC-en din og logger inn med samme konto.",
@@ -7316,6 +7327,7 @@
   const KORT = { jan: 'jan.', feb: 'feb.', mars: 'mars', apr: 'apr.', maj: 'mai', juni: 'juni', juli: 'juli', aug: 'aug.', sep: 'sep.', okt: 'okt.', nov: 'nov.', dec: 'des.' };
   const datum = s => s.replace(/(\d{1,2}) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december) (\d{4})/g, (m, d, n, y) => d + '. ' + MANAD[n] + ' ' + y);
   const monster = [
+    [/^Var (\d+) min$/, 'Hvert $1. min'], [/^→ (\d+) Actions slumpas$/, '→ $1 handlinger tilfeldig'], [/^(\d+) timers$/, (m, n) => antal(n, 'timer', 'timere')],
     [/^(Spela )?Jingel (.+)$/, (m, spela, n) => (spela ? 'Spill av jingle ' : 'Jingle ') + n],
     // Ljudbibliotekets namn: "Gränssnitt Klick 3", även i knappen "Spela …".
     [/^(Spela )?(Gränssnitt|Panel) (Bekräftelse|Bong|Fel|Fråga|Glas|Glitch|Klick|Maximera|Minimera|Pluck|Scroll|Skrapa|Släpp|Stäng|Tick|Tillbaka|Välj|Växel|Växla|Öppna|Hovring|Musklick|Mussläpp) (\d+)$/, (m, spela, g, o, n) => (spela ? 'Spill av ' : '') + (g === 'Panel' ? 'Panel' : 'Grensesnitt') + ' ' + ({"Bekräftelse": "Bekreftelse", "Bong": "Bong", "Fel": "Feil", "Fråga": "Spørsmål", "Glas": "Glass", "Glitch": "Glitch", "Klick": "Klikk", "Maximera": "Maksimer", "Minimera": "Minimer", "Pluck": "Pluck", "Scroll": "Rulling", "Skrapa": "Skrap", "Släpp": "Slipp", "Stäng": "Lukk", "Tick": "Tikk", "Tillbaka": "Tilbake", "Välj": "Velg", "Växel": "Bryter", "Växla": "Veksle", "Öppna": "Åpne", "Hovring": "Peker over", "Musklick": "Museklikk", "Mussläpp": "Museslipp"})[o] + ' ' + n],

@@ -4,6 +4,17 @@
   'use strict';
   if (typeof window === 'undefined') return;
   const text = {
+    "Välj flera så spelas en av dem slumpmässigt varje gång. Alla spelas innan någon upprepas.": "Wähle mehrere, dann läuft jedes Mal zufällig eine davon. Alle laufen einmal, bevor sich eine wiederholt.",
+    "Välj minst en Action": "Wähle mindestens eine Aktion",
+    "→ Ingen Action vald": "→ Keine Aktion gewählt",
+    "Timer sparad": "Timer gespeichert",
+    "Ta bort timer": "Timer löschen",
+    "Intervall (minuter)": "Intervall (Minuten)",
+    "VÄLJ MINST EN ACTION": "WÄHLE MINDESTENS EINE AKTION",
+    "→ INGEN ACTION VALD": "→ KEINE AKTION GEWÄHLT",
+    "TIMER SPARAD": "TIMER GESPEICHERT",
+    "TA BORT TIMER": "TIMER LÖSCHEN",
+    "INTERVALL (MINUTER)": "INTERVALL (MINUTEN)",
     "Ditt konto · VYRA": "Dein Konto · VYRA",
     "Studion finns i VYRA-appen": "Das Studio findest du in der VYRA-App",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "Starte mit 3 Gratistagen. Danach lädst du die App auf deinen PC herunter und meldest dich mit demselben Konto an.",
@@ -7316,6 +7327,7 @@
   const KORT = { jan: 'Jan.', feb: 'Feb.', mars: 'März', apr: 'Apr.', maj: 'Mai', juni: 'Juni', juli: 'Juli', aug: 'Aug.', sep: 'Sept.', okt: 'Okt.', nov: 'Nov.', dec: 'Dez.' };
   const datum = s => s.replace(/(\d{1,2}) (januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december) (\d{4})/g, (m, d, n, y) => d + '. ' + MANAD[n] + ' ' + y);
   const monster = [
+    [/^Var (\d+) min$/, (m, n) => 'Alle ' + n + ' Min.'], [/^→ (\d+) Actions slumpas$/, '→ $1 Aktionen im Zufallsmodus'], [/^(\d+) timers$/, '$1 Timer'],
     [/^(Spela )?Jingel (.+)$/, (m, spela, n) => 'Jingle ' + n + (spela ? ' abspielen' : '')],
     // Ljudbibliotekets namn: "Gränssnitt Klick 3", även i knappen "Spela …".
     [/^(Spela )?(Gränssnitt|Panel) (Bekräftelse|Bong|Fel|Fråga|Glas|Glitch|Klick|Maximera|Minimera|Pluck|Scroll|Skrapa|Släpp|Stäng|Tick|Tillbaka|Välj|Växel|Växla|Öppna|Hovring|Musklick|Mussläpp) (\d+)$/, (m, spela, g, o, n) => (g === 'Panel' ? 'Panel' : 'Interface') + ' ' + ({"Bekräftelse": "Bestätigung", "Bong": "Bong", "Fel": "Fehler", "Fråga": "Frage", "Glas": "Glas", "Glitch": "Glitch", "Klick": "Klick", "Maximera": "Maximieren", "Minimera": "Minimieren", "Pluck": "Pluck", "Scroll": "Scrollen", "Skrapa": "Kratzen", "Släpp": "Ablegen", "Stäng": "Schließen", "Tick": "Tick", "Tillbaka": "Zurück", "Välj": "Auswählen", "Växel": "Schalter", "Växla": "Umschalten", "Öppna": "Öffnen", "Hovring": "Hover", "Musklick": "Mausklick", "Mussläpp": "Maus loslassen"})[o] + ' ' + n + (spela ? ' abspielen' : '')],
