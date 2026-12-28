@@ -56,8 +56,8 @@ test('inloggningen slår på boten, utloggningen stänger av den', async () => {
 test('en avbruten inloggning slår inte på något', async () => {
   const b = skapaChattbot({ chatt: { loggaIn: async () => '' } }); assert.equal((await b.loggaIn()).pa, false);
 });
-test('alla åtta språk har egna texter med namn, gåva och nivå', async () => {
-  assert.deepEqual(Object.keys(TEXTER), ['sv', 'en', 'es', 'pt', 'de', 'tr', 'no', 'fi']);
+test('alla nio språk har egna texter med namn, gåva och nivå', async () => {
+  assert.deepEqual(Object.keys(TEXTER), ['sv', 'en', 'es', 'pt', 'de', 'tr', 'no', 'fi', 'el']);
   for (const [sprak, x] of Object.entries(TEXTER)) {
     const r = rigg({ inst: { pa: true } }); r.b.stall({ sprak }); r.gava('bo', 'Rose'); r.gava('bo', 'Galaxy'); r.fram(4000); await r.b.puls();
     assert.match(r.skrivet[0], /@bo/, sprak); assert.doesNotMatch(r.skrivet[0], /[{}]/, sprak);

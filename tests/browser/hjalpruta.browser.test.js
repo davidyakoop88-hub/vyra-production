@@ -71,7 +71,7 @@ test('varje widget har en förklaring, och den syns på alla språk', { skip, ti
   assert.ok(antal > 150, `bara ${antal} kort hittades`);
   assert.deepEqual(utan, [], 'kort utan förklaring');
   await stang(svenska);
-  for (const sprak of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi']) {
+  for (const sprak of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi', 'el']) {
     const page = await studio(sprak);
     await page.waitForTimeout(800);
     const kvar = await page.evaluate(m => m.filter(s => window.VyraLang.t(s) === s), meningar);

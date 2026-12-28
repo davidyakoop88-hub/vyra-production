@@ -1,5 +1,5 @@
 'use strict';
-// SPRÅKEN UTÖVER SVENSKA OCH ENGELSKA (vyra-sprak-<kod>.js, vyra-sprak-widget-<kod>.js): spanska och portugisiska 2026-12-26, tyska, turkiska, norska och finska 2026-12-28. Tre saker som annars glider isär i tysthet:
+// SPRÅKEN UTÖVER SVENSKA OCH ENGELSKA (vyra-sprak-<kod>.js, vyra-sprak-widget-<kod>.js): spanska och portugisiska 2026-12-26, tyska, turkiska, norska, finska och grekiska 2026-12-28. Tre saker som annars glider isär i tysthet:
 //   1. varje text som finns på engelska finns på språket (annars visas engelska mitt på sidan)
 //   2. platshållare och taggar är desamma, så att inget {namn} eller <b> tappas
 //   3. väljaren visar de släppta språken, och engelskan står där tills ordlistan hämtats
@@ -9,13 +9,14 @@ const { JSDOM } = require('jsdom');
 const las = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const w = {}; w.window = w;
 for (const f of ['vyra-sprak-en.js', 'vyra-sprak-studio-en.js', 'vyra-sprak-panel-en.js', 'vyra-sprak-widget-en.js', 'vyra-sprak-es.js', 'vyra-sprak-widget-es.js', 'vyra-sprak-pt.js', 'vyra-sprak-widget-pt.js',
-  'vyra-sprak-de.js', 'vyra-sprak-widget-de.js', 'vyra-sprak-tr.js', 'vyra-sprak-widget-tr.js', 'vyra-sprak-no.js', 'vyra-sprak-widget-no.js', 'vyra-sprak-fi.js', 'vyra-sprak-widget-fi.js']) vm.runInNewContext(las(f), w);
+  'vyra-sprak-de.js', 'vyra-sprak-widget-de.js', 'vyra-sprak-tr.js', 'vyra-sprak-widget-tr.js', 'vyra-sprak-no.js', 'vyra-sprak-widget-no.js', 'vyra-sprak-fi.js', 'vyra-sprak-widget-fi.js', 'vyra-sprak-el.js', 'vyra-sprak-widget-el.js']) vm.runInNewContext(las(f), w);
 const par = [['spanska, studion', w.VyraSprakEn, w.VyraSprakEs], ['spanska, sändningen', w.VyraSprakWidgetEn, w.VyraSprakWidgetEs],
   ['portugisiska, studion', w.VyraSprakEn, w.VyraSprakPt], ['portugisiska, sändningen', w.VyraSprakWidgetEn, w.VyraSprakWidgetPt],
   ['tyska, studion', w.VyraSprakEn, w.VyraSprakDe], ['tyska, sändningen', w.VyraSprakWidgetEn, w.VyraSprakWidgetDe],
   ['turkiska, studion', w.VyraSprakEn, w.VyraSprakTr], ['turkiska, sändningen', w.VyraSprakWidgetEn, w.VyraSprakWidgetTr],
   ['norska, studion', w.VyraSprakEn, w.VyraSprakNo], ['norska, sändningen', w.VyraSprakWidgetEn, w.VyraSprakWidgetNo],
-  ['finska, studion', w.VyraSprakEn, w.VyraSprakFi], ['finska, sändningen', w.VyraSprakWidgetEn, w.VyraSprakWidgetFi]];
+  ['finska, studion', w.VyraSprakEn, w.VyraSprakFi], ['finska, sändningen', w.VyraSprakWidgetEn, w.VyraSprakWidgetFi],
+  ['grekiska, studion', w.VyraSprakEn, w.VyraSprakEl], ['grekiska, sändningen', w.VyraSprakWidgetEn, w.VyraSprakWidgetEl]];
 
 for (const [namn, en, eget] of par) {
   test(`${namn}: varje engelsk text finns översatt`, () => {
@@ -34,11 +35,11 @@ function sida(url) {
   for (const f of ['vyra-sprak-en.js', 'vyra-sprak-studio-en.js', 'vyra-sprak.js']) dom.window.eval(las(f));
   return new Promise(ok => setTimeout(() => ok(dom.window), 20));
 }
-test('väljaren visar de åtta släppta språken', async () => {
+test('väljaren visar de nio släppta språken', async () => {
   const f = await sida('https://vyra.test/');
-  assert.deepEqual([...f.document.querySelectorAll('[data-sprakval] button[data-sprak]')].map(b => b.dataset.sprak), ['sv', 'en', 'es', 'pt', 'de', 'tr', 'no', 'fi']);
+  assert.deepEqual([...f.document.querySelectorAll('[data-sprakval] button[data-sprak]')].map(b => b.dataset.sprak), ['sv', 'en', 'es', 'pt', 'de', 'tr', 'no', 'fi', 'el']);
 });
-for (const [kod, namn, installningar, actions] of [['es', 'spanska', 'Ajustes', '3 acciones conectadas'], ['pt', 'portugisiska', 'Configurações', '3 ações conectadas'], ['de', 'tyska', 'Einstellungen', '3 Aktionen verbunden'], ['tr', 'turkiska', 'Ayarlar', '3 aksiyon bağlı'], ['no', 'norska', 'Innstillinger', '3 handlinger koblet til'], ['fi', 'finska', 'Asetukset', '3 toimintoa yhdistetty']]) test(`engelska tills ordlistan kommit, sedan ${namn}, och svenskan går att få tillbaka`, async () => {
+for (const [kod, namn, installningar, actions] of [['es', 'spanska', 'Ajustes', '3 acciones conectadas'], ['pt', 'portugisiska', 'Configurações', '3 ações conectadas'], ['de', 'tyska', 'Einstellungen', '3 Aktionen verbunden'], ['tr', 'turkiska', 'Ayarlar', '3 aksiyon bağlı'], ['no', 'norska', 'Innstillinger', '3 handlinger koblet til'], ['fi', 'finska', 'Asetukset', '3 toimintoa yhdistetty'], ['el', 'grekiska', 'Ρυθμίσεις', '3 συνδεδεμένες ενέργειες']]) test(`engelska tills ordlistan kommit, sedan ${namn}, och svenskan går att få tillbaka`, async () => {
   const f = await sida('https://vyra.test/?lang=' + kod), txt = id => f.document.getElementById(id).textContent;
   assert.equal(txt('a'), 'Settings');
   const js = f.document.querySelector(`script[src^="vyra-sprak-${kod}.js"]`);
@@ -61,5 +62,6 @@ test('de sent tillagda texterna når den färdiga ordlistan på alla språk', ()
     ['tr', w.VyraSprakTr, ['Uygula', "YENİ WIDGET'LAR", 'Ses kitaplığın', 'Çal: Arayüz Tıklama 3']],
     ['no', w.VyraSprakNo, ['Bruk', 'NYE WIDGETER', 'Lydbiblioteket ditt', 'Spill av Grensesnitt Klikk 3']],
     ['fi', w.VyraSprakFi, ['Käytä', 'UUDET WIDGETIT', 'Äänikirjastosi', 'Toista Käyttöliittymä Klikkaus 3']],
+    ['el', w.VyraSprakEl, ['Εφαρμογή', 'ΝΕΑ WIDGETS', 'Η βιβλιοθήκη ήχων σου', 'Αναπαραγωγή: Διεπαφή Κλικ 3']],
   ]) assert.deepEqual(['Använd', 'NYA WIDGETAR', 'Ditt ljudbibliotek', 'Spela Gränssnitt Klick 3'].map(s => slaUpp(o, s)), vantat, sprak);
 });
