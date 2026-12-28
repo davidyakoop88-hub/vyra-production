@@ -34,10 +34,12 @@ const TEXTER = {
     foljText: 'Takk for at du følger {name}!', prenText: 'Velkommen som abonnent {name}!', vinstText: 'Vi vant! MVP: {name}' },
   fi: { valkommenText: 'Tervetuloa {name}!', tackText: 'Kiitos {name}: {gift}!', nivaText: 'Onnea {name}, taso {level}!',
     foljText: 'Kiitos seuraamisesta {name}!', prenText: 'Kiitos tilauksesta {name}!', vinstText: 'Voitimme! MVP: {name}' },
+  el: { valkommenText: 'Καλώς ήρθες {name}!', tackText: 'Ευχαριστώ για {gift} {name}!', nivaText: 'Συγχαρητήρια {name} για το επίπεδο {level}!',
+    foljText: 'Ευχαριστώ για το follow {name}!', prenText: 'Ευχαριστώ για τη συνδρομή {name}!', vinstText: 'Νικήσαμε! MVP: {name}' },
 };
 // [gåvan utan namn, flera olika gåvor, en givare utan namn]
 const ORD = { sv: ['gåvan', 'gåvorna', 'Anonym'], en: ['the gift', 'the gifts', 'Anonymous'], es: ['el regalo', 'los regalos', 'Anónimo'], pt: ['o presente', 'os presentes', 'Anônimo'],
-  de: ['das Geschenk', 'die Geschenke', 'Anonym'], tr: ['hediye', 'hediyeler', 'Anonim'], no: ['gaven', 'gavene', 'Anonym'], fi: ['lahja', 'lahjat', 'Nimetön'] };
+  de: ['das Geschenk', 'die Geschenke', 'Anonym'], tr: ['hediye', 'hediyeler', 'Anonim'], no: ['gaven', 'gavene', 'Anonym'], fi: ['lahja', 'lahjat', 'Nimetön'], el: ['το δώρο', 'τα δώρα', 'Ανώνυμος'] };
 const ord3 = sprak => ORD[sprak] || ORD.en;
 const VAL = ['pa', 'valkommen', 'tack', 'niva', 'folj', 'pren', 'vinst'], MALLAR = Object.keys(TEXTER.sv);
 const STANDARD = Object.freeze({ pa: false, valkommen: true, tack: true, niva: false, folj: false, pren: false, vinst: false, ...TEXTER.sv, sprak: 'sv' });
