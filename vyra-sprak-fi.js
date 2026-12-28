@@ -15,6 +15,8 @@
     "TIMER SPARAD": "AJASTIN TALLENNETTU",
     "TA BORT TIMER": "POISTA AJASTIN",
     "INTERVALL (MINUTER)": "AIKAVÄLI (MINUUTTIA)",
+    "Logga in och slå på": "Kirjaudu ja ota käyttöön",
+    "LOGGA IN OCH SLÅ PÅ": "KIRJAUDU JA OTA KÄYTTÖÖN",
     "Ditt konto · VYRA": "Tilisi · VYRA",
     "Studion finns i VYRA-appen": "Studio on VYRA-sovelluksessa",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "Aloita 3 ilmaisella päivällä. Lataa sitten sovellus tietokoneellesi ja kirjaudu samalla tilillä.",

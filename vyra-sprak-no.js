@@ -15,6 +15,8 @@
     "TIMER SPARAD": "TIMER LAGRET",
     "TA BORT TIMER": "SLETT TIMER",
     "INTERVALL (MINUTER)": "INTERVALL (MINUTTER)",
+    "Logga in och slå på": "Logg inn og slå på",
+    "LOGGA IN OCH SLÅ PÅ": "LOGG INN OG SLÅ PÅ",
     "Ditt konto · VYRA": "Kontoen din · VYRA",
     "Studion finns i VYRA-appen": "Studioet finnes i VYRA-appen",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "Start med 3 dager gratis. Deretter laster du ned appen på PC-en din og logger inn med samme konto.",

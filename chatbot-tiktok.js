@@ -39,7 +39,7 @@
     const inne = !!s.konto;
     return `<div class="cbt-rad"><div class="cbt-text"><b>Skriv i TikTok-chatten</b>${lagesrad()}</div>${knapp('cbtPa', s.pa && !s.stopp, 'Skriv i TikTok-chatten', !inne)}</div>`
       + `<div class="cbt-rad"><div class="cbt-text">${inne ? `<b><span>Skriver som</span> <span data-sprak-orort>@${esc(s.konto)}</span></b><small>Du loggar in en gång</small>` : '<b>Ditt TikTok-konto</b><small>Logga in med kontot du är live med. VYRA ser aldrig ditt lösenord.</small>'}</div>`
-      + (s.loggarIn ? '<span class="cbt-vantar">Väntar på inloggningen…</span>' : inne ? '<button type="button" id="cbtUt">Logga ut</button>' : '<button type="button" class="primary" id="cbtIn">Logga in</button>') + '</div>'
+      + (s.loggarIn ? '<span class="cbt-vantar">Väntar på inloggningen…</span>' : inne ? '<button type="button" id="cbtUt">Logga ut</button>' : '<button type="button" class="primary" id="cbtIn">Logga in och slå på</button>') + '</div>'
       + RADER.map(rad).join('')
       + `<div class="cbt-rad"><div class="cbt-text"><b>Senast skrivet</b><small>${s.sist ? `<span data-sprak-orort>${esc(s.sist.text)}</span> ${s.sist.framme ? '<span class="cbt-ok">Kom fram</span>' : '<span class="cbt-fel">Syntes inte</span>'}` : 'Inget än'}</small></div></div>`;
   }
@@ -61,11 +61,12 @@
     }
     if (fokus) k.querySelector('#' + fokus)?.focus();
   }
-  const sprak = () => ((window.VyraLang?.current?.() || 'sv') === 'sv' ? 'sv' : 'en');
+  const sprak = () => window.VyraLang?.current?.() || 'sv';
+  let bettOm = '';   // en äldre app kan inte alla språk: be en gång, inte varannan sekund
   async function las() {
     if (!document.querySelector('#cbtRuta')) { clearInterval(timer); timer = null; return; }
     if (!LOKAL || laser) return;
-    laser = true; try { s = await anrop(); if (s && s.sprak !== sprak()) s = await anrop('', { sprak: sprak() }); } catch { s = null; } laser = false; rita();
+    laser = true; try { s = await anrop(); if (s && s.sprak !== sprak() && bettOm !== sprak()) { bettOm = sprak(); s = await anrop('', { sprak: bettOm }); } } catch { s = null; } laser = false; rita();
     if (!s) { clearInterval(timer); timer = null; }
   }
   // Sidan ritas om av extras.js. Rutan läggs överst varje gång kommandolistan syns utan den.
