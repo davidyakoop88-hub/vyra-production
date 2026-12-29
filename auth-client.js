@@ -20,6 +20,9 @@
   // Ordningen är säkerhetsegenskapen: all lokal auth-state rensas FÖRST, och eventet dispatchas
   // efteråt, så att ingen lyssnare kan läsa den gamla identiteten. lastDetail rensas också —
   // utan det fortsätter live-client.js lösa upp förra kontots workspace efter utloggningen.
-  async function logout(){try{await api('/api/auth/logout',{method:'POST',body:'{}'})}finally{sessionStorage.removeItem('vyra-csrf');current=null;lastDetail=null;configKnown=false;root.dispatchEvent(new CustomEvent('vyra-auth-identity-cleared'));if(required)shell()}}
-  root.VyraAuth={init,logout,api,isRequired:()=>required,isLocalSession:()=>configKnown&&!required,currentUser:()=>current,lastDetail:()=>lastDetail,showGate:(m='login')=>{mode=m;shell()}};init();
+  async function logout(){try{await api('/api/auth/logout',{method:'POST',body:'{}'})}finally{sessionStorage.removeItem('vyra-csrf');current=null;lastDetail=null;configKnown=false;root.dispatchEvent(new CustomEvent('vyra-auth-identity-cleared'));if(required&&!tillMolnet())shell()}}
+  // I SKRIVBORDSAPPEN går det inte att logga in på den här sidan: den hämtas från datorn, och appen döljer rutan.
+  // "Logga in igen" gjorde därför ingenting. Appen loggar in på vyralive.app och kommer sedan tillbaka hit själv.
+  function tillMolnet(){if(!/\bElectron\//.test(navigator.userAgent)||!/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return false;location.assign('https://vyralive.app/studio.html?desktop-auth=1');return true}
+  root.VyraAuth={init,logout,api,isRequired:()=>required,isLocalSession:()=>configKnown&&!required,currentUser:()=>current,lastDetail:()=>lastDetail,showGate:(m='login')=>{if(tillMolnet())return;mode=m;shell()}};init();
 })(typeof window!=='undefined'?window:globalThis);

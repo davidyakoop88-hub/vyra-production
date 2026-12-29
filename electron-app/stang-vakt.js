@@ -10,6 +10,11 @@ const TEXT = {
   en: ['You are live', 'If you close VYRA, your widgets stop working in the stream.', 'Minimize', 'Close anyway'],
   es: ['Estás en directo', 'Si cierras VYRA, tus widgets dejarán de funcionar en el directo.', 'Minimizar', 'Cerrar igualmente'],
   pt: ['Você está ao vivo', 'Se você fechar o VYRA, seus widgets param de funcionar na live.', 'Minimizar', 'Fechar mesmo assim'],
+  de: ['Du bist live', 'Wenn du VYRA schließt, funktionieren deine Widgets im Stream nicht mehr.', 'Minimieren', 'Trotzdem schließen'],
+  tr: ['Yayındasın', 'VYRA\'yı kapatırsan widget\'ların yayında çalışmaz.', 'Simge durumuna küçült', 'Yine de kapat'],
+  no: ['Du er live', 'Lukker du VYRA, slutter widgetene dine å virke i sendingen.', 'Minimer', 'Lukk likevel'],
+  fi: ['Olet livenä', 'Jos suljet VYRAn, widgetisi lakkaavat toimimasta lähetyksessä.', 'Pienennä', 'Sulje silti'],
+  el: ['Είσαι live', 'Αν κλείσεις το VYRA, τα widget σου θα σταματήσουν να λειτουργούν στη μετάδοση.', 'Ελαχιστοποίηση', 'Κλείσιμο έτσι κι αλλιώς'],
 };
 const sprakAv = v => { const s = String(v || '').slice(0, 2).toLowerCase(); return TEXT[s] ? s : 'en'; };
 
