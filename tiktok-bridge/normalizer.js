@@ -1,5 +1,6 @@
 'use strict';
 
+const { tvaLag } = require('./matchpuls');
 function text(value,max=160){return String(value??'').trim().slice(0,max)}
 function number(value,max=1e12){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(max,n)):0}
 function userOf(data){return data?.user||data?.userInfo||data}
@@ -349,8 +350,10 @@ function battleFields(data, mittAnkarId){
   const battle=data?.battleInfo||data?.battle||data||{};
   const ankare=String(mittAnkarId||'').trim();
   const lagen=ankare?armelag(data):[];
-  const vart=ankare?lagen.find(l=>l.id===ankare):null;
-  const deras=vart?lagen.find(l=>l!==vart):null;
+  const tv=tvaLag(data,ankare);
+  const sida=t=>({lag:{hostscore:t.teamTotalScore}});
+  const vart=tv?sida(tv.vi):ankare?lagen.find(l=>l.id===ankare):null;
+  const deras=tv?sida(tv.de):vart?lagen.find(l=>l!==vart):null;
   // VINSTSVITEN. Det tal streamern ser som "0-2" i TikToks eget granssnitt ar INTE poangen utan
   // `battleComboV2[<anvandar-id>].comboCount` — en svit som NOLLSTALLS nar motstandaren vinner.
   // Uppmatt over 28 payloads: varden 0-3, alltid som STRANG, och de vaxlar sida nar en match
@@ -784,6 +787,9 @@ function barrageRorNiva(form){
  * laget ar vart" hade fungerat i varje uppmatt match och varit fel sa fort streamern blir
  * INBJUDEN i stallet for att bjuda — och da hyllar overlayn motstandarens tittare. */
 function vartLagsGivare(data,ankare){
+  // 2 mot 2: nyckeln i `armies` kan peka på motståndarnas givare. Se tvaLag i matchpuls.js.
+  const tv=tvaLag(data,ankare);
+  if(tv){const g=tv.vi.userArmies;return Array.isArray(g)?g:Array.isArray(g&&g.userArmies)?g.userArmies:null;}
   const armies=data&&data.armies;
   if(armies&&typeof armies==='object'&&!Array.isArray(armies)){
     for(const nyckel of Object.keys(armies)){
@@ -832,7 +838,8 @@ function matchresultat(data, mittAnkarId) {
     .filter(b => b.poang > 0)
     .sort((a, b) => b.poang - a.poang || (a.namn < b.namn ? -1 : a.namn > b.namn ? 1 : 0)).slice(0, 3);
   const armies = data?.armies && typeof data.armies === 'object' && !Array.isArray(data.armies) ? data.armies : {};
-  let sidor = Object.keys(armies).map(k => ({ var: k.trim() === ankare || String(armies[k]?.anchorIdStr || '').trim() === ankare, p: armies[k]?.hostscore }));
+  const tv = tvaLag(data, ankare);
+  let sidor = tv ? [{ var: true, p: tv.vi.teamTotalScore }, { var: false, p: tv.de.teamTotalScore }] : Object.keys(armies).map(k => ({ var: k.trim() === ankare || String(armies[k]?.anchorIdStr || '').trim() === ankare, p: armies[k]?.hostscore }));
   if (!sidor.length) sidor = (data?.teamArmies || []).map(t => ({ var: (t?.teamUser || []).some(u => String(u?.userIdStr || '').trim() === ankare), p: t?.teamTotalScore }));
   const vi = sidor.find(s => s.var), de = sidor.find(s => !s.var);
   const tal = v => (v == null || v === '' || !(Number(v) >= 0) ? null : Math.min(1e12, Math.floor(Number(v))));

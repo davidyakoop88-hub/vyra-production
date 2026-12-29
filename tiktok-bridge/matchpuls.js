@@ -39,15 +39,24 @@ function kvarSek(data) {
 const heltal = v => { const n = Number(v); return v == null || v === '' || !Number.isFinite(n) || n < 0 ? null : Math.min(1e12, Math.floor(n)); };
 const idAv = u => String((u && (u.userIdStr || u.userId)) || '').trim();
 
-// {us, them} med {poang, spelare: [{id, poang}]} — null när vårt lag inte går att peka ut säkert.
+// 2 MOT 2 (uppmätt 2026-12-29). `armies` har två sidor även då, men nyckeln är någon av de fyra värdarna och byts
+// mellan meddelanden: lagkompisens id har stått på MOTSTÅNDARNAS poäng (792–156 i stället för 156–792). `teamArmies`
+// säger vilka som är i vilket lag. Svaret är {vi, de}, eller null i 1 mot 1, där allt läses som förut.
+function tvaLag(data, mittAnkarId) {
+  const ankare = String(mittAnkarId || '').trim();
+  const lag = karta(data && data.teamArmies).map(p => p[1]);
+  const har = l => (Array.isArray(l.teamUser) ? l.teamUser : []).some(u => String((u && (u.userIdStr || u.userId)) || '').trim() === ankare);
+  if (!ankare || lag.length !== 2 || !lag.some(l => Array.isArray(l.teamUser) && l.teamUser.length > 1)) return null;
+  const vi = lag.find(har), de = lag.find(l => l !== vi);
+  return vi && !har(de) ? { vi, de } : null;
+}
+
+// Lagens spelare i 2 mot 2: {us: [{id, poang}], them: […]}. Null i 1 mot 1.
 function lasLag(data, mittAnkarId) {
-  const ankare = String(mittAnkarId || '').trim(), lag = data && data.teamArmies;
-  if (!ankare || !Array.isArray(lag) || lag.length !== 2) return null;
-  const sidor = lag.map(t => ({ poang: heltal(t && (t.teamTotalScore ?? (t.userArmies && t.userArmies.hostscore))),
-    spelare: ((t && t.teamUser) || []).map(u => ({ id: idAv(u), poang: heltal(u && u.score) || 0 })).filter(u => u.id).slice(0, 4) }));
-  const i = sidor.findIndex(s => s.spelare.some(u => u.id === ankare));
-  if (i < 0 || sidor[1 - i].spelare.some(u => u.id === ankare) || sidor[0].poang == null || sidor[1].poang == null) return null;
-  return { us: sidor[i], them: sidor[1 - i] };
+  const tv = tvaLag(data, mittAnkarId);
+  if (!tv) return null;
+  const spelare = t => (Array.isArray(t.teamUser) ? t.teamUser : []).map(u => ({ id: idAv(u), poang: heltal(u && u.score) || 0 })).filter(u => u.id).slice(0, 4);
+  return { us: spelare(tv.vi), them: spelare(tv.de) };
 }
 
 // Deltagarnas bilder: [[ankar-id, adress]].
@@ -63,10 +72,10 @@ function lasPoang(data, mittAnkarId) {
   const ankare = String(mittAnkarId || '').trim();
   const battleId = String((data && (data.battleId ?? (data.battleSettings && data.battleSettings.battleId))) || '').slice(0, 160);
   if (!ankare || !battleId) return null;
-  const tva = lasLag(data, ankare);
-  if (tva) return { battleId, us: tva.us.poang, them: tva.them.poang, kvar: kvarSek(data) };
+  const tv = tvaLag(data, ankare);
+  if (tv) return { battleId, us: heltal(tv.vi.teamTotalScore), them: heltal(tv.de.teamTotalScore), kvar: kvarSek(data) };
   // Lagmatch där vi inte hittar vårt eget lag: hellre tyst än fel sida.
-  if (Array.isArray(data.teamArmies) && data.teamArmies.some(t => t && (t.teamUser || []).length > 1)) return null;
+  if (karta(data.teamArmies).some(([, t]) => Array.isArray(t.teamUser) && t.teamUser.length > 1)) return null;
   const lag = karta(data.armies).filter(([id]) => id.trim());
   if (!lag.length || lag.length > 2) return null;
   const vart = lag.find(([id]) => id.trim() === ankare), andra = lag.find(p => p !== vart);
@@ -104,8 +113,8 @@ function skapaMatchpuls({ skicka, nu = Date.now, vanta = setTimeout, avbryt = cl
     }
     if (nyBild) match.nyBild = true;
     const lag = lasLag(data, mittAnkarId);
-    if (lag) match.lag = { us: lag.us.spelare, them: lag.them.spelare };
-    // 1 mot 1 utan teamArmies: sidorna står i armies, en spelare på varje.
+    if (lag) match.lag = lag;
+    // 1 mot 1: sidorna står i armies, en spelare på varje.
     else if (!match.lag) {
       const id = String(mittAnkarId).trim(), andra = karta(data.armies).map(([k]) => k.trim()).filter(k => k && k !== id);
       if (andra.length === 1) match.lag = { us: [{ id, poang: 0 }], them: [{ id: andra[0], poang: 0 }] };
@@ -126,4 +135,4 @@ function skapaMatchpuls({ skicka, nu = Date.now, vanta = setTimeout, avbryt = cl
   return { taEmot, stoppa };
 }
 
-module.exports = { lasPoang, lasLag, lasBilder, skapaMatchpuls, MELLAN_MS, OM_MS };
+module.exports = { lasPoang, tvaLag, lasLag, lasBilder, skapaMatchpuls, MELLAN_MS, OM_MS };

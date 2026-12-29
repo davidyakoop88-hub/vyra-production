@@ -11,6 +11,7 @@
 // matar samma widgetar, och en skillnad syns bara for den som rakar kora den ena vagen.
 // tests/desktop-paritet.test.js jamfor dem falt for falt.
 
+const { tvaLag } = require('./matchpuls');
 function text(value, max = 500) {
   return String(value ?? '').slice(0, max);
 }
@@ -198,6 +199,9 @@ function battleStatusAv(data, battle) {
 // var `teamArmies` en TOM array i varenda rad, sa en implementation som bara laser den hade svarat
 // null pa fyra battle-slut i rad. Se tiktok-bridge/test/armies-mvp-tva-former.test.js.
 function vartLagsGivare(data, ankare) {
+  // 2 mot 2: nyckeln i `armies` kan peka på motståndarnas givare. Se tvaLag i matchpuls.js.
+  const tv = tvaLag(data, ankare);
+  if (tv) { const g = tv.vi.userArmies; return Array.isArray(g) ? g : Array.isArray(g && g.userArmies) ? g.userArmies : null; }
   const armies = data && data.armies;
   if (armies && typeof armies === 'object' && !Array.isArray(armies)) {
     for (const nyckel of Object.keys(armies)) {
@@ -252,7 +256,8 @@ function matchresultat(data, mittAnkarId) {
     .filter(b => b.poang > 0)
     .sort((a, b) => b.poang - a.poang || (a.namn < b.namn ? -1 : a.namn > b.namn ? 1 : 0)).slice(0, 3);
   const armies = data?.armies && typeof data.armies === 'object' && !Array.isArray(data.armies) ? data.armies : {};
-  let sidor = Object.keys(armies).map(k => ({ var: k.trim() === ankare || String(armies[k]?.anchorIdStr || '').trim() === ankare, p: armies[k]?.hostscore }));
+  const tv = tvaLag(data, ankare);
+  let sidor = tv ? [{ var: true, p: tv.vi.teamTotalScore }, { var: false, p: tv.de.teamTotalScore }] : Object.keys(armies).map(k => ({ var: k.trim() === ankare || String(armies[k]?.anchorIdStr || '').trim() === ankare, p: armies[k]?.hostscore }));
   if (!sidor.length) sidor = (data?.teamArmies || []).map(t => ({ var: (t?.teamUser || []).some(u => String(u?.userIdStr || '').trim() === ankare), p: t?.teamTotalScore }));
   const vi = sidor.find(s => s.var), de = sidor.find(s => !s.var);
   const tal = v => (v == null || v === '' || !(Number(v) >= 0) ? null : Math.min(1e12, Math.floor(Number(v))));
