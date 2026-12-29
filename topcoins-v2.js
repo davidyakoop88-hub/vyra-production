@@ -15,6 +15,7 @@
     'royal-rose': { label: 'Kunglig ros', accent: '#ffd54a', width: 230 },
     metall: { label: 'Guld · Silver · Brons', accent: '#f5c34f', width: 250 }
   });
+  const BORTTAGNA = new Set(['metall', 'prism-vertical']);   // ritas som Spänning, ranking-sixpack.js BYTT
   const SIXPACK = new Set(['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose', 'metall']);
 
   const designId = w => Object.prototype.hasOwnProperty.call(DESIGNS, w.topCoinsDesign)
@@ -94,7 +95,7 @@
     const w = liveWidget(selected);
     if (!w || w.type !== 'templateTopCoins') return previousProps();
     const design = designId(w), meta = DESIGNS[design];
-    const designChoice = Object.entries(DESIGNS).map(([id, m]) =>
+    const designChoice = Object.entries(DESIGNS).filter(([id]) => !BORTTAGNA.has(id)).map(([id, m]) =>
       `<button type="button" data-tc-design="${id}" class="${design === id ? 'active' : ''}">${m.label}</button>`).join('');
     return `<h3>FLEST MYNT · ${meta.label.toUpperCase()}</h3><div class="template-badge">EN LEDARE · UTAN PLACERINGSTAL</div><div hidden><input id="pt" value="${text(w.title, 'Flest mynt')}"><input id="pv" value="${text(w.dataValue, '44999')}"></div><div class="property-group"><h4>INNEHÅLL</h4><label>Namn<input id="tcName" value="${text(w.dataName, 'MAYA')}"></label><label>Mynt<input id="tcValue" type="number" min="0" value="${Number(w.dataValue) || 44999}"></label><label>Profilbild<input id="tcAvatar" value="${avatar(w)}"></label></div><div class="property-group"><h4>DESIGN</h4><div class="topcoins-design-choice">${designChoice}</div><label>Accent<input id="tcAccent" type="color" value="${w.accent || meta.accent}"></label><div class="switch-row one"><label><input id="tcMotion" type="checkbox" ${w.topCoinsMotion === false ? '' : 'checked'}> Rörelse</label><label><input id="tcBackground" type="checkbox" ${w.showBackground === true ? 'checked' : ''}> Bakgrund</label></div></div><div class="property-group"><h4>POSITION & STORLEK</h4><div class="property-grid"><label>X<input id="propX" type="number" value="${w.x || 0}"></label><label>Y<input id="propY" type="number" value="${w.y || 0}"></label><label>Bredd<input id="propWidth" type="number" min="150" max="500" value="${w.width || meta.width}"></label><label>Lager<input id="propLayer" type="number" value="${w.layer || 1}"></label></div></div><button class="delete" id="del">Ta bort</button>`;
   };

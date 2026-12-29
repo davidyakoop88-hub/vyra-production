@@ -31,6 +31,7 @@
     'royal-rose': Object.freeze({ label: 'Kunglig ros', etikett: 'Stil 10 · Kunglig ros', accent: '#ffd54a', width: 340 }),
     metall: Object.freeze({ label: 'Guld · Silver · Brons', etikett: 'Stil 11 · Guld · Silver · Brons', accent: '#f5c34f', width: 250 })
   });
+  const BORTTAGNA = new Set(['metall', 'prism-vertical']);   // ritas som Spänning, ranking-sixpack.js BYTT
   const SIXPACK = new Set(['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose', 'metall']);
   // Pensionerade 2026-09-24 (Davids beslut) — inte valbara längre; ranking-sixpack.js ritar en
   // sparad widget med någon av dem som närmaste nya design.
@@ -141,7 +142,7 @@
     // Panelen visar designen som faktiskt ritas — en pensionerad pekas om av ranking-sixpack.js.
     const ritad = window.VyraRankingSixpack?.designFor?.(w);
     const design = DESIGNS[ritad] ? ritad : designId(w), meta = DESIGNS[design];
-    const val = Object.entries(DESIGNS).filter(([id]) => !PENSIONERADE.has(id)).map(([id, m]) =>
+    const val = Object.entries(DESIGNS).filter(([id]) => !BORTTAGNA.has(id)).filter(([id]) => !PENSIONERADE.has(id)).map(([id, m]) =>
       `<button type="button" data-tp-design="${id}" class="${design === id ? 'active' : ''}">${m.label}</button>`).join('');
     return `<h3>FLEST POÄNG · ${meta.label.toUpperCase()}</h3>`
       + `<div class="template-badge">${meta.etikett.toUpperCase()}</div>`

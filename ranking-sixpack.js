@@ -41,13 +41,7 @@
     celestial: Object.freeze({ label: 'Himmelsk', riktning: 'rad',
       tiers: [['#ffd54a', '#b98fff'], ['#6fb7ff', '#ffd54a'], ['#b98fff', '#6fb7ff'], ['#ffd54a', '#6fb7ff'], ['#6fb7ff', '#b98fff']] }),
     'royal-rose': Object.freeze({ label: 'Kunglig ros', riktning: 'rad',
-      tiers: [['#ffd54a', '#6fae6f'], ['#e8b7c4', '#ffd54a'], ['#6fae6f', '#e8b7c4'], ['#ffd54a', '#e8b7c4'], ['#6fae6f', '#ffd54a']] }),
-    // GULD · SILVER · BRONS (design nr 4, byggd och provad i OBS av David 2026-10-24). Metallen följer
-    // placeringen: [metall, ljus kant]. Plats 4 och nedåt får samma neutrala metall — tio rader, så
-    // att `i % tiers.length` aldrig ger plats 5 guld igen. Mörka kanten står i ranking-sixpack.css.
-    metall: Object.freeze({ label: 'Guld · Silver · Brons', riktning: 'lista',
-      tiers: [['#f5c34f', '#fff1b2'], ['#dbe5f2', '#ffffff'], ['#ce905f', '#ffe1bd'],
-        ...Array(7).fill(['#a9b6c5', '#edf2f7'])] })
+      tiers: [['#ffd54a', '#6fae6f'], ['#e8b7c4', '#ffd54a'], ['#6fae6f', '#e8b7c4'], ['#ffd54a', '#e8b7c4'], ['#6fae6f', '#ffd54a']] })
   });
   const IDS = Object.keys(DESIGNS);
   // Designerna där panelen erbjuder "Värdet under namnet" (David 2026-11-01 Voltage, 2026-11-03 Prism).
@@ -99,8 +93,7 @@
     'prism-vertical': { bredd: 235, foto: 44 },
     'prism-horizontal': { kolumn: 68, etta: 84, gap: 3.9, kant: 8 },
     celestial: { kolumn: 70, gap: 8, kant: 8 },
-    'royal-rose': { kolumn: 70, gap: 8, kant: 8 },
-    metall: { bredd: 250, foto: 55 }
+    'royal-rose': { kolumn: 70, gap: 8, kant: 8 }
   });
   const MIN_FOTO = 36, MIN_KOLUMN = 44, MIN_KOMPAKT_BREDD = 112;
   const skalaFor = w => { const z = Number(w && w.widgetScale); return Number.isFinite(z) && z > 0 ? Math.min(4, Math.max(0.2, z)) : 1; };
@@ -132,14 +125,19 @@
     clean: 'voltage', neon: 'voltage', center: 'prism-horizontal', podium: 'prism-horizontal'
   });
   const FORVAL = 'voltage';
+  // BORTTAGNA 2026-12-30 (David). Guld · Silver · Brons belastade datorn mer än dubbelt så mycket som de andra (uppmätt
+  // 58 % mot 21–27 % när listan står still). Widgetens sparade fält står orört, bara ritningen byts. Samma karta i
+  // vyra-ranking-panel.js.
+  const BYTT = Object.freeze({ metall: 'voltage', 'prism-vertical': 'voltage' });
+  function designFor(w) { const id = valdDesign(w); return BYTT[id] || id; }
 
-  function designFor(w) {
+  function valdDesign(w) {
     if (!w || !FAMILJER.includes(w.type)) return null;
     if (w.type !== 'templateTopCoins') {
       // Egna fält först: toppoints-v2.js designId() faller tillbaka på 'clean' när inget matchar,
       // och det svaret säger inget om vad widgeten faktiskt bär.
       const falt = w.type === 'templateTopLike' ? [w.skin] : [w.topPointsDesign, w.skin, w.likeTheme];
-      for (const f of falt) if (DESIGNS[f]) return f;
+      for (const f of falt) if (DESIGNS[f] || BYTT[f]) return f;
       for (const f of falt) if (PENSION[f]) return PENSION[f];
       return FORVAL;
     }
@@ -148,7 +146,7 @@
     const id = w.type === 'templateTopLike' ? w.skin
       : w.type === 'templateTopCoins' ? (window.VyraTopCoins?.designId?.(w) || w.topCoinsDesign || w.skin)
       : (window.VyraTopPoints?.designId?.(w) || w.topPointsDesign || w.skin || w.likeTheme);
-    return DESIGNS[id] ? id : null;
+    return DESIGNS[id] || BYTT[id] ? id : null;
   }
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -231,8 +229,7 @@
       const bild = p && p.bild ? esc(p.bild) : foto;
       // Guld · Silver · Brons bär designens egen guldkrona (en bild, ritad som bakgrund: livedatan tar
       // radens första <img> som foto, och en krona som <img> hade kunnat bli det).
-      const krona = (id === 'voltage' && i === 0) || (id === 'prism-horizontal' && i < 3) ? `<i class="rk6-krona">${KRONA}</i>`
-        : id === 'metall' && i === 0 ? '<i class="rk6-krona rk6-metallkrona"></i>' : '';
+      const krona = (id === 'voltage' && i === 0) || (id === 'prism-horizontal' && i < 3) ? `<i class="rk6-krona">${KRONA}</i>` : '';
       const ordning = d.riktning === 'podium' ? PODIUM.indexOf(i) : i;
       html += `<div class="toplike-row rank-${i + 1}"${p ? ` data-prov="${esc(p.namn)}"` : ''} style="--c:${c};--c2:${c2};--rk6-ordning:${ordning < 0 ? i : ordning}">`
         + `<i class="rk6-av"${avStil ? ` style="${avStil}"` : ''}><i class="rk6-ring"></i><i class="rk6-karna"><i class="rk6-glod"></i>`
@@ -374,7 +371,7 @@
     const section = document.createElement('section');
     section.dataset.rk6Katalog = '1';
     section.className = 'toplike-template-section rk6-katalog';
-    section.innerHTML = `<h4>${GRUPP_RUBRIK}</h4>` + IDS.map(id =>
+    section.innerHTML = `<h4>${GRUPP_RUBRIK}</h4>` + IDS.filter(id => !BYTT[id]).map(id =>
       `<div class="rk6-grupp" data-rk6-grupp="${id}"><h5>${esc(DESIGNS[id].label)}</h5>`
       + FAMILJ_KNAPPAR.map(([typ, namn, nyckel]) =>
         `<button type="button" data-rk6-skapa="${typ}" data-rk6-design="${id}" data-catalog-key="${nyckel(id)}"><i class="rk6-kort-ikon">${IKONER[typ]}</i><span><b>${namn}</b><small>${esc(DESIGNS[id].label)}</small></span></button>`).join('')
@@ -491,72 +488,6 @@
   }
   planera();
 
-  // GULD · SILVER · BRONS LEVER MED LISTAN (design nr 4). Två saker prototypen gör som ingen annan
-  // design gör, båda räknade ur det live-leaderboard.js redan skriver — ingen ny krok i livevägen:
-  //   - AKTIV: när en persons värde ökar lyser just den personens rad i två sekunder (ljus, snabbare
-  //     kantreflex, namnglans och puls — ranking-sixpack.css .rk6-aktiv).
-  //   - GLID: live-leaderboard.js skriver om raderna på plats (plats 1 = rad 1), så en omkörning syns
-  //     som att namnen byter rad. Raden där personen hamnade glider därför från sin gamla plats (FLIP).
-  // Raderna känns igen på NAMNET, per widget (data-id), eftersom en render() bygger nya noder. Testa
-  // widget-klonen (data-prov) glider redan själv i vyra-ranking-panel.js och får bara ljuset härifrån.
-  const AKTIV_MS = 2000, GLID_MS = 900;
-  const metallMinne = new Map();
-  const talAv = em => {
-    const t = (em && em.lastChild && em.lastChild.nodeType === 3 ? em.lastChild.nodeValue : (em && em.textContent) || '').replace(/[\s ]/g, '');
-    // formatNum() i live-leaderboard.js: "12 345" (hårt mellanslag) eller "1,2 mn" från en miljon.
-    if (/mn$/i.test(t)) return (parseFloat(t.replace(',', '.')) || 0) * 1e6;
-    return Number(t.replace(/\D/g, '')) || 0;
-  };
-  const stillaRorelse = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function metallLev(rot) {
-    const id = rot.dataset.id || '';
-    const minne = metallMinne.get(id) || { plats: new Map(), varde: new Map(), aktivTill: new Map(), timer: 0 };
-    metallMinne.set(id, minne);
-    const rader = [...rot.querySelectorAll('.rk6-lista>.toplike-row')];
-    const nu = Date.now();
-    const plats = new Map(), varde = new Map();
-    rader.forEach((rad, i) => {
-      const namn = (rad.querySelector('strong')?.textContent || '').trim();
-      if (!namn || rad.style.display === 'none') return;
-      const v = talAv(rad.querySelector('em'));
-      plats.set(namn, i); varde.set(namn, v);
-      if (minne.varde.has(namn) && v > minne.varde.get(namn)) minne.aktivTill.set(namn, nu + AKTIV_MS);
-      const forut = minne.plats.get(namn);
-      if (forut != null && forut !== i && !rad.dataset.prov && rader[forut] && typeof rad.animate === 'function' && !stillaRorelse()) {
-        const dy = rader[forut].offsetTop - rad.offsetTop;
-        if (dy) rad.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: GLID_MS, easing: 'cubic-bezier(.22,.8,.25,1)' });
-      }
-    });
-    minne.plats = plats; minne.varde = varde;
-    let nasta = Infinity;
-    rader.forEach(rad => {
-      const till = minne.aktivTill.get((rad.querySelector('strong')?.textContent || '').trim()) || 0;
-      const aktiv = till > nu;
-      if (rad.classList.contains('rk6-aktiv') !== aktiv) rad.classList.toggle('rk6-aktiv', aktiv);
-      if (aktiv) nasta = Math.min(nasta, till);
-    });
-    clearTimeout(minne.timer);
-    if (nasta < Infinity) minne.timer = setTimeout(() => {
-      const r = [...document.querySelectorAll('.widget.rk6-metall')].find(el => (el.dataset.id || '') === id);
-      if (r) metallLev(r);
-    }, nasta - nu + 20);
-  }
-  // En vanlig timer, inte requestAnimationFrame: rAF står still i en dold OBS-källa eller flik, och då
-  // hade ljuset aldrig kommit. live-leaderboard.js skriver själv med setInterval.
-  let metallTimer = 0;
-  const metallAlla = () => { metallTimer = 0; document.querySelectorAll('.widget.rk6-metall').forEach(metallLev); };
-  if (typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.body) {
-    new MutationObserver(muts => {
-      if (metallTimer) return;
-      for (const m of muts) {
-        const t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-        if ((t && t.closest && t.closest('.rk6-metall')) || [...(m.addedNodes || [])].some(n => n.nodeType === 1 && (n.matches('.rk6-metall') || n.querySelector('.rk6-metall')))) {
-          metallTimer = setTimeout(metallAlla, 16); return;
-        }
-      }
-    }).observe(document.body, { subtree: true, childList: true, characterData: true });
-  }
-
-  window.VyraRankingSixpack = Object.freeze({ designs: DESIGNS, ids: IDS, pension: PENSION, designFor, render: omsluten, katalog,
+  window.VyraRankingSixpack = Object.freeze({ designs: DESIGNS, ids: IDS, pension: PENSION, bytt: BYTT, designFor, render: omsluten, katalog,
     mynt: MYNT, geometri: GEOMETRI, lasbarhet, enkelLasbar, antal, ikoner: IKONER });
 })();

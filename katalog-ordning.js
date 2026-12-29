@@ -20,6 +20,10 @@
   if (window.VyraKatalogOrdning) return;
 
   const UTGANGNA = new Set([
+    // Ranking · Guld · Silver · Brons och Prisma (stående), David 2026-12-30. De ritas inte heller längre: en sparad
+    // widget får Spänning (ranking-sixpack.js BYTT).
+    'catalog:toplike:metall', 'catalog:ranking:templateTopCoins:metall', 'catalog:ranking:templateTopPoints:metall',
+    'catalog:toplike:prism-vertical', 'catalog:ranking:templateTopCoins:prism-vertical', 'catalog:ranking:templateTopPoints:prism-vertical',
     // Ranking · Celestial och Royal Rose (Top Like, Top Coins, Top Points)
     'catalog:toplike:celestial', 'catalog:ranking:templateTopCoins:celestial', 'catalog:ranking:templateTopPoints:celestial',
     'catalog:toplike:royal-rose', 'catalog:ranking:templateTopCoins:royal-rose', 'catalog:ranking:templateTopPoints:royal-rose',

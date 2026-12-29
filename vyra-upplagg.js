@@ -26,8 +26,8 @@
       streak: ['catalog:topstreak', { x: 702, y: 835, widgetScale: 0.392 }],
       likemal: [MAL, MAL_PLATS]
     } },
-    { id: 'guld', namn: 'Guld', om: 'Kransar i olika färger och tunna guldlinjer. Tar minst plats.', delar: {
-      topplista: ['catalog:toplike:prism-vertical', Object.assign({ x: 50, y: 106, widgetScale: 0.925 }, VAXLA)],
+    { id: 'guld', namn: 'Guld', om: 'Guldkransar och tunna guldlinjer. Tar minst plats.', delar: {
+      topplista: ['catalog:toplike:basic-v2', Object.assign({ x: 66, y: 158, widgetScale: 0.612 }, VAXLA)],
       toppgava: ['catalog:topgift:premium:royal', { x: 627, y: 228, widgetScale: 0.437 }],
       streak: ['catalog:topstreak:design:2', { x: 533, y: 639, widgetScale: 0.495 }],
       likemal: [MAL, MAL_PLATS]
@@ -118,7 +118,7 @@
     ruta.setAttribute('aria-labelledby', 'upplagg-rubrik');
     ruta.innerHTML = '<header><h2 id="upplagg-rubrik"></h2><button type="button" class="upplagg-stang">×</button></header><p class="upplagg-intro"></p>' +
       '<div class="upplagg-stilar">' + STILAR.map(function (s) {
-        return '<button type="button" class="upplagg-stil" data-upplagg="' + s.id + '"><img src="assets/upplagg/' + s.id + '.webp?v=1" alt="" width="432" height="622"><b></b><span></span></button>';
+        return '<button type="button" class="upplagg-stil" data-upplagg="' + s.id + '"><img src="assets/upplagg/' + s.id + '.webp?v=2" alt="" width="432" height="622"><b></b><span></span></button>';
       }).join('') + '</div>';
     ruta.querySelector('h2').textContent = t('Färdigt upplägg');
     ruta.querySelector('.upplagg-stang').setAttribute('aria-label', t('Stäng'));

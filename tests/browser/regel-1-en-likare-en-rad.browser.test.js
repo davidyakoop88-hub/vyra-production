@@ -56,7 +56,7 @@ const SESSION = '0f3f2a8e-9c6d-4b0a-8e2d-1a2b3c4d5e6f';
 
 // En nyckel per renderare: approved-rankings (basic-v2), ranking-sixpack (celestial/prism/royal-
 // rose/voltage), topcoins-v2 (halo/signal-orbit) och toppoints-v2 — samma felbild i alla.
-const NYCKLAR = ['catalog:toplike:basic-v2', 'catalog:toplike:voltage', 'catalog:toplike:prism-vertical',
+const NYCKLAR = ['catalog:toplike:basic-v2', 'catalog:toplike:voltage', 'catalog:toplike:prism-horizontal',
   'catalog:ranking:templateTopCoins:celestial', 'catalog:ranking:templateTopPoints:royal-rose'];
 
 async function mat(nyckel) {

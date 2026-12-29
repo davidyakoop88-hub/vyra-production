@@ -129,7 +129,7 @@ const MVP_MODELLER = [
 // TIDSSTYRT är här det som bara verkar utanför en ögonblicksbild av editorn: Rangordna efter och Period
 // väljer vilken riktig topplista som visas, vilket bara syns med livedata (ranking-livevag.browser.test.js).
 // Exempeldatan (Namn och värde) står inte i panelen sedan 2026-10-20 (David: inget exempeldatablock).
-const RANKING_DESIGNER = ['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose'];
+const RANKING_DESIGNER = ['voltage', 'basic-v2', 'prism-horizontal', 'celestial', 'royal-rose'];
 const RANKING_LIVE = {
   wsLiveMetric: 'rangordningen verkar bara med livedata — provas i ranking-livevag.browser.test.js',
   wsDateRange: 'perioden verkar bara med livedata — provas i ranking-livevag.browser.test.js',

@@ -95,7 +95,7 @@ test('varje utgången nyckel skapar fortfarande en widget — layouter som redan
   const h = rigg();
   h.load('widget-factory.js');
   const { UTGANGNA } = h.window.VyraKatalogOrdning;
-  assert.equal(UTGANGNA.size, 50);
+  assert.equal(UTGANGNA.size, 56);
   for (const n of UTGANGNA) {
     let w;
     assert.doesNotThrow(() => { w = h.window.VyraWidgets.create(n); }, `${n} kan inte längre skapas`);

@@ -57,11 +57,11 @@
   if (!R || typeof R.definiera !== 'function') return;
 
   const TYPER = ['templateTopLike', 'templateTopCoins', 'templateTopPoints'];
-  const IDS = ['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose', 'metall'];
-  const NAMN = { voltage: 'Spänning', 'basic-v2': 'Enkel', 'prism-vertical': 'Prisma stående',
-    'prism-horizontal': 'Prisma liggande', celestial: 'Himmelsk', 'royal-rose': 'Kunglig ros', metall: 'Guld · Silver · Brons' };
-  const FORM = { voltage: 'lista', 'basic-v2': 'lista', 'prism-vertical': 'lista', 'prism-horizontal': 'pall',
-    celestial: 'rad', 'royal-rose': 'rad', metall: 'lista' };
+  const IDS = ['voltage', 'basic-v2', 'prism-horizontal', 'celestial', 'royal-rose'];
+  const NAMN = { voltage: 'Spänning', 'basic-v2': 'Enkel',
+    'prism-horizontal': 'Prisma liggande', celestial: 'Himmelsk', 'royal-rose': 'Kunglig ros' };
+  const FORM = { voltage: 'lista', 'basic-v2': 'lista', 'prism-horizontal': 'pall',
+    celestial: 'rad', 'royal-rose': 'rad' };
   // Samma pension som ranking-sixpack.js PENSION.
   const PENSION = { 'clean-bar': 'voltage', 'soft-stack': 'voltage', 'side-rank': 'voltage', 'mini-podium': 'prism-horizontal',
     clean: 'voltage', neon: 'voltage', center: 'prism-horizontal', podium: 'prism-horizontal' };
@@ -69,15 +69,18 @@
   const KATALOG = { templateTopLike: id => 'catalog:toplike:' + id,
     templateTopCoins: id => 'catalog:ranking:templateTopCoins:' + id, templateTopPoints: id => 'catalog:ranking:templateTopPoints:' + id };
 
+  // Borttagna 2026-12-30, samma karta som ranking-sixpack.js BYTT: panelen visar reglagen för det som ritas.
+  const BYTT = { metall: 'voltage', 'prism-vertical': 'voltage' };
   // Modellnyckeln = designen ranking-sixpack.js ritar (designFor), eller null.
-  function modell(w) {
+  function modell(w) { const id = valdModell(w); return BYTT[id] || id; }
+  function valdModell(w) {
     if (!w || !TYPER.includes(w.type)) return null;
     // Neonramar har en egen panel (toplike-ljusring.js) — den här rankingposten ska inte ta den.
     if (w.type === 'templateTopLike' && w.skin === 'ljusring') return null;
     if (w.vyraTema) return null;   // temat har egna poster (vyra-tema-neon-panel.js)
-    if (w.type === 'templateTopCoins') return IDS.includes(w.topCoinsDesign) ? w.topCoinsDesign : null;
+    if (w.type === 'templateTopCoins') return IDS.includes(w.topCoinsDesign) || BYTT[w.topCoinsDesign] ? w.topCoinsDesign : null;
     const falt = w.type === 'templateTopLike' ? [w.skin] : [w.topPointsDesign, w.skin, w.likeTheme];
-    for (const f of falt) if (IDS.includes(f)) return f;
+    for (const f of falt) if (IDS.includes(f) || BYTT[f]) return f;
     for (const f of falt) if (PENSION[f]) return PENSION[f];
     return 'voltage';
   }
@@ -122,7 +125,7 @@
       { sektion: 2, typ: 'kryss', falt: 'showDataName', etikett: 'Visa namn', legacyId: ids.namn },
       { sektion: 2, typ: 'kryss', falt: 'showProfile', etikett: 'Visa profilbilder', legacyId: ids.bild },
       // Royal Rose och Guld · Silver · Brons visar ingen placering — metallen är placeringen.
-      ...(id !== 'royal-rose' && id !== 'metall' ? [{ sektion: 2, typ: 'kryss', falt: 'showRank', etikett: 'Visa placeringar', legacyId: '#rkVisaPlats' }] : []),
+      ...(id !== 'royal-rose' ? [{ sektion: 2, typ: 'kryss', falt: 'showRank', etikett: 'Visa placeringar', legacyId: '#rkVisaPlats' }] : []),
       { sektion: 2, typ: 'kryss', falt: 'showDataValue', etikett: 'Visa värden', legacyId: ids.varde },
       // Avstängd riktig aktivitet (demolistan även i sändningen) går att slå på igen; påslagen är den
       // det normala och syns inte som ett val.
@@ -133,7 +136,7 @@
       // 3 · Storlek och placering
       { sektion: 3, typ: 'std-position', utan: ['hojd', 'las'] },
       { sektion: 3, typ: 'kryss', falt: 'rankingMirror', etikett: 'Spegla vågrätt', legacyId: '#wsMirror' },
-      ...(id === 'voltage' || id === 'prism-vertical' ? [{ sektion: 3, typ: 'kryss', falt: 'rk6VardeUnder', etikett: 'Värdet under namnet', standard: id === 'voltage' }] : []),
+      ...(id === 'voltage' ? [{ sektion: 3, typ: 'kryss', falt: 'rk6VardeUnder', etikett: 'Värdet under namnet', standard: true }] : []),
       { sektion: 3, typ: 'tal', falt: 'titleOffsetX', etikett: 'Rubrik X (px)', legacyId: '#wsTitleOffX', om: visaRubrik },
       { sektion: 3, typ: 'tal', falt: 'titleOffsetY', etikett: 'Rubrik Y (px)', legacyId: '#wsTitleOffY', om: visaRubrik },
       { sektion: 3, typ: 'tal', falt: 'nameOffsetX', etikett: 'Namn X (px)', legacyId: '#wsNameOffX' },

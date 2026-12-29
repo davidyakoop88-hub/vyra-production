@@ -29,7 +29,7 @@ const SKALOR = [1, 0.75, 0.5, 0.3, 0.2, 1];
 // Designer där texten med flit inte krymper likformigt mäts med panelvalet av: LIKFORMIG_MED i
 // tests/helpers/katalognycklar.js, delad med storlek-matning.
 // Granskningens repro och de tre container-familjerna den inte nådde.
-const REPRO = ['catalog:toplike:metall', 'catalog:toplike:voltage', 'catalog:fanlevel:layout:hero'];
+const REPRO = ['catalog:toplike:basic-v2', 'catalog:toplike:voltage', 'catalog:fanlevel:layout:hero'];
 
 function servera() {
   const server = http.createServer((req, res) => {
@@ -169,9 +169,9 @@ test('granskningens repro: Guld/Silver/Brons 50 %, Voltage 75 %, Fan Level Hero 
   const ut = await p.evaluate(nycklar => nycklar.map(k => {
     window.__lagg(k);
     const syns = sel => { const rot = document.querySelector('.canvas [data-id="dvs"]'); const el = rot.querySelector(sel); if (!el) return null; const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
-    const delar = () => ({ krona: syns('.rk6-metallkrona, .rk6-krona'), ram: syns('.toplike-row img, .rk6-foto, .fan-profile'), ring: syns('.fan-ring'), vinge: syns('.fan-wing'), hjartan: syns('.fan-rising-hearts'), banner: syns('.fan-ribbon'), puls: syns('.fan-pulse-line') });
+    const delar = () => ({ krona: syns('.rk6-krona'), ram: syns('.toplike-row img, .rk6-foto, .fan-profile'), ring: syns('.fan-ring'), vinge: syns('.fan-wing'), hjartan: syns('.fan-rising-hearts'), banner: syns('.fan-ribbon'), puls: syns('.fan-pulse-line') });
     const fore = window.__steg({ widgetScale: 1 }), del1 = delar();
-    const z = k.includes('metall') ? 0.5 : 0.75;
+    const z = k.includes('basic-v2') ? 0.5 : 0.75;
     const efter = window.__steg({ widgetScale: z }), del2 = delar();
     return { k, z, fore, efter, del1, del2, zoom: getComputedStyle(document.querySelector('.canvas [data-id="dvs"]')).zoom };
   }), REPRO);
@@ -181,7 +181,6 @@ test('granskningens repro: Guld/Silver/Brons 50 %, Voltage 75 %, Fan Level Hero 
     assert.equal(+r.zoom, r.z, `${r.k}: skalan ska vara likformig zoom ${r.z}, var ${r.zoom}`);
     // Varje designdel som syns i full storlek syns också förminskad — och tvärtom.
     assert.deepEqual(r.del2, r.del1, `${r.k}: designdelarna skiljer sig mellan 100 % och ${r.z * 100} %`);
-    if (r.k.includes('metall')) assert.equal(r.del2.krona, true, 'Guld/Silver/Bronsens krona syns inte vid 50 %');
     // Likformig skalning: lådan krymper i samma proportion åt båda hållen.
     assert.ok(Math.abs(r.efter.bredd / r.fore.bredd - r.z) < 0.03 && Math.abs(r.efter.hojd / r.fore.hojd - r.z) < 0.03,
       `${r.k}: inte likformig — ${JSON.stringify({ b: r.efter.bredd / r.fore.bredd, h: r.efter.hojd / r.fore.hojd, z: r.z })}`);
@@ -214,7 +213,7 @@ test('kompaktläget finns kvar som uttryckligt val i panelen, för varje berörd
 test('handtagsdrag, sparning och omladdning behåller designen', { skip, timeout: 240000 }, async () => {
   const p = await sida('/studio.html?open=layout');
   await p.evaluate(async () => { await window.VyraSessionState.projectLocalSession(); view = 'editor'; render(); });
-  const fore = await p.evaluate(() => { const w = window.__lagg('catalog:toplike:metall', { x: 120, y: 80 }); selected = w.id; save(); render(); return window.__signatur('dvs'); });
+  const fore = await p.evaluate(() => { const w = window.__lagg('catalog:toplike:basic-v2', { x: 120, y: 80 }); selected = w.id; save(); render(); return window.__signatur('dvs'); });
   const handtag = p.locator('.canvas [data-id="dvs"] .resize-handle').first();
   const box = await handtag.boundingBox();
   assert.ok(box, 'sydöstra handtaget syns inte');

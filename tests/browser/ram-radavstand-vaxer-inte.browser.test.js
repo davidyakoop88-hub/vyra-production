@@ -97,7 +97,7 @@ const mat = page => page.evaluate(() => {
 // profilram ersätter designens egen ram (ranking-sixpack.js profilram), och avataren får en marginal
 // lika stor som ramens utstick. Kontraktet från 2026-09-08 gäller fortfarande, mätt på de nya:
 // grannramarna möts inte i listorna, och namn och värde ligger aldrig på ramkonsten.
-const LISTOR = ['voltage', 'basic-v2', 'prism-vertical'];
+const LISTOR = ['voltage', 'basic-v2'];
 const RADER = ['prism-horizontal', 'celestial', 'royal-rose'];
 
 for (const design of LISTOR) {

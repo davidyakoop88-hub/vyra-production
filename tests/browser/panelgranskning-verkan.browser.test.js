@@ -95,9 +95,9 @@ test('Top Gift · Design 1: Visa gåva, Visa profilbild, Visa namn och Textstil 
   assert.deepEqual(sida.__fel, []);
 });
 
-test('Guld · Silver · Brons: Spegla riktningen vänder raderna', { skip, timeout: 120000 }, async () => {
+test('Topplistan Enkel: Spegla riktningen vänder raderna', { skip, timeout: 120000 }, async () => {
   const las = String((rot, cs) => cs(rot.querySelector('.toplike-row'), 'direction'));
-  for (const nyckel of ['catalog:toplike:metall', 'catalog:ranking:templateTopCoins:metall', 'catalog:ranking:templateTopPoints:metall']) {
+  for (const nyckel of ['catalog:toplike:basic-v2', 'catalog:ranking:templateTopCoins:basic-v2', 'catalog:ranking:templateTopPoints:basic-v2']) {
     assert.equal(await rita(nyckel, { rankingMirror: false }, las), 'ltr', nyckel);
     assert.equal(await rita(nyckel, { rankingMirror: true }, las), 'rtl', nyckel + ': Spegla riktningen ska vända raden');
   }

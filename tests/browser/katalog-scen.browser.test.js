@@ -219,7 +219,7 @@ test('Top Like, Top Coins och Top Points är en design med en växel', { skip, t
       };
     });
     const start = await las();
-    assert.ok(start.alla >= 15, `rankingsektionen byggdes inte (${start.alla} kort)`);
+    assert.ok(start.alla >= 12, `rankingsektionen byggdes inte (${start.alla} kort)`);
     assert.ok(start.synliga.length < start.alla, 'varianterna ska vara ihopslagna i remsan');
     assert.deepEqual(start.vaxel, ['Flest hjärtan*', 'Flest mynt', 'Flest poäng']);
     assert.equal(start.namn, 'Spänning', 'en design med varianter heter som designen');
