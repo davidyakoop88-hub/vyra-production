@@ -373,14 +373,20 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
       // EN EXTRAUPPLYSNING FAR ALDRIG SANKA ANSLUTNINGEN. Samma regel som bryggan foljer
       // (bridge.js:658): fetchRoomInfo korrs vid sidan av, och bade ett avslag och en synkron
       // krasch i den svaljs. Utan ankar-id blir Battle MVP tyst — allt annat fortsatter opaverkat.
-      Promise.resolve()
+      // MISSLYCKAS DET FÖRSÖKS DET IGEN (2026-12-30): utan ankar-id blir både Battle MVP och matchresultatet tomma hela
+      // sändningen. Efter 3, 10 och 30 s, sedan en gång i minuten så länge anslutningen lever.
+      const lasAnkare = forsok => Promise.resolve()
         .then(() => connection.fetchRoomInfo?.())
-        .then(info => {
+        .then(info => String(info?.data?.owner?.id_str || info?.data?.owner?.id || ''))
+        .catch(err => { log('fetchRoomInfo misslyckades (' + (err?.message || err) + ')'); return ''; })
+        .then(id => {
           if (activeConnection !== connection) return;
-          mittAnkarId = String(info?.data?.owner?.id_str || info?.data?.owner?.id || '') || mittAnkarId;
-          if (!mittAnkarId) log('Kunde inte lasa ankar-id — Battle MVP blir tyst.');
-        })
-        .catch(err => log('fetchRoomInfo misslyckades (' + (err?.message || err) + ') — Battle MVP blir tyst.'));
+          if (id) { mittAnkarId = id; return; }
+          if (mittAnkarId) return;   // återanslutning: samma konto, id:t är redan känt
+          if (!forsok) log('Kunde inte lasa ankar-id — forsoker igen.');
+          setTimeout(() => { if (activeConnection === connection) lasAnkare(forsok + 1); }, [3000, 10000, 30000][forsok] || 60000).unref?.();
+        });
+      lasAnkare(0);
       onStatus({ connected: true, username, mode: 'live', state: 'live', roomId, reason: '', reconnectAttempt: 0, retryInMs: 0 });
       return { username, roomId };
     } catch (error) {

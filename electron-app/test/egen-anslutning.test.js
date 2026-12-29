@@ -12,14 +12,14 @@ const ROOT = path.join(__dirname, '..', '..');
 const vanta = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 
 // En anslutning per försök, i ordning. `svar` bestämmer hur varje försök går: 'ok' eller ett fel.
-function medTjanst(svar = []) {
+function medTjanst(svar = [], rumsfel = 0) {
   const id = require.resolve('tiktok-live-connector'), sparad = require.cache[id], anslutningar = [];
   class Fejk {
     constructor() { this.h = new Map(); this.nr = anslutningar.push(this) - 1; }
     on(k, fn) { this.h.set(k, [...(this.h.get(k) || []), fn]); }
     skicka(k, d) { for (const fn of this.h.get(k) || []) fn(d); }
     async connect() { const s = svar[this.nr]; if (s instanceof Error) throw s; return { roomId: '76' }; }
-    async fetchRoomInfo() { return { data: { owner: { id_str: '1' } } }; }
+    async fetchRoomInfo() { if (rumsfel-- > 0) throw new Error('nej'); return { data: { owner: { id_str: '1' } } }; }
     async disconnect() {}
   }
   const E = Object.fromEntries(['CHAT', 'GIFT', 'FOLLOW', 'EMOTE', 'LINK_MIC_BATTLE', 'LINK_MIC_ARMIES', 'LINK_MIC_BATTLE_TASK',
@@ -191,4 +191,14 @@ test('en anslutning som tystnar utan besked öppnas igen, men inte under en paus
   anslutningar[1].skicka('CONTROL_MESSAGE', { action: 1, common: { msgId: 'p1' } });
   t.mock.timers.tick(300000); await vanta();
   assert.equal(anslutningar.length, 2, 'en paus är inget avbrott');
+});
+
+test('misslyckas rumsuppslagningen försöks den igen, så matchen får rätt resultat', async t => {
+  klocka(t);
+  const { tjanst, ut, anslutningar } = medTjanst([], 2);
+  await tjanst.connect('prov'); await vanta();
+  t.mock.timers.tick(3000); await vanta(); t.mock.timers.tick(10000); await vanta();
+  anslutningar[0].skicka('LINK_MIC_BATTLE', slut);
+  const e = ut.find(x => x.type === 'battle');
+  assert.deepEqual([e.scoreUs, e.scoreThem], [206, 389]);
 });
