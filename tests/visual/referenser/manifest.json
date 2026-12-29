@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 275,
+ "antal": 276,
  "senaste": {
-  "motiv": "Nytt battle-paket Golden Crown saknar referensbild",
+  "motiv": "Ny widget Lagtavla saknar referensbild",
   "nycklar": 1,
-  "filter": "glovesnipe:goldenCrown",
-  "tid": "2026-12-29T11:05:57.667Z"
+  "filter": "lagtavla",
+  "tid": "2026-12-29T21:45:54.930Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1112,6 +1112,10 @@
   },
   "catalog:glovesnipe:goldenCrown:pack:2": {
    "matt": "432x768",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:lagtavla": {
+   "matt": "400x69",
    "fyllnad": 100
   }
  }
