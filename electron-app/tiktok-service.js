@@ -129,8 +129,11 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
   }
 
   async function connect(rawUsername) {
-    const username = text(rawUsername, 100).trim().replace(/^@+/, '');
+    // Samma regel som studio-live.js tikNamn: en profillänk blir namnet, och ett fel sägs innan TikTok frågas.
+    const skrivet = text(rawUsername, 200).trim(), lank = /tiktok\.com\/@([^/?#\s]+)/i.exec(skrivet);
+    const username = (lank ? lank[1] : skrivet.replace(/^@+/, '')).trim().toLowerCase();
     if (!username) throw new Error('Skriv ditt TikTok-användarnamn');
+    if (!/^[a-z0-9._]{2,24}$/.test(username)) throw new Error('Det ser inte ut som ett TikTok-namn. Skriv namnet efter @, utan mellanslag.');
 
     await disconnect('Byter TikTok-konto');
     const token = ++connectToken;

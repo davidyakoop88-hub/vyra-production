@@ -137,6 +137,7 @@
     'Alla live-platser är upptagna just nu — försök igen om en stund.': 'All live slots are taken right now — try again in a moment.',
     'Verifieringen misslyckades. Kontrollera att du godkände raden om profilinformation och försök igen.': 'The verification failed. Check that you approved the line about profile information and try again.',
     'Kunde inte ansluta till TikTok LIVE': "Couldn't connect to TikTok LIVE",
+    'Det ser inte ut som ett TikTok-namn. Skriv namnet efter @, utan mellanslag.': "That doesn't look like a TikTok name. Enter the name after the @, without spaces.",
     'Skriv TikTok-användarnamn': 'Enter a TikTok username',
     'Sändningen pausad': 'Broadcast paused',
     'Sändningen stoppad av TikTok': 'Broadcast stopped by TikTok',

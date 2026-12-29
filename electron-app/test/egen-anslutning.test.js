@@ -202,3 +202,12 @@ test('misslyckas rumsuppslagningen försöks den igen, så matchen får rätt re
   const e = ut.find(x => x.type === 'battle');
   assert.deepEqual([e.scoreUs, e.scoreThem], [206, 389]);
 });
+
+test('ett fel skrivet namn stoppas innan TikTok frågas, en profillänk blir namnet', async () => {
+  const { tjanst, lage, anslutningar } = medTjanst();
+  await assert.rejects(tjanst.connect('Anna Svensson'), /TikTok-namn/);
+  assert.equal(anslutningar.length, 0);
+  await tjanst.connect('https://www.tiktok.com/@Anna_1?lang=sv');
+  assert.equal(lage.at(-1).username, 'anna_1');
+  await tjanst.disconnect('klart');
+});

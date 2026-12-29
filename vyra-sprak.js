@@ -38,7 +38,7 @@
   // aldrig svenskan. SYNLIGA är de språk väljaren ritar: ett språk läggs till där när texterna är granskade.
   const SPRAK = ['sv', 'en', 'es', 'pt', 'de', 'tr', 'no', 'fi', 'el'];
   const SYNLIGA = ['sv', 'en', 'es', 'pt', 'de', 'tr', 'no', 'fi', 'el'];
-  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261229-14', namn: 'VyraSprakEs' }, pt: { fil: 'vyra-sprak-pt.js?v=20261229-14', namn: 'VyraSprakPt' }, de: { fil: 'vyra-sprak-de.js?v=20261229-14', namn: 'VyraSprakDe' }, tr: { fil: 'vyra-sprak-tr.js?v=20261229-14', namn: 'VyraSprakTr' }, no: { fil: 'vyra-sprak-no.js?v=20261229-14', namn: 'VyraSprakNo' }, fi: { fil: 'vyra-sprak-fi.js?v=20261229-14', namn: 'VyraSprakFi' }, el: { fil: 'vyra-sprak-el.js?v=20261229-14', namn: 'VyraSprakEl' } };
+  const EGNA = { es: { fil: 'vyra-sprak-es.js?v=20261229-15', namn: 'VyraSprakEs' }, pt: { fil: 'vyra-sprak-pt.js?v=20261229-15', namn: 'VyraSprakPt' }, de: { fil: 'vyra-sprak-de.js?v=20261229-15', namn: 'VyraSprakDe' }, tr: { fil: 'vyra-sprak-tr.js?v=20261229-15', namn: 'VyraSprakTr' }, no: { fil: 'vyra-sprak-no.js?v=20261229-15', namn: 'VyraSprakNo' }, fi: { fil: 'vyra-sprak-fi.js?v=20261229-15', namn: 'VyraSprakFi' }, el: { fil: 'vyra-sprak-el.js?v=20261229-15', namn: 'VyraSprakEl' } };
   const ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
 
   // EN SIDA PÅ ETT BESTÄMT SPRÅK (2026-12-21). en.html är startsidan redan översatt, med egen adress så

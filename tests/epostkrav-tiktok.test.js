@@ -95,7 +95,7 @@ test('e-postkrav: beskedet har en knapp som skickar verifieringsmejlet igen', as
 
 test('e-postkrav: ett ANNAT fel visar inte e-postbeskedet', async () => {
   const { d, toasts } = studio({ verifierad: true, connect: async () => { throw Object.assign(new Error('Ogiltigt TikTok-anvandarnamn'), { status: 400 }); } });
-  d.querySelector('#tikUser').value = 'x y';
+  d.querySelector('#tikUser').value = 'nykanal';
   d.querySelector('#connectNow').click();
   await vanta();
   assert.equal(d.querySelector('#connectModal [data-epostkrav]'), null);

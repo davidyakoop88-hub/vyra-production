@@ -1078,6 +1078,7 @@
     "Alla live-platser är upptagna just nu — försök igen om en stund.": "Todos los cupos en vivo están ocupados — vuelve a intentarlo en un momento.",
     "Verifieringen misslyckades. Kontrollera att du godkände raden om profilinformation och försök igen.": "La verificación falló. Comprueba que aceptaste la línea sobre la información del perfil y vuelve a intentarlo.",
     "Kunde inte ansluta till TikTok LIVE": "No se pudo conectar con TikTok LIVE",
+    "Det ser inte ut som ett TikTok-namn. Skriv namnet efter @, utan mellanslag.": "Eso no parece un usuario de TikTok. Escribe el nombre que va después de @, sin espacios.",
     "Skriv TikTok-användarnamn": "Escribe un usuario de TikTok",
     "Sändningen pausad": "Transmisión en pausa",
     "Sändningen stoppad av TikTok": "TikTok detuvo la transmisión",
