@@ -983,6 +983,7 @@
     'Djungelanden': 'Jungle Spirit',
     'Videoeffekter · Djungelanden': 'Video effects · Jungle Spirit',
     'Videoeffekter · Gyllene helg': 'Video effects · Golden Holiday',
+    'Videoeffekter · Guldkronan': 'Video effects · Golden Crown',
     'Guld · ny följare': 'Gold · new follower',
     'Hav · ny följare': 'Ocean · new follower',
     'Rosa · ny följare': 'Pink · new follower',

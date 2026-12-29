@@ -81,7 +81,7 @@
     },
     templateGloveSnipe: {
       gloveLabel: [['BATTLE BOOST', 'MATCHBOOST']],
-      gloveName: [['FOX STRIKE', 'RÄVATTACK'], ['FROST STRIKE', 'FROSTATTACK'], ['GIFT BLAST', 'GÅVOSMÄLL'],
+      gloveName: [['CROWN STRIKE', 'KRONATTACK'], ['FOX STRIKE', 'RÄVATTACK'], ['FROST STRIKE', 'FROSTATTACK'], ['GIFT BLAST', 'GÅVOSMÄLL'],
         ['GRAFFITI STRIKE', 'GRAFFITIATTACK'], ['JUNGLE ROAR', 'DJUNGELVRÅL'], ['KOI STRIKE', 'KOI-ATTACK'],
         ['MASKED STRIKE', 'MASKERAD ATTACK'], ['MIAMI STRIKE', 'MIAMI-ATTACK'],
         ['PRINCESS STRIKE', 'PRINSESSATTACK'], ['ROYAL STRIKE', 'KUNGLIG ATTACK'],
@@ -192,7 +192,7 @@
   // för varje paket och etikett, så den byggs ur sina två led i stället för att skrivas ut 56 gånger.
   const PAKET = { 'Koi Pearl Lagoon': 'Koilagunen', 'Masquerade Ball': 'Maskeradbalen', 'Pink Princess': 'Rosa prinsessa',
     'Royal Ruby': 'Kunglig rubin', 'Cloud Fox': 'Molnräven', 'Neon Miami': 'Neon Miami', 'Samurai Storm': 'Samurajstorm',
-    'Street Art': 'Gatukonst', 'Ice Frost': 'Isfrost', 'Jungle Spirit': 'Djungelanden', 'Golden Holiday': 'Gyllene helg' };
+    'Street Art': 'Gatukonst', 'Ice Frost': 'Isfrost', 'Jungle Spirit': 'Djungelanden', 'Golden Holiday': 'Gyllene helg', 'Golden Crown': 'Guldkronan' };
   const PAKETLED = { ' BATTLE BOOST': ' MATCHBOOST', ' TRIPLE BOOST': ' TRIPLE BOOST', ' GLOVE POWER': ' GLOVE POWER',
     ' TAP TAP': ' TAP TAP', ' SNIPE ATTACK': ' SNIPE ATTACK', ' · Video FX': ' · Videoeffekter' };
   const paket = TABELL.templateGloveSnipe.title = [];

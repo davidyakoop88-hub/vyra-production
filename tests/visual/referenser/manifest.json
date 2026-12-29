@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 274,
+ "antal": 275,
  "senaste": {
-  "motiv": "Podiets radhöjd låst till Segoe UI, så att höjden är lika på alla datorer",
-  "nycklar": 13,
-  "filter": "pgpodium",
-  "tid": "2026-12-27T12:31:48.514Z"
+  "motiv": "Nytt battle-paket Golden Crown saknar referensbild",
+  "nycklar": 1,
+  "filter": "glovesnipe:goldenCrown",
+  "tid": "2026-12-29T11:05:57.667Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1108,6 +1108,10 @@
   },
   "catalog:vyrapaket:namnskylt": {
    "matt": "330x121",
+   "fyllnad": 100
+  },
+  "catalog:glovesnipe:goldenCrown:pack:2": {
+   "matt": "432x768",
    "fyllnad": 100
   }
  }
