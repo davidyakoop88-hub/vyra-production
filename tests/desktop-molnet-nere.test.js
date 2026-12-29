@@ -40,8 +40,11 @@ test('did-fail-load på molnorigin gör mer än att skriva i loggfilen', () => {
   assert.match(b, /dialog\.showMessageBox/,
     'ett onåbart moln ska förklaras i en ruta användaren ser — loggfilen ligger i temp-katalogen '
     + 'och läses av ingen');
-  assert.match(b, /vyralive\.app|internet|anslut|nätver/i,
-    'texten ska säga VAD som inte gick att nå, annars är den lika tyst som tystnaden');
+  // Texten ligger i app-texter.js sedan 2026-12-29, på alla nio språk.
+  assert.match(b, /message: T\('natT'\)/);
+  const { RADER, NAMN } = require('../electron-app/app-texter.js');
+  for (const sprak of Object.keys(RADER)) assert.match(RADER[sprak][NAMN.indexOf('natT')], /vyralive\.app/,
+    sprak + ': texten ska säga VAD som inte gick att nå, annars är den lika tyst som tystnaden');
 });
 
 test('förklaringen visas en gång, inte en gång per omförsök', () => {
