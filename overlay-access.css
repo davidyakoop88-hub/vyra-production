@@ -6,3 +6,10 @@
    sparat namn synas i forsta bildrutan nar OBS laddar kallan. Svepet satter .vyra-aktivering-klar. */
 html.overlay-output:not(.vyra-aktivering-klar) .canvas > [data-id],
 html.overlay-output:not(.vyra-aktivering-klar) .widget[data-id] { visibility: hidden !important; }
+/* Studion i webbläsaren (studio-i-appen.js): sändningslänken finns bara i appen, så knapparna för den visas inte. */
+html.i-webblasaren :is(.owg-copylink,[data-kat-gor="lank"],[data-copy-widget-link],.ae-scene-link,.ae-scenes-intro,[data-create-scene-link],.ae-scene-needs-token){display:none!important}
+.workarea>.overlay-link-bar.webb-lankrad{display:flex!important;align-items:center;justify-content:space-between;gap:12px;grid-template-columns:none!important}
+.webb-lankrad .cloud-status{display:none}
+.webb-lankrad p{margin:0;font-size:13px;color:#d9cfe2}
+.webb-lankrad a{flex:0 0 auto;padding:9px 14px;border:1px solid #6b3d8c;border-radius:9px;color:#fff;font-size:13px;text-decoration:none}
+.webb-lankrad a:hover{border-color:#b06be0}

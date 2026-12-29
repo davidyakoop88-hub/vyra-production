@@ -11,7 +11,7 @@ let port = 48100;
 async function rigg(t, { nere = false } = {}) {
   const moln = { status: 200, sett: [], strommar: new Set(), oppnade: 0, senasteId: [], nere };
   const m = http.createServer((q, s) => {
-    moln.sett.push({ url: q.url, cookie: q.headers.cookie || '', metod: q.method });
+    moln.sett.push({ url: q.url, cookie: q.headers.cookie || '', metod: q.method, webb: q.headers['sec-fetch-site'] });
     if (moln.nere) return s.destroy();
     if (moln.status !== 200) { s.writeHead(moln.status, { 'content-type': 'application/json' }); return s.end('{"ok":false,"error":"nej"}'); }
     if (q.url === '/health/live') { s.writeHead(404, { date: 'Fri, 01 Jan 2027 10:00:00 GMT' }); return s.end(); }
@@ -124,4 +124,14 @@ test('arbetaren som väntar på appen svarar med en egen sida bara när appen ä
   uppe = false;
   assert.match(await (await ga('navigate')).text(), /location\.reload/);
   assert.equal(ga('no-cors'), undefined, 'bilder och skript rörs inte');
+});
+
+// Servern nekar allt som har Sec-Fetch-Site (server/index.js franWebblasare). Källan i OBS skickar det till
+// appen; börjar appen någon gång skicka det vidare slutar alla kunders widgetar att visas.
+test('appens frågor till molnet ser aldrig ut som en webbläsares', async t => {
+  const r = await rigg(t), h = { 'sec-fetch-site': 'same-origin', 'sec-fetch-mode': 'cors' };
+  for (const rest of ['', '/goals']) await ra(r, h, `/api/overlay-access/${NYCKEL}${rest}`);
+  const k = kalla(r); await till(() => r.moln.oppnade > 0); k.stang();
+  assert.ok(r.moln.sett.length >= 3, 'provet nådde inte molnet');
+  assert.deepEqual(r.moln.sett.filter(x => x.webb), []);
 });

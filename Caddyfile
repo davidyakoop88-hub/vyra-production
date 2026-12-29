@@ -36,6 +36,17 @@
   # `no-cache` betyder inte "cacha inte" utan "cacha, men fraga alltid forst". file_server skickar
   # redan ETag, sa fragan blir ett tomt 304-svar. Bilder, ljud och typsnitt lamnas med flit utanfor:
   # de ar i praktiken bara tillagda, aldrig andrade, och tjanar pa att cachas.
+  # EN SÄNDNINGSLÄNK ÖPPNAD DIREKT MOT VYRALIVE.APP GÅR ÖVER TILL VYRA-APPEN (David 2026-12-29).
+  # Länken fungerar bara genom appen (server/index.js franWebblasare). En källa som redan ligger i OBS eller
+  # LIVE Studio får den här lilla sidan, som väntar på appen på samma dator och byter till den. Adressen
+  # står kvar, så nyckeln och widgeten följer med. Appen hämtar samma sidor utan Sec-Fetch-Site och får dem.
+  @sandningslank {
+    path /overlay.html /studio.html /public/widgets/*
+    query access=*
+    header Sec-Fetch-Site *
+  }
+  rewrite @sandningslank /obs-via-appen.html
+
   @assets path *.js *.css
   header @assets Cache-Control "no-cache"
 

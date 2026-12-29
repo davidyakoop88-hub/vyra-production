@@ -1,5 +1,5 @@
-// konto.js — kontosidan på hemsidan. Studion ligger i appen (studio-i-appen.js); här sköter kunden
-// abonnemang, konto och support, och hittar till appen.
+// konto.js — kontosidan på hemsidan. Här sköter kunden abonnemang, konto och support, och
+// hittar till appen. Studion öppnas också i webbläsaren, men utan sändningslänken (studio-i-appen.js).
 //
 // Rutorna är SAMMA som i studion: billing-client.js, auth-security.js och support-client.js. De behöver
 // tre saker som studion annars ger dem — toast(), arbetsytan (VyraCloudSync.current) och en
@@ -96,7 +96,6 @@
   root.addEventListener('vyra-auth-ready', e => {
     detalj = e.detail;
     $('[data-konto]').hidden = false; $('[data-konto-ut]').hidden = false;
-    $('[data-konto-admin]').hidden = !(detalj.user && detalj.user.isPlatformAdmin);
     besked(); hamtaPlan(); hamtaLank();
   });
   root.addEventListener('vyra-auth-identity-cleared', () => {

@@ -967,6 +967,7 @@
         "konto.css",
         "konto.js",
         "studio-i-appen.js",
+        "obs-via-appen.html",
         "auth-client.css",
         "auth-security.js",
         "auth-security.css",
@@ -988,6 +989,7 @@
         "scripts/revoke-token.js"
       ],
       "tester": [
+        "tests/browser/lank-via-appen.browser.test.js",
         "tests/session-state.test.js",
         "tests/session-race.test.js",
         "tests/session-teardown.test.js",

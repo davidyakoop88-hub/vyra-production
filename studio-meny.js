@@ -75,7 +75,7 @@
   ].map(p => Object.assign({ grupp: 'Widgetar', mal: { view: 'overlay' } }, p));
 
   const GOR = [
-    { id: 'g-kopiera', namn: 'Kopiera OBS-länken', besk: 'Hela overlayn, som webbläsarkälla i OBS', ord: ['länk', 'obs-länk', 'overlaylänk', 'webbläsarkälla', 'kopiera'], gor: 'kopiera' },
+    ...(typeof window !== 'undefined' && window.VyraIWebblasaren ? [] : [{ id: 'g-kopiera', namn: 'Kopiera OBS-länken', besk: 'Hela overlayn, som webbläsarkälla i OBS', ord: ['länk', 'obs-länk', 'overlaylänk', 'webbläsarkälla', 'kopiera'], gor: 'kopiera' }]), // bara i appen, studio-i-appen.js
     // baraUtanLive: Davids regel — under en LIVE skulle tittarna se provet.
     { id: 'g-provgava', namn: 'Skicka en provgåva', besk: 'En Rose genom hela kedjan, som Event Simulator', ord: ['prov', 'test', 'testa', 'testgåva', 'simulera', 'simulator', 'rose'], gor: 'provgava', baraUtanLive: true },
   ].map(p => Object.assign({ grupp: 'Gör nu' }, p));

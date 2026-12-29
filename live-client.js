@@ -652,9 +652,18 @@ if(!localRuntime){
     stream = null; onLiveMessage = null; activeUsers.clear();
     satStrom('ingen');
   }
+  // EN GLÖMD FLIK PÅ HEMSIDAN SKA INTE KOSTA (David 2026-12-29). Varje öppen ström skickar varje gåva och
+  // chattrad från servern. Sändningen går genom appen, så en dold flik släpper strömmen efter en minut
+  // och öppnar den igen när den syns. Appen och sändningslänkarna berörs inte.
+  let vilar = false, vilaTimer = null;
+  if (window.VyraIWebblasaren) document.addEventListener('visibilitychange', () => {
+    clearTimeout(vilaTimer);
+    if (document.hidden) vilaTimer = setTimeout(() => { vilar = true; closeStream() }, 60000);
+    else if (vilar) { vilar = false; openStream() }
+  });
   function openStream() {
     const id = workspaceId();
-    if (!id || stream) return;
+    if (!id || stream || vilar) return;
     const mine = streamGeneration;
     stream = new EventSource(`/api/workspaces/${id}/events/stream`);
     if (stromLage === 'avbruten') satStrom('ateransluter');

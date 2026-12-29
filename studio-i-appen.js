@@ -1,23 +1,28 @@
-// studio-i-appen.js — studion används i VYRA-appen, hemsidan visar kontosidan (Davids beslut 2026-12-27).
+// studio-i-appen.js — sändningslänken finns bara i VYRA-appen (Davids beslut 2026-12-27 och 2026-12-29).
 //
-// Laddas i <head> på studio.html, direkt efter demoskyddet (vyra-demo-lage.js) och före allt annat, så att webbläsaren aldrig hinner hämta studions
-// hundra skript bara för att skickas vidare.
+// Studion är öppen i webbläsaren: kunden loggar in, ser och flyttar sina widgetar. Länken till OBS och
+// TikTok LIVE Studio visas och skapas däremot bara i appen. `VyraIWebblasaren` säger var vi är:
+//   media.js            länkraden i Layout blir en hänvisning till appen
+//   overlay-access.js   skapar inga länkar (allt som vill ha en länk går genom den)
+//   övriga              knapparna döljs, overlay-access.css och de moduler som ritar dem
 //
-// Orört:
+// Räknas inte som webbläsaren:
 //   * appen: fönstret mot vyralive.app under inloggningen (Electron i user agent) och den lokala studion (127.0.0.1)
 //   * sändningslänkarna: ?overlay, ?access och ?kundvy, alltså OBS, LIVE Studio, startsidans telefon och Driftcentralen
 //   * lokal utveckling och proven
-// ?webb=1 är plattformsadminens väg in. Alla andra skickas till kontosidan när inloggningen svarat.
 (function () {
   'use strict';
   const q = new URLSearchParams(location.search);
   if (location.protocol === 'file:' || /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return;
   if (/\bElectron\//.test(navigator.userAgent)) return;
   if (q.has('overlay') || q.has('access') || q.has('kundvy')) return;
-  // Frågedelen följer med: ?verify-email, ?reset-password, ?billing och ?tiktok läses av kontosidan.
-  const tillKontot = () => location.replace('konto.html' + location.search + location.hash);
-  if (q.get('webb') !== '1') { tillKontot(); return }
-  addEventListener('vyra-auth-ready', e => {
-    if (!(e.detail && e.detail.user && e.detail.user.isPlatformAdmin)) location.replace('konto.html');
-  });
+  // Tillbaka från TikTok: började kunden i studion här stannar hen här, annars började hen i appen.
+  let harifran = false;
+  try { harifran = sessionStorage.getItem('vyra-webbstudio') === '1'; sessionStorage.setItem('vyra-webbstudio', '1') } catch (_) {}
+  // Betald, på väg att hämta appen eller verifierad från appen: kontosidan har rätt besked och knapp.
+  if (q.has('billing') || q.get('intent') === 'download' || (q.has('tiktok') && !harifran)) {
+    location.replace('konto.html' + location.search + location.hash); return;
+  }
+  window.VyraIWebblasaren = true;
+  document.documentElement.classList.add('i-webblasaren');
 })();

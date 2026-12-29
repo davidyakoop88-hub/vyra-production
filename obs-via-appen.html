@@ -1,0 +1,9 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>VYRA väntar på appen</title><meta name="robots" content="noindex"><style>html,body{margin:0;background:transparent}</style></head><body><script>
+/* EN SÄNDNINGSLÄNK GÅR GENOM VYRA-APPEN (David 2026-12-29). Caddyfile lämnar ut den här sidan när en
+   sändningslänk öppnas direkt mot vyralive.app. Den frågar appen på samma dator varannan sekund och byter
+   till samma länk därifrån så fort appen svarar. Sidan är genomskinlig: den kan ligga i en sändning. */
+(()=>{const APP='http://127.0.0.1:4174';
+const fraga=()=>fetch(APP+'/obs-vanta.js',{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'})
+  .then(()=>location.replace(APP+location.pathname+location.search),()=>setTimeout(fraga,2000));
+fraga()})()
+</script></body></html>

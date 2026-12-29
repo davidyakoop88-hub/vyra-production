@@ -597,6 +597,17 @@ jobs:
             -v /tmp/vyra-site:/app:ro caddy:2-alpine
           for i in $(seq 40); do curl -sf -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
           curl -sSI http://127.0.0.1:8080/ | tr -d '\r' > /tmp/vyra-headers.txt
+          # En sändningslänk öppnad i en webbläsare (Sec-Fetch-Site) ska få sidan som går över till appen;
+          # appens egen hämtning och studion utan nyckel ska få de vanliga sidorna.
+          mkdir -p /tmp/vyra-site/public/widgets
+          for f in overlay studio obs-via-appen public/widgets/x; do echo "SIDA:$f" | sudo tee /tmp/vyra-site/$f.html > /dev/null; done
+          sida() { want=$1; shift; got=$(curl -s "$@"); [ "$got" = "SIDA:$want" ] || { echo "FEL: $* gav '$got', ville ha $want"; exit 1; }; }
+          K='access=abc'; B=http://127.0.0.1:8080
+          for v in overlay studio public/widgets/x; do
+            sida obs-via-appen -H 'Sec-Fetch-Site: none' "$B/$v.html?widget=1&$K"
+            sida "$v" "$B/$v.html?widget=1&$K"
+            sida "$v" -H 'Sec-Fetch-Site: none' "$B/$v.html"
+          done
           docker logs vyra-caddy || true
           docker rm -f vyra-caddy > /dev/null
           echo '--- svarsheaders ---'; cat /tmp/vyra-headers.txt
