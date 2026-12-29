@@ -76,7 +76,9 @@ for (const [namn, viewport] of [['dator', { width: 1366, height: 900 }], ['mobil
       assert.match(m.sektionText, /overlay-länken/, 'steget säger inte att det är en länk');
       assert.match(m.sektionText, /Browser Source/, 'steget säger inte hur länken läggs in i OBS');
       assert.match(m.sektionText, /VYRA Desktop/, 'Desktop-kravet beskrivs inte');
-      assert.match(m.sektionText, /OBS-scenstyrning/);
+      // Sedan 2026-12-27 finns studion bara i appen (studio-i-appen.js). Texten får inte säga annat.
+      assert.match(m.sektionText, /Windows 10 och 11/, 'det står inte vilken dator som krävs');
+      assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /körs i webbläsaren|är ett tillval|Desktop för Windows behövs bara/, 'startsidan säger att appen är valfri');
   });
   test(`F32 framsidan (${namn}): provperiodens start, betalning, valuta och skatt förklaras nära erbjudandet`, { skip, timeout: 60000 }, async () => {
       const m = await lasFramsidan(viewport);

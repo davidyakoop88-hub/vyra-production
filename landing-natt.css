@@ -85,6 +85,11 @@ body.natt-startsida .natt-spel-not{margin:26px 0 0;max-width:34em;font-size:14px
 /* ---- Pris och sidfot ---- */
 body.natt-startsida .slut{border-top-color:var(--natt-kant)}
 body.natt-startsida .mini-sidfot{border-top:1px solid var(--natt-kant)}
+/* Länkarna till de engelska guidesidorna: en egen rad överst i sidfoten. */
+body.natt-startsida .fot-guider{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px}
+body.natt-startsida .fot-guider b{font-weight:600;color:var(--natt-text)}
+/* Två rader ska rymmas i sidfotens 64 px på datorn. På telefon behålls luften mellan länkarna. */
+@media (min-width:901px){body.natt-startsida .mini-sidfot{padding-top:7px;padding-bottom:7px;row-gap:0}}
 
 /* ---- Telefon ---- */
 @media (max-width:900px){

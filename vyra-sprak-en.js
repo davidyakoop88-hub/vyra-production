@@ -101,17 +101,17 @@
       'An Event can also be a new follower, likes, a command in the chat or a key on your Stream Deck. The Stream Deck plugin comes with VYRA Desktop for Windows.',
     'Valen för vad som startar ett Event, bland dem en specifik gåva och en manuell knapp på Stream Deck':
       'The choices for what starts an Event, among them a specific gift and a manual Stream Deck key',
-    'Det här ser du när kontot är skapat': 'This is what you see once the account is created',
-    'Efter registreringen öppnas studion på översikten. Där står det som återstår före din första LIVE: anslut TikTok-kontot, välj widgetar och lägg overlay-länken i OBS. Samtidigt kommer ett mejl med en länk som verifierar din e-post.':
-      'After signing up, the studio opens on the overview. It lists what is left before your first LIVE: connect your TikTok account, pick widgets and add the overlay link in OBS. At the same time you get an email with a link that verifies your email address.',
-    'Studion, overlayn och Action & Event körs i webbläsaren. VYRA Desktop för Windows är ett tillval.':
-      'The studio, the overlay and Action & Event run in the browser. VYRA Desktop for Windows is optional.',
+    "Så kommer du igång när kontot är skapat": "How to get started once the account is created",
+    "Efter registreringen får du ett mejl med en länk som verifierar din e-post. Sedan startar du dina 3 gratisdagar, laddar ner appen och loggar in med samma konto. På översikten i appen står det som återstår före din första LIVE: anslut TikTok-kontot, välj widgetar och lägg overlay-länken i OBS.":
+      "After you sign up you get an email with a link that verifies your address. Then you start your 3 free days, download the app and log in with the same account. The overview in the app shows what is left before your first LIVE: connect your TikTok account, choose widgets and add the overlay link in OBS.",
+    "Studion, overlayn och Action & Event finns i VYRA Desktop för Windows 10 och 11. Kontot och betalningen sköter du här på webben.":
+      "The studio, the overlay and Action & Event are in VYRA Desktop for Windows 10 and 11. You manage your account and payment here on the web.",
     'Översikten i VYRA:s studio för ett nytt konto': 'The overview in the VYRA studio for a new account',
     'VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
       'VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
     'En kväll med VYRA': 'An evening with VYRA',
-    'VYRA Desktop för Windows behövs bara för OBS-scenstyrning, Stream Deck och automatisk backup.':
-      'VYRA Desktop for Windows is only needed for OBS scene control, Stream Deck and automatic backup.',
+    "Det gör du i VYRA Desktop för Windows 10 och 11. Ha appen öppen på samma dator som OBS medan du sänder.":
+      "You do this in VYRA Desktop for Windows 10 and 11. Keep the app open on the same computer as OBS while you stream.",
     'Innan du går live: en länk i OBS': 'Before you go live: one link in OBS',
     'Välj widgetar i studion, kopiera overlay-länken och lägg den som Browser Source i OBS eller Streamlabs. Bakgrunden är genomskinlig, så bara effekterna syns.':
       'Pick widgets in the studio, copy the overlay link and add it as a Browser Source in OBS or Streamlabs. The background is transparent, so only the effects show.',
@@ -397,8 +397,8 @@
     'Så fungerar provperioden': 'How the trial works',
     'De 3 gratisdagarna börjar när du startar provperioden i appen och godkänner abonnemanget hos PayPal — inte när du skapar kontot. E-posten behöver vara verifierad först.':
       'The 3 free days start when you start the trial in the app and approve the subscription with PayPal — not when you create the account. Your email needs to be verified first.',
-    'De 3 gratisdagarna börjar när du startar provperioden i appen och godkänner abonnemanget hos PayPal — inte när du skapar kontot. E‑posten behöver vara verifierad först.':
-      'The 3 free days start when you start the trial in the app and approve the subscription with PayPal — not when you create the account. Your email needs to be verified first.',
+    "De 3 gratisdagarna börjar när du startar provperioden och godkänner abonnemanget hos PayPal — inte när du skapar kontot. E‑posten behöver vara verifierad först.":
+      "The 3 free days start when you start the trial and approve the subscription with PayPal — not when you create the account. Your email needs to be verified first.",
     'Du betalar via PayPal, med PayPal-saldo eller kort.': 'You pay through PayPal, with your PayPal balance or a card.',
     'Säger du upp innan provperioden slutar dras ingenting. Annars förnyas Premium automatiskt för 5 USD per månad. Du kan säga upp när som helst, direkt i VYRA.':
       'If you cancel before the trial ends, nothing is charged. Otherwise Premium renews automatically for 5 USD per month. You can cancel at any time, right in VYRA.',

@@ -63,6 +63,10 @@
         "galleri.js",
         "index.html",
         "en.html",
+        "tiktok-overlay.html",
+        "tiktok-overlay-obs.html",
+        "tiktok-live-studio-overlay.html",
+        "guider.css",
         "landing-telefon.js",
         "landing-telefon.css",
         "landing-natt.js",
@@ -166,6 +170,7 @@
         "tests/browser/slutgranskning-c-andra.browser.test.js",
         "tests/sprak-sv-en.test.js",
         "tests/engelsk-startsida.test.js",
+        "tests/guidesidor.test.js",
         "tests/sprak-studio.test.js",
         "tests/browser/sprak-studio.browser.test.js",
         "tests/browser/startsida-telefon.browser.test.js"
