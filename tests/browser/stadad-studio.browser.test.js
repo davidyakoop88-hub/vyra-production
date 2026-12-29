@@ -82,3 +82,24 @@ test('panelen: X och Y ligger under Avancerat, och Avancerat gäller även näst
   assert.equal(await s.evaluate(() => window.eval('state').widgets.at(-1).x), 33);
   assert.deepEqual(await valj('catalog:toplike:voltage'), [true, true, true]);
 }, '/studio.html?open=layout'));
+
+test('ny version: Studion byter själv, utan knapp, och öppnar samma sida igen (David 2026-12-29)', { skip, timeout: 90000 }, () => studio(async s => {
+  let ute = false, laddningar = 0;
+  s.on('load', () => laddningar++);
+  await s.route('**/studio.html*', async r => {
+    if (!ute || r.request().resourceType() !== 'fetch') return r.continue();
+    const svar = await r.fetch(); return r.fulfill({ response: svar, body: (await svar.text()).replace(/media\.js\?v=[\w-]+/, 'media.js?v=99990101-1') });
+  });
+  await klick(s, 'aside [data-extra="chatbot"]'); await s.waitForSelector('[data-command-bort]');
+  await s.evaluate(() => { Math.random = () => 0 });
+  ute = true;
+  await s.evaluate(async () => { await window.VyraNyVersion.kolla(); await window.VyraNyVersion.kolla() });
+  await s.waitForTimeout(1500);
+  assert.equal(laddningar, 0, 'laddade om medan någon arbetade');
+  assert.equal(await s.evaluate(() => document.querySelectorAll('.ny-version').length), 0);
+  await s.evaluate(() => { const nu = Date.now; Date.now = () => nu() + 61000 });
+  await s.waitForEvent('load', { timeout: 20000 });
+  await s.waitForSelector('[data-command-bort]', { timeout: 20000 });
+  assert.equal(await s.evaluate(() => document.querySelector('aside .active').dataset.extra), 'chatbot');
+  await s.waitForTimeout(1500); assert.equal(laddningar, 1, 'laddade om mer än en gång');
+}));

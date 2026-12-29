@@ -1040,7 +1040,6 @@
     "Stäng påminnelsen": "Cerrar el aviso",
     "Mejlet är skickat": "El correo se envió",
     "din adress": "tu dirección",
-    "Ny version finns": "Hay una versión nueva",
     "Uppdatera": "Actualizar",
     "Lägg till ditt TikTok-användarnamn": "Agrega tu nombre de usuario de TikTok",
     "För att hålla varje sändares data säker läggs användarnamnet till genom att du loggar in på dess TikTok-konto — det bevisar att det är ditt. Logga in på kontot du går live med, så kopplar vi dess @handtag automatiskt.": "Para proteger los datos de cada streamer, el nombre de usuario se agrega iniciando sesión en su cuenta de TikTok — así se prueba que es tuya. Inicia sesión en la cuenta con la que sales en LIVE y conectaremos su @usuario automáticamente.",

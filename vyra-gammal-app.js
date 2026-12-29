@@ -6,7 +6,7 @@
 //
 // VERSIONEN läses ur user agent: "vyra-desktop/1.2.11". I webbläsaren finns den inte, och då händer inget.
 // PLATSEN är Översikt, högst upp (David valde den 2026-12-25). Den syns aldrig under en sändning och aldrig
-// i overlayn. Raden "Ny version finns" (vyra-ny-version.js) är en annan sak: den laddar bara om sidan.
+// i overlayn. Sidans egen omladdning (vyra-ny-version.js) är en annan sak och syns inte.
 (function (root) {
   'use strict';
   const FORSTA_SJALV = '1.2.14', NYCKEL = 'vyra-gammal-app-senare', VILA_MS = 20 * 3600000;

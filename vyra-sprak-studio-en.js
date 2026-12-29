@@ -95,7 +95,6 @@
 
     // ---- Anslut TikTok-dialogen --------------------------------------------------------------------
     'Stäng': 'Close',
-    'Ny version finns': 'A new version is available',
     'VYRA-appen behöver uppdateras.': 'The VYRA app needs an update.',
     'Stäng VYRA och uppdatera i Microsoft Store.': 'Close VYRA and update it in Microsoft Store.',
     'Öppna Microsoft Store': 'Open Microsoft Store',
