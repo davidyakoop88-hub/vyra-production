@@ -1599,7 +1599,7 @@ Promise.resolve().then(()=>{let js=document.createElement('script');js.src='cust
 
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='sound-alerts.js?v=20261121-1';document.body.append(js)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='chatbot-overlay.css?v=1';document.head.append(css);let js=document.createElement('script');js.src='chatbot-overlay.js?v=1';document.body.append(js)});
-Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-preview.js?v=20261226-1';document.body.append(js)});
+Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-preview.js?v=20261229-14';document.body.append(js)});
 /* Overlay-kontrollen: knappen "Kontrollera för OBS" i Overlay-vyn. Bara i studion, aldrig i OBS-utgången. */
 if(!new URLSearchParams(location.search).has('overlay'))Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overlay-diagnostics.css?v=20261127-1';document.head.append(css);let js=document.createElement('script');js.src='overlay-diagnostics.js?v=20261229-10';document.body.append(js)});
 Promise.resolve().then(()=>{let js=document.createElement('script');js.src='overlay-textkontur.js?v=20261015-1';document.body.append(js)});
@@ -2057,7 +2057,7 @@ Promise.resolve().then(()=>{
 // Laddas EFTER katalog-ordning.js: galleriet laser dess grupper och flikar.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-katalog-scen]')){let css=document.createElement('link');css.rel='stylesheet';css.href='katalog-scen.css?v=20261227-3';css.dataset.katalogScen='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='katalog-scen.js?v=20261228-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-scen.js');document.body.append(s);
+  const s=document.createElement('script');s.src='katalog-scen.js?v=20261229-14';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-scen.js');document.body.append(s);
 });
 
 // Testadaptrar for galleriets scen: Quiz, Hjartan & moln, Energimatare och Viewer Showcase (katalog-testadaptrar.js, David 2026-11-11).

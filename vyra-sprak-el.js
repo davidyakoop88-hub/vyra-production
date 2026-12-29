@@ -2086,6 +2086,7 @@
     "Tittarna önskar låtar i chatten. Musiken spelas från Spotify.": "Οι θεατές ζητούν τραγούδια στο chat. Η μουσική παίζει από το Spotify.",
     "Ett mål för nya följare som fylls på medan du sänder.": "Ένας στόχος για νέους ακόλουθους που γεμίζει όσο μεταδίδεις.",
     "Visar poängen och tiden i din match.": "Δείχνει τους πόντους και τον χρόνο στο battle σου.",
+    "Visar lagens poäng och profilbilder i din match, även två mot två.": "Δείχνει τους πόντους και τις φωτογραφίες των ομάδων στο battle σου, και δύο εναντίον δύο.",
     "Ett mål för diamanter som fylls på när du får gåvor.": "Ένας στόχος για διαμάντια που γεμίζει όταν παίρνεις δώρα.",
     "En skylt med namnet när dina trognaste tittare kommer in.": "Μια πινακίδα με το όνομα όταν μπαίνουν οι πιο πιστοί θεατές σου.",
     "Chattspel: den som först skriver rätt ord får poäng.": "Παιχνίδι στο chat: όποιος γράψει πρώτος τη σωστή λέξη παίρνει πόντους.",

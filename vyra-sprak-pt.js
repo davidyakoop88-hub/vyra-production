@@ -197,6 +197,7 @@
     "Ett mål för nya följare som fylls på medan du sänder.": "Uma meta de novos seguidores que enche enquanto você transmite.",
     "ETT MÅL FÖR NYA FÖLJARE SOM FYLLS PÅ MEDAN DU SÄNDER.": "UMA META DE NOVOS SEGUIDORES QUE ENCHE ENQUANTO VOCÊ TRANSMITE.",
     "Visar poängen och tiden i din match.": "Mostra os pontos e o tempo da sua batalha.",
+    "Visar lagens poäng och profilbilder i din match, även två mot två.": "Mostra os pontos e as fotos das equipes na sua batalha, também dois contra dois.",
     "VISAR POÄNGEN OCH TIDEN I DIN MATCH.": "MOSTRA OS PONTOS E O TEMPO DA SUA BATALHA.",
     "Ett mål för diamanter som fylls på när du får gåvor.": "Uma meta de diamantes que enche quando você recebe presentes.",
     "ETT MÅL FÖR DIAMANTER SOM FYLLS PÅ NÄR DU FÅR GÅVOR.": "UMA META DE DIAMANTES QUE ENCHE QUANDO VOCÊ RECEBE PRESENTES.",

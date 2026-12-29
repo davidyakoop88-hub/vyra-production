@@ -2086,6 +2086,7 @@
     "Tittarna önskar låtar i chatten. Musiken spelas från Spotify.": "Seerne ønsker seg låter i chatten. Musikken spilles fra Spotify.",
     "Ett mål för nya följare som fylls på medan du sänder.": "Et mål for nye følgere som fylles opp mens du sender.",
     "Visar poängen och tiden i din match.": "Viser poengene og tiden i battlen din.",
+    "Visar lagens poäng och profilbilder i din match, även två mot två.": "Viser lagenes poeng og profilbilder i battlen din, også to mot to.",
     "Ett mål för diamanter som fylls på när du får gåvor.": "Et mål for diamanter som fylles opp når du får gaver.",
     "En skylt med namnet när dina trognaste tittare kommer in.": "Et skilt med navnet når de mest trofaste seerne dine kommer inn.",
     "Chattspel: den som först skriver rätt ord får poäng.": "Chatspill: den som først skriver riktig ord, får poeng.",

@@ -101,9 +101,15 @@
   }
   function tick() {
     if (!widgetar().length) return;
-    const l = M.lage();
+    const l = stillbild ? STILLA : M.lage();
     document.querySelectorAll('.vyra-lagtavla[data-id]').forEach(rot => visa(rot, l));
   }
+  // Pixelvakten: i OBS är tavlan osynlig utanför en match. Här visas exemplet.
+  const STILLA = { id: '', us: 12480, them: 9130 };
+  let stillbild = false;
+  function stilla() { stillbild = true; visade.clear(); tick(); return document.querySelectorAll('.vyra-lagtavla:not(.lt-dold)').length; }
+  // Galleriets kort ligger inte i layouten, där tick() letar. overlay-preview.js ber därför om exemplet.
+  function kort(rot) { if (!rot || !rot.querySelector('.lt-bar')) return false; visa(rot, STILLA); visade.delete(rot.dataset.id); return true; }
   setInterval(tick, 100);
 
   // ---------- panelen och katalogen ----------
@@ -161,6 +167,6 @@
     }
   };
 
-  window.VyraLagtavla = Object.freeze({ typ: TYP, taLag, tick });
+  window.VyraLagtavla = Object.freeze({ typ: TYP, taLag, tick, stilla, kort });
   try { rita(); } catch (_) {}
 })();

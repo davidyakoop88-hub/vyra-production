@@ -1829,6 +1829,7 @@
     "Tittarna önskar låtar i chatten. Musiken spelas från Spotify.": "Viewers request songs in the chat. The music plays from Spotify.",
     "Ett mål för nya följare som fylls på medan du sänder.": "A goal for new followers that fills up while you are live.",
     "Visar poängen och tiden i din match.": "Shows the score and time of your match.",
+    "Visar lagens poäng och profilbilder i din match, även två mot två.": "Shows the teams’ scores and profile pictures in your match, also two against two.",
     "Ett mål för diamanter som fylls på när du får gåvor.": "A goal for diamonds that fills up when you receive gifts.",
     "En skylt med namnet när dina trognaste tittare kommer in.": "A sign with the name when your most loyal viewers join.",
     "Chattspel: den som först skriver rätt ord får poäng.": "Chat game: the first to write the right word scores.",

@@ -2086,6 +2086,7 @@
     "Tittarna önskar låtar i chatten. Musiken spelas från Spotify.": "Katsojat toivovat kappaleita chatissa. Musiikki soi Spotifysta.",
     "Ett mål för nya följare som fylls på medan du sänder.": "Uusien seuraajien tavoite, joka täyttyy lähetyksen aikana.",
     "Visar poängen och tiden i din match.": "Näyttää battlesi pisteet ja ajan.",
+    "Visar lagens poäng och profilbilder i din match, även två mot två.": "Näyttää joukkueiden pisteet ja profiilikuvat battlessasi, myös kaksi vastaan kaksi.",
     "Ett mål för diamanter som fylls på när du får gåvor.": "Timanttitavoite, joka täyttyy, kun saat lahjoja.",
     "En skylt med namnet när dina trognaste tittare kommer in.": "Nimikyltti, kun uskollisimmat katsojasi tulevat paikalle.",
     "Chattspel: den som först skriver rätt ord får poäng.": "Chat-peli: ensimmäisenä oikean sanan kirjoittanut saa pisteitä.",

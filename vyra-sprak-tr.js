@@ -2086,6 +2086,7 @@
     "Tittarna önskar låtar i chatten. Musiken spelas från Spotify.": "İzleyiciler sohbetten şarkı ister. Müzik Spotify'dan çalar.",
     "Ett mål för nya följare som fylls på medan du sänder.": "Sen yayındayken dolan bir yeni takipçi hedefi.",
     "Visar poängen och tiden i din match.": "Savaşının puanını ve süresini gösterir.",
+    "Visar lagens poäng och profilbilder i din match, även två mot två.": "Savaşındaki takımların puanlarını ve profil fotoğraflarını gösterir, ikiye iki de olur.",
     "Ett mål för diamanter som fylls på när du får gåvor.": "Hediye aldıkça dolan bir elmas hedefi.",
     "En skylt med namnet när dina trognaste tittare kommer in.": "En sadık izleyicilerin yayına girince isimlerini gösteren bir tabela.",
     "Chattspel: den som först skriver rätt ord får poäng.": "Sohbet oyunu: doğru kelimeyi ilk yazan puan alır.",

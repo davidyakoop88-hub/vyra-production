@@ -71,10 +71,15 @@ test('studion: skapa ur katalogen, testa, byt färg, bakgrund och bilder', { ski
   try {
     const sida = await browser.newPage({ viewport: { width: 1440, height: 900 } }), fel = [];
     sida.on('pageerror', e => fel.push(e.message));
+    await sida.addInitScript(() => localStorage.setItem('vyra-katalog-vy', 'lista'));
     await sida.goto(`${rigg.bas}/studio.html?desktop=1`, { waitUntil: 'load', timeout: 90000 });
     await sida.waitForFunction(() => window.VyraLagtavla && window.VyraPanelregister && window.VyraSessionState, null, { timeout: 60000 });
     await sida.evaluate(() => { state.widgets = []; view = 'overlay'; selected = null; window.render(); }); await sida.waitForTimeout(1500);
     assert.equal(await sida.evaluate(() => document.querySelectorAll('[data-lt-skapa]').length), 1);
+    await sida.evaluate(() => document.querySelector('[data-lt-skapa]').scrollIntoView({ block: 'center' }));
+    await sida.waitForFunction(() => { const r = document.querySelector('[data-lt-skapa] .owg-thumb'), t = r && (r.shadowRoot || r).querySelector('.lt-tal'); return t && t.textContent; }, null, { timeout: 20000 });
+    assert.equal(await sida.evaluate(() => { const r = document.querySelector('[data-lt-skapa] .owg-thumb'); return (r.shadowRoot || r).querySelectorAll('.lt-bild').length; }), 4, 'galleriets kort visar tavlan');
+    if (process.env.BILDMAPP) await sida.locator('[data-lt-skapa]').screenshot({ path: path.join(process.env.BILDMAPP, 'kort.png') });
     await sida.evaluate(() => document.querySelector('[data-lt-skapa]').click());
     assert.equal(await sida.evaluate(() => state.widgets.map(w => w.type).join()), 'templateTeamScore');
     await sida.evaluate(() => { view = 'editor'; selected = state.widgets[0].id; window.render(); });

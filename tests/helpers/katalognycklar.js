@@ -481,6 +481,19 @@ REGI['catalog:vyrapaket:namnskylt'] = {
   },
 };
 
+// LAGTAVLAN (lagtavla.js). I OBS är den osynlig utanför en match. Regin visar exemplet: VyraLagtavla.stilla().
+REGI['catalog:vyrapaket:lagtavla'] = {
+  fas: 'exempel', ms: 0,
+  varfor: 'osynlig i OBS utanför en match; exemplet är deterministiskt',
+  regi: () => {
+    const L = window.VyraLagtavla;
+    if (!L) return { fel: 'lagtavla.js laddades inte' };
+    const n = L.stilla();
+    if (!n) return { fel: 'ingen .vyra-lagtavla syns' };
+    return { tavlor: n, tal: [...document.querySelectorAll('.vyra-lagtavla .lt-tal')].map(e => e.textContent).join(' ') };
+  },
+};
+
 // QUIZ (quiz.js). I OBS är den osynlig i vila, och en omgång går på en klocka. Regin använder widgetens egen
 // krok: VyraQuiz.stilla() visar första frågan öppen med full tid kvar och inga svar.
 const QUIZ_REGI = {
