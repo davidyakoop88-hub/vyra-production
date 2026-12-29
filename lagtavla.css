@@ -39,4 +39,6 @@
   .vyra-lagtavla .lt-dra i{transition:transform .3s ease}
   .vyra-lagtavla:not(.lt-dold) .lt-bild::before,.vyra-lagtavla:not(.lt-dold) .lt-bild::after{animation:lt-varv 3.2s linear infinite}
 }
+/* Bara pixelvakten: allt står stilla. */
+.vyra-lagtavla.lt-stilla *,.vyra-lagtavla.lt-stilla *::before,.vyra-lagtavla.lt-stilla *::after{animation:none!important;transition:none!important}
 @keyframes lt-varv{to{transform:rotate(360deg)}}

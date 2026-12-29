@@ -107,7 +107,7 @@
   // Pixelvakten: i OBS är tavlan osynlig utanför en match. Här visas exemplet.
   const STILLA = { id: '', us: 12480, them: 9130 };
   let stillbild = false;
-  function stilla() { stillbild = true; visade.clear(); tick(); return document.querySelectorAll('.vyra-lagtavla:not(.lt-dold)').length; }
+  function stilla() { stillbild = true; visade.clear(); tick(); const t = document.querySelectorAll('.vyra-lagtavla'); t.forEach(x => x.classList.add('lt-stilla')); return t.length; }
   // Galleriets kort ligger inte i layouten, där tick() letar. overlay-preview.js ber därför om exemplet.
   function kort(rot) { if (!rot || !rot.querySelector('.lt-bar')) return false; visa(rot, STILLA); visade.delete(rot.dataset.id); return true; }
   setInterval(tick, 100);
