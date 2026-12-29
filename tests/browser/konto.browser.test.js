@@ -1,6 +1,6 @@
 'use strict';
-// KONTOSIDAN OCH VÄGEN DIT (Davids beslut 2026-12-27: studion används i appen, hemsidan har kvar konto,
-// betalning och support). Körs mot https://vyralive.app — svaren kommer från disken, inget når nätet —
+// KONTOSIDAN OCH STUDION I WEBBLÄSAREN (Davids beslut 2026-12-29: hemsidan är öppen, kunden loggar in och
+// flyttar sina widgetar, men sändningslänken finns bara i appen). Körs mot https://vyralive.app — svaren kommer från disken, inget når nätet —
 // eftersom studio-i-appen.js med flit lämnar 127.0.0.1 i fred (där bor appens egen studio).
 const test = require('node:test'), assert = require('node:assert/strict');
 const { startaWebblasare, hoppaOver } = require('../helpers/webblasare.js');
@@ -52,7 +52,7 @@ async function sida(vag, { ua = UA.windows, billing = PREMIUM, admin = false, in
 const synlig = (s, v) => s.locator(v).filter({ visible: true }).count();
 const redo = s => s.waitForFunction(() => { const p = document.querySelector('[data-konto-plan]'); return p && !document.querySelector('[data-konto]').hidden && document.querySelector('[data-konto-lage]:not([hidden])') });
 
-test('studion i en vanlig webbläsare leder till kontosidan, med frågan kvar', { skip }, async () => {
+test('efter betalningen leder studion till kontosidan, med frågan kvar', { skip }, async () => {
   const { s, c, anrop, fel } = await sida('/studio.html?billing=success');
   await redo(s);
   assert.equal(s.url(), BAS + '/konto.html?billing=success');
@@ -65,14 +65,57 @@ test('studion i en vanlig webbläsare leder till kontosidan, med frågan kvar', 
   await c.close();
 });
 
-test('appen, sändningslänkarna och administratören kommer in i studion', { skip }, async () => {
-  for (const [vag, val] of [['/studio.html?desktop-auth=1', { ua: UA.appen }], ['/studio.html?overlay=1&demo=1', {}], ['/studio.html?webb=1', { admin: true }]]) {
+test('studion öppnas i appen, i webbläsaren och för sändningslänkarna', { skip }, async () => {
+  for (const [vag, val] of [['/studio.html?desktop-auth=1', { ua: UA.appen }], ['/studio.html?overlay=1&demo=1', {}], ['/studio.html', {}], ['/studio.html', { ua: UA.iphone, bredd: 390 }]]) {
     const { s, c } = await sida(vag, { ...val, vanta: 'domcontentloaded' });
     await s.waitForTimeout(800);
-    assert.equal(s.url(), BAS + vag); await c.close();
+    assert.equal(s.url(), BAS + vag);
+    assert.equal(await s.evaluate(() => !!window.VyraIWebblasaren), vag === '/studio.html', vag); await c.close();
   }
-  const { s, c } = await sida('/studio.html?webb=1', { vanta: 'commit' });
-  await s.waitForURL(BAS + '/konto.html', { timeout: 20000 }); await c.close();
+  // Verifieringen hos TikTok började i appen: webbläsaren visar kontosidans besked.
+  const { s, c } = await sida('/studio.html?tiktok=klar', { vanta: 'commit' });
+  await s.waitForURL(BAS + '/konto.html?tiktok=klar', { timeout: 20000 });
+  // Började den i webbstudion (samma flik) kommer kunden tillbaka dit.
+  await s.goto(BAS + '/studio.html?tiktok=klar', { waitUntil: 'domcontentloaded' }); await s.waitForTimeout(500);
+  assert.match(s.url(), /\/studio\.html/); await c.close();
+});
+
+test('webbstudion: widgetar går att lägga till och flytta, men ingen sändningslänk finns', { skip, timeout: 120000 }, async () => {
+  const studio = async ua => {
+    const r = await sida('/studio.html', { ua, bredd: 1440, hojd: 900 });
+    await r.s.waitForFunction(() => typeof window.render === 'function' && !!window.VyraSessionState && !!window.VyraObsLank && typeof overlayShareUrl === 'function', null, { timeout: 40000, polling: 100 });
+    await r.s.evaluate(() => { window.VyraSessionState.projectLocalSession(); sessionStorage.setItem('vyra-overlay-access-url', 'https://vyralive.app/overlay.html?access=hemlig-nyckel') });
+    return r;
+  };
+  const vy = (s, v) => s.evaluate(v => { view = v; render() }, v).then(() => s.waitForTimeout(700));
+  const lankar = ['.owg-copylink', '[data-kat-gor="lank"]', '[data-copy-widget-link]', '#overlayLinkValue', '#copyOverlayLink', '#manageObsLinks', '#openOverlayDiagnostics'];
+  const raknaLankar = async s => { const ut = {}; for (const v of ['editor', 'overlay']) { await vy(s, v); for (const l of lankar) ut[l] = (ut[l] || 0) + await synlig(s, l) } return ut };
+
+  const { s, c, anrop, fel } = await studio(UA.windows);
+  await vy(s, 'overlay');
+  await s.evaluate(() => document.querySelector('.widget-catalog [data-catalog-key]').click()); await s.waitForTimeout(600);
+  assert.ok(await s.evaluate(() => state.widgets.length) > 0, 'en widget går att lägga till');
+  const r = await raknaLankar(s);
+  assert.deepEqual(Object.entries(r).filter(([, n]) => n), [], 'en länkknapp syns i webbläsaren');
+  await vy(s, 'editor');
+  assert.match(await s.locator('.webb-lankrad').innerText(), /finns i VYRA-appen/);
+  assert.equal(await s.evaluate(() => document.documentElement.innerHTML.includes('hemlig-nyckel') || [...document.querySelectorAll('input')].some(i => i.value.includes('hemlig-nyckel'))), false, 'nyckeln ligger i sidan');
+  const fore = await s.evaluate(() => { const w = state.widgets.at(-1); return [w.x, w.y] });
+  // 40 px vänster om mitten: på profilbilden, inte på en text (den tar eget grepp).
+  const ruta = await s.locator(`.canvas .widget[data-id="${await s.evaluate(() => state.widgets.at(-1).id)}"]`).boundingBox();
+  await s.mouse.move(ruta.x + ruta.width / 2 - 40, ruta.y + ruta.height / 2); await s.mouse.down();
+  for (let i = 1; i <= 10; i++) { await s.mouse.move(ruta.x + ruta.width / 2 - 40 + 4 * i, ruta.y + ruta.height / 2 + 5 * i); await s.waitForTimeout(16) }
+  await s.mouse.up(); await s.waitForTimeout(400);
+  assert.notDeepEqual(await s.evaluate(() => { const w = state.widgets.at(-1); return [w.x, w.y] }), fore, 'widgeten går att flytta');
+  await s.evaluate(() => document.querySelector('.oa-open').click()); await s.waitForTimeout(300);
+  assert.equal(await s.locator('.oa-modal').count(), 0, 'länkhanteraren öppnas i webbläsaren');
+  assert.ok(!anrop.some(a => /access-tokens/.test(a)), anrop.join(', '));
+  assert.deepEqual(fel, []); await c.close();
+
+  // Motprov: i appens fönster finns allt kvar.
+  const app = await studio(UA.appen), a = await raknaLankar(app.s);
+  for (const l of ['[data-kat-gor="lank"]', '#overlayLinkValue', '#copyOverlayLink', '#manageObsLinks', '#openOverlayDiagnostics']) assert.ok(a[l] > 0, l + ' saknas i appen');
+  await app.c.close();
 });
 
 test('Mac och iPhone får mejla sig länken i stället för en nedladdning', { skip }, async () => {
@@ -123,7 +166,7 @@ test('sidan är översatt på alla språk', { skip }, async () => {
   const sv = await text('sv');
   for (const l of ['en', 'es', 'pt', 'de', 'tr', 'no', 'fi', 'el']) {
     const t = await text(l);
-    assert.deepEqual(t.filter(x => sv.includes(x) && !['Support', 'Konto', ...(['de', 'no'].includes(l) ? ['Premium · aktiv'] : [])].includes(x)), [], l);
+    assert.deepEqual(t.filter(x => sv.includes(x) && !['Support', 'Konto', ...(['de', 'no'].includes(l) ? ['Premium · aktiv'] : []), ...(l === 'no' ? ['Gå live med VYRA-appen'] : [])].includes(x)), [], l);
   }
 });
 module.exports = { sida, UA };

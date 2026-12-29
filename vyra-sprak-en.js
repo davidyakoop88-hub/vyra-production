@@ -12,14 +12,15 @@
   const text = {
     // Kontosidan (konto.html): studion finns i appen, 2026-12-27.
     "Ditt konto · VYRA": "Your account · VYRA",
-    "Studion finns i VYRA-appen": "The studio is in the VYRA app",
+    "Gå live med VYRA-appen": "Go live with the VYRA app",
+    "Länken till OBS och TikTok LIVE Studio finns i VYRA-appen.": "The link for OBS and TikTok LIVE Studio is in the VYRA app.",
     "Börja med 3 dagar gratis. Sedan laddar du ner appen på din dator och loggar in med samma konto.": "Start with 3 free days. Then download the app on your computer and log in with the same account.",
     "Öppna VYRA på din dator och logga in med samma konto. Alla dina widgetar och inställningar följer med.": "Open VYRA on your computer and log in with the same account. All your widgets and settings come with you.",
     "Har du redan appen? Öppna VYRA från Start-menyn.": "Already have the app? Open VYRA from the Start menu.",
     "Appen fungerar på datorer med Windows. Logga in där med samma konto, så finns alla dina widgetar och inställningar kvar.": "The app works on Windows computers. Log in there with the same account and all your widgets and settings are still there.",
     "Mejla mig länken till appen": "Email me the link to the app",
     "Här kan du sköta ditt konto och din betalning.": "You can manage your account and payment here.",
-    "Öppna studion här (bara administratör)": "Open the studio here (administrator only)",
+    "Öppna studion i webbläsaren": "Open the studio in your browser",
     "Hämtar…": "Loading…",
     "Hantera": "Manage",
     "Ändra": "Change",
@@ -104,8 +105,7 @@
     "Så kommer du igång när kontot är skapat": "How to get started once the account is created",
     "Efter registreringen får du ett mejl med en länk som verifierar din e-post. Sedan startar du dina 3 gratisdagar, laddar ner appen och loggar in med samma konto. På översikten i appen står det som återstår före din första LIVE: anslut TikTok-kontot, välj widgetar och lägg overlay-länken i OBS.":
       "After you sign up you get an email with a link that verifies your address. Then you start your 3 free days, download the app and log in with the same account. The overview in the app shows what is left before your first LIVE: connect your TikTok account, choose widgets and add the overlay link in OBS.",
-    "Studion, overlayn och Action & Event finns i VYRA Desktop för Windows 10 och 11. Kontot och betalningen sköter du här på webben.":
-      "The studio, the overlay and Action & Event are in VYRA Desktop for Windows 10 and 11. You manage your account and payment here on the web.",
+    "Flytta och ändra dina widgetar här på webben. Länken till OBS och TikTok LIVE Studio får du i VYRA Desktop för Windows 10 och 11.": "Move and edit your widgets here on the web. You get the link for OBS and TikTok LIVE Studio in VYRA Desktop for Windows 10 and 11.",
     'Översikten i VYRA:s studio för ett nytt konto': 'The overview in the VYRA studio for a new account',
     'VYRA är ett oberoende verktyg och är inte sponsrat, godkänt eller drivet av TikTok. Frågor besvaras på svenska via':
       'VYRA is an independent tool and is not sponsored, endorsed or run by TikTok. Questions are answered in Swedish at',
