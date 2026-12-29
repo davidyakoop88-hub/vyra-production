@@ -29,11 +29,11 @@ test('gissar aldrig: inget eget id, främmande match, fler än två sidor eller 
   assert.equal(lasPoang({ battleId: '1' }, VI), null);
 });
 
-test('hundra uppdateringar på en sekund blir två: den första och den sista', () => {
+test('hundra uppdateringar på en sekund blir högst fem, och den sista kommer alltid fram', () => {
   const r = rigg();
   for (let i = 0; i < 100; i++) { r.p.taEmot(data(i, 0), VI); r.fram(9); }
   r.fram(1000);
-  assert.deepEqual(r.ut.map(u => u.scoreUs), [0, 99]);
+  assert.ok(r.ut.length <= 5, String(r.ut.length)); assert.deepEqual([r.ut[0].scoreUs, r.ut.at(-1).scoreUs], [0, 99]);
 });
 
 test('oförändrad poäng upprepas först efter tio sekunder', () => {
@@ -67,6 +67,35 @@ test('tiden från matchens start räknas ner mellan utskicken', () => {
   assert.equal(r.ut[0].remainingSec, 240);
   r.fram(30000); r.p.taEmot(data(50, 0), VI);
   assert.equal(r.ut[1].remainingSec, 210);
+});
+
+// 2 MOT 2, uppmätt 2026-12-29: armies bär en lagkompis id med MOTSTÅNDARNAS poäng.
+const KOMPIS = '7328935282006606881', DE2 = '6736828471563273221', B = n => `https://p16.exempel.com/${n}.webp`;
+const lagmatch = (us, them, extra = {}) => ({ battleId: '7724', armies: { [VI]: { hostscore: String(us) }, [KOMPIS]: { hostscore: String(them) } },
+  teamArmies: [{ teamId: '1', teamTotalScore: String(us), teamUser: [{ userId: VI, score: '9' }, { userId: KOMPIS, score: '3' }] },
+    { teamId: '2', teamTotalScore: String(them), teamUser: [{ userId: DE, score: '5' }, { userId: DE2, score: '4' }] }], ...extra });
+const ankare = [VI, KOMPIS, DE, DE2].map(id => ({ key: id, value: { user: { userId: id, avatarThumb: { urlList: [B(id)] } } } }));
+
+test('2 mot 2: rätt sida för alla fyra, också för den som inte är lagets första', () => {
+  for (const id of [VI, KOMPIS]) assert.deepEqual([lasPoang(lagmatch(226, 49), id).us, lasPoang(lagmatch(226, 49), id).them], [226, 49]);
+  for (const id of [DE, DE2]) assert.deepEqual([lasPoang(lagmatch(226, 49), id).us, lasPoang(lagmatch(226, 49), id).them], [49, 226]);
+  assert.equal(lasPoang(lagmatch(1, 2), '999'), null, 'främmande match: tyst');
+});
+
+test('lagen följer med, bilderna direkt och sedan högst var tionde sekund', () => {
+  const r = rigg();
+  r.p.taEmot({ battleId: '7724', armies: [], teamArmies: [], anchorsInfo: ankare }, VI); assert.equal(r.ut.length, 0);
+  r.p.taEmot(lagmatch(12, 9), VI);
+  assert.deepEqual(r.ut[0].teams, { us: [{ id: VI, score: 9, image: B(VI) }, { id: KOMPIS, score: 3, image: B(KOMPIS) }], them: [{ id: DE, score: 5, image: B(DE) }, { id: DE2, score: 4, image: B(DE2) }] });
+  r.fram(2000); r.p.taEmot(lagmatch(15, 9), VI); assert.equal('image' in r.ut[1].teams.us[0], false);
+  r.fram(9000); r.p.taEmot(lagmatch(18, 9), VI); assert.equal(r.ut[2].teams.us[0].image, B(VI));
+});
+
+test('1 mot 1 utan teamArmies: en spelare på varje sida', () => {
+  const r = rigg(); r.p.taEmot(data(1, 2, { anchorsInfo: ankare }), VI);
+  assert.deepEqual(r.ut[0].teams, { us: [{ id: VI, score: 0, image: B(VI) }], them: [{ id: DE, score: 0, image: B(DE) }] });
+  assert.deepEqual(N.cloudEvent('id', 'matchscore', r.ut[0]).teams, r.ut[0].teams);
+  assert.equal('teams' in N.cloudEvent('id', 'gift', { teams: {} }), false);
 });
 
 test('appen har samma fil, och båda skickar typen hela vägen', () => {

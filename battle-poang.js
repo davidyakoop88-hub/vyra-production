@@ -84,7 +84,7 @@
     if (m && m.us != null) {
       const dod = m.klar ? t - m.klar > EFTER_MS : m.slutAt ? t - m.slutAt > 30000 : t - m.startad > TYST_MS;
       const dimma = !m.klar && m.dimmaTill > t;
-      if (!dod) return { us: m.us, them: m.them, klar: !!m.klar, dold: m.dold, dimma, gammal: dimma && m.gammal,
+      if (!dod) return { id: m.id, us: m.us, them: m.them, klar: !!m.klar, dold: m.dold, dimma, gammal: dimma && m.gammal,
         sek: m.klar || !m.slutAt ? null : Math.max(0, Math.ceil((m.slutAt - t) / 1000)) };
     }
     return OVERLAY ? null : EXEMPEL;
@@ -119,7 +119,7 @@
   };
   const satt = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
 
-  // Talen räknas upp mjukt mot det nya värdet. Minnet ligger per widget, så en omritning börjar inte om från noll.
+  // Talen räknas upp mot det nya värdet på högst en halv sekund (1,3 s före 2026-12-29: siffran kom för sent). Minnet ligger per widget, så en omritning börjar inte om från noll.
   const visade = new Map();
   function visa(rot, id, l) {
     const dimma = !!(l && l.dimma && rot.querySelector('.bp-dimma'));
@@ -128,7 +128,7 @@
     if (!l) { visade.delete(id); return; }
     const mal = [l.us, l.dold != null && rot.querySelector('.bp-dimma') ? Math.max(l.them, l.dold) : l.them], v = visade.get(id) || (prov ? [0, 0] : mal.slice());
     visade.set(id, v);
-    for (const i of [0, 1]) { const kvar = mal[i] - v[i]; v[i] = Math.abs(kvar) < Math.max(3, mal[i] * .001) ? mal[i] : v[i] + kvar * .35; }
+    for (const i of [0, 1]) { const kvar = mal[i] - v[i]; v[i] = Math.abs(kvar) < Math.max(3, mal[i] * .001) ? mal[i] : v[i] + kvar * .75; }
     const txt = v.map(talText), px = storlek(...txt, rot.classList.contains('bp-bara-de'), rot.classList.contains('bp-bred')) + 'px';
     rot.querySelectorAll('.bp-tal').forEach((el, i) => { satt(el, txt[i]); if (el.style.fontSize !== px) el.style.fontSize = px; });
     satt(rot.querySelector('.bp-tid b'), l.sek == null ? '' : tidText(l.sek));

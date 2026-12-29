@@ -118,6 +118,13 @@ function startLocalServer(root, port = 4173, options = {}) {
   function text(v, max) { return String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, '').slice(0, max); }
   function imageUrl(v) { const value = text(v, 2048); return /^(https?:\/\/|data:image\/(?:png|jpeg|webp|gif);base64,)/i.test(value) ? value : ''; }
   function number(v, min = 0, max = Number.MAX_SAFE_INTEGER) { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : 0; }
+  // Lagen i en match (matchpuls.js): högst fyra på varje sida, siffer-id, poäng och en https-bild.
+  function lagen(t) {
+    const sida = s => (Array.isArray(s) ? s : []).slice(0, 4).filter(p => p && /^\d{1,30}$/.test(String(p.id)))
+      .map(p => ({ id: String(p.id), score: Math.floor(number(p.score, 0, 1e12)), ...(imageUrl(p.image) ? { image: imageUrl(p.image) } : {}) }));
+    const us = sida(t && t.us), them = sida(t && t.them);
+    return us.length && them.length ? { us, them } : null;
+  }
   function cleanEvent(d) { return { type: text(d.type, 64).replace(/[^a-z0-9_:-]/gi, ''), username: text(d.username, 100), name: text(d.name, 500), profileImage: imageUrl(d.profileImage), giftName: text(d.giftName, 160), giftImage: imageUrl(d.giftImage), emote: text(d.emote, 160), isAnonymous: !!d.isAnonymous, diamonds: number(d.diamonds ?? d.coins, 0, 1e9), coins: number(d.coins, 0, 1e9), count: number(d.count, 0, 1e7), multiplier: number(d.multiplier, 0, 100), remainingSec: number(d.remainingSec, 0, 3600), durationSec: number(d.durationSec, 0, 3600), battleId: text(d.battleId, 160), points: number(d.points, 0, 1e12), level: number(d.level, 0, 10000), score: number(d.score, 0, 1e12), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), ourScore: number(d.ourScore, 0, 1e12), opponentScore: number(d.opponentScore, 0, 1e12), eventKey: text(d.eventKey, 200), source: text(d.source, 64),
     // SJU FALT SOM SKRIVBORDSAPPEN RAKNAR FRAM OCH SOM VITLISTAN STROK (#350).
     //
@@ -148,7 +155,8 @@ function startLocalServer(root, port = 4173, options = {}) {
     ...(String(d.type || '') === 'matchscore'
       ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)),
           // Poängen under dimma (battle-fonster.js dimmaPoang). Bara när dimman ligger på.
-          ...(Number(d.mistSec) > 0 ? { mistSec: Math.round(number(d.mistSec, 0, 120)), mistScore: number(d.mistScore, 0, 1e12), mistOld: !!d.mistOld } : {}) }
+          ...(Number(d.mistSec) > 0 ? { mistSec: Math.round(number(d.mistSec, 0, 120)), mistScore: number(d.mistScore, 0, 1e12), mistOld: !!d.mistOld } : {}),
+          ...(lagen(d.teams) ? { teams: lagen(d.teams) } : {}) }
       : {}),
     // MATCHRESULTATET till chattboten (typen battle_mvp), samma form som server/event-bus.js. battleId ligger i
     // objektet och inte som eget fält: widgetarna läser battle_mvp precis som förut.

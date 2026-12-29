@@ -60,6 +60,7 @@
     "Mål Pro · Smal med pil": "Ziel Pro · Schmal mit Pfeil",
     "Mål Pro · Stående kapsel": "Ziel Pro · Senkrechte Kapsel",
     "Matchpoäng": "Battle-Punkte",
+    "Lagtavla": "Team-Tafel",
     "Namnskylt": "Namensschild",
     "TIM": "STD",
     "MIN": "MIN",

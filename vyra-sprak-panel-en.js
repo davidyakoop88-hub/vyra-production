@@ -1067,6 +1067,17 @@
     'Båda poängen': 'Both scores', 'Bara motståndarens poäng': 'Opponent’s score only', 'Tidens utseende': 'Time style',
     'Mörk bricka': 'Dark badge', 'Ljus bricka': 'Light badge', 'Liten klocka': 'Small clock', 'Streck emellan': 'Divider lines',
     'Tidens färg': 'Time color', 'Din färg': 'Your color', 'Motståndarens färg': 'Opponent’s color',
+    // Lagtavla (lagtavla.js, 2026-12-29).
+    'Lagtavla': 'Team scoreboard',
+    'Lagtavla skapad': 'Team scoreboard created',
+    'MATCHENS STÄLLNING': 'BATTLE STANDINGS',
+    'Lagens poäng och profilbilder, 1 mot 1 och 2 mot 2': 'Team scores and profile pictures, 1v1 and 2v2',
+    'Båda lagen': 'Both teams',
+    'Bara motståndarna': 'Opponents only',
+    'Ditt lags färg': 'Your team’s color',
+    'Motståndarnas färg': 'Opponents’ color',
+    'Profilbilder': 'Profile pictures',
+    'LAGTAVLA': 'TEAM SCOREBOARD',
     // Matchpoäng under dimma (battle-poang.js, 2026-12-27).
     "Siffrornas utseende": "Number style",
     "Breda och raka": "Wide and straight",

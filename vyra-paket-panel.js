@@ -128,6 +128,23 @@
     utseendeFalt: ['bpfSiffror', 'bpfTidStil', 'bpfVi', 'bpfDe', 'bpfTid', ...ENTREFALT],
   });
 
+  // ---- Lagtavla (lagtavla.js) — egen tavla med eller utan bakgrund --------------------------------------
+  R.definiera({
+    typ: 'templateTeamScore',
+    kontroller: [
+      knapp(1, 'ltTesta', '▶ Testa widget'), info(1, 'ltTestaInfo'),
+      info(2, 'ltInfo'),
+      { sektion: 2, typ: 'val', falt: 'ltVisa', etikett: 'Visa', legacyId: '#ltVisa' },
+      position,
+      { sektion: 5, typ: 'kryss', falt: 'ltBilder', etikett: 'Profilbilder', legacyId: '#ltBilder' },
+      { sektion: 5, typ: 'kryss', falt: 'ltBakgrund', etikett: 'Bakgrund', legacyId: '#ltBakgrund' },
+      { sektion: 5, typ: 'farg', falt: 'ltVi', etikett: 'Ditt lags färg', legacyId: '#ltVi' },
+      { sektion: 5, typ: 'farg', falt: 'ltDe', etikett: 'Motståndarnas färg', legacyId: '#ltDe' },
+      entre, aterstall,
+    ],
+    utseendeFalt: ['ltBilder', 'ltBakgrund', 'ltVi', 'ltDe', ...ENTREFALT],
+  });
+
   // ---- Social-alert (social-alert.js) ---------------------------------------------------------------
   R.definiera({
     typ: 'templateSocialAlert',

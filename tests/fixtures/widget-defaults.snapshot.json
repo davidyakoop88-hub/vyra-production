@@ -1204,6 +1204,18 @@
     "bpfDe": "",
     "bpfTid": ""
   },
+  "catalog:vyrapaket:lagtavla": {
+    "type": "templateTeamScore",
+    "x": 16,
+    "y": 60,
+    "width": 400,
+    "title": "Lagtavla",
+    "ltVisa": "bada",
+    "ltBilder": true,
+    "ltBakgrund": true,
+    "ltVi": "",
+    "ltDe": ""
+  },
   "catalog:vyrapaket:namnskylt": {
     "type": "templateNameplate",
     "x": 22,
