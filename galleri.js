@@ -136,7 +136,8 @@
         tryck('Street Art', BP + 'street-art/glove.webm', BP + 'street-art/glove.webp'),
         tryck('Ice Frost', BP + 'ice-frost/glove.webm', BP + 'ice-frost/glove.webp'),
         tryck('Jungle Spirit', BP + 'jungle-spirit/glove.webm', BP + 'jungle-spirit/glove.webp'),
-        tryck('Golden Holiday', BP + 'golden-holiday/glove.webm', BP + 'golden-holiday/glove.webp')] }
+        tryck('Golden Holiday', BP + 'golden-holiday/glove.webm', BP + 'golden-holiday/glove.webp'),
+        tryck('Golden Crown', BP + 'golden-crown/glove.webm', BP + 'golden-crown/glove.webp')] }
     ] },
     { id: 'chatt-och-spel', namn: 'Chatt och spel', ingress: 'Låt tittarna vara med: avatarer, spel och låtönskningar.', familjer: [
       { namn: 'Chattavatar', om: 'En animerad avatar i din LIVE. Tryck för att spela.', designer: [

@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `45ce02ff`
+Commit: `f7f219b8`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **209** |
+| Kort totalt | **210** |
 | Sektioner | 39 |
-| Med katalognyckel | 209 / 209 |
-| Med shadow DOM-miniatyr | 171 / 209  ⚠️ |
-| Ritar sin design | 209 / 209 |
+| Med katalognyckel | 210 / 210 |
+| Med shadow DOM-miniatyr | 171 / 210  ⚠️ |
+| Ritar sin design | 210 / 210 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -54,7 +54,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | HJÄRTFONTÄN | 6 | 6/6 | 6/6 | 6/6 | 2026-12-06 | — |
 | MATCHENS MVP · 6 DESIGNER | 6 | 6/6 | 6/6 | 6/6 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | MATCHENS MVP · FIRANDE · 9 KOREOGRAFIER | 9 | 9/9 | 9/9 | 9/9 | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Matchpaket · videoeffekter · 9 paket | 9 | 9/9 | 0/9 ⚠️ | 9/9 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Matchpaket · videoeffekter · 10 paket | 10 | 10/10 | 0/10 ⚠️ | 10/10 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | NY FÖLJARE · 3 TEMAN | 3 | 3/3 | 3/3 | 3/3 | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
 | NY GÅVONIVÅ · VARJE MODELL SEPARAT | 9 | 9/9 | 9/9 | 9/9 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | NY FANNIVÅ · 14 MODELLER | 14 | 14/14 | 14/14 | 14/14 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
@@ -257,7 +257,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Aurora | `catalog:battlemvp:celebration:ram-aurora` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Samuraj | `catalog:battlemvp:celebration:ram-samurai` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 
-### Matchpaket · videoeffekter · 9 paket
+### Matchpaket · videoeffekter · 10 paket
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
@@ -270,6 +270,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Isfrost · hela paketet | `catalog:glovesnipe:iceFrost:pack:2` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Djungelanden · hela paketet | `catalog:glovesnipe:jungleSpirit:pack:2` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Gyllene helg · hela paketet | `catalog:glovesnipe:goldenHoliday:pack:2` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| Guldkronan · hela paketet | `catalog:glovesnipe:goldenCrown:pack:2` | — ⚠️ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 
 ### NY FÖLJARE · 3 TEMAN
 

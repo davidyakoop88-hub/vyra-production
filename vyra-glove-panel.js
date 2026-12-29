@@ -35,7 +35,7 @@
   const R = window.VyraPanelregister;
   if (!R || typeof R.definiera !== 'function') return;
 
-  const DETALJ = { koiPearl: 'Koilagunen', masquerade: 'Maskeradbalen', pinkPrincess: 'Rosa prinsessa', royalRuby: 'Kunglig rubin', cloudFox: 'Molnräven', neonMiami: 'Neon Miami', samuraiStorm: 'Samurajstorm', streetArt: 'Gatukonst', iceFrost: 'Isfrost', jungleSpirit: 'Djungelanden', goldenHoliday: 'Gyllene helg' };
+  const DETALJ = { koiPearl: 'Koilagunen', masquerade: 'Maskeradbalen', pinkPrincess: 'Rosa prinsessa', royalRuby: 'Kunglig rubin', cloudFox: 'Molnräven', neonMiami: 'Neon Miami', samuraiStorm: 'Samurajstorm', streetArt: 'Gatukonst', iceFrost: 'Isfrost', jungleSpirit: 'Djungelanden', goldenHoliday: 'Gyllene helg', goldenCrown: 'Guldkronan' };
   const modell = w => (w && w.battleEventKind === 'pack' ? String(w.boostPack || '') : 'klassisk');
   const LIVE_WEBM = 'Klippet väljs av matchen: Tap Tap när matchen börjar, X2 eller X3 när en boost startar, Glove när 30 s återstår av boosten (inte första bonustiden), Snipe när 30 s återstår av matchen och Glove igen när 20 s återstår.';
   const LIVE_MP4 = 'Klippet väljs av matchen: Tap Tap när matchen börjar, X2 eller X3 när en boost startar (inte första bonustiden), Glove när 30 s återstår av boosten och när 20 s återstår av matchen. Paketet har inget Snipe-klipp.';
@@ -56,7 +56,7 @@
       { sektion: 7, typ: 'std-aterstall' },
     ],
   });
-  post(['pinkPrincess', 'royalRuby', 'cloudFox', 'neonMiami', 'samuraiStorm', 'streetArt', 'iceFrost', 'jungleSpirit', 'goldenHoliday'], 'glove', LIVE_WEBM);
+  post(['pinkPrincess', 'royalRuby', 'cloudFox', 'neonMiami', 'samuraiStorm', 'streetArt', 'iceFrost', 'jungleSpirit', 'goldenHoliday', 'goldenCrown'], 'glove', LIVE_WEBM);
   post(['koiPearl', 'masquerade'], 'glove-mp4', LIVE_MP4);
 
   // Koi Pearl Lagoon och Masquerade Ball var avvecklade 2026-10-20–23 (slutgranskning B-001/B-002: svarta MP4-rutor
