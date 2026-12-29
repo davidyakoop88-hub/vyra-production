@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- VYRA — Copyright © 2026 VYRA. Alla rättigheter förbehållna / All rights reserved.
+ Proprietär kod, inte öppen källkod — se LICENSE. Proprietary code, not open source — see LICENSE.
+ Kopiering, återskapande eller AI-träning på koden, även med hjälp av AI-verktyg, är inte tillåten utan skriftligt tillstånd.
+ Copying, recreating or training AI models on this code, including with AI tools, is not permitted without written permission. -->
+<html lang="en" data-sprak-sida="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Add a TikTok Overlay to OBS, Step by Step | VYRA</title>
+<meta name="description" content="Add a TikTok overlay to OBS with a browser source. Learn which size to use for vertical video, how to place it, and what to do if it doesn't show up.">
+<link rel="canonical" href="https://vyralive.app/tiktok-overlay-obs.html">
+<meta name="theme-color" content="#050407">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/logo/vl-ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/favicon-180.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VYRA">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://vyralive.app/tiktok-overlay-obs.html">
+<meta property="og:title" content="How to Add a TikTok Overlay to OBS, Step by Step | VYRA">
+<meta property="og:description" content="Add a TikTok overlay to OBS with a browser source. Learn which size to use for vertical video, how to place it, and what to do if it doesn't show up.">
+<meta property="og:image" content="https://vyralive.app/og-vyralive.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VYRA — overlays for LIVE Streaming">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="design-tokens.css?v=20261203-8">
+<link rel="stylesheet" href="guider.css?v=20261228-1">
+</head><body>
+<header class="guide-topp"><a href="en.html"><img src="assets/logo/vyra-live-lockup.svg?v=1" alt="VYRALIVE home" width="165" height="24"></a><nav aria-label="Guides"><a href="tiktok-overlay.html">What is an overlay?</a><a href="tiktok-overlay-obs.html" aria-current="page">OBS</a><a href="tiktok-live-studio-overlay.html">LIVE Studio</a></nav><a class="guide-knapp" href="en.html">Try 3 days free</a></header>
+<main>
+<div class="guide-text">
+<h1>How to add a TikTok overlay to OBS</h1>
+<p class="ingress">You add a TikTok overlay to OBS as a browser source. Copy your overlay link, add a Browser source, paste the link and set the size to match your canvas. The steps below also cover vertical video and the most common problems.</p>
+<h2>Before you start</h2>
+<p>You need:</p>
+<ul>
+<li>OBS Studio installed on your computer</li>
+<li>an overlay link from the tool you use</li>
+<li>a camera, game or other picture to put behind the overlay</li>
+</ul>
+<p>Keep the link private. Treat it like a password: don't show it on stream or post it in chat.</p>
+<div class="vyra-not"><p><b>If you use VYRA:</b> open Layout in the app. The first time, click <b>Create secure link</b>. Then click <b>Copy link</b>. The link belongs to the computer the app runs on, so use OBS on the same computer and keep VYRA open.</p></div>
+<figure><picture><source media="(max-width:600px)" srcset="assets/guider/vyra-overlay-link-mobil.webp" width="610" height="114"><img src="assets/guider/vyra-overlay-link.webp" alt="The link row in VYRA's Layout with the overlay link, Source: 1080 × 1920 and the Copy link button" width="1040" height="294" loading="lazy" decoding="async"></picture><figcaption>The link row in VYRA's Layout after the link has been created. <b>Copy link</b> is on the right.</figcaption></figure>
+</div>
+<ol class="guide-steg">
+<li><div>
+<h2>Make the canvas vertical</h2>
+<p>Already using OBS for horizontal streams? Start with <b>Profile &gt; New</b> and <b>Scene Collection &gt; New</b> in the top menu. Your old setup then stays as it was.</p>
+<p>TikTok viewers usually watch with the phone upright, so a vertical canvas fits best.</p>
+<ol>
+<li>Open <b>Settings</b> and choose <b>Video</b>.</li>
+<li>Set <b>Base (Canvas) Resolution</b> to 1080x1920.</li>
+<li>Set <b>Output (Scaled) Resolution</b> to 1080x1920, or 720x1280 if your computer or connection is struggling.</li>
+<li>Click <b>OK</b>.</li>
+</ol>
+<p>If you stream horizontally, keep 1920x1080 instead.</p>
+</div></li>
+<li><div>
+<h2>Add your camera or game</h2>
+<p>Click <b>+</b> under <b>Sources</b> and add your camera or game. Place it where you want it. This is the picture the overlay will sit on.</p>
+</div></li>
+<li><div>
+<h2>Add a browser source</h2>
+<ol>
+<li>Click <b>+</b> under <b>Sources</b> again.</li>
+<li>Choose <b>Browser</b>.</li>
+<li>Give it a name you will recognize, such as "Overlay", and click <b>OK</b>.</li>
+</ol>
+</div></li>
+<li><div>
+<h2>Paste the link and set the size</h2>
+<p>In the window that opens, paste your overlay link in the <b>URL</b> field. Then set the size:</p>
+<table class="matt"><thead><tr><th scope="col">Canvas</th><th scope="col">Width</th><th scope="col">Height</th></tr></thead><tbody><tr><td>Vertical</td><td>1080</td><td>1920</td></tr><tr><td>Horizontal</td><td>1920</td><td>1080</td></tr></tbody></table>
+<p>Leave <b>Custom CSS</b> as it is. The standard text there helps keep the background transparent. Click <b>OK</b>.</p>
+<p>OBS starts with 800 by 600, so don't skip the size. If your overlay tool recommends other numbers, use those. VYRA uses the sizes in the table and shows the right one next to your link.</p>
+</div></li>
+<li><div>
+<h2>Put the overlay on top</h2>
+<p>The order in the <b>Sources</b> list matters. Whatever is highest in the list is shown in front, so drag the overlay above your camera and game.</p>
+<p>If it doesn't fill the canvas, select it and press Ctrl+F on Windows or Cmd+F on Mac.</p>
+</div></li>
+<li><div>
+<h2>Check everything before you go live</h2>
+<ul>
+<li>Can you see the overlay in the OBS preview?</li>
+<li>Is your face clear of graphics?</li>
+<li>Is the text readable at phone size?</li>
+<li>If your overlay has sound, can your viewers hear it? Tick <b>Control audio via OBS</b> in the browser source to get its own volume control in the mixer.</li>
+</ul>
+<p>A short recording in OBS is an easy way to check both picture and sound. In VYRA you can press <b>Test event</b> in Layout to send sample gifts and likes.</p>
+</div></li>
+<li><div>
+<h2>Send the picture to TikTok</h2>
+<p>There are two common ways.</p>
+<p><b>With a stream key.</b> If your account has access, TikTok's LIVE Center shows a server URL and a stream key. In OBS, open <b>Settings</b>, choose <b>Stream</b>, set the service to <b>Custom</b> and paste both. Check them before each live, since they may change. Never share your stream key.</p>
+<p><b>Through TikTok LIVE Studio.</b> If you don't have a stream key, click <b>Start Virtual Camera</b> in OBS. Then add a camera in TikTok LIVE Studio and choose <b>OBS Virtual Camera</b>. Some accounts may not have access to virtual cameras right away. You can also skip OBS and <a href="tiktok-live-studio-overlay.html">add the overlay directly to TikTok LIVE Studio</a>.</p>
+</div></li>
+</ol>
+<h2>If something isn't working</h2>
+<dl class="fel">
+<div><dt>The overlay doesn't show</dt><dd>Check that the whole link was copied, that the eye icon next to the source is on, and that the overlay is above your camera in the list. With VYRA, also check that the app is open. An overlay can look empty because nothing has happened yet, for example if it only appears when someone sends a gift.</dd></div>
+<div><dt>The background is black or white</dt><dd>Open the browser source and look at <b>Custom CSS</b>. If the text has been removed, add a new browser source with the same link to get the standard text back.</dd></div>
+<div><dt>It has stopped updating</dt><dd>Open the browser source and click <b>Refresh cache of current page</b>.</dd></div>
+<div><dt>It looks blurry or cut off</dt><dd>Make sure the width and height match your canvas, instead of stretching a small source.</dd></div>
+<div><dt>OBS feels slow</dt><dd>Remove browser sources you no longer use. Each one is a small web page that uses some of your computer's power.</dd></div>
+</dl>
+<div class="guide-text">
+<h2>Common questions</h2>
+<h3>Does this work in Streamlabs too?</h3>
+<p>Yes. In Streamlabs Desktop, click the plus sign at Sources, choose <b>Browser Source</b> and paste the link. You set the width and height there as well.</p>
+<h3>Do I need one browser source for each widget?</h3>
+<p>It depends on the tool. With VYRA, you arrange your widgets in the studio and add one overlay link.</p>
+<h3>Should I turn on "Shutdown source when not visible"?</h3>
+<p>Usually not. It's off by default. If you turn it on, the overlay unloads when it is hidden and has to load again when you show it.</p>
+<h3>Does the VYRA app have to be open while I stream?</h3>
+<p>Yes. OBS gets the overlay from the app on your computer, so start VYRA before you go live and leave it running.</p>
+</div>
+<section class="guide-slut guide-text">
+<h2>Make an overlay for your next live</h2>
+<p>VYRA is a tool for LIVE Streaming where you design gift effects, leaderboards and goals in an app for Windows. It has a three-day free trial, followed by a paid subscription. VYRA is independent and not affiliated with TikTok.</p>
+<a class="guide-knapp" href="en.html">See VYRA and start the trial</a>
+<ul class="guide-vidare"><li><a href="tiktok-overlay.html">What is a TikTok overlay?</a></li><li><a href="tiktok-live-studio-overlay.html">How to add an overlay to TikTok LIVE Studio</a></li></ul>
+</section>
+</main>
+<footer class="guide-fot"><a href="tiktok-overlay.html">TikTok overlay</a><a href="tiktok-overlay-obs.html">TikTok overlay in OBS</a><a href="tiktok-live-studio-overlay.html">Overlay in TikTok LIVE Studio</a><a href="galleri.html?lang=en">Gallery</a><a href="privacy.html?lang=en">Privacy &amp; cookies</a><a href="terms.html?lang=en">Terms of use</a><a href="mailto:support@vyralive.app">support@vyralive.app</a><span>© 2026 VYRA. Not affiliated with TikTok.</span></footer>
+</body></html>
