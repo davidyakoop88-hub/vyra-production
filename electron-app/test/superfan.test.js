@@ -47,7 +47,7 @@ test('desktops superfanFields ger samma svar som bryggans, indata för indata', 
 });
 
 test('tjänsten grenar till superfan i BARRAGE-lyssnaren', () => {
-  assert.match(SERVICE, /connection\.on\(WebcastEvent\.BARRAGE,[\s\S]{0,600}superfanFields\(data\)[\s\S]{0,120}emit\('superfan'/);
+  assert.match(SERVICE, /paMeddelande\(WebcastEvent\.BARRAGE,[\s\S]{0,600}superfanFields\(data\)[\s\S]{0,120}emit\('superfan'/);
   assert.doesNotMatch(SERVICE, /WebcastEvent\.SUPER_FAN_JOIN/,
     'en egen SUPER_FAN_JOIN-lyssnare skickar varje entré två gånger — biblioteket emitterar båda');
 });

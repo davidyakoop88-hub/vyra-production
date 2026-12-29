@@ -151,6 +151,14 @@ function startLocalServer(root, port = 4173, options = {}) {
     // Gåvan är avslutad (se tiktok-service.js). Bärs bara när fältet finns, som på molnvägen (server/event-bus.js).
     ...(d.repeatEnd != null ? { repeatEnd: !!d.repeatEnd } : {}),
     battleStatus: text(d.battleStatus, 64),
+    // VINSTSVITEN, LIGABRICKAN OCH STICKERNS PAKET (2026-12-29), villkorliga som i server/event-bus.js: ett tomt fält
+    // hade nollställt en rätt visad svit. emotePaket skiljer en fanklubb-sticker från en prenumerationsemote.
+    ...(d.winsUs != null ? { winsUs: number(d.winsUs, 0, 999) } : {}),
+    ...(d.winsThem != null ? { winsThem: number(d.winsThem, 0, 999) } : {}),
+    ...(d.ligaText ? { ligaText: text(d.ligaText, 32), ligaIkon: imageUrl(d.ligaIkon), ligaFarg: text(d.ligaFarg, 32), ligaBakgrund: text(d.ligaBakgrund, 32), ligaVisa: d.ligaVisa !== false } : {}),
+    ...(d.ligaPoang != null ? { ligaPoang: number(d.ligaPoang, 0, 1e9) } : {}),
+    ...(d.emotePaket ? { emotePaket: text(d.emotePaket, 64) } : {}),
+    ...(d.emoteScene != null ? { emoteScene: number(d.emoteScene, 0, 99) } : {}),
     // MATCHPOÄNGEN (typen matchscore, matchpuls.js). Bara på den typen.
     ...(String(d.type || '') === 'matchscore'
       ? { battleId: text(d.battleId, 160), scoreUs: number(d.scoreUs, 0, 1e12), scoreThem: number(d.scoreThem, 0, 1e12), remainingSec: Math.round(number(d.remainingSec, 0, 3600)),

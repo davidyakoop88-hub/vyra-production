@@ -3,7 +3,8 @@
 const { TikTokLiveConnection, WebcastEvent, ControlEvent } = require('tiktok-live-connector');
 
 const { text, number, avatarOf, identityOf, baseUser, arVarden, arGuardianEntrance, fansUppgradering, superfanFields,
-  battleStatusAv, mvpFields, envelopeFields } = require('./tiktok-fields');
+  mvpFields, envelopeFields, battleFields, ligaFields, battleTaskFields, boostFordrojningMs, arBoostFonster,
+  battleKortFields, arGloveKort, kortFordrojningMs, emoteFields } = require('./tiktok-fields');
 const { skapaMatchpuls } = require('./matchpuls');
 
 // Samma tider som tiktok-bridge/normalizer.js (STREAK_TYST_MS, STREAK_GLOMS_MS).
@@ -12,6 +13,15 @@ const STREAK_TYST_MS = 10000, STREAK_GLOMS_MS = 120000;
 // Det battle-fönstret läser ur ett rum: matchen och korten, och vilka som är där.
 const BATTLE_KALLOR = ['LINK_MIC_BATTLE', 'LINK_MIC_ARMIES', 'LINK_MIC_BATTLE_ITEM_CARD', 'LINK_LAYER', 'LINK_MIC_METHOD', 'LINK_MESSAGE', 'LINK_STATE'];
 const TITTAR_KALLOR = ['CHAT', 'GIFT', 'LIKE', 'MEMBER'];
+
+// NY ANSLUTNING EFTER ETT AVBROTT (2026-12-29). Samma takt som bryggan (bridge.js baseReconnectDelayMs): 1, 2, 4,
+// 8 och sedan var 15:e sekund, ±20 %. Nätfel ger aldrig upp. Säger TikTok att kontot inte sänder i tio minuter
+// räknas sändningen som slut.
+const AVBROTT_BAS_MS = 1000, AVBROTT_TAK_MS = 15000, INTE_LIVE_MS = 600000;
+const MINNE_MAX = 50000;
+const vantaMs = forsok => Math.round(Math.min(AVBROTT_TAK_MS, AVBROTT_BAS_MS * 2 ** Math.min(forsok, 6)) * (0.8 + Math.random() * 0.4));
+const inteLive = error => /offline/i.test(String(error?.name || error?.constructor?.name || '')) || /offline|isn't online|not live/i.test(String(error?.message || ''));
+const nativtId = data => String(data?.common?.msgId || data?.msgId || data?.messageId || data?.logId || '');
 
 function eventKey(type, data, fields) {
   const nativeId = data?.common?.msgId || data?.msgId || data?.messageId || data?.logId || data?.id;
@@ -42,6 +52,55 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
   }, 1000);
   streakVakt.unref?.();
 
+  // AVBROTT: ett försök åt gången, och bara tills användaren själv kopplar från eller sändningen slutar.
+  let omTimer = null, omForsok = 0, avbrottFran = 0;
+  // MEDDELANDEN SOM REDAN ÄR HANTERADE. TikTok skickar en gammal första omgång vid varje anslutning. En gåva från
+  // före avbrottet får inte räknas eller låta en gång till, så ett meddelande som en TIDIGARE anslutning tog emot
+  // släpps. Spärren sitter på råa meddelandet: en combos mellanram hade annars öppnat en ny streak.
+  const hanterade = new Map();
+  let anslutningNr = 0;
+  // HANDSKAR OCH BOOST väntar in sin starttid och överlever ett kort avbrott; de rivs när sändningen tar slut.
+  const boostTimers = new Set(), settaBoost = new Map();
+  let stoppaPuls = () => {};
+  function slutaForsoka() { clearTimeout(omTimer); omTimer = null; omForsok = 0; avbrottFran = 0; }
+  function rivMatch() {
+    stoppaPuls(); stoppaPuls = () => {};
+    for (const t of boostTimers) clearTimeout(t);
+    boostTimers.clear();
+  }
+  function skickaHandske(nyckel, falt, fordrojning, data) {
+    const nu = Date.now();
+    for (const [k, at] of settaBoost) if (nu - at > 600000) settaBoost.delete(k);
+    if (settaBoost.has(nyckel)) return;
+    settaBoost.set(nyckel, nu);
+    if (!fordrojning) { emit('glove', falt, data); return; }
+    // Händelsen väntar med flit: minuterna ska inte se ut som fördröjning i mätningen.
+    const t = setTimeout(() => { boostTimers.delete(t); emit('glove', { ...falt, tiktokAt: Date.now() }, data); }, fordrojning);
+    t.unref?.();
+    boostTimers.add(t);
+  }
+  function anslutIgen(username, reason) {
+    if (omTimer) return;
+    avbrottFran = avbrottFran || Date.now();
+    const vanta = vantaMs(omForsok++), token = connectToken;
+    onStatus({ connected: false, username, mode: 'live', state: 'reconnecting', roomId: '', reason, reconnectAttempt: omForsok, retryInMs: vanta });
+    log(`${reason}. Nytt försök om ${Math.ceil(vanta / 1000)} s (försök ${omForsok})`);
+    omTimer = setTimeout(() => {
+      omTimer = null;
+      if (token !== connectToken) return;
+      oppna(username, token).catch(error => {
+        if (token !== connectToken) return;
+        if (inteLive(error) && Date.now() - avbrottFran >= INTE_LIVE_MS) {
+          slutaForsoka(); rivMatch();
+          onStatus({ connected: false, username, mode: 'live', state: 'ended', roomId: '', reason: 'TikTok LIVE avslutades', reconnectAttempt: 0, retryInMs: 0 });
+          return;
+        }
+        anslutIgen(username, 'Kunde inte ansluta igen');
+      });
+    }, vanta);
+    omTimer.unref?.();
+  }
+
   // FÖRDRÖJNINGENS FÖRSTA STRÄCKA, SAMMA FÄLT SOM BRYGGAN (tiktok-bridge/bridge.js:291, 2026-12-09).
   // tiktokAt är TikToks egen common.createTime, bryggaAt när appen tog emot meddelandet. Utan dem kunde
   // latency-probe.js inte mäta en enda händelse från appen: varken vägen via molnet eller den lokala
@@ -55,11 +114,12 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
 
   async function disconnect(reason = 'Frånkopplad') {
     connectToken++;
+    slutaForsoka(); rivMatch();
     const connection = activeConnection;
     activeConnection = null;
     activeUsername = '';
     try { await connection?.disconnect?.(); } catch {}
-    onStatus({ connected: false, username: '', mode: 'live', state: 'disconnected', roomId: '', reason });
+    onStatus({ connected: false, username: '', mode: 'live', state: 'disconnected', roomId: '', reason, reconnectAttempt: 0, retryInMs: 0 });
   }
 
   async function connect(rawUsername) {
@@ -68,19 +128,43 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
 
     await disconnect('Byter TikTok-konto');
     const token = ++connectToken;
+    mittAnkarId = '';
+    onStatus({ connected: false, username, mode: 'live', state: 'connecting', roomId: '' });
+    try { return await oppna(username, token); }
+    catch (error) {
+      if (token === connectToken) onStatus({ connected: false, username, mode: 'live', state: 'failed', roomId: '', reason: error?.message || 'Kunde inte ansluta' });
+      throw new Error(`Kunde inte ansluta till @${username}. Kontrollera att kontot sänder LIVE.`);
+    }
+  }
+
+  // En anslutning till rummet, både den användaren begär och försöken efter ett avbrott.
+  async function oppna(username, token) {
     const connection = new TikTokLiveConnection(username, {});
+    const nr = ++anslutningNr;
+    // Samma `connection.on` som förut, med spärren för redan hanterade meddelanden framför varje lyssnare.
+    const redan = (kalla, data) => {
+      const id = nativtId(data);
+      if (!id) return false;
+      const nyckel = `${kalla}:${id}`, forst = hanterade.get(nyckel);
+      if (forst !== undefined) return forst !== nr;
+      hanterade.set(nyckel, nr);
+      if (hanterade.size > MINNE_MAX) hanterade.delete(hanterade.keys().next().value);
+      return false;
+    };
+    const paMeddelande = (kalla, fn) => { if (kalla) connection.on(kalla, data => { if (activeConnection === connection && !redan(kalla, data)) fn(data); }); };
     activeConnection = connection;
     activeUsername = username;
-    onStatus({ connected: false, username, mode: 'live', state: 'connecting', roomId: '' });
 
-    connection.on(WebcastEvent.CHAT, data => {
+    paMeddelande(WebcastEvent.CHAT, data => {
       // `content` ar faltet TikTok faktiskt skickar; `comment` finns inte. Se bridge.js.
       const comment = text(data?.content ?? data?.comment, 500);
       // isHost: streamerns egna rader (arVarden i tiktok-fields.js). Bars bara nar det ar sant.
       const avsandare = baseUser(data);
       emit(comment.trim().startsWith('!') ? 'chatcommand' : 'chat', { ...avsandare, ...(arVarden({ userId: String(data?.user?.userId || data?.user?.id || ''), username: avsandare.username }, mittAnkarId, activeUsername) ? { isHost: true } : {}), name: comment }, data);
+      // Stickers i kommentarer kommer på chattkanalen, inte som EMOTE (uppmätt, se bridge.js).
+      if (data?.emotes?.length) { const f = emoteFields(data); if (f.emote) emit('subscriberemote', f, data); }
     });
-    connection.on(WebcastEvent.GIFT, data => {
+    paMeddelande(WebcastEvent.GIFT, data => {
       // v3 keeps the type in gift.type and repeatEnd as a number; older shapes kept both flat.
       const streakable = (data?.gift?.type ?? data?.giftType ?? data?.giftDetails?.giftType) === 1;
       const finalFrame = data?.repeatEnd === undefined ? true : !!Number(data.repeatEnd);
@@ -147,24 +231,20 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
       const startad = oppnaStreaks.delete(nyckel);
       emit('gift', { ...falt, ...(startad ? { streakId: nyckel } : {}) }, data);
     });
-    connection.on(WebcastEvent.FOLLOW, data => emit('follow', baseUser(data), data));
-    connection.on(WebcastEvent.SHARE, data => emit('share', baseUser(data), data));
-    connection.on(WebcastEvent.MEMBER, data => emit('member', baseUser(data), data));
-    connection.on(WebcastEvent.SUB_NOTIFY, data => emit('subscribe', baseUser(data), data));
+    paMeddelande(WebcastEvent.FOLLOW, data => emit('follow', baseUser(data), data));
+    paMeddelande(WebcastEvent.SHARE, data => emit('share', baseUser(data), data));
+    paMeddelande(WebcastEvent.MEMBER, data => emit('member', baseUser(data), data));
+    paMeddelande(WebcastEvent.SUB_NOTIFY, data => emit('subscribe', baseUser(data), data));
     // `total` = samtidiga tittare. Se bridge.js — `viewerCount`/`userCount` finns inte.
-    connection.on(WebcastEvent.ROOM_USER, data => emit('viewer', { count: number(data?.total ?? data?.viewerCount ?? data?.userCount, 1e9) }, data));
-    connection.on(WebcastEvent.LIKE, data => emit('likes', {
+    paMeddelande(WebcastEvent.ROOM_USER, data => emit('viewer', { count: number(data?.total ?? data?.viewerCount ?? data?.userCount, 1e9) }, data));
+    paMeddelande(WebcastEvent.LIKE, data => emit('likes', {
       ...baseUser(data),
       count: number(data?.likeCount, 1e9),
       points: number(data?.totalLikeCount, 1e12)
     }, data));
-    connection.on(WebcastEvent.EMOTE, data => {
-      const emote = data?.emoteList?.[0];
-      emit('subscriberemote', {
-        ...baseUser(data),
-        emote: text(emote?.emoteId, 160),
-        giftImage: text(emote?.image?.urlList?.[0], 2048)
-      }, data);
+    paMeddelande(WebcastEvent.EMOTE, data => {
+      const f = emoteFields(data);
+      if (f.emote) emit('subscriberemote', f, data);
     });
     // GUARDIAN. Uppmatt i skarp sandning 2026-09-01: BARRAGE med subType 'guardian_entrance',
     // atta event, alla fran samma person av ~59 tittare. Regeln delas MED BRYGGAN
@@ -174,7 +254,7 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
     // EN lyssnare pa BARRAGE som grenar pa subType — samma form som bryggan (tiktok-bridge/
     // bridge.js). guardian_shield_card_used ar medvetet utelamnad: annan handelse, och dess
     // user-objekt ar tomt.
-    connection.on(WebcastEvent.BARRAGE, data => {
+    paMeddelande(WebcastEvent.BARRAGE, data => {
       if (arGuardianEntrance(data)) {
         emit('guardian', baseUser(data), data);
         return;
@@ -188,33 +268,43 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
       const upp = fansUppgradering(data);
       if (upp) emit('fanlevelup', upp, data);
     });
-    connection.on(WebcastEvent.LINK_MIC_BATTLE, data => emit('battle', {
-      scoreUs: number(data?.battleUsers?.[0]?.score || data?.scoreUs, 1e12),
-      scoreThem: number(data?.battleUsers?.[1]?.score || data?.scoreThem, 1e12),
-      // GRINDEN SOM OPPNAR EN MVP-SESSION (battle-mvp-session.js). Ordet fanns inte en enda gang
-      // i electron-app/ fore #381, sa sessionen kunde aldrig oppnas pa desktopvagen — aven om
-      // typen hade sants. #350 pastod att faltet STRYKS AV VITLISTAN; det stamde inte, det
-      // producerades aldrig. Att lagga det i vitlistan hade sett ut som en fix utan att vara en.
-      battleStatus: text(battleStatusAv(data, data?.battleSettings), 64)
-    }, data));
+    // POÄNGEN, VINSTSVITEN, MATCHENS ID OCH STATUS läses av samma funktion som bryggan. battleStatus är grinden som
+    // öppnar en MVP-session (battle-mvp-session.js, #381).
+    paMeddelande(WebcastEvent.LINK_MIC_BATTLE, data => emit('battle', { ...battleFields(data, mittAnkarId), ...ligaFields(data, mittAnkarId) }, data));
+    // HANDSKAR OCH BOOST, samma två källor och samma regler som bryggan (bridge.js, Boosting Glove).
+    paMeddelande(WebcastEvent.LINK_MIC_BATTLE_TASK, data => {
+      const f = battleTaskFields(data);
+      if (!arBoostFonster(f)) return;
+      skickaHandske(`${f.battleId}:${f.fonsterStart}:${f.multiplier}`,
+        { multiplier: f.multiplier, ...(f.fonsterSekunder > 0 ? { durationSec: f.fonsterSekunder } : {}), ...(f.battleId ? { battleId: f.battleId } : {}) },
+        boostFordrojningMs(f), data);
+    });
+    paMeddelande(WebcastEvent.LINK_MIC_BATTLE_ITEM_CARD, data => {
+      const k = battleKortFields(data);
+      if (!arGloveKort(k, mittAnkarId)) return;
+      skickaHandske(`kort:${k.battleId}:${k.effektStart}:${k.sandareId}`,
+        { multiplier: k.multiplier, ...(k.effektSekunder > 0 ? { durationSec: k.effektSekunder } : {}), ...(k.battleId ? { battleId: k.battleId } : {}) },
+        kortFordrojningMs(k), data);
+    });
 
     // BATTLE MVP — typen molnet redan tar emot och som battle-mvp-session.js redan tander
     // widgeten pa (#381). Listan ar slutgiltig forst vid triggerReason 2; mvpFields svarar null
     // fore dess och da skickas ingenting. Tyst ar ratt: ett halvfardigt resultat mitt i en match
     // ar fel MVP, inte en tidig MVP.
-    connection.on(WebcastEvent.LINK_MIC_ARMIES, data => {
+    paMeddelande(WebcastEvent.LINK_MIC_ARMIES, data => {
       const mvp = mvpFields(data, mittAnkarId);
       if (mvp) emit('battle_mvp', mvp, data);
     });
     // MATCHPOANGEN UNDER MATCHEN — samma typ och samma fil som bryggan (matchpuls.js).
     const matchpuls = skapaMatchpuls({ skicka: (falt, data) => { if (activeConnection === connection) emit('matchscore', falt, data); } });
+    stoppaPuls(); stoppaPuls = () => matchpuls.stoppa();
     for (const kalla of ['LINK_MIC_BATTLE', 'LINK_MIC_ARMIES'])
-      connection.on(WebcastEvent[kalla], data => matchpuls.taEmot(data, mittAnkarId));
+      paMeddelande(WebcastEvent[kalla], data => matchpuls.taEmot(data, mittAnkarId));
     // BATTLE PÅ SKÄRM 2 (battle-fonster.js) läser meddelandena som TikTok skickade dem.
     if (onRa) for (const kalla of [...BATTLE_KALLOR, ...TITTAR_KALLOR]) if (WebcastEvent[kalla])
-      connection.on(WebcastEvent[kalla], data => { if (activeConnection === connection) onRa(kalla, data, mittAnkarId); });
+      paMeddelande(WebcastEvent[kalla], data => onRa(kalla, data, mittAnkarId));
     // SKATTKISTAN — samma typ och samma fält som bryggan (tiktok-fields.js envelopeFields).
-    connection.on(WebcastEvent.ENVELOPE, data => {
+    paMeddelande(WebcastEvent.ENVELOPE, data => {
       const kista = envelopeFields(data);
       if (kista) emit('envelope', kista, data);
     });
@@ -229,7 +319,7 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
     // hjartslaget fortsatter var 5:e sekund, och satter vi connected:false startar
     // ateranslutningen och sidhuvudet sager "Anslut TikTok" mitt i en pagaende sandning.
     // Bara `state` byts, sa gransnittet kan saga sanningen utan att nagot ateransluts.
-    connection.on(WebcastEvent.CONTROL_MESSAGE, data => {
+    paMeddelande(WebcastEvent.CONTROL_MESSAGE, data => {
       if (activeConnection !== connection) return;
       const action = Number(data?.action);
       if (action === 1) onStatus({ connected: true, username, mode: 'live', state: 'paused', reason: 'Sandningen pausad' });
@@ -238,16 +328,19 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
       // action 3 (ENDED) hanteras av STREAM_END nedan — en och samma sak ska inte stangas
       // ner fran tva hall, da kan de tavla om vem som nollar activeConnection.
     });
-    connection.on(WebcastEvent.STREAM_END, () => {
+    paMeddelande(WebcastEvent.STREAM_END, () => {
       if (activeConnection === connection) {
         activeConnection = null;
-        onStatus({ connected: false, username, mode: 'live', state: 'ended', roomId: '', reason: 'TikTok LIVE avslutades' });
+        slutaForsoka(); rivMatch();
+        onStatus({ connected: false, username, mode: 'live', state: 'ended', roomId: '', reason: 'TikTok LIVE avslutades', reconnectAttempt: 0, retryInMs: 0 });
       }
     });
+    let ansluten = false;
     connection.on(ControlEvent.DISCONNECTED, () => {
       if (activeConnection === connection) {
         activeConnection = null;
-        onStatus({ connected: false, username, mode: 'live', state: 'disconnected', roomId: '', reason: 'TikTok kopplades från' });
+        // Under själva anslutningsförsöket svarar connect() med felet; då är det den som avgör vad som händer.
+        if (ansluten) anslutIgen(username, 'TikTok kopplades från');
       }
     });
     connection.on(ControlEvent.ERROR, error => log('TikTok connection error:', error?.message || error));
@@ -259,25 +352,25 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
         throw new Error('TikTok-anslutningen avbröts');
       }
       const roomId = text(state?.roomId, 100);
+      ansluten = true;
+      slutaForsoka();
 
       // EN EXTRAUPPLYSNING FAR ALDRIG SANKA ANSLUTNINGEN. Samma regel som bryggan foljer
       // (bridge.js:658): fetchRoomInfo korrs vid sidan av, och bade ett avslag och en synkron
       // krasch i den svaljs. Utan ankar-id blir Battle MVP tyst — allt annat fortsatter opaverkat.
-      mittAnkarId = '';
       Promise.resolve()
         .then(() => connection.fetchRoomInfo?.())
         .then(info => {
           if (activeConnection !== connection) return;
-          mittAnkarId = String(info?.data?.owner?.id_str || info?.data?.owner?.id || '');
+          mittAnkarId = String(info?.data?.owner?.id_str || info?.data?.owner?.id || '') || mittAnkarId;
           if (!mittAnkarId) log('Kunde inte lasa ankar-id — Battle MVP blir tyst.');
         })
         .catch(err => log('fetchRoomInfo misslyckades (' + (err?.message || err) + ') — Battle MVP blir tyst.'));
-      onStatus({ connected: true, username, mode: 'live', state: 'live', roomId });
+      onStatus({ connected: true, username, mode: 'live', state: 'live', roomId, reason: '', reconnectAttempt: 0, retryInMs: 0 });
       return { username, roomId };
     } catch (error) {
       if (activeConnection === connection) activeConnection = null;
-      onStatus({ connected: false, username, mode: 'live', state: 'failed', roomId: '', reason: error?.message || 'Kunde inte ansluta' });
-      throw new Error(`Kunde inte ansluta till @${username}. Kontrollera att kontot sänder LIVE.`);
+      throw error;
     }
   }
 
