@@ -485,7 +485,8 @@
   //
   // Molnet ar INTE en ny sanning har: det ar samma overlay som OBS-lanken laser, och den har
   // enheten hade redan tagit emot den vid nasta omladdning. Foljaren tar bara bort vantan.
-  const FOLJ_MS=10000;
+  /* I webbläsaren räcker var 30:e sekund (serverkostnaden), och direkt när fliken kommer fram igen. */
+  const FOLJ_MS=root.VyraIWebblasaren?30000:10000;
   let foljTimer=null,foljer=false;
   async function foljMolnet(){
     if(foljer||!workspace||!overlay||!initialized||syncing||pendingChoice)return{ok:false,reason:'upptagen'};
@@ -539,5 +540,6 @@
   // Slutar sa fort den lyckats. Lankraden byggs en gang (bind() vaktar mot dubbletter), och nar
   // man ar inloggad halls monteringen anda vid liv av tickern.
   const mountTimer=setInterval(()=>{if(mountStatus())clearInterval(mountTimer)},1000);
+  if(root.VyraIWebblasaren)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&foljTimer)foljMolnet()});
   root.VyraCloudSync={initialize,push,foljMolnet,status:()=>status,current:()=>({workspace,overlay})};
 })(typeof window!=='undefined'?window:globalThis);

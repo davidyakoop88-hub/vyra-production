@@ -50,6 +50,22 @@ process.on('unhandledRejection', err => log('UNHANDLED REJECTION:', err?.stack |
 app.commandLine.appendSwitch('disable-gpu');
 log('main.js starting, isPackaged =', app.isPackaged, 'log at', logPath);
 
+// EN VYRA I TAGET (David 2026-12-29: "appen startade men meddelandet att den laddar är på, sen kommer det
+// logga in"). Ett dubbelklick startade två kopior i samma sekund. Den andra fick varken porten eller
+// inloggningen, så den visade startrutan ovanpå den riktiga Studion och bad sedan om inloggning.
+// Nu avslutas kopian direkt, och fönstret som redan finns kommer fram.
+const ensam = app.requestSingleInstanceLock();
+let studionSyns = false;
+if (!ensam) { log('VYRA är redan igång, avslutar den här kopian'); app.quit(); }
+else app.on('second-instance', () => {
+  // Medan Studion laddar är det startrutan som gäller: fönstret under är inte klart att visas.
+  const f = studionSyns ? main : splash;
+  log('VYRA startades igen, visar', studionSyns ? 'studion' : 'startrutan');
+  if (!f || f.isDestroyed()) return;
+  if (f.isMinimized()) f.restore();
+  f.show(); f.focus();
+});
+
 function appRoot() {
   // Dev: electron-app/ sits inside the repo, the actual app files are one level up.
   // Packaged: resources/app bar BARA Stream Deck-pluginet (extraResources). Studion hamtas fran molnet
@@ -122,7 +138,7 @@ async function createMainWindow() {
     if(uppdateringKlar){uppdateringKlar.then(()=>visaFonster(varfor));return}
     fonsterVisat=true; clearInterval(redoTimer); clearTimeout(nodfallTimer);
     log('main show:',varfor);
-    main.show();
+    main.show(); studionSyns=true;
     if(splash&&!splash.isDestroyed())splash.destroy();
   };
   const nodfallTimer=setTimeout(()=>visaFonster('nodfall efter 30 s'),30000);
@@ -281,9 +297,12 @@ async function createMainWindow() {
         if(main&&!main.isDestroyed())dialog.showMessageBox(main,{type:'warning',title:'VYRA Desktop',message,detail,buttons:['OK']}).catch(()=>{});
       }catch(error){log('desktop auth check failed:',error.message)}
     };
-    desktopAuthTimer=setInterval(openLocalStudioWhenEntitled,1000);
+    // EN FRÅGA I TAGET: svarade molnet långsamt hann flera varv igång, och Studion laddades om tre gånger.
+    let fragar=false;
+    const fraga=async()=>{if(fragar)return;fragar=true;try{await openLocalStudioWhenEntitled()}finally{fragar=false}};
+    desktopAuthTimer=setInterval(fraga,1000);
     desktopAuthTimer.unref?.();
-    openLocalStudioWhenEntitled();
+    fraga();
   });
   /* moln-onabart */
   // NAR MOLNET INTE GAR ATT NA sa hande ingenting: did-fail-load loggade till en fil i
@@ -428,6 +447,7 @@ function battlePlats() {
 const arBattleUrl = url => { try { return new URL(url).pathname === '/battle.html'; } catch { return false; } };
 
 app.whenReady().then(async () => {
+  if (!ensam) return;
   log('app ready');
   session.defaultSession.setPermissionRequestHandler((_webContents,_permission,callback)=>callback(false));
   session.defaultSession.setPermissionCheckHandler(()=>false);
@@ -459,6 +479,12 @@ app.whenReady().then(async () => {
       .catch(err=>log('forvarmning foll:',err.message));
   } catch (err) {
     log('local server failed to start:', err.message);
+    // Porten är upptagen av något annat. Studion skulle då visa det programmets sida i stället för VYRA.
+    if (err.code === 'EADDRINUSE') {
+      dialog.showErrorBox('VYRA kunde inte starta', `Ett annat program använder redan port ${PORT} på datorn.` + BRYT + BRYT
+        + 'Stäng det programmet, eller starta om datorn, och öppna VYRA igen.');
+      return app.quit();
+    }
   }
   await createMainWindow();
   setTimeout(checkForUpdates,15000).unref();
