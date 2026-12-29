@@ -668,7 +668,6 @@
     "Stäng påminnelsen": "Sulje muistutus",
     "Mejlet är skickat": "Sähköposti on lähetetty",
     "din adress": "oma osoitteesi",
-    "Ny version finns": "Uusi versio saatavilla",
     "VYRA-appen behöver uppdateras.": "VYRA-sovellus pitää päivittää.",
     "Stäng VYRA och uppdatera i Microsoft Store.": "Sulje VYRA ja päivitä se Microsoft Storessa.",
     "Öppna Microsoft Store": "Avaa Microsoft Store",

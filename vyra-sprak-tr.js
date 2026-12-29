@@ -668,7 +668,6 @@
     "Stäng påminnelsen": "Hatırlatmayı kapat",
     "Mejlet är skickat": "E-posta gönderildi",
     "din adress": "adresin",
-    "Ny version finns": "Yeni sürüm var",
     "VYRA-appen behöver uppdateras.": "VYRA uygulamasının güncellenmesi gerekiyor.",
     "Stäng VYRA och uppdatera i Microsoft Store.": "VYRA'yı kapat ve Microsoft Store'dan güncelle.",
     "Öppna Microsoft Store": "Microsoft Store'u aç",

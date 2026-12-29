@@ -668,7 +668,6 @@
     "Stäng påminnelsen": "Erinnerung schließen",
     "Mejlet är skickat": "Die E-Mail wurde gesendet",
     "din adress": "deine Adresse",
-    "Ny version finns": "Neue Version verfügbar",
     "VYRA-appen behöver uppdateras.": "Die VYRA-App braucht ein Update.",
     "Stäng VYRA och uppdatera i Microsoft Store.": "Schließe VYRA und aktualisiere die App im Microsoft Store.",
     "Öppna Microsoft Store": "Microsoft Store öffnen",

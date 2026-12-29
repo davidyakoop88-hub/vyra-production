@@ -668,7 +668,6 @@
     "Stäng påminnelsen": "Κλείσιμο υπενθύμισης",
     "Mejlet är skickat": "Το email στάλθηκε",
     "din adress": "τη διεύθυνσή σου",
-    "Ny version finns": "Υπάρχει νέα έκδοση",
     "VYRA-appen behöver uppdateras.": "Η εφαρμογή VYRA χρειάζεται ενημέρωση.",
     "Stäng VYRA och uppdatera i Microsoft Store.": "Κλείσε το VYRA και ενημέρωσέ το στο Microsoft Store.",
     "Öppna Microsoft Store": "Άνοιγμα Microsoft Store",
