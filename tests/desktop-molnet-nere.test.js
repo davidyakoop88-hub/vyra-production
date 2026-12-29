@@ -42,7 +42,9 @@ test('did-fail-load på molnorigin gör mer än att skriva i loggfilen', () => {
     + 'och läses av ingen');
   // Texten ligger i app-texter.js sedan 2026-12-29, på alla nio språk.
   assert.match(b, /message: T\('natT'\)/);
-  const { RADER, NAMN } = require('../electron-app/app-texter.js');
+  const modul = { exports: {} };
+  new Function('module', fs.readFileSync(path.join(__dirname, '..', 'electron-app', 'app-texter.js'), 'utf8'))(modul);
+  const { RADER, NAMN } = modul.exports;
   for (const sprak of Object.keys(RADER)) assert.match(RADER[sprak][NAMN.indexOf('natT')], /vyralive\.app/,
     sprak + ': texten ska säga VAD som inte gick att nå, annars är den lika tyst som tystnaden');
 });
