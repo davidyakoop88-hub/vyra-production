@@ -24,6 +24,6 @@ test('Windows stängs av, eller appen avslutar sig: ingen fråga', async () => {
   }
 });
 test('frågan följer Studions språk, och en Studio som hängt sig stoppar den inte', async () => {
-  for (const [s, v] of [['es', 'es'], ['pt-BR', 'pt'], ['de', 'en'], ['', 'sv']]) { const r = rigg({ sprak: () => s }); await r.kryss(); assert.equal(r.fragor[0], TEXT[v]); }
+  for (const [s, v] of [['es', 'es'], ['pt-BR', 'pt'], ['de', 'de'], ['ja', 'en'], ['', 'sv']]) { const r = rigg({ sprak: () => s }); await r.kryss(); assert.equal(r.fragor[0], TEXT[v]); }
   const r = rigg({ sprak: () => new Promise(() => {}) }); r.fonster.close(); await new Promise(k => setTimeout(k, 1100)); assert.equal(r.fragor[0], TEXT.sv);
 });

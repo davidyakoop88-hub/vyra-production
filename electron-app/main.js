@@ -8,6 +8,7 @@ const fs = require('fs');
 const { startLocalServer } = require('./local-server');
 const { OBS_PORT } = require('./obs-lank');
 const { vaktaKrysset } = require('./stang-vakt');
+const Texter = require('./app-texter');
 const { createTikTokService, lyssnaPaRum } = require('./tiktok-service');
 const { createObsService } = require('./obs-service');
 const { skapaChattbot } = require('./chattbot');
@@ -17,7 +18,6 @@ const Updater = require('./updater');
 const { uppdateraVidStart, skapaStartare } = require('./store-uppdatering');
 const { synkaPlugin, elgatoKatalogWindows } = require('./streamdeck-sync');
 
-const BRYT = String.fromCharCode(10);
 const PORT = 4173;
 const CLOUD_ORIGIN = 'https://vyralive.app';
 let splash, main, httpServer;
@@ -73,6 +73,9 @@ function appRoot() {
   return app.isPackaged ? path.join(process.resourcesPath, 'app') : path.join(__dirname, '..');
 }
 
+const T = (namn, x) => Texter.text(app.getLocale(), namn, x);
+const S = (nr, x) => Texter.start(app.getLocale(), nr, x);
+
 const iconPath = path.join(__dirname, 'icon.ico');
 
 function createSplash() {
@@ -84,6 +87,8 @@ function createSplash() {
   });
   splash.loadFile(path.join(__dirname, 'splash.html'), { query: { v: app.getVersion() } });
   splash.setMenu(null);
+  splash.webContents.once('dom-ready', () => splash.webContents.executeJavaScript(
+    `document.querySelector('.status').textContent=${JSON.stringify(S(0))};document.getElementById('rad').textContent=${JSON.stringify(S(3))}`).catch(() => {}));
   splash.webContents.on('did-fail-load', (e, code, desc) => log('splash did-fail-load', code, desc));
   splash.on('closed', () => log('splash closed'));
 }
@@ -239,18 +244,20 @@ async function createMainWindow() {
         /* desktop-entry-probe */
         const verdict=await main.webContents.executeJavaScript(
           `(async()=>{
+            // 5xx och 429 går över av sig själva (en utläggning på servern tar några sekunder): vänta, stanna inte.
+            const gar=k=>k>=500||k===429;
             const get=async u=>{const r=await fetch(u,{credentials:'include',cache:'no-store',headers:{accept:'application/json'}});return {res:r,body:await r.json().catch(()=>null)}};
             try {
               const me=await get('/api/auth/me');
               if(me.res.status===401)return {ok:false,reason:'not-logged-in',wait:true};
               if(me.body&&me.body.mfaRequired)return {ok:false,reason:'mfa',wait:true};
-              if(!me.res.ok)return {ok:false,reason:'me-failed',wait:false,code:me.res.status};
+              if(!me.res.ok)return {ok:false,reason:'me-failed',wait:gar(me.res.status),code:me.res.status};
               const workspace=me.body.workspaces&&me.body.workspaces[0];
               if(!workspace)return {ok:false,reason:'no-workspace',wait:false};
               if(me.body.user&&me.body.user.isPlatformAdmin)
                 return {ok:true,account:{user:me.body.user,workspace,plan:'admin',status:'active'}};
               const billing=await get('/api/workspaces/'+encodeURIComponent(workspace.id)+'/billing');
-              if(!billing.res.ok)return {ok:false,reason:'billing-unavailable',wait:false,code:billing.res.status};
+              if(!billing.res.ok)return {ok:false,reason:'billing-unavailable',wait:gar(billing.res.status),code:billing.res.status};
               const plan=billing.body&&billing.body.plan;
               const status=billing.body&&billing.body.subscription&&billing.body.subscription.status;
               if(plan!=='premium'||['active','trialing','past_due'].indexOf(status)===-1)
@@ -279,7 +286,8 @@ async function createMainWindow() {
         if(!verdict||verdict.wait){                       // loser sig av sig sjalv — fortsatt polla,
           // men nu med fonstret framme: anvandaren maste logga in eller fylla i MFA. Tva sonder i rad,
           // sa att ett enstaka 401 under uppstarten inte blixtrar fram inloggningsrutan.
-          if(verdict&&++inloggningIRad>=2)visaFonster('molnet vantar: '+verdict.reason);
+          // Är det nätet eller servern som krånglar väntar startrutan längre: inloggningssidan hjälper inte då.
+          if(verdict&&(inloggningIRad+=/^(not-logged-in|mfa)$/.test(verdict.reason)?5:1)>=10)visaFonster('molnet vantar: '+verdict.reason);
           return;
         }
         clearInterval(desktopAuthTimer);                  // annars: sluta polla och sag varfor,
@@ -287,13 +295,8 @@ async function createMainWindow() {
         entryReasonShown=true;
         log('desktop entry blocked:',verdict.reason,JSON.stringify(verdict));
         visaFonster('hinder: '+verdict.reason);
-        const TEXT={
-          'not-premium':['Kontot saknar aktivt Premium',`VYRA Desktop kräver Premium. Kontots plan är "${verdict.plan}" med status "${verdict.status}".\n\nAktivera Premium på vyralive.app och starta om appen.`],
-          'no-workspace':['Kontot har ingen arbetsyta','Logga in på vyralive.app och skapa din första overlay, starta sedan om appen.'],
-          'billing-unavailable':['Kunde inte läsa kontots plan',`Servern svarade ${verdict.code} på betalningsstatus. Försök igen om en stund.`],
-          'me-failed':['Kunde inte läsa kontot',`Servern svarade ${verdict.code}. Försök igen om en stund.`]
-        };
-        const [message,detail]=TEXT[verdict.reason]||['VYRA kunde inte öppnas',`Okänt hinder: ${verdict.reason}`];
+        const namn={'not-premium':'prem','no-workspace':'yta','billing-unavailable':'plan'}[verdict.reason]||'konto';
+        const message=T(namn+'T'),detail=T(namn+'D',verdict.code);
         if(main&&!main.isDestroyed())dialog.showMessageBox(main,{type:'warning',title:'VYRA Desktop',message,detail,buttons:['OK']}).catch(()=>{});
       }catch(error){log('desktop auth check failed:',error.message)}
     };
@@ -317,6 +320,7 @@ async function createMainWindow() {
   main.webContents.on('did-fail-load', (e, code, desc, url, isMainFrame) => {
     log('main did-fail-load', code, desc, url);
     if (!isMainFrame || code === -3) return;
+    if (String(url || '').startsWith(localOrigin)) return raddaStudion('motorn svarade inte', url);
     if (!String(url || '').startsWith(CLOUD_ORIGIN)) return;
     // Splashen ligger annars kvar ovanpa ett dolt fonster: fonstret visas forst nar Studion ar ritad,
     // och det hander aldrig nar molnet inte svarar.
@@ -334,16 +338,37 @@ async function createMainWindow() {
     molnFelVisat = true;
     if (main && !main.isDestroyed()) dialog.showMessageBox(main, {
       type: 'warning', title: 'VYRA Desktop',
-      message: 'Kunde inte nå vyralive.app',
-      detail: 'VYRA hämtar Studion från vyralive.app och kom inte fram.' + BRYT + BRYT
-        + 'Kontrollera din internetanslutning. Appen försöker igen automatiskt — du behöver inte '
-        + 'starta om den.' + BRYT + BRYT
-        + `Teknisk orsak: ${desc || 'okänd'} (${code}).`,
+      message: T('natT'),
+      detail: T('natD') + ` (${desc || code})`,
       buttons: ['OK'],
     }).catch(() => {});
   });
   main.webContents.on('did-finish-load', () => { molnFelVisat = false; molnForsok = 0; clearTimeout(molnTimer) });
-  main.webContents.on('render-process-gone', (e, details) => log('main render-process-gone', JSON.stringify(details)));
+  // STUDION KOMMER TILLBAKA SJÄLV (David 2026-12-29: "skärmen blev svart"). Kraschar sidan, eller svarar inte
+  // appens egen motor, blev fönstret svart tills man startade om appen. Nu startas motorn om vid behov och
+  // sidan öppnas igen. Fyra försök på fem minuter, sedan säger appen till: hellre det än en evig slinga.
+  let raddningar = [], raddar = false;
+  async function raddaStudion(varfor, url) {
+    if (raddar || !main || main.isDestroyed()) return;
+    const nu = Date.now(); raddningar = raddningar.filter(t => nu - t < 300000);
+    if (raddningar.length >= 4) {
+      log('studion: ger upp,', varfor); visaFonster('studion gick inte att öppna');
+      dialog.showMessageBox(main, { type: 'warning', title: 'VYRA', message: T('motorT'), detail: T('motorD'), buttons: ['OK'] }).catch(() => {});
+      return;
+    }
+    raddningar.push(nu); raddar = true;
+    try {
+      log('studion:', varfor, '— öppnar igen, försök', raddningar.length);
+      await new Promise(r => setTimeout(r, 500 * raddningar.length));
+      if (!httpServer?.listening) await startaMotorn();
+    } catch (error) { log('motorn gick inte att starta om:', error.message); }
+    finally { raddar = false; }
+    if (main && !main.isDestroyed()) main.loadURL(url).catch(error => log('studion gick inte att öppna:', error.message));
+  }
+  main.webContents.on('render-process-gone', (e, details) => {
+    log('main render-process-gone', JSON.stringify(details));
+    if (details.reason !== 'clean-exit') raddaStudion('sidan kraschade', main.webContents.getURL());
+  });
   main.once('ready-to-show', () => {
     // Visar INTE fonstret langre: det ar molnets inloggningssteg, och efter det kom den gamla vyn.
     // visaFonster() avgor nar (se startruta-tills-redo ovan).
@@ -373,7 +398,7 @@ function startaStoreUppdatering(){
   const fil=path.join(app.getPath('userData'),'uppdatering.json');
   const las=()=>{try{return JSON.parse(fs.readFileSync(fil,'utf8'))}catch{return null}};
   const spara=d=>{try{fs.writeFileSync(fil,JSON.stringify(d))}catch(error){log('uppdatering.json:',error.message)}};
-  const TEXT={hamtar:p=>`UPPDATERAR VYRA … ${p} %`,installerar:()=>'INSTALLERAR · VYRA STARTAR OM SJÄLV …',startar:()=>'STARTAR OVERLAY-STUDION …'};
+  const TEXT={hamtar:p=>S(1,p),installerar:()=>S(2),startar:()=>S(0)};
   const visa=(lage,procent)=>{
     if(!splash||splash.isDestroyed())return;
     splash.webContents.executeJavaScript(`document.querySelector('.status').textContent=${JSON.stringify(TEXT[lage](procent))}`).catch(()=>{});
@@ -446,6 +471,27 @@ function battlePlats() {
 }
 const arBattleUrl = url => { try { return new URL(url).pathname === '/battle.html'; } catch { return false; } };
 
+// Appens motor: den lokala servern som Studion och OBS hämtar allt från.
+async function startaMotorn() {
+  httpServer = await startLocalServer(appRoot(), PORT, {
+    createLiveConnector: callbacks => createTikTokService({ ...callbacks, log }),
+    obsService: createObsService({ log }),
+    chattbot: chattbot || startaChattbot(),
+    battle: startaBattle(),
+    cloudOrigin: CLOUD_ORIGIN,
+    // OBS-länken från kundens egen dator (obs-lank.js).
+    obsLankPort: OBS_PORT, log,
+    // Lases vid varje proxat anrop, inte en gang vid start: servern startar fore inloggningen.
+    cloudSession: () => cloudSessionCookie,
+    // Lases vid varje event, av samma skal som kakan: grinden har inte svarat nar servern startar.
+    cloudIdentity: () => ({workspaceId: cloudWorkspaceId}),
+    // Anvandardata hor hemma i userData, aldrig i installationskatalogen. Se local-server.js.
+    dataDir: app.getPath('userData'),
+    // Studions filer sparas har nar de anvands (webbcache.js); ingen webbkopia foljer med appen.
+    cacheDir: path.join(app.getPath('userData'), 'webbcache')
+  });
+}
+
 app.whenReady().then(async () => {
   if (!ensam) return;
   log('app ready');
@@ -454,23 +500,7 @@ app.whenReady().then(async () => {
   createSplash();
   startaStoreUppdatering();
   try {
-    httpServer = await startLocalServer(appRoot(), PORT, {
-      createLiveConnector: callbacks => createTikTokService({ ...callbacks, log }),
-      obsService: createObsService({ log }),
-      chattbot: startaChattbot(),
-      battle: startaBattle(),
-      cloudOrigin: CLOUD_ORIGIN,
-      // OBS-länken från kundens egen dator (obs-lank.js).
-      obsLankPort: OBS_PORT, log,
-      // Lases vid varje proxat anrop, inte en gang vid start: servern startar fore inloggningen.
-      cloudSession: () => cloudSessionCookie,
-      // Lases vid varje event, av samma skal som kakan: grinden har inte svarat nar servern startar.
-      cloudIdentity: () => ({workspaceId: cloudWorkspaceId}),
-      // Anvandardata hor hemma i userData, aldrig i installationskatalogen. Se local-server.js.
-      dataDir: app.getPath('userData'),
-      // Studions filer sparas har nar de anvands (webbcache.js); ingen webbkopia foljer med appen.
-      cacheDir: path.join(app.getPath('userData'), 'webbcache')
-    });
+    await startaMotorn();
     log('local server listening on', PORT, 'root =', appRoot());
     // Hamtar Studions filer till minnet medan molnets inloggningssteg pagar (se statisk-cache i
     // local-server.js). Far aldrig hindra starten: ett fel betyder bara att filerna hamtas vid anropet.
@@ -481,8 +511,7 @@ app.whenReady().then(async () => {
     log('local server failed to start:', err.message);
     // Porten är upptagen av något annat. Studion skulle då visa det programmets sida i stället för VYRA.
     if (err.code === 'EADDRINUSE') {
-      dialog.showErrorBox('VYRA kunde inte starta', `Ett annat program använder redan port ${PORT} på datorn.` + BRYT + BRYT
-        + 'Stäng det programmet, eller starta om datorn, och öppna VYRA igen.');
+      dialog.showErrorBox(T('portT'), T('portD', PORT));
       return app.quit();
     }
   }

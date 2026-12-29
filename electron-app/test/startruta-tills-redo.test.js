@@ -27,7 +27,8 @@ test('fonstret visas forst nar nattskalet och hemsidan finns och gamla oversikte
 });
 
 test('fonstret kommer alltid fram: inloggning, hinder, nere moln och nodfall',()=>{
-  assert.match(source,/inloggningIRad>=2\)visaFonster\(/,'en inloggning som behovs maste visas');
+  // Tva svar om inloggning racker (5+5). Nat- och serverfel (1 var) haller kvar startrutan i tio varv.
+  assert.match(source,/\^\(not-logged-in\|mfa\)\$\/\.test\(verdict\.reason\)\?5:1\)>=10\)visaFonster\(/,'en inloggning som behovs maste visas');
   assert.match(source,/visaFonster\('hinder: '/,'ett hinder maste visas med sin forklaring');
   assert.match(source,/visaFonster\('molnet gick inte att na'\)/);
   assert.match(source,/setTimeout\(\(\)=>visaFonster\('nodfall efter 30 s'\),30000\)/);
