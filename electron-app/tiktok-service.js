@@ -62,6 +62,12 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
   // HANDSKAR OCH BOOST väntar in sin starttid och överlever ett kort avbrott; de rivs när sändningen tar slut.
   const boostTimers = new Set(), settaBoost = new Map();
   let stoppaPuls = () => {};
+  // EN TYST DÖD LINA. Bryts nätet utan att det märks kommer varken händelser eller DISCONNECTED. Tittarsiffran kommer
+  // med några sekunders mellanrum, så 90 s tystnad utan paus är en död anslutning.
+  const TYST_MS = 90000;
+  let sistaLiv = 0, tystStart = null, pausad = false;
+  const linVakt = setInterval(() => { if (tystStart && !pausad && Date.now() - sistaLiv > TYST_MS) tystStart(); }, 5000);
+  linVakt.unref?.();
   function slutaForsoka() { clearTimeout(omTimer); omTimer = null; omForsok = 0; avbrottFran = 0; }
   function rivMatch() {
     stoppaPuls(); stoppaPuls = () => {};
@@ -114,7 +120,7 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
 
   async function disconnect(reason = 'Frånkopplad') {
     connectToken++;
-    slutaForsoka(); rivMatch();
+    slutaForsoka(); rivMatch(); tystStart = null;
     const connection = activeConnection;
     activeConnection = null;
     activeUsername = '';
@@ -151,7 +157,7 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
       if (hanterade.size > MINNE_MAX) hanterade.delete(hanterade.keys().next().value);
       return false;
     };
-    const paMeddelande = (kalla, fn) => { if (kalla) connection.on(kalla, data => { if (activeConnection === connection && !redan(kalla, data)) fn(data); }); };
+    const paMeddelande = (kalla, fn) => { if (kalla) connection.on(kalla, data => { if (activeConnection !== connection) return; sistaLiv = Date.now(); if (!redan(kalla, data)) fn(data); }); };
     activeConnection = connection;
     activeUsername = username;
 
@@ -322,6 +328,7 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
     paMeddelande(WebcastEvent.CONTROL_MESSAGE, data => {
       if (activeConnection !== connection) return;
       const action = Number(data?.action);
+      if (action === 1 || action === 2) pausad = action === 1;
       if (action === 1) onStatus({ connected: true, username, mode: 'live', state: 'paused', reason: 'Sandningen pausad' });
       else if (action === 2) onStatus({ connected: true, username, mode: 'live', state: 'live', reason: '' });
       else if (action === 4) onStatus({ connected: true, username, mode: 'live', state: 'suspended', reason: 'Sandningen stoppad av TikTok' });
@@ -330,7 +337,7 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
     });
     paMeddelande(WebcastEvent.STREAM_END, () => {
       if (activeConnection === connection) {
-        activeConnection = null;
+        activeConnection = null; tystStart = null;
         slutaForsoka(); rivMatch();
         onStatus({ connected: false, username, mode: 'live', state: 'ended', roomId: '', reason: 'TikTok LIVE avslutades', reconnectAttempt: 0, retryInMs: 0 });
       }
@@ -338,7 +345,7 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
     let ansluten = false;
     connection.on(ControlEvent.DISCONNECTED, () => {
       if (activeConnection === connection) {
-        activeConnection = null;
+        activeConnection = null; tystStart = null;
         // Under själva anslutningsförsöket svarar connect() med felet; då är det den som avgör vad som händer.
         if (ansluten) anslutIgen(username, 'TikTok kopplades från');
       }
@@ -354,6 +361,14 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
       const roomId = text(state?.roomId, 100);
       ansluten = true;
       slutaForsoka();
+      sistaLiv = Date.now(); pausad = false;
+      tystStart = () => {
+        tystStart = null;
+        if (activeConnection !== connection) return;
+        activeConnection = null;
+        Promise.resolve().then(() => connection.disconnect?.()).catch(() => {});
+        anslutIgen(username, 'Ingen signal från TikTok');
+      };
 
       // EN EXTRAUPPLYSNING FAR ALDRIG SANKA ANSLUTNINGEN. Samma regel som bryggan foljer
       // (bridge.js:658): fetchRoomInfo korrs vid sidan av, och bade ett avslag och en synkron

@@ -92,7 +92,7 @@ function skapaChattbot({ chatt, las = () => null, spara = () => {}, nu = Date.no
     if (/^chat/.test(typ)) {
       if (vantar && String(e.comment || e.name || '').trim() === vantar.text && (!e.username || kontonamn(e.username).toLowerCase() === konto.toLowerCase())) vantar.klar(true);
     }
-    if ((rum && live.rum && rum !== live.rum) || (live.senast && t - live.senast > LIVE_SLUT_MS)) nyLive(rum || live.rum);
+    if ((rum && live.rum && rum !== live.rum) || (live.senast && t - live.senast > LIVE_SLUT_MS)) nyLive(rum);   // utan känt rum: förra livens rum får inte se ut som ett byte när rummet blir känt
     if (rum) live.rum = rum;
     live.senast = t;
     // Matchens givarlista bär bara visningsnamn. @namnet lärs in ur det personen gjort under sändningen.

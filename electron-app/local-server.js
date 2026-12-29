@@ -228,7 +228,16 @@ function startLocalServer(root, port = 4173, options = {}) {
     if (tagna.size > TAGNA_MAX) tagna.delete(tagna.values().next().value);
     return false;
   }
+  // HJÄRTSLAGET FÖR APPENS EGEN ANSLUTNING ÄR HÄNDELSERNA SJÄLVA (2026-12-29). Bara den gamla lokala bryggan postade
+  // /api/heartbeat, så appens egen anslutning dömdes som död efter 15 s fast allt kom fram. Tittarsiffran kommer med
+  // några sekunders mellanrum; 90 s tystnad är samma gräns som för molnet (MOLN_LEVER_MS).
+  const TYST_MS = 90000;
+  function livstecken() {
+    connection.heartbeat = Date.now();
+    if (connection.state === 'stale') { connection.connected = true; connection.state = 'live'; }
+  }
   function ingestEvent(raw, franAnslutningen = false) {
+    if (franAnslutningen) livstecken();
     const d = cleanEvent(raw || {});
     if (!d.type) return { ok: false, error: 'Eventtyp saknas' };
     const now = Date.now(), key = d.eventKey;
@@ -471,6 +480,8 @@ function startLocalServer(root, port = 4173, options = {}) {
     const now = Date.now(), key = 'moln:' + String(e.id || stromId || '');
     for (const [oldKey, at] of seenEvents) if (now - at > 120000) seenEvents.delete(oldKey);
     if (key !== 'moln:') { if (seenEvents.has(key)) return; seenEvents.set(key, now); }
+    // Bara TikToks egna händelser (typ + msgId) räknas som bevis för en pågående sändning, inte testknapparna.
+    if (/^[a-z_]+:\d{6,}$/i.test(String(e.id || ''))) molnTikTok = now;
     if (redanTagen(String(e.id || ''))) return;
     let id = now;
     while (events.length && events[events.length - 1].id >= id) id++;
@@ -542,7 +553,24 @@ function startLocalServer(root, port = 4173, options = {}) {
     } catch (_) { /* natfel eller avbrott: pulsen nedan oppnar igen */ }
     finally { try { avbryt.abort() } catch (_) {} if (molnAvbryt === avbryt) molnAvbryt = null; }
   }
+  // APPEN ANSLUTER SJÄLV (2026-12-29, David: "man vill inte göra det så avancerat för folk"). Kunden verifierar sitt
+  // TikTok-konto en gång. Servern ansluter vid varje live, och när dess händelser kommer vet appen att kontot sänder.
+  // Då öppnar den sin egen, snabbare anslutning. TikTok frågas aldrig i onödan. Tills den är uppe, och om den inte går,
+  // fortsätter händelserna från servern precis som förut. Den som själv kopplar från får vara frånkopplad tills
+  // nästa live eller tills appen startas om.
+  const SJALV_VILA_MS = 300000;
+  let molnTikTok = 0, sjalvNasta = 0, sjalvAv = false;
+  function anslutSjalv() {
+    const nu = Date.now(), sander = molnTikTok > 0 && nu - molnTikTok < 30000;
+    if (!sander) { if (molnTikTok && !connection.connected && nu - molnTikTok > MOLN_LEVER_MS) sjalvAv = false; return; }
+    if (!liveConnector || sjalvAv || connection.connected || nu < sjalvNasta || connection.state === 'connecting' || connection.state === 'reconnecting') return;
+    uppdateraMolnKonto();
+    if (!molnKonto.namn) return;
+    sjalvNasta = nu + SJALV_VILA_MS;
+    Promise.resolve().then(() => liveConnector.connect(molnKonto.namn)).catch(() => {});
+  }
   function molnPuls() {
+    anslutSjalv();
     if (connection.connected) { if (molnAvbryt) molnAvbryt.abort(); return; }
     if (molnAvbryt || !cloudOrigin || !cloudSession() || !molnArbetsyta()) return;
     lasMolnstrom();
@@ -706,7 +734,7 @@ function startLocalServer(root, port = 4173, options = {}) {
       if (p.startsWith('/api/') && !rateAllowed(req)) return sendJson(res, { ok: false, error: 'För många anrop' }, 429);
 
       if (p === '/api/status') {
-        if (connection.connected && connection.heartbeat && Date.now() - connection.heartbeat > 15000) {
+        if (connection.connected && connection.state !== 'paused' && connection.heartbeat && Date.now() - connection.heartbeat > TYST_MS) {
           connection.connected = false; connection.state = 'stale'; connection.updated = Date.now();
         }
         return sendJson(res, { ok: true, server: 'VYRA Live Server', connection: molnStatus() || connection, lastEventId: events.length ? events[events.length - 1].id : 0 });
@@ -723,6 +751,7 @@ function startLocalServer(root, port = 4173, options = {}) {
       if (p === '/api/connect' && req.method === 'POST') {
         const d = JSON.parse((await readBody(req)) || '{}');
         if (!liveConnector) return sendJson(res, { ok: false, error: 'TikTok LIVE-anslutningen finns endast i VYRA Desktop' }, 503);
+        sjalvAv = false;
         try {
           await liveConnector.connect(d.username);
           return sendJson(res, { ok: true, connection, message: 'TikTok LIVE är anslutet' });
@@ -732,6 +761,7 @@ function startLocalServer(root, port = 4173, options = {}) {
       }
       if (p === '/api/disconnect' && req.method === 'POST') {
         const d = JSON.parse((await readBody(req)) || '{}');
+        if (!d.retryInMs) sjalvAv = true;
         if (liveConnector) await liveConnector.disconnect(d.reason || 'Frånkopplad av användaren');
         connection.connected = false;
         connection.state = d.retryInMs ? 'reconnecting' : 'disconnected';
@@ -1003,7 +1033,7 @@ function startLocalServer(root, port = 4173, options = {}) {
     server.once('error', reject);
     server.forvarm = forvarm;
     // Kommer det TikTok-händelser just nu? Samma gräns som /api/status: 15 s utan livstecken är inte live.
-    server.arLive = () => (connection.connected && !(connection.heartbeat && Date.now() - connection.heartbeat > 15000)) || !!molnStatus()?.connected;
+    server.arLive = () => (connection.connected && !(connection.heartbeat && Date.now() - connection.heartbeat > TYST_MS)) || !!molnStatus()?.connected;
     server.listen(port, '127.0.0.1', async () => {
       // Upptagen port får aldrig stoppa appen: då visar Studion internetlänken som förut.
       if (options.obsLankPort && cloudOrigin) {

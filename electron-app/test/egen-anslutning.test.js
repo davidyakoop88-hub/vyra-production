@@ -23,7 +23,7 @@ function medTjanst(svar = []) {
     async disconnect() {}
   }
   const E = Object.fromEntries(['CHAT', 'GIFT', 'FOLLOW', 'EMOTE', 'LINK_MIC_BATTLE', 'LINK_MIC_ARMIES', 'LINK_MIC_BATTLE_TASK',
-    'LINK_MIC_BATTLE_ITEM_CARD', 'STREAM_END'].map(k => [k, k]));
+    'LINK_MIC_BATTLE_ITEM_CARD', 'STREAM_END', 'CONTROL_MESSAGE'].map(k => [k, k]));
   require.cache[id] = { id, filename: id, loaded: true, exports: { TikTokLiveConnection: Fejk, WebcastEvent: E, ControlEvent: { DISCONNECTED: 'av', ERROR: 'fel' } } };
   const tid = require.resolve('../tiktok-service');
   delete require.cache[tid];
@@ -176,4 +176,19 @@ test('fälten överlever appens och molnets vitlista', async () => {
     assert.deepEqual([e('v2').emotePaket, e('v2').emoteScene], ['fansclub', 3]);
     for (const k of ['winsUs', 'winsThem', 'ligaText', 'emotePaket']) assert.ok(!(k in e('v3')), k + ' bärs som tomt');
   } finally { await new Promise(r => server.close(r)); }
+});
+
+test('en anslutning som tystnar utan besked öppnas igen, men inte under en paus', async t => {
+  klocka(t);
+  const { tjanst, lage, anslutningar } = medTjanst();
+  await tjanst.connect('prov'); await vanta();
+  t.mock.timers.tick(80000); anslutningar[0].skicka('CHAT', { common: { msgId: 'x1' }, content: 'hej' });
+  t.mock.timers.tick(80000); await vanta();
+  assert.equal(anslutningar.length, 1, 'ett livstecken ska räcka');
+  t.mock.timers.tick(15000); assert.equal(lage.at(-1).state, 'reconnecting');
+  t.mock.timers.tick(1300); await vanta();
+  assert.equal(anslutningar.length, 2); assert.equal(lage.at(-1).state, 'live');
+  anslutningar[1].skicka('CONTROL_MESSAGE', { action: 1, common: { msgId: 'p1' } });
+  t.mock.timers.tick(300000); await vanta();
+  assert.equal(anslutningar.length, 2, 'en paus är inget avbrott');
 });
