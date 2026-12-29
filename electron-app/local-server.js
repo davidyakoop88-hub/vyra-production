@@ -217,12 +217,24 @@ function startLocalServer(root, port = 4173, options = {}) {
   // liveConnector nedan). Bara de går ut på den lokala strömmen till OBS — ett testevent som Studion
   // postar hit är inget TikTok har skickat, och cleanEvent stryker märket `__simulerad` som annars
   // hade hållit det borta från sändningens räknare.
+  // SAMMA HÄNDELSE VIA TVÅ VÄGAR (2026-12-29). Tappar appen TikTok tar molnströmmen över, och när appen ansluter igen
+  // skickar TikTok om det senaste. Båda bär samma id (typ + TikToks msgId), så den som kommer först gäller. Utan
+  // detta räknades en gåva två gånger vid varje byte. Eget minne: seenEvents glömmer efter 120 s.
+  const tagna = new Set(), TAGNA_MAX = 50000;
+  function redanTagen(nyckel) {
+    if (!nyckel) return false;
+    if (tagna.has(nyckel)) return true;
+    tagna.add(nyckel);
+    if (tagna.size > TAGNA_MAX) tagna.delete(tagna.values().next().value);
+    return false;
+  }
   function ingestEvent(raw, franAnslutningen = false) {
     const d = cleanEvent(raw || {});
     if (!d.type) return { ok: false, error: 'Eventtyp saknas' };
     const now = Date.now(), key = d.eventKey;
     for (const [oldKey, at] of seenEvents) if (now - at > 120000) seenEvents.delete(oldKey);
     if (key && seenEvents.has(key)) return { ok: true, duplicate: true, eventKey: key };
+    if (franAnslutningen && redanTagen(key)) return { ok: true, duplicate: true, eventKey: key };
     if (key) seenEvents.set(key, now);
     let id = Date.now();
     while (events.length && events[events.length - 1].id >= id) id++;
@@ -459,6 +471,7 @@ function startLocalServer(root, port = 4173, options = {}) {
     const now = Date.now(), key = 'moln:' + String(e.id || stromId || '');
     for (const [oldKey, at] of seenEvents) if (now - at > 120000) seenEvents.delete(oldKey);
     if (key !== 'moln:') { if (seenEvents.has(key)) return; seenEvents.set(key, now); }
+    if (redanTagen(String(e.id || ''))) return;
     let id = now;
     while (events.length && events[events.length - 1].id >= id) id++;
     events.push({ ...e, id, eventKey: String(e.id || stromId || ''), timestamp: id, viaMoln: true });
