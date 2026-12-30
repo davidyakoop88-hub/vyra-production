@@ -198,7 +198,9 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
         // id finns ingen identitet att lära in. Samma precedens som tiktok-bridge/normalizer.js:68.
         giftId: text(data?.giftId || data?.giftDetails?.giftId || data?.gift?.id, 160),
         giftName: text(data?.giftName || data?.gift?.name, 160),
-        giftImage: text(data?.giftPictureUrl || data?.gift?.image?.url_list?.[0], 2048),
+        // Biblioteket (v3) skriver urlList; url_list och giftPictureUrl är äldre former. Utan bilden visade Top Streak
+        // en ros och fyrverkeriet sin standardgåva för varje gåva (live 2026-12-30). Samma ordning som normalizer.js giftImageOf.
+        giftImage: text(data?.giftDetails?.giftImage?.urlList?.[0] || data?.gift?.image?.urlList?.[0] || data?.gift?.image?.url_list?.[0] || data?.giftPictureUrl, 2048),
         giftVideo: giftVideoOf(data),
         // Total diamond cost of the forwarded event, identical to the cloud path. Reading only
         // diamondCount made the same gift worth repeatCount times less over the desktop connection.
@@ -263,8 +265,10 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
     paMeddelande(WebcastEvent.ROOM_USER, data => emit('viewer', { count: number(data?.total ?? data?.viewerCount ?? data?.userCount, 1e9) }, data));
     paMeddelande(WebcastEvent.LIKE, data => emit('likes', {
       ...baseUser(data),
-      count: number(data?.likeCount, 1e9),
-      points: number(data?.totalLikeCount, 1e12)
+      // v3 heter fälten count och total. Med bara de gamla namnen blev varje like 0, och hjärtfontänen och
+      // Top Like stod stilla (live 2026-12-30). Samma regel som normalizer.js likeFields.
+      count: number(data?.count ?? data?.likeCount, 1e9),
+      points: number(data?.total ?? data?.totalLikeCount, 1e12)
     }, data));
     paMeddelande(WebcastEvent.EMOTE, data => {
       const f = emoteFields(data);

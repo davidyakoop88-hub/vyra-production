@@ -455,7 +455,7 @@ function startLocalServer(root, port = 4173, options = {}) {
   }
   const battleTimer = battle ? setInterval(battlePuls, 1000) : null;
   battleTimer?.unref?.();
-  const liveConnector = options.createLiveConnector?.({ onStatus: setConnection, onEvent: raw => ingestEvent(raw, true),
+  const liveConnector = options.createLiveConnector?.({ onStatus: setConnection, onEvent: raw => { const svar = ingestEvent(raw, true); vaktaEgen(raw); return svar; },
     onRa: (typ, data, ankarId) => battle?.taEmot(typ, data, ankarId) });
   const obsService = options.obsService || null;
 
@@ -576,7 +576,36 @@ function startLocalServer(root, port = 4173, options = {}) {
     sjalvNasta = nu + SJALV_VILA_MS;
     Promise.resolve().then(() => liveConnector.connect(molnKonto.namn)).catch(() => {});
   }
+  // APPEN BYTER TILL SERVERN SJÄLV NÄR DEN EGNA ANSLUTNINGEN LÄSER FEL (David live 2026-12-30: varje like kom som 0 och
+  // varje gåva utan bild, och det gick bara att rätta för hand). TikTok skickar aldrig så: flera i rad betyder att
+  // fälten har bytt namn. Bytet görs bara när servern redan har visat att den når samma konto. Kommer inget därifrån
+  // inom MOLN_LEVER_MS ansluter appen själv igen och byter inte fler gånger: halva händelser är bättre än inga.
+  const FEL_LIKES = 5, FEL_GAVOR = 3;
+  let felLikes = 0, felGavor = 0, byttVid = 0, byttNamn = '', bytInte = false;
+  function vaktaEgen(raw) {
+    const typ = raw && raw.type;
+    if (typ === 'like' || typ === 'likes') felLikes = Number(raw.count) > 0 ? 0 : felLikes + 1;
+    else if (typ === 'gift') felGavor = raw.giftImage ? 0 : felGavor + 1;
+    else return;
+    if (felLikes < FEL_LIKES && felGavor < FEL_GAVOR) return;
+    const namn = String(connection.username || '').toLowerCase();
+    if (bytInte || !connection.connected || !molnTikTok || !namn || namn !== String(molnKonto.namn).replace(/^@/, '').toLowerCase()) return;
+    options.log?.(`egen anslutning läser fel (${felLikes} likes utan antal, ${felGavor} gåvor utan bild i rad): byter till servern`);
+    felLikes = felGavor = 0;
+    sjalvAv = true; byttNamn = namn; byttVid = molnTikTok = Date.now();
+    Promise.resolve().then(() => liveConnector.disconnect('Byter till servern')).catch(() => {})
+      .then(() => { connection.connected = false; molnPuls(); });
+  }
+  function kollaBytet() {
+    if (!byttVid || connection.connected) return;
+    if (molnTikTok > byttVid) { byttVid = 0; return; }
+    if (Date.now() - byttVid <= MOLN_LEVER_MS) return;
+    byttVid = 0; bytInte = true; sjalvAv = false;
+    options.log?.('servern skickade inget efter bytet: ansluter själv igen');
+    Promise.resolve().then(() => liveConnector.connect(byttNamn)).catch(() => {});
+  }
   function molnPuls() {
+    kollaBytet();
     anslutSjalv();
     if (connection.connected) { if (molnAvbryt) molnAvbryt.abort(); return; }
     if (molnAvbryt || !cloudOrigin || !cloudSession() || !molnArbetsyta()) return;
@@ -758,7 +787,7 @@ function startLocalServer(root, port = 4173, options = {}) {
       if (p === '/api/connect' && req.method === 'POST') {
         const d = JSON.parse((await readBody(req)) || '{}');
         if (!liveConnector) return sendJson(res, { ok: false, error: 'TikTok LIVE-anslutningen finns endast i VYRA Desktop' }, 503);
-        sjalvAv = false;
+        sjalvAv = false; byttVid = 0;
         try {
           await liveConnector.connect(d.username);
           return sendJson(res, { ok: true, connection, message: 'TikTok LIVE är anslutet' });
@@ -768,7 +797,9 @@ function startLocalServer(root, port = 4173, options = {}) {
       }
       if (p === '/api/disconnect' && req.method === 'POST') {
         const d = JSON.parse((await readBody(req)) || '{}');
-        if (!d.retryInMs) sjalvAv = true;
+        // Tiden räknas från frånkopplingen. Under egen anslutning kommer inget från servern, så den gamla tiden var
+        // äldre än MOLN_LEVER_MS och nästa puls glömde valet: appen kopplade upp sig igen efter några sekunder.
+        if (!d.retryInMs) { sjalvAv = true; byttVid = 0; molnTikTok = Date.now(); }
         if (liveConnector) await liveConnector.disconnect(d.reason || 'Frånkopplad av användaren');
         connection.connected = false;
         connection.state = d.retryInMs ? 'reconnecting' : 'disconnected';
