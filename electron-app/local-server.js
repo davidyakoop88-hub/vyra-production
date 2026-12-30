@@ -117,6 +117,11 @@ function startLocalServer(root, port = 4173, options = {}) {
   function rateAllowed(req) { const ip = req.socket.remoteAddress || 'local', now = Date.now(), bucket = requestBuckets.get(ip) || { at: now, count: 0 }; if (now - bucket.at >= 1000) { bucket.at = now; bucket.count = 0; } bucket.count++; requestBuckets.set(ip, bucket); return bucket.count <= 2500; }
   function text(v, max) { return String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, '').slice(0, max); }
   function imageUrl(v) { const value = text(v, 2048); return /^(https?:\/\/|data:image\/(?:png|jpeg|webp|gif);base64,)/i.test(value) ? value : ''; }
+  // Bara https://*.tiktokcdn.com, samma regel som giftVideoUrl i server/event-bus.js: överlägget hämtar länken rakt in i OBS.
+  function giftVideoUrl(v) {
+    try { const u = new URL(String(v || '')); return u.protocol === 'https:' && /(^|\.)tiktokcdn\.com$/.test(u.hostname) ? u.href.slice(0, 1200) : ''; }
+    catch { return ''; }
+  }
   function number(v, min = 0, max = Number.MAX_SAFE_INTEGER) { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : 0; }
   // Lagen i en match (matchpuls.js): högst fyra på varje sida, siffer-id, poäng och en https-bild.
   function lagen(t) {
@@ -150,6 +155,8 @@ function startLocalServer(root, port = 4173, options = {}) {
     streakId: text(d.streakId, 200),
     // Gåvan är avslutad (se tiktok-service.js). Bärs bara när fältet finns, som på molnvägen (server/event-bus.js).
     ...(d.repeatEnd != null ? { repeatEnd: !!d.repeatEnd } : {}),
+    // GÅVANS EGEN ANIMATION (2026-12-30), villkorlig som i server/event-bus.js: bara på gåvotyperna och bara en godkänd länk.
+    ...(/^(gift|streakstart)$/i.test(String(d.type || '')) && giftVideoUrl(d.giftVideo) ? { giftVideo: giftVideoUrl(d.giftVideo) } : {}),
     battleStatus: text(d.battleStatus, 64),
     // VINSTSVITEN, LIGABRICKAN OCH STICKERNS PAKET (2026-12-29), villkorliga som i server/event-bus.js: ett tomt fält
     // hade nollställt en rätt visad svit. emotePaket skiljer en fanklubb-sticker från en prenumerationsemote.

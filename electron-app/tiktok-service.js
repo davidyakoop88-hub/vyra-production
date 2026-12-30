@@ -30,6 +30,20 @@ function eventKey(type, data, fields) {
     : `${type}:${fields.username || ''}:${fields.giftName || ''}:${fields.count || ''}:${Math.floor(Date.now() / 1000)}`;
 }
 
+// GÅVANS EGEN ANIMATION (2026-12-30). Top Gift, Gift Campaign och Action "Spela gåvans animation" läser länken i
+// giftVideo. Bryggan skickade den men inte appen, så när appen började ansluta själv (1.2.16) stod stillbilden kvar.
+// Ordagrann kopia av tiktok-bridge/normalizer.js giftVideoOf, där reglerna förklaras;
+// electron-app/test/egen-anslutning.test.js kräver att de två är lika.
+function giftVideoOf(data){
+  const lista=data?.asset?.videoResourceList;
+  if(!Array.isArray(lista))return'';
+  const v=lista.find(x=>x?.videoTypeName==='h264');
+  for(const url of v?.videoUrl?.urlList||[]){
+    try{const u=new URL(String(url));if(u.protocol==='https:'&&/(^|\.)tiktokcdn\.com$/.test(u.hostname))return text(u.href,1200)}catch{}
+  }
+  return'';
+}
+
 function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} }) {
   let activeConnection = null;
   let activeUsername = '';
@@ -185,6 +199,7 @@ function createTikTokService({ onStatus, onEvent, onRa = null, log = () => {} })
         giftId: text(data?.giftId || data?.giftDetails?.giftId || data?.gift?.id, 160),
         giftName: text(data?.giftName || data?.gift?.name, 160),
         giftImage: text(data?.giftPictureUrl || data?.gift?.image?.url_list?.[0], 2048),
+        giftVideo: giftVideoOf(data),
         // Total diamond cost of the forwarded event, identical to the cloud path. Reading only
         // diamondCount made the same gift worth repeatCount times less over the desktop connection.
         // Talet ar DIAMANTER (kallfaltet heter diamondCount). `diamonds` ar det riktiga namnet;
