@@ -200,14 +200,19 @@
     root.VyraProblem?.rapportera?.('mvp', sek > 10 ? 'varning' : 'info', text, { battleId: bid, sek: Math.round(sek * 10) / 10 });
   }
 
+  // SAMMA MATCH ÖPPNAS EN GÅNG (2026-12-29). Kommer battle_started igen under matchen stängdes den förut och MVP
+  // korades mitt i; kom den efter slutet öppnades en avslutad match. Hittat med slumpade matcher.
+  const slutade = new Set();
   function hanteraBattle(e) {
     const rå = e.battleStatus == null ? '' : String(e.battleStatus);
     anteckna(rå);
     const läge = klassa(rå);
-    if (läge === 'slut') { slutMatt(e.battleId || (session && session.battleId)); stang(); return }
+    const bid = String(e.battleId || '');
+    if (läge === 'slut') { if (bid) slutade.add(bid); slutMatt(e.battleId || (session && session.battleId)); stang(); return }
     if (läge === 'aktiv') {
       // En ny match kan inte börja medan en gammal är öppen. Säkerhetsnätet: den föregående stängs
       // och tänder sin MVP nu, i stället för att tyst tappas.
+      if (bid && (slutade.has(bid) || (session && String(session.battleId) === bid))) return;
       if (session) stang();
       oppna(e.battleId);
     }
@@ -355,7 +360,7 @@
     if (typ === 'gift' || typ.includes('gift')) rakna(event);
   };
 
-  addEventListener('vyra-session-ended', () => annonserade.clear());
+  addEventListener('vyra-session-ended', () => { annonserade.clear(); slutade.clear(); });
 
   /* FORRA SANDNINGENS VINNARE FAR INTE STA KVAR PA SCENEN.
    *

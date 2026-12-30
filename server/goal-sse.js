@@ -307,6 +307,15 @@ async function publishShowcase(eventBus, workspaceId, d) {
 }
 
 // Matchens poang: matchens id, tva heltal och sekunder kvar. Allt annat faller bort.
+// Lagen i en match (tiktok-bridge/matchpuls.js): högst fyra på varje sida, siffer-id, poäng och en https-bild.
+function matchLag(t) {
+  const sida = s => (Array.isArray(s) ? s : []).slice(0, 4).filter(p => p && /^\d{1,30}$/.test(String(p.id))).map(p => {
+    const n = Number(p.score), b = String(p.image || '');
+    return { id: String(p.id), score: Number.isFinite(n) && n >= 0 && n <= 1e12 ? Math.floor(n) : 0, ...(/^https:\/\/[^\s"'<>]{4,1190}$/i.test(b) ? { image: b } : {}) };
+  });
+  const us = sida(t && t.us), them = sida(t && t.them);
+  return us.length && them.length ? { us, them } : null;
+}
 function matchpoangRam(d) {
   if (!d || typeof d !== 'object') return null;
   const battleId = typeof d.battleId === 'string' && /^[A-Za-z0-9_-]{1,160}$/.test(d.battleId) ? d.battleId : null;
@@ -316,7 +325,8 @@ function matchpoangRam(d) {
   // Poängen under dimma, från VYRA Desktop (electron-app/battle-fonster.js). Bara medan dimman ligger på.
   const dimma = Math.round(Number(d.mistSec)), dold = tal(d.mistScore);
   return { battleId, scoreUs, scoreThem, ...(kvar > 0 && kvar <= 3600 ? { remainingSec: kvar } : {}),
-    ...(dimma > 0 && dimma <= 120 && dold != null ? { mistSec: dimma, mistScore: dold, mistOld: d.mistOld === true } : {}) };
+    ...(dimma > 0 && dimma <= 120 && dold != null ? { mistSec: dimma, mistScore: dold, mistOld: d.mistOld === true } : {}),
+    ...(matchLag(d.teams) ? { teams: matchLag(d.teams) } : {}) };
 }
 // Pub/sub, aldrig xAdd - samma regel som konfig och testspel.
 async function publishMatchpoang(eventBus, workspaceId, d) {

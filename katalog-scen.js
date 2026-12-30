@@ -424,6 +424,7 @@
     ['latonskningar:spotify', 'Tittarna önskar låtar i chatten. Musiken spelas från Spotify.'],
     ['socialgoal:followers', 'Ett mål för nya följare som fylls på medan du sänder.'],
     ['vyrapaket:matchpoang', 'Visar poängen och tiden i din match.'],
+    ['vyrapaket:lagtavla', 'Visar lagens poäng och profilbilder i din match, även två mot två.'],
     ['socialgoal:diamonds', 'Ett mål för diamanter som fylls på när du får gåvor.'],
     ['vyrapaket:namnskylt', 'En skylt med namnet när dina trognaste tittare kommer in.'],
     ['vyrapaket:ordjakten', 'Chattspel: den som först skriver rätt ord får poäng.'],

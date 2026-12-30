@@ -60,6 +60,7 @@
     "Mål Pro · Smal med pil": "Mål Pro · Smal med pil",
     "Mål Pro · Stående kapsel": "Mål Pro · Stående kapsel",
     "Matchpoäng": "Battlepoeng",
+    "Lagtavla": "Lagtavle",
     "Namnskylt": "Navneskilt",
     "TIM": "TIM",
     "MIN": "MIN",

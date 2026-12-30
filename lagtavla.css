@@ -1,0 +1,44 @@
+/* LAGTAVLAN (lagtavla.js): matchens ställning som en tv-tavla, 1 mot 1 och 2 mot 2. Förlaga:
+   H:/vyra-battle/lagpoang/tvtavlan-v.gif, Davids val 2026-12-29. Måtten är ritade i 432 px bredd och --lt-z
+   skalar allt. --lt-c är sidans färg och --lt-ljus samma färg uppblandad med vitt, räknad i lagtavla.js:
+   color-mix finns inte i äldre OBS. */
+.widget.vyra-lagtavla{position:absolute;box-sizing:border-box;overflow:visible;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-width:0!important}
+.vyra-lagtavla .lt-bar{zoom:var(--lt-z,1);position:relative;width:432px;height:74px;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr);border-radius:14px;
+  background:linear-gradient(#20242e,#12151c);font-family:"Archivo","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.vyra-lagtavla .lt-sida{min-width:0;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;padding:0 11px 5px 13px}
+.vyra-lagtavla .lt-sida.lt-de{flex-direction:row-reverse;padding:0 13px 5px 11px}
+.widget.vyra-lagtavla .lt-tal{display:block;margin:0;font-family:inherit;font-weight:800;font-stretch:76%;letter-spacing:-.01em;color:var(--lt-ljus);text-shadow:0 0 2px var(--lt-c),0 0 7px var(--lt-c)}
+.widget.vyra-lagtavla .lt-leder .lt-tal{text-shadow:0 0 2px var(--lt-c),0 0 7px var(--lt-c),0 0 16px var(--lt-c)}
+.widget.vyra-lagtavla .lt-v{display:grid;place-items:center;margin:0;padding-bottom:4px;box-sizing:border-box;background:#eef0f5;color:#12151c;font:850 34px/1 "Archivo","Segoe UI",sans-serif;font-stretch:88%;letter-spacing:0;clip-path:polygon(0 0,100% 0,84% 100%,16% 100%)}
+/* Bilderna: ljusslingan är en ring som snurrar, bara transform rör sig. */
+.vyra-lagtavla .lt-bilder{display:flex;flex:none;isolation:isolate}
+.widget.vyra-lagtavla .lt-bild{position:relative;display:block;flex:none;width:42px;height:42px;margin:0;border-radius:50%;background:#12151c;box-shadow:0 0 0 2px #12151c}
+.widget.vyra-lagtavla .lt-bild+.lt-bild{margin-left:-15px}
+.widget.vyra-lagtavla .lt-bild img,.widget.vyra-lagtavla .lt-bild svg{position:absolute;inset:0;display:block;width:42px;height:42px;margin:0;border:0;border-radius:50%;object-fit:cover}
+.vyra-lagtavla .lt-bild::before,.vyra-lagtavla .lt-bild::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#0000 0 34%,var(--lt-c) 72%,#fff 97%,#0000 100%);
+  -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.4px));mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.4px))}
+.vyra-lagtavla .lt-bild::after{inset:-5px;filter:blur(3px)}
+/* Dragkampen: linjen flyttar sig åt den som leder. */
+.vyra-lagtavla .lt-dra{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none}
+.vyra-lagtavla .lt-dra::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--lt-de)}
+.vyra-lagtavla .lt-dra i{position:absolute;left:0;right:0;bottom:0;height:5px;display:block;box-sizing:border-box;background:var(--lt-vi);border-right:3px solid #fff}
+/* Bara motståndarna: en kortare tavla mitt i widgeten. */
+.vyra-lagtavla.lt-bara-de .lt-bar{width:216px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+.vyra-lagtavla.lt-bara-de .lt-vi,.vyra-lagtavla.lt-bara-de .lt-v,.vyra-lagtavla.lt-bara-de .lt-dra i{display:none}
+.vyra-lagtavla.lt-utan-bild .lt-sida{justify-content:center}
+.vyra-lagtavla.lt-utan-bild .lt-bilder{display:none}
+/* Utan bakgrund: mörk kant runt siffrorna, så att de syns mot en stökig bild. */
+.vyra-lagtavla.lt-utan-bakgrund .lt-bar{background:none}
+.widget.vyra-lagtavla.lt-utan-bakgrund .lt-v{background:none;clip-path:none;color:#fff;-webkit-text-stroke:4px #07080d;paint-order:stroke fill;filter:drop-shadow(0 2px 3px #000a)}
+/* Skenet som filter: en textskugga målas över kanten och gör den blek. */
+.widget.vyra-lagtavla.lt-utan-bakgrund .lt-tal{-webkit-text-stroke:4px #07080d;paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 0 4px var(--lt-c)) drop-shadow(0 1px 2px #000a)}
+.vyra-lagtavla.lt-utan-bakgrund .lt-dra{top:auto;height:5px;border-radius:5px;box-shadow:0 0 0 1.5px #07080d,0 2px 6px #000a}
+.vyra-lagtavla.lt-dold .lt-bar{opacity:0;visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .vyra-lagtavla .lt-bar{transition:opacity .5s ease,visibility .5s}
+  .vyra-lagtavla .lt-dra i{transition:transform .3s ease}
+  .vyra-lagtavla:not(.lt-dold) .lt-bild::before,.vyra-lagtavla:not(.lt-dold) .lt-bild::after{animation:lt-varv 3.2s linear infinite}
+}
+/* Bara pixelvakten: allt står stilla. */
+.vyra-lagtavla.lt-stilla *,.vyra-lagtavla.lt-stilla *::before,.vyra-lagtavla.lt-stilla *::after{animation:none!important;transition:none!important}
+@keyframes lt-varv{to{transform:rotate(360deg)}}

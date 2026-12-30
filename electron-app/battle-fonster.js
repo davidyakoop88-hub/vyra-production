@@ -13,7 +13,7 @@
 //
 // GISSA INTE SIDAN. Utan streamerns eget id, eller med fler än två sidor, visas ingen poäng.
 const { text, number, avatarOf } = require('./tiktok-fields');
-const { lasPoang } = require('./matchpuls');
+const { lasPoang, tvaLag } = require('./matchpuls');
 
 const OPPET_MS = 8000, EFTER_MATCH_MS = 120000, MAX_FORSOK = 3, VANTA_MS = 20000, EGEN_VANTA_MS = 30000;
 const BEHOV_MS = 180000;     // Studion säger till var 30:e sekund; tre minuter tål en trög flik
@@ -94,7 +94,8 @@ function skapaBattle({ anslut, las = () => null, spara = () => {}, log = () => {
     const id = text(data && (data.battleId || (data.battleSettings && data.battleSettings.battleId)), 160);
     if (!id) return;
     const sidor = karta(data.armies).filter(([k]) => k);
-    if (sidor.length > 2) { if (!m || m.id !== id) nyMatch(id); m.flera = true; return; }
+    const tv = tvaLag(data, mitt);
+    if (!tv && sidor.length > 2) { if (!m || m.id !== id) nyMatch(id); m.flera = true; return; }
     const p = lasPoang(data, mitt);
     if (!p) return;
     // Ett sent meddelande från förra matchen får inte öppna den igen.
@@ -105,7 +106,11 @@ function skapaBattle({ anslut, las = () => null, spara = () => {}, log = () => {
       m.them = Math.max(m.them || 0, p.them);
     }
     if (p.kvar && !m.klarAt) m.slutAt = nu() + p.kvar * 1000;
-    for (const [k, lag] of sidor) {
+    if (tv) {
+      stod(m.vi, tv.vi); stod(m.de, tv.de);
+      const mot0 = (tv.de.teamUser || [])[0];
+      m.deId = text(mot0 && (mot0.userIdStr || mot0.userId), 80).trim();
+    } else for (const [k, lag] of sidor) {
       if (k === mitt) stod(m.vi, lag);
       else { m.deId = k; stod(m.de, lag); }
     }

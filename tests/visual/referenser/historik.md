@@ -918,3 +918,15 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Nytt battle-paket Golden Crown saknar referensbild
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 195 (filter: glovesnipe:goldenCrown) — catalog:glovesnipe:goldenCrown:pack:2
+
+## 2026-12-29 — 1 referenser skrivna
+
+- **Motiv:** Ny widget Lagtavla saknar referensbild
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 196 (filter: lagtavla) — catalog:vyrapaket:lagtavla
+
+## 2026-12-29 — 1 referenser skrivna
+
+- **Motiv:** Lagtavlan visar exemplet i stallet for en tom yta
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 196 (filter: lagtavla) — catalog:vyrapaket:lagtavla

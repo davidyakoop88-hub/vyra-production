@@ -1,5 +1,6 @@
 'use strict';
 
+const { tvaLag } = require('./matchpuls');
 function text(value,max=160){return String(value??'').trim().slice(0,max)}
 function number(value,max=1e12){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(max,n)):0}
 function userOf(data){return data?.user||data?.userInfo||data}
@@ -349,8 +350,10 @@ function battleFields(data, mittAnkarId){
   const battle=data?.battleInfo||data?.battle||data||{};
   const ankare=String(mittAnkarId||'').trim();
   const lagen=ankare?armelag(data):[];
-  const vart=ankare?lagen.find(l=>l.id===ankare):null;
-  const deras=vart?lagen.find(l=>l!==vart):null;
+  const tv=tvaLag(data,ankare);
+  const sida=t=>({lag:{hostscore:t.teamTotalScore}});
+  const vart=tv?sida(tv.vi):ankare?lagen.find(l=>l.id===ankare):null;
+  const deras=tv?sida(tv.de):vart?lagen.find(l=>l!==vart):null;
   // VINSTSVITEN. Det tal streamern ser som "0-2" i TikToks eget granssnitt ar INTE poangen utan
   // `battleComboV2[<anvandar-id>].comboCount` — en svit som NOLLSTALLS nar motstandaren vinner.
   // Uppmatt over 28 payloads: varden 0-3, alltid som STRANG, och de vaxlar sida nar en match
@@ -558,7 +561,7 @@ function arBoostFonster(f){
 // molnvägen visades streaken aldrig tidigt (live-client.js kräver streakId) och Goal Pro/Podium kunde inte
 // se att en gåva var avslutad — två avslutade gåvor inom 12 s räknades då som EN combo (2 + 1 i stället för 2 + 3).
 function cloudEvent(id,type,fields,at=Date.now()){
-  return{id:text(id,160),type:text(type,64).toLowerCase(),userId:text(fields.userId||fields.username,160),username:text(fields.username||fields.name,120),name:text(fields.name,500),comment:text(fields.comment,500),profileUrl:text(fields.profileImage,1200),giftId:text(fields.giftId,160),toUserId:text(fields.toUserId,160),tillVarden:fields.tillVarden!==false,giftName:text(fields.giftName,160),giftImage:text(fields.giftImage,1200),...(fields.giftVideo?{giftVideo:text(fields.giftVideo,1200)}:{}),...(fields.streakId?{streakId:text(fields.streakId,200)}:{}),...(fields.repeatEnd!=null?{repeatEnd:!!fields.repeatEnd}:{}),count:number(fields.count,1e9),value:number(fields.coins??fields.points??fields.score,1e12),diamonds:number(fields.diamonds??fields.coins,1e12),scoreUs:number(fields.scoreUs,1e12),scoreThem:number(fields.scoreThem,1e12),multiplier:number(fields.multiplier,100),battleStatus:text(fields.battleStatus,64),...(fields.winsUs!=null?{winsUs:number(fields.winsUs,999)}:{}),...(fields.winsThem!=null?{winsThem:number(fields.winsThem,999)}:{}),...(fields.battleId?{battleId:text(fields.battleId,160)}:{}),...(fields.match?{match:fields.match}:{}),...(fields.remainingSec>0?{remainingSec:number(fields.remainingSec,3600)}:{}),...(fields.durationSec>0?{durationSec:number(fields.durationSec,3600)}:{}),...(fields.kistaId?{kistaId:text(fields.kistaId,160),oppnasAt:number(fields.oppnasAt,Number.MAX_SAFE_INTEGER),kistaDold:!!fields.kistaDold}:{}),...(fields.superfanBadge||fields.superfanBakgrund||fields.superfanBand?{superfanBadge:text(fields.superfanBadge,1200),superfanBakgrund:text(fields.superfanBakgrund,1200),superfanBand:text(fields.superfanBand,1200)}:{}),...(fields.ligaText?{ligaText:text(fields.ligaText,32),ligaIkon:text(fields.ligaIkon,1200),ligaFarg:text(fields.ligaFarg,32),ligaBakgrund:text(fields.ligaBakgrund,32),ligaVisa:fields.ligaVisa!==false}:{}),...(fields.ligaPoang!=null?{ligaPoang:number(fields.ligaPoang,1e9)}:{}),emote:text(fields.emote,160),...(fields.emoteScene!=null?{emoteScene:number(fields.emoteScene,99)}:{}),...(fields.emotePaket?{emotePaket:text(fields.emotePaket,64)}:{}),...(fields.fanLevelUp?{fanLevelUp:{from:number(fields.fanLevelUp.from,50),to:number(fields.fanLevelUp.to,50)}}:{}),fanClubLevel:number(fields.fanClubLevel,50),gifterLevel:number(fields.gifterLevel,50),isAnonymous:!!fields.isAnonymous,isModerator:!!fields.isModerator,...(fields.isHost?{isHost:true}:{}),isFollower:!!fields.isFollower,isSubscriber:!!fields.isSubscriber,...(fields.tiktokAt>0?{tiktokAt:number(fields.tiktokAt,Number.MAX_SAFE_INTEGER)}:{}),...(fields.bryggaAt>0?{bryggaAt:number(fields.bryggaAt,Number.MAX_SAFE_INTEGER)}:{}),at:number(at,Number.MAX_SAFE_INTEGER)};
+  return{id:text(id,160),type:text(type,64).toLowerCase(),userId:text(fields.userId||fields.username,160),username:text(fields.username||fields.name,120),name:text(fields.name,500),comment:text(fields.comment,500),profileUrl:text(fields.profileImage,1200),giftId:text(fields.giftId,160),toUserId:text(fields.toUserId,160),tillVarden:fields.tillVarden!==false,giftName:text(fields.giftName,160),giftImage:text(fields.giftImage,1200),...(fields.giftVideo?{giftVideo:text(fields.giftVideo,1200)}:{}),...(fields.streakId?{streakId:text(fields.streakId,200)}:{}),...(fields.repeatEnd!=null?{repeatEnd:!!fields.repeatEnd}:{}),count:number(fields.count,1e9),value:number(fields.coins??fields.points??fields.score,1e12),diamonds:number(fields.diamonds??fields.coins,1e12),scoreUs:number(fields.scoreUs,1e12),scoreThem:number(fields.scoreThem,1e12),multiplier:number(fields.multiplier,100),battleStatus:text(fields.battleStatus,64),...(fields.winsUs!=null?{winsUs:number(fields.winsUs,999)}:{}),...(fields.winsThem!=null?{winsThem:number(fields.winsThem,999)}:{}),...(fields.battleId?{battleId:text(fields.battleId,160)}:{}),...(type==='matchscore'&&fields.teams?{teams:fields.teams}:{}),...(fields.match?{match:fields.match}:{}),...(fields.remainingSec>0?{remainingSec:number(fields.remainingSec,3600)}:{}),...(fields.durationSec>0?{durationSec:number(fields.durationSec,3600)}:{}),...(fields.kistaId?{kistaId:text(fields.kistaId,160),oppnasAt:number(fields.oppnasAt,Number.MAX_SAFE_INTEGER),kistaDold:!!fields.kistaDold}:{}),...(fields.superfanBadge||fields.superfanBakgrund||fields.superfanBand?{superfanBadge:text(fields.superfanBadge,1200),superfanBakgrund:text(fields.superfanBakgrund,1200),superfanBand:text(fields.superfanBand,1200)}:{}),...(fields.ligaText?{ligaText:text(fields.ligaText,32),ligaIkon:text(fields.ligaIkon,1200),ligaFarg:text(fields.ligaFarg,32),ligaBakgrund:text(fields.ligaBakgrund,32),ligaVisa:fields.ligaVisa!==false}:{}),...(fields.ligaPoang!=null?{ligaPoang:number(fields.ligaPoang,1e9)}:{}),emote:text(fields.emote,160),...(fields.emoteScene!=null?{emoteScene:number(fields.emoteScene,99)}:{}),...(fields.emotePaket?{emotePaket:text(fields.emotePaket,64)}:{}),...(fields.fanLevelUp?{fanLevelUp:{from:number(fields.fanLevelUp.from,50),to:number(fields.fanLevelUp.to,50)}}:{}),fanClubLevel:number(fields.fanClubLevel,50),gifterLevel:number(fields.gifterLevel,50),isAnonymous:!!fields.isAnonymous,isModerator:!!fields.isModerator,...(fields.isHost?{isHost:true}:{}),isFollower:!!fields.isFollower,isSubscriber:!!fields.isSubscriber,...(fields.tiktokAt>0?{tiktokAt:number(fields.tiktokAt,Number.MAX_SAFE_INTEGER)}:{}),...(fields.bryggaAt>0?{bryggaAt:number(fields.bryggaAt,Number.MAX_SAFE_INTEGER)}:{}),at:number(at,Number.MAX_SAFE_INTEGER)};
 }
 // Alla SKALARA varden i en battle-payload, inklusive ett par nivaer ner — utan anvandardata.
 //
@@ -784,6 +787,9 @@ function barrageRorNiva(form){
  * laget ar vart" hade fungerat i varje uppmatt match och varit fel sa fort streamern blir
  * INBJUDEN i stallet for att bjuda — och da hyllar overlayn motstandarens tittare. */
 function vartLagsGivare(data,ankare){
+  // 2 mot 2: nyckeln i `armies` kan peka på motståndarnas givare. Se tvaLag i matchpuls.js.
+  const tv=tvaLag(data,ankare);
+  if(tv){const g=tv.vi.userArmies;return Array.isArray(g)?g:Array.isArray(g&&g.userArmies)?g.userArmies:null;}
   const armies=data&&data.armies;
   if(armies&&typeof armies==='object'&&!Array.isArray(armies)){
     for(const nyckel of Object.keys(armies)){
@@ -832,7 +838,8 @@ function matchresultat(data, mittAnkarId) {
     .filter(b => b.poang > 0)
     .sort((a, b) => b.poang - a.poang || (a.namn < b.namn ? -1 : a.namn > b.namn ? 1 : 0)).slice(0, 3);
   const armies = data?.armies && typeof data.armies === 'object' && !Array.isArray(data.armies) ? data.armies : {};
-  let sidor = Object.keys(armies).map(k => ({ var: k.trim() === ankare || String(armies[k]?.anchorIdStr || '').trim() === ankare, p: armies[k]?.hostscore }));
+  const tv = tvaLag(data, ankare);
+  let sidor = tv ? [{ var: true, p: tv.vi.teamTotalScore }, { var: false, p: tv.de.teamTotalScore }] : Object.keys(armies).map(k => ({ var: k.trim() === ankare || String(armies[k]?.anchorIdStr || '').trim() === ankare, p: armies[k]?.hostscore }));
   if (!sidor.length) sidor = (data?.teamArmies || []).map(t => ({ var: (t?.teamUser || []).some(u => String(u?.userIdStr || '').trim() === ankare), p: t?.teamTotalScore }));
   const vi = sidor.find(s => s.var), de = sidor.find(s => !s.var);
   const tal = v => (v == null || v === '' || !(Number(v) >= 0) ? null : Math.min(1e12, Math.floor(Number(v))));

@@ -60,6 +60,7 @@
     "Mål Pro · Smal med pil": "Hedef Pro · İnce, oklu",
     "Mål Pro · Stående kapsel": "Hedef Pro · Dikey kapsül",
     "Matchpoäng": "Savaş puanı",
+    "Lagtavla": "Takım skor tablosu",
     "Namnskylt": "İsim plakası",
     "TIM": "SA",
     "MIN": "DK",

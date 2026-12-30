@@ -386,3 +386,21 @@ test('en omritning medan MVP visas släcker den inte — och den kommer inte til
     assert.equal(h.window.VyraBattleMvp.visas().length, 0);
   } finally { h.window.Date.now = riktig; }
 });
+
+// ---- battle_started flera gånger i samma match (hittat med slumpade matcher 2026-12-29) ----------
+test('en upprepad start mitt i matchen korar ingen och tappar inga gåvor', () => {
+  const { skicka, traffar } = boot(), m = { battleId: 'm1' };
+  skicka(battle('battle_started', m)); skicka(gava('anna', 30));
+  skicka(battle('battle_started', m)); skicka(gava('bo', 20)); skicka(gava('anna', 40));
+  skicka(battle('battle_finished', m));
+  assert.equal(traffar().length, 1);
+  assert.deepEqual([traffar()[0].name, traffar()[0].score], ['anna', 70]);
+});
+test('en sen start efter slutet öppnar inte matchen igen', () => {
+  const { h, skicka, traffar } = boot(), m = { battleId: 'm1' };
+  skicka(battle('battle_started', m)); skicka(battle('battle_finished', m)); skicka(battle('battle_started', m));
+  assert.equal(h.window.VyraBattleMvp.aktiv(), false);
+  skicka(gava('sen', 500)); skicka(battle('battle_started', { battleId: 'm2' }));
+  assert.equal(traffar().length, 0);
+  assert.equal(h.window.VyraBattleMvp.aktiv(), true, 'nästa match öppnas som vanligt');
+});

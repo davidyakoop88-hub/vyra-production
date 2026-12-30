@@ -60,6 +60,7 @@
     "Mål Pro · Smal med pil": "Tavoite Pro · Kapea ja nuoli",
     "Mål Pro · Stående kapsel": "Tavoite Pro · Pystykapseli",
     "Matchpoäng": "Battle-pisteet",
+    "Lagtavla": "Joukkuetaulu",
     "Namnskylt": "Nimikyltti",
     "TIM": "H",
     "MIN": "MIN",

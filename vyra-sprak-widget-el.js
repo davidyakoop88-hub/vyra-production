@@ -60,6 +60,7 @@
     "Mål Pro · Smal med pil": "Στόχος Pro · Λεπτό με βέλος",
     "Mål Pro · Stående kapsel": "Στόχος Pro · Κάθετη κάψουλα",
     "Matchpoäng": "Πόντοι battle",
+    "Lagtavla": "Πίνακας ομάδων",
     "Namnskylt": "Ταμπέλα ονόματος",
     "TIM": "ΩΡΕΣ",
     "MIN": "ΛΕΠ",
