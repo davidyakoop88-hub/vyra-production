@@ -52,6 +52,8 @@ async function sida(){const page=await browser.newPage({viewport:{width:1600,hei
 // skapar dem ur fabriken och släpper dem på duken på samma sätt som kortet gjorde.
 async function skapa(page,id){const d=DESIGNS.find(x=>x.id===id);return page.evaluate(async({id,kind,orientation})=>{
  for(let i=0;i<60&&!(document.querySelector('[data-goal-motion="1"]')&&window.VyraKatalogOrdning&&window.VyraGrans);i++){view='overlay';render();bind();await new Promise(r=>setTimeout(r,250))}
+ // bind() lägger in korten och katalog-ordning.js tar bort dem strax efteråt.
+ for(let i=0;i<40&&document.querySelector(`[data-gm-create="${id}"]`);i++)await new Promise(r=>setTimeout(r,100));
  if(document.querySelector(`[data-gm-create="${id}"]`))return null;
  const w=window.VyraWidgets.create(`catalog:socialgoal:${kind}:${id}:${orientation}`);state.widgets.push(w);w.goalCurrent=658;w.goalTarget=1000;
  view='editor';render();bind();return w.id},{id,kind:d.kind,orientation:d.orientation})}
