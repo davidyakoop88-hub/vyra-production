@@ -123,7 +123,7 @@ for (const [nyckel, skala] of [
   });
 }
 
-for (const nyckel of ['catalog:toplike:voltage', 'catalog:toplike:basic-v2', 'catalog:toplike:prism-vertical',
+for (const nyckel of ['catalog:toplike:voltage', 'catalog:toplike:basic-v2',
   'catalog:toplike:prism-horizontal', 'catalog:toplike:celestial', 'catalog:toplike:royal-rose']) {
   test(`${nyckel} i full storlek: inte kompakt, och namn/plats/siffra minst 12 px`, { skip }, async () => {
     const m = await mat(nyckel, 1);

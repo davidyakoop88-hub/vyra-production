@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **211** |
+| Kort totalt | **205** |
 | Sektioner | 39 |
-| Med katalognyckel | 211 / 211 |
-| Med shadow DOM-miniatyr | 172 / 211  ⚠️ |
-| Ritar sin design | 211 / 211 |
+| Med katalognyckel | 205 / 205 |
+| Med shadow DOM-miniatyr | 166 / 205  ⚠️ |
+| Ritar sin design | 205 / 205 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -40,7 +40,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Sektion | Kort | Nyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|---|
-| TOPPLISTA · SAMMA DESIGN FÖR FLEST HJÄRTAN, FLEST MYNT OCH FLEST POÄNG | 18 | 18/18 | 18/18 | 18/18 | 2026-12-23 | — |
+| TOPPLISTA · SAMMA DESIGN FÖR FLEST HJÄRTAN, FLEST MYNT OCH FLEST POÄNG | 12 | 12/12 | 12/12 | 12/12 | 2026-12-23 | — |
 | VYRA TOPPCOMBO | 4 | 4/4 | 0/4 ⚠️ | 4/4 | 2026-12-23 | — |
 | FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 18 RÖRLIGA DESIGNER | 18 | 18/18 | 9/18 ⚠️ | 18/18 | 2026-12-27 | — |
 | FANNIVÅ 50 · MILSTOLPE | 1 | 1/1 | 1/1 | 1/1 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
@@ -92,15 +92,9 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Flest hjärtan | `catalog:toplike:basic-v2` | ✓ | ✓ | 2026-12-23 | — |
 | Flest mynt | `catalog:ranking:templateTopCoins:basic-v2` | ✓ | ✓ | 2026-12-27 | — |
 | Flest poäng | `catalog:ranking:templateTopPoints:basic-v2` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Flest hjärtan | `catalog:toplike:prism-vertical` | ✓ | ✓ | 2026-12-23 | — |
-| Flest mynt | `catalog:ranking:templateTopCoins:prism-vertical` | ✓ | ✓ | 2026-12-27 | — |
-| Flest poäng | `catalog:ranking:templateTopPoints:prism-vertical` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Flest hjärtan | `catalog:toplike:prism-horizontal` | ✓ | ✓ | 2026-12-23 | — |
 | Flest mynt | `catalog:ranking:templateTopCoins:prism-horizontal` | ✓ | ✓ | 2026-12-27 | — |
 | Flest poäng | `catalog:ranking:templateTopPoints:prism-horizontal` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
-| Flest hjärtan | `catalog:toplike:metall` | ✓ | ✓ | 2026-12-23 | — |
-| Flest mynt | `catalog:ranking:templateTopCoins:metall` | ✓ | ✓ | 2026-12-27 | — |
-| Flest poäng | `catalog:ranking:templateTopPoints:metall` | ✓ | ✓ | 2026-11-04 | [#727](https://github.com/davidyakoop88-hub/vyra-production/pull/727) |
 | Flest hjärtan | `catalog:toplike:ljusring` | ✓ | ✓ | 2026-12-23 | — |
 | Flest hjärtan | `catalog:toplike:ljusring:vanster` | ✓ | ✓ | 2026-12-23 | — |
 | Flest hjärtan | `catalog:toplike:ljusring:hoger` | ✓ | ✓ | 2026-12-23 | — |

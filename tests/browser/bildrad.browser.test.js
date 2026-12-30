@@ -109,9 +109,9 @@ const mat = page => page.evaluate(() => {
   return { bredd: b.width, hojd: b.height, rutor, ut, vem, klass: box.className, html: box.outerHTML.replace(/ selected\b/, '') };
 });
 
-const RANKING = ['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose'];
-const EGEN = { voltage: 'lodrat', 'basic-v2': 'lodrat', 'prism-vertical': 'lodrat', 'prism-horizontal': 'podium', celestial: 'vagrat', 'royal-rose': 'vagrat' };
-const ANDRA = { voltage: 'vagrat', 'basic-v2': 'vagrat', 'prism-vertical': 'vagrat', 'prism-horizontal': 'lodrat', celestial: 'lodrat', 'royal-rose': 'lodrat' };
+const RANKING = ['voltage', 'basic-v2', 'prism-horizontal', 'celestial', 'royal-rose'];
+const EGEN = { voltage: 'lodrat', 'basic-v2': 'lodrat', 'prism-horizontal': 'podium', celestial: 'vagrat', 'royal-rose': 'vagrat' };
+const ANDRA = { voltage: 'vagrat', 'basic-v2': 'vagrat', 'prism-horizontal': 'lodrat', celestial: 'lodrat', 'royal-rose': 'lodrat' };
 const MVP = ['inferno', 'royal', 'cyber', 'storm', 'aurora', 'samurai'];
 const MVP_EGEN = { inferno: 'vagrat', royal: 'lodrat', cyber: 'vagrat', storm: 'lodrat', aurora: 'lodrat', samurai: 'vagrat' };
 const motsatt = r => r === 'lodrat' ? 'vagrat' : 'lodrat';

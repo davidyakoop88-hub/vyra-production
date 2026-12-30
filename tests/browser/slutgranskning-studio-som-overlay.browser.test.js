@@ -93,7 +93,7 @@ test('A-002: Signal Orbit visar enheten COINS i overlay, i studion och i talet s
 });
 
 test('A-003: en rankingrad utan namn har ingen tom namnyta i overlay (Voltage, Basic v2, Prism)', { skip }, async () => {
-  for (const n of ['catalog:toplike:voltage', 'catalog:toplike:basic-v2', 'catalog:toplike:prism-vertical',
+  for (const n of ['catalog:toplike:voltage', 'catalog:toplike:basic-v2',
     'catalog:ranking:templateTopCoins:voltage', 'catalog:ranking:templateTopPoints:basic-v2']) {
     await bygg(overlay, n);
     const o = await overlay.evaluate(s => [...document.querySelectorAll(s + ' .toplike-row')].map(r => ({

@@ -58,7 +58,7 @@ test.after(async () => {
   if (server) await new Promise(r => server.close(r));
 });
 
-const SEX = ['catalog:giftcampaign:karusell:landscape', 'catalog:topgift:premium:neon', 'catalog:toplike:metall',
+const SEX = ['catalog:giftcampaign:karusell:landscape', 'catalog:topgift:premium:neon', 'catalog:toplike:basic-v2',
   'catalog:topgift:premium:neon', 'catalog:fanlevel50:royal', 'catalog:guardianemblem:model:emerald'];
 
 async function oppnaLayout(page, nycklar = SEX) {

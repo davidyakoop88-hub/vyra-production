@@ -374,10 +374,6 @@
    "matt": "380x186",
    "fyllnad": 100
   },
-  "catalog:ranking:templateTopCoins:prism-vertical": {
-   "matt": "193x311",
-   "fyllnad": 100
-  },
   "catalog:ranking:templateTopCoins:royal-rose": {
    "matt": "390x158",
    "fyllnad": 100
@@ -398,10 +394,6 @@
    "matt": "380x186",
    "fyllnad": 100
   },
-  "catalog:ranking:templateTopPoints:prism-vertical": {
-   "matt": "193x311",
-   "fyllnad": 100
-  },
   "catalog:ranking:templateTopPoints:royal-rose": {
    "matt": "390x158",
    "fyllnad": 100
@@ -420,10 +412,6 @@
   },
   "catalog:toplike:prism-horizontal": {
    "matt": "380x186",
-   "fyllnad": 100
-  },
-  "catalog:toplike:prism-vertical": {
-   "matt": "193x311",
    "fyllnad": 100
   },
   "catalog:toplike:royal-rose": {
@@ -808,18 +796,6 @@
   },
   "catalog:glovesnipe:masquerade:pack:2": {
    "matt": "432x243",
-   "fyllnad": 100
-  },
-  "catalog:ranking:templateTopCoins:metall": {
-   "matt": "225x372",
-   "fyllnad": 100
-  },
-  "catalog:ranking:templateTopPoints:metall": {
-   "matt": "225x372",
-   "fyllnad": 100
-  },
-  "catalog:toplike:metall": {
-   "matt": "225x372",
    "fyllnad": 100
   },
   "catalog:boxgame": {

@@ -8,8 +8,8 @@ const fs = require('node:fs');
 const { createDom, closeAll } = require('./helpers/dom-harness.js');
 test.after(closeAll);
 
-// Sju sedan 2026-10-25: Guld · Silver · Brons (design nr 4) lades till sist.
-const SIXPACK = ['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose', 'metall'];
+// Guld · Silver · Brons och Prisma (stående) togs bort 2026-12-30, se ranking-borttagna.test.js.
+const SIXPACK = ['voltage', 'basic-v2', 'prism-horizontal', 'celestial', 'royal-rose'];
 
 let harness = null;
 function rigg() {
@@ -252,11 +252,6 @@ test('Voltage: värdet under namnet är standard, och går att kryssa ur', () =>
   }
   for (const w of FAMILJ('basic-v2'))
     assert.ok(!nod({ ...w, rk6VardeUnder: true }).classList.contains('rk6-under'), 'fältet ska bara gälla Voltage och Prism vertikal');
-  // Prism vertikal fick samma val 2026-11-03 (David: "gör prism att man kan lägga siffror också under namn").
-  for (const w of FAMILJ('prism-vertical')) {
-    assert.ok(!nod(w).classList.contains('rk6-under'), `${w.type}: Prism flyttade värdet utan att valet gjorts`);
-    assert.ok(nod({ ...w, rk6VardeUnder: true }).classList.contains('rk6-under'), `${w.type}: Prism-valet syns inte`);
-  }
   const css = fs.readFileSync('ranking-sixpack.css', 'utf8');
   assert.match(css, /\.rk6-voltage\.rk6-under \.toplike-row>em\{grid-row:2!important;grid-column:2!important/);
   assert.match(css, /\.rk6-voltage\.rk6-under \.toplike-row>\.rk6-av\{grid-row:1\/3!important/);
@@ -264,7 +259,7 @@ test('Voltage: värdet under namnet är standard, och går att kryssa ur', () =>
   assert.match(css, /\.rk6\.rk6-voltage\.rk6-under \.toplike-row::before\{content:''!important;display:block!important;[^}]*grid-column:2!important;grid-row:1\/3!important/);
   assert.match(css, /\.rk6-voltage\.rk6-under \.toplike-row>:is\(\.rk6-namn,em\)\{[^}]*border:0!important;box-shadow:none!important;background:none!important/);
   const panel = fs.readFileSync('vyra-ranking-panel.js', 'utf8');
-  assert.match(panel, /falt: 'rk6VardeUnder', etikett: 'Värdet under namnet', standard: id === 'voltage'/);
+  assert.match(panel, /falt: 'rk6VardeUnder', etikett: 'Värdet under namnet', standard: true/);
   assert.match(fs.readFileSync('vyra-panelram.js', 'utf8'), /\(v == null \? k\.standard : v\) \? ' checked'/, 'ramen visar inte kryssrutans standard');
   assert.match(panel, /utseendeFalt: \[[^\]]*'rk6VardeUnder'/);
 });

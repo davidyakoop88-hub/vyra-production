@@ -1414,7 +1414,7 @@
     'Grekisk neon': 'Greek neon',
     'Färdiga upplägg finns för Mobil 9:16. Byt format högst upp i Layout.': 'Ready-made layouts are for Mobile 9:16. Change the format at the top of Layout.',
     'Blå neonringar och en stor Top Gift med krona.': 'Blue neon rings and a large Top Gift with a crown.',
-    'Kransar i olika färger och tunna guldlinjer. Tar minst plats.': 'Wreaths in different colours and thin gold lines. Takes the least space.',
+    'Guldkransar och tunna guldlinjer. Tar minst plats.': 'Gold wreaths and thin gold lines. Takes the least space.',
     'Guldkransar och gåvan stor i en ruta.': 'Gold wreaths and the gift shown large in a frame.',
     'Du har redan alla widgetar i upplägget. Inget ändrades.': 'You already have all the widgets in this layout. Nothing was changed.',
     'Det som saknades är tillagt. Dina egna widgetar är orörda.': 'What was missing has been added. Your own widgets are untouched.',

@@ -51,8 +51,8 @@ const ROT = {
   mvpRam: `<div class="widget battle-mvp mvp-framed" data-id="b" style="left:0px;top:0px;width:300px;--fa:1"><img class="mvpf-art"></div>`,
   pod: `<div class="widget templatePg templatePgPodium" data-id="c" style="left:0px;top:0px;width:396px;height:364px"><div class="pgw wroot" data-pgid="c" data-pgkind="podium"></div></div>`,
 };
-const RANKING = ['voltage', 'basic-v2', 'prism-vertical', 'prism-horizontal', 'celestial', 'royal-rose'];
-const EGEN = { voltage: 'lodrat', 'basic-v2': 'lodrat', 'prism-vertical': 'lodrat', 'prism-horizontal': 'podium', celestial: 'vagrat', 'royal-rose': 'vagrat' };
+const RANKING = ['voltage', 'basic-v2', 'prism-horizontal', 'celestial', 'royal-rose'];
+const EGEN = { voltage: 'lodrat', 'basic-v2': 'lodrat', 'prism-horizontal': 'podium', celestial: 'vagrat', 'royal-rose': 'vagrat' };
 const MVP = ['inferno', 'royal', 'cyber', 'storm', 'aurora', 'samurai'];
 const MVP_EGEN = { inferno: 'vagrat', royal: 'lodrat', cyber: 'vagrat', storm: 'lodrat', aurora: 'lodrat', samurai: 'vagrat' };
 
@@ -150,12 +150,12 @@ test('Battle MVP:s ramar och firanden får inga märken', () => {
   assert.equal(ctx.wh(firande), firande.__html);
 });
 
-test('panelen: tre kontroller direkt efter Position i 18 + 6 + 1 poster', () => {
+test('panelen: tre kontroller direkt efter Position i 15 + 6 + 1 poster', () => {
   const ctx = sandlada();
   const R = ctx.VyraPanelregister;
   const medBild = R.poster().filter(p => p.kontroller.some(k => k.falt === 'bildStorlek'));
   const ranking = medBild.filter(p => p.test === 'ranking'), mvp = medBild.filter(p => p.typ === 'templateBattleMvp'), pod = medBild.filter(p => p.typ === 'templatePgPodium');
-  assert.equal(ranking.length, 18, 'alla 18 rankingposter');
+  assert.equal(ranking.length, 15, 'alla 15 rankingposter');
   assert.equal(mvp.length, 6, 'de sex klassiska MVP-stilarna');
   assert.deepEqual(data(mvp.map(p => p.galler[0]).sort()), MVP.map(s => 'klassisk:' + s).sort());
   assert.equal(pod.length, 1, 'podiets post (alla tretton modeller)');
@@ -214,7 +214,7 @@ test('laddningen: media.js skript-svans laddar vyra-bildrad.css och .js, även i
   assert.ok(rad, 'laddraden finns');
   assert.match(rad, /vyra-bildrad\.css\?v=\d{8}-\d+/);
   assert.doesNotMatch(rad, /has\('overlay'\)\)return/, 'laddas även i overlay-utgången');
-  assert.match(las('studio.html'), /media\.js\?v=20261229-15/);
+  assert.match(las('studio.html'), /media\.js\?v=20261230-1/);
 });
 
 // ORDNINGEN I KEDJAN (CI 2026-10-23, två gånger): Gift Campaign Aura laddas asynkront och lägger sig

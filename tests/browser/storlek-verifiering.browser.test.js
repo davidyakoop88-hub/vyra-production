@@ -270,7 +270,7 @@ test('handtagen: motsatt kant står still även när läsbarhetsläget byter lay
   const page = await editorn();
   const fel = [];
   try {
-    for (const k of ['catalog:toplike:basic-v2', 'catalog:ranking:templateTopCoins:royal-rose', 'catalog:ranking:templateTopPoints:prism-vertical',
+    for (const k of ['catalog:toplike:basic-v2', 'catalog:ranking:templateTopCoins:royal-rose', 'catalog:ranking:templateTopPoints:prism-horizontal',
       'catalog:gifterlevel:number', 'catalog:battlemvp:celebration:gold-ribbon', 'catalog:ranking:templateTopPoints:basic-v2']) {
       for (const rot of [0, 15]) {
         for (const r of ['n', 'e', 'sw']) {
