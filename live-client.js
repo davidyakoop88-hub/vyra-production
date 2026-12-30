@@ -131,6 +131,12 @@ function noteraHandelse(e){
   },LIVE_BEVIS_MS+50);
   meddelaLiveTillstand();
 }
+// EN GAMMAL SÄNDNING SOM BLEV KVAR (2026-12-30). Webbläsaren sparar vilken sändning som pågår. Var sidan stängd
+// när den tog slut kom live:end aldrig, och Hem sa "Du är live" tills nästa sändning. Säger servern
+// uttryckligen `session: null` avslutas den. Bara null: ett sessionId härifrån får aldrig bli ett live:start.
+function liveMinne(){try{return window.VyraLiveSession?.runtime?.()||null}catch{return null}}
+function borjaSandningsfraga(){try{return liveMinne()?.borjaHamtning?.()??null}catch{return null}}
+function avslutaOmServernSagerNej(r,biljett){if(r&&r.session===null)try{liveMinne()?.bootstrap?.({session:null},biljett)}catch{}}
 function glomSandning(){liveBevis.session=null;liveBevis.handelse=0;if(liveBevis.timer){clearTimeout(liveBevis.timer);liveBevis.timer=null}}
 function liveTillstand(d){return byggLiveTillstand(d===undefined?liveLage.status:d,{lage:localRuntime?'desktop':'webb',online:liveLage.online,aktivSession:aktivLiveSession()||(localRuntime?null:pagaendeSandning())})}
 let senasteLiveTillstand='';
@@ -579,7 +585,7 @@ if(!localRuntime){
   const LOKAL_OMFORSOK_MS=30000;let lokalTimer=null;
   window.VyraSessionState?.registerTeardown?.('live-client-lokal',()=>{if(lokalTimer){clearTimeout(lokalTimer);lokalTimer=null}if(lokal){try{lokal.close()}catch(_){}lokal=null}});
   window.VyraLive={
-    status:async()=>{let d;try{const r=await cloud('GET');d=shape(r.connection,{verifieringKravs:!!r.verifieringKravs});
+    status:async()=>{let d;try{const biljett=borjaSandningsfraga(),r=await cloud('GET');avslutaOmServernSagerNej(r,biljett);d=shape(r.connection,{verifieringKravs:!!r.verifieringKravs});
       // Saknas fältet (flaggan av på servern) vet vi inget och rör inget.
       if(r&&'session'in r)liveBevis.session=(r.session&&r.session.sessionId)||null}
       // molnFel bara när ett anrop faktiskt gjordes och föll — utan arbetsyta är det inget molnfel.
@@ -710,7 +716,8 @@ if(!localRuntime){
   setTimeout(openStream, 2000);
 
   dispatchEvent(new CustomEvent('vyra-cloud-live-ready'));return}
-const API='/api';let last=Number(sessionStorage.getItem('vyra-last-live-event')||0),online=false;async function json(url,options){const t0=Date.now();let r=await fetch(API+url,{cache:'no-store',headers:{'Content-Type':'application/json'},...options});klocka.matt(t0,Date.now(),r&&r.headers&&typeof r.headers.get==='function'?r.headers.get('date'):null);let d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'Serverfel '+r.status);return d}async function status(){try{let d=await json('/status');liveLage.status=d;liveLage.online=true;if(!online){online=true;klocka.nollstall();emit('vyra-server-status',d)}meddelaLiveTillstand();return d}catch(e){liveLage.online=false;if(online){online=false;emit('vyra-server-offline',{error:e.message})}meddelaLiveTillstand();throw e}}
+const API='/api';let last=Number(sessionStorage.getItem('vyra-last-live-event')||0),online=false;async function json(url,options){const t0=Date.now();let r=await fetch(API+url,{cache:'no-store',headers:{'Content-Type':'application/json'},...options});klocka.matt(t0,Date.now(),r&&r.headers&&typeof r.headers.get==='function'?r.headers.get('date'):null);let d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.error||'Serverfel '+r.status);return d}/* Appen frågar molnet högst en gång i minuten, och bara när en sändning är sparad. */let sandningKollad=0;async function kollaSparadSandning(){if(!aktivLiveSession()||Date.now()-sandningKollad<60000)return;const id=window.VyraAuth?.lastDetail?.()?.workspaces?.[0]?.id;if(!id)return;sandningKollad=Date.now();try{const biljett=borjaSandningsfraga();avslutaOmServernSagerNej(await window.VyraAuth.api(`/api/workspaces/${id}/tiktok-connection`),biljett)}catch{}}
+async function status(){try{let d=await json('/status');kollaSparadSandning();liveLage.status=d;liveLage.online=true;if(!online){online=true;klocka.nollstall();emit('vyra-server-status',d)}meddelaLiveTillstand();return d}catch(e){liveLage.online=false;if(online){online=false;emit('vyra-server-offline',{error:e.message})}meddelaLiveTillstand();throw e}}
 /* 200 ms (var 650, David live 2026-12-24: "det tar 5 sekunder tills fyrverkeriet går igång"). Lokalt anrop, ca 1 ms. */const POLL_MS=200;let pollTimer=null,pollGeneration=0,pollStopped=false;async function poll(){const mine=pollGeneration;try{let d=await json('/events?after='+last);if(mine!==pollGeneration)return;for(let e of d.events||[]){last=Math.max(last,Number(e.id)||0);sessionStorage.setItem('vyra-last-live-event',last);ingest(e)}}catch{}finally{if(mine===pollGeneration&&!pollStopped)pollTimer=setTimeout(poll,POLL_MS)}}function stopPolling(){pollGeneration+=1;pollStopped=true;if(pollTimer)clearTimeout(pollTimer);pollTimer=null}function startPolling(){if(!pollStopped&&pollTimer)return;pollStopped=false;pollGeneration+=1;poll()}window.VyraLive={status,tillstand:liveTillstand,byggTillstand:byggLiveTillstand,connect:username=>json('/connect',{method:'POST',body:JSON.stringify({username})}),disconnect:()=>json('/disconnect',{method:'POST',body:'{}'}),send:event=>json('/events',{method:'POST',body:JSON.stringify(event)}),on(fn){listeners.add(fn);return()=>listeners.delete(fn)},mapEvent:liveEventTriggers,ingest,serverNu:klocka.serverNu,alder:klocka.alder,klocka:klocka.info,stop:stopPolling,start:startPolling,isStopped:()=>pollStopped,anslutNu,konto,
 // Aven i skrivbordslaget gar verifieringen via MOLNET: det ar molnets tiktok_connections som bar
 // handtagslaset, och den lokala servern har varken sessionen eller tabellen. Saknas inloggningen
