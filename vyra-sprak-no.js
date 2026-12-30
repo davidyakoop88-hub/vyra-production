@@ -494,7 +494,7 @@
     "Transparenta hjärt- och molneffekter. Tryck på ett kort för att spela.": "Gjennomsiktige hjerte- og skyeffekter. Trykk på et kort for å spille av.",
     "En mätare som töms hela tiden, så tittarna måste hålla den uppe.": "En måler som tømmes hele tiden, så seerne må holde den oppe.",
     "Hjärtan stiger ur en portal när tittarna tappar på skärmen.": "Hjerter stiger fra en portal når seerne trykker på skjermen.",
-    "När en tittare går upp i fan club-nivå. Sex designer har guldhjärta.": "Når en seer går opp i fanklubbnivå. Seks stiler har gullhjerte.",
+    "När en tittare går upp i fan club-nivå.": "Når en seer går opp i fanklubbnivå.",
     "Milstolpen när en tittare når nivå 50.": "Milepælen når en seer når nivå 50.",
     "När en tittare går upp i gifter-nivå.": "Når en seer går opp i gavenivå.",
     "Ett emblem för dina guardians.": "Et emblem for dine Guardians.",

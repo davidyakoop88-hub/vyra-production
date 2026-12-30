@@ -494,7 +494,7 @@
     "Transparenta hjärt- och molneffekter. Tryck på ett kort för att spela.": "Saydam kalp ve bulut efektleri. Oynatmak için bir karta dokun.",
     "En mätare som töms hela tiden, så tittarna måste hålla den uppe.": "Sürekli boşalan bir gösterge; izleyiciler onu dolu tutmak zorunda.",
     "Hjärtan stiger ur en portal när tittarna tappar på skärmen.": "İzleyiciler ekrana dokundukça bir portaldan kalpler yükselir.",
-    "När en tittare går upp i fan club-nivå. Sex designer har guldhjärta.": "Bir izleyici fan kulübünde seviye atladığında. Altı stilde altın kalp var.",
+    "När en tittare går upp i fan club-nivå.": "Bir izleyici fan kulübünde seviye atladığında.",
     "Milstolpen när en tittare når nivå 50.": "Bir izleyicinin 50. seviyeye ulaştığı dönüm noktası.",
     "När en tittare går upp i gifter-nivå.": "Bir izleyici hediye seviyesi atladığında.",
     "Ett emblem för dina guardians.": "Guardian'ların için bir amblem.",

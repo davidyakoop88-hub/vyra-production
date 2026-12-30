@@ -142,7 +142,7 @@ window.hemNyttLista = hemNyttLista;
 const HEM_HJALP = [
   ['Visa vem som ger mest', 'Topplista på skärmen', 'widget:catalog:ranking:templateTopCoins:voltage'],
   ['Ha ljud när någon ger en gåva', 'Välj gåva och ljud', 'extra:soundAlerts'],
-  ['Sätta ett mål', 'Följare, hjärtan eller diamanter', 'widget:catalog:socialgoal:followers:crown-orbit:circle'],
+  ['Sätta ett mål', 'Följare, hjärtan eller diamanter', 'widget:catalog:pggoal:3'],
   ['Få chatten uppläst', 'Välj röst och språk', 'extra:ttsChat'],
   ['Tacka tittare automatiskt', 'Chatboten skriver åt dig i VYRA Desktop', 'extra:chatbot'],
   ['Lägga in VYRA i LIVE Studio', 'Steg för steg', 'livestudio'],

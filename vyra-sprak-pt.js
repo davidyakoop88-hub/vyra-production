@@ -869,7 +869,7 @@
     "Transparenta hjärt- och molneffekter. Tryck på ett kort för att spela.": "Efeitos transparentes de corações e nuvens. Toque em um cartão para reproduzir.",
     "En mätare som töms hela tiden, så tittarna måste hålla den uppe.": "Um medidor que esvazia o tempo todo, então os espectadores precisam mantê-lo cheio.",
     "Hjärtan stiger ur en portal när tittarna tappar på skärmen.": "Corações sobem de um portal quando os espectadores tocam na tela.",
-    "När en tittare går upp i fan club-nivå. Sex designer har guldhjärta.": "Quando um espectador sobe de nível no fã-clube. Seis modelos têm coração de ouro.",
+    "När en tittare går upp i fan club-nivå.": "Quando um espectador sobe de nível no fã-clube.",
     "Milstolpen när en tittare når nivå 50.": "O marco de quando um espectador chega ao nível 50.",
     "När en tittare går upp i gifter-nivå.": "Quando um espectador sobe de nível de presenteador.",
     "Ett emblem för dina guardians.": "Um emblema para seus Guardians.",

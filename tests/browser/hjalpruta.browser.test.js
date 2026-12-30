@@ -34,7 +34,7 @@ test('varje val i hjälprutan öppnar rätt sida', { skip, timeout: 90000 }, asy
   await page.evaluate(() => { document.querySelector('aside [data-view="overlay"]').click(); });
   await page.waitForSelector('[data-kat-flik="alerts"]');
   await page.click('[data-kat-flik="alerts"]');
-  for (const [i, familj, kort] of [[0, 'Topplista', 'catalog:ranking:templateTopCoins:voltage'], [2, 'Följar-, hjärt- och diamantmål', 'catalog:socialgoal:followers:crown-orbit:circle']]) {
+  for (const [i, familj, kort] of [[0, 'Topplista', 'catalog:ranking:templateTopCoins:voltage'], [2, 'Följar-, hjärt- och diamantmål', 'catalog:pggoal:3']]) {
     await hem(i);
     await page.waitForFunction(k => window.VyraKatalogScen.vald().kort === k, kort, { timeout: 8000 });
     assert.deepEqual(await scen(page), { familj, kort });

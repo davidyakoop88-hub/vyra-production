@@ -494,7 +494,7 @@
     "Transparenta hjärt- och molneffekter. Tryck på ett kort för att spela.": "Läpinäkyviä sydän- ja pilvitehosteita. Toista napauttamalla korttia.",
     "En mätare som töms hela tiden, så tittarna måste hålla den uppe.": "Mittari, joka tyhjenee koko ajan, joten katsojien on pidettävä se ylhäällä.",
     "Hjärtan stiger ur en portal när tittarna tappar på skärmen.": "Sydämet nousevat portaalista, kun katsojat napauttavat näyttöä.",
-    "När en tittare går upp i fan club-nivå. Sex designer har guldhjärta.": "Kun katsoja nousee uudelle faniklubin tasolle. Kuudessa mallissa on kultasydän.",
+    "När en tittare går upp i fan club-nivå.": "Kun katsoja nousee uudelle faniklubin tasolle.",
     "Milstolpen när en tittare når nivå 50.": "Virstanpylväs, kun katsoja saavuttaa tason 50.",
     "När en tittare går upp i gifter-nivå.": "Kun katsoja nousee uudelle lahjatasolle.",
     "Ett emblem för dina guardians.": "Tunnus Guardianeillesi.",

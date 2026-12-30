@@ -494,7 +494,7 @@
     "Transparenta hjärt- och molneffekter. Tryck på ett kort för att spela.": "Διάφανα εφέ με καρδιές και σύννεφα. Πάτησε μια κάρτα για αναπαραγωγή.",
     "En mätare som töms hela tiden, så tittarna måste hålla den uppe.": "Ένας μετρητής που αδειάζει συνεχώς, οπότε οι θεατές πρέπει να τον κρατούν ψηλά.",
     "Hjärtan stiger ur en portal när tittarna tappar på skärmen.": "Καρδιές ανεβαίνουν από μια πύλη όταν οι θεατές πατούν την οθόνη.",
-    "När en tittare går upp i fan club-nivå. Sex designer har guldhjärta.": "Όταν ένας θεατής ανεβαίνει επίπεδο στο fan club. Έξι στιλ έχουν χρυσή καρδιά.",
+    "När en tittare går upp i fan club-nivå.": "Όταν ένας θεατής ανεβαίνει επίπεδο στο fan club.",
     "Milstolpen när en tittare når nivå 50.": "Το ορόσημο όταν ένας θεατής φτάνει στο επίπεδο 50.",
     "När en tittare går upp i gifter-nivå.": "Όταν ένας θεατής ανεβαίνει επίπεδο δώρων.",
     "Ett emblem för dina guardians.": "Ένα έμβλημα για τους Guardians σου.",

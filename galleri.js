@@ -40,15 +40,15 @@
         bild('Sapphire Peacock', G + 'giftjar-peacock.webp')] },
       { namn: 'Top Gift', om: 'Kvällens största gåva.', designer: [
         bild('Design 1', P + 'topgift-neon.jpg'), bild('Design 2', P + 'topgift-royal.jpg'),
-        kort('Design 3'), bild('Design 4', P + 'topcoins-signal-orbit.jpg')] },
+        kort('Design 3')] },
       { namn: 'Last-X Alerts', om: 'Den som senast gav en gåva, gillade, delade eller prenumererade.', designer: [
         kort('Card'), kort('Stack'), kort('Skew'), kort('Badge'),
-        bild('Royal Coronation', G + 'lastx-royal-coronation.webp'), bild('Crown Banner', G + 'lastx-crown-banner.webp'),
+        bild('Crown Banner', G + 'lastx-crown-banner.webp'),
         bild('Royal Amethyst', G + 'lastx-royal-amethyst.webp'), bild('Ice King', G + 'lastx-ice-king.webp'),
         bild('Neon Cyber', G + 'lastx-neon-cyber.webp'), bild('Dragon Flame', G + 'lastx-dragon-flame.webp'),
         bild('Angel Gold', G + 'lastx-angel-gold.webp')] },
       { namn: 'Gift Fireworks & Bubbles', om: 'Gåvorna som fyrverkeri eller bubblor.', designer: [
-        kort('Supernova'), kort('November'), kort('Gift Bubbles')] }
+        kort('November'), kort('Gift Bubbles')] }
     ] },
     { id: 'topplistor', namn: 'Topplistor', ingress: 'Vem som ger mest, gillar mest och håller streaken längst.', familjer: [
       { namn: 'Top Gifters-podium', om: 'Dina tre största gifters på en pall, med en målad ram per design.', designer: [
@@ -60,19 +60,13 @@
         bild('Ocean Oracle', PG + 'ocean-oracle-key.webp'), bild('Moonlit Sakura', PG + 'moonlit-sakura-key.webp'),
         bild('Celestial Serpent', PG + 'celestial-serpent-key.webp'), bild('Neon Valkyrie', PG + 'neon-valkyrie-key.webp')] },
       { namn: 'Top Like, Top Coins och Top Points', om: 'Samma design för alla tre topplistorna.', designer: [
-        kort('Voltage'), kort('Basic'), kort('Prism stående'), kort('Prism liggande'), kort('Metall'),
+        kort('Voltage'), kort('Basic'), kort('Prism liggande'),
         bild('Ljusring', 'assets/images/toplike-ljusring/ram-1.png', { not: 'Top Like' })] },
       { namn: 'Top Streak', om: 'Tittarnas längsta streak.', designer: [
         bild('Clean Flip', P + 'topstreak-cleanflip.jpg'), bild('Design 1', P + 'topstreak-design-1.jpg'),
         bild('Design 2', P + 'topstreak-design-2.jpg'), bild('Design 3', P + 'topstreak-design-3.jpg')] }
     ] },
     { id: 'mal', namn: 'Mål och mätare', ingress: 'Kvällens mål, så att tittarna ser hur nära ni är.', familjer: [
-      { namn: 'Follower-, Like- och Diamond-mål', om: 'Rörliga mål som rund ring, liggande list eller stående torn.', designer: [
-        bild('Crown Orbit', G + 'goal-circle-follower.webp'), bild('Crown Rail', G + 'goal-horizontal-follower.webp'),
-        bild('Crown Tower', G + 'goal-vertical-follower.webp'), bild('Heart Orbit', G + 'goal-circle-like.webp'),
-        bild('Heart Rail', G + 'goal-horizontal-like.webp'), bild('Heart Tower', G + 'goal-vertical-like.webp'),
-        bild('Diamond Orbit', G + 'goal-circle-diamond.webp'), bild('Diamond Rail', G + 'goal-horizontal-diamond.webp'),
-        bild('Diamond Tower', G + 'goal-vertical-diamond.webp')] },
       { namn: 'Goal Pro', om: 'Stilrena mål i nio former.', designer: [
         bild('Rak bar', P + 'pggoal-1.jpg'), bild('Pill', P + 'pggoal-2.jpg'), bild('Ring', P + 'pggoal-3.jpg'),
         bild('Mätare', P + 'pggoal-4.jpg'), bild('Steg', P + 'pggoal-5.jpg'), bild('Bara siffra', P + 'pggoal-6.jpg'),
@@ -98,15 +92,9 @@
         bild('Kromhjärta', G + 'likefontan-chrome.webp'), kort('Klassisk')] }
     ] },
     { id: 'fans', namn: 'Fans och nivåer', ingress: 'Fira tittarna som går upp i nivå eller följer dig.', familjer: [
-      { namn: 'Fan Level Up', om: 'När en tittare går upp i fan club-nivå. Sex designer har guldhjärta.', designer: [
+      { namn: 'Fan Level Up', om: 'När en tittare går upp i fan club-nivå.', designer: [
         kort('Hero Card'), kort('Original Fan Stack'), kort('Heartbeat Side'), kort('Fan Badge Reveal'),
-        kort('Loyalty Ring'), kort('Rising Hearts'), kort('Welcome Ribbon'), kort('Community Duo'),
-        klipp('Ascend', FH + 'ascend.mp4' + V, FH + 'ascend.webp' + V),
-        klipp('Heart Reveal', FH + 'heartreveal.mp4' + V, FH + 'heartreveal.webp' + V),
-        klipp('Hjärtats gåva', FH + 'heartgift.mp4' + V, FH + 'heartgift.webp' + V),
-        klipp('Golden Stage', FH + 'goldenstage.mp4' + V, FH + 'goldenstage.webp' + V),
-        klipp('Heart Lift', FH + 'heartlift.mp4' + V, FH + 'heartlift.webp' + V),
-        klipp('Luminous', FH + 'luminous.mp4' + V, FH + 'luminous.webp' + V)] },
+        kort('Loyalty Ring'), kort('Rising Hearts'), kort('Welcome Ribbon'), kort('Community Duo')] },
       { namn: 'Fan Level 50', om: 'Milstolpen när en tittare når nivå 50.', designer: [
         bild('Fan Level 50', G + 'fanlevel50-lejon.webp')] },
       { namn: 'Gifter Level Up', om: 'När en tittare går upp i gifter-nivå.', designer: [

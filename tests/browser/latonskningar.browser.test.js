@@ -121,12 +121,12 @@ test('Spotify i studion: önskningen och Spotifys felorsak syns i önskelistan, 
   } finally { await page.close(); }
 });
 
-test('i studion: båda källorna finns i katalogen och skapas hela på duken', { skip, timeout: 90000 }, async () => {
+test('i studion: Spotify finns i katalogen och skapas hel på duken, YouTube är borttagen', { skip, timeout: 90000 }, async () => {
   const { page, fel } = await sida(false);
   try {
     const m = await page.evaluate(async () => {
       const ut = {};
-      for (const nyckel of ['catalog:latonskningar:youtube', 'catalog:latonskningar:spotify']) {
+      for (const nyckel of ['catalog:latonskningar:spotify']) {
         let k = null;
         for (let t = 0; t < 40 && !k; t++) { view = 'overlay'; render(); bind(); k = document.querySelector(`[data-catalog-key="${nyckel}"]`); if (!k) await new Promise(r => setTimeout(r, 250)); }
         if (!k) return { fel: 'katalogkortet saknas: ' + nyckel };
@@ -137,10 +137,9 @@ test('i studion: båda källorna finns i katalogen och skapas hela på duken', {
         const el = document.querySelector(`.editor-shell .canvas .widget[data-id="${w.id}"]`);
         ut[nyckel] = { kalla: w.latKalla, utanfor: window.VyraGrans.stickerUt(w.x, w.y, el.offsetWidth, el.offsetHeight, window.VyraGrans.dukFor(el)), b: el.offsetWidth, h: el.offsetHeight };
       }
-      return ut;
+      return Object.assign(ut, document.querySelector('[data-catalog-key="catalog:latonskningar:youtube"]') ? { fel: 'YouTube-kortet finns kvar' } : {});
     });
     assert.ok(!m.fel, m.fel);
-    assert.equal(m['catalog:latonskningar:youtube'].kalla, 'youtube');
     assert.equal(m['catalog:latonskningar:spotify'].kalla, 'spotify');
     for (const k of Object.keys(m)) assert.equal(m[k].utanfor, false, `${k} skapas utanför duken (${m[k].b}x${m[k].h})`);
     assert.deepEqual(fel, []);

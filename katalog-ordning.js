@@ -20,6 +20,14 @@
   if (window.VyraKatalogOrdning) return;
 
   const UTGANGNA = new Set([
+    // David 2026-12-30, med bilder ("ta bort de också"): de nio rörliga målen (Mål Pro är kvar), Toppgåva · Design 4,
+    // Kröningen, sex fannivåer, Supernova och Låtönskningar från YouTube. Sparade widgetar fungerar som förut.
+    'catalog:socialgoal:followers:crown-orbit:circle', 'catalog:socialgoal:followers:crown-rail:landscape', 'catalog:socialgoal:followers:crown-tower:portrait',
+    'catalog:socialgoal:likes:heart-orbit:circle', 'catalog:socialgoal:likes:heart-rail:landscape', 'catalog:socialgoal:likes:heart-tower:portrait',
+    'catalog:socialgoal:diamonds:diamond-orbit:circle', 'catalog:socialgoal:diamonds:diamond-rail:landscape', 'catalog:socialgoal:diamonds:diamond-tower:portrait',
+    'catalog:ranking:templateTopCoins:signal-orbit', 'catalog:lastx:royal', 'catalog:giftfireworks:supernova', 'catalog:latonskningar:youtube',
+    'catalog:fanlevel:layout:ascend', 'catalog:fanlevel:layout:heartreveal', 'catalog:fanlevel:layout:heartgift',
+    'catalog:fanlevel:layout:goldenstage', 'catalog:fanlevel:layout:heartlift', 'catalog:fanlevel:layout:luminous',
     // Ranking · Guld · Silver · Brons och Prisma (stående), David 2026-12-30. De ritas inte heller längre: en sparad
     // widget får Spänning (ranking-sixpack.js BYTT).
     'catalog:toplike:metall', 'catalog:ranking:templateTopCoins:metall', 'catalog:ranking:templateTopPoints:metall',
@@ -30,7 +38,7 @@
     // Top Streak Flip · alla fem
     'catalog:pgstreak:royal-wings', 'catalog:pgstreak:frost-wings', 'catalog:pgstreak:emerald-wings',
     'catalog:pgstreak:neon-wings', 'catalog:pgstreak:rose-wings',
-    // Fireworks & Bubbles — Supernova och Gift Bubbles är kvar
+    // Fireworks & Bubbles — November, Gåvoraketer och Gift Bubbles är kvar
     'catalog:giftfireworks:festival', 'catalog:giftfireworks:royal', 'catalog:giftfireworks:ice',
     'catalog:giftfireworks:rose', 'catalog:giftfireworks:comet', 'catalog:heartfireworks',
     // Guardian Emblem · de fyra praktstegen — modellerna Blå kristall och Grön aura är kvar
