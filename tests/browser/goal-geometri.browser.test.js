@@ -48,19 +48,20 @@ async function sida(){const page=await browser.newPage({viewport:{width:1600,hei
  await page.waitForFunction(()=>typeof window.render==='function'&&!!window.VyraSessionState,null,{timeout:30000,polling:100});
  await page.evaluate(async()=>{await window.VyraSessionState.projectLocalSession();state.widgets.length=0});return page}
 
-// Katalogknappen ligger i widgetvyn; goal-motion.js lägger in sektionen i bind(). Knappen skapar
-// widgeten, sedan byts till editorn där duken finns att mäta mot.
-async function skapaFranKatalogen(page,id){return page.evaluate(async id=>{let knapp=null;
- for(let i=0;i<60&&!knapp;i++){view='overlay';render();bind();knapp=document.querySelector(`[data-gm-create="${id}"]`);if(!knapp)await new Promise(r=>setTimeout(r,250))}
- if(!knapp)return null;knapp.click();const w=state.widgets[state.widgets.length-1];w.goalCurrent=658;w.goalTarget=1000;
- view='editor';render();bind();return w.id},id)}
+// De nio korten togs ur katalogen 2026-12-30 (katalog-ordning.js). Widgetarna lever i sparade layouter, så provet
+// skapar dem ur fabriken och släpper dem på duken på samma sätt som kortet gjorde.
+async function skapa(page,id){const d=DESIGNS.find(x=>x.id===id);return page.evaluate(async({id,kind,orientation})=>{
+ for(let i=0;i<60&&!(document.querySelector('[data-goal-motion="1"]')&&window.VyraKatalogOrdning&&window.VyraGrans);i++){view='overlay';render();bind();await new Promise(r=>setTimeout(r,250))}
+ if(document.querySelector(`[data-gm-create="${id}"]`))return null;
+ const w=window.VyraWidgets.create(`catalog:socialgoal:${kind}:${id}:${orientation}`);state.widgets.push(w);w.goalCurrent=658;w.goalTarget=1000;
+ view='editor';render();bind();return w.id},{id,kind:d.kind,orientation:d.orientation})}
 
 async function mat(page,id){return page.evaluate(`(${MAT})(${JSON.stringify(id)})`)}
 async function medVarde(page,id,varde){await page.evaluate(({id,varde})=>{state.widgets.find(w=>w.id===id).goalCurrent=varde;render();bind()},{id,varde});return mat(page,id)}
 
-for(const d of DESIGNS)test(`${d.id} skapas ur katalogen komplett som ${d.orientation}, och ryms på duken`,{skip},async()=>{
+for(const d of DESIGNS)test(`${d.id} ur en sparad layout ritas komplett som ${d.orientation}, och ryms på duken`,{skip},async()=>{
  const page=await sida();try{
-  const id=await skapaFranKatalogen(page,d.id);assert.ok(id,`katalogknappen [data-gm-create="${d.id}"] finns inte`);
+  const id=await skapa(page,d.id);assert.ok(id,`kortet ${d.id} finns kvar i katalogen`);
   const m=await mat(page,id);assert.ok(!m.fel,m.fel);
   assert.match(m.klass,new RegExp(`goal-motion-${d.orientation}\\b`));assert.match(m.klass,new RegExp(`goal-${d.id}\\b`));assert.match(m.klass,new RegExp(`goal-kind-${d.kind}\\b`));
   assert.equal(m.art,`assets/goal-motion/${d.art}`);assert.equal(m.artLaddad,true,'ramasseten laddades inte');
@@ -102,7 +103,7 @@ test('Tower och Orbit har sin höjd innan ramen laddats, så draget räknar med 
   await page.waitForFunction(()=>typeof window.render==='function'&&!!window.VyraSessionState,null,{timeout:30000,polling:100});
   await page.evaluate(async()=>{await window.VyraSessionState.projectLocalSession();state.widgets.length=0});
   for(const [id,minH] of [['crown-tower',600],['crown-orbit',300]]){
-   const wid=await skapaFranKatalogen(page,id);assert.ok(wid,id);
+   const wid=await skapa(page,id);assert.ok(wid,id);
    const m=await page.evaluate(wid=>{const el=document.querySelector('.canvas [data-id="'+wid+'"]'),art=el.querySelector('.goal-motion-art');
     return{laddad:art.complete&&art.naturalWidth>0,h:el.offsetHeight,topp:VyraGrans.klamp(0,-9999,VyraGrans.dukFor(el),{bredd:el.offsetWidth,hojd:el.offsetHeight}).topp,synlig:VyraGrans.MIN_SYNLIG}},wid);
    assert.equal(m.laddad,false,`${id}: ramen hann laddas, provet provar inget`);
