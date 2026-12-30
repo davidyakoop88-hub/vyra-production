@@ -211,3 +211,52 @@ test('ett fel skrivet namn stoppas innan TikTok frågas, en profillänk blir nam
   assert.equal(lage.at(-1).username, 'anna_1');
   await tjanst.disconnect('klart');
 });
+
+// GÅVANS EGEN ANIMATION (2026-12-30). I 1.2.16 ansluter appen själv, men länken till gåvans video fanns inte i dess fält och hade
+// dessutom strukits av vitlistan. Top Gift visade därför bara stillbilden. Provet går hela vägen: TikToks meddelande, tjänsten, /api/events.
+const LEJON = 'https://sf16-webcast.tiktokcdn.com/obj/lion.zip';
+const videolista = (...url) => ({ videoResourceList: [{ videoTypeName: '480p', videoUrl: { urlList: ['https://sf16-webcast.tiktokcdn.com/obj/480.zip'] } }, { videoTypeName: 'h264', videoUrl: { urlList: url } }] });
+test('regeln för gåvans video är ordagrant bryggans', () => {
+  const fn = f => { const k = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n'), i = k.indexOf('\nfunction giftVideoOf('); assert.ok(i >= 0, 'giftVideoOf saknas i ' + f); return k.slice(i, k.indexOf('\n}', i) + 2); };
+  assert.equal(fn('electron-app/tiktok-service.js'), fn('tiktok-bridge/normalizer.js'));
+});
+
+test('gåvans video når överlägget från appens egen anslutning, samma länk som via molnet', async () => {
+  const { tjanst, ut, anslutningar } = medTjanst();
+  await tjanst.connect('prov');
+  const fall = {
+    v1: gava('v1', { giftName: 'Lion', gift: { type: 2 }, asset: videolista(LEJON) }),
+    v2: gava('v2', { userId: 'b', uniqueId: 'b', repeatEnd: 0, asset: videolista('http://sf16-webcast.tiktokcdn.com/a.zip', LEJON) }),
+    v3: gava('v3', { gift: { type: 2 } }),
+    v4: gava('v4', { gift: { type: 2 }, asset: videolista('https://ond.example/a.zip') }),
+  };
+  for (const g of Object.values(fall)) anslutningar[0].skicka('GIFT', g);
+  await tjanst.disconnect('klart');
+  const server = await startLocalServer(ROOT, 45392, {});
+  try {
+    const post = kropp => fetch('http://127.0.0.1:45392/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(kropp) });
+    for (const e of ut) await post(e);
+    const rader = (await (await fetch('http://127.0.0.1:45392/api/events?after=0')).json()).events;
+    for (const [id, g] of Object.entries(fall)) {
+      const typ = id === 'v2' ? 'streakstart' : 'gift', e = rader.find(x => x.type === typ && x.eventKey === `${typ}:${id}`);
+      assert.ok(e, id + ' kom inte fram');
+      assert.equal(e.giftVideo, N.cloudEvent(id, typ, N.giftFields(g)).giftVideo, id);
+      assert.equal(e.giftVideo, id < 'v3' ? LEJON : undefined, id);
+      assert.equal('giftVideo' in e, id < 'v3', id + ' bär ett tomt fält');
+    }
+  } finally { await new Promise(r => server.close(r)); }
+});
+
+test('vitlistan släpper bara igenom TikToks egen adress, och bara på gåvor', async () => {
+  const server = await startLocalServer(ROOT, 45393, {});
+  try {
+    const post = kropp => fetch('http://127.0.0.1:45393/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(kropp) });
+    const daliga = ['https://ond.example/a.zip', 'http://sf16-webcast.tiktokcdn.com/a.zip', 'https://tiktokcdn.com.ond.example/a.zip', 'https://ondtiktokcdn.com/a.zip', 'javascript:alert(1)', { a: 1 }];
+    for (const [i, giftVideo] of daliga.entries()) await post({ type: 'gift', eventKey: 'd' + i, giftVideo });
+    await post({ type: 'chat', eventKey: 'chatt', giftVideo: LEJON });
+    await post({ type: 'gift', eventKey: 'bra', giftVideo: LEJON });
+    const rader = (await (await fetch('http://127.0.0.1:45393/api/events?after=0')).json()).events;
+    assert.equal(rader.length, daliga.length + 2);
+    assert.deepEqual(rader.filter(e => 'giftVideo' in e).map(e => [e.eventKey, e.giftVideo]), [['bra', LEJON]]);
+  } finally { await new Promise(r => server.close(r)); }
+});
