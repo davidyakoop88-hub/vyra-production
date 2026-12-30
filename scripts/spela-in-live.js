@@ -18,9 +18,15 @@ function ladda() {
   catch { return require('tiktok-live-connector'); }
 }
 
+function version() {
+  try { return createRequire(path.join(__dirname, '..', 'electron-app', 'package.json'))('tiktok-live-connector/package.json').version; }
+  catch { return 'okand'; }
+}
+
 async function spelaIn({ namn, minuter = 10, katalog, bibliotek = ladda(), logg = console.log, maxByte = 100 * 1024 * 1024 }) {
   const { TikTokLiveConnection, WebcastEvent, ControlEvent } = bibliotek;
   const inspelare = Inspelare.skapa({ pa: true, katalog, anvandare: namn, typer: null, logg, maxByte });
+  inspelare.metarad({ bibliotek: version(), anvandarhash: Inspelare.hash(namn) });   // utan den nekar maskeringsvakt.test.js filen
   const antal = {};
   const c = new TikTokLiveConnection(namn, {});
   let klar;

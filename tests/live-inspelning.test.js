@@ -42,6 +42,7 @@ test('inspelaren skriver aldrig en tittares namn eller kommentar till disken', a
   const namn = new Proxy({}, { get: (_, k) => String(k) });
   const r = await spelaIn({ namn: 'streamern', minuter: 1, katalog, logg() {}, bibliotek: { TikTokLiveConnection, WebcastEvent: namn, ControlEvent: namn } });
   assert.deepEqual(r.antal, { CHAT: 1 });
+  assert.ok(JSON.parse(fs.readFileSync(r.fil, 'utf8').split('\n')[0]).maskeringVersion >= 2, 'filen börjar med sin märkning');
   const text = fs.readFileSync(r.fil, 'utf8') + r.fil;
   for (const hemligt of ['lisa', 'Karlsson', '6954714969880626182', 'hej från', 'streamern']) assert.ok(!text.includes(hemligt), hemligt);
 });

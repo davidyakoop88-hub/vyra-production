@@ -1,3 +1,4 @@
+{"typ":"_meta","vid":"2026-12-30T20:00:00.000Z","maskad":true,"maskeringVersion":2,"bibliotek":"2.4.3","kalla":"scripts/spela-in-live.js, namn och id dessutom omnumrerade"}
 {"typ":"CHAT","vid":"2026-12-30T20:00:02.000Z","nyttolast":{"common":{"msgId":"1"},"user":{"id":"1001","displayId":"tittare1","nickname":"Tittare 1"},"content":"hej"}}
 {"typ":"CHAT","vid":"2026-12-30T20:00:04.000Z","nyttolast":{"common":{"msgId":"2"},"user":{"id":"1001","displayId":"tittare1","nickname":"Tittare 1"},"content":"hej"}}
 {"typ":"CHAT","vid":"2026-12-30T20:00:06.000Z","nyttolast":{"common":{"msgId":"3"},"user":{"id":"1001","displayId":"tittare1","nickname":"Tittare 1"},"content":"hej"}}
