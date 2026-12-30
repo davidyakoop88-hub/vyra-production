@@ -1687,6 +1687,7 @@ body:has(.editor-shell) .editor-toolbar>.layout-format-picker{flex-wrap:wrap;row
 #connectModal[data-epostlast] :is(#verifieraTikTok,#connectNow,#tikUser,#anslutNu):disabled{opacity:.35!important;
   filter:grayscale(.7);cursor:not-allowed!important;box-shadow:none!important}
 #connectModal[data-epostlast] #tikFritext .tik-fritext-rubrik{opacity:.35}
+#connectModal [data-tiknamnfel]{display:block;margin:-4px 0 10px;color:#ffb4b4}
 
 /* [hidden] ar en UA-regel med lag specificitet, och .properties styrs av ett
    !important-lager: toplike-studio.css:11-14 satter display pa .property-group

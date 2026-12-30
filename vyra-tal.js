@@ -157,7 +157,34 @@
     return bort;
   }
 
+  // VAD SOM GÅR ATT HÖRA (2026-12-30). En adress lästes upp tecken för tecken, och ett namn som "🔥Anna_839204716🔥"
+  // blev emojis och nio siffror. Delas av chattuppläsningen och Actions. Bara det som läses upp ändras, aldrig det som visas.
+  const LANK = { sv: 'länk', en: 'link', es: 'enlace', pt: 'link', de: 'Link', tr: 'bağlantı', no: 'lenke', nb: 'lenke', nn: 'lenkje', fi: 'linkki', el: 'σύνδεσμος' };
+  // Utan http eller www krävs en ändelse som inte är ett vanligt ord, eller ett snedstreck efter: "vi ses.se" är ingen länk.
+  const ADRESS = /(?:https?:\/\/|www\.)\S+|(?<![\p{L}\p{N}@._-])(?:[a-z0-9-]+\.)+(?:(?:com|net|org|gg|io|tv|shop|app|info|store)(?![\p{L}\p{N}-])(?:[/?#]\S*)?|[a-z]{2,6}\/\S*)/giu;
+  function lankord(opts) {
+    const o = opts || {}, r = String(o.voice || '').replace(/^cloud:/, '');
+    const sprak = String(o.language || (/^[a-z]{2,3}-/i.test(r) ? r : '') || 'sv').slice(0, 2).toLowerCase();
+    return LANK[sprak] || LANK.en;
+  }
+  function utanLankar(text, opts) {
+    // Skiljetecknen efter adressen hör till meningen. Flera länkar i rad sägs en gång.
+    const ord = lankord(opts);
+    return String(text == null ? '' : text).replace(ADRESS, m => ord + (/[.,!?;:)\]]+$/.exec(m) || [''])[0])
+      .replace(new RegExp('(' + ord + ')(?:\\s+' + ord + ')+', 'g'), '$1');
+  }
+  const BILDTECKEN = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u{E0020}-\u{E007F}\u20E3\uFE0E\uFE0F\u200D]/gu;
+  function talnamn(...namn) {
+    for (const n of namn) {
+      const rent = String(n == null ? '' : n).replace(BILDTECKEN, ' ').replace(/\p{Nd}{5,}/gu, ' ').replace(/\s+/g, ' ').replace(/^[\s._-]+|[\s._-]+$/g, '');
+      if (/[\p{L}\p{N}]/u.test(rent)) return rent;
+    }
+    // Bara siffror eller emojis: de fyra första siffrorna räcker för att känna igen sig.
+    return namn.map(n => (String(n == null ? '' : n).match(/\p{Nd}/gu) || []).slice(0, 4).join('')).find(Boolean) || '';
+  }
+
   window.VyraTal = {
+    utanLankar, talnamn,
     koa, tomKo, lyssna, volymfaktor, duckaLjud,
     talar: () => talarNu,
     koLangd: () => ko.length,

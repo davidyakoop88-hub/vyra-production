@@ -709,6 +709,7 @@
     "Alla live-platser är upptagna just nu — försök igen om en stund.": "Όλες οι θέσεις live είναι πιασμένες αυτή τη στιγμή — δοκίμασε ξανά σε λίγο.",
     "Verifieringen misslyckades. Kontrollera att du godkände raden om profilinformation och försök igen.": "Η επαλήθευση απέτυχε. Έλεγξε ότι ενέκρινες τη γραμμή για τα στοιχεία προφίλ και δοκίμασε ξανά.",
     "Kunde inte ansluta till TikTok LIVE": "Δεν ήταν δυνατή η σύνδεση στο TikTok LIVE",
+    "Det ser inte ut som ett TikTok-namn. Skriv namnet efter @, utan mellanslag.": "Δεν μοιάζει με όνομα TikTok. Γράψε το όνομα μετά το @, χωρίς κενά.",
     "Skriv TikTok-användarnamn": "Γράψε όνομα χρήστη TikTok",
     "Sändningen pausad": "Η μετάδοση είναι σε παύση",
     "Sändningen stoppad av TikTok": "Το TikTok διέκοψε τη μετάδοση",

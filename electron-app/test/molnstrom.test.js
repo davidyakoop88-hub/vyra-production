@@ -194,3 +194,19 @@ test('utan moln eller inloggning är statusen appens egen, som förut', async t 
     assert.equal(c.connected, false); assert.equal(c.state, 'idle'); assert.ok(!c.viaMoln);
   } finally { await new Promise(r => server.close(r)); }
 });
+
+test('en gåva räknas en gång när appen tappar TikTok, molnet tar över och appen ansluter igen', async t => {
+  // Molnet spelar upp det som hände före avbrottet (a) och det som hände under det (b).
+  stubMoln(t, [live('1-0', { id: 'gift:a', type: 'gift', username: 'anna' }), live('2-0', { id: 'gift:b', type: 'gift', username: 'bo' })]);
+  let c;
+  await medServer(t, 4249, { createLiveConnector: x => { c = x; return { connect: async () => ({}), disconnect: async () => ({}) }; } }, async origin => {
+    const gava = (id, username) => c.onEvent({ type: 'gift', eventKey: 'gift:' + id, username });
+    c.onStatus({ connected: true, state: 'live' });
+    gava('a', 'anna');
+    c.onStatus({ connected: false, state: 'reconnecting' });
+    await vanta(250);
+    c.onStatus({ connected: true, state: 'live' });
+    for (const [id, namn] of [['a', 'anna'], ['b', 'bo'], ['c', 'cia']]) gava(id, namn);   // TikTok skickar om det senaste
+    assert.deepEqual((await handelser(origin)).map(e => e.eventKey), ['gift:a', 'gift:b', 'gift:c']);
+  });
+});

@@ -185,7 +185,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261203-1: verktygsradens barnregler utan body:has() — varje DOM-ändring räknade om hela body-trädets stil.
   // 20261203-2: egenskapspanelens text via --panel-text-* (etiketter 9 -> 13 px) och Inställningarnas
   // grupper, namnrad och exportknappar. En cachad studio.css hade visat 9 px-etiketterna vidare.
-  assert.match(studio, /studio\.css\?v=20261203-4/);
+  assert.match(studio, /studio\.css\?v=20261229-15/);
   // Bumpad igen 2026-09-23: topgift.theme och topgift.extra pensionerades ur varianttabellen.
   // studio.css ar DENNA gang oforandrad — skinnen star kvar och premiumdesignerna anvander dem,
   // sa ingen sparad widget andrar utseende. Strangarna foljer filerna, inte varandra.
@@ -425,7 +425,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261117-1: färskheten mäts mot serverklockan och felrapporten får veta om ljud som uteblir.
   assert.match(media, /sound-alerts\.js\?v=20261121-1/, 'sound-alerts.js cachebustades inte');
   // vyra-tal.js LÄMNADE listan 2026-11-17: röstmästaren följer numera valet "Rösten läses i".
-  assert.match(media, /vyra-tal\.js\?v=20261117-1/, 'vyra-tal.js cachebustades inte');
+  assert.match(media, /vyra-tal\.js\?v=20261229-15/, 'vyra-tal.js cachebustades inte');
   // action-event.js LAMNADE listan 2026-09-16: Action-vyn byggdes om mot TikFinity-facit
   // (docs/referens/tikfinity-actions-facit.md) och filen ar alltsa inte langre "oforandrad sedan
   // duckningen". De fyra filerna i samma ombyggnad delar strang, for de ar EN andring — halls de
@@ -452,7 +452,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   assert.match(media, /action-options\.js\?v=20261227-9/, 'action-options.js cachebustades inte for F01');
   // ... och till 20261116-2 nar battle-paketens klipp fick ersatt-gruppen (ett nytt klipp byter ut det forra).
   // 20261118-1: poangreskontran halls i minnet och skrivs ner hogst fyra ganger i sekunden.
-  assert.match(media, /action-runtime\.js\?v=20261228-6/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
+  assert.match(media, /action-runtime\.js\?v=20261229-15/, 'action-runtime.js cachebustades inte for ersatt-gruppen');
   // action-event-advanced.js gick vidare till 20261014-nya-gavor nar gavovaljaren fick molnets
   // katalog (/api/gavor) och NY-etiketten for gavor TikTok slappt efter forsta listan, och till
   // 20261020-26 nar katalogen delades med Gift Campaigns gavoval (window.VyraGavokatalog), och till

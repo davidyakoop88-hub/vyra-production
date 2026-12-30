@@ -296,3 +296,216 @@ function envelopeFields(data) {
   };
 }
 module.exports.envelopeFields = envelopeFields;
+
+// ---- MATCHEN, HANDSKARNA OCH STICKERS — KOPIERADE UR tiktok-bridge/normalizer.js (2026-12-29) ---
+//
+// Appens egen anslutning läste matchens poäng ur fält TikTok inte skickar, så varje match slutade 0–0 och
+// Actions för vinst och förlust startade aldrig. Handskar och boost skickades inte alls, och
+// fanklubb-stickers saknade emotePaket. Funktionerna är ordagranna kopior: appen kan inte läsa filer
+// utanför electron-app/ när den är paketerad. electron-app/test/egen-anslutning.test.js kräver att de är
+// lika tecken för tecken; varför varje regel ser ut som den gör står i normalizer.js.
+const BOOST_TAK_MS = 600000;
+const KORT_CRIT = 2, KORT_VAULT = 12;
+function karta(v){
+  if(!v||typeof v!=='object')return[];
+  if(Array.isArray(v))return v.map(t=>({id:text(t&&t.key,64),varde:(t&&t.value)||t||{}}));
+  return Object.keys(v).map(k=>({id:text(k,64),varde:v[k]||{}}));
+}
+function armelag(data){return karta(data&&data.armies).map(p=>({id:p.id,lag:p.varde}))}
+// POANGEN LAG ALDRIG DAR KODEN LETADE. Fram till 2026-09-06 last battleFields
+// `data.battleInfo.hostScore` — men payloaden har INGET `battleInfo`, och `hostScore` med versalt S
+// finns inte heller. `number(undefined)` blev 0, sa scoreUs/scoreThem var ALLTID noll och
+// battle-widgeten visade 0–0 i varje match.
+//
+// UPPMATT i en skarp sandning 2026-09-06, elva matcher: poangen ligger i
+// `armies[<anvandar-id>].hostscore` — GEMENT s. Vart eget id gick att hitta som armies-nyckel i
+// 13 av 13 payloads.
+//
+// VILKEN SIDA SOM AR VAR gar INTE att lasa ur payloaden: `armies[0]` var var sida i bara 8 av 13
+// matcher, `anchorIdStr` bytte betydelse mellan payloads (ibland anvandar-id, ibland "1"/"2"), och
+// anchorsInfo[].tags var tomma. Darfor kravs `mittAnkarId` — samma varde som armeMvp redan far,
+// hamtat en gang per anslutning ur fetchRoomInfo().data.owner.id_str.
+//
+// UTAN ankar-id behalls de gamla reserverna. De ger 0 pa den har payloadformen, precis som forut —
+// hellre en nolla an motstandarens poang i var egen overlay. Samma regel som armeMvp: gissa inte.
+function battleFields(data, mittAnkarId){
+  const battle=data?.battleInfo||data?.battle||data||{};
+  const ankare=String(mittAnkarId||'').trim();
+  const lagen=ankare?armelag(data):[];
+  const tv=tvaLag(data,ankare);
+  const sida=t=>({lag:{hostscore:t.teamTotalScore}});
+  const vart=tv?sida(tv.vi):ankare?lagen.find(l=>l.id===ankare):null;
+  const deras=tv?sida(tv.de):vart?lagen.find(l=>l!==vart):null;
+  // VINSTSVITEN. Det tal streamern ser som "0-2" i TikToks eget granssnitt ar INTE poangen utan
+  // `battleComboV2[<anvandar-id>].comboCount` — en svit som NOLLSTALLS nar motstandaren vinner.
+  // Uppmatt over 28 payloads: varden 0-3, alltid som STRANG, och de vaxlar sida nar en match
+  // avgors (vi=0/de=1 -> vi=1/de=0).
+  //
+  // KARTAN AR TOM I 8 AV 28 payloads — den saknas aldrig, men kan sakna innehall. Da skickas
+  // falten INTE alls, i stallet for som nollor: en nolla hade nollstallt en korrekt visad svit
+  // varje gang TikTok rakade utelamna den. Samma villkorliga form som battleId och fanLevelUp.
+  const combo=ankare?karta(data&&data.battleComboV2):[];
+  const vartCombo=ankare?combo.find(c=>c.id===ankare):null;
+  const derasCombo=vartCombo?combo.find(c=>c!==vartCombo):null;
+  return{...baseUser(data),
+    scoreUs:number(vart?vart.lag?.hostscore:(battle?.hostScore??battle?.scoreUs??battle?.team1Score),1e12),
+    scoreThem:number(deras?deras.lag?.hostscore:(battle?.guestScore??battle?.scoreThem??battle?.team2Score),1e12),
+    ...(vartCombo?{winsUs:number(vartCombo.varde?.comboCount,999)}:{}),
+    ...(derasCombo?{winsThem:number(derasCombo.varde?.comboCount,999)}:{}),
+    ...(matchKvarSek(data)!=null?{remainingSec:matchKvarSek(data)}:{}),
+    multiplier:number(battle?.multiplier??battle?.boostMultiplier,100),battleStatus:text(battleStatusAv(data,battle),64),battleId:text(data?.battleId??battle?.battleId??data?.battleSettings?.battleId,160)};
+}
+function battleFields(data, mittAnkarId){
+  const battle=data?.battleInfo||data?.battle||data||{};
+  const ankare=String(mittAnkarId||'').trim();
+  const lagen=ankare?armelag(data):[];
+  const tv=tvaLag(data,ankare);
+  const sida=t=>({lag:{hostscore:t.teamTotalScore}});
+  const vart=tv?sida(tv.vi):ankare?lagen.find(l=>l.id===ankare):null;
+  const deras=tv?sida(tv.de):vart?lagen.find(l=>l!==vart):null;
+  // VINSTSVITEN. Det tal streamern ser som "0-2" i TikToks eget granssnitt ar INTE poangen utan
+  // `battleComboV2[<anvandar-id>].comboCount` — en svit som NOLLSTALLS nar motstandaren vinner.
+  // Uppmatt over 28 payloads: varden 0-3, alltid som STRANG, och de vaxlar sida nar en match
+  // avgors (vi=0/de=1 -> vi=1/de=0).
+  //
+  // KARTAN AR TOM I 8 AV 28 payloads — den saknas aldrig, men kan sakna innehall. Da skickas
+  // falten INTE alls, i stallet for som nollor: en nolla hade nollstallt en korrekt visad svit
+  // varje gang TikTok rakade utelamna den. Samma villkorliga form som battleId och fanLevelUp.
+  const combo=ankare?karta(data&&data.battleComboV2):[];
+  const vartCombo=ankare?combo.find(c=>c.id===ankare):null;
+  const derasCombo=vartCombo?combo.find(c=>c!==vartCombo):null;
+  return{...baseUser(data),
+    scoreUs:number(vart?vart.lag?.hostscore:(battle?.hostScore??battle?.scoreUs??battle?.team1Score),1e12),
+    scoreThem:number(deras?deras.lag?.hostscore:(battle?.guestScore??battle?.scoreThem??battle?.team2Score),1e12),
+    ...(vartCombo?{winsUs:number(vartCombo.varde?.comboCount,999)}:{}),
+    ...(derasCombo?{winsThem:number(derasCombo.varde?.comboCount,999)}:{}),
+    ...(matchKvarSek(data)!=null?{remainingSec:matchKvarSek(data)}:{}),
+    multiplier:number(battle?.multiplier??battle?.boostMultiplier,100),battleStatus:text(battleStatusAv(data,battle),64),battleId:text(data?.battleId??battle?.battleId??data?.battleSettings?.battleId,160)};
+}
+function matchKvarSek(data){
+  const s=data&&data.battleSettings||{};
+  const start=Number(s.startTimeMs),langd=Number(s.duration),nu=Number(data&&data.common&&data.common.createTime);
+  if(!(start>1e12&&langd>0&&langd<=3600&&nu>1e12))return null;
+  const kvar=(start+langd*1000-nu)/1000;
+  return kvar>0&&kvar<=3600?Math.round(kvar):null;
+}
+function ligaFields(data, mittAnkarId){
+  const ankare=String(mittAnkarId||'').trim();
+  if(!ankare)return{};
+  const vart=karta(data&&data.leagueInfoMap).find(p=>p.id===ankare);
+  // Posten kan finnas utan innehall — kartan ar da en tom skal, och `leagueInfo` saknas.
+  const info=vart&&vart.varde&&vart.varde.leagueInfo;
+  if(!info)return{};
+  const txt=text(info.displayText&&info.displayText.content,32);
+  if(!txt)return{};                       // utan text finns ingen bricka att visa
+  const poang=karta(data&&data.leagueScoreInfoMap).find(p=>p.id===ankare);
+  const rap=poang&&poang.varde&&poang.varde.estimatedScore;
+  return{
+    ligaText:txt,
+    ligaIkon:text(info.icon&&info.icon.urlList&&info.icon.urlList[0],1200),
+    ligaFarg:text(info.displayText&&info.displayText.color,32),
+    ligaBakgrund:text(vart.varde.backgroundColor,32),
+    // shouldShow ar TikToks egen "visa inte den har brickan". `!==false` sa att en payload utan
+    // faltet visar brickan i stallet for att dolja den.
+    ligaVisa:info.shouldShow!==false,
+    // Villkorligt av samma skal som winsUs: `number(undefined)` ar 0, och en nolla hade sett ut
+    // som en riktig poang pa noll.
+    ...(rap==null||rap===''?{}:{ligaPoang:number(rap,1e9)}),
+  };
+}
+function battleTaskFields(data){
+  const rot=data&&typeof data==='object'?data:{};
+  const belon=rot.start?.config?.rewardConfig||rot.config?.rewardConfig||rot.rewardConfig||{};
+  const uppdatering=rot.taskUpdate||{};
+  const slut=rot.taskSettle||{};
+  return{
+    multiplier:number(belon.rewardMultiple??belon.multiple??rot.rewardMultiple,100),
+    fonsterStart:number(belon.rewardStartTimestamp??belon.rewardStartTime,Number.MAX_SAFE_INTEGER),
+    fonsterSekunder:number(belon.duration,86400),
+    steg:number(rot.taskMessageType,10),
+    resultat:number(slut.result,10),
+    battleId:text(rot.battleId||rot.battle_id||'',64),
+    fromUserId:text(uppdatering.fromUserId||'',160),
+    // MEDDELANDETS EGEN TIDSSTAMPEL, i TikToks klocka. Utan den gar fordrojningen till
+    // fonstret bara att rakna mot Date.now() — och den lokala klockan lag 223 SEKUNDER fel i
+    // den uppmatta sandningen (median over 3798 handelser). Se boostFordrojningMs nedan.
+    skickatAt:number(rot.common?.createTime,Number.MAX_SAFE_INTEGER)
+  };
+}
+function boostFordrojningMs(f){
+  if(!f||typeof f!=='object')return 0;
+  const start=Number(f.fonsterStart),skickat=Number(f.skickatAt);
+  if(!Number.isFinite(start)||start<=0||start>=Number.MAX_SAFE_INTEGER)return 0;
+  if(!Number.isFinite(skickat)||skickat<=0)return 0;
+  const ms=start*1000-skickat;
+  if(!Number.isFinite(ms)||ms<=0)return 0;
+  return Math.min(ms,BOOST_TAK_MS);
+}
+function arBoostFonster(f){
+  return !!f && f.multiplier>=2 && (f.steg===0 || (f.steg===2&&(f.resultat===0||f.resultat===2)));
+}
+function battleKortFields(data){
+  const rot=data&&typeof data==='object'?data:{};
+  const typ=number(rot.msgType,99);
+  const crit=rot.useCriticalStrikeCard||null, vault=rot.useVaultGloveCard||null;
+  const bar=typ===KORT_CRIT?crit:typ===KORT_VAULT?vault:null;
+  const info=(bar&&bar.cardInfo)||{};
+  const vanlig=info.common||{};
+  return{
+    sort:typ===KORT_CRIT?'crit':typ===KORT_VAULT?'vault':'',
+    multiplier:number(info.multiple??vanlig.multiple,100),
+    // effectTimeSec: nar kortet BORJAR galla (TikToks klocka, sekunder). sendTimeSec ar nar det
+    // skickades — uppmatt 3 s respektive 31 s fore effekten nar tva kort lag i ko.
+    effektStart:number(info.effectTimeSec??vanlig.effectTimeSec,Number.MAX_SAFE_INTEGER)||Number.MAX_SAFE_INTEGER,
+    effektSekunder:number(info.effectLastDuration??vanlig.effectLastDuration,86400),
+    anchorId:text((bar&&bar.anchorId)||info.toAnchorIdStr||info.toAnchorId||'',160),
+    sandareId:text(info.sendUser?.user?.userId||info.sendUser?.userId||'',160),
+    battleId:text(rot.battleId||rot.battle_id||'',64),
+    msgType:typ,
+    skickatAt:number(rot.common?.createTime,Number.MAX_SAFE_INTEGER)
+  };
+}
+function arGloveKort(k,mittAnkarId){
+  if(!k||!k.sort||!(k.multiplier>=2))return false;
+  const mitt=String(mittAnkarId||'').trim();
+  return !mitt||!k.anchorId||k.anchorId===mitt;
+}
+function kortFordrojningMs(k){
+  return boostFordrojningMs(k&&{fonsterStart:k.effektStart,skickatAt:k.skickatAt});
+}
+function emoteFields(data){
+  // EMOTES KOMMER I PRAKTIKEN PA CHATTKANALEN, INTE PA EMOTE-KANALEN.
+  //
+  // UPPMATT 2026-09-16 mot tre skarpa inspelningar (2026-09-01/02): 48 av 48 meddelanden som bar
+  // en emote var `typ:'chat'` med emoten i `emotes[]` — formen `{index, emote:{...}}`. NOLL kom som
+  // WebcastEmoteChatMessage med `emoteList`. Det ar hela forklaringen till varfor filen tidigare
+  // sa "Vi har annu inte sett ett enda skarpt EMOTE-event": de har aldrig kommit den vagen.
+  //
+  // `emoteList` last forst anda — biblioteket kan skicka bada formerna, och en installation som
+  // FAR riktiga EMOTE-handelser ska fortsatta fungera oforandrat.
+  const forsta=data?.emoteList?.[0]||data?.emotes?.[0]?.emote||data?.emotes?.[0]||data?.emote||{};
+  const bild=forsta?.image||{};
+  return{
+    ...baseUser(data),
+    emote:text(forsta?.emoteId,160),
+    giftImage:text(bild?.urlList?.[0]||bild?.imageUrl||'',1200),
+    // `packageId` SKILJER EN FAN CLUB-STICKER FRAN EN PRENUMERATIONSEMOTE — INTE `emoteScene`.
+    //
+    // Forsta forsoket klassade pa scenen, eftersom proto-enumet sager SUBSCRIPTION=0, GAME=1,
+    // FANS_CLUB=2. UPPMATT 2026-09-16 mot 156 emotes i tre SKARPA inspelningar (2026-09-01/02):
+    //
+    //   packageId 'fansclub' + emoteScene 2 ..... 53
+    //   packageId 'fansclub' + emoteScene 3 ..... 97      <- enumet har inget 3 alls
+    //   packageId ''         + emoteScene 2 ...... 6
+    //
+    // Scen 3 finns alltsa i verkligheten men inte i enumet, och den ar MAJORITETEN. En
+    // klassificering pa scenen hade stamplat 97 fanklubbs-stickers som prenumerationsemotes.
+    // `packageId` ar entydigt i samma data: 150 av 156 sager 'fansclub'.
+    //
+    // Scenen foljer anda med — den ar uppmatt data och kan behovas — men den AVGOR ingenting.
+    emoteScene:number(forsta?.emoteScene,99),
+    emotePaket:text(forsta?.packageId,64)
+  };
+}
+Object.assign(module.exports, { battleFields, ligaFields, battleTaskFields, boostFordrojningMs, arBoostFonster,
+  battleKortFields, arGloveKort, kortFordrojningMs, emoteFields });

@@ -860,13 +860,20 @@ if (require.main === module) {
         // uppstarten och utlost en ateranslutning. Uppmatt i tiktok-bridge/test/flagga-av-entry.js:
         // bryggan skickade da TVA event i stallet for ett, eftersom den anslot om och sande igen.
         // En extraupplysning far aldrig kunna sanka anslutningen.
-        Promise.resolve()
+        // MISSLYCKAS DET FÖRSÖKS DET IGEN (2026-12-30), efter 3, 10 och 30 s och sedan en gång i minuten: utan ankar-id
+        // blir både Battle MVP och matchresultatet tomma hela sändningen. Samma regel i electron-app/tiktok-service.js.
+        const lasAnkare = forsok => Promise.resolve()
           .then(() => connection.fetchRoomInfo?.())
-          .then(info => {
-            mittAnkarId = String(info?.data?.owner?.id_str || info?.data?.owner?.id || '');
-            if (!mittAnkarId) console.log('[bridge] Kunde inte lasa ankar-id — Battle MVP blir tyst.');
-          })
-          .catch(err => console.log(`[bridge] fetchRoomInfo misslyckades (${err.message}) — Battle MVP blir tyst.`));
+          .then(info => String(info?.data?.owner?.id_str || info?.data?.owner?.id || ''))
+          .catch(err => { console.log(`[bridge] fetchRoomInfo misslyckades (${sanera(err)})`); return ''; })
+          .then(id => {
+            if (activeConnection !== connection || stopping) return;
+            if (id) { mittAnkarId = id; return; }
+            if (mittAnkarId) return;   // ateranslutning: samma konto, id:t ar redan kant
+            if (!forsok) console.log('[bridge] Kunde inte lasa ankar-id — forsoker igen.');
+            setTimeout(() => { if (activeConnection === connection) lasAnkare(forsok + 1); }, [3000, 10000, 30000][forsok] || 60000).unref?.();
+          });
+        lasAnkare(0);
         livscykel.startad(aktuelltRum);
         postJson('/api/connect', { username, roomId: state.roomId, source: 'tiktok-bridge' });
         if (shouldSendSuccessAlert(attemptsBeforeSuccess)) {

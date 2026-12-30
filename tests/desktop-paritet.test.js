@@ -183,12 +183,14 @@ test('varje lokal require finns med i build.files', () => {
     `dessa laddas av tiktok-service.js men packas inte in i .exe:n: ${saknas.join(', ')}`);
 });
 
-// ---- 4. emotes rördes inte -------------------------------------------------------------------------
+// ---- 4. emotes -------------------------------------------------------------------------
 
-test('emote-hanteringen finns kvar oförändrad', () => {
+test('emotes och fanklubb-stickers läses som i bryggan', () => {
   // Den fanns FORE #307 och ar oberoende bekraftelse pa att bryggan nu laser ratt falt.
   assert.match(DESKTOP, /WebcastEvent\.EMOTE/);
-  assert.match(DESKTOP, /emoteList\?\.\[0\]/);
+  const sticker = { emoteList: [{ emoteId: 's1', packageId: 'fansclub', emoteScene: 3 }] };
+  assert.equal(T.emoteFields(sticker).emotePaket, 'fansclub');
+  assert.equal(T.emoteFields(sticker).emote, N.emoteFields(sticker).emote);
   assert.match(DESKTOP, /emit\('subscriberemote'/);
 });
 

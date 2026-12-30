@@ -709,6 +709,7 @@
     "Alla live-platser är upptagna just nu — försök igen om en stund.": "Şu anda tüm canlı yayın yerleri dolu — birazdan tekrar dene.",
     "Verifieringen misslyckades. Kontrollera att du godkände raden om profilinformation och försök igen.": "Doğrulama başarısız oldu. Profil bilgileriyle ilgili satırı onayladığından emin ol ve tekrar dene.",
     "Kunde inte ansluta till TikTok LIVE": "TikTok LIVE'a bağlanılamadı",
+    "Det ser inte ut som ett TikTok-namn. Skriv namnet efter @, utan mellanslag.": "Bu bir TikTok adına benzemiyor. @ işaretinden sonraki adı boşluksuz yaz.",
     "Skriv TikTok-användarnamn": "TikTok kullanıcı adını yaz",
     "Sändningen pausad": "Yayın duraklatıldı",
     "Sändningen stoppad av TikTok": "Yayın TikTok tarafından durduruldu",

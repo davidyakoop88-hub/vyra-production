@@ -95,7 +95,7 @@
   // !points svarar med tittarens riktiga poäng (David 2026-12-27). Standardsvaret i Chatbot är en beskrivning, inte ett svar.
   const POANGSVAR='Visar medlemmens poäng och nivå',POANGMALL={sv:'{username}: {points} poäng, nivå {level}',en:'{username}: {points} points, level {level}',es:'{username}: {points} puntos, nivel {level}',pt:'{username}: {points} pontos, nível {level}',de:'{username}: {points} Punkte, Level {level}',tr:'{username}: {points} puan, seviye {level}',no:'{username}: {points} poeng, nivå {level}',fi:'{username}: {points} pistettä, taso {level}',el:'{username}: {points} πόντοι, επίπεδο {level}'};
   const poangsvar=t=>{if(String(t||'').trim()!==POANGSVAR)return t;let s='sv';try{s=state.sandningsSprak||'sv'}catch(_){}return POANGMALL[s]||POANGMALL.sv};
-  const fill=(text='',p={})=>poangsvar(text).replace(/\{(\w+)\}/g,(_,k)=>({username:p.username||p.user||'TestUser',giftname:p.giftname||p.gift||'Rose',repeatcount:p.repeatcount||p.combo||1,coins:p.diamonds||p.coins||0,likecount:p.likecount||p.likes||0,totallikecount:p.totallikecount||p.totalLikes||0,comment:p.comment||'',submonth:p.submonth||1,points:window.VyraPoints?.get(p.username||p.user)||0,level:window.VyraPoints?.getLevel(p.username||p.user)?.level||0}[k]??''));
+  const fill=(text='',p={},over={})=>poangsvar(text).replace(/\{(\w+)\}/g,(_,k)=>({username:p.username||p.user||'TestUser',giftname:p.giftname||p.gift||'Rose',repeatcount:p.repeatcount||p.combo||1,coins:p.diamonds||p.coins||0,likecount:p.likecount||p.likes||0,totallikecount:p.totallikecount||p.totalLikes||0,comment:p.comment||'',submonth:p.submonth||1,points:window.VyraPoints?.get(p.username||p.user)||0,level:window.VyraPoints?.getLevel(p.username||p.user)?.level||0,...over}[k]??''));
   function openDb(){return new Promise((ok,no)=>{const r=indexedDB.open('vyra-action-media',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
   async function file(meta){if(!meta?.id)return null;const db=await openDb(),value=await new Promise((ok,no)=>{const tx=db.transaction('files');const r=tx.objectStore('files').get(meta.id);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});db.close();return value}
   function allowed(action){const scene=window.VYRA_OVERLAY_SCENE;return !!scene&&Number(action.scene?.number||1)===Number(scene)}
@@ -126,7 +126,11 @@
   //
   // Saknas nagon av dem talar vi som forr. Hellre en rost i mun pa en annan an ingen rost alls.
   function tts(action,payload){
-    const c=action.config||{},text=fill(c.ttsText,payload);
+    // Namnet och kommentaren rensas för örat, inte streamerns egen text. Poängen slås upp på det riktiga namnet.
+    const c=action.config||{},tal=window.VyraTal,vem=payload?.username||payload?.user,uppläst={};
+    if(vem&&tal?.talnamn)uppläst.username=tal.talnamn(vem);
+    if(payload?.comment&&tal?.utanLankar)uppläst.comment=tal.utanLankar(payload.comment,{language:c.language,voice:c.voice});
+    const text=fill(c.ttsText,payload,uppläst);
     if(!text)return;
     const opts={voice:c.voice,randomVoice:c.randomVoice,speed:c.speed||1,pitch:c.pitch??1,volume:action.volume??80,language:c.language};
     const spela=()=>window.VyraTtsChat?.tala?.(text,opts)??talaLokalt(text,opts);

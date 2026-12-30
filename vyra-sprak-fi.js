@@ -709,6 +709,7 @@
     "Alla live-platser är upptagna just nu — försök igen om en stund.": "Kaikki live-paikat ovat juuri nyt varattuja – yritä hetken päästä uudelleen.",
     "Verifieringen misslyckades. Kontrollera att du godkände raden om profilinformation och försök igen.": "Vahvistus epäonnistui. Tarkista, että hyväksyit profiilitietoja koskevan rivin, ja yritä uudelleen.",
     "Kunde inte ansluta till TikTok LIVE": "TikTok LIVEen ei saatu yhteyttä",
+    "Det ser inte ut som ett TikTok-namn. Skriv namnet efter @, utan mellanslag.": "Tämä ei näytä TikTok-nimeltä. Kirjoita @-merkin jälkeinen nimi ilman välilyöntejä.",
     "Skriv TikTok-användarnamn": "Kirjoita TikTok-käyttäjänimi",
     "Sändningen pausad": "Lähetys tauolla",
     "Sändningen stoppad av TikTok": "TikTok pysäytti lähetyksen",

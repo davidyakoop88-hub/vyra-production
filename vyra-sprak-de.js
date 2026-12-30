@@ -709,6 +709,7 @@
     "Alla live-platser är upptagna just nu — försök igen om en stund.": "Alle Live-Plätze sind gerade belegt — versuch es gleich noch einmal.",
     "Verifieringen misslyckades. Kontrollera att du godkände raden om profilinformation och försök igen.": "Verifizierung fehlgeschlagen. Prüfe, ob du die Zeile zu den Profilinformationen erlaubt hast, und versuch es noch einmal.",
     "Kunde inte ansluta till TikTok LIVE": "Verbindung zu TikTok LIVE nicht möglich",
+    "Det ser inte ut som ett TikTok-namn. Skriv namnet efter @, utan mellanslag.": "Das sieht nicht wie ein TikTok-Name aus. Gib den Namen nach dem @ ohne Leerzeichen ein.",
     "Skriv TikTok-användarnamn": "TikTok-Benutzernamen eingeben",
     "Sändningen pausad": "Stream pausiert",
     "Sändningen stoppad av TikTok": "Stream von TikTok beendet",

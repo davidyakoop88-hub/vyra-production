@@ -709,6 +709,7 @@
     "Alla live-platser är upptagna just nu — försök igen om en stund.": "Alle live-plasser er opptatt akkurat nå — prøv igjen om litt.",
     "Verifieringen misslyckades. Kontrollera att du godkände raden om profilinformation och försök igen.": "Bekreftelsen mislyktes. Sjekk at du godkjente linjen om profilinformasjon, og prøv igjen.",
     "Kunde inte ansluta till TikTok LIVE": "Kunne ikke koble til TikTok LIVE",
+    "Det ser inte ut som ett TikTok-namn. Skriv namnet efter @, utan mellanslag.": "Det ser ikke ut som et TikTok-navn. Skriv navnet etter @, uten mellomrom.",
     "Skriv TikTok-användarnamn": "Skriv inn TikTok-brukernavn",
     "Sändningen pausad": "Sendingen er satt på pause",
     "Sändningen stoppad av TikTok": "Sendingen ble stoppet av TikTok",

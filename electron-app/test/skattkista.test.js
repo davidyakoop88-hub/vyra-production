@@ -17,7 +17,7 @@ test('skrivbordsappens envelopeFields ger exakt samma fält som bryggans', () =>
 });
 
 test('tjänsten lyssnar på ENVELOPE och den lokala vitlistan bär kistans fält', () => {
-  assert.match(SERVICE, /connection\.on\(WebcastEvent\.ENVELOPE,[\s\S]{0,160}emit\('envelope'/);
+  assert.match(SERVICE, /paMeddelande\(WebcastEvent\.ENVELOPE,[\s\S]{0,160}emit\('envelope'/);
   assert.match(LOKAL, /kistaId: text\(d\.kistaId/);
   assert.match(LOKAL, /oppnasAt: number\(d\.oppnasAt/);
 });

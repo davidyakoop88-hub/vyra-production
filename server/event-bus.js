@@ -215,6 +215,10 @@ const event={
     // `!==false` sa att en brygga som inte skickar faltet visar brickan i stallet for att dolja den.
     event.ligaVisa=input?.ligaVisa!==false;
   }
+  // STICKERNS PAKET (2026-12-29). 'fansclub' är det enda som skiljer en fanklubb-sticker från en prenumerationsemote
+  // (live-client.js arFanklubb). Bryggan skickade fältet, men det ströks här, så triggern startade aldrig.
+  const emotePaket=String(input?.emotePaket||'').slice(0,64);
+  if(emotePaket)event.emotePaket=emotePaket;
   const ligaPoang=svit(input?.ligaPoang);
   if(ligaPoang!=null)event.ligaPoang=ligaPoang;
   if(!event.id||!ALLOWED.has(event.type))throw Object.assign(new Error('Ogiltigt live-event'),{status:400});

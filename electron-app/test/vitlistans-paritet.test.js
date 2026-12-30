@@ -125,7 +125,7 @@ test('battleStatus raknas fram OCH overlever vitlistan — bada leden kravs', ()
 
   assert.match(las('tiktok-fields.js'), /function battleStatusAv/,
     'harledningen ar borta — desktop kan da inte oppna en MVP-session');
-  assert.match(las('tiktok-service.js'), /battleStatus: text\(battleStatusAv/,
+  assert.match(las('tiktok-service.js'), /emit\('battle', \{ \.\.\.battleFields\(data, mittAnkarId\)/,
     'battle-eventet bar inte langre battleStatus');
   assert.match(las('local-server.js'), /battleStatus: text\(d\.battleStatus/,
     'faltet stryks av vitlistan i sista ledet — precis det #350 trodde hande, fast pa riktigt');

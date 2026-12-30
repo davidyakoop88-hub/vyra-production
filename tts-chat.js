@@ -304,6 +304,8 @@
     if (!special && !matchesAudience(settings, ev)) return;
     let content = extractContent(settings, text);
     if (content === null) return;
+    // Länken blir ett ord FÖRE längdgränsen, så att en lång adress inte äter upp resten av meningen.
+    content = window.VyraTal?.utanLankar?.(content, { language: settings.language, voice: special?.voice || settings.voice }) ?? content;
     content = filterContent(settings, content);
     if (!content) return;
     const key = String(username).toLowerCase();
@@ -327,17 +329,21 @@
     // FLIT"). Är det samma text som läses upp är det inget namn — annars blev "{name} säger
     // {comment}" kommentaren två gånger.
     const nickname = (ev.name && ev.name !== text ? ev.name : '') || username;
+    // Uppläst namn utan emojis och långa sifferrader. Loggen och status visar namnet som det är.
+    const talnamn = window.VyraTal?.talnamn || (n => n);
+    const saNick = talnamn(nickname, username), saUser = talnamn(username, nickname);
     const announcedName = settings.nameFormat === 'none' ? ''
-      : settings.nameFormat === 'username' ? username : nickname;
+      : settings.nameFormat === 'username' ? saUser : saNick;
     // "Inget namn" ska vara verkligen rent även när streamern använder VYRAs standardmall.
     // Egna mallar lämnas orörda, så befintliga creators förlorar aldrig sina formuleringar.
     const template = settings.nameFormat === 'none' && settings.messageTemplate === DEFAULTS.messageTemplate
       ? '{comment}' : String(settings.messageTemplate || '{comment}');
     const spoken = template
-      .replace(/\{name\}/g, announcedName)
-      .replace(/\{nickname\}/g, nickname)
-      .replace(/\{username\}/g, username)
-      .replace(/\{comment\}/g, content);
+      // Funktioner, inte strängar: ett "$&" i ett namn eller en kommentar är text, inget ersättningsmönster.
+      .replace(/\{name\}/g, () => announcedName)
+      .replace(/\{nickname\}/g, () => saNick)
+      .replace(/\{username\}/g, () => saUser)
+      .replace(/\{comment\}/g, () => content);
     // `??`, not `||` — a special user explicitly set to speed/pitch 0 must not fall back to the
     // global default just because 0 is falsy.
     const opts = { language: settings.language, voice: special?.voice || settings.voice, randomVoice: !special?.voice && settings.randomVoice, speed: numOrFallback(special?.speed, settings.speed), pitch: numOrFallback(special?.pitch, settings.pitch), volume: numOrFallback(special?.volume, settings.volume) };
