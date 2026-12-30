@@ -5460,6 +5460,7 @@
     "GREKISK NEON": "ΕΛΛΗΝΙΚΟ ΝΕΟΝ",
     "BLÅ NEONRINGAR OCH EN STOR TOP GIFT MED KRONA.": "ΜΠΛΕ ΔΑΧΤΥΛΙΔΙΑ ΝΕΟΝ ΚΑΙ ΕΝΑ ΜΕΓΑΛΟ TOP GIFT ΜΕ ΚΟΡΩΝΑ.",
     "GULDKRANSAR OCH TUNNA GULDLINJER. TAR MINST PLATS.": "ΧΡΥΣΑ ΣΤΕΦΑΝΙΑ ΚΑΙ ΛΕΠΤΕΣ ΧΡΥΣΕΣ ΓΡΑΜΜΕΣ. ΠΙΑΝΕΙ ΤΟΝ ΛΙΓΟΤΕΡΟ ΧΩΡΟ.",
+    "NÄR EN TITTARE GÅR UPP I FAN CLUB-NIVÅ.": "ΟΤΑΝ ΕΝΑΣ ΘΕΑΤΗΣ ΑΝΕΒΑΙΝΕΙ ΕΠΙΠΕΔΟ ΣΤΟ FAN CLUB.",
     "GULDKRANSAR OCH GÅVAN STOR I EN RUTA.": "ΧΡΥΣΑ ΣΤΕΦΑΝΙΑ ΚΑΙ ΤΟ ΔΩΡΟ ΜΕΓΑΛΟ ΣΕ ΠΛΑΙΣΙΟ.",
     "DU HAR REDAN ALLA WIDGETAR I UPPLÄGGET. INGET ÄNDRADES.": "ΕΧΕΙΣ ΗΔΗ ΟΛΑ ΤΑ WIDGETS ΤΗΣ ΔΙΑΤΑΞΗΣ. ΔΕΝ ΑΛΛΑΞΕ ΤΙΠΟΤΑ.",
     "DET SOM SAKNADES ÄR TILLAGT. DINA EGNA WIDGETAR ÄR ORÖRDA.": "ΠΡΟΣΤΕΘΗΚΕ Ο,ΤΙ ΕΛΕΙΠΕ. ΤΑ ΔΙΚΑ ΣΟΥ WIDGETS ΕΜΕΙΝΑΝ ΟΠΩΣ ΗΤΑΝ.",

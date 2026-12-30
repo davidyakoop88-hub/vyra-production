@@ -185,7 +185,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261203-1: verktygsradens barnregler utan body:has() — varje DOM-ändring räknade om hela body-trädets stil.
   // 20261203-2: egenskapspanelens text via --panel-text-* (etiketter 9 -> 13 px) och Inställningarnas
   // grupper, namnrad och exportknappar. En cachad studio.css hade visat 9 px-etiketterna vidare.
-  assert.match(studio, /studio\.css\?v=20261229-15/);
+  assert.match(studio, /studio\.css\?v=20261230-3/);
   // Bumpad igen 2026-09-23: topgift.theme och topgift.extra pensionerades ur varianttabellen.
   // studio.css ar DENNA gang oforandrad — skinnen star kvar och premiumdesignerna anvander dem,
   // sa ingen sparad widget andrar utseende. Strangarna foljer filerna, inte varandra.
@@ -394,7 +394,7 @@ test('studio och premium-bundlen cachebustas tillsammans', () => {
   // 20261018-1: guardian-emblem-models.css doljer inte langre en modell utan fasklocka.
   // 20261019-3: like-fountain-portal.js spelar ▶ Testa widget på en klon och har Färg 1–3 i Egna färger (PR 13).
   // 20261020-6: streamdeck.js beskriver lokal väg och molnväg som två alternativ (granskning F16).
-  assert.match(media, /const version='20261227-10'/);
+  assert.match(media, /const version='20261230-3'/);
   // Bumpad 2026-09-22 for gavororelsen (docs/gavororelsen.md §1 och §7): widget-fas.js fick
   // `spelar(box)` och en uttrycklig vagran att koppla sig nar `triggerNamn` saknas. media.js BAR
   // strangen, sa media.js sjalv maste bumpas — annars pekar en cachad media.js pa den gamla

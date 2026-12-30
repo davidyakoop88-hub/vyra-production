@@ -52,7 +52,7 @@ test('svenska och gamla namn hittar rätt sida', () => {
   for (const [fraga, mal] of Object.entries(fall)) {
     assert.ok(grupp(fraga, 'Sidor').includes(mal), `"${fraga}" hittar inte ${mal}: ${grupp(fraga, 'Sidor').join(', ')}`);
   }
-  assert.deepEqual(grupp('musik', 'Sidor').sort(), ['Spotify', 'YouTube']);
+  assert.deepEqual(grupp('musik', 'Sidor').sort(), ['Spotify']);
   assert.ok(grupp('layout', 'Sidor').includes('Overlay') && grupp('layout', 'Sidor').includes('Layout'));
   assert.ok(grupp('scen', 'Sidor').includes('Layout'));
 });

@@ -53,7 +53,7 @@ test('menyn är grupperad i godkänd ordning, med de gamla knapparna', { skip, t
       ['', 'Hitta', 'Översikt', 'Nytt'],
       ['Sändning', 'LIVE-kontroll', 'Overlay', 'Layout', 'Gaming overlay'],
       ['Automatik', 'Action & Event', 'Stream Deck', 'Chatbot', 'Vip-widget'],
-      ['Ljud och media', 'Sound Alerts', 'TTS Chat', 'Spotify', 'YouTube'],
+      ['Ljud och media', 'Sound Alerts', 'TTS Chat', 'Spotify'],
       ['Insikter', 'Statistik'],
       ['Verktyg', 'Prestandakontroll', 'Agencies TEST'],
     ]);

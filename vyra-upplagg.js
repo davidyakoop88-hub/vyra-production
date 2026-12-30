@@ -11,8 +11,9 @@
 (function (root) {
   'use strict';
   var VAXLA = { rankingCycle: true, cycleLikes: true, cycleCoins: true, cyclePoints: false, cycleSeconds: 15 };
-  var MAL = 'catalog:socialgoal:likes:heart-tower:portrait', MAL_PLATS = { x: 941, y: 1462, widgetScale: 0.331, textScale: 2 };
-  var SORTER = { topplista: 'templateTopLike', toppgava: 'templateTopGift', streak: 'templateTopStreak', likemal: 'templateSocialGoal',
+  // Likemålet är Mål Pro · Stående sedan 2026-12-30 (Hjärttorn togs ur katalogen).
+  var MAL = 'catalog:pggoal:7', MAL_PLATS = { x: 230, y: 520, width: 200, pg: { accent: '#ff4fa3', accent2: '#ffd24a', x: { design: '7', metric: 'likes', target: 1000 } } };
+  var SORTER = { topplista: 'templateTopLike', toppgava: 'templateTopGift', streak: 'templateTopStreak', likemal: 'templatePgGoal',
     mvp: 'templateBattleMvp', fyrverkeri: 'templateGiftFireworks', fontan: 'templateLikeFountain' };
   // Temana Grekisk neon och Kungligt blå (vyra-tema-neon.js): sex widgetar med samma utseende. Platserna står i widget-factory.js TEMA_DELAR.
   var GREKISK = {}, KUNG = {};
@@ -40,14 +41,19 @@
     } }
   ];
 
+  // Delar som uppläggen hade förut. En kund som lagt in dem och inte rört dem ska fortfarande kunna byta stil.
+  var GAMMALT_MAL = ['catalog:socialgoal:likes:heart-tower:portrait', { x: 941, y: 1462, widgetScale: 0.331, textScale: 2 }];
+  var TIDIGARE = { neon: [GAMMALT_MAL], fokus: [GAMMALT_MAL], guld: [GAMMALT_MAL,
+    ['catalog:toplike:prism-vertical', Object.assign({ x: 50, y: 106, widgetScale: 0.925 }, VAXLA)]] };
+
   // Fälten en sändning skriver eller tömmer (media.js triggerBattleMvp, vyra-tom-widget.js). De är inte kundens ändring.
   var LIVEFALT = {
     templateBattleMvp: ['mvpName', 'mvpScore', 'profileImage'],
     templateTopGift: ['dataName', 'dataValue', 'profileImage', 'giftImage', 'giftName'],
     templateTopStreak: ['dataName', 'dataValue', 'profileImage', 'giftImage', 'giftName']
   };
-  function skapa(stil, sort) {
-    var d = stil.delar[sort];
+  function skapa(stil, sort) { return bygg(stil, stil.delar[sort]); }
+  function bygg(stil, d) {
     return Object.assign(root.VyraWidgets.create(d[0]), d[1], { upplagg: stil.id });
   }
   function hittaStil(id) { return STILAR.filter(function (s) { return s.id === id; })[0]; }
@@ -60,12 +66,15 @@
   function ororda(w) {
     var stil = w && hittaStil(w.upplagg);
     if (!stil) return false;
-    return Object.keys(stil.delar).some(function (sort) { return SORTER[sort] === w.type && utanId(skapa(stil, sort)) === utanId(w); });
+    return Object.keys(stil.delar).some(function (sort) { return SORTER[sort] === w.type && utanId(skapa(stil, sort)) === utanId(w); })
+      || (TIDIGARE[stil.id] || []).some(function (d) { return utanId(bygg(stil, d)) === utanId(w); });
   }
   // Fristående widgetar (egen länk) och speltemats delar hör inte till layouten på duken.
   function iLayouten(w) { return !!w && !root.VyraWidgets.isStandalone(w) && !w.spelTema; }
   function arSort(w, sort) {
-    return w.type === SORTER[sort] && (sort !== 'likemal' || !w.goalKind || w.goalKind === 'likes');
+    if (sort !== 'likemal') return w.type === SORTER[sort];
+    if (w.type === 'templateSocialGoal') return !w.goalKind || w.goalKind === 'likes';
+    return w.type === SORTER.likemal && !!(w.pg && w.pg.x) && w.pg.x.metric === 'likes';
   }
 
   // Ren uträkning: den nya listan, vad som lades till och vad kunden redan hade.
@@ -118,7 +127,7 @@
     ruta.setAttribute('aria-labelledby', 'upplagg-rubrik');
     ruta.innerHTML = '<header><h2 id="upplagg-rubrik"></h2><button type="button" class="upplagg-stang">×</button></header><p class="upplagg-intro"></p>' +
       '<div class="upplagg-stilar">' + STILAR.map(function (s) {
-        return '<button type="button" class="upplagg-stil" data-upplagg="' + s.id + '"><img src="assets/upplagg/' + s.id + '.webp?v=2" alt="" width="432" height="622"><b></b><span></span></button>';
+        return '<button type="button" class="upplagg-stil" data-upplagg="' + s.id + '"><img src="assets/upplagg/' + s.id + '.webp?v=3" alt="" width="432" height="622"><b></b><span></span></button>';
       }).join('') + '</div>';
     ruta.querySelector('h2').textContent = t('Färdigt upplägg');
     ruta.querySelector('.upplagg-stang').setAttribute('aria-label', t('Stäng'));

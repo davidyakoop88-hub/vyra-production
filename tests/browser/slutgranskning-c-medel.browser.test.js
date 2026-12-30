@@ -167,7 +167,6 @@ test('C-013: rubrikradens knappar ligger inom skärmen vid 390 px', { skip, time
 for (const [namn, opts, klick] of [
   ['C-014: Stream Deck', { extra: 'streamdeck' }, null],
   ['C-015: Avancerat i Action & Event', { extra: 'actions' }, 'summary:has-text("Avancerat")'],
-  ['C-016: YouTube', { extra: 'youtube' }, null],
 ]) {
   test(`${namn} rullar inte i sidled vid 390 px`, { skip, timeout: 90000 }, async () => {
     const { page, stang } = await studion(390, opts);
@@ -175,10 +174,6 @@ for (const [namn, opts, klick] of [
       if (klick) { await page.click(klick); await page.waitForTimeout(400) }
       const sw = await sidled(page);
       assert.ok(sw <= 390, `${namn}: scrollWidth ${sw}`);
-      if (opts.extra === 'youtube') {
-        const spalter = await page.evaluate(() => getComputedStyle(document.querySelector('.music-rules')).gridTemplateColumns.split(' ').length);
-        assert.equal(spalter, 1, 'reglerna står fortfarande i flera spalter');
-      }
     } finally { await stang() }
   });
 }

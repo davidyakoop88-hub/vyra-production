@@ -175,18 +175,11 @@ test('namnet i lagerlistan följer källan, men en egen titel rörs inte', { ski
 
 // "Där de blå jag vill den ska stå YouTube, och jag vill man ska lägga som alternativ om man vill listan
 // ska visas i layout eller inte" (David 2026-09-27, med en skärmbild av menyn MEDIA).
-test('menyn har YouTube under Spotify, och sidan visar kopplingens status', { skip, timeout: 90000 }, async () => {
+test('menyn har Spotify men ingen YouTube-sida', { skip, timeout: 90000 }, async () => {
   const { page, fel } = await sida(false);
   try {
-    await page.route('**/api/musik/status', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"youtube":"fungerar","text":"YouTube-nyckeln fungerar"}' }));
-    const ordning = await page.evaluate(() => [...document.querySelectorAll('aside nav button')].map(b => b.textContent.trim()));
-    assert.equal(ordning[ordning.indexOf('Spotify') + 1], 'YouTube', `YouTube står inte direkt under Spotify: ${ordning.join(', ')}`);
-    await page.click('[data-extra="youtube"]');
-    await page.waitForFunction(() => /fungerar/.test(document.querySelector('#ytStatus')?.textContent || ''), null, { timeout: 10000 });
-    assert.equal(await page.evaluate(() => document.querySelector('#title').textContent), 'YouTube');
-    await page.click('#ytLaggTill');
-    await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => state.widgets.filter(w => w.type === 'templateSongRequests' && w.latKalla === 'youtube').length), 1, 'knappen skapade ingen widget');
+    const meny = await page.evaluate(() => [...document.querySelectorAll('aside nav button')].map(b => b.textContent.trim()));
+    assert.ok(meny.includes('Spotify') && !meny.includes('YouTube'), meny.join(', '));
     assert.deepEqual(fel, []);
   } finally { await page.close(); }
 });

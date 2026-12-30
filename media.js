@@ -1847,7 +1847,7 @@ Promise.resolve().then(()=>{
   // Premium-renderarna ersatter de klassiska renderarna. Den har maste bytas nar
   // premium-final.* andras; annars kan en cachead gammal renderer rita grunddesignen
   // samtidigt som panelen redan erbjuder de nya stilnamnen.
-  const version='20261227-10';
+  const version='20261230-3';
   ['premium-final.css','runtime-controls.css','guardian-emblem-models.css','goal-motion.css','topgift-designer.css'].forEach(href=>{
     if(document.querySelector('link[href^="'+href+'"]'))return;
     const css=document.createElement('link');
@@ -2134,7 +2134,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]'))
 // Sidomenyns grupper, Hitta (Ctrl/Cmd K) och Nytt i VYRA (studio-meny.js, 2026-12-02). Flyttar menyns
 // befintliga knappar in i nya grupper och bevakar sena knappar med en MutationObserver, sa ordningen
 // i svansen spelar ingen roll. Varken skriptet eller stilmallen laddas i overlay-laget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-studio-meny]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-meny.css?v=20261202-1';css.dataset.studioMeny='1';document.head.append(css)}let js=document.createElement('script');js.src='studio-meny.js?v=20261229-10';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-studio-meny]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-meny.css?v=20261202-1';css.dataset.studioMeny='1';document.head.append(css)}let js=document.createElement('script');js.src='studio-meny.js?v=20261230-3';document.body.append(js)});
 // Studions skal i nattpaletten (studio-natt.js, 2026-12-02): lägesraden i sidhuvudet, Hem-sidans knappar
 // och telefonens flikrad. Stilmallen länkas sist i studio.html; saknas länken läggs den till här.
 // Varken skriptet eller stilmallen laddas i overlay-läget.

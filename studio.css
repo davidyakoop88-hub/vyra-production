@@ -1910,8 +1910,6 @@ html:not(.overlay-output) .editor-shell .sb-obs-not{font-size:11.5px;color:var(-
 /* Slutgranskning 2026-10-20 C-029: kommandoradernas undertext och knappar var 8 px. */
 .command small,.member small,.action-item small{font-size:11px;color:#9a93a8}
 .command button,.member button,.action-item button{font-size:12px;min-height:30px;padding:6px 10px;cursor:pointer}
-/* C-036: YouTubes felstatus i samma grona farg som ett lyckat lage. Bara "fungerar" ar gront. */
-#ytStatus[data-yt-status]:not([data-yt-status="fungerar"]){color:#f0b36a}
 /* C-008 / C-016: Chatbot, YouTube och Spotify vid smal skarm (390 px). */
 @media(max-width:767px){
 .form-row{grid-template-columns:minmax(0,1fr)}
