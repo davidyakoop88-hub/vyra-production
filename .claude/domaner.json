@@ -1257,12 +1257,16 @@
         "vyra-desktop.js",
         "desktop-profile.js",
         "download-client.js",
+        "scripts/spela-in-live.js",
+        "scripts/prova-live.js",
         "BYGG-OCH-INSTALLERA-VYRA.cmd",
         "STARTA-HEMSIDAN.cmd"
       ],
       "tester": [
         "electron-app/test/*.test.js",
         "tests/desktop-entry-reason.test.js",
+        "tests/desktop-gavobild-likes.test.js",
+        "tests/live-inspelning.test.js",
         "tests/browser/desktop-nedladdning.browser.test.js",
         "server/test/desktop-release.test.js"
       ],
