@@ -54,6 +54,39 @@ test('webben: serverns pågående sändning ger LIVE utan att skicka ett live:st
   assert.equal(k.live(), 'inte aktiv');
 });
 
+// 2026-12-30: "Du är live" stod kvar i timmar efter sändningen, för live:end kom medan sidan var stängd.
+const { skapaLiveSession } = require('../live-session-client.js');
+function medSparad(k) {
+  const lager = { 'vyra-live-session-aktiv': SESSION };
+  const minne = skapaLiveSession({ lagring: { getItem: n => lager[n] ?? null, setItem: (n, v) => { lager[n] = v; } },
+    signalera: (namn, detail) => k.w.dispatchEvent(new k.w.CustomEvent(namn, { detail })) });
+  k.w.VyraLiveSession = { runtime: () => minne };
+  return { minne, lager };
+}
+test('en gammal sparad sändning glöms när servern säger att ingen pågår, i webben och i appen', async () => {
+  const lokalt = { ok: true, connection: { username: 'prov', mode: 'live', connected: false, state: 'idle' } };
+  for (const extra of [{}, { url: 'http://127.0.0.1:4173/studio.html', status: lokalt }]) {
+    const k = klient({ svar: { session: null }, ...extra }), { lager } = medSparad(k);
+    assert.equal(k.live(), 'aktiv');
+    await k.w.VyraLive.status(); await vanta();
+    assert.equal(k.live(), 'inte aktiv');
+    assert.equal(lager['vyra-live-session-aktiv'], '');
+    assert.deepEqual(k.signaler.map(s => s.event), ['live:end'], 'inget live:start: det nollställer topplistorna');
+  }
+});
+test('en sparad sändning står kvar när servern inte vet, och när en ny startar under frågan', async () => {
+  const k = klient(), { minne } = medSparad(k);
+  await k.w.VyraLive.status();
+  assert.equal(minne.aktivSession(), SESSION);
+  const ny = '22222222-2222-4222-8222-222222222222', n = klient(), m = medSparad(n);
+  n.w.VyraAuth.api = async () => {
+    m.minne.behandla({ type: 'livesession', event: 'live:start', eventId: 'live:start:' + ny, sessionId: ny });
+    return { ok: true, connection: { active: true, tiktok_username: 'prov' }, session: null };
+  };
+  await n.w.VyraLive.status();
+  assert.equal(m.minne.aktivSession(), ny);
+});
+
 test('webben: utan session i svaret är ett sparat konto fortfarande inte LIVE', async () => {
   for (const svar of [{}, { session: null }]) {
     const k = klient({ svar });
