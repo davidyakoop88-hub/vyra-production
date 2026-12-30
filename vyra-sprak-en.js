@@ -605,7 +605,7 @@
     "Transparenta hjärt- och molneffekter. Tryck på ett kort för att spela.": "Transparent heart and cloud effects. Tap a card to play.",
     "En mätare som töms hela tiden, så tittarna måste hålla den uppe.": "A meter that keeps draining, so viewers have to keep it up.",
     "Hjärtan stiger ur en portal när tittarna tappar på skärmen.": "Hearts rise from a portal when viewers tap the screen.",
-    "När en tittare går upp i fan club-nivå. Sex designer har guldhjärta.": "When a viewer reaches a new fan club level. Six designs have a golden heart.",
+    "När en tittare går upp i fan club-nivå.": "When a viewer reaches a new fan club level.",
     "Milstolpen när en tittare når nivå 50.": "The milestone when a viewer reaches level 50.",
     "När en tittare går upp i gifter-nivå.": "When a viewer reaches a new gifter level.",
     "Ett emblem för dina guardians.": "An emblem for your guardians.",

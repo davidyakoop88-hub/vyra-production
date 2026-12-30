@@ -1512,7 +1512,7 @@ const campaignPickerBind=bind;bind=function(){campaignPickerBind();if(view!=='ed
 
 const bottomDeleteBind=bind;bind=function(){bottomDeleteBind();if(view!=='editor')return;let panel=document.querySelector('.properties'),button=panel?.querySelector('#del');if(button){button.classList.add('delete-at-bottom');panel.append(button)}};
 Promise.resolve().then(()=>{['gift-fireworks.css?v=20261020-15','action-event.css?v=20261227-9'].forEach(href=>{let css=document.createElement('link');css.rel='stylesheet';css.href=href;document.head.append(css)});['vyra-masterval.js?v=20260817-tal','action-master.js?v=20261227-1','vyra-tal.js?v=20261229-15','action-event.js?v=20261222-1','action-media.js?v=20260916-facit','action-scenes.js?v=20261227-1','action-options.js?v=20261227-9','action-logg.js?v=20261223-2','action-snabbstart.js?v=20261226-1','action-backup.js?v=20261228-4','action-battle.js?v=20261223-2','action-event-advanced.js?v=20261228-4','gavovideo.js?v=20261031-1','topgift-video.js?v=20261224-1','action-runtime.js?v=20261229-15'].forEach(src=>{let js=document.createElement('script');js.src=src;document.body.append(js)})});
-Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261227-9';document.body.append(js)});
+Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='overview-premium.css?v=20261020-1';document.head.append(css);let js=document.createElement('script');js.src='overview-premium.js?v=20261230-2';document.body.append(js)});
 /* profile-frames-premium.js raderades 2026-08-18: sjalvdeklarerat dott mellansteg vars bindare saknade typvakt och kunde kapa Gift/Alert-familjens picker vid bind() utan render. CSS-filen LEVER — dess .pro-frame-picker-regler stylar dagens ws-picker (button img 58px slar .ws-frame-swatch img 38px) och foljer inte med i raderingen. */
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='profile-frames-premium.css?v=9';document.head.append(css)});
 Promise.resolve().then(()=>{let css=document.createElement('link');css.rel='stylesheet';css.href='toplike-studio.css?v=20261011-1';document.head.append(css);let js=document.createElement('script');js.src='toplike-studio.js?v=20261204-13';document.body.append(js)});
@@ -1847,7 +1847,7 @@ Promise.resolve().then(()=>{
   // Premium-renderarna ersatter de klassiska renderarna. Den har maste bytas nar
   // premium-final.* andras; annars kan en cachead gammal renderer rita grunddesignen
   // samtidigt som panelen redan erbjuder de nya stilnamnen.
-  const version='20261227-10';
+  const version='20261230-3';
   ['premium-final.css','runtime-controls.css','guardian-emblem-models.css','goal-motion.css','topgift-designer.css'].forEach(href=>{
     if(document.querySelector('link[href^="'+href+'"]'))return;
     const css=document.createElement('link');
@@ -2050,7 +2050,7 @@ Promise.resolve().then(()=>{
 // Katalogens ordning - utgångna kort bort, sektionerna i grupper med flikar (katalog-ordning.js, David 2026-11-03).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-katalog-ordning]')){let css=document.createElement('link');css.rel='stylesheet';css.href='katalog-ordning.css?v=20261107-1';css.dataset.katalogOrdning='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='katalog-ordning.js?v=20261230-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-ordning.js');document.body.append(s);
+  const s=document.createElement('script');s.src='katalog-ordning.js?v=20261230-2';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-ordning.js');document.body.append(s);
 });
 
 // Galleriet i Overlay-vyn - familjelista, scen och remsa i stallet for en lang lista (katalog-scen.js, David 2026-11-11).
@@ -2134,7 +2134,7 @@ Promise.resolve().then(()=>{if(!document.querySelector('link[data-vy-bildrad]'))
 // Sidomenyns grupper, Hitta (Ctrl/Cmd K) och Nytt i VYRA (studio-meny.js, 2026-12-02). Flyttar menyns
 // befintliga knappar in i nya grupper och bevakar sena knappar med en MutationObserver, sa ordningen
 // i svansen spelar ingen roll. Varken skriptet eller stilmallen laddas i overlay-laget.
-Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-studio-meny]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-meny.css?v=20261202-1';css.dataset.studioMeny='1';document.head.append(css)}let js=document.createElement('script');js.src='studio-meny.js?v=20261229-10';document.body.append(js)});
+Promise.resolve().then(()=>{if(new URLSearchParams(location.search).has('overlay'))return;if(!document.querySelector('link[data-studio-meny]')){let css=document.createElement('link');css.rel='stylesheet';css.href='studio-meny.css?v=20261202-1';css.dataset.studioMeny='1';document.head.append(css)}let js=document.createElement('script');js.src='studio-meny.js?v=20261230-3';document.body.append(js)});
 // Studions skal i nattpaletten (studio-natt.js, 2026-12-02): lägesraden i sidhuvudet, Hem-sidans knappar
 // och telefonens flikrad. Stilmallen länkas sist i studio.html; saknas länken läggs den till här.
 // Varken skriptet eller stilmallen laddas i overlay-läget.

@@ -121,12 +121,12 @@ test('Spotify i studion: önskningen och Spotifys felorsak syns i önskelistan, 
   } finally { await page.close(); }
 });
 
-test('i studion: båda källorna finns i katalogen och skapas hela på duken', { skip, timeout: 90000 }, async () => {
+test('i studion: Spotify finns i katalogen och skapas hel på duken, YouTube är borttagen', { skip, timeout: 90000 }, async () => {
   const { page, fel } = await sida(false);
   try {
     const m = await page.evaluate(async () => {
       const ut = {};
-      for (const nyckel of ['catalog:latonskningar:youtube', 'catalog:latonskningar:spotify']) {
+      for (const nyckel of ['catalog:latonskningar:spotify']) {
         let k = null;
         for (let t = 0; t < 40 && !k; t++) { view = 'overlay'; render(); bind(); k = document.querySelector(`[data-catalog-key="${nyckel}"]`); if (!k) await new Promise(r => setTimeout(r, 250)); }
         if (!k) return { fel: 'katalogkortet saknas: ' + nyckel };
@@ -137,10 +137,9 @@ test('i studion: båda källorna finns i katalogen och skapas hela på duken', {
         const el = document.querySelector(`.editor-shell .canvas .widget[data-id="${w.id}"]`);
         ut[nyckel] = { kalla: w.latKalla, utanfor: window.VyraGrans.stickerUt(w.x, w.y, el.offsetWidth, el.offsetHeight, window.VyraGrans.dukFor(el)), b: el.offsetWidth, h: el.offsetHeight };
       }
-      return ut;
+      return Object.assign(ut, document.querySelector('[data-catalog-key="catalog:latonskningar:youtube"]') ? { fel: 'YouTube-kortet finns kvar' } : {});
     });
     assert.ok(!m.fel, m.fel);
-    assert.equal(m['catalog:latonskningar:youtube'].kalla, 'youtube');
     assert.equal(m['catalog:latonskningar:spotify'].kalla, 'spotify');
     for (const k of Object.keys(m)) assert.equal(m[k].utanfor, false, `${k} skapas utanför duken (${m[k].b}x${m[k].h})`);
     assert.deepEqual(fel, []);
@@ -176,18 +175,11 @@ test('namnet i lagerlistan följer källan, men en egen titel rörs inte', { ski
 
 // "Där de blå jag vill den ska stå YouTube, och jag vill man ska lägga som alternativ om man vill listan
 // ska visas i layout eller inte" (David 2026-09-27, med en skärmbild av menyn MEDIA).
-test('menyn har YouTube under Spotify, och sidan visar kopplingens status', { skip, timeout: 90000 }, async () => {
+test('menyn har Spotify men ingen YouTube-sida', { skip, timeout: 90000 }, async () => {
   const { page, fel } = await sida(false);
   try {
-    await page.route('**/api/musik/status', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"youtube":"fungerar","text":"YouTube-nyckeln fungerar"}' }));
-    const ordning = await page.evaluate(() => [...document.querySelectorAll('aside nav button')].map(b => b.textContent.trim()));
-    assert.equal(ordning[ordning.indexOf('Spotify') + 1], 'YouTube', `YouTube står inte direkt under Spotify: ${ordning.join(', ')}`);
-    await page.click('[data-extra="youtube"]');
-    await page.waitForFunction(() => /fungerar/.test(document.querySelector('#ytStatus')?.textContent || ''), null, { timeout: 10000 });
-    assert.equal(await page.evaluate(() => document.querySelector('#title').textContent), 'YouTube');
-    await page.click('#ytLaggTill');
-    await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => state.widgets.filter(w => w.type === 'templateSongRequests' && w.latKalla === 'youtube').length), 1, 'knappen skapade ingen widget');
+    const meny = await page.evaluate(() => [...document.querySelectorAll('aside nav button')].map(b => b.textContent.trim()));
+    assert.ok(meny.includes('Spotify') && !meny.includes('YouTube'), meny.join(', '));
     assert.deepEqual(fel, []);
   } finally { await page.close(); }
 });

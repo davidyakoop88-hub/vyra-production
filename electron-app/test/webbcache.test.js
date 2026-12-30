@@ -22,12 +22,19 @@ function moln(t) {
   };
   return { anrop, lage };
 }
+// Filen skrivs till disk efter att svaret gått. Vänta tills mappen stått still i 300 ms: en fast väntan på
+// 150 ms räckte inte alltid på byggservern, och då såg det ut som att samma version hämtades två gånger.
+async function skrivet(katalog) {
+  const bild = () => { try { return fs.readdirSync(katalog).map(n => { const s = fs.statSync(path.join(katalog, n)); return n + s.size + ':' + s.mtimeMs; }).join(); } catch { return ''; } };
+  let forra = bild(), stilla = 0;
+  for (let i = 0; i < 100 && stilla < 6; i++) { await vanta(50); const nu = bild(); stilla = nu === forra && !nu.includes('.tmp') ? stilla + 1 : 0; forra = nu; }
+}
 async function korning(dir, kor, cacheKontrollMs) {   // en start av appen: ny server, tomt minne, samma disk
   const server = await startLocalServer(path.join(dir, 'tom'), PORT, { cloudOrigin: MOLN, dataDir: dir, cacheDir: path.join(dir, 'webbcache'), cacheKontrollMs });
   // node:http, inte fetch: varje korning ska få en egen anslutning.
   const hamta = p => new Promise((ok, fel) => http.get({ port: PORT, host: '127.0.0.1', path: p, agent: false }, r => {
     const b = []; r.on('data', x => b.push(x)); r.on('end', () => ok({ status: r.statusCode, text: Buffer.concat(b).toString() })); }).on('error', fel));
-  try { return await kor(hamta); } finally { await vanta(150); await new Promise(r => server.close(r)); }
+  try { return await kor(hamta); } finally { await skrivet(path.join(dir, 'webbcache')); await new Promise(r => server.close(r)); }
 }
 const svar = (text, etag) => new Response(text, { status: 200, headers: { 'content-type': 'text/plain', etag } });
 

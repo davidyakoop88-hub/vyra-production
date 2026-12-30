@@ -25,7 +25,19 @@ test('kundens widgetar star kvar ororda och bara det som saknas laggs till', () 
   const p = U.planera(Object.freeze([egen, annan]), 'guld');
   assert.equal(p.widgets[0], egen); assert.equal(p.widgets[1], annan);
   assert.deepEqual(p.hade, ['topplista']);
-  assert.deepEqual(typer(p.nya), ['templateTopGift', 'templateTopStreak', 'templateSocialGoal']);
+  assert.deepEqual(typer(p.nya), ['templateTopGift', 'templateTopStreak', 'templatePgGoal']);
+});
+
+test('ett orort upplagg fran fore 2026-12-30 byts fortfarande, och kundens eget Hjarttorn star kvar', () => {
+  const gammalt = Object.assign(VyraWidgets.create('catalog:socialgoal:likes:heart-tower:portrait'), { x: 941, y: 1462, widgetScale: 0.331, textScale: 2, upplagg: 'neon' });
+  const p = U.planera([gammalt], 'fokus');
+  assert.deepEqual(p.hade, []); assert.ok(!p.widgets.includes(gammalt)); assert.equal(p.widgets.length, 4);
+  const q = U.planera([Object.assign({}, gammalt, { x: 900 })], 'fokus');
+  assert.deepEqual(q.hade, ['likemal']); assert.equal(q.widgets.length, 4);
+  const guld = Object.assign(VyraWidgets.create('catalog:toplike:prism-vertical'), { x: 50, y: 106, widgetScale: 0.925, rankingCycle: true, cycleLikes: true, cycleCoins: true, cyclePoints: false, cycleSeconds: 15, upplagg: 'guld' });
+  assert.deepEqual(U.planera([guld], 'neon').hade, []);
+  // Mal Pro som raknar mynt ar inget likemal.
+  assert.deepEqual(U.planera([VyraWidgets.create('catalog:pggoal:3')], 'neon').hade, []);
 });
 
 test('ett foljarmal, en fristaende widget och speltemats topplista raknas inte som kundens', () => {

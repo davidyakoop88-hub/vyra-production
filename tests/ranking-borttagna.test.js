@@ -26,6 +26,8 @@ test('panelen, upplägget och koden följer med', () => {
   const panel = fs.readFileSync('vyra-ranking-panel.js', 'utf8'), kod = fs.readFileSync('ranking-sixpack.js', 'utf8');
   const karta = s => /const BYTT = (?:Object\.freeze\()?(\{[^}]*\})/.exec(s)[1];
   assert.equal(karta(panel), karta(kod), 'panelen och ritningen måste byta likadant');
-  assert.doesNotMatch(fs.readFileSync('vyra-upplagg.js', 'utf8'), /toplike:(metall|prism-vertical)/);
+  const stilar = JSON.stringify(require('../vyra-upplagg.js').STILAR);
+  assert.ok(stilar.includes('catalog:toplike:'));
+  assert.doesNotMatch(stilar, /toplike:(metall|prism-vertical)|socialgoal/);
   assert.doesNotMatch(fs.readFileSync('ranking-sixpack.css', 'utf8'), /rk6-metall/);
 });

@@ -63,7 +63,7 @@ test('ett klick lagger allt pa sin plats i alla stilar', { skip, timeout: 120000
     // Samma ruta tre gånger i rad: orörda delar byts, så det blir aldrig fler än fyra.
     for (const id of ['neon', 'guld', 'fokus']) {
       await valj(page, id);
-      assert.deepEqual(await sorter(page), ['templateTopLike', 'templateTopGift', 'templateTopStreak', 'templateSocialGoal'].map(t => [t, id]));
+      assert.deepEqual(await sorter(page), ['templateTopLike', 'templateTopGift', 'templateTopStreak', 'templatePgGoal'].map(t => [t, id]));
       const m = await page.evaluate(() => {
         const d = document.querySelector('.canvas').getBoundingClientRect(), G = VyraTikTokLager.GUIDE;
         return state.widgets.map((w, i) => {

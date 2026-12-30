@@ -36,9 +36,9 @@ test('de utgångna korten tas ur katalogen, och rubrikens antal räknas om', () 
       'catalog:battlemvp:celebration:rosegold', 'catalog:battlemvp:celebration:pearl', 'catalog:battlemvp:celebration:moon']]
   ]);
   const [fw, mvp] = cat.querySelectorAll('section');
-  assert.deepEqual([...fw.querySelectorAll('[data-catalog-key]')].map(b => b.dataset.catalogKey), ['catalog:giftfireworks:supernova', 'catalog:giftbubbles'],
-    'bara Supernova och Gift Bubbles ska vara kvar');
-  assert.equal(fw.querySelector('h4').textContent, 'FIREWORKS & BUBBLES · 2 DESIGNER');
+  assert.deepEqual([...fw.querySelectorAll('[data-catalog-key]')].map(b => b.dataset.catalogKey), ['catalog:giftbubbles'],
+    'bara Gift Bubbles ska vara kvar');
+  assert.equal(fw.querySelector('h4').textContent, 'FIREWORKS & BUBBLES · 1 DESIGNER');
   assert.deepEqual([...mvp.querySelectorAll('[data-catalog-key]')].map(b => b.dataset.catalogKey),
     ['catalog:battlemvp:celebration:gold-ribbon', 'catalog:battlemvp:celebration:lion-clash']);
   assert.equal(mvp.querySelector('h4').textContent, 'BATTLE MVP · FIRANDE · 2 KOREOGRAFIER');
@@ -95,7 +95,7 @@ test('varje utgången nyckel skapar fortfarande en widget — layouter som redan
   const h = rigg();
   h.load('widget-factory.js');
   const { UTGANGNA } = h.window.VyraKatalogOrdning;
-  assert.equal(UTGANGNA.size, 56);
+  assert.equal(UTGANGNA.size, 75);
   for (const n of UTGANGNA) {
     let w;
     assert.doesNotThrow(() => { w = h.window.VyraWidgets.create(n); }, `${n} kan inte längre skapas`);

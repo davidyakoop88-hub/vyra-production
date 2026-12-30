@@ -122,26 +122,6 @@ test('ny kund: Chatbotens färdiga kommandon har var sin Action och sitt Event e
   } finally { await page.close(); }
 });
 
-test('YouTube-sidan visar ingen Spotify-guide eller Spotify-kommandon', { skip }, async () => {
-  const page = await oppnaStudio();
-  try {
-    await page.click('[data-extra="spotify"]');
-    await page.waitForTimeout(600);
-    await page.click('[data-extra="youtube"]');
-    await page.waitForTimeout(1200);
-    const ut = await page.evaluate(() => ({
-      titel: document.querySelector('#title')?.textContent.trim(),
-      yt: !!document.querySelector('#view .youtube-card'),
-      spotifyBitar: [...document.querySelectorAll('#view [data-spotify-eget], #view [data-spotify-hjalp], #view [data-spotify-kommandon]')].length,
-      text: document.querySelector('#view')?.innerText || ''
-    }));
-    assert.equal(ut.titel, 'YouTube');
-    assert.ok(ut.yt, 'YouTube-kortet ska ritas');
-    assert.equal(ut.spotifyBitar, 0, 'Spotify-delar hamnade på YouTube-sidan');
-    assert.doesNotMatch(ut.text, /Spotify/, `YouTube-sidan nämner Spotify:\n${ut.text.slice(0, 400)}`);
-  } finally { await page.close(); }
-});
-
 test('menyn: efter Layout → Gaming overlay är bara Gaming overlay markerad', { skip }, async () => {
   const page = await oppnaStudio();
   try {

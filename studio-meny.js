@@ -52,7 +52,6 @@
     { id: 'soundAlerts', namn: 'Sound Alerts', besk: 'Ljud som spelas när något händer', ord: ['ljudeffekter', 'ljud', 'larm'], mal: { extra: 'soundAlerts' } },
     { id: 'ttsChat', namn: 'TTS Chat', besk: 'Läser upp chatten med en röst', ord: ['uppläsning', 'tts', 'röst', 'röster', 'läs upp'], mal: { extra: 'ttsChat' } },
     { id: 'spotify', namn: 'Spotify', besk: 'Musik och låtönskningar från Spotify', ord: ['musik', 'låt', 'låtar', 'låtönskningar'], mal: { extra: 'spotify' } },
-    { id: 'youtube', namn: 'YouTube', besk: 'Låtönskningar från YouTube', ord: ['musik', 'låt', 'låtar', 'video'], mal: { extra: 'youtube' } },
     { id: 'analytics', namn: 'Statistik', besk: 'Sändningar, givare och diamanter', ord: ['insikter', 'siffror', 'diamanter'], mal: { view: 'analytics' } },
     { id: 'guide', namn: 'Guide', besk: 'Kom igång steg för steg', ord: ['hjälp', 'instruktioner', 'manual'], mal: { extra: 'guide' } },
     { id: 'settings', namn: 'Inställningar', besk: 'Konto, TikTok och abonnemang', ord: ['konto', 'abonnemang', 'profil'], mal: { view: 'settings' } },

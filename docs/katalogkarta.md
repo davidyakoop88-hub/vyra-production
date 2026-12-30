@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **205** |
+| Kort totalt | **186** |
 | Sektioner | 39 |
-| Med katalognyckel | 205 / 205 |
-| Med shadow DOM-miniatyr | 166 / 205  ⚠️ |
-| Ritar sin design | 205 / 205 |
+| Med katalognyckel | 186 / 186 |
+| Med shadow DOM-miniatyr | 148 / 186  ⚠️ |
+| Ritar sin design | 186 / 186 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -42,11 +42,11 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 |---|---|---|---|---|---|---|
 | TOPPLISTA · SAMMA DESIGN FÖR FLEST HJÄRTAN, FLEST MYNT OCH FLEST POÄNG | 12 | 12/12 | 12/12 | 12/12 | 2026-12-30 | — |
 | VYRA TOPPCOMBO | 4 | 4/4 | 0/4 ⚠️ | 4/4 | 2026-12-23 | — |
-| FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 18 RÖRLIGA DESIGNER | 18 | 18/18 | 9/18 ⚠️ | 18/18 | 2026-12-27 | — |
+| FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 9 RÖRLIGA DESIGNER | 9 | 9/9 | 0/9 ⚠️ | 9/9 | 2026-12-27 | — |
 | FANNIVÅ 50 · MILSTOLPE | 1 | 1/1 | 1/1 | 1/1 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| FYRVERKERI & BUBBLOR · 4 DESIGNER | 4 | 4/4 | 4/4 | 4/4 | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
+| FYRVERKERI & BUBBLOR · 3 DESIGNER | 3 | 3/3 | 3/3 | 3/3 | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | EGET INNEHÅLL | 3 | 3/3 | 3/3 | 3/3 | 2026-11-07 | [#739](https://github.com/davidyakoop88-hub/vyra-production/pull/739) |
-| SENASTE HÄNDELSEN · VARJE DESIGN SEPARAT | 11 | 11/11 | 11/11 | 11/11 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
+| SENASTE HÄNDELSEN · VARJE DESIGN SEPARAT | 10 | 10/10 | 10/10 | 10/10 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | GÅVOBURK · VARJE MODELL SEPARAT | 5 | 5/5 | 5/5 | 5/5 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | GUARDIAN-EMBLEM | 2 | 2/2 | 2/2 | 2/2 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | GÅVOKAMPANJ · LJUS OCH RÖRELSE | 9 | 9/9 | 9/9 | 9/9 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
@@ -57,9 +57,9 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Matchpaket · videoeffekter · 10 paket | 10 | 10/10 | 0/10 ⚠️ | 10/10 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | NY FÖLJARE · 3 TEMAN | 3 | 3/3 | 3/3 | 3/3 | 2026-10-19 | [#657](https://github.com/davidyakoop88-hub/vyra-production/pull/657) |
 | NY GÅVONIVÅ · VARJE MODELL SEPARAT | 9 | 9/9 | 9/9 | 9/9 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| NY FANNIVÅ · 14 MODELLER | 14 | 14/14 | 14/14 | 14/14 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
+| NY FANNIVÅ · 8 MODELLER | 8 | 8/8 | 8/8 | 8/8 | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 | HEART ME-MÅL · VARJE TEMA SEPARAT | 12 | 12/12 | 12/12 | 12/12 | 2026-10-19 | [#660](https://github.com/davidyakoop88-hub/vyra-production/pull/660) |
-| TOPPGÅVA · DESIGNVAL | 4 | 4/4 | 1/4 ⚠️ | 4/4 | 2026-12-23 | — |
+| TOPPGÅVA · DESIGNVAL | 3 | 3/3 | 1/3 ⚠️ | 3/3 | 2026-12-23 | — |
 | GIVARPALLEN · VARJE RAM SEPARAT | 13 | 13/13 | 0/13 ⚠️ | 13/13 | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | BOXGAME | 1 | 1/1 | 1/1 | 1/1 | 2026-10-25 | [#706](https://github.com/davidyakoop88-hub/vyra-production/pull/706) |
 | GÅVOTIMER | 3 | 3/3 | 3/3 | 3/3 | 2026-12-23 | — |
@@ -78,7 +78,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | QUIZ | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
 | SOCIALA KONTON | 2 | 2/2 | 2/2 | 2/2 | 2026-10-25 | [#707](https://github.com/davidyakoop88-hub/vyra-production/pull/707) |
 | SKATTKISTA · LIVE | 2 | 2/2 | 2/2 | 2/2 | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
-| LÅTÖNSKNINGAR · LIVE | 2 | 2/2 | 2/2 | 2/2 | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
+| LÅTÖNSKNINGAR · LIVE | 1 | 1/1 | 1/1 | 1/1 | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
 
 ## Varje kort
 
@@ -108,19 +108,10 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Toppcombo · Design 2 | `catalog:topstreak:design:2` | — ⚠️ | ✓ | 2026-12-23 | — |
 | Toppcombo · Design 3 | `catalog:topstreak:design:3` | — ⚠️ | ✓ | 2026-12-23 | — |
 
-### FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 18 RÖRLIGA DESIGNER
+### FÖLJAR-, HJÄRT- OCH DIAMANTMÅL · 9 RÖRLIGA DESIGNER
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Kronring | `catalog:socialgoal:followers:crown-orbit:circle` | ✓ | ✓ | 2026-12-27 | — |
-| Kronskena | `catalog:socialgoal:followers:crown-rail:landscape` | ✓ | ✓ | 2026-12-27 | — |
-| Krontorn | `catalog:socialgoal:followers:crown-tower:portrait` | ✓ | ✓ | 2026-12-27 | — |
-| Hjärtring | `catalog:socialgoal:likes:heart-orbit:circle` | ✓ | ✓ | 2026-12-23 | — |
-| Hjärtskena | `catalog:socialgoal:likes:heart-rail:landscape` | ✓ | ✓ | 2026-12-23 | — |
-| Hjärttorn | `catalog:socialgoal:likes:heart-tower:portrait` | ✓ | ✓ | 2026-12-23 | — |
-| Diamantring | `catalog:socialgoal:diamonds:diamond-orbit:circle` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Diamantskena | `catalog:socialgoal:diamonds:diamond-rail:landscape` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Diamanttorn | `catalog:socialgoal:diamonds:diamond-tower:portrait` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Mål Pro · Rak stapel | `catalog:pggoal:1` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
 | Mål Pro · Kapsel | `catalog:pggoal:2` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
 | Mål Pro · Ring | `catalog:pggoal:3` | — ⚠️ | ✓ | 2026-10-19 | [#662](https://github.com/davidyakoop88-hub/vyra-production/pull/662) |
@@ -137,11 +128,10 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 |---|---|---|---|---|---|
 | Fannivå 50 | `catalog:fanlevel50:royal` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 
-### FYRVERKERI & BUBBLOR · 4 DESIGNER
+### FYRVERKERI & BUBBLOR · 3 DESIGNER
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Supernova | `catalog:giftfireworks:supernova` | ✓ | ✓ | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | November | `catalog:giftfireworks:november` | ✓ | ✓ | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | Gåvoraketer | `catalog:giftfireworks:raketer` | ✓ | ✓ | 2026-12-09 | [#901](https://github.com/davidyakoop88-hub/vyra-production/pull/901) |
 | Gåvobubblor | `catalog:giftbubbles` | ✓ | ✓ | 2026-10-20 | [#663](https://github.com/davidyakoop88-hub/vyra-production/pull/663) |
@@ -162,7 +152,6 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Senaste händelsen · Stapel | `catalog:lastx:stack` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Senaste händelsen · Snett | `catalog:lastx:skew` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Senaste händelsen · Bricka | `catalog:lastx:badge` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
-| Senaste händelsen · Kröningen | `catalog:lastx:royal` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Senaste händelsen · Kronbanderoll | `catalog:lastx:crownBanner` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Senaste händelsen · Kunglig ametist | `catalog:lastx:royalAmethyst` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Senaste händelsen · Iskungen | `catalog:lastx:iceKing` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
@@ -288,7 +277,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Modell 8 · Myntvändning | `catalog:gifterlevel:flip` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 | Modell 9 · Kompakt duo | `catalog:gifterlevel:duo` | ✓ | ✓ | 2026-12-03 | [#879](https://github.com/davidyakoop88-hub/vyra-production/pull/879) |
 
-### NY FANNIVÅ · 14 MODELLER
+### NY FANNIVÅ · 8 MODELLER
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
@@ -300,12 +289,6 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Ny fannivå · Stigande hjärtan | `catalog:fanlevel:layout:hearts` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 | Ny fannivå · Välkomstband | `catalog:fanlevel:layout:ribbon` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 | Ny fannivå · Fanduo | `catalog:fanlevel:layout:duo` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| Ny fannivå · Uppstigning | `catalog:fanlevel:layout:ascend` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| Ny fannivå · Hjärtat öppnas | `catalog:fanlevel:layout:heartreveal` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| Ny fannivå · Hjärtats gåva | `catalog:fanlevel:layout:heartgift` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| Ny fannivå · Guldscenen | `catalog:fanlevel:layout:goldenstage` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| Ny fannivå · Hjärtlyft | `catalog:fanlevel:layout:heartlift` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
-| Ny fannivå · Lysande | `catalog:fanlevel:layout:luminous` | ✓ | ✓ | 2026-12-02 | [#874](https://github.com/davidyakoop88-hub/vyra-production/pull/874) |
 
 ### HEART ME-MÅL · VARJE TEMA SEPARAT
 
@@ -331,7 +314,6 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Toppgåva · Design 1 | `catalog:topgift:premium:neon` | — ⚠️ | ✓ | 2026-12-23 | — |
 | Toppgåva · Design 2 | `catalog:topgift:premium:royal` | — ⚠️ | ✓ | 2026-12-23 | — |
 | Toppgåva · Design 3 | `catalog:topgift:premium:fokus` | ✓ | ✓ | 2026-12-23 | — |
-| Toppgåva · Design 4 | `catalog:ranking:templateTopCoins:signal-orbit` | — ⚠️ | ✓ | 2026-12-30 | — |
 
 ### GIVARPALLEN · VARJE RAM SEPARAT
 
@@ -479,6 +461,5 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
-| Låtönskningar · YouTube | `catalog:latonskningar:youtube` | ✓ | ✓ | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
 | Låtönskningar · Spotify | `catalog:latonskningar:spotify` | ✓ | ✓ | 2026-10-21 | [#676](https://github.com/davidyakoop88-hub/vyra-production/pull/676) |
 

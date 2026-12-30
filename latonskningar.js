@@ -462,47 +462,6 @@
     document.head.appendChild(st);
   }
 
-  // ---- YOUTUBE-SIDAN I MENYN (Media → YouTube) ----------------------------------------------
-  // Samma form som Spotify-sidan (extras.js): status för kopplingen och en genväg till widgeten.
-  // Statusen läses från servern (/api/musik/status) — den säger om YOUTUBE_API_KEY fungerar, aldrig
-  // nyckeln själv.
-  function youtubeSida() {
-    var knapp = document.querySelector('[data-extra="youtube"]');
-    if (!knapp || !knapp.classList.contains('active')) return;
-    var vy = document.querySelector('#view'), titel = document.querySelector('#title');
-    if (!vy) return;
-    if (titel) titel.textContent = 'YouTube';
-    vy.innerHTML = '<div class="page-header section-head"><div><h2>YouTube</h2><p>Låtönskningar via YouTube: tittarna skriver !play &lt;låt&gt; i chatten och låten spelas i OBS-overlayn.</p></div></div>'
-      + '<article class="card spotify-card youtube-card"><div class="spotify-connect"><i class="yt-ikon">▶</i><span><b>YouTube</b><small id="ytStatus">Kontrollerar kopplingen…</small></span><button id="ytLaggTill" type="button">＋ Lägg till Låtönskningar · YouTube</button></div>'
-      + '<h3>Så fungerar det</h3><div class="music-rules">'
-      + '<article><b>!play &lt;låt&gt;</b><small>Tittaren önskar en låt i chatten — även !önska och !sr fungerar</small></article>'
-      + '<article><b>Spelas i OBS</b><small>Låten spelas i overlayn och syns i widgeten, en i taget</small></article>'
-      + '<article><b>!skip</b><small>Moderatorer hoppar över låten som spelas</small></article>'
-      + '</div><p class="yt-not">Kvoten från Google räcker till ungefär 100 nya låtsökningar per dygn. En låt som redan önskats kostar ingenting.</p></article>';
-    var status = vy.querySelector('#ytStatus');
-    fetch('/api/musik/status', { credentials: 'include' }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!status) return;
-      status.textContent = d && d.youtube === 'fungerar' ? 'Kopplad — YouTube-nyckeln fungerar' : (d && d.text) || 'Kunde inte läsa statusen';
-      status.dataset.ytStatus = (d && d.youtube) || 'fel';
-    }).catch(function () { if (status) { status.textContent = 'Servern svarade inte — YouTube kräver molnkontot'; status.dataset.ytStatus = 'fel'; } });
-    var lagg = vy.querySelector('#ytLaggTill');
-    if (lagg) lagg.onclick = function () {
-      try {
-        var w = root.VyraWidgets.create('catalog:latonskningar:youtube');
-        state.widgets.push(w); selected = w.id; if (typeof save === 'function') save();
-        if (typeof go === 'function') go('editor'); else if (typeof render === 'function') render();
-        if (typeof toast === 'function') toast('Låtönskningar · YouTube skapad');
-      } catch (e) { if (typeof toast === 'function') toast('Widgeten kunde inte skapas'); }
-    };
-  }
-  // Efter extras.js egen klickhanterare (den skriver titeln och tömmer valet), därav setTimeout.
-  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('[data-extra="youtube"]')) setTimeout(youtubeSida, 0); }, true);
-  if (!document.getElementById('yt-sida-stil')) {
-    var ys = document.createElement('style'); ys.id = 'yt-sida-stil';
-    ys.textContent = '.youtube-card .yt-ikon{font-style:normal;background:#ff0033!important;color:#fff!important}.youtube-card .yt-not{font-size:12px;opacity:.7;margin:12px 0 0}.youtube-card .music-rules b{display:block;margin-bottom:4px}';
-    document.head.appendChild(ys);
-  }
-
   root.VyraLatonskningar = {
     spotifyVisningUppdatera: spotifyVisningUppdatera,
     ta: ta, tolka: tolka, ko: function () { return KO.map(function (x) { return { fraga: x.fraga, av: x.av, status: x.status, fel: x.fel, kalla: x.kalla, titel: x.lat && x.lat.titel || '' }; }); },
