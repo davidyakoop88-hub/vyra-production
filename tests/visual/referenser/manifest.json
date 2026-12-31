@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 276,
+ "antal": 253,
  "senaste": {
-  "motiv": "Lagtavlan visar exemplet i stallet for en tom yta",
+  "motiv": "Ny widget: LED-kameraram",
   "nycklar": 1,
-  "filter": "lagtavla",
-  "tid": "2026-12-29T22:11:42.789Z"
+  "filter": "ledram",
+  "tid": "2026-12-31T01:16:13.965Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1020,6 +1020,10 @@
   },
   "catalog:vyrapaket:lagtavla": {
    "matt": "400x69",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:ledram": {
+   "matt": "400x233",
    "fyllnad": 100
   }
  }

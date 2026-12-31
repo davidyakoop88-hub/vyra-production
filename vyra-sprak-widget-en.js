@@ -49,6 +49,7 @@
     'Mål Pro · Bara siffra': 'Goal Pro · Number only', 'Mål Pro · Stående': 'Goal Pro · Vertical',
     'Mål Pro · Smal med pil': 'Goal Pro · Slim with arrow', 'Mål Pro · Stående kapsel': 'Goal Pro · Vertical capsule',
     'Matchpoäng': 'Battle score',
+    'LED-kameraram': 'LED camera frame',
     'Lagtavla': 'Team scoreboard',
     // Namnskylt (namnskylt.js)
     'Namnskylt': 'Name plate',

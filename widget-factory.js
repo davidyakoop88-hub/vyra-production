@@ -465,6 +465,11 @@
       type: 'templateTeamScore', x: 16, y: 60, width: 400, title: 'Lagtavla',
       ltVisa: 'bada', ltBilder: true, ltBakgrund: true, ltVi: '', ltDe: ''
     }),
+    // LED-kameraram (ledram.js): ram runt kameran med rörligt ljus och streamerns namn. Mitten är genomskinlig.
+    'ledram': () => ({
+      type: 'templateLedFrame', x: 16, y: 40, width: 400, title: 'LED-kameraram',
+      lrModell: 'cyber', lrNamn: '', lrStil: 'guld', lrFarg: 'ram', lrF1: '', lrF2: '', lrLjus: 'varv'
+    }),
     // Bertil paket (bertil-paket.js): gåvoscen över hela duken (432 × 768). Davids förval (2026-11-02):
     // Munk kastar ägg, Mishka Bear glass, Twinkling Star vattenmelon och Corgi allt på en gång. Id:n
     // uppmätta i inspelade sändningar (Mishka Bear och Twinkling Star finns i flera versioner); Munk
@@ -966,6 +971,7 @@
       if (parts[0] === 'ringkung') return ['ringkung', {}];
       if (parts[0] === 'matchpoang') return ['matchpoang', {}];
       if (parts[0] === 'lagtavla') return ['lagtavla', {}];
+      if (parts[0] === 'ledram') return ['ledram', {}];
       if (parts[0] === 'namnskylt') return ['namnskylt', {}];
       if (parts[0] === 'timer') {
         const namn = { led: 'Klassisk röd', flip: 'Bläddersiffror', ren: 'Bara siffror' };
