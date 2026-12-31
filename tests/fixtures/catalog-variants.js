@@ -24,6 +24,7 @@ const CONTRACT = [
   { name: 'Chattavatar 2 · helkropp', key: 'catalog:vyrapaket:chattavatar:2' },
   { name: 'Chattavatar 3 · flanell', key: 'catalog:vyrapaket:chattavatar:3' },
   { name: 'Chattavatar 4 · svart klänning', key: 'catalog:vyrapaket:chattavatar:4' },
+  { name: 'Chattavatar 5 · hörlurar', key: 'catalog:vyrapaket:chattavatar:5' },
   // Viewer Showcase (viewer-showcase.js): en nyckel per komposition, samma fabriksbyggare.
   { name: 'Viewer Showcase · Name Takeover', key: 'catalog:vyrapaket:showcase:takeover' },
   { name: 'Viewer Showcase · Halo Reveal', key: 'catalog:vyrapaket:showcase:halo' },
