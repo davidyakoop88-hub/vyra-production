@@ -1,5 +1,5 @@
 'use strict';
-// LED-KAMERARAMEN (ledram.js): fyra ramar, streamerns namn, ljusets färg och rörelse.
+// LED-KAMERARAMEN (ledram.js): sju ramar, streamerns namn, ljusets färg och rörelse.
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { createDom, closeAll } = require('./helpers/dom-harness.js');
@@ -22,11 +22,12 @@ test('en ny ram är Cyber i sina egna färger, 12:7, med hål för kameran och u
   assert.equal(rot.querySelectorAll('canvas').length, 2);
 });
 
-test('alla fyra ramar har en bild i repot och egna färger', () => {
+test('alla sju ramar har en bild i repot och egna färger', () => {
   const sedda = new Set();
-  const { h } = rigg(); assert.deepEqual([...h.window.VyraLedram.modeller], ['cyber', 'is', 'eld', 'guld']);
-  for (const m of h.window.VyraLedram.modeller) { const { d } = rigg({ lrModell: m }); assert.equal(d.lrModell, m); assert.ok(fs.statSync(path.join(ROOT, 'assets/ledram', m + '.webp')).size < 60000); sedda.add(d.lrF1 + d.lrF2); }
-  assert.equal(sedda.size, 4);
+  const { h } = rigg(); assert.deepEqual([...h.window.VyraLedram.modeller], ['cyber', 'is', 'eld', 'guld', 'pansar', 'kunglig', 'superbil']);
+  for (const m of h.window.VyraLedram.modeller) { const { d } = rigg({ lrModell: m }); assert.equal(d.lrModell, m); assert.ok(fs.statSync(path.join(ROOT, 'assets/ledram', m + '.webp')).size < 90000); sedda.add(d.lrF1 + d.lrF2); }
+  assert.equal(sedda.size, 7);
+  for (const m of ['pansar', 'kunglig', 'superbil']) for (const n of [1, 2]) assert.ok(fs.statSync(path.join(ROOT, 'assets/ledram', `${m}-led${n}.webp`)).size < 45000);
 });
 
 test('färgvalen: färdiga färger gäller alla ramar, egna färger används bara när de är valda', () => {
@@ -56,5 +57,5 @@ test('undantagen från aktiveringen, utan ljud, och går att välja i galleriets
   assert.doesNotMatch(las('ledram.js'), /AudioContext|new Audio/);
   const { h, w } = rigg({}, false), k = h.window.VyraKatalogScenVal.find(x => x.id === 'ledram');
   assert.equal(k.passar(w), true); assert.equal(k.passar({ type: 'x' }), false);
-  assert.deepEqual(Array.from(k.grupper(w)[0].alternativ, a => a).map(a => String(a.varde)).slice(), ['cyber', 'is', 'eld', 'guld']);
+  assert.deepEqual(Array.from(k.grupper(w)[0].alternativ, a => a).map(a => String(a.varde)).slice(), ['cyber', 'is', 'eld', 'guld', 'pansar', 'kunglig', 'superbil']);
 });
