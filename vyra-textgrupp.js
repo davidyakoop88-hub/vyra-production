@@ -231,6 +231,8 @@
       if (w.type === 'templateBattleScore') return ut;
       // LAGTAVLAN (lagtavla.js): samma sak, siffrorna krymper själva.
       if (w.type === 'templateTeamScore') return ut;
+      // LED-KAMERARAMEN (ledram.js): namnet har eget fält och krymper själv på skylten.
+      if (w.type === 'templateLedFrame') return ut;
       // ORDJAKTEN (ordjakten.js): bokstavsbrickor med fast storlek; rubriken har eget fält.
       if (w.type === 'templateWordHunt') return ut;
       // QUIZ (quiz.js): tre fasta designer; rubriken har eget fält.

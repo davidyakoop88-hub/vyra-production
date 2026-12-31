@@ -60,6 +60,7 @@
     "Mål Pro · Smal med pil": "Meta Pro · Fina con flecha",
     "Mål Pro · Stående kapsel": "Meta Pro · Cápsula vertical",
     "Matchpoäng": "Puntos de batalla",
+    "LED-kameraram": "Marco LED para cámara",
     "Lagtavla": "Marcador por equipos",
     "Namnskylt": "Placa de nombre",
     "TIM": "HRS",

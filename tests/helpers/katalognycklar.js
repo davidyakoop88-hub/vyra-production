@@ -494,6 +494,18 @@ REGI['catalog:vyrapaket:lagtavla'] = {
   },
 };
 
+// LED-KAMERARAMEN (ledram.js). Ljuset rör sig hela tiden. Regin fryser det mitt i ett varv: VyraLedram.stilla().
+REGI['catalog:vyrapaket:ledram'] = {
+  fas: 'fryst ljus', ms: 0,
+  varfor: 'ljusslingan löper hela tiden; stilla() ritar samma ögonblick varje gång',
+  regi: () => {
+    const L = window.VyraLedram;
+    if (!L) return { fel: 'ledram.js laddades inte' };
+    const n = L.stilla();
+    return n ? { ramar: n } : { fel: 'ingen .vyra-ledram syns' };
+  },
+};
+
 // QUIZ (quiz.js). I OBS är den osynlig i vila, och en omgång går på en klocka. Regin använder widgetens egen
 // krok: VyraQuiz.stilla() visar första frågan öppen med full tid kvar och inga svar.
 const QUIZ_REGI = {

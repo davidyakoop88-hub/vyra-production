@@ -1216,6 +1216,20 @@
     "ltVi": "",
     "ltDe": ""
   },
+  "catalog:vyrapaket:ledram": {
+    "type": "templateLedFrame",
+    "x": 16,
+    "y": 40,
+    "width": 400,
+    "title": "LED-kameraram",
+    "lrModell": "cyber",
+    "lrNamn": "",
+    "lrStil": "guld",
+    "lrFarg": "ram",
+    "lrF1": "",
+    "lrF2": "",
+    "lrLjus": "varv"
+  },
   "catalog:vyrapaket:namnskylt": {
     "type": "templateNameplate",
     "x": 22,
