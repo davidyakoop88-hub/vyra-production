@@ -882,6 +882,17 @@
     "caTacka": true,
     "caModell": "nr4"
   },
+  "catalog:vyrapaket:chattavatar:5": {
+    "type": "templateChatAvatar",
+    "x": 350,
+    "y": 400,
+    "width": 72,
+    "title": "Chattavatar 5 · hörlurar",
+    "caPublik": "mod",
+    "caHalsa": true,
+    "caTacka": true,
+    "caModell": "nr5"
+  },
   "catalog:vyrapaket:showcase:takeover": {
     "type": "templateViewerShowcase",
     "x": 66,
