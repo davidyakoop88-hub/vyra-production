@@ -1155,6 +1155,8 @@
     'Avatar 3 · flanell · styrs från chatten': 'Avatar 3 · flannel · controlled from the chat',
     'Chattavatar 4 · svart klänning': 'Chat avatar 4 · black dress',
     'Avatar 4 · svart klänning · styrs från chatten': 'Avatar 4 · black dress · controlled from the chat',
+    'Chattavatar 5 · hörlurar': 'Chat avatar 5 · headphones',
+    'Avatar 5 · hörlurar · styrs från chatten': 'Avatar 5 · headphones · controlled from the chat',
     'Stora bokstäver bredvid den runda profilen.': 'Big letters next to the round profile.',
     'Profilen i ljusets mitt, namnet under.': 'The profile in the middle of the light, the name below.',
     'Profilen till höger, texten till vänster.': 'The profile on the right, the text on the left.',

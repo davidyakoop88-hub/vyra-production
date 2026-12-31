@@ -216,7 +216,7 @@ test('katalognyckeln bygger widgeten, alla klipp finns och den ritas i paketets 
 
 test('avatarerna: nr 1 är standard och finns kvar, nr 2 väljs per widget och byter alla filer', async () => {
   const { $, CA, w, h, skicka, spelade, k } = rigg({ overlay: true });
-  assert.deepEqual(Object.keys(CA.MODELLER), ['nr1', 'nr2', 'nr3', 'nr4']);
+  assert.deepEqual(Object.keys(CA.MODELLER), ['nr1', 'nr2', 'nr3', 'nr4', 'nr5']);
   assert.equal(CA.STANDARD_MODELL, 'nr1', 'befintliga widgetar behåller sin avatar');
   for (const m of Object.keys(CA.MODELLER)) {
     const f = CA.filerFor(m);
@@ -230,7 +230,7 @@ test('avatarerna: nr 1 är standard och finns kvar, nr 2 väljs per widget och b
     }
   }
   assert.notEqual(CA.filerFor('nr2').vila, CA.VILA, 'nr 2 skriver inte över nr 1');
-  assert.equal(new Set(['nr1', 'nr2', 'nr3', 'nr4'].map(m => CA.filerFor(m).vila)).size, 4, 'varje avatar har sin egen vilobild');
+  assert.equal(new Set(['nr1', 'nr2', 'nr3', 'nr4', 'nr5'].map(m => CA.filerFor(m).vila)).size, 5, 'varje avatar har sin egen vilobild');
   assert.equal(CA.filerFor('hack').vila, CA.VILA, 'okänd modell faller tillbaka på nr 1');
 
   assert.equal(w().caModell, undefined);
@@ -359,13 +359,16 @@ test('varje avatar är en egen widget: egen nyckel, inget avatarval i panelen', 
   assert.equal(tva.type, 'templateChatAvatar');
   assert.equal(tva.title, 'Chattavatar 2 · helkropp');
   assert.throws(() => W.create('catalog:vyrapaket:chattavatar:9'), /Okänd chattavatar/);
-  assert.deepEqual(Object.values(CA.MODELLER).map(m => m.nyckel), ['catalog:vyrapaket:chattavatar', 'catalog:vyrapaket:chattavatar:2', 'catalog:vyrapaket:chattavatar:3', 'catalog:vyrapaket:chattavatar:4']);
+  assert.deepEqual(Object.values(CA.MODELLER).map(m => m.nyckel), ['catalog:vyrapaket:chattavatar', 'catalog:vyrapaket:chattavatar:2', 'catalog:vyrapaket:chattavatar:3', 'catalog:vyrapaket:chattavatar:4', 'catalog:vyrapaket:chattavatar:5']);
   const tre = W.create('catalog:vyrapaket:chattavatar:3');
   assert.equal(tre.caModell, 'nr3');
   assert.equal(tre.title, 'Chattavatar 3 · flanell');
   const fyra = W.create('catalog:vyrapaket:chattavatar:4');
   assert.equal(fyra.caModell, 'nr4');
   assert.equal(fyra.title, 'Chattavatar 4 · svart klänning');
+  const fem = W.create('catalog:vyrapaket:chattavatar:5');
+  assert.equal(fem.caModell, 'nr5');
+  assert.equal(fem.title, 'Chattavatar 5 · hörlurar');
 
   h.window.eval(`selected='ca1'`);
   const panel1 = h.window.eval('props()');
@@ -380,9 +383,9 @@ test('katalogen: ett kort per avatar, och varje kort skapar sin egen avatar', ()
   h.document.body.insertAdjacentHTML('beforeend', '<div class="widget-catalog"></div>');
   h.window.eval(`view='editor'; try { bind() } catch (e) {}`);
   const kort = [...h.document.querySelectorAll('.ca-katalog [data-ca-skapa]')];
-  assert.deepEqual(kort.map(b => b.dataset.catalogKey), ['catalog:vyrapaket:chattavatar', 'catalog:vyrapaket:chattavatar:2', 'catalog:vyrapaket:chattavatar:3', 'catalog:vyrapaket:chattavatar:4']);
-  assert.deepEqual(kort.map(b => b.querySelector('img').getAttribute('src')), [CA.VILA, CA.filerFor('nr2').vila, CA.filerFor('nr3').vila, CA.filerFor('nr4').vila]);
-  assert.deepEqual(kort.map(b => b.querySelector('b').textContent), ['Chattavatar', 'Chattavatar 2 · helkropp', 'Chattavatar 3 · flanell', 'Chattavatar 4 · svart klänning']);
+  assert.deepEqual(kort.map(b => b.dataset.catalogKey), ['catalog:vyrapaket:chattavatar', 'catalog:vyrapaket:chattavatar:2', 'catalog:vyrapaket:chattavatar:3', 'catalog:vyrapaket:chattavatar:4', 'catalog:vyrapaket:chattavatar:5']);
+  assert.deepEqual(kort.map(b => b.querySelector('img').getAttribute('src')), [CA.VILA, CA.filerFor('nr2').vila, CA.filerFor('nr3').vila, CA.filerFor('nr4').vila, CA.filerFor('nr5').vila]);
+  assert.deepEqual(kort.map(b => b.querySelector('b').textContent), ['Chattavatar', 'Chattavatar 2 · helkropp', 'Chattavatar 3 · flanell', 'Chattavatar 4 · svart klänning', 'Chattavatar 5 · hörlurar']);
   kort[1].click();
   const ny = h.window.eval('state.widgets[state.widgets.length-1]');
   assert.equal(ny.caModell, 'nr2', 'kortet för avatar 2 skapade inte avatar 2');
@@ -396,13 +399,13 @@ test('en personlig avatar syns bara i katalogen hos kunden den är gjord åt', (
     h.window.eval(`view='editor'; try { bind() } catch (e) {}`);
     return [...h.document.querySelectorAll('.ca-katalog [data-ca-skapa]')].map(b => b.dataset.caSkapa);
   };
-  assert.deepEqual(nycklar({ user: { avatarer: ['nr2', 'nr3'] } }), ['nr1', 'nr2', 'nr3'], 'kunden med två');
-  assert.deepEqual(nycklar({ user: { avatarer: ['nr4'] } }), ['nr1', 'nr4'], 'kunden med bara avatar 4');
-  assert.deepEqual(nycklar({ user: { avatarer: [] } }), ['nr1'], 'en annan kund');
-  assert.deepEqual(nycklar({ user: {} }), ['nr1'], 'en äldre server');
-  assert.deepEqual(nycklar(null), ['nr1'], 'inloggningen har inte svarat');
-  assert.deepEqual(nycklar({ user: { isPlatformAdmin: true } }), ['nr1', 'nr2', 'nr3', 'nr4'], 'plattformsadmin');
-  assert.deepEqual(nycklar(null, true), ['nr1', 'nr2', 'nr3', 'nr4'], 'lokalt utan konton');
+  assert.deepEqual(nycklar({ user: { avatarer: ['nr2', 'nr3'] } }), ['nr1', 'nr2', 'nr3', 'nr5'], 'kunden med två');
+  assert.deepEqual(nycklar({ user: { avatarer: ['nr4'] } }), ['nr1', 'nr4', 'nr5'], 'kunden med bara avatar 4');
+  assert.deepEqual(nycklar({ user: { avatarer: [] } }), ['nr1', 'nr5'], 'en annan kund');
+  assert.deepEqual(nycklar({ user: {} }), ['nr1', 'nr5'], 'en äldre server');
+  assert.deepEqual(nycklar(null), ['nr1', 'nr5'], 'inloggningen har inte svarat');
+  assert.deepEqual(nycklar({ user: { isPlatformAdmin: true } }), ['nr1', 'nr2', 'nr3', 'nr4', 'nr5'], 'plattformsadmin');
+  assert.deepEqual(nycklar(null, true), ['nr1', 'nr2', 'nr3', 'nr4', 'nr5'], 'lokalt utan konton');
 });
 
 test('en personlig avatar som redan ligger i en layout spelar för alla', () => {

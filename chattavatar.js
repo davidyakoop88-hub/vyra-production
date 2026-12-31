@@ -58,7 +58,12 @@
     // från samma magenta-stillbild som nr 3. Davids krav: samma avatarmått som de andra och allt syns
     // från händerna till fötterna. Varje klipp är mätt bildruta för bildruta: samma fotlinje (473) och
     // höjd som nr 3, ingen bildruta når kanten. Klipp som inte klarade det gjordes om, inget skalades.
-    nr4: Object.freeze({ namn: 'Avatar 4 · svart klänning', kort: 'Chattavatar 4 · svart klänning', nyckel: 'catalog:vyrapaket:chattavatar:4', mapp: 'assets/chattavatar/nr4/', personlig: true })
+    nr4: Object.freeze({ namn: 'Avatar 4 · svart klänning', kort: 'Chattavatar 4 · svart klänning', nyckel: 'catalog:vyrapaket:chattavatar:4', mapp: 'assets/chattavatar/nr4/', personlig: true }),
+    // Nr 5 (2026-12-31): Davids avatar med hörlurar, solglasögon, gul t-shirt och tofflor. Animerad i
+    // Runway (MiniMax H3 Lite) och friläggs med Runways urklipp, där hörlurar, glasögon och tofflor
+    // namnges så att de kommer med. Varje bildruta är granskad mot källan (H:\vyra-avatar-ny\granska.py):
+    // inga hål, ingen golvskugga. Samma 360 x 530 och fotlinje som nr 2–4.
+    nr5: Object.freeze({ namn: 'Avatar 5 · hörlurar', kort: 'Chattavatar 5 · hörlurar', nyckel: 'catalog:vyrapaket:chattavatar:5', mapp: 'assets/chattavatar/nr5/' })
   });
   const STANDARD_MODELL = 'nr1';
   const modell = w => (w && Object.prototype.hasOwnProperty.call(MODELLER, w.caModell) ? w.caModell : STANDARD_MODELL);
