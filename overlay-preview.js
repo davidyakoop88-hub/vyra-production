@@ -473,6 +473,15 @@ function owgRenderCardThumb(btn) {
     window.VyraNamnskylt.kort(widget, preview);
   }
 
+  // LED-kameraramen: ljuset och namnet ritas pa duk och behover en stillbild i kortet. Samma monster som ovan.
+  if (preview?.type === 'templateLedFrame' && window.VyraLedram?.kort) {
+    const inner = owgThumbRot(thumb).querySelector('.owg-thumb-inner'), widget = inner.firstElementChild;
+    inner.style.position = 'absolute'; inner.style.left = '50%'; inner.style.top = '50%';
+    widget.style.setProperty('position', 'relative', 'important');
+    widget.style.setProperty('left', '0', 'important'); widget.style.setProperty('top', '0', 'important');
+    window.VyraLedram.kort(widget);
+  }
+
   // Lagtavlan: tom utanfor en match. Samma monster som ovan.
   if (preview?.type === 'templateTeamScore' && window.VyraLagtavla?.kort) {
     const inner = owgThumbRot(thumb).querySelector('.owg-thumb-inner'), widget = inner.firstElementChild;

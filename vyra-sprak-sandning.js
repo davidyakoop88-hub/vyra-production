@@ -42,7 +42,7 @@
   const ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
 
   // Språk utöver svenska och engelska har en egen widgetordlista som hämtas först när språket används.
-  const EGNA = { es: { fil: 'vyra-sprak-widget-es.js?v=20261229-14', namn: 'VyraSprakWidgetEs' }, pt: { fil: 'vyra-sprak-widget-pt.js?v=20261229-14', namn: 'VyraSprakWidgetPt' }, de: { fil: 'vyra-sprak-widget-de.js?v=20261229-14', namn: 'VyraSprakWidgetDe' }, tr: { fil: 'vyra-sprak-widget-tr.js?v=20261229-14', namn: 'VyraSprakWidgetTr' }, no: { fil: 'vyra-sprak-widget-no.js?v=20261229-14', namn: 'VyraSprakWidgetNo' }, fi: { fil: 'vyra-sprak-widget-fi.js?v=20261229-14', namn: 'VyraSprakWidgetFi' }, el: { fil: 'vyra-sprak-widget-el.js?v=20261229-14', namn: 'VyraSprakWidgetEl' } };
+  const EGNA = { es: { fil: 'vyra-sprak-widget-es.js?v=20261231-1', namn: 'VyraSprakWidgetEs' }, pt: { fil: 'vyra-sprak-widget-pt.js?v=20261231-1', namn: 'VyraSprakWidgetPt' }, de: { fil: 'vyra-sprak-widget-de.js?v=20261231-1', namn: 'VyraSprakWidgetDe' }, tr: { fil: 'vyra-sprak-widget-tr.js?v=20261231-1', namn: 'VyraSprakWidgetTr' }, no: { fil: 'vyra-sprak-widget-no.js?v=20261231-1', namn: 'VyraSprakWidgetNo' }, fi: { fil: 'vyra-sprak-widget-fi.js?v=20261231-1', namn: 'VyraSprakWidgetFi' }, el: { fil: 'vyra-sprak-widget-el.js?v=20261231-1', namn: 'VyraSprakWidgetEl' } };
   const giltigt = s => (s === 'en' || EGNA[s] ? s : 'sv');
   const egen = () => (EGNA[aktuellt] && window[EGNA[aktuellt].namn]) || null;
   const ordlista = () => (window.VyraSprakWidgetEn && window.VyraSprakWidgetEn.text) || {};

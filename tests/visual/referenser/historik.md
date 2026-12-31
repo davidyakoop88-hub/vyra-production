@@ -930,3 +930,9 @@ Varje rad är en gång någon medvetet bytte ut hur en widget får se ut.
 - **Motiv:** Lagtavlan visar exemplet i stallet for en tom yta
 - **Motor:** Google Chrome for Testing 151.0.7922.34
 - **Nycklar:** 1 av 196 (filter: lagtavla) — catalog:vyrapaket:lagtavla
+
+## 2026-12-31 — 1 referenser skrivna
+
+- **Motiv:** Ny widget: LED-kameraram
+- **Motor:** Google Chrome for Testing 151.0.7922.34
+- **Nycklar:** 1 av 173 (filter: ledram) — catalog:vyrapaket:ledram

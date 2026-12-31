@@ -145,6 +145,24 @@
     utseendeFalt: ['ltBilder', 'ltBakgrund', 'ltVi', 'ltDe', ...ENTREFALT],
   });
 
+  // ---- LED-kameraram (ledram.js) — genomskinlig ram: ingen Bakgrund, ingen Text ----------------------------
+  R.definiera({
+    typ: 'templateLedFrame',
+    kontroller: [
+      { sektion: 2, typ: 'text', falt: 'lrNamn', etikett: 'Ditt namn', legacyId: '#lrNamn' },
+      info(2, 'lrInfo'),
+      position,
+      { sektion: 5, typ: 'val', falt: 'lrModell', etikett: 'Ram', legacyId: '#lrModell' },
+      { sektion: 5, typ: 'val', falt: 'lrStil', etikett: 'Namnets stil', legacyId: '#lrStil' },
+      { sektion: 5, typ: 'val', falt: 'lrFarg', etikett: 'Ljusets färg', legacyId: '#lrFarg' },
+      { sektion: 5, typ: 'farg', falt: 'lrF1', etikett: 'Färg 1', legacyId: '#lrF1' },
+      { sektion: 5, typ: 'farg', falt: 'lrF2', etikett: 'Färg 2', legacyId: '#lrF2' },
+      { sektion: 6, typ: 'val', falt: 'lrLjus', etikett: 'Ljuset', legacyId: '#lrLjus' },
+      entre, aterstall,
+    ],
+    utseendeFalt: ['lrStil', 'lrFarg', 'lrF1', 'lrF2', 'lrLjus', ...ENTREFALT],
+  });
+
   // ---- Social-alert (social-alert.js) ---------------------------------------------------------------
   R.definiera({
     typ: 'templateSocialAlert',

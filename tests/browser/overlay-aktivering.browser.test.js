@@ -33,7 +33,7 @@ const NYCKLAR = [...new Set(
   fs.readFileSync(path.join(ROOT, 'docs/katalogkarta.md'), 'utf8')
     .match(/catalog:[A-Za-z0-9:._-]+/g) || [])].sort();
 // Boxgame-klockan (2026-10-25) är streamerns egen rond, ingen händelse: den står i OBS från början.
-const UNDANTAG = new Set(['templateCustomText', 'templateCustomImage', 'templateCustomVideo', 'templateBoxgameClock', 'templateGiftTimer', 'templateBattleScore', 'templateTeamScore', 'templateNameplate', 'templateSocialAlert', 'templateChatAvatar', 'templateViewerShowcase', 'templateEnergyBar', 'templateWordHunt', 'templateQuiz', 'templateBoxingRing']);
+const UNDANTAG = new Set(['templateCustomText', 'templateCustomImage', 'templateCustomVideo', 'templateBoxgameClock', 'templateGiftTimer', 'templateBattleScore', 'templateTeamScore', 'templateLedFrame', 'templateNameplate', 'templateSocialAlert', 'templateChatAvatar', 'templateViewerShowcase', 'templateEnergyBar', 'templateWordHunt', 'templateQuiz', 'templateBoxingRing']);
 
 function rigg() {
   const lada = { version: 1, state: { widgets: [] }, session: undefined, hamtningar: 0 };
@@ -194,14 +194,15 @@ prov('varje katalognyckel ar osynlig i overlay utan handelser (utom egen text/bi
     r.lada.version = 1; r.lada.state = { widgets }; r.lada.session = { sessionId: S1, startedAt: new Date().toISOString() };
     const sida = await oppna(kontext);
     await sida.waitForTimeout(1500);
-    const lack = [], undantagSyns = [];
+    const lack = [], undantagSyns = []; let ramen = 0;
     for (const w of widgets) {
       const n = await synliga(sida, w.id);
-      if (UNDANTAG.has(w.type)) { if (w.type === 'templateCustomText') undantagSyns.push(n > 0); continue }
+      if (UNDANTAG.has(w.type)) { if (w.type === 'templateCustomText') undantagSyns.push(n > 0); if (w.type === 'templateLedFrame') ramen = n; continue }
       if (n > 0) lack.push(`${w.createdFrom || w.id} (${w.type}): ${n} synliga element`);
     }
     await bild(sida, 'fore-hela-katalogen.png');
     assert.deepEqual(lack, [], `${lack.length} av ${widgets.length} widgetar syns i overlay utan en enda handelse:\n  ` + lack.join('\n  '));
+    assert.ok(ramen > 0, 'LED-kameraramen star runt kameran hela sandningen (ledram.js)');
     assert.ok(undantagSyns[0] === true, 'egen text ska synas som forut (bild och video utan kalla malar ingenting): ' + JSON.stringify(undantagSyns));
     assert.deepEqual(sida.__fel, []);
   } finally { await kontext.close() }

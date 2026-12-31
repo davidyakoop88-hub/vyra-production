@@ -40,6 +40,8 @@ const CONTRACT = [
   { name: 'Matchpoäng', key: 'catalog:vyrapaket:matchpoang' },
   // Lagtavla (lagtavla.js): matchens ställning som en tv-tavla.
   { name: 'Lagtavla', key: 'catalog:vyrapaket:lagtavla' },
+  // LED-kameraram (ledram.js): en ram, fyra modeller i panelen.
+  { name: 'LED-kameraram', key: 'catalog:vyrapaket:ledram' },
   // Namnskylt (namnskylt.js): en skylt när någon kommer in.
   { name: 'Namnskylt', key: 'catalog:vyrapaket:namnskylt' },
   { name: 'Ordjakten', key: 'catalog:vyrapaket:ordjakten' },
