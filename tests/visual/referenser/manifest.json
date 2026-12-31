@@ -6,12 +6,12 @@
   "revision": "1234"
  },
  "rastrering": "3e0f58bc",
- "antal": 253,
+ "antal": 254,
  "senaste": {
-  "motiv": "Ny widget: LED-kameraram",
+  "motiv": "Ny katalognyckel catalog:vyrapaket:chattavatar:5 (PR #1015) behöver referensbild",
   "nycklar": 1,
-  "filter": "ledram",
-  "tid": "2026-12-31T01:16:13.965Z"
+  "filter": "chattavatar:5",
+  "tid": "2026-12-31T15:42:08.321Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {
@@ -1024,6 +1024,10 @@
   },
   "catalog:vyrapaket:ledram": {
    "matt": "400x233",
+   "fyllnad": 100
+  },
+  "catalog:vyrapaket:chattavatar:5": {
+   "matt": "72x130",
    "fyllnad": 100
   }
  }
