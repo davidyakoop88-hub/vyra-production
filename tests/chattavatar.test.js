@@ -399,11 +399,12 @@ test('en personlig avatar syns bara i katalogen hos kunden den är gjord åt', (
     h.window.eval(`view='editor'; try { bind() } catch (e) {}`);
     return [...h.document.querySelectorAll('.ca-katalog [data-ca-skapa]')].map(b => b.dataset.caSkapa);
   };
-  assert.deepEqual(nycklar({ user: { avatarer: ['nr2', 'nr3'] } }), ['nr1', 'nr2', 'nr3', 'nr5'], 'kunden med två');
-  assert.deepEqual(nycklar({ user: { avatarer: ['nr4'] } }), ['nr1', 'nr4', 'nr5'], 'kunden med bara avatar 4');
-  assert.deepEqual(nycklar({ user: { avatarer: [] } }), ['nr1', 'nr5'], 'en annan kund');
-  assert.deepEqual(nycklar({ user: {} }), ['nr1', 'nr5'], 'en äldre server');
-  assert.deepEqual(nycklar(null), ['nr1', 'nr5'], 'inloggningen har inte svarat');
+  assert.deepEqual(nycklar({ user: { avatarer: ['nr2', 'nr3'] } }), ['nr1', 'nr2', 'nr3'], 'kunden med två');
+  assert.deepEqual(nycklar({ user: { avatarer: ['nr4'] } }), ['nr1', 'nr4'], 'kunden med bara avatar 4');
+  assert.deepEqual(nycklar({ user: { avatarer: ['nr5'] } }), ['nr1', 'nr5'], 'kunden med avatar 5');
+  assert.deepEqual(nycklar({ user: { avatarer: [] } }), ['nr1'], 'en annan kund');
+  assert.deepEqual(nycklar({ user: {} }), ['nr1'], 'en äldre server');
+  assert.deepEqual(nycklar(null), ['nr1'], 'inloggningen har inte svarat');
   assert.deepEqual(nycklar({ user: { isPlatformAdmin: true } }), ['nr1', 'nr2', 'nr3', 'nr4', 'nr5'], 'plattformsadmin');
   assert.deepEqual(nycklar(null, true), ['nr1', 'nr2', 'nr3', 'nr4', 'nr5'], 'lokalt utan konton');
 });

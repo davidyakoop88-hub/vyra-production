@@ -63,7 +63,8 @@
     // Runway (MiniMax H3 Lite) och friläggs med Runways urklipp, där hörlurar, glasögon och tofflor
     // namnges så att de kommer med. Varje bildruta är granskad mot källan (H:\vyra-avatar-ny\granska.py):
     // inga hål, ingen golvskugga. Samma 360 x 530 och fotlinje som nr 2–4.
-    nr5: Object.freeze({ namn: 'Avatar 5 · hörlurar', kort: 'Chattavatar 5 · hörlurar', nyckel: 'catalog:vyrapaket:chattavatar:5', mapp: 'assets/chattavatar/nr5/' })
+    // Personlig sedan 2027-01-01 (David: "bara för honom"). Kunden pekas ut i server/exklusiva.js.
+    nr5: Object.freeze({ namn: 'Avatar 5 · hörlurar', kort: 'Chattavatar 5 · hörlurar', nyckel: 'catalog:vyrapaket:chattavatar:5', mapp: 'assets/chattavatar/nr5/', personlig: true })
   });
   const STANDARD_MODELL = 'nr1';
   const modell = w => (w && Object.prototype.hasOwnProperty.call(MODELLER, w.caModell) ? w.caModell : STANDARD_MODELL);
