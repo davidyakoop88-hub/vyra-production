@@ -8,10 +8,10 @@
  "rastrering": "3e0f58bc",
  "antal": 254,
  "senaste": {
-  "motiv": "Chattavatar 5 (PR 1015) saknar referensbild",
+  "motiv": "Ny katalognyckel catalog:vyrapaket:chattavatar:5 (PR #1015) behöver referensbild",
   "nycklar": 1,
   "filter": "chattavatar:5",
-  "tid": "2026-12-31T15:23:43.162Z"
+  "tid": "2026-12-31T15:42:08.321Z"
  },
  "bilder": {
   "catalog:battlemvp:aurora": {

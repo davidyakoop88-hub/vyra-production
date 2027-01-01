@@ -192,7 +192,7 @@
     const m = val(MODELLER, w.lrModell)[0], [f1, f2] = farger(w);
     return `<div class="widget vyra-ledram${valt ? ' selected' : ''}" data-id="${esc(w.id)}" data-lr-modell="${m}" data-lr-f1="${f1}" data-lr-f2="${f2}" data-lr-ljus="${val(LJUS, w.lrLjus)[0]}" data-lr-stil="${val(STILAR, w.lrStil)[0]}" data-lr-namn="${esc(namn(w))}" `
       + `style="left:${Number(w.x) || 0}px;top:${Number(w.y) || 0}px;width:${bredd}px;height:${Math.round(bredd * H / B)}px;z-index:${Number(w.layer) || 1}">`
-      + `<img src="assets/ledram/${m}.webp" alt="" draggable="false"><canvas class="lr-ljus" aria-hidden="true"></canvas><canvas class="lr-namn" aria-hidden="true"></canvas></div>`;
+      + `<img src="assets/ledram/${m}.webp" alt="" draggable="false"><canvas class="lr-ljus" aria-hidden="true"></canvas><canvas class="lr-namn" aria-hidden="true"></canvas>${valt ? '<span class="resize-handle">↘</span>' : ''}</div>`;
   };
 
   // Utan namn visar studion ett exempel, så att man ser var namnet hamnar. I OBS är skylten tom.
