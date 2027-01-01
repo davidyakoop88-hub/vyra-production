@@ -675,6 +675,7 @@
     "Klassisk": "Classic",
     "Fokus": "Focus",
     "Chattavatar 3 flanell": "Chat avatar 3 flannel",
+    "Chattavatar 5 hörlurar": "Chat avatar 5 headphones",
     "Bertil paket": "Bertil pack",
 
     // ---- Startsidan: avatarens video ----
