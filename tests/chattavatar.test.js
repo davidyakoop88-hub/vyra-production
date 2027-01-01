@@ -383,12 +383,30 @@ test('katalogen: ett kort per avatar, och varje kort skapar sin egen avatar', ()
   h.document.body.insertAdjacentHTML('beforeend', '<div class="widget-catalog"></div>');
   h.window.eval(`view='editor'; try { bind() } catch (e) {}`);
   const kort = [...h.document.querySelectorAll('.ca-katalog [data-ca-skapa]')];
-  assert.deepEqual(kort.map(b => b.dataset.catalogKey), ['catalog:vyrapaket:chattavatar', 'catalog:vyrapaket:chattavatar:2', 'catalog:vyrapaket:chattavatar:3', 'catalog:vyrapaket:chattavatar:4', 'catalog:vyrapaket:chattavatar:5']);
-  assert.deepEqual(kort.map(b => b.querySelector('img').getAttribute('src')), [CA.VILA, CA.filerFor('nr2').vila, CA.filerFor('nr3').vila, CA.filerFor('nr4').vila, CA.filerFor('nr5').vila]);
-  assert.deepEqual(kort.map(b => b.querySelector('b').textContent), ['Chattavatar', 'Chattavatar 2 · helkropp', 'Chattavatar 3 · flanell', 'Chattavatar 4 · svart klänning', 'Chattavatar 5 · hörlurar']);
+  // Avatar 5 är exklusiv (server/exklusiva.js): utan kontots nyckel syns inte kortet.
+  assert.deepEqual(kort.map(b => b.dataset.catalogKey), ['catalog:vyrapaket:chattavatar', 'catalog:vyrapaket:chattavatar:2', 'catalog:vyrapaket:chattavatar:3', 'catalog:vyrapaket:chattavatar:4']);
+  assert.deepEqual(kort.map(b => b.querySelector('img').getAttribute('src')), [CA.VILA, CA.filerFor('nr2').vila, CA.filerFor('nr3').vila, CA.filerFor('nr4').vila]);
+  assert.deepEqual(kort.map(b => b.querySelector('b').textContent), ['Chattavatar', 'Chattavatar 2 · helkropp', 'Chattavatar 3 · flanell', 'Chattavatar 4 · svart klänning']);
   kort[1].click();
   const ny = h.window.eval('state.widgets[state.widgets.length-1]');
   assert.equal(ny.caModell, 'nr2', 'kortet för avatar 2 skapade inte avatar 2');
+});
+
+test('katalogen: avatar 5 syns bara för kontot som äger den', () => {
+  const { h } = rigg();
+  h.document.body.insertAdjacentHTML('beforeend', '<div class="widget-catalog"></div>');
+  h.window.eval(`view='editor'; try { bind() } catch (e) {}`);
+  const nycklar = () => [...h.document.querySelectorAll('.ca-katalog [data-ca-skapa]')].map(b => b.dataset.catalogKey);
+  assert.ok(!nycklar().includes('catalog:vyrapaket:chattavatar:5'), 'avatar 5 syns för ett konto utan nyckeln');
+  let detalj = { user: { email: 'nagon@example.com' }, exklusiva: ['catalog:vyrapaket:chattavatar:5'] };
+  h.window.VyraAuth = { lastDetail: () => detalj };
+  h.window.dispatchEvent(new h.window.CustomEvent('vyra-auth-ready', { detail: detalj }));
+  assert.deepEqual(nycklar().slice(-1), ['catalog:vyrapaket:chattavatar:5'], 'kortet kom inte med när kontot fick nyckeln');
+  assert.equal(h.document.querySelectorAll('.ca-katalog').length, 1, 'katalogen byggdes dubbelt');
+  detalj = null;
+  h.window.dispatchEvent(new h.window.CustomEvent('vyra-auth-identity-cleared'));
+  assert.ok(!nycklar().includes('catalog:vyrapaket:chattavatar:5'), 'kortet låg kvar efter utloggning');
+  assert.equal(nycklar().length, 4);
 });
 
 test('studion reagerar inte på riktig chatt — bara OBS', async () => {

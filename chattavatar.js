@@ -63,7 +63,9 @@
     // Runway (MiniMax H3 Lite) och friläggs med Runways urklipp, där hörlurar, glasögon och tofflor
     // namnges så att de kommer med. Varje bildruta är granskad mot källan (H:\vyra-avatar-ny\granska.py):
     // inga hål, ingen golvskugga. Samma 360 x 530 och fotlinje som nr 2–4.
-    nr5: Object.freeze({ namn: 'Avatar 5 · hörlurar', kort: 'Chattavatar 5 · hörlurar', nyckel: 'catalog:vyrapaket:chattavatar:5', mapp: 'assets/chattavatar/nr5/' })
+    // Exklusiv: gjord för en kund. Kortet syns bara för konton som /api/auth/me ger nyckeln
+    // (server/exklusiva.js); widgeten i sig ritas för alla, så kundens layout och OBS-länk fungerar.
+    nr5: Object.freeze({ namn: 'Avatar 5 · hörlurar', kort: 'Chattavatar 5 · hörlurar', nyckel: 'catalog:vyrapaket:chattavatar:5', mapp: 'assets/chattavatar/nr5/', exklusiv: true })
   });
   const STANDARD_MODELL = 'nr1';
   const modell = w => (w && Object.prototype.hasOwnProperty.call(MODELLER, w.caModell) ? w.caModell : STANDARD_MODELL);
@@ -409,14 +411,31 @@
   };
 
   // ---------- katalogen ----------
+  // Nycklarna till exklusiva kort som det inloggade kontot får se (server/exklusiva.js).
+  function exklusivaNycklar() {
+    const d = window.VyraAuth && typeof window.VyraAuth.lastDetail === 'function' ? window.VyraAuth.lastDetail() : null;
+    return new Set(d && Array.isArray(d.exklusiva) ? d.exklusiva : []);
+  }
+  function synlig(info, tillatna) { return !info.exklusiv || tillatna.has(info.nyckel); }
+
   function katalog() {
     const cat = document.querySelector('.widget-catalog');
-    if (!cat || cat.querySelector('[data-ca-skapa]')) return;
+    if (!cat) return;
+    const tillatna = exklusivaNycklar();
+    const gammal = cat.querySelector('.ca-katalog');
+    // Bygg om när kontot blivit känt efter första ritningen, så ett exklusivt kort kommer med (eller försvinner).
+    if (gammal) {
+      const visade = [...gammal.querySelectorAll('[data-ca-skapa]')].map(b => b.dataset.caSkapa).join();
+      const ska = Object.entries(MODELLER).filter(([, i]) => synlig(i, tillatna)).map(([m]) => m).join();
+      if (visade === ska) return;
+      gammal.remove();
+    }
     const sek = document.createElement('section');
     sek.className = 'ca-katalog';
     sek.innerHTML = '<h4>CHATTAVATAR</h4>';
     // Ett kort per avatar, var och en med sin egen nyckel och sin egen vilobild.
     for (const [m, info] of Object.entries(MODELLER)) {
+      if (!synlig(info, tillatna)) continue;
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.caSkapa = m; b.dataset.catalogKey = info.nyckel;
       b.innerHTML = `<img class="ca-katalogbild" src="${esc(filerFor(m).vila)}" alt="" loading="lazy"><span><b>${esc(info.kort)}</b><small>Din avatar dansar, hälsar och pratar när moderatorerna skriver i chatten</small></span>`;
@@ -431,6 +450,8 @@
     }
     cat.append(sek);
   }
+
+  if (!OVERLAY) for (const h of ['vyra-auth-ready', 'vyra-auth-identity-cleared']) window.addEventListener(h, () => { try { katalog(); } catch (err) { console.warn('[VYRA] Chattavatar', err); } });
 
   const oldBind = bind;
   bind = function () {
