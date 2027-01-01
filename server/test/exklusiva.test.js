@@ -3,14 +3,13 @@ const test = require('node:test');
 const assert = require('node:assert');
 const E = require('../exklusiva');
 
-test('en okänd adress får inga exklusiva kort', () => {
+test('en okänd adress får inga personliga avatarer', () => {
   assert.deepEqual(E.for({ email: 'nagon@example.com' }), []);
   assert.deepEqual(E.for({}), []);
 });
 
-test('plattformsadmin ser alla exklusiva kort', () => {
-  assert.deepEqual(E.for({ email: 'x@example.com', isPlatformAdmin: true }), E.ALLA);
-  assert.ok(E.ALLA.includes('catalog:vyrapaket:chattavatar:5'));
+test('avatar 5 är utpekad, som modellnamn', () => {
+  assert.deepEqual(E.ALLA, ['nr5']);
 });
 
 test('fingeravtrycket bryr sig inte om versaler och mellanslag', () => {

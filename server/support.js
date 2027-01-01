@@ -7,4 +7,9 @@ function errorReport(input={}){const message=text(input.message,500),source=text
 // Kundnumret (schema.sql users.kundnummer) som kunden ser det, och tillbaka från det supporten skriver in.
 function kundnummer(n){return Number.isInteger(n)&&n>=100000&&n<=999999?'VY-'+n:null}
 function lasKundnummer(value){const m=/^(?:vy)?[\s-]*(\d{3})[\s-]?(\d{3})$/i.exec(String(value||'').trim());return m&&m[1]>='100'?Number(m[1]+m[2]):null}
-module.exports={CATEGORIES,text,ticket,errorReport,kundnummer,lasKundnummer};
+// PERSONLIGA AVATARER (2026-12-30). En avatar som är gjord åt en kund syns bara i den kundens katalog. Kopplingen står i
+// miljövariabeln VYRA_PERSONLIGA_AVATARER, aldrig i koden: "nr2:VY-123456, nr5:VY-234567". Vilka avatarer som är
+// personliga står i chattavatar.js (MODELLER, personlig). Saknas raden ser ingen kund avataren.
+function personligaAvatarer(n,regler=process.env.VYRA_PERSONLIGA_AVATARER){const jag=Number(n);if(!kundnummer(jag))return[];
+  return[...new Set(String(regler||'').split(',').map(r=>r.split(':')).filter(([m,k])=>/^nr\d{1,3}$/.test(String(m).trim())&&lasKundnummer(k)===jag).map(([m])=>m.trim()))]}
+module.exports={personligaAvatarer,CATEGORIES,text,ticket,errorReport,kundnummer,lasKundnummer};

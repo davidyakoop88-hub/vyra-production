@@ -7,7 +7,7 @@ Det ar sjalva poangen: rubriker som pastod fel antal, knappar utan katalognyckel
 tva sektioner som aldrig byggdes sag alla korrekta ut i koden. Det syns bara nar man
 startar sidan och raknar.
 
-Commit: `a6948cfb`
+Commit: `1ada4f0f`
 
 > **Vilken session kartan mott:** **utloggad**, utan konto och utan cloud-synk.
 >
@@ -25,11 +25,11 @@ proveniensen saknas: datumet bredvid ar anda matt.
 
 | | |
 |---|---|
-| Kort totalt | **188** |
+| Kort totalt | **185** |
 | Sektioner | 40 |
-| Med katalognyckel | 188 / 188 |
-| Med shadow DOM-miniatyr | 150 / 188  ⚠️ |
-| Ritar sin design | 188 / 188 |
+| Med katalognyckel | 185 / 185 |
+| Med shadow DOM-miniatyr | 147 / 185  ⚠️ |
+| Ritar sin design | 185 / 185 |
 | Tandningsregel i dokumentet | 0  (ska vara 0) |
 | Layout rord av katalogen | 0 i minnet, 0 pa disk  (ska vara 0/0) |
 
@@ -68,7 +68,7 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | NAMNSKYLT | 1 | 1/1 | 1/1 | 1/1 | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
 | HJÄRTAN & MOLN | 9 | 9/9 | 9/9 | 9/9 | 2026-10-25 | [#709](https://github.com/davidyakoop88-hub/vyra-production/pull/709) |
 | BERTIL PAKET | 1 | 1/1 | 1/1 | 1/1 | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
-| CHATTAVATAR | 5 | 5/5 | 5/5 | 5/5 | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
+| CHATTAVATAR | 2 | 2/2 | 2/2 | 2/2 | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
 | TITTARFOKUS | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#742](https://github.com/davidyakoop88-hub/vyra-production/pull/742) |
 | ENERGIMÄTARE | 3 | 3/3 | 3/3 | 3/3 | 2026-11-08 | [#744](https://github.com/davidyakoop88-hub/vyra-production/pull/744) |
 | ORDJAKTEN | 1 | 1/1 | 1/1 | 1/1 | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
@@ -392,9 +392,6 @@ Tandningsregeln for alerts bor i en shadow root och far inte finnas i
 | Design | Katalognyckel | Shadow | Ritar | Senast andrad | PR |
 |---|---|---|---|---|---|
 | Chattavatar | `catalog:vyrapaket:chattavatar` | ✓ | ✓ | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
-| Chattavatar 2 · helkropp | `catalog:vyrapaket:chattavatar:2` | ✓ | ✓ | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
-| Chattavatar 3 · flanell | `catalog:vyrapaket:chattavatar:3` | ✓ | ✓ | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
-| Chattavatar 4 · svart klänning | `catalog:vyrapaket:chattavatar:4` | ✓ | ✓ | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
 | Chattavatar 5 · hörlurar | `catalog:vyrapaket:chattavatar:5` | ✓ | ✓ | 2026-12-31 | [#1015](https://github.com/davidyakoop88-hub/vyra-production/pull/1015) |
 
 ### TITTARFOKUS

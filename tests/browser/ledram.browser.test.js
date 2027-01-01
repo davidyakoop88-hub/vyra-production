@@ -1,5 +1,5 @@
 'use strict';
-// LED-KAMERARAMEN I EN RIKTIG CHROME (ledram.js): OBS-läget med alla fyra ramar, och panelen i studion.
+// LED-KAMERARAMEN I EN RIKTIG CHROME (ledram.js): OBS-läget med alla sju ramar, och panelen i studion.
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('path');
 const { startaWebblasare, hoppaOver } = require('../helpers/webblasare.js');
 const { servera } = require('../rigg/servera.js');
@@ -15,24 +15,24 @@ const vanta = (sida, antal) => sida.waitForFunction(n => window.VyraLedram && do
 test('sändningen: ljuset rör sig, kameran syns igenom och namnet ryms på skylten', { skip, timeout: 150000 }, async () => {
   const rigg = await servera(), browser = await startaWebblasare();
   try {
-    const sida = await browser.newPage({ viewport: { width: 900, height: 560 } }), fel = [];
+    const sida = await browser.newPage({ viewport: { width: 900, height: 1080 } }), fel = [];
     sida.on('pageerror', e => fel.push(e.message));
     await sida.goto(`${rigg.bas}/studio.html?desktop=1`, { waitUntil: 'load', timeout: 90000 });
     await sida.waitForFunction(() => window.VyraLedram && window.VyraSessionState, null, { timeout: 60000 });
     await sida.evaluate(() => {
-      const namn = ['Chefen', '', 'WWWWWWWWWWWWWWWWWW', 'Åsa'], stil = ['guld', 'guld', 'ljus', 'stal'];
+      const namn = ['Chefen', '', 'WWWWWWWWWWWWWWWWWW', 'Åsa', 'WWWWWWWWWWWWWWWWWW', 'Drottningen', ''], stil = ['guld', 'guld', 'ljus', 'stal', 'guld', 'ljus', 'stal'];
       document.body.innerHTML = window.VyraLedram.modeller.map((m, i) => window.wh({ ...window.VyraWidgets.create('catalog:vyrapaket:ledram'), id: 'r' + i, lrModell: m, lrNamn: namn[i], lrStil: stil[i], x: 20 + i % 2 * 430, y: 20 + (i >> 1) * 260 })).join('');
       document.body.style.background = '#5a4f66';
     });
-    await vanta(sida, 4); await sida.waitForTimeout(900);
+    await vanta(sida, 7); await sida.waitForTimeout(1500);
     if (MAPP) await sida.screenshot({ path: path.join(MAPP, 'ramar.png') });
-    assert.deepEqual(await sida.evaluate(tant, ['.lr-ljus', .2, .3, .6, .4]), [0, 0, 0, 0], 'mitten är fri för kameran');
+    assert.deepEqual(await sida.evaluate(tant, ['.lr-ljus', .2, .3, .6, .4]), Array(7).fill(0), 'mitten är fri för kameran');
     for (const n of await sida.evaluate(tant, ['.lr-ljus', 0, 0, 1, 1])) assert.ok(n > .02, 'ljuset ritas: ' + n);
     for (const n of await sida.evaluate(tant, ['.lr-namn', .3, .8, .4, .2])) assert.ok(n > .01, 'namnet ritas: ' + n);
     const bild = () => sida.evaluate(() => [...document.querySelectorAll('.lr-ljus')].map(c => c.toDataURL().length + c.toDataURL().slice(-400)));
     const ett = await bild(); await sida.waitForTimeout(400); (await bild()).forEach((b, i) => assert.notEqual(b, ett[i], 'ram ' + i + ' rör sig'));
     // Pixelvakten: fryst betyder fryst.
-    assert.equal(await sida.evaluate(() => window.VyraLedram.stilla()), 4); const still = await bild(); await sida.waitForTimeout(300); assert.deepEqual(await bild(), still);
+    assert.equal(await sida.evaluate(() => window.VyraLedram.stilla()), 7); const still = await bild(); await sida.waitForTimeout(300); assert.deepEqual(await bild(), still);
     assert.deepEqual(fel, []);
   } finally { await browser.close(); await rigg.stang?.(); }
 });
