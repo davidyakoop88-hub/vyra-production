@@ -1073,7 +1073,7 @@
     'LED-kameraram skapad': 'LED camera frame created',
     'RAM MED DITT NAMN': 'FRAME WITH YOUR NAME',
     'Ram runt kameran med rörligt ljus och ditt namn': 'Frame around the camera with moving light and your name',
-    'En ram runt kameran med rörligt ljus och ditt eget namn. Fyra ramar att välja på.': 'A frame around the camera with moving light and your own name. Four frames to choose from.',
+    'En ram runt kameran med rörligt ljus och ditt eget namn. Sju ramar att välja på.': 'A frame around the camera with moving light and your own name. Seven frames to choose from.',
     'Lägg kameran bakom ramen i OBS eller LIVE Studio.': 'Place the camera behind the frame in OBS or LIVE Studio.',
     'Ditt namn': 'Your name',
     'Namnets stil': 'Name style',
@@ -1085,6 +1085,8 @@
     'Blinkar': 'Blinks',
     'Stål': 'Steel',
     'Cyber': 'Cyber',
+    'Pansar': 'Armor',
+    'Superbil': 'Supercar',
     // Lagtavla (lagtavla.js, 2026-12-29).
     'Lagtavla': 'Team scoreboard',
     'Lagtavla skapad': 'Team scoreboard created',

@@ -1975,7 +1975,7 @@ Promise.resolve().then(()=>{
 // LED-kameraram - ram runt kameran med rörligt ljus och streamerns namn (ledram.js).
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-ledram]')){let css=document.createElement('link');css.rel='stylesheet';css.href='ledram.css?v=20261231-1';css.dataset.ledram='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='ledram.js?v=20261231-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda ledram.js');document.body.append(s);
+  const s=document.createElement('script');s.src='ledram.js?v=20261231-9';s.async=false;s.onerror=()=>console.error('Kunde inte ladda ledram.js');document.body.append(s);
 });
 
 // Namnskylt - en skylt när någon kommer in i sändningen (namnskylt.js).
@@ -2001,7 +2001,7 @@ Promise.resolve().then(()=>{
 // väntetider, kö, pratbubblans delar) laddas först.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-chattavatar]')){let css=document.createElement('link');css.rel='stylesheet';css.href='chattavatar.css?v=20261120-1';css.dataset.chattavatar='1';document.head.append(css)}
-  for(const f of ['chattavatar-modell.js?v=20261128-1','chattavatar.js?v=20261210-1']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
+  for(const f of ['chattavatar-modell.js?v=20261128-1','chattavatar.js?v=20261230-9']){const s=document.createElement('script');s.src=f;s.async=false;s.onerror=()=>console.error('Kunde inte ladda '+f.split('?')[0]);document.body.append(s)}
 });
 // Viewer Showcase - streamern eller en moderator lyfter fram en tittare i 8 sekunder (viewer-showcase.js).
 Promise.resolve().then(()=>{
@@ -2063,7 +2063,7 @@ Promise.resolve().then(()=>{
 // Laddas EFTER katalog-ordning.js: galleriet laser dess grupper och flikar.
 Promise.resolve().then(()=>{
   if(!document.querySelector('link[data-katalog-scen]')){let css=document.createElement('link');css.rel='stylesheet';css.href='katalog-scen.css?v=20261227-3';css.dataset.katalogScen='1';document.head.append(css)}
-  const s=document.createElement('script');s.src='katalog-scen.js?v=20261231-1';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-scen.js');document.body.append(s);
+  const s=document.createElement('script');s.src='katalog-scen.js?v=20261231-9';s.async=false;s.onerror=()=>console.error('Kunde inte ladda katalog-scen.js');document.body.append(s);
 });
 
 // Testadaptrar for galleriets scen: Quiz, Hjartan & moln, Energimatare och Viewer Showcase (katalog-testadaptrar.js, David 2026-11-11).

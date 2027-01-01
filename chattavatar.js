@@ -48,17 +48,17 @@
     // Nr 2 bär TU-kläderna sedan 2026-12-10 (David: "byt på avatar 2"). De ligger i en NY mapp, inte ovanpå
     // de gamla filerna: Caddy revaliderar bara js och css, så samma filnamn hade blandat gamla och nya
     // klipp i webbläsare och OBS. nr2/ finns kvar åt OBS-källor som redan är öppna med det gamla skriptet.
-    nr2: Object.freeze({ namn: 'Avatar 2 · helkropp', kort: 'Chattavatar 2 · helkropp', nyckel: 'catalog:vyrapaket:chattavatar:2', mapp: 'assets/chattavatar/nr2-tu/' }),
+    nr2: Object.freeze({ namn: 'Avatar 2 · helkropp', kort: 'Chattavatar 2 · helkropp', nyckel: 'catalog:vyrapaket:chattavatar:2', mapp: 'assets/chattavatar/nr2-tu/', personlig: true }),
     // Nr 3 (2026-11-22): Davids egen avatar, animerad i Google Flow (Veo 3.1) från en stillbild på
     // magenta och friläggs till VP9 med alfa i samma 360 x 530 och fotlinje som nr 2. Klippen är ~8 s
     // (widgeten följer videons längd). Fira-klippet saknas än: filen är tills vidare en kopia av
     // vinkningen och byts mot det riktiga klippet utan kodändring.
-    nr3: Object.freeze({ namn: 'Avatar 3 · flanell', kort: 'Chattavatar 3 · flanell', nyckel: 'catalog:vyrapaket:chattavatar:3', mapp: 'assets/chattavatar/nr3/' }),
+    nr3: Object.freeze({ namn: 'Avatar 3 · flanell', kort: 'Chattavatar 3 · flanell', nyckel: 'catalog:vyrapaket:chattavatar:3', mapp: 'assets/chattavatar/nr3/', personlig: true }),
     // Nr 4 (2026-12-04): avataren från hemsidan (svart klänning), animerad i Google Flow (Veo 3.1 Lite)
     // från samma magenta-stillbild som nr 3. Davids krav: samma avatarmått som de andra och allt syns
     // från händerna till fötterna. Varje klipp är mätt bildruta för bildruta: samma fotlinje (473) och
     // höjd som nr 3, ingen bildruta når kanten. Klipp som inte klarade det gjordes om, inget skalades.
-    nr4: Object.freeze({ namn: 'Avatar 4 · svart klänning', kort: 'Chattavatar 4 · svart klänning', nyckel: 'catalog:vyrapaket:chattavatar:4', mapp: 'assets/chattavatar/nr4/' }),
+    nr4: Object.freeze({ namn: 'Avatar 4 · svart klänning', kort: 'Chattavatar 4 · svart klänning', nyckel: 'catalog:vyrapaket:chattavatar:4', mapp: 'assets/chattavatar/nr4/', personlig: true }),
     // Nr 5 (2026-12-31): Davids avatar med hörlurar, solglasögon, gul t-shirt och tofflor. Animerad i
     // Runway (MiniMax H3 Lite) och friläggs med Runways urklipp, där hörlurar, glasögon och tofflor
     // namnges så att de kommer med. Varje bildruta är granskad mot källan (H:\vyra-avatar-ny\granska.py):
@@ -409,6 +409,20 @@
   };
 
   // ---------- katalogen ----------
+  // PERSONLIGA AVATARER (David 2026-12-30: "den ska vara till den personen"). En avatar med personlig: true syns bara i
+  // katalogen hos kunden den är gjord åt (user.avatarer från servern) och hos plattformsadmin. Innan servern har svarat
+  // syns den inte. En widget som redan ligger i en layout påverkas inte. Utan konton (lokalt, proven) syns alla.
+  function minaPersonliga() {
+    const A = window.VyraAuth;
+    if (!A || typeof A.lastDetail !== 'function' || (A.isLocalSession && A.isLocalSession())) return null;
+    const u = (A.lastDetail() || {}).user || {};
+    return u.isPlatformAdmin ? null : (Array.isArray(u.avatarer) ? u.avatarer : []);
+  }
+  function synligaModeller() {
+    const mina = minaPersonliga();
+    return Object.entries(MODELLER).filter(([m, info]) => !info.personlig || !mina || mina.includes(m));
+  }
+  let visade = '';
   function katalog() {
     const cat = document.querySelector('.widget-catalog');
     if (!cat || cat.querySelector('[data-ca-skapa]')) return;
@@ -416,7 +430,9 @@
     sek.className = 'ca-katalog';
     sek.innerHTML = '<h4>CHATTAVATAR</h4>';
     // Ett kort per avatar, var och en med sin egen nyckel och sin egen vilobild.
-    for (const [m, info] of Object.entries(MODELLER)) {
+    const synliga = synligaModeller();
+    visade = synliga.map(([m]) => m).join();
+    for (const [m, info] of synliga) {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.caSkapa = m; b.dataset.catalogKey = info.nyckel;
       b.innerHTML = `<img class="ca-katalogbild" src="${esc(filerFor(m).vila)}" alt="" loading="lazy"><span><b>${esc(info.kort)}</b><small>Din avatar dansar, hälsar och pratar när moderatorerna skriver i chatten</small></span>`;
@@ -431,6 +447,12 @@
     }
     cat.append(sek);
   }
+
+  // Inloggningen kan svara efter att katalogen ritats, och ett kontobyte ändrar vad som får synas.
+  window.addEventListener('vyra-auth-ready', () => {
+    if (!visade || visade === synligaModeller().map(([m]) => m).join()) return;
+    if (typeof view !== 'undefined' && view === 'editor' && typeof render === 'function') render(); else visade = '';
+  });
 
   const oldBind = bind;
   bind = function () {

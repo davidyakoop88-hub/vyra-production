@@ -425,7 +425,7 @@
     ['socialgoal:followers', 'Ett mål för nya följare som fylls på medan du sänder.'],
     ['vyrapaket:matchpoang', 'Visar poängen och tiden i din match.'],
     ['vyrapaket:lagtavla', 'Visar lagens poäng och profilbilder i din match, även två mot två.'],
-    ['vyrapaket:ledram', 'En ram runt kameran med rörligt ljus och ditt eget namn. Fyra ramar att välja på.'],
+    ['vyrapaket:ledram', 'En ram runt kameran med rörligt ljus och ditt eget namn. Sju ramar att välja på.'],
     ['socialgoal:diamonds', 'Ett mål för diamanter som fylls på när du får gåvor.'],
     ['vyrapaket:namnskylt', 'En skylt med namnet när dina trognaste tittare kommer in.'],
     ['vyrapaket:ordjakten', 'Chattspel: den som först skriver rätt ord får poäng.'],
